@@ -1,0 +1,481 @@
+{
+  "schema": "res09-qwen3-source-qualification/1",
+  "status": "SOURCE_RUNTIME_PATH_PASS",
+  "source": {
+    "commit": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "tree": "36ab17853447c72fbb4ce4c250f3b3093940d7b5",
+    "clean": true,
+    "application_installed": false,
+    "application_source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+    "base_product": "c7371ebf004449b1cd915dbc6f17ca791fcd345c"
+  },
+  "family": "qwen3-8b-q6_k-nonthinking",
+  "quality_acceptance": "NOT_ACCEPTED",
+  "application_path": "PASS",
+  "linguistic_quality": "NOT_REVIEWED",
+  "holdout_scope": "Same fixed sixteen HPLT holdout pairs; previously reviewed, not fresh.",
+  "installed_runtime": "NOT_RUN",
+  "provider_registration": "NOT_RUN",
+  "source_lock_sha256": "cbb717f46fa09ce297753e9c60edfd8dd3fa2be025d077a84b7ab59760256f3a",
+  "runtime": {
+    "release": "b6000",
+    "source_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "archive": {
+      "bytes": 14374025,
+      "name": "llama-b6000-bin-win-cpu-x64.zip",
+      "sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-win-cpu-x64.zip"
+    },
+    "files": {
+      "LICENSE-curl": {
+        "bytes": 1062,
+        "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d"
+      },
+      "LICENSE-httplib": {
+        "bytes": 1095,
+        "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9"
+      },
+      "LICENSE-jsonhpp": {
+        "bytes": 1096,
+        "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831"
+      },
+      "LICENSE-linenoise": {
+        "bytes": 1498,
+        "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378"
+      },
+      "ggml-base.dll": {
+        "bytes": 640000,
+        "sha256": "434d7214e88269bd2f0b0ddecbfc0a604e312eafd793a2b4a25d706ea5a2a5d8"
+      },
+      "ggml-cpu-alderlake.dll": {
+        "bytes": 802816,
+        "sha256": "6219d6af471df233177248767648431ed18c16d894b4b3c6071c0ee1386a8c46"
+      },
+      "ggml-cpu-haswell.dll": {
+        "bytes": 804864,
+        "sha256": "43db88c3c15d5a7d8b4bd537fad137dbf982b417dc00704a5028f34521bff934"
+      },
+      "ggml-cpu-icelake.dll": {
+        "bytes": 1000960,
+        "sha256": "0c788f6a98ea2b1a34d589227d715e52fa8b13c9ad8ecdeb0511179c31840aeb"
+      },
+      "ggml-cpu-sandybridge.dll": {
+        "bytes": 740864,
+        "sha256": "41b3bb461dfd3b944a7818a1e7b4d0378944529f856199dc1c412770651efa5e"
+      },
+      "ggml-cpu-sapphirerapids.dll": {
+        "bytes": 1263616,
+        "sha256": "3b045ea0452459d9b5eda467a96f87bc7d2915512cddce9af837cdd2a8414c74"
+      },
+      "ggml-cpu-skylakex.dll": {
+        "bytes": 997888,
+        "sha256": "8f2a2dde5df2e607b059855c5b1200acf126fdf2c5e6d5cd8ef73003d7e212b8"
+      },
+      "ggml-cpu-sse42.dll": {
+        "bytes": 642560,
+        "sha256": "ee256abb7857bf7fbfdf07c8714ffa624b1e738e74965c75ed2f73404e518533"
+      },
+      "ggml-cpu-x64.dll": {
+        "bytes": 632832,
+        "sha256": "2ca919d5fd20441f8726eb66a05dbd7642463ddc7c2dd94aa28e317e7e8c07a0"
+      },
+      "ggml-rpc.dll": {
+        "bytes": 130560,
+        "sha256": "1facb12f87324a8020e39ea2da2d07ff1e3bacbda8fa55bb87ae0817ff0fdfd3"
+      },
+      "ggml.dll": {
+        "bytes": 93696,
+        "sha256": "4d49f97674f1c95c33103ed6e7563b468d9dfa5b7b540c76ef315449cb464af5"
+      },
+      "libcurl-x64.dll": {
+        "bytes": 3144776,
+        "sha256": "5bd5fda8cf2bef630dd4eed5e60b65af2aed9c76c1818c36133701c09cf6d0ac"
+      },
+      "libomp140.x86_64.dll": {
+        "bytes": 634936,
+        "sha256": "9ab1cb787e52b2a36133899c01c1db1f876067d1471cd224ead85f40a8152b99"
+      },
+      "llama-batched-bench.exe": {
+        "bytes": 2518016,
+        "sha256": "5fc8e6213028137a4ed38c149f7d0e23b6ef7b3d25d5a2d3e1007f1ad8978cf2"
+      },
+      "llama-bench.exe": {
+        "bytes": 406528,
+        "sha256": "49481808435b2c3ceabf0686a2c3ffb3e9c15844ef2d329b908218b65124647f"
+      },
+      "llama-cli.exe": {
+        "bytes": 2542080,
+        "sha256": "f0abc7d39bd7742c6c446f7e50f127504d5ba68b7308fc5fbe8848d95002f116"
+      },
+      "llama-gemma3-cli.exe": {
+        "bytes": 27648,
+        "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+      },
+      "llama-gguf-split.exe": {
+        "bytes": 60416,
+        "sha256": "5556c0d253886634d5789d4aa2dc4cbb7f48c2eef27f8a63613bcc86952a6d80"
+      },
+      "llama-imatrix.exe": {
+        "bytes": 2607616,
+        "sha256": "f9be05bf054d852393df5e1d4bb9329f17eb702d5d376f234bada24535b7048c"
+      },
+      "llama-llava-cli.exe": {
+        "bytes": 27648,
+        "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+      },
+      "llama-minicpmv-cli.exe": {
+        "bytes": 27648,
+        "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+      },
+      "llama-mtmd-cli.exe": {
+        "bytes": 2524672,
+        "sha256": "d72ad1cd489ce3205f32ecae5612ab646777877343480940dd0273a19fe52f7f"
+      },
+      "llama-perplexity.exe": {
+        "bytes": 2645504,
+        "sha256": "c21ee342af8ffd2b16763adcc2953ff0dbc2062a8b0b0aeb6b2c637d22daadf1"
+      },
+      "llama-quantize.exe": {
+        "bytes": 266752,
+        "sha256": "d6c23be63d16756f2e887f5af0a3e9c90594c9dc6151441f6631f0aca3ee30df"
+      },
+      "llama-qwen2vl-cli.exe": {
+        "bytes": 27648,
+        "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+      },
+      "llama-run.exe": {
+        "bytes": 1984000,
+        "sha256": "af22e1ab320ec3af381bf80cf5964151bb781ecbce51f03fc9c0b1501e079449"
+      },
+      "llama-server.exe": {
+        "bytes": 5690880,
+        "sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699"
+      },
+      "llama-tokenize.exe": {
+        "bytes": 207360,
+        "sha256": "72a62fa81d083ab174c127561411637a090b7401dd960b9e6ad874320aff41ad"
+      },
+      "llama-tts.exe": {
+        "bytes": 2626560,
+        "sha256": "ed8872be5e7653fdbb8a679185c53b2fd13ed99e263c565975b85819f7db8d90"
+      },
+      "llama.dll": {
+        "bytes": 1834496,
+        "sha256": "981860004efecc95393df6de7288c39b7e34834c620524ca8e9c29d4d9c84019"
+      },
+      "mtmd.dll": {
+        "bytes": 672768,
+        "sha256": "da517a76a27c9863edf5e7d95f07d8ea439181ff2d8473b333b6e84117dc128f"
+      },
+      "rpc-server.exe": {
+        "bytes": 51712,
+        "sha256": "50ddc2afff8d6baa9c4ea86e82801c352b04491af1871627c6c71df81e4e0145"
+      }
+    }
+  },
+  "model": {
+    "alias": "qwen3-8b-q6_k-nonthinking",
+    "repository": "Qwen/Qwen3-8B-GGUF",
+    "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+    "license": "Apache-2.0",
+    "files": {
+      "Qwen3-8B-Q6_K.gguf": {
+        "bytes": 6725899040,
+        "sha256": "cb042ccd76795a8830d6be6bd4165245847cc68e41797b13bd61aed4c2cfbce6",
+        "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q6_K.gguf"
+      }
+    }
+  },
+  "notices": {
+    "LLAMA_LICENSE.txt": {
+      "bytes": 1078,
+      "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/4762ad7316dcdec20016ab5985fb46a27902204d/LICENSE"
+    },
+    "LLVM_LICENSE.txt": {
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/3b5b5c1ec4a3095ab096dd780e84d7ab81f3d7ff/LICENSE.TXT"
+    },
+    "QWEN3_LICENSE.txt": {
+      "bytes": 11544,
+      "sha256": "5de36594c10839788a8c589443a8ef9d8b8d17c65a1b5807206ae037fc36c6bd",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/raw/7c41481f57cb95916b40956ab2f0b139b296d974/LICENSE",
+      "git_blob_sha1": "6f9739bb281a3d2ade8fb5f6dd6dde597a739c80"
+    },
+    "QWEN3_MODEL_CARD.md": {
+      "bytes": 7577,
+      "sha256": "913fd918b4afb4511accca0874f701248b024013e804fa7a463639ead74e4dcb",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/raw/7c41481f57cb95916b40956ab2f0b139b296d974/README.md",
+      "git_blob_sha1": "3b55dd0ba5cb12c559f87dea67edf8c48154ec62"
+    }
+  },
+  "prompt": {
+    "protocol": "qwen3-translation-native-nonthinking/1",
+    "repository": "QwenLM/Qwen3",
+    "revision": "7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e",
+    "path": "docs/source/assets/qwen3_nonthinking.jinja",
+    "git_blob_sha1": "2f196ec2df32c5cb3534ac1a7d2f564bb14c6d6a",
+    "subset": "One system message, one data-only user message, no tools, add_generation_prompt=true.",
+    "assistant_prefix": "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  },
+  "sampling": {
+    "temperature": 0.7,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "presence_penalty": 1.5,
+    "frequency_penalty": 0,
+    "repeat_last_n": 64
+  },
+  "source_interpreter": {
+    "executable": "D:\\a\\_temp\\res09-qwen3-public80-python\\environment\\Scripts\\python.exe",
+    "version": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "win32",
+    "bits": 64,
+    "executable_bytes": {
+      "bytes": 262144,
+      "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+    }
+  },
+  "server_process": {
+    "command": [
+      "D:\\a\\_temp\\res09-qwen3-public80-runtime\\native\\llama-server.exe",
+      "--model",
+      "D:\\a\\_temp\\res09-qwen3-public80-runtime\\assets\\models\\Qwen3-8B-Q6_K.gguf",
+      "--alias",
+      "qwen3-8b-q6_k-nonthinking",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18093",
+      "--ctx-size",
+      "4096",
+      "--parallel",
+      "1",
+      "--threads",
+      "2",
+      "--threads-batch",
+      "2",
+      "--n-gpu-layers",
+      "0",
+      "--chat-template",
+      "chatml",
+      "--no-webui",
+      "--override-tensor",
+      ".*=CPU",
+      "--batch-size",
+      "128",
+      "--ubatch-size",
+      "64",
+      "--no-warmup",
+      "--no-context-shift"
+    ],
+    "pid": 5824,
+    "owned_family_settled": true
+  },
+  "server": {
+    "health_sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288",
+    "models_sha256": "e4b1c0cfe4bab333734242228f05c5b4994f9082aab3521514c35e50cf7f15ba",
+    "health": {
+      "status": "ok"
+    },
+    "models": {
+      "models": [
+        {
+          "name": "qwen3-8b-q6_k-nonthinking",
+          "model": "qwen3-8b-q6_k-nonthinking",
+          "modified_at": "",
+          "size": "",
+          "digest": "",
+          "type": "model",
+          "description": "",
+          "tags": [
+            ""
+          ],
+          "capabilities": [
+            "completion"
+          ],
+          "parameters": "",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "",
+            "families": [
+              ""
+            ],
+            "parameter_size": "",
+            "quantization_level": ""
+          }
+        }
+      ],
+      "object": "list",
+      "data": [
+        {
+          "id": "qwen3-8b-q6_k-nonthinking",
+          "object": "model",
+          "created": 1796314424,
+          "owned_by": "llamacpp",
+          "meta": {
+            "vocab_type": 2,
+            "n_vocab": 151936,
+            "n_ctx_train": 40960,
+            "n_embd": 4096,
+            "n_params": 8190735360,
+            "size": 6719942656
+          }
+        }
+      ]
+    },
+    "endpoint": "http://127.0.0.1:18093",
+    "leader_pid": 5824,
+    "executable_launch": "direct-native-no-interpreter-wrapper",
+    "listening_observed_in_owned_log": true,
+    "api_weight_attestation": false
+  },
+  "probe_process": {
+    "command": [
+      "D:\\a\\_temp\\res09-qwen3-public80-python\\environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_qwen3_runtime_probe.py",
+      "--product",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+      "--source-commit",
+      "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+      "--origin",
+      "http://127.0.0.1:18093",
+      "--output",
+      "D:\\a\\_temp\\res09-qwen3-public80-runtime\\probe",
+      "--allow-loopback"
+    ],
+    "pid": 6364,
+    "returncode": 0,
+    "owned_family_settled": true,
+    "status": "PASS",
+    "seconds": 3002.328,
+    "stdout": {
+      "bytes": 61542,
+      "sha256": "727b75fc528e8836e07948836fdca6b6c61c8b55e27251529adc6ff8dbe8c60b"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "frozen_cases": 64,
+  "holdout_cases": 16,
+  "retained_inputs_reverified_after_family_settlement": true,
+  "loaded_product_origins": {
+    "carr_library.offline_policy": {
+      "path": "carr-library/src/carr_library/offline_policy.py",
+      "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+    },
+    "carr_library": {
+      "path": "carr-library/src/carr_library/__init__.py",
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+    },
+    "carr_library.assistant.models": {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+    },
+    "carr_library.assistant.planner": {
+      "path": "carr-library/src/carr_library/assistant/planner.py",
+      "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+    },
+    "carr_library.native_file_metadata": {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+    },
+    "carr_library.assistant.backup_receipt": {
+      "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+      "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+    },
+    "carr_library.assistant.local_tools": {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+    },
+    "carr_library.assistant.schedule_model": {
+      "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+      "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+    },
+    "carr_library.assistant.validation": {
+      "path": "carr-library/src/carr_library/assistant/validation.py",
+      "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+    },
+    "carr_library.ingest": {
+      "namespace": "carr-library/src/carr_library/ingest"
+    },
+    "carr_library.ingest.writer_guard": {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+    },
+    "carr_library.audio": {
+      "path": "carr-library/src/carr_library/audio/__init__.py",
+      "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+    },
+    "carr_library.audio.paths": {
+      "path": "carr-library/src/carr_library/audio/paths.py",
+      "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+    },
+    "carr_library.audio.jobs": {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha256": "2dd5280ac343129459ac24a22f2a0cde5a2190b76694b7ef33291b6f3e800c28"
+    },
+    "carr_library.assistant.state": {
+      "path": "carr-library/src/carr_library/assistant/state.py",
+      "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+    },
+    "carr_library.assistant.service": {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+    },
+    "carr_library.assistant": {
+      "path": "carr-library/src/carr_library/assistant/__init__.py",
+      "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+    },
+    "carr_library.assistant.translation_qwen": {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "sha256": "1ce18c0ac6b0152cedaac053c256a46737f739bdfc3d4ffabd65bc470f09fb69"
+    },
+    "carr_library.audio.capture_types": {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    "carr_library.audio.capture_process": {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "carr_library.audio.model_manifest": {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+    },
+    "carr_library.file_publication": {
+      "path": "carr-library/src/carr_library/file_publication.py",
+      "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+    },
+    "carr_library.installation_lease": {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+    },
+    "carr_library.assistant.translation_qwen3": {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "sha256": "db65d569a978be35a9d9d816b2ceab5046ebaac45100a2f849e90d6411115b10"
+    },
+    "carr_library.audio.windows_job": {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  },
+  "original_pair_frames": {
+    "frozen": 64,
+    "holdout": 16
+  }
+}
