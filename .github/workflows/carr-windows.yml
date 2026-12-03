@@ -55,6 +55,14 @@ jobs:
           python-version: '3.11'
           architecture: x64
 
+      - name: Verify exact native CMD parsing before installation
+        timeout-minutes: 2
+        run: |
+          New-Item -ItemType Directory -Force 'ci-results' | Out-Null
+          $cmdWork = Join-Path $env:RUNNER_TEMP 'carr-setup-cmd-source'
+          python -I -B -X utf8 scripts/windows_setup_cmd_smoke.py --work $cmdWork --report 'ci-results/native-setup-cmd.json' 2>&1 | Tee-Object 'ci-results/native-setup-cmd.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Compile the exact source and regression entrypoints
         run: |
           python -m compileall -q src tests scripts packaging

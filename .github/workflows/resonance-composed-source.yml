@@ -86,6 +86,10 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/packaging/test_ci_check.py \
+            tests/ui/test_nvda_probe_contracts.py \
+            tests/security/test_managed_installation.py \
+            tests/assistant/test_res06_local_director_piper.py \
+            tests/security/test_res14_download_identity.py \
             tests/packaging/test_windows_bundle.py \
             tests/packaging/test_ocr_language_detector_inventory.py \
             tests/audio/test_res03_receipt_provenance.py \
@@ -119,6 +123,7 @@ jobs:
           python scripts/ci_check.py --allow-loopback \
             tests/packaging/test_local_model_setup.py \
             tests/loopback/test_translation_qwen_adapter.py \
+            tests/security/test_update_https.py \
             2>&1 | tee composed-source-results/loopback-contracts.txt
       - name: Preserve exact source evidence and original failures
         if: always()
