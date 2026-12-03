@@ -395,6 +395,8 @@ class NativeWindows:
             if ancestor == owner:
                 if self.text(window) != title:
                     raise AssertionError("A different native dialog received the folder-selection action.")
+                if not self.user.IsWindowVisible(window) or not self.user.IsWindowEnabled(window):
+                    return None  # The exact owned dialog must be ready before native keyboard input.
                 return window
             seen.add(ancestor)
             ancestor = self.user.GetWindow(ancestor, 4)

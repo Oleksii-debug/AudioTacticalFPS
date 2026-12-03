@@ -631,3 +631,26 @@ def test_actual_native_folder_generators_refuse_parent_replacement_before_confir
         next(sequence)
     assert all(row[0] != 32 for row in events) and checks == []
     assert (retained / "original.txt").read_bytes() == b"unchanged"
+
+
+@pytest.mark.parametrize("visible,enabled", ((False, False), (False, True), (True, False), (True, True)))
+def test_owned_native_chooser_waits_for_visible_enabled_before_any_keyboard_input(visible, enabled):
+    import os
+    from types import SimpleNamespace
+    observed = {"visible": visible, "enabled": enabled, "keys": []}
+    native = object.__new__(PROBE["NativeWindows"])
+    native.user = SimpleNamespace(
+        GetForegroundWindow=lambda: 20,
+        GetWindow=lambda handle, flag: 10 if (handle, flag) == (20, 4) else 0,
+        IsWindowVisible=lambda handle: observed["visible"] if handle == 20 else True,
+        IsWindowEnabled=lambda handle: observed["enabled"] if handle == 20 else True,
+    )
+    native.process_id = lambda handle: os.getpid() if handle in (10, 20) else -1
+    native.text = lambda handle, class_name=False: "#32770" if class_name else "Exact owned picker"
+    result = native.chooser(10, "Exact owned picker")
+    assert result == (20 if visible and enabled else None)
+    assert observed["keys"] == []
+    observed.update(visible=True, enabled=True)
+    assert native.chooser(10, "Exact owned picker") == 20
+    with pytest.raises(AssertionError, match="different native dialog"):
+        native.chooser(10, "Different picker")
