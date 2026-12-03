@@ -144,14 +144,19 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/ui/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py 2>&1 | Tee-Object res08-source-results/strict-media-ui-backup-reader.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Exercise actual native converter controls and real FLAC round trip without installation
+      - name: Exercise native converter controls and all five required audio output formats
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 15
         run: |
-          python -B scripts/windows_media_conversion_smoke.py --native --source . --output res08-source-results/native-converter.json 2>&1 | Tee-Object res08-source-results/native-converter.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $receipt = Get-Content -Raw -LiteralPath res08-source-results/native-converter.json | ConvertFrom-Json
-          if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.checks.Count -lt 20) { throw 'Invalid native converter source receipt.' }
+          foreach ($format in @('flac', 'wav', 'mp3', 'opus', 'm4a')) {
+            $stem = if ($format -eq 'flac') { 'native-converter' } else { "native-converter-$format" }
+            $json = "res08-source-results/$stem.json"
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --format $format --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.checks.Count -lt 30 -or $receipt.output.decoded_frames -le 0) { throw "Invalid native converter source receipt: $format" }
+            if ($format -in @('flac', 'wav') -and $receipt.exact_lossless_frames -ne 'PASS') { throw "Missing exact lossless extent: $format" }
+          }
       - name: Preserve source-only qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
