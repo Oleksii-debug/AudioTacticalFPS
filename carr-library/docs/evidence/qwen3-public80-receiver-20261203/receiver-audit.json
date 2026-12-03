@@ -1,29 +1,31 @@
 {
   "schema": "res09-qwen3-source-tooling-and-public80-receiver-audit/1",
-  "observed_utc": "2026-12-03 15:48:03 UTC",
+  "observed_utc": "2026-12-03 16:03:40 UTC",
   "parent_product": {
-    "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
-    "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+    "commit": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "tree": "36ab17853447c72fbb4ce4c250f3b3093940d7b5",
     "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
   },
-  "publication": "UNREFERENCED_CANDIDATE",
+  "publication": "UNREFERENCED_REBIND_CANDIDATE",
   "parse_execution": "NOT_RUN_EXECUTOR_UNAVAILABLE",
   "branches": [
     {
       "name": "verification/res09-qwen3-tooling-20261203",
-      "observation": "404_NOT_FOUND",
+      "observation": "EXISTING_REF_AT_EXPECTED_COMPLETED_CONTROL",
       "open_pull_requests": [],
       "only_workflow": ".github/workflows/res09-qwen3-tooling-source.yml",
-      "scope": "Two complete portable tooling modules, exactly11 cases, Linux and Windows; no model/runtime execution."
+      "scope": "Two complete portable tooling modules, exactly11 cases, Linux and Windows; no model/runtime execution.",
+      "expected_head": "2592af3673407a774ba04c9fc3e21d41267d721b"
     },
     {
       "name": "verification/res09-qwen3-runtime-20261203",
-      "observation": "404_NOT_FOUND",
+      "observation": "EXISTING_REF_AT_EXPECTED_COMPLETED_CONTROL",
       "open_pull_requests": [],
       "only_workflow": ".github/workflows/res09-qwen3-public80.yml",
-      "scope": "Windows: all34 complete source modules and exact27 new cases before fixed public downloads; then all64+16 real outputs under retained ownership."
+      "scope": "Windows: all34 complete source modules and exact27 new cases before fixed public downloads; then all64+16 real outputs under retained ownership.",
+      "expected_head": "2592af3673407a774ba04c9fc3e21d41267d721b"
     }
   ],
   "inherited_count": 63,
@@ -729,7 +731,7 @@
     "runtime": "Exact b6000 Windows CPU archive plus all36 members; no runtime build.",
     "notices": "All four original committed/hash-checked notices are copied before model/runtime acquisition.",
     "requests": "General instruction and original source only; no reference/checklist hints, no output substitution.",
-    "raw_outputs": "All80 unchanged original JSON frames/hashes in primary logs; raw requests/responses and exports retained.",
+    "raw_outputs": "All80 unchanged original JSON frames/hashes in primary logs; raw requests/responses and exports, including18 exact HTML leaves, retained.",
     "native_budget_seconds": 7200,
     "weights_upload": "FORBIDDEN_BY_EXPLICIT_ARTIFACT_PATHS",
     "app_build_install": "NOT_RUN",
@@ -737,10 +739,96 @@
   },
   "original_core16_proof": "85185be5b9b8b76a0f4c474d7f8768dee8126767",
   "hashes": {
-    ".github/workflows/res09-qwen3-tooling-source.yml": "82f13463b43ea15712251bb92f7f5237afb9b536b342cc838fe89291f585c501",
-    ".github/workflows/res09-qwen3-public80.yml": "0e73741c283523e6e632234d0f5c501a9d6e8a64aabe3842eda0d957222df470",
-    "carr-library/scripts/qualify_res09_qwen3_receiver.py": "ddfdb6997a0fba19483a5fda604f7be9167a631a32baa478887ad0e758a61143",
+    ".github/workflows/res09-qwen3-tooling-source.yml": "d970e19779974b3b0aff13ffcc4b411e62d7d28c84a40f9636423f948df91a42",
+    ".github/workflows/res09-qwen3-public80.yml": "9257cecb85f6c5a3140f277738a906b27a30f3a761a53dd806cafd983a8b5e47",
+    "carr-library/scripts/qualify_res09_qwen3_receiver.py": "c1a208b8184b52342b6a77772fc12a700d5afac22c220bf6e759a4bbd36cdfea",
     "carr-library/tests/res09_qwen3_public80_cases.json": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e",
     "carr-library/packaging/qwen3-public80-source-test-requirements.txt": "2fd1ed5032aae9ef6f781bcdb55acbde9ab81f70b466942057be14527d7de98a"
+  },
+  "original_receiver": {
+    "commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+    "tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4",
+    "product": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+    "product_tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+    "proof": "ecac08c764ee6a09bfd946e6a4ce9489f7e61aee",
+    "runs": [
+      47143769797,
+      47143775411
+    ],
+    "outcome": "COMPLETED_FAILURE_BEFORE_WEIGHTS"
+  },
+  "correction": {
+    "scope": "Qualifier plus two existing test modules; no application source, provider, model/runtime/notices or corpus change.",
+    "product_delta_paths": [
+      {
+        "path": "carr-library/scripts/qualify_res09_qwen3_source.py",
+        "sha": "724695356c32537e9e1549b29e44bc7743243367"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res09_qwen3_source_qualification.py",
+        "sha": "5dd2f28b9ffc0931366a1c2756213450d6b0f198"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res09_qwen3_runtime_probe.py",
+        "sha": "f7fab820fb4ccb48bb478d1679cd3d15baf13078"
+      }
+    ],
+    "portable_methods": 11,
+    "methods_unchanged": true,
+    "admitted_html_exports": [
+      "probe/frozen-en-uk/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H001/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H002/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H003/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H004/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H005/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H006/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H007/export/structured-bilingual.html",
+      "probe/holdout-en-uk-H008/export/structured-bilingual.html",
+      "probe/frozen-uk-en/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H001/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H002/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H003/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H004/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H005/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H006/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H007/export/structured-bilingual.html",
+      "probe/holdout-uk-en-H008/export/structured-bilingual.html"
+    ],
+    "artifact_html_selection": "Eighteen explicit literal paths; no HTML wildcard.",
+    "pending": "Corrected source and real model execution NOT_RUN",
+    "original_results": [
+      {
+        "job_id": 144386061173,
+        "bytes": 92026,
+        "sha256": "4d37a7afe5ba5ed326ebe0e06d947422ca4ce44c937ed11c4145c883f386b010",
+        "totals": {
+          "passed": 10,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      {
+        "job_id": 144386061620,
+        "bytes": 95675,
+        "sha256": "bfef9cc43d40071e205534443e80b8cc7daa756a765c28f6b626e0d8060ed829",
+        "totals": {
+          "passed": 10,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      {
+        "job_id": 144386079513,
+        "bytes": 357353,
+        "sha256": "88461f65c0a6a49aaf849eb41a5f398677c77c358182a011e458181052b51ee4",
+        "totals": {
+          "passed": 696,
+          "failed": 1,
+          "skipped": 0
+        }
+      }
+    ],
+    "old_original_proof_readback": true
   }
 }

@@ -23,8 +23,8 @@ import sys
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / "carr-library/tests/res09_qwen3_public80_cases.json"
-PRODUCT = "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172"
-PRODUCT_TREE = "edc3afcde5877a43c9d034c691591f46a98f0629"
+PRODUCT = "4d24865b49c7ad4bc7c746694cbdb40d770f00d9"
+PRODUCT_TREE = "36ab17853447c72fbb4ce4c250f3b3093940d7b5"
 SOURCE_TREE = "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d"
 BOOTSTRAP_TREE = "f0122ae5349f55ccf39137ca85961e230bfc2212"
 CI_BLOB = "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
