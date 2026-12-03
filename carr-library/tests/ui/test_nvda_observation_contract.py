@@ -3,11 +3,13 @@
 These synthetic parser tests never qualify NVDA, native input or audio. The
 separate Windows probe must observe the original official screen reader.
 """
+import ast
 from copy import deepcopy
 import importlib.util
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 
@@ -433,6 +435,62 @@ class NonceSpeechTests(unittest.TestCase):
         second['sequence'] += 1
         second['text'] = second['text'].replace('Resonance fixture text', 'Another source')
         self.assertFalse(self.matches([first, second], nonce))
+
+
+class NativeTextInjectionTests(unittest.TestCase):
+    """Exercise the real probe helper against wx's bytes-only Text contract.
+
+    This source-level regression does not qualify native keyboard delivery;
+    the unchanged Windows scenarios must still perform all actual actions.
+    """
+    def setUp(self):
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'), filename=str(SCRIPT))
+        helpers = [node for node in ast.walk(tree)
+                   if isinstance(node, ast.FunctionDef) and node.name == 'write_text']
+        self.assertEqual(1, len(helpers))
+        self.events = []
+        self.accept = True
+
+        def text(value):
+            if type(value) is not bytes:
+                raise TypeError("UIActionSimulator.Text requires bytes")
+            self.events.append(('text', value))
+            return self.accept
+
+        self.namespace = {
+            'own_foreground': lambda: self.events.append(('foreground',)),
+            'simulator': SimpleNamespace(Text=text),
+        }
+        module = ast.Module(body=helpers, type_ignores=[])
+        exec(compile(module, str(SCRIPT), 'exec'), self.namespace)
+        self.write_text = self.namespace['write_text']
+
+    def test_actual_scenario_strings_reach_native_api_as_unchanged_ascii_bytes(self):
+        for value in ('0', '1', 'NVDA keyboard bookmark', 'Resonance fixture'):
+            with self.subTest(value=value):
+                self.events.clear()
+                self.write_text(value)
+                self.assertEqual([('foreground',), ('text', value.encode('ascii'))],
+                                 self.events)
+
+    def test_non_ascii_remains_rejected_before_native_text_injection(self):
+        with self.assertRaisesRegex(RuntimeError, 'Native synthetic text input failed'):
+            self.write_text('Україна')
+        self.assertEqual([('foreground',)], self.events)
+
+    def test_native_api_failure_remains_an_action_failure(self):
+        self.accept = False
+        with self.assertRaisesRegex(RuntimeError, 'Native synthetic text input failed'):
+            self.write_text('0')
+        self.assertEqual([('foreground',), ('text', b'0')], self.events)
+
+    def test_unowned_foreground_prevents_any_native_text_input(self):
+        def refuse():
+            raise RuntimeError('Foreground is not owned')
+        self.namespace['own_foreground'] = refuse
+        with self.assertRaisesRegex(RuntimeError, 'Foreground is not owned'):
+            self.write_text('0')
+        self.assertEqual([], self.events)
 
 
 if __name__ == '__main__':

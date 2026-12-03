@@ -328,7 +328,7 @@ def run(args):
 
     def write_text(value):
         own_foreground()
-        if not value.isascii() or not simulator.Text(value):
+        if not value.isascii() or not simulator.Text(value.encode("ascii")):
             raise RuntimeError("Native synthetic text input failed.")
 
     def wait(label, predicate, expected=(), timeout=20, native_text=None):

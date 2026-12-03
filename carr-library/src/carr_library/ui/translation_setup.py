@@ -38,11 +38,11 @@ UK = {
     'The local operation did not start.': 'Локальна операція не почалася.',
     'Stopped. Prepared inputs and completed files remain available for review.': 'Зупинено. Підготовлені дані й завершені файли збережено.',
     'English ↔ Ukrainian, on this computer. Setup downloads about 3 GB after your approval. '
-    'The model needs a declared 4 GiB memory allowance while running. Stop it when finished to release resources. '
+    'The model needs a declared 6 GiB memory allowance while running. Stop it when finished to release resources. '
     'After starting, return to Translation, fetch languages and choose an explicit English/Ukrainian pair. '
     'Results contain known language errors and need review.':
         'Англійська ↔ українська на цьому комп’ютері. Після вашої згоди налаштування завантажить близько 3 ГБ. '
-        'Під час роботи модель резервує заявлений обсяг пам’яті 4 ГіБ. Зупиніть її після завершення, щоб звільнити ресурси. '
+        'Під час роботи модель резервує заявлений обсяг пам’яті 6 ГіБ. Зупиніть її після завершення, щоб звільнити ресурси. '
         'Після запуску поверніться до перекладу, отримайте список мов і виберіть англійську та українську явно. '
         'Результати містять відомі мовні помилки й потребують перевірки.',
     'Download {size} MiB from Hugging Face and PyPI into:\n{path}\n\n'
@@ -84,7 +84,7 @@ class TranslationSetupDialog:
         layout = wx.BoxSizer(wx.VERTICAL)
         description = wx.StaticText(window, label=tr(
             'English ↔ Ukrainian, on this computer. Setup downloads about 3 GB after your approval. '
-            'The model needs a declared 4 GiB memory allowance while running. Stop it when finished to release resources. '
+            'The model needs a declared 6 GiB memory allowance while running. Stop it when finished to release resources. '
             'After starting, return to Translation, fetch languages and choose an explicit English/Ukrainian pair. '
             'Results contain known language errors and need review.'))
         description.Wrap(730)
