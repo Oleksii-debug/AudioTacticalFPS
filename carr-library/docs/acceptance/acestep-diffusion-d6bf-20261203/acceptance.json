@@ -1,0 +1,452 @@
+{
+  "schema": "resonance-acestep-diffusion-causal-acceptance/1",
+  "status": "DIAGNOSTIC_COMPLETE_QUIET_OUTPUT_UNRESOLVED",
+  "workflow_conclusion": "SUCCESS",
+  "diagnostic_commit": "d6bfef5adefb5fcb49e809aa336a95c3276261f5",
+  "diagnostic_tree": "3284164e8bab1163f20ade1715394d1c0f45777f",
+  "product_commit": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+  "upstream_commit": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "run_id": 47212496426,
+  "job_id": 144633300384,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47212496426",
+  "observation": {
+    "status": "OBSERVED",
+    "errors": [],
+    "counts": {
+      "task": 1,
+      "batch": 1,
+      "preprocessed": 1,
+      "conditions": 2,
+      "noise": 1,
+      "steps": 8,
+      "generated": 1,
+      "authored_wave": 1
+    },
+    "original_worker_returned": true,
+    "worker_returncode": 0,
+    "owned_cleanup_completed": true,
+    "runtime_manifest_sha256": "e9db089127adf9433f7278241a083e5009ade83b0a7dc52b3813729ceb576d2b",
+    "runtime_unchanged": true,
+    "audio_runtime_unchanged": true
+  },
+  "loading": {
+    "dit": {
+      "attention_implementation": "sdpa",
+      "checkpoint_keys": 677,
+      "checkpoint_keys_absent_in_loaded_model": [],
+      "devices": [
+        "cpu"
+      ],
+      "dtype_pairs": {
+        "BF16 -> torch.float32": 677
+      },
+      "dtypes": [
+        "torch.float32"
+      ],
+      "key_shape_match": true,
+      "loaded_keys": 677,
+      "loaded_keys_absent_in_checkpoint": [],
+      "loaded_weight_value_equality": "NOT_ATTESTED",
+      "loading_info_requested": false,
+      "matched_keys": 677,
+      "mismatched_shapes": [],
+      "training_modules": []
+    },
+    "text": {
+      "checkpoint_keys": 310,
+      "checkpoint_keys_absent_in_loaded_model": [],
+      "devices": [
+        "cpu"
+      ],
+      "dtype_pairs": {
+        "BF16 -> torch.float32": 310
+      },
+      "dtypes": [
+        "torch.float32"
+      ],
+      "key_shape_match": true,
+      "loaded_keys": 310,
+      "loaded_keys_absent_in_checkpoint": [],
+      "loaded_weight_value_equality": "NOT_ATTESTED",
+      "loading_info_requested": false,
+      "matched_keys": 310,
+      "mismatched_shapes": [],
+      "training_modules": []
+    }
+  },
+  "generation": {
+    "audio_cover_strength": 1,
+    "cfg_interval_end": 1,
+    "cfg_interval_start": 0,
+    "cover_noise_strength": 0,
+    "dcw_enabled": true,
+    "dcw_high_scaler": 0.02,
+    "dcw_mode": "double",
+    "dcw_scaler": 0.05,
+    "dcw_wavelet": "haar",
+    "diffusion_guidance_scale": 1,
+    "infer_method": "ode",
+    "infer_steps": 8,
+    "repaint_mask_present": false,
+    "retake_variance": 0,
+    "sampler_mode": "euler",
+    "seed": [
+      42
+    ],
+    "shift": 1,
+    "use_adg": false,
+    "velocity_ema_factor": 0,
+    "velocity_norm_threshold": 0
+  },
+  "conditioning": {
+    "caption": [
+      "Original instrumental music, no vocals, calm mood, 90 beats per minute. Gentle instrumental piano with a simple melody and no vocals."
+    ],
+    "lyrics": [
+      "[Instrumental]"
+    ],
+    "metas": [
+      "- bpm: 90\n- timesignature: 4\n- keyscale: C major\n- duration: 10 seconds\n"
+    ],
+    "text_tokens": 82,
+    "lyric_tokens": 15,
+    "all_text_and_lyric_masks_one": true,
+    "is_covers": false,
+    "repaint": false,
+    "precomputed_lm_hints": false,
+    "context_source_equals_original_silence": true,
+    "all_context_mask_values_one": true,
+    "encoder_states_shape": [
+      1,
+      98,
+      2048
+    ],
+    "encoder_states_sha256": "611ae16e4567158424e6e21f365012b269e5c1611d7786f271fad003173d6b46",
+    "encoder_states_rms": 3.5632664947186035,
+    "all_encoder_mask_values_one": true,
+    "sdpa_resolved_masks_all_zero_additive": true
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "timestep": 1,
+      "x_t_temporal_ac_rms": 1.0011215523348058,
+      "x_t_sha256": "53579f93ed9f4f07576d8e0735bc2a93876a6386dd2da999fdf4d963bc4a07ce",
+      "velocity_sha256": "b77e335a9a8ed3d130a184f0099acf83e41ffc478a2e10f9c548e7485fd5f40b",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.5677144325314054,
+        "elements": 16000,
+        "maximum_absolute_difference": 4.574862718582153,
+        "rmse": 0.8869159310029319
+      },
+      "euler_residual": null
+    },
+    {
+      "step": 2,
+      "timestep": 0.875,
+      "x_t_temporal_ac_rms": 0.906700970536215,
+      "x_t_sha256": "649c5de1bf676facaec4344ce111d794f5acdec70ca94210965d55426668bcd7",
+      "velocity_sha256": "14d8dd618c200e92c246aa6aae7bd51164ec18635bb536db0572291b4ed01468",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.6968512680978375,
+        "elements": 16000,
+        "maximum_absolute_difference": 3.617821455001831,
+        "rmse": 0.7501629746008992
+      },
+      "euler_residual": {
+        "correlation": 0.9999999999999999,
+        "elements": 16000,
+        "maximum_absolute_difference": 1.1920928955078125e-7,
+        "rmse": 2.3579068818343783e-8
+      }
+    },
+    {
+      "step": 3,
+      "timestep": 0.75,
+      "x_t_temporal_ac_rms": 0.8011927111904434,
+      "x_t_sha256": "9a7ab5f723638d4ce90870dbc2aa1999652ff89b105aa11e4d47fa2ddf0b2bdf",
+      "velocity_sha256": "0b041011efc5857e03c4c0d667c715a446d29f7b438102c4a81037cbc8f20be6",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.7922684165107489,
+        "elements": 16000,
+        "maximum_absolute_difference": 2.7016123235225677,
+        "rmse": 0.6318051795684644
+      },
+      "euler_residual": {
+        "correlation": 0.9999999999999979,
+        "elements": 16000,
+        "maximum_absolute_difference": 1.1920928955078125e-7,
+        "rmse": 2.170682702227309e-8
+      }
+    },
+    {
+      "step": 4,
+      "timestep": 0.625,
+      "x_t_temporal_ac_rms": 0.6950451714327639,
+      "x_t_sha256": "7ed71067f390ea73df122073cc1236b51ca2e1531224bccfe5720b4388da79d1",
+      "velocity_sha256": "9eca9bedcaabfb302000d09b7a05a7a2f724ce133e1f5b29d844d98e76a2f420",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.9433962351458937,
+        "elements": 16000,
+        "maximum_absolute_difference": 2.003294289112091,
+        "rmse": 0.326087575476174
+      },
+      "euler_residual": {
+        "correlation": 0.9999999999999967,
+        "elements": 16000,
+        "maximum_absolute_difference": 1.1920928955078125e-7,
+        "rmse": 1.9844410527813315e-8
+      }
+    },
+    {
+      "step": 5,
+      "timestep": 0.5,
+      "x_t_temporal_ac_rms": 0.577547324096164,
+      "x_t_sha256": "8d12d7173cc0daeeefc7dd76d2f6efdef97f154ff043dc98b9c481f4e232fbbb",
+      "velocity_sha256": "22b9ed6d815a4c1c5f30a1be09fcd577939f9fd32f25a2f4698a166181e0e066",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.9813306078022724,
+        "elements": 16000,
+        "maximum_absolute_difference": 1.0865778923034668,
+        "rmse": 0.18973247167521018
+      },
+      "euler_residual": {
+        "correlation": 1,
+        "elements": 16000,
+        "maximum_absolute_difference": 1.1920928955078125e-7,
+        "rmse": 1.905073369627511e-8
+      }
+    },
+    {
+      "step": 6,
+      "timestep": 0.375,
+      "x_t_temporal_ac_rms": 0.45132407365974836,
+      "x_t_sha256": "6234387a33c15e4f26523741eddab70a1a4e9a8f6482c5044d41ac710e49e585",
+      "velocity_sha256": "8c757390dfe27c577a3dbd0e34c5367c29ade7c00541c734068ab1e132826a78",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.9918811420687602,
+        "elements": 16000,
+        "maximum_absolute_difference": 0.589867390692234,
+        "rmse": 0.12984125398991084
+      },
+      "euler_residual": {
+        "correlation": 0.9999999999999911,
+        "elements": 16000,
+        "maximum_absolute_difference": 2.384185791015625e-7,
+        "rmse": 1.876280513978732e-8
+      }
+    },
+    {
+      "step": 7,
+      "timestep": 0.25,
+      "x_t_temporal_ac_rms": 0.3155260408350496,
+      "x_t_sha256": "758846257190c5d2cfe0a4f5f12a7be87b5ea307d954b857bc0c5a92b1d6dd91",
+      "velocity_sha256": "e9f7e7ba6ded85790604d6a0aef5625969fdd2b80fc8a672c183c0ac8671e5bf",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.99478925078513,
+        "elements": 16000,
+        "maximum_absolute_difference": 0.44892338663339615,
+        "rmse": 0.1044031006439934
+      },
+      "euler_residual": {
+        "correlation": 0.999999999999996,
+        "elements": 16000,
+        "maximum_absolute_difference": 2.384185791015625e-7,
+        "rmse": 2.0009475769914995e-8
+      }
+    },
+    {
+      "step": 8,
+      "timestep": 0.125,
+      "x_t_temporal_ac_rms": 0.1759313719877092,
+      "x_t_sha256": "ff6707e5fdfce62f03b15bf70eb6762d0f9fd47094bbf548a203f13862ccc295",
+      "velocity_sha256": "e5d120e987312f59aa6d28ba38cb0dc70ab30f1c9aa5d9cbc7f416d59e5425dc",
+      "predicted_clean_vs_original_silence": {
+        "correlation": 0.9956796539399514,
+        "elements": 16000,
+        "maximum_absolute_difference": 0.37097736075520515,
+        "rmse": 0.09508566084363526
+      },
+      "euler_residual": {
+        "correlation": 1,
+        "elements": 16000,
+        "maximum_absolute_difference": 2.384185791015625e-7,
+        "rmse": 2.5169055372741298e-8
+      }
+    }
+  ],
+  "generated": {
+    "sha256": "50691e775f914ba06d4c17890a41c7f6f4158628440890d230d5d37b27c0427e",
+    "temporal_ac_rms": 0.06940171360609333,
+    "versus_original_silence": {
+      "correlation": 0.9956796539396573,
+      "elements": 16000,
+      "maximum_absolute_difference": 0.37097740173339844,
+      "rmse": 0.0950856609752899
+    },
+    "equals_prior_five_stage_generated_latent_sha256": true
+  },
+  "wave": {
+    "arithmetic_channel_mean": {
+      "mean": 0.00082519011043648,
+      "nonzero_samples": 480000,
+      "peak": 0.0010112464660778642,
+      "peak_dbfs": -59.902859661424124,
+      "peak_pcm16_equivalent": 33.13652420043945,
+      "rms": 0.000825214686138902,
+      "rms_dbfs": -61.66866103200171
+    },
+    "arithmetic_channel_mean_scope": "diagnostic (L+R)/2, not an asserted FFmpeg mixing coefficient",
+    "bytes": 3840088,
+    "channel_correlation": 0.7707484300544294,
+    "channels": 2,
+    "format": "FLOAT",
+    "frames": 480000,
+    "per_channel": [
+      {
+        "mean": 0.001136030140805648,
+        "nonzero_samples": 480000,
+        "peak": 0.0012717661447823048,
+        "peak_dbfs": -57.91185480783645,
+        "peak_pcm16_equivalent": 41.67323303222656,
+        "rms": 0.001136054281299276,
+        "rms_dbfs": -58.892018345993904
+      },
+      {
+        "mean": 0.0005143500800673119,
+        "nonzero_samples": 480000,
+        "peak": 0.0012184224324300885,
+        "peak_dbfs": -58.28404227566418,
+        "peak_pcm16_equivalent": 39.92526626586914,
+        "rms": 0.0005143865222336773,
+        "rms_dbfs": -65.77420838317843
+      }
+    ],
+    "sample_rate": 48000,
+    "sha256": "7e1526de320872488316f575f2dc4f296fbb40b21720bf308d5a17a807aefe19"
+  },
+  "pcm_output": {
+    "peak_pcm16": 9,
+    "frames": 480000,
+    "sample_rate": 48000,
+    "channels": 1,
+    "sha256": "25d6486b0468bb2cd079ee1ba18c4cb4b6d2c7972a67fa224576a8ea51460d97",
+    "receipt_sha256": "3c758a086a2d498c37e75974b2f52db439c24a2757fead006dff5c73df364bec"
+  },
+  "interpretation": {
+    "observed": "The model receives finite nonzero conditioning and fixed-seed noise, then its eight original steps progressively approach the original silence latent. The final latent is byte-identical to the previously observed generated latent. Quiet authored audio persists before PCM conversion.",
+    "dcw": "Enabled configuration was observed, but the original captured stderr explicitly reports unavailable pytorch_wavelets and a no-op fallback; actual inter-step updates match unmodified Euler arithmetic to float32 rounding.",
+    "causal_limit": "This locates the quiet result in the original DiT denoising trajectory, but does not identify a defective parameter, checkpoint value, source pairing, or conditioning component. No gain, schedule, dtype, model, worker or quality gate was changed.",
+    "loaded_value_equality": "NOT_ATTESTED",
+    "quality": "NOT_ATTESTED",
+    "listening": "NOT_RUN",
+    "distribution": "NOT_CLEARED"
+  },
+  "artifact": {
+    "id": 15779891854,
+    "name": "ace-original-diffusion-d6bfef5adefb5fcb49e809aa336a95c3276261f5-1",
+    "size_in_bytes": 5069410,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15779891854",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15779891854/zip",
+    "expired": false,
+    "created_at": "2026-12-03T22:13:11Z",
+    "expires_at": "2026-12-10T22:13:09Z",
+    "updated_at": "2026-12-03T22:13:11Z",
+    "digest": "sha256:343634932ff1b669eba663db174c1ceb7ce45367875842cf0b45ddf1c6f278fc",
+    "workflow_run": {
+      "id": 47212496426,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/acestep-diffusion-causal-0eb9-20261203",
+      "head_sha": "d6bfef5adefb5fcb49e809aa336a95c3276261f5"
+    }
+  },
+  "prior_failed_observation": {
+    "run_id": 47205531805,
+    "conclusion": "FAIL",
+    "evidence_commit": "79d19e55b3734ce16edfe56bae6988404d8d8744"
+  },
+  "cheap_execution_proof": {
+    "run_id": 47211705556,
+    "passed": 40,
+    "evidence_commit": "0b1ecd116656df57ab6416774c2fba317906cabc"
+  },
+  "evidence": [
+    {
+      "path": "source-contract.json",
+      "bytes": 1210,
+      "sha256": "4ec6512080d932d5732bc76938f1d1746c919cc97254c2d161836bf2042bc1ec"
+    },
+    {
+      "path": "source.json",
+      "bytes": 178,
+      "sha256": "f3baa31c1a0b82050c32dc3bb88f57100933a16dbd6f650fcc91a948bfafdad0"
+    },
+    {
+      "path": "initial-resources.json",
+      "bytes": 286,
+      "sha256": "a77f6828016645897eaf3a597aed522e02b945bade818a199c269798ba927346"
+    },
+    {
+      "path": "execution-contracts.json",
+      "bytes": 5641,
+      "sha256": "ee2c0770328b09bcc9e3bbadc573b0a97896ac8496398e1a63de5bd206e8143c"
+    },
+    {
+      "path": "native-imports.json",
+      "bytes": 66637,
+      "sha256": "5e3c1a4660784ce57c94700d794db8a3d2f85c35eff0c82d03c6541fa18b42e3"
+    },
+    {
+      "path": "pcm-files.json",
+      "bytes": 531,
+      "sha256": "b9fe2958d61f59668f052be79793dbaecc96645c86cdefdbf3017cc1bfc5f430"
+    },
+    {
+      "path": "imports-firewall.json",
+      "bytes": 7693,
+      "sha256": "f210e1c52daf8823885dad150d2650d1ca3135b02fa6cf1e9c3f375c6c38d188"
+    },
+    {
+      "path": "prepare-complete.json",
+      "bytes": 581,
+      "sha256": "d72a12b9927936f40e4cdafb86b2366d1b28c85f1ef1def593d135fca177268d"
+    },
+    {
+      "path": "actual-inference.json",
+      "bytes": 20304,
+      "sha256": "2b8dbd86e81a783825da76c4f1d577f55f9025c30c23f428d43d41cf046fd564"
+    },
+    {
+      "path": "actual-worker-observations.json",
+      "bytes": 18235,
+      "sha256": "d18965a62fcd7c5936d96a1eb01bc24e5116b6392531255ab6f36e68ae84a036"
+    },
+    {
+      "path": "render-firewall.json",
+      "bytes": 7627,
+      "sha256": "5ddc67e2a86275d89c76d030b033da987eb30bb91c793d84943dfe011d8b5c67"
+    },
+    {
+      "path": "diffusion-authored/diffusion-child.json",
+      "bytes": 552712,
+      "sha256": "7343ecdbaf230c48f33920366ebf74641fd6f2e2a3a6d82acab5636f675a896e"
+    },
+    {
+      "path": "diffusion-authored/load-dit.json",
+      "bytes": 439641,
+      "sha256": "6901b9eee77ba73eb53849dacd6010b96ced459749b45e20ab7156774e4a5711"
+    },
+    {
+      "path": "diffusion-authored/load-text.json",
+      "bytes": 193095,
+      "sha256": "1ae7d06203e39c47d0aa6eb466687b8085bc8fc40bf6d141adeb6a1e17c9e6e2"
+    },
+    {
+      "path": "diffusion-observation.json",
+      "bytes": 654232,
+      "sha256": "bd79f9c4bfdc63278b45c4b949de95e9f0ba66358c500d8bb2c6e6871786b7f0"
+    }
+  ]
+}
