@@ -13,7 +13,7 @@ class Control:
         self.value, self.selection, self.options, self.enabled = '', -1, [], True
         self.focused = False
     def __getattr__(self, name):
-        if name in ('SetName', 'Add', 'Bind', 'SetSizer'):
+        if name in ('SetName', 'SetMinSize', 'Add', 'Bind', 'SetSizer'):
             return lambda *a, **k: None
         raise AttributeError(name)
     def SetValue(self, value): self.value = value
