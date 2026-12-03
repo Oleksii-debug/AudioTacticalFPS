@@ -1,0 +1,99 @@
+{
+  "schema": "resonance-local-audio-locale-static-review/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "date": "2026-12-03",
+  "base_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "candidate_commit": "3227e4c9560450bce1b8516aec2127644bebcaea",
+  "candidate_tree": "770f301251ac9b5619834c20a8742f0355351bfc",
+  "files": [
+    {
+      "path": "carr-library/packaging/setup_local_audio.py",
+      "before": "fe47eeaf6a6a0809edc5485a3d872943d18c87cf",
+      "after": "17dfb1082041956dc9f824204dff6dca385916bb"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalAudio.cmd",
+      "before": "95276c45e65191c6a5ccef371959bbe6fa6a2ba7",
+      "after": "ee9262a1e4204818ff6980489cb7b902df58cae7"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_AUDIO_SETUP.md",
+      "before": "c968f6003f70fa977536f805a9d1d15b32781f59",
+      "after": "26c3d62c8cb42a95f9633f08c755891d762cfdbe"
+    }
+  ],
+  "conclusion": "NO_CONCRETE_STATIC_BLOCKER_FOUND",
+  "checks": {
+    "security_functions_byte_identical": [
+      "_unique",
+      "_installation_root",
+      "inputs",
+      "_load_prepare",
+      "_default_output",
+      "_external_output",
+      "_remote_url",
+      "_opener",
+      "_archive_identity",
+      "_download",
+      "_require_windows"
+    ],
+    "changed_security_functions": [],
+    "locale_key_count": 22,
+    "locale_keys_identical": true,
+    "placeholder_mismatches": [],
+    "interpolated_callsite_keys": [
+      "version",
+      "output",
+      "download_url",
+      "download_size",
+      "local_archive",
+      "choose",
+      "failed"
+    ],
+    "all_required_interpolation_values_supplied": true,
+    "prepare_changes": "Optional language='en' parameter plus two progress print expressions only.",
+    "preserved_prepare_behavior": [
+      "Platform and external output boundary checks",
+      "Re-read pinned plan identity comparison after confirmation",
+      "Capacity admission, new destination and original archive identity checks",
+      "Existing preparer with verify_native=False",
+      "Runtime inventory revalidation and registration_changed=False return"
+    ],
+    "cli_default": "en",
+    "cmd_default_before_forwarded_user_arguments": "--interactive --language uk %*",
+    "explicit_cmd_en_override": "Last argparse --language value wins; forwarded --language en follows the default uk.",
+    "exact_confirmation": "YES",
+    "return_codes_preserved": {
+      "success_or_refusal": 0,
+      "error": 1,
+      "keyboard_interrupt": 130
+    },
+    "source_error_strings_and_type_preserved": true,
+    "cmd_original_interpreter_and_installation_marker_checks_preserved": true,
+    "cmd_exit_code_capture_preserved": true
+  },
+  "studio_handoff": {
+    "label_module_blob": "092ebabb394bd162a6c96ff03c59b109ed7cb53d",
+    "ui_init_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "actual_studio_blob": "d25931cb4536c98783d90a32d82e1317c807b44c",
+    "signature": "studio_text(language, message, **values)",
+    "pure_label_module": true,
+    "wx_import_required": false,
+    "labels": {
+      "Production": "Виробництво",
+      "Choose FFmpeg executable": "Вибрати виконуваний файл FFmpeg"
+    },
+    "exact_existing_ui_captions_reused": true
+  },
+  "existing_test_module": "carr-library/tests/packaging/test_local_audio_setup.py",
+  "existing_test_blob": "c0a32b7eea724a665e4218743fe1e3f0ced1b8da",
+  "execution": {
+    "compile": "NOT_RUN",
+    "focused_28": "NOT_RUN",
+    "uk_plan": "NOT_RUN",
+    "en_plan": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "reason": "Executor unavailable during this source review."
+  },
+  "requested_changes": []
+}

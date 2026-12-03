@@ -1,0 +1,60 @@
+{
+  "schema": "resonance-piper-asr-backup-harness-review/1",
+  "base_blob": "6a8249a5addaed69d795690d0d23b85ea07de75a",
+  "candidate_blob": "0a7695d750e44ffae60d830f237ceb8c1b1ac206",
+  "intended_file": "qualify_piper_asr_backup.py",
+  "product_source_reviewed": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "change_scope": {
+    "exact_replacements": 10,
+    "inverse_recovers_base": true,
+    "remote_readback_equal": true,
+    "library_initialized_before_prepare": true,
+    "prepare_uses_owned_piper_input_copy": true,
+    "complete_backup_in_owned_child": true,
+    "atomic_no_replace_detachment_of_owned_directories": true,
+    "fresh_root_restore": true,
+    "parent_independent_historical_reopen_after_child_cleanup": true,
+    "raw_job_records_verified": [
+      "job.json",
+      "job_config.json",
+      "job_status.json",
+      "execution.json",
+      "logs/completion-v1.json"
+    ],
+    "owned_inputs_rehashed": true,
+    "all_four_exports_and_receipt_byte_equal": true,
+    "original_library_and_input_copy_paths_absent_during_recovery": true,
+    "donor_piper_production_unchanged": true,
+    "no_engine_reinference_requested": true
+  },
+  "preserved_controls": {
+    "owned_process_outer_deadline_seconds": 660,
+    "actual_worker_deadline_seconds": 600,
+    "final_artifact_budget_bytes": 67108864,
+    "output_log_budget_bytes": 8388608,
+    "source_wheel_runtime_model_hash_guards": "unchanged",
+    "original_donor_input_pins": "unchanged",
+    "acoustic_quality": "NOT_QUALIFIED",
+    "windows": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "api_sources": {
+    "library_backup": "126bd51a1eb5d0e06b6268a4c5b552ece75b26f1",
+    "transcription_service": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+    "transcription_exports": "35453cca1df2aece925dc757cf977b818edf12b5",
+    "application": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+    "atomic_publisher": "39899fe69875b473fdce823efc2bf52fd90692cd"
+  },
+  "independent_review": {
+    "reviewer": "/root/release_state",
+    "result": "No concrete API/path/lifecycle blocker found; source review only."
+  },
+  "execution_prerequisites": [
+    "Rebind archived old application COMMIT, WHEEL_SHA and both454 package-count assertions to the actual final qualified installed wheel.",
+    "Rebind donor Piper production pins only after final production exists and is independently verified.",
+    "Compile actual candidate and run it after the Small matrix completes using the owned-child deadline and unchanged budgets.",
+    "Preserve actual FAIL or PASS without substituting source review for execution."
+  ],
+  "compile": "NOT_RUN",
+  "execution": "NOT_RUN"
+}

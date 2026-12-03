@@ -1,0 +1,163 @@
+{
+  "schema": "resonance-local-audio-setup-language-review/1",
+  "status": "SOURCE_REVIEWED_EXECUTION_NOT_RUN",
+  "base_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "candidate_commit": "3227e4c9560450bce1b8516aec2127644bebcaea",
+  "candidate_tree": "770f301251ac9b5619834c20a8742f0355351bfc",
+  "branch_head_still": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "changes": [
+    {
+      "path": "carr-library/packaging/setup_local_audio.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17dfb1082041956dc9f824204dff6dca385916bb"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalAudio.cmd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee9262a1e4204818ff6980489cb7b902df58cae7"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_AUDIO_SETUP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26c3d62c8cb42a95f9633f08c755891d762cfdbe"
+    }
+  ],
+  "helper_exact_inverse_transforms": [
+    {
+      "label": "Reuse actual installed Studio labels",
+      "before": "from carr_library.installation_lease import installed_entrypoint\n",
+      "after": "from carr_library.installation_lease import installed_entrypoint\nfrom carr_library.ui.studio_labels import studio_text\n"
+    },
+    {
+      "label": "Add two locale message tables",
+      "before": "\n\ndef _unique(items):",
+      "after": "\n\nMESSAGES = {\n    \"uk\": {\n        \"title\": \"Resonance: локальне налаштування FFmpeg FULL\",\n        \"version\": \"Версія: {version}; SHA-256 архіву: {sha256}\",\n        \"output\": \"Нова папка аудіокомпонентів поза програмою: {path}\",\n        \"download_url\": \"Джерело завантаження: {url}\",\n        \"download_size\": \"Розмір завантаження: {bytes} байтів.\",\n        \"local_archive\": \"Наявний локальний архів: {path}; завантаження не потрібне.\",\n        \"licenses\": \"Оригінальні ліцензії та документація залишаться разом з аудіокомпонентами.\",\n        \"no_upload\": \"Документи, голоси, облікові дані й налаштування бібліотек нікуди не надсилаються та не реєструються.\",\n        \"rights\": \"Ця локальна підготовка не надає дозволу на подальше розповсюдження аудіокомпонентів.\",\n        \"downloading\": \"Завантажую перевірений публічний архів FULL...\",\n        \"preparing\": \"Перевіряю та готую локальні аудіокомпоненти...\",\n        \"plan\": \"Це лише план: архів не завантажується, папка аудіокомпонентів не створюється.\",\n        \"actions\": \"Додайте --interactive для підтвердження або --download для явного запуску підготовки без запиту.\",\n        \"confirm\": \"Введіть YES, щоб підготувати саме ці локальні аудіокомпоненти: \",\n        \"cancelled\": \"Скасовано до завантаження та підготовки аудіокомпонентів.\",\n        \"prepared\": \"Файли підготовлено й перевірено. Аудіопрограми ще не запускалися.\",\n        \"choose\": \"Відкрийте аудіостудію, вкладку «{production}», потім «{choose}»:\",\n        \"keep\": \"Збережіть усю папку аудіокомпонентів. FFprobe розташовано поруч із FFmpeg:\",\n        \"no_confirmation\": \"Скасовано: підтвердження не отримано.\",\n        \"interrupted\": \"\\nПідготовку перервано. Налаштування рушіїв не змінено; збережіть створену папку для перевірки.\",\n        \"failed\": \"Локальне налаштування аудіо не завершилося: {kind}: {error}\",\n        \"retained\": \"Налаштування рушіїв не змінено. Збережіть створені файли й виберіть нову папку результату.\",\n    },\n    \"en\": {\n        \"title\": \"Resonance: local FFmpeg FULL setup\",\n        \"version\": \"Version: {version}; archive SHA-256: {sha256}\",\n        \"output\": \"New external runtime folder: {path}\",\n        \"download_url\": \"Explicit download: {url}\",\n        \"download_size\": \"Download size: {bytes} bytes.\",\n        \"local_archive\": \"Existing local archive: {path}; no download.\",\n        \"licenses\": \"Original licenses and documents remain with the local runtime.\",\n        \"no_upload\": \"No documents, voices, credentials or library settings are sent or registered.\",\n        \"rights\": \"This local preparation does not authorize redistribution of the audio runtime.\",\n        \"downloading\": \"Downloading the reviewed public FULL archive...\",\n        \"preparing\": \"Verifying and preparing the existing local runtime...\",\n        \"plan\": \"Plan only: no archive is downloaded and no runtime folder is created.\",\n        \"actions\": \"Use --interactive to confirm this plan or --download for explicit unattended setup.\",\n        \"confirm\": \"Type YES to prepare this exact local runtime: \",\n        \"cancelled\": \"Cancelled before download or runtime preparation.\",\n        \"prepared\": \"The pinned files were prepared and verified. No audio program was executed.\",\n        \"choose\": \"Open Audio Studio, {production}, then {choose}:\",\n        \"keep\": \"Keep the entire runtime folder. FFprobe is beside FFmpeg:\",\n        \"no_confirmation\": \"Cancelled: no confirmation was received.\",\n        \"interrupted\": \"\\nInterrupted. Engine settings were not changed; retain any created folder for review.\",\n        \"failed\": \"Local audio setup failed: {kind}: {error}\",\n        \"retained\": \"No engine settings were changed. Retain any created files and choose a new output folder.\",\n    },\n}\n\n\ndef _text(language, key, **values):\n    return MESSAGES[language][key].format(**values)\n\n\ndef _unique(items):"
+    },
+    {
+      "label": "Keep direct preparation API default English",
+      "before": "def _prepare(output, record, *, archive=None):",
+      "after": "def _prepare(output, record, *, archive=None, language='en'):"
+    },
+    {
+      "label": "Download status only",
+      "before": "print('Downloading the reviewed public FULL archive...', flush=True)",
+      "after": "print(_text(language, 'downloading'), flush=True)"
+    },
+    {
+      "label": "Preparation status only",
+      "before": "print('Verifying and preparing the existing local runtime...', flush=True)",
+      "after": "print(_text(language, 'preparing'), flush=True)"
+    },
+    {
+      "label": "Localize plan while retaining all existing fields",
+      "before": "def _show_plan(record, output, archive):\n    print('Resonance: local FFmpeg FULL setup')\n    print('Version: ' + runtime.FFMPEG_VERSION + '; archive SHA-256: ' + record['sha256'])\n    print('New external runtime folder: ' + str(output))\n    if archive is None:\n        print('Explicit download: ' + record['url'])\n        print('Download size: ' + str(record['bytes']) + ' bytes.')\n    else:\n        print('Existing local archive: ' + str(archive) + '; no download.')\n    print('Original licenses and documents remain with the local runtime.')\n    print('No documents, voices, credentials or library settings are sent or registered.')\n    print('This local preparation does not authorize redistribution of the audio runtime.')\n",
+      "after": "def _show_plan(record, output, archive, *, language='en'):\n    print(_text(language, 'title'))\n    print(_text(language, 'version', version=runtime.FFMPEG_VERSION, sha256=record['sha256']))\n    print(_text(language, 'output', path=output))\n    if archive is None:\n        print(_text(language, 'download_url', url=record['url']))\n        print(_text(language, 'download_size', bytes=record['bytes']))\n    else:\n        print(_text(language, 'local_archive', path=archive))\n    print(_text(language, 'licenses'))\n    print(_text(language, 'no_upload'))\n    print(_text(language, 'rights'))\n"
+    },
+    {
+      "label": "Add explicit language selector",
+      "before": "    args = parser.parse_args(argv)\n",
+      "after": "    parser.add_argument('--language', choices=('uk', 'en'), default='en', help='Language of the setup instructions.')\n    args = parser.parse_args(argv)\n"
+    },
+    {
+      "label": "Plan locale",
+      "before": "        _show_plan(record, output, archive)",
+      "after": "        _show_plan(record, output, archive, language=args.language)"
+    },
+    {
+      "label": "Localized main message 0",
+      "before": "print('Plan only: no archive is downloaded and no runtime folder is created.')",
+      "after": "print(_text(args.language, 'plan'))"
+    },
+    {
+      "label": "Localized main message 1",
+      "before": "print('Use --interactive to confirm this plan or --download for explicit unattended setup.')",
+      "after": "print(_text(args.language, 'actions'))"
+    },
+    {
+      "label": "Localized main message 2",
+      "before": "input('Type YES to prepare this exact local runtime: ')",
+      "after": "input(_text(args.language, 'confirm'))"
+    },
+    {
+      "label": "Localized main message 3",
+      "before": "print('Cancelled before download or runtime preparation.')",
+      "after": "print(_text(args.language, 'cancelled'))"
+    },
+    {
+      "label": "Localized main message 4",
+      "before": "report = _prepare(output, record, archive=archive)",
+      "after": "report = _prepare(output, record, archive=archive, language=args.language)"
+    },
+    {
+      "label": "Localized main message 5",
+      "before": "print('The pinned files were prepared and verified. No audio program was executed.')",
+      "after": "print(_text(args.language, 'prepared'))"
+    },
+    {
+      "label": "Localized main message 6",
+      "before": "print('Open Audio Studio, Production, then Choose FFmpeg executable:')",
+      "after": "print(_text(args.language, 'choose', production=studio_text(args.language, 'Production'),\n                    choose=studio_text(args.language, 'Choose FFmpeg executable')))"
+    },
+    {
+      "label": "Localized main message 7",
+      "before": "print('Keep the entire runtime folder. FFprobe is beside FFmpeg:')",
+      "after": "print(_text(args.language, 'keep'))"
+    },
+    {
+      "label": "Localized main message 8",
+      "before": "print('Cancelled: no confirmation was received.')",
+      "after": "print(_text(args.language, 'no_confirmation'))"
+    },
+    {
+      "label": "Localized main message 9",
+      "before": "print('\\nInterrupted. Engine settings were not changed; retain any created folder for review.')",
+      "after": "print(_text(args.language, 'interrupted'))"
+    },
+    {
+      "label": "Localized main message 10",
+      "before": "print('Local audio setup failed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)",
+      "after": "print(_text(args.language, 'failed', kind=type(error).__name__, error=str(error)), file=sys.stderr)"
+    },
+    {
+      "label": "Localized main message 11",
+      "before": "print('No engine settings were changed. Retain any created files and choose a new output folder.', file=sys.stderr)",
+      "after": "print(_text(args.language, 'retained'), file=sys.stderr)"
+    }
+  ],
+  "cmd_exact_inverse_transforms": [
+    {
+      "before": "setlocal\n",
+      "after": "setlocal\nchcp 65001 >nul\n"
+    },
+    {
+      "before": "  echo Run Install.cmd in this folder first.\n",
+      "after": "  echo Спочатку запустіть Install.cmd у цій папці. / First run Install.cmd in this folder.\n"
+    },
+    {
+      "before": "  echo Installation is incomplete. Finish the reviewed install or Repair first.\n",
+      "after": "  echo Спочатку завершіть встановлення або відновлення. / First finish installation or Repair.\n"
+    },
+    {
+      "before": " --interactive %*\n",
+      "after": " --interactive --language uk %*\n"
+    },
+    {
+      "before": "if not \"%CARR_AUDIO_SETUP_EXIT%\"==\"0\" echo Local audio setup did not complete. The details are shown above.\n",
+      "after": "if not \"%CARR_AUDIO_SETUP_EXIT%\"==\"0\" echo Підготовка аудіо не завершилася; подробиці вище. / Audio setup did not complete; see details above.\n"
+    }
+  ],
+  "independent_review": "03002574a177fa253902d5b6791a5b031b7cca09",
+  "complete_tree_leaves_checked": 3109,
+  "all_runtime_python_unchanged": true,
+  "focused_existing_module": "carr-library/tests/packaging/test_local_audio_setup.py",
+  "execution": [
+    "Python compilation NOT_RUN",
+    "Existing complete28case module NOT_RUN",
+    "Bothlocale actual plan/refusal paths NOT_RUN",
+    "NativeWindows NOT_RUN"
+  ],
+  "scope": "Setup messages and actual Studio label handoff only. Exact YES, lock/hash/network/output/lease guards, returncodes and manual registration preserved. No full-product verdict."
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "resonance-studio-asr-backup-independent-static-review/1",
+  "date": "2026-12-03",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_harness_blob": "6a8249a5addaed69d795690d0d23b85ea07de75a",
+  "reviewed_harness_blob": "0a7695d750e44ffae60d830f237ceb8c1b1ac206",
+  "reviewed_api_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "conclusion": "NO_CONCRETE_STATIC_BLOCKER_FOUND",
+  "api_blobs": {
+    "carr-library/src/carr_library/library_backup.py": "126bd51a1eb5d0e06b6268a4c5b552ece75b26f1",
+    "carr-library/src/carr_library/transcription_service.py": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+    "carr-library/src/carr_library/transcription_state.py": "d7bb4b0556f57cb6cfd552e63fb9b409d8354a45",
+    "carr-library/src/carr_library/transcription_backup.py": "5f71327f637f25d6478d8bfbee47b87afebd812f",
+    "carr-library/src/carr_library/audio/jobs.py": "39899fe69875b473fdce823efc2bf52fd90692cd",
+    "carr-library/src/carr_library/application.py": "6366e63900e1e14d2590d4d24abed5ec606ce580"
+  },
+  "observations": [
+    "LibraryApp initializes the real complete-library schema before actual ASR preparation.",
+    "The prepared source provenance points to the newly owned piper-inputs copy; the supplied donor remains read-only and is not moved.",
+    "The five captured raw record names match the current service and historical verifier, and config/completion hashes bind their exact bytes.",
+    "create_backup returns the exact manifest SHA-256 and verify_backup independently checks the complete snapshot.",
+    "Both original owned directories are detached using publish_noreplace after ASR execution and backup guards have settled; destination siblings are required absent.",
+    "publish_noreplace supports ordinary directories and uses the existing no-replace native publication path with parent/stage identity checks.",
+    "restore_backup returns the fresh destination Path; restored definition and immutable retained inputs must exactly match the accepted originals.",
+    "Historical completed() reads only current retained bytes, interprets archived absolute strings as provenance, and does not activate the archived runtime.",
+    "Restored export receipt and all four formats must be byte-identical to the first accepted exports.",
+    "The parent waits for and stops its owned family before verifying and reopening only the restored library; original paths remain absent.",
+    "The donor Piper input hashes, outer 660-second deadline and 64-MiB preserved artifact bound are retained."
+  ],
+  "raw_record_paths": [
+    "job.json",
+    "job_config.json",
+    "job_status.json",
+    "execution.json",
+    "logs/completion-v1.json"
+  ],
+  "required_before_execution": {
+    "application_commit_rebind": "The harness still intentionally pins application1ae9; bind to the selected final commit.",
+    "wheel_rebind": "Replace the old640 wheel hash only with the actually built and independently source-verified final wheel hash.",
+    "declared_python_rebind": "Both454 inventory fields must use the verified current457-file inventory.",
+    "piper_provenance": "Keep the explicit640 provenance/pins when using the originally selected preserved640 master; do not relabel that audio as a newer Studio run."
+  },
+  "execution": {
+    "compile": "NOT_RUN",
+    "installed_actual_asr": "NOT_RUN",
+    "complete_backup_restore": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "reason": "Executor unavailable; this is a source-level review, not a runtime result."
+  },
+  "requested_semantic_changes": []
+}
