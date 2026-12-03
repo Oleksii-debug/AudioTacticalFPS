@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: res09-madlad-finalization-${{ github.ref_name }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref_name == 'res09/madlad-finalization-audit-20261203' }}
 jobs:
   runtime:
     if: github.ref_name == 'res09/madlad-finalization-20261203'
@@ -200,7 +200,7 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-redirs 4 --max-time 120 --max-filesize 104857600 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/$ARTIFACT_ID/zip" -o "$GITHUB_WORKSPACE/model-artifact-audit/original-model-evidence.zip"
           cd product/carr-library
-          PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/res09_historical_audit" "$RUNNER_TEMP/model-audit-env/bin/python" "$GITHUB_WORKSPACE/model-artifact-audit/audit-source.py" "$GITHUB_WORKSPACE/model-artifact-audit/original-model-evidence.zip" 2>&1 | tee "$GITHUB_WORKSPACE/model-artifact-audit/audit.log"
+          PYTHONPATH="$PWD:$PWD/src:$PWD/scripts:$PWD/scripts/res09_historical_audit" "$RUNNER_TEMP/model-audit-env/bin/python" "$GITHUB_WORKSPACE/model-artifact-audit/audit-source.py" "$GITHUB_WORKSPACE/model-artifact-audit/original-model-evidence.zip" 2>&1 | tee "$GITHUB_WORKSPACE/model-artifact-audit/audit.log"
       - name: Preserve independently audited original evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
