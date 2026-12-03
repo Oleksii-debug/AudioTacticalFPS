@@ -34,6 +34,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
+      SOURCE_DATE_EPOCH: '0'
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -2007,6 +2008,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
+      SOURCE_DATE_EPOCH: '0'
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -2423,9 +2425,16 @@ jobs:
           pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
           require(len(pins) == 55 and pins['numpy'][0] == '2.3.5' and pins['py3langid'][0] == '0.4.0',
                   'The transferable FULL profile requires its reviewed 55-pin inventory.')
-          require(original_files.get('runtime-sbom.cdx.json') ==
-                  hashlib.sha256((project / 'packaging/windows-semantic-sbom.cdx.json').read_bytes()).hexdigest(),
-                  'The FULL profile must retain the exact matching SBOM.')
+          base_sbom_raw = (project / 'packaging/windows-semantic-sbom.cdx.json').read_bytes()
+          base_sbom = builder.load_runtime_sbom(base_sbom_raw)
+          builder.validate_runtime_sbom(base_sbom, pins)
+          spelling = builder.spellcheck_snapshot(core / 'wheelhouse' / builder.SPELLCHECK_NAME)
+          runtime_sbom_raw = builder.spellcheck_sbom_bytes(base_sbom, spelling)
+          runtime_sbom_sha256 = hashlib.sha256(runtime_sbom_raw).hexdigest()
+          base_sbom_sha256 = hashlib.sha256(base_sbom_raw).hexdigest()
+          require(original_files.get('runtime-sbom.cdx.json') == runtime_sbom_sha256 and
+                  hashlib.sha256((core / 'runtime-sbom.cdx.json').read_bytes()).hexdigest() == runtime_sbom_sha256,
+                  'The FULL profile must retain its exact 55-component SBOM extended by the reviewed code-only spelling component.')
           require(original_files.get('models/MODEL_LICENSE.txt') ==
                   hashlib.sha256((project / 'packaging/MODEL_LICENSE.txt').read_bytes()).hexdigest(),
                   'The model must retain the current reviewed attribution and complete license.')
@@ -2549,6 +2558,9 @@ jobs:
               transferred_manifest_sha256=core_digest,
               locally_prepared_manifest_sha256=prepared_digest,
               first_party_wheel_sha256=proof['wheel_sha256'], third_party_dependencies=len(pins),
+              runtime_sbom_sha256=runtime_sbom_sha256, base_runtime_sbom_sha256=base_sbom_sha256,
+              base_runtime_components=len(pins), sealed_runtime_components=len(pins) + 1,
+              spellcheck_wheel_sha256=builder.SPELLCHECK_SHA256,
               transferred_files=len(original_files), local_native_files=len(extra),
               every_transferred_file_identical_in_tested_installation=True,
               shipped_setup_help=setup_help,
@@ -2608,6 +2620,9 @@ jobs:
               source_commit=commit, source_tree=source_manifest['source_tree'],
               installer='ResonanceSetup.exe', setup_sha256=setup_digest, setup_bytes=setup_size,
               bundle_manifest_sha256=core_digest, first_party_wheel_sha256=proof['wheel_sha256'],
+              runtime_sbom_sha256=runtime_sbom_sha256, base_runtime_sbom_sha256=base_sbom_sha256,
+              base_runtime_components=len(pins), sealed_runtime_components=len(pins) + 1,
+              spellcheck_wheel_sha256=builder.SPELLCHECK_SHA256,
               model_manifest_sha256=original_files['models/minilm-manifest.json'],
               native_launcher_sha256=original_files['ResearchLibrary.exe'],
               actual_standard_lifecycle='PASS', ordinary_native_launch='PASS',
