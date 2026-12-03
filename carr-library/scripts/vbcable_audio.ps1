@@ -203,6 +203,10 @@ function Wait-VbCableSettlement($Child, [string]$ResponsePath, [string]$RequestP
         $exited = $false
         try { $exited = $Child.WaitForExit(100) }
         catch { if ($null -eq $firstFailure) { $firstFailure = $_ } }
+        if ($watch.Elapsed.TotalSeconds -ge $DiagnosticSeconds -and $null -eq $firstFailure) {
+            try { throw [TimeoutException]::new('The owned prerequisite exceeded its diagnostic deadline; its native cleanup is retained.') }
+            catch { $firstFailure = $_ }
+        }
         if ($exited) {
             $settlement = $null
             try { $settlement = Get-VbCableSettlement $ResponsePath $RequestPath $Bridge }
@@ -215,10 +219,6 @@ function Wait-VbCableSettlement($Child, [string]$ResponsePath, [string]$RequestP
                 }
                 return [pscustomobject]@{ Settlement = $settlement; Failure = $firstFailure }
             }
-        }
-        if ($watch.Elapsed.TotalSeconds -ge $DiagnosticSeconds -and $null -eq $firstFailure) {
-            try { throw [TimeoutException]::new('The owned prerequisite exceeded its diagnostic deadline; its native cleanup is retained.') }
-            catch { $firstFailure = $_ }
         }
         if ($null -ne $firstFailure -and -not $pendingRecorded) {
             Write-Warning ('Retaining the bridge and prerequisite file locks until exact native settlement: ' + $firstFailure.Exception.Message)

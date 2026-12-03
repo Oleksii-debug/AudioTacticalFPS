@@ -405,6 +405,14 @@ try {
             Assert-True $script:heldMember.CanRead 'Caller still owns its lock at the settlement boundary'
             $marker = [IO.File]::ReadAllText((Join-Path $script:work 'vbcable-cleanup-pending.json')) | ConvertFrom-Json
             Assert-Equal 'SETTLED' $marker.status 'Only the actual witness clears retained cleanup'
+            $lateChild = [pscustomobject]@{}
+            $lateChild | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value {
+                param([int]$Milliseconds)
+                Start-Sleep -Milliseconds 40
+                return $true
+            }
+            $late = Wait-VbCableSettlement $lateChild $script:responseFixture $script:requestFixture $script:bridgeFixture .02
+            Assert-True ($null -ne $late.Failure -and $late.Failure.Exception -is [TimeoutException]) 'First poll crossing the deadline cannot become PASS'
         } finally { $WarningPreference = $oldWarning; $script:heldMember.Dispose() }
     }
     Invoke-Contract 'An exited bridge without its settlement witness cannot release the parent scope' {
