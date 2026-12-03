@@ -1,0 +1,126 @@
+{
+  "schema": "res02-omnivoice-qualified-producer-consumer-rebind/1",
+  "observed_utc": "2026-12-03T16:12:53.045Z",
+  "parent": "644b21b674e392fa2177827ad5a91b2e59cfc3ca",
+  "parent_tree": "b7b2c0d46d8bf3144147f01ab49e9eb7b92096df",
+  "publication": "UNREFERENCED",
+  "source_review": "PENDING_PEER_REVIEW",
+  "source_execution": "NOT_RUN",
+  "native_inference": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "product_runtime_admission": "NOT_GRANTED",
+  "producer": {
+    "commit": "dcdf454a207f839ebf4d53418222d64097c25526",
+    "tree": "eaca6c6e041835a1a0bc31f66174be4f71f673de",
+    "run": 47145374195,
+    "attempt": 1,
+    "native_job": 144392351393,
+    "conclusion": "success",
+    "proof": "7e6b86400c1a8e3b33c54ccc8635f9c92a92a689",
+    "artifact": {
+      "id": 15747965505,
+      "name": "res02-omnivoice-cpu-observations-dcdf454a207f839ebf4d53418222d64097c25526",
+      "bytes": 3996960,
+      "sha256": "d1641ed1b83b34d0108917815dbce6c969270a4d501fb048f2e735418bbc0e41",
+      "digest_scope": "Authenticated API metadata observed; consumer download/hash remains required."
+    },
+    "dll": {
+      "bytes": 2370048,
+      "sha256": "b119b3335bb17a4d16971ccf6165e32b7981a7f3f01b6a44210817d4c7765665",
+      "raw_two_build_equality": "MATCH"
+    }
+  },
+  "product": {
+    "commit": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+    "tree": "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c",
+    "source": "c0bbd74f553e238af8c39d2030144f75dd8e7620"
+  },
+  "abi": {
+    "blob": "851e13bba8a8700dc4cab3e64d1949ed6291a5b2",
+    "source": "Exact qualified dcdf observer; eager and package-delay imports required, System32 declared-delay edges observed separately, candidate normal load and native ABI remain mandatory."
+  },
+  "source_helper": {
+    "source": "Exact dcdf helper except the exact already-reviewed consumer product_binding/source_admission block from644.",
+    "expected_product_api_preserved": true,
+    "default_product": "4fb660975d74a13e4d20b484bfb60d2715fb83b4"
+  },
+  "gate": {
+    "complete_modules": 5,
+    "methods": [
+      39,
+      22,
+      27,
+      25,
+      28
+    ],
+    "total": 141,
+    "skips_allowed": 0,
+    "workflow_changed": false,
+    "model_worker_changed": false,
+    "model_and_reference_pins_changed": false
+  },
+  "receivers": {
+    "inherited_workflows": 63,
+    "all_inherited_blobs_equal_prior_audit": true,
+    "own_workflow_blob": "41ed13f4804159e5307737391e8822b0c0787937",
+    "source_branch": {
+      "name": "verification/res02-omnivoice-cpu-inference-contracts-20261203",
+      "observed_head": "644b21b674e392fa2177827ad5a91b2e59cfc3ca",
+      "open_pull_requests": []
+    },
+    "native_branch": {
+      "name": "verification/res02-omnivoice-cpu-inference-20261203",
+      "observation": "404_NOT_FOUND",
+      "open_pull_requests": []
+    },
+    "only_matching_push_receiver": ".github/workflows/res02-omnivoice-cpu-inference.yml",
+    "freshness_required_before_publication": true
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/prepare_res02_omnivoice_cpu.py",
+      "bytes": 43878,
+      "sha256": "3a9671d9c54012181d57216cb3ac0d84efd0f0dd26b44e42f29e647eb047d26a"
+    },
+    {
+      "path": "carr-library/scripts/res02_omnivoice_cpu_abi.py",
+      "bytes": 12701,
+      "sha256": "78f9016b4d230cbc68d914b2ba6ce2724de32cba4f6f645aeb4ea0c5fb44dc33"
+    },
+    {
+      "path": "carr-library/scripts/qualify_res02_omnivoice_cpu_inference.py",
+      "bytes": 39691,
+      "sha256": "1e9197a119537034c77f0506547927a1413fb44aab4f6379eeecccf7625a8b51"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res02_omnivoice_cpu_producer.py",
+      "bytes": 37670,
+      "sha256": "c91eeb2a2d0e4e2796fad2cc609b184d60d1d97baec6a7bd135ceb5b21f197fb"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res02_omnivoice_cpu_inference.py",
+      "bytes": 34937,
+      "sha256": "4c4b7490e2cd71d3b762d2990dd8a13b6e2a7ac2ed7c2f47062a98fc32907ad3"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/fourth-pe-refusal/pe-observation.json",
+      "bytes": 1363,
+      "sha256": "25dac7cb78fd94bea266f55313116682708937e7978ac208b270015e92b34b79"
+    },
+    {
+      "path": "carr-library/docs/OMNIVOICE_CPU_INFERENCE_QUALIFICATION.md",
+      "bytes": 10387,
+      "sha256": "5ebddaa8a883ce510e31605159c5b4b124997ca17ec6917b67522243a421c9ec"
+    }
+  ],
+  "tests": {
+    "new_methods": 0,
+    "existing_methods": 141,
+    "meaningful_extensions": [
+      "Refuse observed-artifact ID, size or valid-lowercase digest substitution.",
+      "Refuse runtime bytes/hash differing from measured identity despite internally consistent original-looking receipts.",
+      "Preserve original different-source rejection now that both real producer/consumer use4fb.",
+      "Retain exact latest39 source/PE/ABI contracts and original PE-refusal fixture."
+    ]
+  }
+}

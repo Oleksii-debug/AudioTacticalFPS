@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import ast
+import base64
 import copy
 import hashlib
 import importlib.util
@@ -264,7 +266,9 @@ class Boundaries(unittest.TestCase):
 
     def test_success_settles_family_before_log_streams_close(self):
         command, events, streams, _ = self.commands()
-        path = self.invoke(command)
+        with mock.patch('builtins.print') as emitted:
+            path = self.invoke(command)
+        emitted.assert_not_called()
         self.assertEqual(events, ['spawn', 'poll', 'stop'])
         self.assertTrue(all(stream.closed for stream in streams))
         self.assertEqual(path.read_bytes(), b'full original output\n')
@@ -313,13 +317,15 @@ class Boundaries(unittest.TestCase):
     def test_primary_failure_survives_cleanup_and_receipt_failures(self):
         first = ValueError('first operation failure')
         command, events, _, _ = self.commands(poll_error=first, stop_error=OSError('stop diagnostic'))
-        with mock.patch.object(producer, 'write_json', side_effect=OSError('receipt failed')):
+        with mock.patch.object(producer, 'write_json', side_effect=OSError('receipt failed')), \
+                mock.patch('builtins.print', side_effect=OSError('primary log failed')):
             with self.assertRaises(ValueError) as caught:
                 self.invoke(command)
         self.assertIs(caught.exception, first)
         self.assertIn('stop', events)
         self.assertTrue(any('stop diagnostic' in note for note in first.__notes__))
         self.assertTrue(any('receipt failed' in note for note in first.__notes__))
+        self.assertTrue(any('primary log failed' in note for note in first.__notes__))
 
     def test_pending_cleanup_is_settled_before_stream_release_and_still_fails(self):
         command, events, streams, Pending = self.commands()
@@ -337,12 +343,54 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(command.rows[0]['status'], 'FAIL')
 
     def test_nonzero_exit_retains_original_full_log_and_cannot_pass(self):
-        command, events, _, _ = self.commands(code=7)
-        with self.assertRaisesRegex(RuntimeError, 'status 7'):
-            self.invoke(command)
+        command, events, streams, _ = self.commands(code=7)
+        start, stop, settle, pending = command.helpers
+        stderr = b'\xff\xfe original non-UTF8 compiler output\r\n'
+        def with_stderr(*args, **kwargs):
+            child = start(*args, **kwargs)
+            kwargs['stderr'].write(stderr)
+            return child
+        command.helpers = with_stderr, stop, settle, pending
+        output = io.StringIO()
+        with mock.patch('sys.stdout', output):
+            with self.assertRaisesRegex(RuntimeError, 'status 7'):
+                self.invoke(command)
         self.assertEqual(command.rows[0]['exit_code'], 7)
         self.assertIn('stop', events)
-        self.assertEqual((self.root / 'logs/00-synthetic.stdout.log').read_bytes(), b'full original output\n')
+        self.assertTrue(all(stream.closed for stream in streams))
+        out_path = self.root / 'logs/00-synthetic.stdout.log'
+        err_path = self.root / 'logs/00-synthetic.stderr.log'
+        self.assertEqual(out_path.read_bytes(), b'full original output\n')
+        self.assertEqual(err_path.read_bytes(), stderr)
+        lines = output.getvalue().splitlines()
+        self.assertEqual(len(lines), 1)
+        prefix = 'OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC '
+        self.assertTrue(lines[0].startswith(prefix))
+        observed = json.loads(lines[0][len(prefix):])
+        self.assertEqual(observed['command']['status'], 'FAIL')
+        self.assertEqual(observed['command']['exit_code'], 7)
+        stdout = observed['streams']['stdout']
+        self.assertEqual(stdout, dict(path=out_path.name, bytes=21,
+            sha256=hashlib.sha256(b'full original output\n').hexdigest(),
+            content_status='FULL_UTF8', text='full original output\n'))
+        error = observed['streams']['stderr']
+        self.assertEqual(error['content_status'], 'FULL_BASE64')
+        self.assertEqual(base64.b64decode(error['base64'], validate=True), stderr)
+        self.assertEqual(error['bytes'], len(stderr))
+        self.assertEqual(error['sha256'], hashlib.sha256(stderr).hexdigest())
+        # A larger original remains untouched and fully hashed, but its body
+        # is not copied into an unbounded primary log.
+        with mock.patch.object(producer, 'MAX_PRIMARY_DIAGNOSTIC', 4):
+            bounded = producer.command_log_observation(out_path)
+        self.assertEqual(bounded, dict(path=out_path.name, bytes=21,
+            sha256=stdout['sha256'], content_status='NOT_EMITTED_SIZE_BOUND'))
+        self.assertEqual(out_path.read_bytes(), b'full original output\n')
+        # One unavailable observation must not hide the other original stream.
+        with mock.patch('sys.stdout', io.StringIO()) as destination:
+            producer.emit_failed_command_diagnostic(command.rows[0], self.root / 'absent.log', err_path)
+        partial = json.loads(destination.getvalue()[len(prefix):])
+        self.assertEqual(partial['streams']['stdout']['content_status'], 'OBSERVATION_FAILED')
+        self.assertEqual(partial['streams']['stderr']['sha256'], error['sha256'])
 
     def test_log_bound_failure_still_settles_process(self):
         command, events, _, _ = self.commands()
@@ -362,6 +410,19 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(image['imports'], ['kernel32.dll'])
         self.assertEqual(set(image['exports']), pe.EXPECTED_EXPORTS)
         self.assertEqual(image['machine'], 'x86_64')
+        with mock.patch.object(producer, 'command_log_observation') as observation:
+            self.assertIs(producer.require_observed_runtime(image, self.root / 'not-created.json'), image)
+        observation.assert_not_called()
+        original = json.loads((SCRIPTS.parent / 'docs/evidence/res02-omnivoice-cpu-source-20261203/'
+            'fourth-pe-refusal/pe-observation.json').read_bytes())
+        self.assertEqual(original['subsystem'], 2)
+        self.assertTrue(original['dll'])
+        self.assertEqual(original['dll_characteristics'], 0x160)
+        self.assertEqual(set(original['exports']), pe.EXPECTED_EXPORTS)
+        self.assertEqual(original['ordinal_only_exports'], 0)
+        self.assertEqual(original['delayed_imports'], [])
+        with self.assertRaisesRegex(ValueError, 'ABI export contract'):
+            pe.require_runtime(original)
 
     def test_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected(self):
         cases = [bytes(pe_image())[:64]]
@@ -399,6 +460,44 @@ class Boundaries(unittest.TestCase):
         image['exports'].pop('ov_version')
         with self.assertRaisesRegex(ValueError, 'ABI export contract'):
             pe.require_runtime(image)
+        path = self.root / 'pe-observation.json'
+        producer.write_json(path, image)
+        original = path.read_bytes()
+        output = io.StringIO()
+        with mock.patch('sys.stdout', output):
+            with self.assertRaisesRegex(ValueError, 'ABI export contract'):
+                producer.require_observed_runtime(image, path)
+        prefix = 'OMNIVOICE_REJECTED_PE_DIAGNOSTIC '
+        line = output.getvalue()
+        self.assertTrue(line.startswith(prefix))
+        recorded = json.loads(line[len(prefix):])
+        observed = recorded['observation']
+        self.assertEqual(observed['bytes'], len(original))
+        self.assertEqual(observed['sha256'], hashlib.sha256(original).hexdigest())
+        self.assertEqual(observed['text'].encode('utf-8'), original)
+        self.assertEqual(observed['content_status'], 'FULL_UTF8')
+        self.assertEqual(json.loads(observed['text']), image)
+        self.assertEqual(recorded['error_type'], 'ValueError')
+        self.assertEqual(path.read_bytes(), original)
+        for boundary in ('observe', 'print'):
+            with self.subTest(boundary=boundary):
+                first = ValueError('original exact PE refusal')
+                target = (mock.patch.object(producer, 'command_log_observation',
+                                             side_effect=OSError('observer fault'))
+                          if boundary == 'observe'
+                          else mock.patch('builtins.print', side_effect=OSError('print fault')))
+                with mock.patch.object(producer, 'require_runtime', side_effect=first), target:
+                    with self.assertRaises(ValueError) as raised:
+                        producer.require_observed_runtime(image, path)
+                self.assertIs(raised.exception, first)
+                self.assertTrue(any('diagnostic failure' in note for note in first.__notes__))
+        with mock.patch.object(producer, 'MAX_PRIMARY_DIAGNOSTIC', 1), mock.patch('sys.stdout', io.StringIO()) as output:
+            with self.assertRaisesRegex(ValueError, 'ABI export contract'):
+                producer.require_observed_runtime(image, path)
+            bounded = json.loads(output.getvalue()[len(prefix):])['observation']
+        self.assertEqual(bounded['content_status'], 'NOT_EMITTED_SIZE_BOUND')
+        self.assertEqual(bounded['sha256'], hashlib.sha256(original).hexdigest())
+        self.assertNotIn('text', bounded)
 
     def test_dependency_graph_visits_transitive_system_edges_and_cycles(self):
         paths = {name: self.root / name for name in ('libomnivoice.dll', 'kernel32.dll', 'ntdll.dll')}
@@ -407,20 +506,67 @@ class Boundaries(unittest.TestCase):
         edges = {'libomnivoice.dll': ['kernel32.dll'], 'kernel32.dll': ['ntdll.dll'],
                  'ntdll.dll': ['kernel32.dll']}
         def inspect(path):
-            return dict(name=path.name, imports=edges[path.name], delayed_imports=[], sha256=producer.digest(path))
+            return dict(name=path.name, imports=edges[path.name],
+                delayed_imports=['optional-os.dll'] if path.name == 'kernel32.dll' else [],
+                bytes=path.stat().st_size, sha256=producer.digest(path))
+        resolve = mock.Mock(side_effect=lambda name: paths[name])
         result = abi.dependency_closure(paths['libomnivoice.dll'],
-                resolve_system=lambda name: paths[name], inspector=inspect)
+                resolve_system=resolve, inspector=inspect)
         self.assertEqual({Path(row['path']).name for row in result['files']}, set(paths))
         self.assertEqual(len(result['edges']), 3)
+        self.assertEqual(result['system_delay_declarations'], [{
+            'source': str(paths['kernel32.dll']), 'name': 'optional-os.dll',
+            'parent_bytes': paths['kernel32.dll'].stat().st_size,
+            'parent_sha256': producer.digest(paths['kernel32.dll']), 'kind': 'delay',
+            'status': 'SYSTEM32_DELAY_DECLARED_NOT_EXPLICITLY_LOADED'}])
+        self.assertNotIn('optional-os.dll', [call.args[0] for call in resolve.call_args_list])
+        self.assertEqual(result['native_loader_transitive_attempts'], 'NOT_OBSERVED')
+        self.assertEqual({Path(row['path']).name: row['source_kind'] for row in result['files']},
+            {'libomnivoice.dll': 'package', 'kernel32.dll': 'system32', 'ntdll.dll': 'system32'})
 
     def test_unresolved_system_dependency_is_not_reclassified_as_complete(self):
-        path = self.root / 'libomnivoice.dll'
-        path.write_bytes(b'synthetic')
-        def inspect(selected):
-            return dict(imports=['unexpected.dll'], delayed_imports=[])
-        with self.assertRaisesRegex(ValueError, 'outside'):
-            abi.dependency_closure(path, inspector=inspect,
-                resolve_system=mock.Mock(side_effect=ValueError('outside System32')))
+        root, system = self.root / 'libomnivoice.dll', self.root / 'kernel32.dll'
+        root.write_bytes(b'synthetic runtime')
+        system.write_bytes(b'synthetic system')
+        for source_kind, kind in (('package', 'eager'), ('package', 'delay'), ('system32', 'eager')):
+            parent = root if source_kind == 'package' else system
+            first = ValueError('outside System32')
+            def inspect(path):
+                direct = ['kernel32.dll'] if path == root and source_kind == 'system32' else []
+                delayed = []
+                if path == parent:
+                    (direct if kind == 'eager' else delayed).append('unexpected.dll')
+                return dict(imports=direct, delayed_imports=delayed,
+                    bytes=path.stat().st_size, sha256=producer.digest(path))
+            def resolve(name):
+                if name == 'kernel32.dll':
+                    return system
+                raise first
+            with self.subTest(source_kind=source_kind, kind=kind):
+                with mock.patch('sys.stdout', io.StringIO()) as output:
+                    with self.assertRaisesRegex(ValueError, 'outside') as caught:
+                        abi.dependency_closure(root, inspector=inspect, resolve_system=resolve)
+                self.assertIs(caught.exception, first)
+                prefix = 'OMNIVOICE_DEPENDENCY_EDGE_FAILURE '
+                frame = json.loads(output.getvalue()[len(prefix):])
+                self.assertEqual(frame['source'], str(parent))
+                self.assertEqual(frame['source_kind'], source_kind)
+                self.assertEqual(frame['import_kind'], kind)
+                self.assertEqual(frame['imported'], 'unexpected.dll')
+                self.assertEqual(frame['parent_sha256'], producer.digest(parent))
+                self.assertEqual(frame['parent_bytes'], parent.stat().st_size)
+                with mock.patch('builtins.print', side_effect=OSError('observer output failed')):
+                    with self.assertRaises(ValueError) as retained:
+                        abi.dependency_closure(root, inspector=inspect, resolve_system=resolve)
+                self.assertIs(retained.exception, first)
+                self.assertIn('observer output failed', '\n'.join(first.__notes__))
+        def oversized(path):
+            return dict(imports=['kernel32.dll'] if path == root else [],
+                delayed_imports=[] if path == root else ['optional-os.dll'] * 4096,
+                bytes=path.stat().st_size, sha256=producer.digest(path))
+        with self.assertRaisesRegex(ValueError, 'edge bound'):
+            abi.dependency_closure(root, inspector=oversized,
+                                   resolve_system=lambda name: system)
 
     def test_independent_x64_layout_oracle_covers_tail_and_callbacks(self):
         value = abi.expected_layout()
@@ -465,8 +611,41 @@ class Boundaries(unittest.TestCase):
         toolchain = producer.toolchain_text(self.root / 'zig.exe', self.root / 'source')
         self.assertIn('CMAKE_CXX_COMPILER_ARG1 c++', toolchain)
         self.assertIn('<CMAKE_AR> ar qc', producer.platform_rules_text())
-        self.assertIn('-march=x86-64 -mtune=generic', toolchain)
+        # Zig's CPU/feature parser splits at '-' before LLVM receives a model.
+        # Its exact x86_64 model maps to LLVM's x86-64; pass Zig's spelling
+        # for both selectors instead of the already-observed rejected aliases.
+        self.assertEqual(toolchain.count('-march=x86_64 -mtune=x86_64'), 2)
+        for language in ('C', 'CXX'):
+            flags = next(line for line in toolchain.splitlines()
+                         if line.startswith('set(CMAKE_' + language + '_FLAGS_INIT '))
+            self.assertIn('-march=x86_64 -mtune=x86_64', flags)
+        self.assertNotIn('-march=x86-64', toolchain)
+        self.assertNotIn('-mtune=x86-64', toolchain)
+        self.assertNotIn('-mtune=generic', toolchain)
         self.assertNotIn('-march=native', toolchain)
+        self.assertNotIn('-mtune=native', toolchain)
+        # Zig's actual COFF parser accepts -Brepro, not GNU timestamp switches.
+        # Preserve the same deterministic-link and PE protection request for
+        # both the shared runtime and CMake's executable/compiler checks.
+        # The actual first DLL used subsystem2. Explicit console selection
+        # satisfies the unchanged strict subsystem3 runtime/layout contract.
+        linker_flags = '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console,--strip-debug'
+        self.assertEqual(toolchain.count(linker_flags), 2)
+        for kind in ('SHARED', 'EXE'):
+            self.assertIn('set(CMAKE_' + kind + '_LINKER_FLAGS_INIT "'
+                          + linker_flags + '")', toolchain)
+        self.assertNotIn('--no-insert-timestamp', toolchain)
+        # The original DLLs differed only in PDB-derived GUID/timestamp
+        # metadata. Omit debug generation while linking each release output;
+        # never patch or normalize the produced DLL bytes to pass equality.
+        self.assertEqual(toolchain.count('--strip-debug'), 2)
+        module = ast.parse(Path(producer.__file__).read_text(encoding='utf-8'))
+        build_one = next(node for node in module.body
+                         if isinstance(node, ast.FunctionDef) and node.name == 'build_one')
+        linker_literals = [node.value for node in ast.walk(build_one)
+                           if isinstance(node, ast.Constant) and isinstance(node.value, str)
+                           and node.value.startswith('-Wl,')]
+        self.assertEqual(linker_literals, [linker_flags])
 
     def test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization(self):
         zig, source = self.root / 'tool with spaces/zig.exe', self.root / 'build-a/source'

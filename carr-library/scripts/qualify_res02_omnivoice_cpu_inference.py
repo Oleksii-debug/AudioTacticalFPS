@@ -36,16 +36,22 @@ from res02_omnivoice_cpu_abi import verify_layout
 from res02_omnivoice_cpu_pe import inspect_file, require_runtime
 
 REPOSITORY = 'Oleksii-debug/AudioTacticalFPS'
-PRODUCER_RUN = 47080579252
+PRODUCER_RUN = 47145374195
 PRODUCER_ATTEMPT = 1
-PRODUCER_HEAD = '2d31f0970c8c15b4be4ec1b268b86c3e47873d7c'
-PRODUCER_TREE = '3f409e43693ef9d2737bbb2144571c18015db6fe'
+PRODUCER_HEAD = 'dcdf454a207f839ebf4d53418222d64097c25526'
+PRODUCER_TREE = 'eaca6c6e041835a1a0bc31f66174be4f71f673de'
 PRODUCER_BRANCH = 'verification/res02-omnivoice-cpu-source-20261203'
 PRODUCER_WORKFLOW = '.github/workflows/res02-omnivoice-cpu-source.yml'
 ARTIFACT_NAME = 'res02-omnivoice-cpu-observations-' + PRODUCER_HEAD
-PRODUCER_PRODUCT = ('151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1',
-                    '8c323afbca5249e9065c9db45b605db93c450c3b',
-                    '40a55a68e9c79778dbc0ba639e64a004b87e3378')
+# Observed from the successful immutable dcdf run; fresh authenticated API
+# metadata and every downloaded byte must still match before native admission.
+OBSERVED_ARTIFACT = (15747965505, 3996960,
+    'd1641ed1b83b34d0108917815dbce6c969270a4d501fb048f2e735418bbc0e41')
+OBSERVED_DLL = (2370048,
+    'b119b3335bb17a4d16971ccf6165e32b7981a7f3f01b6a44210817d4c7765665')
+PRODUCER_PRODUCT = ('4fb660975d74a13e4d20b484bfb60d2715fb83b4',
+                    'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c',
+                    'c0bbd74f553e238af8c39d2030144f75dd8e7620')
 CONSUMER = ('4fb660975d74a13e4d20b484bfb60d2715fb83b4',
             'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c',
             'c0bbd74f553e238af8c39d2030144f75dd8e7620')
@@ -223,6 +229,9 @@ def validate_artifact(value):
             and type(value.get('digest')) is str
             and re.fullmatch(r'sha256:[0-9a-f]{64}', value['digest']) is not None,
             'The producer artifact identity, lifetime or byte bound differs.')
+    require((value['id'], value['size_in_bytes'], value['digest'].removeprefix('sha256:'))
+            == OBSERVED_ARTIFACT,
+            'The authenticated artifact differs from the observed successful producer identity.')
     run = value.get('workflow_run', {})
     require(run.get('id') == PRODUCER_RUN and run.get('head_sha') == PRODUCER_HEAD
             and run.get('head_branch') == PRODUCER_BRANCH,
@@ -378,6 +387,8 @@ def validate_producer(directory):
         package = directory / label
         observed = file_row(package / 'libomnivoice.dll', MAX_DLL)
         require(observed == row.get('artifact'), 'The original DLL bytes differ from its own build receipt.')
+        require((observed['bytes'], observed['sha256']) == OBSERVED_DLL,
+                'The original DLL bytes differ from the observed qualified runtime identity.')
         image = inspect_file(package / 'libomnivoice.dll', exports=True)
         require_runtime(image)
         require(image == row.get('image')
@@ -709,6 +720,7 @@ def main(argv=None):
     if args.action == 'plan':
         print(json.dumps(dict(status='PLAN_ONLY', producer_run=PRODUCER_RUN,
             producer_head=PRODUCER_HEAD, producer_attempt=PRODUCER_ATTEMPT,
+            observed_artifact=OBSERVED_ARTIFACT, observed_runtime=OBSERVED_DLL,
             consumer=CONSUMER, models=models.plan(), native_inference='NOT_RUN',
             application_build_install='NOT_RUN', product_runtime_admission='NOT_GRANTED'),
             ensure_ascii=True, indent=2))

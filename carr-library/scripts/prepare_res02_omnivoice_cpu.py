@@ -7,6 +7,7 @@ All native artifacts remain observations until separately admitted.
 from __future__ import annotations
 
 import argparse
+import base64
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -32,12 +33,13 @@ if str(HERE) not in sys.path:
 from res02_omnivoice_cpu_pe import inspect_file, require_runtime
 from res02_omnivoice_cpu_abi import layout_source, verify_layout
 
-PRODUCT_COMMIT = '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
-PRODUCT_TREE = '8c323afbca5249e9065c9db45b605db93c450c3b'
-PRODUCT_SOURCE = '40a55a68e9c79778dbc0ba639e64a004b87e3378'
+PRODUCT_COMMIT = '4fb660975d74a13e4d20b484bfb60d2715fb83b4'
+PRODUCT_TREE = 'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c'
+PRODUCT_SOURCE = 'c0bbd74f553e238af8c39d2030144f75dd8e7620'
 SOURCE_PATHS = ('carr-library/src', 'carr-library/bootstrap', 'carr-library/packaging',
                 'carr-library/scripts', 'carr-library/tests', 'carr-library/pyproject.toml')
 MAX_LOG = 32 * 1024**2
+MAX_PRIMARY_DIAGNOSTIC = 256 * 1024
 MAX_SOURCE_FILE = 128 * 1024**2
 MIN_FREE = 8 * 1024**3
 MAX_EXPANDED = 2 * 1024**3
@@ -214,7 +216,6 @@ def source_admission(product, control_commit, *, expected_product=None):
         raise ValueError('Application source identity changed.')
     return control, product, identities
 
-
 def load_process_helpers(product):
     if 'carr_library' in sys.modules or 'bootstrap' in sys.modules:
         raise ValueError('Process helpers were imported before source admission.')
@@ -227,6 +228,72 @@ def load_process_helpers(product):
             if file and not Path(file).resolve().is_relative_to(product / 'carr-library/src'):
                 raise ValueError('A loaded product helper has another source origin.')
     return start_owned_process, stop_owned_process, wait_for_cleanup, AudioCleanupPending
+
+
+def command_log_observation(path):
+    """Read one settled original stream; bounded literal output is never executed."""
+    path = plain(path)
+    before = path.stat()
+    def identity(info):
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    if before.st_size > MAX_LOG:
+        raise ValueError('The original command diagnostic exceeds its full-log bound.')
+    hashed, count, payload = hashlib.sha256(), 0, bytearray()
+    with closing_primary(path.open('rb')) as stream:
+        if identity(os.fstat(stream.fileno())) != identity(before):
+            raise ValueError('The original command diagnostic changed on open.')
+        while block := stream.read(1024**2):
+            count += len(block)
+            if count > MAX_LOG or count > before.st_size:
+                raise ValueError('The original command diagnostic grew during observation.')
+            hashed.update(block)
+            if before.st_size <= MAX_PRIMARY_DIAGNOSTIC:
+                payload.extend(block)
+        if count != before.st_size or identity(os.fstat(stream.fileno())) != identity(before):
+            raise ValueError('The original command diagnostic changed during observation.')
+    if identity(path.stat()) != identity(before):
+        raise ValueError('The original command diagnostic pathname changed.')
+    result = dict(path=path.name, bytes=count, sha256=hashed.hexdigest(),
+                  content_status='NOT_EMITTED_SIZE_BOUND')
+    if count <= MAX_PRIMARY_DIAGNOSTIC:
+        try:
+            result.update(content_status='FULL_UTF8', text=bytes(payload).decode('utf-8'))
+        except UnicodeDecodeError:
+            result.update(content_status='FULL_BASE64',
+                          base64=base64.b64encode(payload).decode('ascii'))
+    return result
+
+
+def emit_failed_command_diagnostic(row, stdout, stderr):
+    """Keep each failed tool's original observations in one inert ASCII JSON line."""
+    value = dict(schema='res02-omnivoice-command-diagnostic/1', command=dict(row),
+                 streams={})
+    for label, path in (('stdout', stdout), ('stderr', stderr)):
+        try:
+            value['streams'][label] = command_log_observation(path)
+        except BaseException as error:
+            # Still attempt the other original stream. This observer grants no
+            # success verdict and does not replace the command's first failure.
+            value['streams'][label] = dict(path=path.name, content_status='OBSERVATION_FAILED',
+                error_type=type(error).__name__, error=str(error))
+    print('OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC ' +
+          json.dumps(value, ensure_ascii=True, sort_keys=True), flush=True)
+
+
+def require_observed_runtime(image, path):
+    """Retain a rejected image's original bounded metadata in the primary log."""
+    try:
+        return require_runtime(image)
+    except BaseException as first:
+        try:
+            value = dict(schema='res02-omnivoice-rejected-pe-diagnostic/1',
+                         error_type=type(first).__name__, error=str(first),
+                         observation=command_log_observation(path))
+            print('OMNIVOICE_REJECTED_PE_DIAGNOSTIC ' +
+                  json.dumps(value, ensure_ascii=True, sort_keys=True), flush=True)
+        except BaseException as diagnostic:
+            first.add_note('Secondary rejected-PE diagnostic failure: ' + repr(diagnostic))
+        raise
 
 
 class Commands:
@@ -305,6 +372,12 @@ class Commands:
                     else:
                         first.add_note('Secondary command receipt failure: ' + repr(error))
                 if first is not None:
+                    try:
+                        output.flush()
+                        errors.flush()
+                        emit_failed_command_diagnostic(row, out_path, err_path)
+                    except BaseException as diagnostic:
+                        first.add_note('Secondary primary-log diagnostic failure: ' + repr(diagnostic))
                     raise first
         return out_path
 
@@ -452,7 +525,7 @@ def platform_rules_text():
 
 
 def toolchain_text(zig, source):
-    flags = ('-march=x86-64 -mtune=generic -ffile-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice '
+    flags = ('-march=x86_64 -mtune=x86_64 -ffile-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice '
              '-fdebug-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice')
     rules = Path(source).parent / 'zig-rules.cmake'
     lines = [
@@ -472,7 +545,7 @@ def toolchain_text(zig, source):
     ]
     for kind in ('SHARED', 'EXE'):
         lines.append(f'set(CMAKE_{kind}_LINKER_FLAGS_INIT '
-                     '"-Wl,--no-insert-timestamp,--dynamicbase,--high-entropy-va,--nxcompat")')
+                     '"-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console,--strip-debug")')
     return '\n'.join(lines) + '\n'
 
 
@@ -579,12 +652,12 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
     write_json(package / 'artifact-created.json', dict(status='CREATED_NOT_VALIDATED', **copied))
     image = inspect_file(target, exports=True)
     write_json(package / 'pe-observation.json', image)
-    require_runtime(image)
+    require_observed_runtime(image, package / 'pe-observation.json')
     layout_c, layout_exe = directory / 'abi-layout.c', package / 'abi-layout.exe'
     layout_c.write_text(layout_source(), encoding='ascii', newline='\n')
     commands.run(label + '-compile-layout', [str(tools['zig']), 'cc', '-target', 'x86_64-windows-gnu',
         '-std=c11', '-O2', '-Werror', '-Wall', '-Wextra', '-pedantic', '-I', str(source / 'src'),
-        '-Wl,--no-insert-timestamp,--dynamicbase,--high-entropy-va,--nxcompat',
+        '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console,--strip-debug',
         str(layout_c), '-o', str(layout_exe)], cwd=directory, env=env, timeout=300)
     layout_image = inspect_file(layout_exe)
     if layout_image['dll'] or layout_image['subsystem'] != 3:

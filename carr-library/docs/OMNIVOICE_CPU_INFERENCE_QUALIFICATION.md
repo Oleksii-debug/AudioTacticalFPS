@@ -15,28 +15,34 @@ The same reviewed immutable controller can be used on two separate branches:
   complete source gate, then selects actual inference. Absence, failure, changed
   attempt or missing artifact from the fixed producer is a failure.
 
-Neither branch nor a pull request is created by this candidate. The new
+This rebind creates neither branch nor pull request. Its source-contract branch
+is currently at reviewed 644b21b674e392fa2177827ad5a91b2e59cfc3ca; the actual
+inference branch remains absent. The new
 workflow is the sole push receiver for either proposed branch; all 63 inherited
 workflow blobs and push branch selectors are recorded in
 docs/acceptance/omnivoice-cpu-inference-20261203/receiver-audit.json.
-The original producer workflow, branch and queued run remain unchanged.
+The producer workflow and branch remain unchanged by this consumer. The current
+rebind audit is `docs/acceptance/omnivoice-cpu-inference-20261203/rebind-dcdf.json`.
 
 ## Immutable producer and consumer identities
 
-The original producer is run **47080579252**, attempt **1**, push head
-2d31f0970c8c15b4be4ec1b268b86c3e47873d7c, branch
+The original producer is run **47145374195**, attempt **1**, push head
+dcdf454a207f839ebf4d53418222d64097c25526, branch
 verification/res02-omnivoice-cpu-source-20261203. Its only admitted artifact name
-is res02-omnivoice-cpu-observations-2d31f0970c8c15b4be4ec1b268b86c3e47873d7c.
-That producer retains product 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1,
-tree 8c323afbca5249e9065c9db45b605db93c450c3b.
+is res02-omnivoice-cpu-observations-dcdf454a207f839ebf4d53418222d64097c25526.
+That producer's full control tree is eaca6c6e041835a1a0bc31f66174be4f71f673de.
+It retains product 4fb660975d74a13e4d20b484bfb60d2715fb83b4,
+tree b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c.
 
 The inference consumer and every model/source readmission use
 4fb660975d74a13e4d20b484bfb60d2715fb83b4,
 tree b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c and
 application source c0bbd74f553e238af8c39d2030144f75dd8e7620.
 This is the independently qualified capture-startup cleanup correction.
-The producer's default tuple and CLI remain unchanged; the model/consumer
-supplies its compiled three-SHA tuple to the existing source checker.
+The helper now carries the exact qualified dcdf producer source, with the
+consumer's already-reviewed `product_binding` and optional `expected_product`
+source-admission functions preserved byte for byte. Both default and consumer
+tuples select the same exact 4fb product. The producer CLI is unchanged.
 No runtime receipt selects source code.
 
 ## Original artifact admission
@@ -46,7 +52,11 @@ read-only token. It requires completed success for the original attempt, exactly
 one unexpired matching artifact, a finite authenticated size and SHA256 digest,
 and repeated matching metadata. Blob redirects use HTTPS on the existing
 GitHub Actions/Azure blob host allowlist; the API token is never forwarded.
-The final original-run observation must still identify attempt 1.
+The final original-run observation must still identify attempt 1. In addition,
+the authenticated artifact must be ID15747965505, exactly3,996,960 bytes with
+SHA256 d1641ed1b83b34d0108917815dbce6c969270a4d501fb048f2e735418bbc0e41.
+These values were observed in the completed successful producer's API metadata;
+the consumer must independently download and hash the full original ZIP.
 
 The complete ZIP is downloaded to a new external owned file, bounded to 512 MiB,
 and hashed against the authenticated metadata. The existing product snapshot
@@ -60,13 +70,19 @@ receipt members are extracted. The two producer upload paths have the documented
 least common ancestor at runner temp, so the exact selected prefix is
 omnivoice-cpu-observations/. Another archive layout is refused.
 
-Both independently located DLLs must match their own original build receipts
-and each other. The receiver independently parses each actual PE image, checks
+Both independently located DLLs must match their own original build receipts,
+each other, and the measured qualified identity:2,370,048 bytes with SHA256
+b119b3335bb17a4d16971ccf6165e32b7981a7f3f01b6a44210817d4c7765665. The receiver independently parses each actual PE image, checks
 its export/dependency policy, and compares the exact compiled C layout with
 the independent ctypes declaration. Original source, tool-lock and native ABI
 receipts must agree. No archived layout executable is extracted or run.
 The new owned child repeats native ABI, defaults, runtime and resolved system
-dependency observation on its current host before inference.
+dependency observation on its current host before inference. The ABI observer is
+exact qualified blob851e13bba8a8700dc4cab3e64d1949ed6291a5b2: all eager and
+package delay dependencies remain mandatory; System32-declared delayed edges
+are separately recorded with their actual parent/hash and are not forced by
+the static walk. Normal loading of the candidate DLL and ABI/default checks
+still execute before inference.
 
 ## Public inputs and process ownership
 
@@ -117,7 +133,10 @@ Each complete module is loaded without test selection or skips:
 These are synthetic source boundary cases, including real file/ZIP/hash
 operations and injected native/API boundaries. They do not count as model
 download, DLL build, native execution, reader integration, listening or NVDA.
-Execution of this candidate is **NOT_RUN** at preparation.
+The corrected producer's portable39 passed on Linux3.11.18 and Windows3.11.9;
+its actual Windows3.11.18 native job passed both builds and native ABI checks.
+That result does not transfer to this rebound consumer's141 cases or inference:
+execution of this consumer candidate is **NOT_RUN** at preparation.
 
 Commands, from a clean separate controller checkout:
 
@@ -138,3 +157,16 @@ The receiver exposes no producer/run/artifact/DLL/model-source selector.
   original run and specific attempt identity, status and conclusion.
 - [GitHub Actions artifact API](https://docs.github.com/en/rest/actions/artifacts):
   run-scoped listing, authenticated digest/size and archive download.
+
+## Preserved actual producer evidence and limits
+
+Exact original evidence is retained at unreferenced proof
+7e6b86400c1a8e3b33c54ccc8635f9c92a92a689 under
+`docs/evidence/res02-omnivoice-cpu-source-20261203/qualified-dcdf/`.
+It includes the complete three primary logs, the literal final JSON and artifact
+API metadata. The native primary is77,947 UTF-8 bytes with SHA256
+8093158fb7117df85a3cdbb39389334891531ee0261df916a7330c3e7d94962d.
+The producer's original success means two raw outputs matched in its one pinned
+runner environment; it is not cross-runner reproducibility or language quality.
+Earlier failures and their original evidence are unchanged. The consumer still
+cannot register this new CPU family or alter the legacy KX-47 runtime/profile.

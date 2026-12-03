@@ -44,8 +44,8 @@ setup = load('_res02_actual_model_file_helpers', ROOT / 'packaging/setup_local_m
 
 
 def original_run():
-    return dict(id=47080579252, run_attempt=1,
-                head_sha='2d31f0970c8c15b4be4ec1b268b86c3e47873d7c',
+    return dict(id=47145374195, run_attempt=1,
+                head_sha='dcdf454a207f839ebf4d53418222d64097c25526',
                 head_branch='verification/res02-omnivoice-cpu-source-20261203',
                 event='push', path='.github/workflows/res02-omnivoice-cpu-source.yml',
                 status='completed', conclusion='success',
@@ -53,10 +53,14 @@ def original_run():
                 head_repository={'full_name': 'Oleksii-debug/AudioTacticalFPS'})
 
 
-def original_artifact(raw=b'synthetic archive'):
-    return dict(id=718, name='res02-omnivoice-cpu-observations-'
-                '2d31f0970c8c15b4be4ec1b268b86c3e47873d7c',
-                expired=False, size_in_bytes=len(raw), digest='sha256:' + sha256(raw).hexdigest(),
+def original_artifact(raw=None):
+    # Literal observed API identity; only transfer-unit cases substitute inert bytes.
+    size, digest = (3996960, 'd1641ed1b83b34d0108917815dbce6c969270a4d501fb048f2e735418bbc0e41')
+    if raw is not None:
+        size, digest = len(raw), sha256(raw).hexdigest()
+    return dict(id=15747965505, name='res02-omnivoice-cpu-observations-'
+                'dcdf454a207f839ebf4d53418222d64097c25526',
+                expired=False, size_in_bytes=size, digest='sha256:' + digest,
                 workflow_run={key: original_run()[key] for key in ('id', 'head_sha', 'head_branch')})
 
 
@@ -77,11 +81,11 @@ class TempCase(unittest.TestCase):
 
 
 class SourceAndSelectionTests(TempCase):
-    def test_producer_default_is_unchanged_and_consumer_tuple_is_strict(self):
+    def test_qualified_producer_default_and_consumer_tuple_are_strict(self):
         self.assertEqual(probe.producer.product_binding(), (
-            '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1',
-            '8c323afbca5249e9065c9db45b605db93c450c3b',
-            '40a55a68e9c79778dbc0ba639e64a004b87e3378'))
+            '4fb660975d74a13e4d20b484bfb60d2715fb83b4',
+            'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c',
+            'c0bbd74f553e238af8c39d2030144f75dd8e7620'))
         self.assertEqual(probe.producer.product_binding(probe.CONSUMER), probe.CONSUMER)
         for value in (list(probe.CONSUMER), (), probe.CONSUMER[:2],
                       (*probe.CONSUMER, 'a' * 40), (1, 'a' * 40, 'b' * 40),
@@ -122,8 +126,9 @@ class SourceAndSelectionTests(TempCase):
                 probe.validate_run(changed)
 
     def test_artifact_must_have_authenticated_finite_digest_and_origin(self):
-        self.assertEqual(probe.validate_artifact(original_artifact())['id'], 718)
-        for key, value in (('id', True), ('expired', True), ('size_in_bytes', 0),
+        self.assertEqual(probe.validate_artifact(original_artifact())['id'], 15747965505)
+        for key, value in (('id', True), ('id', 718), ('expired', True), ('size_in_bytes', 0),
+                           ('size_in_bytes', 3996961), ('digest', 'sha256:' + '0' * 64),
                            ('size_in_bytes', probe.MAX_ZIP + 1),
                            ('digest', 'sha256:' + 'A' * 64), ('digest', None),
                            ('name', 'arbitrary local receipt'),
@@ -214,13 +219,13 @@ class ApiTests(TempCase):
                 def json(self, path):
                     if '/artifacts?' in path:
                         return dict(artifacts=[original_artifact()], total_count=1)
-                    if path == '/actions/artifacts/718':
+                    if path == '/actions/artifacts/15747965505':
                         row = original_artifact()
                         if change == 'metadata':
                             row['digest'] = 'sha256:' + '0' * 64
                         return row
                     row = original_run()
-                    if path == '/actions/runs/47080579252':
+                    if path == '/actions/runs/47145374195':
                         state['runs'] += 1
                         if change == 'rerun' and state['runs'] == 2:
                             row['run_attempt'] = 2
@@ -399,6 +404,9 @@ class ProducerReceiptTests(TempCase):
                 probe.producer.write_json(package / file, value)
             probe.producer.write_json(directory / (name + '-receipt.json'), row)
         probe.producer.write_json(directory / 'qualification.json', qualification)
+        # These PE bytes are inert fixtures, never a claimed publisher artifact.
+        row = qualification['builds'][0]['artifact']
+        self.enterContext(patch.object(probe, 'OBSERVED_DLL', (row['bytes'], row['sha256'])))
         return directory, qualification
 
     def test_original_two_builds_are_bound_to_actual_pe_bytes(self):
@@ -408,6 +416,11 @@ class ProducerReceiptTests(TempCase):
         self.assertEqual(value['builds']['build-a']['artifact'], value['builds']['build-b']['artifact'])
         self.assertTrue(value['qualification_only'])
         self.assertFalse(value['product_runtime_admission'])
+        identity = probe.OBSERVED_DLL
+        for changed in ((identity[0] + 1, identity[1]), (identity[0], '0' * 64)):
+            with self.subTest(identity=changed), patch.object(probe, 'OBSERVED_DLL', changed):
+                with self.assertRaisesRegex(ValueError, 'observed qualified runtime identity'):
+                    probe.validate_producer(directory)
 
     def test_changed_second_dll_cannot_reuse_first_build_observation(self):
         directory, _ = self.fixture()
@@ -420,7 +433,7 @@ class ProducerReceiptTests(TempCase):
         directory, value = self.fixture()
         path = directory / 'qualification.json'
         original = path.read_bytes()
-        value['source']['product']['commit'] = probe.CONSUMER[0]
+        value['source']['product']['commit'] = '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
         path.write_text(json.dumps(value), encoding='utf-8')
         with self.assertRaisesRegex(ValueError, 'source identity'):
             probe.validate_producer(directory)
