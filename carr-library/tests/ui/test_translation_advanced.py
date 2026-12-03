@@ -54,12 +54,10 @@ def _configure_method(store):
     show = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'show_api_connections')
     dialog = next(node for node in show.body if isinstance(node, ast.ClassDef) and node.name == 'Dialog')
     configure = next(node for node in dialog.body if isinstance(node, ast.FunctionDef) and node.name == 'configure')
-    namespace = {'ProviderProfile': ProviderProfile, 'uuid': uuid, 'google_v3_parent': google_v3_parent,
-                 'GOOGLE_TRANSLATION_ENDPOINT': GOOGLE_TRANSLATION_ENDPOINT,
-                 'GOOGLE_TRANSLATION_PROVIDERS': GOOGLE_TRANSLATION_PROVIDERS,
-                 'TRANSLATION_PROVIDERS': providers.TRANSLATION_PROVIDERS,
-                 'LOCAL_TRANSLATION_PROVIDER': providers.LOCAL_TRANSLATION_PROVIDER,
-                 'controller': SimpleNamespace(store=store)}
+    # Use the real module's imports; the extracted native callback retains its
+    # actual globals when a new adapter is registered.
+    namespace = dict(vars(api_connections), controller=SimpleNamespace(store=store),
+                     t=api_connections.dialog_translator(None, api_connections.UK))
     exec(compile(ast.fix_missing_locations(ast.Module(body=[configure], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['configure']
 

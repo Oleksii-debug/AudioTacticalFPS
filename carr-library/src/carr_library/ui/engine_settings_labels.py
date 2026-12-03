@@ -2,7 +2,20 @@
 from .studio_dialog_language import dialog_translator
 
 _UK = {
+    'Local audio setup is not installed with this copy. Install the Windows desktop package to use this command.': 'Налаштування локального аудіо не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.',
+    'Local audio setup could not be verified. Repair this installation and try again.': 'Не вдалося перевірити налаштування локального аудіо. Відновіть установлену програму й повторіть спробу.',
+    'Windows could not open local audio setup. Check this installation and try again.': 'Windows не вдалося відкрити налаштування локального аудіо. Перевірте встановлену програму й повторіть спробу.',
+    'Opening local audio setup. Review the licenses and confirm the download in its window. After preparation, choose ffmpeg.exe in Audio Studio > Production.': 'Відкриваємо налаштування локального аудіо. Перегляньте ліцензії та підтвердьте завантаження в тому вікні. Після підготовки виберіть ffmpeg.exe у розділі «Аудіостудія» > «Виробництво».',
+    'Local model tools are not installed with this copy. Install the Windows desktop package to use this command.': 'Інструменти локальної моделі не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.',
+    'Local model tools could not be verified. Repair this installation and try again.': 'Не вдалося перевірити інструменти локальної моделі. Відновіть установлену програму й повторіть спробу.',
+    'Windows could not open the local model command. Check this installation and try again.': 'Windows не вдалося відкрити команду локальної моделі. Перевірте встановлену програму й повторіть спробу.',
+    'Opening local model setup. Review the licenses and confirm the download in its window. Provider registration remains a separate choice.': 'Відкриваємо налаштування локальної моделі. Перегляньте ліцензії та підтвердьте завантаження в тому вікні. Реєстрація профілю залишається окремою дією.',
+    'Opening local model start. Select the prepared qwen-runtime.json and confirm there. Keep that window open while translating; close it to stop the server.': 'Відкриваємо запуск локальної моделі. Виберіть підготовлений qwen-runtime.json і підтвердьте дію в тому вікні. Залиште це вікно відкритим під час перекладу; закрийте його, щоб зупинити сервер.',
     'Local engine profiles': 'Профілі локальних рушіїв',
+    'Ukrainian voice setup is not installed with this copy. Install the Windows desktop package to use this command.': 'Налаштування українських голосів не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.',
+    'Ukrainian voice setup could not be verified. Repair this installation and try again.': 'Не вдалося перевірити налаштування українських голосів. Відновіть установлену програму й повторіть спробу.',
+    'Windows could not open Ukrainian voice setup. Check this installation and try again.': 'Windows не вдалося відкрити налаштування українських голосів. Перевірте встановлену програму й повторіть спробу.',
+    'Opening Ukrainian voice setup. Review its licenses and confirm there. After preparation, use Local engine profiles to review and save piper-manifest.json.': 'Відкриваємо налаштування українських голосів. Перегляньте ліцензії та підтвердьте дію в тому вікні. Після підготовки відкрийте «Профілі локальних рушіїв», перевірте й збережіть piper-manifest.json.',
     'Local engine registration and current asset verification': 'Реєстрація локальних рушіїв і перевірка поточних файлів',
     'Choose an already installed, reviewed manifest. Registration stays on this computer; portable projects and backups cannot configure executables.': 'Виберіть маніфест уже встановленого й перевіреного рушія. Реєстрація залишається на цьому комп’ютері; переносні проєкти й резервні копії не можуть налаштовувати виконувані файли.',
     'Saved local engine profiles and enabled state': 'Збережені профілі локальних рушіїв і стан доступності',

@@ -7,6 +7,8 @@ import sys
 
 import pytest
 
+import carr_library
+from bootstrap.vendor.cairn_extractors import hasher
 from carr_library.application import LibraryApp
 
 
@@ -101,3 +103,66 @@ def test_corrupt_library_database_fails_clearly_without_partial_json_or_replacin
     assert result.stderr.startswith('Research Library: ')
     assert 'file is not a database' in result.stderr
     assert app.database.read_bytes() == damaged
+
+
+LEGACY_PIPE_CHILD = r'''
+import json
+from pathlib import Path
+import runpy
+import sys
+
+contract = json.loads(sys.argv[1])
+sys.path[:0] = contract['roots']
+import carr_library
+from bootstrap.vendor.cairn_extractors import hasher
+assert Path(carr_library.__file__).resolve() == Path(contract['product'])
+assert Path(hasher.__file__).resolve() == Path(contract['extractor'])
+# Model a redirected legacy Windows pipe explicitly. -I ignores PYTHONUTF8
+# and PYTHONIOENCODING, so neither the host locale nor safe parent settings
+# can hide a failure to serialize arbitrary retained Unicode in the CLI.
+sys.stdout.reconfigure(encoding=contract['encoding'], errors='strict')
+sys.argv = ['carr_library', *sys.argv[2:]]
+runpy.run_module('carr_library', run_name='__main__')
+'''
+
+
+@pytest.mark.parametrize('encoding', ['cp1252', 'ascii'])
+@pytest.mark.parametrize('operation', ['list', 'search', 'search-pages'])
+def test_legacy_pipe_json_preserves_unicode_library_and_exact_source(tmp_path, encoding, operation):
+    app = LibraryApp(tmp_path / 'library Україна')
+    name = 'Бібліотека — Žilina 東京 𝄞'
+    query = 'Залізниця'
+    title = 'Український текст — Žilina 東京 𝄞'
+    original = 'Залізниця з’єднувала міста — Žilina 東京 𝄞.'
+    workspace = app.create_workspace(name)
+    assert app.add_text(workspace, title, original)['state'] == 'complete'
+    if operation == 'list':
+        arguments = ['--list-libraries']
+    else:
+        arguments = ['--search', query, '--workspace', workspace]
+        if operation == 'search-pages':
+            arguments.append('--search-pages')
+    product = Path(carr_library.__file__).resolve()
+    extractor = Path(hasher.__file__).resolve()
+    contract = dict(product=str(product), extractor=str(extractor), encoding=encoding,
+                    roots=list(dict.fromkeys((str(product.parent.parent),
+                                              str(extractor.parents[3])))))
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-c', LEGACY_PIPE_CHILD, json.dumps(contract),
+         '--data-dir', str(app.root), *arguments], cwd=tmp_path,
+        capture_output=True, timeout=30)
+    assert result.returncode == 0, (result.stdout, result.stderr, result.returncode)
+    assert not result.stderr
+    # The wire stays ASCII; JSON decoding restores every literal code point,
+    # including non-BMP characters, without replacing the retained source.
+    output = json.loads(result.stdout.decode('ascii'))
+    if operation == 'list':
+        assert [(row['id'], row['name']) for row in output] == [(workspace, name)]
+    else:
+        assert output['query'] == query
+        group, = output['libraries']
+        assert (group['id'], group['name']) == (workspace, name)
+        hit, = group['results']
+        assert (hit['title'], hit['quote'], hit['verified']) == (title, original, True)
+        if operation == 'search-pages':
+            assert output['complete'] is True and output['next_cursor'] is None

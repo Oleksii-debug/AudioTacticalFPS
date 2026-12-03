@@ -660,7 +660,8 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
-    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
+    def __init__(self, library, remember_data_dir=None, *, trust_controller=None,
+                 ui_language='en', remember_ui_language=None):
         if trust_controller is not None:
             from ..security.controller import TrustController
             if not isinstance(trust_controller, TrustController):
@@ -668,6 +669,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
+        self.remember_ui_language = remember_ui_language
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self.cancel_event = threading.Event()
         self.working = False
@@ -689,10 +691,10 @@ class DesktopFrame(WorkspaceFrame):
             self.status.SetValue('Вітаємо! Щоб почати, виберіть «Бібліотека», потім «Нова бібліотека». '
                                  'Ваші книжки залишаються на цьому комп’ютері.' if ui_language == 'uk' else
                                  'Welcome. Choose Library, New library to begin. All books stay on this computer.')
-        if getattr(library,'semantic_notice',None):
-            self.report(library.semantic_notice)
-        if keyboard.load_notice:
-            self.report(keyboard.load_notice)
+        startup_notices = tuple(filter(None, (getattr(library, 'semantic_notice', None),
+                                              keyboard.load_notice)))
+        if startup_notices:
+            self.report('\n'.join(startup_notices))
 
     def set_interface_language(self, language):
         from .menu_localization import UI_LANGUAGES, apply_menu_language, refresh_menu_labels
@@ -716,6 +718,7 @@ class DesktopFrame(WorkspaceFrame):
             'Choose English or Ukrainian.': 'Виберіть англійську або українську мову.',
             'Interface language': 'Мова інтерфейсу',
             'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+            'Could not save the interface language.': 'Не вдалося зберегти мову інтерфейсу.',
         })
         dialog = wx.SingleChoiceDialog(self, tr('Choose English or Ukrainian.'),
                                        tr('Interface language'), ('English', 'Українська'))
@@ -731,9 +734,28 @@ class DesktopFrame(WorkspaceFrame):
         if type(selection) is not int or not 0 <= selection < len(UI_LANGUAGES):
             self.report(tr('Choose one item from the list.'))
             return
-        self.set_interface_language(UI_LANGUAGES[selection])
-        self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
-                    'English menus are active for this session.')
+        language = UI_LANGUAGES[selection]
+        remember = getattr(self, 'remember_ui_language', None)
+        observed_write_error = False
+        if remember is not None:
+            try:
+                observed_write_error = remember(language) is True
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.report(tr('Could not save the interface language.') + ' ' + str(exc))
+                return
+        self.set_interface_language(language)
+        if observed_write_error:
+            self.report('Вибрану мову підтверджено у налаштуваннях, але під час запису сталася помилка. '
+                        'Перевірте її після перезапуску.' if self.ui_language == 'uk' else
+                        'The selected language is present in settings, but saving reported an error. '
+                        'Verify it after restarting.')
+        elif remember is not None:
+            self.report('Українську мову інтерфейсу збережено для наступних запусків.'
+                        if self.ui_language == 'uk' else
+                        'English interface language is saved for future launches.')
+        else:
+            self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
+                        'English menus are active for this session.')
 
     def ocr_language_models(self, event):
         if self.working:
@@ -1169,9 +1191,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Library folder was not opened: {exc}')
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'New library': 'Нова бібліотека',
+            'Library name': 'Назва бібліотеки',
+            'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+        })
+        name = text_dialog(self, tr('New library'), tr('Library name'))
         if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return

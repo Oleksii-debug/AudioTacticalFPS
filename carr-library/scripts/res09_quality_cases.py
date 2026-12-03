@@ -124,7 +124,11 @@ def collect_review(sections, language):
         source = expected
         translated = ''.join(row['translated'] for row in body).rstrip('\r\n')
         def occurrences(text, token):
-            return len(re.findall(r'(?<![\w-])' + re.escape(token) + r'(?![\w-])', text))
+            # Count standalone exact identifiers, not a component of a path,
+            # filename, address, compound token or combining/format sequence.
+            left = r"(?<![^\s(\[{\"'«“‘`])"
+            right = r"(?=$|[\s)\]}\"'»”’`!,;?]|[.:](?=$|[\s)\]}\"'»”’`]))"
+            return len(re.findall(left + re.escape(token) + right, text))
         results.append(dict(id=case_id, source=source, derivative=translated, reference=reference,
                             source_sha256=sha256(source.encode()).hexdigest(),
                             derivative_sha256=sha256(translated.encode()).hexdigest(),

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from carr_library.audio import production
 from carr_library.audio.jobs import RenderCancelled
-from test_res04_completed_output_set import make_output, ARTIFACTS
+from tests.audio.test_res04_completed_output_set import make_output, ARTIFACTS
 
 RATES = (8000, 48000, 96000)
 

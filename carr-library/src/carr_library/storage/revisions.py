@@ -5,6 +5,7 @@ from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 import sqlite3
+from pathlib import Path
 import os
 from tempfile import TemporaryDirectory
 
@@ -166,10 +167,16 @@ class Page:
     verified: bool = False
 
 class Storage:
-    def __init__(self, path, *, schema_version=None):
+    def __init__(self, path, *, schema_version=None, require_existing_schema=False):
         if schema_version is not None and (type(schema_version) is not int or schema_version not in SCHEMAS):
             raise ValueError('unsupported schema version')
-        self.db = sqlite3.connect(path, isolation_level=None, timeout=5)
+        if type(require_existing_schema) is not bool:
+            raise ValueError('Existing-schema admission must be an explicit boolean.')
+        if require_existing_schema and schema_version is None:
+            raise ValueError('Existing-schema admission requires an explicit schema version.')
+        selected_path = Path(path).absolute().as_uri() + '?mode=rw' if require_existing_schema else path
+        self.db = sqlite3.connect(selected_path, isolation_level=None, timeout=5,
+                                  uri=require_existing_schema)
         self.db.row_factory = sqlite3.Row
         try:
             self.db.execute('PRAGMA foreign_keys=ON')
@@ -177,6 +184,8 @@ class Storage:
             self.db.execute('PRAGMA recursive_triggers=ON')
             with self.transaction():
                 version = self.db.execute('PRAGMA user_version').fetchone()[0]
+                if require_existing_schema and version != schema_version:
+                    raise ValueError('The existing database schema differs; initialization or migration is refused.')
                 if version == 0:
                     if self.db.execute('SELECT 1 FROM sqlite_master LIMIT 1').fetchone():
                         raise ValueError('unversioned existing database')

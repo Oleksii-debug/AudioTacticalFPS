@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import threading
 import time
 from uuid import uuid4
 
@@ -24,6 +25,8 @@ _POLL_SECONDS = .05
 _MAX_RECORDS = 8192
 _MAX_RECORD_BYTES = 32768
 _PROCESS_ID, _PROCESS_TOKEN = os.getpid(), uuid4().hex
+# Nested current-owner snapshot validation may borrow only this thread's gate.
+_GATES = threading.local()
 
 
 def _process_token():
@@ -175,7 +178,28 @@ class ResourceBroker:
 
     @contextmanager
     def _gate(self, deadline, cancelled):
-        lock = NativeLock(self.root / '.admission.lock')
+        path = self.root / '.admission.lock'
+        held = getattr(_GATES, 'held', None)
+        if held is None:
+            held = _GATES.held = {}
+        key = str(path)
+        previous = held.get(key)
+        if previous is not None and key in getattr(_GATES, 'borrowable', ()):
+            if cancelled():
+                raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+            lock, pid, root_identity = previous
+            current_root = regular(local_path(self.root, exists=True), directory=True)
+            current = regular(local_path(path, exists=True))
+            descriptor = lock.lock._context.lock_file_fd
+            opened = os.fstat(descriptor) if descriptor is not None else None
+            if (pid != os.getpid() or not lock.held
+                    or (current_root.st_dev, current_root.st_ino) != root_identity
+                    or opened is None
+                    or (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino)):
+                raise ResourceStateError('The retained admission root or native lock changed.')
+            yield
+            return
+        lock = NativeLock(path)
         attempted = False
         while True:
             if cancelled():
@@ -185,15 +209,36 @@ class ResourceBroker:
             attempted = True
             if lock.acquire():
                 try:
-                    if cancelled():
-                        raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
-                    yield
+                    root_info = regular(local_path(self.root, exists=True), directory=True)
+                    held[key] = (lock, os.getpid(), (root_info.st_dev, root_info.st_ino))
+                    try:
+                        if cancelled():
+                            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+                        yield
+                    finally:
+                        del held[key]
                 finally:
                     lock.release()
                 return
             if time.monotonic() >= deadline:
                 raise ResourceTimeout('Timed out waiting for the shared resource coordinator.')
             time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
+
+    @contextmanager
+    def _maintenance_gate(self, deadline, cancelled):
+        """Borrow only a newly acquired maintenance owner's native admission."""
+        key = str(self.root / '.admission.lock')
+        permitted = getattr(_GATES, 'borrowable', None)
+        if permitted is None:
+            permitted = _GATES.borrowable = set()
+        if key in permitted:
+            raise ResourceConflict('Another maintenance operation owns this admission gate.')
+        with self._gate(deadline, cancelled):
+            permitted.add(key)
+            try:
+                yield
+            finally:
+                permitted.remove(key)
 
     def _active(self, *, cancelled=lambda: False):
         """Called under the coordinator lock; native lock ownership is decisive."""
