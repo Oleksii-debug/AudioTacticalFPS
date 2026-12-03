@@ -657,7 +657,7 @@ def _complete_menu_registry(frame, registry, pending):
             continue
         parts = command.identity.split('/')
         identity = explicit.get(binding.item.GetId()) or known.get(
-            (plain_caption(parts[0]), plain_caption(parts[-1])))
+            (plain_caption(parts[0]), plain_caption(binding.label)))
         if identity is None:
             identity = 'menu.' + sha256(command.identity.encode('utf-8')).hexdigest()[:24]
             registry.register(CommandSpec(identity, command.label, 'main', command.shortcut))
