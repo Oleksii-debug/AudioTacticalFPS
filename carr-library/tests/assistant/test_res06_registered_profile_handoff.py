@@ -162,3 +162,63 @@ def test_missing_local_model_profile_rejected_without_transport(tmp_path, probe,
         probe.prepare_handoff(app, VoiceRegistry([FixtureEngine()]), None, VOICE,
                               ('uk', 'en'), output, local_model_profile='missing')
     assert AssistantService(app).store.identities() == ()
+
+
+@pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
+@pytest.mark.parametrize('edited', [False, True])
+def test_exact_typed_fixture_plan(probe, languages, edited):
+    from carr_library.audio.production import parse_script
+
+    plan = parse_script(probe.script_for(VOICE, languages, edited=edited))
+    assert probe.validate_fixture_plan(plan, VOICE, languages, edited=edited) is plan
+
+
+@pytest.mark.parametrize('field,value', [
+    ('original_script', 'Changed source'), ('output_format', 'wav'),
+    ('sample_rate', 48000), ('export_stems', False), ('master_mix', 0.5),
+    ('voice', 'other:voice'), ('role_language', 'en'), ('rate', 1),
+    ('volume', 0.5), ('scene_title', 'Other chapter'), ('minimum_duration', 1),
+    ('text', 'Changed dialogue'), ('line_language', 'uk'),
+])
+def test_mutated_typed_fixture_rejected_before_render(probe, field, value):
+    from dataclasses import replace
+    from carr_library.audio.production import parse_script
+
+    languages = ('uk', 'en')
+    plan = parse_script(probe.script_for(VOICE, languages))
+    if field in ('voice', 'role_language', 'rate', 'volume'):
+        role = replace(plan.roles[0], **{('language' if field == 'role_language' else field): value})
+        plan = replace(plan, roles=(role,))
+    elif field in ('scene_title', 'minimum_duration'):
+        scene = replace(plan.scenes[1], **{('title' if field == 'scene_title' else field): value})
+        plan = replace(plan, scenes=(plan.scenes[0], scene))
+    elif field in ('text', 'line_language'):
+        scene = plan.scenes[1]
+        line = replace(scene.events[0], **{('language' if field == 'line_language' else field): value})
+        plan = replace(plan, scenes=(plan.scenes[0], replace(scene, events=(line,))))
+    else:
+        plan = replace(plan, **{field: value})
+    with pytest.raises(ValueError, match='Typed plan changed'):
+        probe.validate_fixture_plan(plan, VOICE, languages)
+
+
+def test_cancelled_studio_artifact_rejected_before_second_render(tmp_path, probe, monkeypatch):
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'acceptance'
+    output.mkdir()
+    engine = FixtureEngine()
+    handoff = probe.prepare_handoff(app, VoiceRegistry([engine]), None, VOICE,
+                                    ('uk', 'en'), output)
+    studio = handoff[0]
+    calls = []
+
+    def cancelled_render(**kwargs):
+        calls.append(kwargs)
+        assert kwargs['cancelled']()
+        (studio.output_dir / 'unexpected.wav').write_bytes(b'unexpected')
+        raise InterruptedError('Injected cancellation publication')
+
+    monkeypatch.setattr(studio, 'render', cancelled_render)
+    with pytest.raises(ValueError, match='Cancellation published output'):
+        probe.render_checked(handoff, VOICE, ('uk', 'en'))
+    assert len(calls) == 1 and not engine.calls
