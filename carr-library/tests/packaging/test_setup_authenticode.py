@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 from types import SimpleNamespace
 
@@ -179,6 +180,25 @@ def test_inno_commands_pin_certificate_algorithms_timestamp_and_warning_policy(p
     assert '$$fixture.exe' in sign and sign.endswith(' $f')
     assert verify.endswith(' verify /pa /all /tw $f')
     assert '/a ' not in sign and '/p ' not in sign and '/f ' not in sign
+
+    # Inno 6.7.4 Shared.CommonFunc.GetParamStr toggles every quote; unlike
+    # the C argv dialect, a preceding backslash does not escape it.
+    outer = subprocess.list2cmdline([sign, verify])
+    parsed = [word.replace('"', '')
+              for word in re.findall(r'(?:[^\s"]|"[^"]*")+', outer)]
+    assert parsed == [sign, verify]
+    assert all('"' not in value and '$q' in value for value in parsed)
+
+    # The compiler then expands $q/$$/$f once, after parsing /S. Literal
+    # dollar-prefixed filenames must survive without becoming placeholders.
+    target = str(public_profile.tool.parent / 'fresh setup with spaces.exe')
+    substitutions = {'$': '$', 'q': '"', 'f': subprocess.list2cmdline([target])}
+    for value in parsed:
+        command = value.split('=', 1)[1]
+        expanded = re.sub(r'\$([$qf])',
+                          lambda match: substitutions[match.group(1)], command)
+        assert expanded.startswith(subprocess.list2cmdline([profile['signtool']]) + ' ')
+        assert expanded.endswith(' ' + subprocess.list2cmdline([target]))
 
 
 def test_unsigned_mode_retains_diagnostic_contract(tmp_path, payload):

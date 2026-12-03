@@ -93,7 +93,7 @@ private output directory outside all Git worktrees:
 
 ~~~powershell
 python -I -B -X utf8 packaging/windows_installer/build_setup.py `
-  --bundle C:\Release\ExactSealedCore `
+  --bundle C:\Release\NewSignedCoreWork\transfer-base `
   --bundle-manifest-sha256 <exact-manifest-sha256> `
   --output C:\Release\NewSignedBuild `
   --iscc C:\ReviewedInno\ISCC.exe `
@@ -171,7 +171,7 @@ For the complete transferable core, retain the existing owner qualification:
 python -I -B -X utf8 packaging/assemble_owner_delivery.py `
   --prepared-setup C:\Release\NewSignedBuild `
   --setup-result C:\Release\NewSignedNativeEvidence\result.json `
-  --core C:\Release\ExactSealedCore `
+  --core C:\Release\NewSignedCoreWork\transfer-base `
   --source-commit <exact-source-commit> `
   --output C:\Release\NewQualifiedSignedSetup
 ~~~

@@ -105,10 +105,12 @@ def compiler_arguments(profile):
     sign += ['/sha1', profile['certificate_sha1'], '/fd', 'SHA256',
              '/tr', profile['timestamp_url'], '/td', 'SHA256']
     verify = [profile['signtool'], 'verify', '/pa', '/all', '/tw']
-    # ISCC substitutes $f only. Escape literal dollar signs before appending
-    # its required filename placeholder; list2cmdline follows Windows quoting.
+    # ISCC's NewParamStr does not treat backslash as a quote escape.
+    # Preserve literal dollars first, then use Inno's documented $q token
+    # for inner quotes; the outer Python/Windows argv layer stays unambiguous.
     def command(arguments):
-        return subprocess.list2cmdline(arguments).replace('$', '$$') + ' $f'
+        return (subprocess.list2cmdline(arguments).replace('$', '$$')
+                .replace('"', '$q') + ' $f')
     return ['/S' + SIGN_NAME + '=' + command(sign),
             '/S' + VERIFY_NAME + '=' + command(verify)]
 
