@@ -106,7 +106,9 @@ jobs:
                        'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
                        'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
                        'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
-                       'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation'):
+                       'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
+                       'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
+                       'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
               expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
@@ -183,6 +185,8 @@ jobs:
             'tests/reader/test_res02_reader_lifecycle.py',
             'tests/reader/test_res02_dictionary_admission.py',
             'tests/audio/test_res02_voice_inventory.py',
+            'tests/audio/test_sapi_native_worker_admission.py',
+            'tests/reader/test_res02_language_ranking.py',
             'tests/audio/test_engines.py',
             'tests/audio/test_pcm_windows_source.py',
             'tests/audio/test_pcm_read_cancellation.py',
@@ -223,6 +227,7 @@ jobs:
             'tests/reader/test_res02_unicode_structure.py',
             'tests/reader/test_res02_native_voice_evidence.py',
             'tests/audio/test_res02_piper_stress_protocol.py',
+            'tests/audio/test_res02_piper_combining_stress.py',
             'tests/test_piper_runtime_admission.py',
             'tests/ui/test_speech_preparation.py',
             'tests/ui/test_speech_preparation_hooks.py'
