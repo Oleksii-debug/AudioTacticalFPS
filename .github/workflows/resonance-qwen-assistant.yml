@@ -1,8 +1,8 @@
 name: Actual local Qwen assistant cold-model completion
-run-name: Actual assistant stock Qwen / APP9f806 / ${{ github.sha }}
+run-name: Actual assistant stock Qwen / APP48dbc / ${{ github.sha }}
 on:
   push:
-    branches: [resonance/qwen-assistant-600-20261203-764ac38]
+    branches: [resonance/qwen-assistant-literal-20261203-764ac38]
     paths:
       - .github/workflows/resonance-qwen-assistant.yml
       - carr-library/scripts/qualification/res09/qualify_qwen_assistant.py
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Oleksii-debug/AudioTacticalFPS
-          ref: 9f806f90f663d399a6e21ed31f339d594a3d25d9
+          ref: 48dbc79bbd5cb8ae79513b3678086cc226e58217
           path: application
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -62,8 +62,8 @@ jobs:
           import ast, hashlib, json, pathlib, subprocess, sys
           root = pathlib.Path(sys.argv[1]).resolve(strict=True)
           qualification, application = root/'qualification', root/'application'
-          app = '9f806f90f663d399a6e21ed31f339d594a3d25d9'
-          tree = '409a645fad9bbfc7bfaeb2caf82538ed63f73242'
+          app = '48dbc79bbd5cb8ae79513b3678086cc226e58217'
+          tree = '5aee5fec65b968a431dadbba0e6afad493983634'
           def git(path, *args):
               return subprocess.check_output(['git','--no-replace-objects','-C',str(path),*args],timeout=20)
           assert git(application,'rev-parse','HEAD').decode().strip() == app
@@ -188,7 +188,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The complete18 numeric boundary contracts failed.' }
           & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/original-source-contracts.txt"
           if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete source module failed or skipped.' }
-          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/assistant-source-contracts.txt"
+          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res09_local_header_budget.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/assistant-source-contracts.txt"
           if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete assistant source module failed or skipped.' }
       - name: Verify the complete local wait, cancellation and original transport contracts
         timeout-minutes: 6
@@ -254,7 +254,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-qwen-assistant-9f806-${{ github.run_id }}-${{ github.run_attempt }}
+          name: resonance-qwen-assistant-literal-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/resonance-actual-qwen-planner-evidence/
             application/carr-library/ci-results/
