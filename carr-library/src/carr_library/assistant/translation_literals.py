@@ -1,7 +1,7 @@
 """Conservative exact literal spans for Markdown paragraphs.
 
 This is not a full Markdown parser. It protects matched equal-length backtick
-runs and narrow uppercase underscore/number or short code/number identifiers.
+runs, narrow uppercase identifiers and explicit HTTP(S)/mailto URI autolinks.
 It does not recognize arbitrary identifiers or terminology.
 """
 import re
@@ -10,6 +10,8 @@ MAX_BACKTICK_RUNS = 20_000
 # Match Python str.splitlines(), including Unicode line and paragraph separators.
 LINE_BREAK_CHARACTERS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 MAX_IDENTIFIER_SPANS = 10_000
+MAX_AUTOLINK_SPANS = 10_000
+_AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)")
 # Retain #934's underscore form. The actual MADLAD run 47003707014
 # corrupted QX-17; protect short uppercase code/number labels as well.
 # Do not capture general hyphenated words, paths or filenames.
@@ -142,6 +144,38 @@ def inline_parts(value, *, cancelled=lambda: False):
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
         start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
+    # Narrow Markdown URI autolinks. Preserve only explicit angle-delimited
+    # HTTP(S)/mailto tokens, not bare URLs, HTML or arbitrary link syntax.
+    # Existing code spans win; do not spend the URI allowance inside them.
+    covered = 0
+    autolinks = 0
+    for match in _AUTOLINK_START.finditer(value):
+        check()
+        start = match.start()
+        while covered < len(ranges) and ranges[covered][1] <= start:
+            covered += 1
+        if covered < len(ranges) and ranges[covered][0] <= start:
+            continue
+        prefix = _escape_prefix(value, start, check)
+        if (start - prefix) % 2:
+            continue
+        end = match.end()
+        while end < len(value):
+            char = value[end]
+            if char in '<>`' or char.isspace() or ord(char) < 32 or ord(char) == 127:
+                break
+            end += 1
+            if (end - match.end()) % 1024 == 0:
+                check()
+        if end == match.end() or end == len(value) or value[end] != '>':
+            continue
+        end += 1
+        if covered < len(ranges) and ranges[covered][0] < end:
+            continue
+        if autolinks >= MAX_AUTOLINK_SPANS:
+            raise ValueError('Choose a smaller Markdown paragraph within the autolink allowance.')
+        autolinks += 1
+        extra.append(_expand_whitespace(value, prefix, end, check))
     check()
     if extra:
         merged = []
