@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -332,3 +333,37 @@ def test_bootstrap_build_probe_consumes_both_literal_process_preambles():
     # A legacy template cannot accidentally report the new build probe as PASS.
     with pytest.raises(ValueError):
         probe.fragments(template.replace("function Hash(", "function LegacyHash("))
+
+
+
+def test_native_child_failure_returns_one_preserves_files_and_keeps_the_useful_error(
+        tmp_path, monkeypatch, capsys):
+    program = tmp_path / "Installed Resonance Україна"
+    program.mkdir()
+    retained = program / "retained-program.txt"
+    retained.write_bytes(b"completed installation files must remain available for recovery")
+    report = tmp_path / "must-not-claim-success.json"
+    useful_error = "Start menu shortcut failed; retained files: " + str(program)
+    calls = []
+
+    def failed_child(args):
+        calls.append(args)
+        assert args.output == program and args.report == report and args.download is True
+        # The owned runner has already relayed the native installer's useful
+        # message before propagating this exact observed exception type.
+        print(useful_error, flush=True)
+        raise subprocess.CalledProcessError(1, ["SENTINEL_NATIVE_INSTALL_COMMAND", str(program)])
+
+    monkeypatch.setattr(online, "reconstruct", failed_child)
+    assert online.main(["--kit", str(tmp_path / "kit"), "--work", str(tmp_path / "work"),
+                        "--python-root", str(tmp_path / "runtime"), "--download",
+                        "--output", str(program), "--report", str(report)]) == 1
+    output = capsys.readouterr()
+    assert useful_error in output.out
+    assert output.err == ("Online installation did not complete: a setup process exited with code 1. "
+                          "Existing files were preserved.\n")
+    assert "Traceback" not in output.out + output.err
+    assert "SENTINEL_NATIVE_INSTALL_COMMAND" not in output.out + output.err
+    assert len(calls) == 1 and not report.exists()
+    assert retained.read_bytes() == b"completed installation files must remain available for recovery"
+    assert list(program.iterdir()) == [retained]

@@ -18,6 +18,7 @@ import re
 import shutil
 import ssl
 import stat
+import subprocess
 import sys
 import tempfile
 import time
@@ -528,6 +529,10 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Online installation cancelled. Existing files were preserved.", file=sys.stderr)
         return 130
+    except subprocess.CalledProcessError as error:
+        print("Online installation did not complete: a setup process exited with code "
+              + str(error.returncode) + ". Existing files were preserved.", file=sys.stderr)
+        return 1
     except (OSError, ValueError, RuntimeError) as error:
         print("Online installation did not complete: " + str(error), file=sys.stderr)
         return 1
