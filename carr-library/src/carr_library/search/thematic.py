@@ -344,7 +344,7 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
     """
     from carr_library.catalog.membership import Catalog
 
-    if (not db.in_transaction or not isinstance(workspace, str) or not workspace
+    if (not db.in_transaction or not _source_id(workspace)
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
             or not callable(cancelled)):
@@ -362,7 +362,8 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
             raise TimeoutError('catalog thematic search cancelled or timed out')
 
     check()
-    rows = Catalog(db, workspace).editions(collection)
+    # One extra row detects an oversized scope; do not materialize the full catalog.
+    rows = Catalog(db, workspace).editions(collection, limit=501)
     check()
     if len(rows) > 500:
         raise ValueError('catalog scope exceeds edition budget')
@@ -370,7 +371,8 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
     assets = {}
     for edition, work, asset, *_ in rows:
         check()
-        if edition in allowed or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset):
+        if (not _source_id(edition) or not _source_id(work) or edition in allowed
+                or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)):
             raise ValueError('invalid catalog edition identity')
         allowed[edition] = work
         assets[edition] = asset

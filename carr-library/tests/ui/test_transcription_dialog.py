@@ -251,7 +251,7 @@ def view_fixture(tmp_path):
         setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
     view.buttons = {name: Control() for name in ('files', 'folder', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
         'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
-        'export', 'compare', 'close')}
+        'export', 'compare', 'subtitles', 'subtitle_open', 'close')}
     view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock(), request_stop=view._request_stop)
     def finish():
@@ -383,7 +383,7 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
     view, finish = view_fixture(tmp_path)
     view.dialog = object()
     view.current_job = 'a' * 32
-    view.summary = {'outputs': [{'path': 'Україна.txt'}]}
+    view.summary = {'outputs': [{'path': 'Україна.txt', 'format': 'txt'}]}
     view.outputs.SetSelection(0)
     original = object()
     view.service.reading_copy = Mock(side_effect=ValueError('The output changed.') if failed else None,

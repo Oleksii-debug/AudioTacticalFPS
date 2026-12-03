@@ -719,6 +719,7 @@ jobs:
             'tests/audio/test_res08_aac_cache_upgrade.py',
             'tests/audio/test_res08_aac_mov_timescale.py',
             'tests/audio/test_dordiai_output_identity.py',
+            'tests/audio/test_dordiai_native_child.py',
             'tests/ingest/test_txt_replay_registration.py',
             'tests/ui/test_federated_labels.py',
             'tests/search/test_literal_unicode_memory.py',
@@ -1882,6 +1883,7 @@ jobs:
             tests/audio/test_res08_aac_cache_upgrade.py \
             tests/audio/test_res08_aac_mov_timescale.py \
             tests/audio/test_dordiai_output_identity.py \
+            tests/audio/test_dordiai_native_child.py \
             tests/ui/test_desktop_handlers.py \
             2>&1 | tee portable-shared-results/strict-contracts.txt
       - name: Require actual local HTTP and separate reviewed CLI execution

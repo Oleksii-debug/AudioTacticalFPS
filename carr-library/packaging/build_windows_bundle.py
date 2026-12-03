@@ -151,7 +151,10 @@ def wheel_metadata(path, *, raw=None):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
-        metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+        # The wheel's distribution identity lives directly below its root.
+        # Vendored packages may retain nested metadata as ordinary payload.
+        metadata = [n for n in archive.namelist()
+                    if n.count("/") == 1 and n.endswith(".dist-info/METADATA")]
         if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
         reject_archive_aliases(archive, [expected], label="wheel metadata")
