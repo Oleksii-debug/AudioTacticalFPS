@@ -461,7 +461,7 @@ class WasapiContracts(unittest.TestCase):
         self.assertIn("no non-silent sample", evidence["error"])
         self.assertEqual(calls, [77, 77])
         self.assertEqual([r["phase"] for r in evidence["audio_observations"]],
-                         ["capture_started", "capture_stopped"])
+                         ["capture_started", "capture_finishing"])
         self.assertEqual(backend.events[-1], "close")
 
     def test_context_starts_and_stops_only_its_owned_worker(self):

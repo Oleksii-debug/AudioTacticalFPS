@@ -23,7 +23,8 @@
     "EndModal returns before the deferred outer-loop exit after research failure.",
     "Optional read-only Core Audio observation is bound to the selected endpoint and actual owned NVDA PID; volume/mute/state/instantaneous peak and aggregate capture counters retained each second.",
     "No setter, routing/default-device change, synth buffer interception, sample threshold change or signal substitution. Unknown/unsupported meter interfaces recorded explicitly; unexpected API/ownership errors fail.",
-    "Temporary COM diagnostic references are released on the existing capture owner thread before each observation returns, including primary-failure paths."
+    "Temporary COM diagnostic references are released on the existing capture owner thread before each observation returns, including primary-failure paths.",
+    "GetSessionEnumerator is a non-exhaustive snapshot; a zero matching PID count is explicitly not proof that the process has no audio session."
   ],
   "native_result": "NOT_RUN",
   "physical_hearing": "NOT_RUN",
@@ -48,6 +49,7 @@
   "documentation": [
     "https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessioncontrol2-getprocessid",
     "https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nn-audioclient-isimpleaudiovolume",
-    "https://learn.microsoft.com/en-us/windows/win32/coreaudio/loopback-recording"
+    "https://learn.microsoft.com/en-us/windows/win32/coreaudio/loopback-recording",
+    "https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessionmanager2-getsessionenumerator"
   ]
 }

@@ -245,7 +245,12 @@ def _segments(project, timeline, check=lambda: None):
             or type(scenes) is not list or len(scenes) != len(project.scenes)
             or type(lines) is not list or len(lines) > 100000):
         raise ValueError('The measured chapter and line graph is incomplete.')
-    expected_lines = sum(isinstance(event, Line) for scene in project.scenes for event in scene.events)
+    expected_lines = 0
+    for scene in project.scenes:
+        check()
+        for event in scene.events:
+            check()
+            expected_lines += isinstance(event, Line)
     if len(lines) != expected_lines:
         raise ValueError('Every scripted line requires one measured interval.')
     segments, chapter_rows, seen_events = [], [], set()
@@ -312,6 +317,8 @@ def _segments(project, timeline, check=lambda: None):
                                        'literal_narration', 'source_start', 'source_end', 'timing'}
                         or row['event_id'] != event.id or row['role'] != event.role or row['text'] != event.text
                         or type(row['literal_narration']) is not bool or row['literal_narration'] != event.literal
+                        or type(row['source_start']) is not type(event.source_start)
+                        or type(row['source_end']) is not type(event.source_end)
                         or row['source_start'] != event.source_start or row['source_end'] != event.source_end
                         or _integer(row['start_frame'], 'Line start') != cursor + local
                         or _integer(row['end_frame'], 'Line end') != cursor + local + frames):
@@ -368,11 +375,14 @@ def _segments(project, timeline, check=lambda: None):
             segments.append(segment)
 
         for event, begin, end in spoken:
+            check()
             append('audio-interval', segment_cursor, begin)
             append('line', begin, end, event)
             segment_cursor = end
+        check()
         append('audio-interval', segment_cursor, chapter['end_frame'])
         cursor = chapter['end_frame']
+    check()
     if not segments or line_index != len(lines):
         raise ValueError('Measured publication intervals are incomplete.')
     return chapter_rows, segments, cursor / rate
@@ -800,7 +810,8 @@ class PublicationService:
         plan = ProductionPlan.from_dict(raw_plan)
         if self.expected_plan_sha256 is not None and digest(plan.to_dict()) != self.expected_plan_sha256:
             raise ValueError('The current Studio plan differs from this completed audio. Render the reviewed plan first.')
-        if (result.get('schema_version') != 1 or result.get('status') != 'complete'
+        if (type(result.get('schema_version')) is not int or result['schema_version'] != 1
+                or result.get('status') != 'complete'
                 or result.get('run_key') != run_key or result.get('source_sha256') != plan.source_sha256
                 or result.get('plan_sha256') != digest(plan.to_dict())
                 or type(result.get('sample_rate')) is not int or result['sample_rate'] != plan.sample_rate
@@ -836,7 +847,7 @@ class PublicationService:
         _, _, duration = _segments(plan, timeline, check)
         info = audio.wav_info(paths['master.wav'][0])
         if (info.frames != result['frames'] or info.rate != plan.sample_rate or info.channels != 2
-                or timeline['chapters'] != result.get('chapters')
+                or canonical(timeline['chapters']) != canonical(result.get('chapters'))
                 or result.get('input_kind', 'script') != plan.input_kind
                 or duration != info.seconds
                 or finite(result.get('duration_seconds'), 'Completed duration', 0, 365 * 86400) != info.seconds):
@@ -865,7 +876,12 @@ class PublicationService:
         from ..progress import report_progress
         _, timeline, paths, _, info = self._source(
             run_key, check, lambda phase: report_progress(phase=phase))
-        matches = [row for row in timeline['lines'] if row.get('event_id') == line_id]
+        matches = []
+        for row in timeline['lines']:
+            check()
+            if row.get('event_id') == line_id:
+                matches.append(row)
+        check()
         if len(matches) != 1:
             raise ValueError('The completed timeline does not identify this exact spoken line.')
         row = matches[0]
@@ -878,13 +894,20 @@ class PublicationService:
             if cancelled():
                 raise InterruptedError('Dialogue playback preparation stopped.')
 
+        check()
         with project_lock(self.root):
+            check()
             path, _, info, start, end = self._reviewed_dialogue_range(run_key, line_id, check)
             return path, start / info.rate, end / info.rate
 
     def export_dialogue_line(self, run_key, line_id, destination, *, approval=None,
                              cancelled=lambda: False):
         """Copy the exact measured mix frames of one line into a standalone WAV."""
+        def check():
+            if cancelled():
+                raise InterruptedError('Dialogue WAV export stopped.')
+
+        check()
         destination = Path(destination).absolute()
         if destination.suffix.casefold() != '.wav' or destination.resolve().is_relative_to(self.root):
             raise ValueError('Choose a WAV destination outside the rendered audio project.')
@@ -892,32 +915,48 @@ class PublicationService:
         if new_only:
             approval = capture_export_destination(destination, private_root=self.private_root, cancelled=cancelled)
 
-        def check():
-            if cancelled():
-                raise InterruptedError('Dialogue WAV export stopped.')
-
+        check()
         with project_lock(self.root), BytesIO() as payload:
+            check()
             path, receipt, info, start, end = self._reviewed_dialogue_range(run_key, line_id, check)
             width, frames = info.channels * 2, end - start
             if frames * width > 32 * 1024**2:
                 raise ValueError('Choose a dialogue line with at most 32 MiB of PCM.')
-            with verified_reader(path) as stream, wave.open(payload, 'wb') as writer:
-                # Hold the exact native reader across the checksum and frame copy.
-                if sha256_file(path, cancelled=cancelled) != receipt['sha256']:
-                    raise ValueError('The rendered master changed before the line could be exported.')
-                stream.seek(info.data_offset + start * width)
-                writer.setparams((info.channels, 2, info.rate, frames, 'NONE', 'not compressed'))
-                for remaining in range(frames, 0, -32768):
+            with verified_reader(path) as stream:
+                # Revalidate geometry against the held file, including the data
+                # offset: equal duration/rate/channels alone do not identify it.
+                check()
+                stat = os.fstat(stream.fileno())
+                if (stat.st_size != receipt['size'] or
+                        audio.wav_info(path, expected_identity=file_identity(stat)) != info):
+                    raise ValueError('The rendered master geometry changed before dialogue export.')
+                # Hash the very bytes from which the excerpt is copied. A second
+                # pathname read or a later seek/copy would not bind those bytes.
+                begin = info.data_offset + start * width
+                finish = begin + frames * width
+                hashed, total, copied = sha256(), 0, 0
+                with wave.open(payload, 'wb') as writer:
+                    writer.setparams((info.channels, 2, info.rate, frames, 'NONE', 'not compressed'))
+                    while total < receipt['size']:
+                        check()
+                        block = stream.read(min(1024 * 1024, receipt['size'] - total))
+                        if not block:
+                            raise ValueError('The rendered master ended before its recorded size.')
+                        hashed.update(block)
+                        low, high = max(begin, total), min(finish, total + len(block))
+                        if low < high:
+                            writer.writeframesraw(block[low - total:high - total])
+                            copied += high - low
+                        total += len(block)
                     check()
-                    count = min(remaining, 32768) * width
-                    block = stream.read(count)
-                    if len(block) != count:
-                        raise ValueError('The rendered master ended before the line boundary.')
-                    writer.writeframesraw(block)
+                    if (stream.read(1) or copied != frames * width or
+                            hashed.hexdigest() != receipt['sha256']):
+                        raise ValueError('The rendered master changed before the line could be exported.')
             write_binary_export(destination, payload.getvalue(), private_root=self.private_root,
                                 require_absent=new_only, approval=approval, cancelled=cancelled)
             return {'path': str(destination), 'frames': frames, 'sample_rate': info.rate,
                     'source_sha256': receipt['sha256']}
+
 
     def export_pcm_parts(self, run_key, output, *, book_plan, part_index, maximum_ms,
                          review_sha256, name_template='{index:04d} - {book} - {part}',
@@ -1210,9 +1249,12 @@ class PublicationService:
             if monotonic() - started > self.timeout:
                 raise TimeoutError('Publication verification exceeded its time budget.')
 
+        check()
         with project_lock(self.root):
+            check()
             path = self.root / ('publication-' + publication_id + '.json')
             record = _publication_receipt(read_json(path, limit=MAX_JSON_BYTES), publication_id)
+            check()
             if record['project_root'] != str(self.root) and output is None:
                 raise ValueError('This receipt was restored elsewhere. Explicitly select the existing book to verify.')
             selected = local_path(output if output is not None else record['output'])
@@ -1227,7 +1269,9 @@ class PublicationService:
                 inspect = inspect_pcm_parts
             provenance = inspect(selected,
                 cancelled=lambda: cancelled() or monotonic() - started > self.timeout, max_bytes=self.max_bytes)
-            if provenance.get('publication_id') != publication_id or provenance.get('source') != record['source']:
+            check()
+            if (provenance.get('publication_id') != publication_id
+                    or canonical(provenance.get('source')) != canonical(record['source'])):
                 raise ValueError('Publication provenance differs from the saved source receipt.')
             if _digest(selected, check, self.max_bytes) != record['artifact']:
                 raise ValueError('The publication changed during structural verification.')
@@ -1235,6 +1279,7 @@ class PublicationService:
             # Recover a move whose directory fsync failed before its receipt
             # could be completed. Verification never rewrites the book itself.
             _sync_directory(selected.parent)
+            check()
             record.update(status='complete', project_root=str(self.root), output=str(selected))
             atomic_json(path, record)
             return record

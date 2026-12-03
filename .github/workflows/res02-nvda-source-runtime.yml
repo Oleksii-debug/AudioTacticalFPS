@@ -33,6 +33,9 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
       EXPECTED_SOURCE: ${{ github.sha }}
+      PRODUCT_SOURCE_COMMIT: 'ab63415b2c9f9f0500ee587a9a22502c44a39ba3'
+      PRODUCT_SOURCE_TREE: 'f997593d37636f2b621d76745b0939150aa4d188'
+      PRODUCT_BOOTSTRAP_TREE: 'f0122ae5349f55ccf39137ca85961e230bfc2212'
     steps:
       - name: Preserve source line endings
         working-directory: ${{ github.workspace }}
@@ -53,8 +56,23 @@ jobs:
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
           $sha | Set-Content nvda-source-results/tested-commit.txt
-          git rev-parse HEAD:carr-library/src | Set-Content nvda-source-results/source-tree.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sourceTree = (git rev-parse HEAD:carr-library/src).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sourceTree -cne $env:PRODUCT_SOURCE_TREE) {
+            throw 'The complete application source tree differs from the reviewed product.'
+          }
+          $bootstrapTree = (git rev-parse HEAD:carr-library/bootstrap).Trim()
+          if ($LASTEXITCODE -ne 0 -or $bootstrapTree -cne $env:PRODUCT_BOOTSTRAP_TREE) {
+            throw 'The complete bootstrap tree differs from the reviewed product.'
+          }
+          $sourceTree | Set-Content nvda-source-results/source-tree.txt
+          [ordered]@{
+            control_commit = $sha
+            product_basis_commit = $env:PRODUCT_SOURCE_COMMIT
+            application_source_tree = $sourceTree
+            bootstrap_tree = $bootstrapTree
+            application_build = 'NOT_RUN'
+            application_install = 'NOT_RUN'
+          } | ConvertTo-Json -Depth 4 | Set-Content nvda-source-results/product-source-binding.json
           $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
           $work = Join-Path $env:RUNNER_TEMP ('res02-nvda-source-' + $suffix)
           $venv = Join-Path $env:RUNNER_TEMP ('res02-source-python-' + $suffix)
@@ -299,6 +317,9 @@ jobs:
           New-Item -ItemType Directory -Force nvda-source-results | Out-Null
           $outcomes = [ordered]@{
             source_commit = $env:EXPECTED_SOURCE
+            product_basis_commit = $env:PRODUCT_SOURCE_COMMIT
+            application_source_tree = $env:PRODUCT_SOURCE_TREE
+            bootstrap_tree = $env:PRODUCT_BOOTSTRAP_TREE
             source_identity = $env:IDENTITY_OUTCOME
             dependency_runtime = $env:DEPENDENCIES_OUTCOME
             source_contracts = $env:CONTRACTS_OUTCOME

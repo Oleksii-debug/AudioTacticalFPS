@@ -251,7 +251,9 @@ class _NativeWasapi:
         self._owner()
         initial = len(self.references)
         record = dict(status="OBSERVING", endpoint_id=self.endpoint_id,
-                      requested_process_id=process_id, sessions=[])
+                      requested_process_id=process_id, sessions=[],
+                      session_inventory_scope="SNAPSHOT_NOT_EXHAUSTIVE",
+                      zero_matching_sessions="DOES_NOT_PROVE_ABSENCE")
         primary = None
 
         def interface(owner, value, name, *, activate=False, optional=False):
@@ -688,7 +690,7 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                 _same_endpoint(final, endpoint_id)
                 require(final["format_bytes"] == fmt.raw, "The endpoint format changed at capture completion.")
                 evidence["capture_seconds"] = clock() - started
-                observe_audio("capture_stopped")
+                observe_audio("capture_finishing")
                 require(evidence["signal_packets"] > 0 and evidence["nonzero_samples"] > 0,
                         "The endpoint produced no non-silent sample evidence.")
                 evidence["audio_sha256"] = sink.digest.hexdigest()

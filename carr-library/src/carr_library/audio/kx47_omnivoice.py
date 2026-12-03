@@ -8,7 +8,8 @@ import re
 from tempfile import TemporaryDirectory
 
 from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled, _number, _output, _request, _run, _wave_info
-from .jobs import _json_bytes, atomic_json, checked_directory, file_identity, publish_noreplace, regular_file, verified_reader
+from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
+                   file_identity, publish_noreplace, regular_file, verified_reader)
 from .kx47_voice_profile import _copy_input
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment
 from .models import digest, text
@@ -287,7 +288,7 @@ class OmniVoiceEngine:
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-3'}
+                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-4'}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
         _cancelled(cancelled)
@@ -318,23 +319,42 @@ class OmniVoiceEngine:
             device = cfg['device']
             with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (root, python, _, codes):
                 _languages(languages, codes)
-                _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
-                      root / _MODELS, root / _NATIVE, device, locale, '1' if device == 'CPU' else '2', ready],
-                     data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
-                info = _wave_info(ready, cancelled=cancelled)
-                if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
-                    raise ModelManifestError('Unexpected OmniVoice output geometry.')
-                if volume < 1:
-                    adjusted = stage / 'gain.wav'
-                    _apply_pcm16_gain(ready, adjusted, volume, cancelled)
-                    if _wave_info(adjusted, cancelled=cancelled) != info:
-                        raise ModelManifestError('OmniVoice gain changed output geometry.')
-                    ready = adjusted
-                current, _ = self._selected(voice, cancelled)
-                if current.manifest_sha256 != manifest.manifest_sha256:
-                    raise ModelManifestError('The registration changed during local synthesis.')
+                # Re-admit both private copies after runtime checks and retain
+                # their readers until the child settles, as in direct OpenVoice.
+                with ExitStack() as guard:
+                    for name in (_WAV, _TRANSCRIPT):
+                        candidate = stage / name
+                        guard.enter_context(verified_reader(candidate))
+                        if digest_file(candidate, cancelled=cancelled, max_bytes=_REF_BYTES) != assets[name]:
+                            raise ModelManifestError('A staged OmniVoice reference changed before launch.')
+                    _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
+                          root / _MODELS, root / _NATIVE, device, locale, '1' if device == 'CPU' else '2', ready],
+                         data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
+                # Retain exact output identity through geometry, gain and
+                # registration checks; publication admits that same identity.
+                with ExitStack() as guard:
+                    raw_stat = regular_file(ready)
+                    guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                    info = _wave_info(ready, cancelled=cancelled)
+                    if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
+                        raise ModelManifestError('Unexpected OmniVoice output geometry.')
+                    output_identity = _replacement_identity(raw_stat)
+                    if volume < 1:
+                        adjusted = stage / 'gain.wav'
+                        _apply_pcm16_gain(ready, adjusted, volume, cancelled)
+                        adjusted_stat = regular_file(adjusted)
+                        guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                        if _wave_info(adjusted, cancelled=cancelled) != info:
+                            raise ModelManifestError('OmniVoice gain changed output geometry.')
+                        ready = adjusted
+                        output_identity = _replacement_identity(adjusted_stat)
+                    current, _ = self._selected(voice, cancelled)
+                    if current.manifest_sha256 != manifest.manifest_sha256:
+                        raise ModelManifestError('The registration changed during local synthesis.')
             _cancelled(cancelled)
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ModelManifestError('The output folder changed during local synthesis.')
-            publish_noreplace(ready, output, cancelled=cancelled)
+            publish_noreplace(ready, output, cancelled=cancelled,
+                              expected_stage_identity=output_identity,
+                              expected_parent_identity=(parent.st_dev, parent.st_ino))
         return output

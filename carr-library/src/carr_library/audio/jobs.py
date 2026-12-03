@@ -78,7 +78,7 @@ def verified_reader(path, *, expected_identity=None):
     before = file_identity(regular_file(path))
     if expected_identity is not None and before != expected_identity:
         raise RuntimeError('An audio input changed after it was validated. Restart the production.')
-    with _open_payload_file(Path(path)) as stream:
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
         if file_identity(os.fstat(stream.fileno())) != before:
             raise RuntimeError('An audio input changed while it was being opened.')
         native_before = stream_change_time(stream)
@@ -132,8 +132,8 @@ def _windows_descriptor(path, access, *, directory=False, share=0x7):
         os.set_inheritable(descriptor, False)
         return descriptor
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Windows native descriptor', close=os.close):
+            raise
 
 
 def _open_posix_regular(path):
@@ -145,8 +145,8 @@ def _open_posix_regular(path):
             raise ValueError('Expected a regular local audio file.')
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='POSIX input descriptor', close=os.close):
+            raise
 
 
 def _open_json_file(path):
@@ -158,8 +158,8 @@ def _open_json_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='JSON input descriptor', close=os.close):
+            raise
 
 
 def _open_payload_file(path):
@@ -177,8 +177,8 @@ def _open_payload_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Payload input descriptor', close=os.close):
+            raise
 
 
 def read_json_bytes(path, *, limit=65536):
@@ -199,7 +199,7 @@ def read_json_bytes(path, *, limit=65536):
             raise ValueError('JSON state cannot have hard-link aliases.')
         if before.st_size > limit:
             raise ValueError('Audio project manifest is too large.')
-        with _open_json_file(path) as stream:
+        with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:
             opened = os.fstat(stream.fileno())
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink > 1
                     or getattr(opened, 'st_file_attributes', 0) & 0x400):
@@ -262,10 +262,8 @@ def read_json(path, *, limit=65536):
 def _sync_directory(path):
     if os.name == 'posix':
         descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
-        try:
+        with _close_stage_resource(descriptor, label='Audio directory descriptor', close=os.close):
             os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
 
 
 def _json_bytes(value):
@@ -800,7 +798,7 @@ def project_lock(root, *, lock_name='.render.lock'):
     if path.is_symlink():
         raise ValueError('Unsafe render lock.')
     descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
-    try:
+    with _close_stage_resource(descriptor, label='Project lock descriptor', close=os.close):
         info = os.fstat(descriptor)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or getattr(info, 'st_file_attributes', 0) & 0x400:
             raise ValueError('Render lock must be a regular, unlinked local file.')
@@ -817,8 +815,6 @@ def project_lock(root, *, lock_name='.render.lock'):
         except OSError as exc:
             raise RuntimeError('Another render is already using this project. Try again when it finishes.') from exc
         yield root
-    finally:
-        os.close(descriptor)
 
 
 class ChunkCache:
