@@ -1,4 +1,4 @@
-name: RES-13 converged source qualification b1ce200
+name: RES-13 converged source qualification 0515d23
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -18,11 +18,11 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      TESTED_SHA: b1ce200aeddf664aaee91681a2ad488670c62af3
+      TESTED_SHA: 0515d23541c1486c21a419811ce83faa15ab9d81
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: b1ce200aeddf664aaee91681a2ad488670c62af3
+          ref: 0515d23541c1486c21a419811ce83faa15ab9d81
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -127,6 +127,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-convergence-b1ce200
+          name: res13-convergence-0515d23
           path: carr-library/res13-convergence-results/
           if-no-files-found: warn
