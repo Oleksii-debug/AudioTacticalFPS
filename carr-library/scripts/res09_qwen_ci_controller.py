@@ -122,11 +122,17 @@ def settle(process):
     if process is None:
         return None
     if process.poll() is None:
-        os.killpg(process.pid, signal.SIGTERM)
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass  # Ordinary exit may win the race after poll().
         try:
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:
-            os.killpg(process.pid, signal.SIGKILL)
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
             process.wait(timeout=10)
     return process.returncode
 
@@ -235,19 +241,28 @@ def main(argv=None):
         report.update(status='FAIL', error=type(exc).__name__ + ': ' + str(exc))
         raise
     finally:
-        report['probe_exit_code'] = settle(probe)
-        report['server_exit_code'] = settle(server)
+        cleanup_errors = []
+        for name, owned in (('probe', probe), ('server', server)):
+            try:
+                report[name + '_exit_code'] = settle(owned)
+            except Exception as exc:
+                cleanup_errors.append(name + ': ' + type(exc).__name__ + ': ' + str(exc))
         report['owned_processes_settled'] = all(p is None or p.poll() is not None for p in (probe, server))
-        if len(report['assets']) == len(ASSETS):
-            report['asset_sha256_after'] = {name: digest(args.assets / name) for name, *_ in ASSETS}
-            report['assets_unchanged'] = all(report['asset_sha256_after'][name] == expected
-                                           for name, _, expected, _ in ASSETS)
-            if not report['assets_unchanged']:
-                report['status'] = 'FAIL'
-        if runtime_before is not None:
-            report['runtime_unchanged'] = inventory(runtime) == runtime_before
-            if not report['runtime_unchanged']:
-                report['status'] = 'FAIL'
+        try:
+            if len(report['assets']) == len(ASSETS):
+                report['asset_sha256_after'] = {name: digest(args.assets / name) for name, *_ in ASSETS}
+                report['assets_unchanged'] = all(report['asset_sha256_after'][name] == expected
+                                               for name, _, expected, _ in ASSETS)
+                if not report['assets_unchanged']:
+                    report['status'] = 'FAIL'
+            if runtime_before is not None:
+                report['runtime_unchanged'] = inventory(runtime) == runtime_before
+                if not report['runtime_unchanged']:
+                    report['status'] = 'FAIL'
+        except Exception as exc:
+            cleanup_errors.append('readback: ' + type(exc).__name__ + ': ' + str(exc))
+        if cleanup_errors or not report['owned_processes_settled']:
+            report.update(status='FAIL', cleanup_errors=cleanup_errors)
         report['seconds'] = round(time.monotonic() - began, 3)
         report['finished_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         save(destination, report)
