@@ -1,0 +1,148 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_reader_constructs_native_labels_without_changing_focusable_order[en-names0] _
+
+native_reader_form = <function native_reader_form.<locals>.build at 0x7f6e2c13f240>
+source = (<carr_library.application.LibraryApp object at 0x7f6e2c92d4c0>, 'bd472d7ddfea4a5d8413ca3e03d01c72', {'asset': '7eeba4...eadingDesk object at 0x7f6e2cc20e30>, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+language = 'en'
+names = ('Current source location and verification status', 'Full source page or text segment', 'Reading operation status')
+
+    @pytest.mark.parametrize('language,names', [
+        ('en', ('Current source location and verification status',
+                'Full source page or text segment', 'Reading operation status')),
+        ('uk', ('Поточне місце в джерелі та стан перевірки',
+                'Повна сторінка або фрагмент тексту джерела', 'Стан операції читання')),
+    ])
+    def test_reader_constructs_native_labels_without_changing_focusable_order(
+            native_reader_form, source, language, names):
+        view, _ = native_reader_form(language)
+        for control, name in zip((view.location, view.text, view.status), names):
+>           _preceding_native_label(control, name)
+
+tests/ui/test_reading_desk_actions.py:499: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+control = <test_reading_desk_actions.native_reader_form.<locals>.NativeControl object at 0x7f6e2c7dc2c0>
+expected = 'Current source location and verification status'
+
+    def _preceding_native_label(control, expected):
+        siblings = control.parent.children
+        index = siblings.index(control)
+>       assert index > 0, 'A native edit control needs its own preceding static label.'
+E       AssertionError: A native edit control needs its own preceding static label.
+E       assert 0 > 0
+
+tests/ui/test_reading_desk_actions.py:483: AssertionError
+_ test_reader_constructs_native_labels_without_changing_focusable_order[uk-names1] _
+
+native_reader_form = <function native_reader_form.<locals>.build at 0x7f6e2c0da020>
+source = (<carr_library.application.LibraryApp object at 0x7f6e2c966a50>, '3ff840cab1374153b1fabd05bc435bf6', {'asset': '7eeba4...eadingDesk object at 0x7f6e2c7deae0>, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+language = 'uk'
+names = ('Поточне місце в джерелі та стан перевірки', 'Повна сторінка або фрагмент тексту джерела', 'Стан операції читання')
+
+    @pytest.mark.parametrize('language,names', [
+        ('en', ('Current source location and verification status',
+                'Full source page or text segment', 'Reading operation status')),
+        ('uk', ('Поточне місце в джерелі та стан перевірки',
+                'Повна сторінка або фрагмент тексту джерела', 'Стан операції читання')),
+    ])
+    def test_reader_constructs_native_labels_without_changing_focusable_order(
+            native_reader_form, source, language, names):
+        view, _ = native_reader_form(language)
+        for control, name in zip((view.location, view.text, view.status), names):
+>           _preceding_native_label(control, name)
+
+tests/ui/test_reading_desk_actions.py:499: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+control = <test_reading_desk_actions.native_reader_form.<locals>.NativeControl object at 0x7f6e2c9341d0>
+expected = 'Поточне місце в джерелі та стан перевірки'
+
+    def _preceding_native_label(control, expected):
+        siblings = control.parent.children
+        index = siblings.index(control)
+>       assert index > 0, 'A native edit control needs its own preceding static label.'
+E       AssertionError: A native edit control needs its own preceding static label.
+E       assert 0 > 0
+
+tests/ui/test_reading_desk_actions.py:483: AssertionError
+_ test_actual_reader_help_caller_labels_its_text_and_restores_source[en-Reader keyboard guide] _
+
+native_reader_form = <function native_reader_form.<locals>.build at 0x7f6e2c0ec4a0>
+source = (<carr_library.application.LibraryApp object at 0x7f6e2c963fe0>, '5b5ab6e9ed184d5ca3f55fb58bcf4944', {'asset': '7eeba4...eadingDesk object at 0x7f6e2c83dcd0>, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+language = 'en', title = 'Reader keyboard guide'
+
+    @pytest.mark.parametrize('language,title', [
+        ('en', 'Reader keyboard guide'), ('uk', 'Посібник з клавіатури читача'),
+    ])
+    def test_actual_reader_help_caller_labels_its_text_and_restores_source(
+            native_reader_form, source, language, title):
+        view, created = native_reader_form(language)
+        raw = source[-1]
+        view.text.ChangeValue(raw)
+        view.help()
+        guide = [control for control in created if control.kind == 'Dialog'][-1]
+        assert guide is not view.dialog and guide.options['title'] == title
+        focusable = [control for control in guide.children
+                     if control.kind in ('TextCtrl', 'Button')]
+        assert [control.kind for control in focusable] == ['TextCtrl', 'Button']
+        text = focusable[0]
+>       _preceding_native_label(text, title)
+
+tests/ui/test_reading_desk_actions.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+control = <test_reading_desk_actions.native_reader_form.<locals>.NativeControl object at 0x7f6e2c9630e0>
+expected = 'Reader keyboard guide'
+
+    def _preceding_native_label(control, expected):
+        siblings = control.parent.children
+        index = siblings.index(control)
+>       assert index > 0, 'A native edit control needs its own preceding static label.'
+E       AssertionError: A native edit control needs its own preceding static label.
+E       assert 0 > 0
+
+tests/ui/test_reading_desk_actions.py:483: AssertionError
+_ test_actual_reader_help_caller_labels_its_text_and_restores_source[uk-\u041f\u043e\u0441\u0456\u0431\u043d\u0438\u043a \u0437 \u043a\u043b\u0430\u0432\u0456\u0430\u0442\u0443\u0440\u0438 \u0447\u0438\u0442\u0430\u0447\u0430] _
+
+native_reader_form = <function native_reader_form.<locals>.build at 0x7f6e2c0eec00>
+source = (<carr_library.application.LibraryApp object at 0x7f6e2c960fe0>, '47bc3217c3d643f29e366a6bd1dd2196', {'asset': '7eeba4...eadingDesk object at 0x7f6e2c962c30>, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+language = 'uk', title = 'Посібник з клавіатури читача'
+
+    @pytest.mark.parametrize('language,title', [
+        ('en', 'Reader keyboard guide'), ('uk', 'Посібник з клавіатури читача'),
+    ])
+    def test_actual_reader_help_caller_labels_its_text_and_restores_source(
+            native_reader_form, source, language, title):
+        view, created = native_reader_form(language)
+        raw = source[-1]
+        view.text.ChangeValue(raw)
+        view.help()
+        guide = [control for control in created if control.kind == 'Dialog'][-1]
+        assert guide is not view.dialog and guide.options['title'] == title
+        focusable = [control for control in guide.children
+                     if control.kind in ('TextCtrl', 'Button')]
+        assert [control.kind for control in focusable] == ['TextCtrl', 'Button']
+        text = focusable[0]
+>       _preceding_native_label(text, title)
+
+tests/ui/test_reading_desk_actions.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+control = <test_reading_desk_actions.native_reader_form.<locals>.NativeControl object at 0x7f6e2c3284d0>
+expected = 'Посібник з клавіатури читача'
+
+    def _preceding_native_label(control, expected):
+        siblings = control.parent.children
+        index = siblings.index(control)
+>       assert index > 0, 'A native edit control needs its own preceding static label.'
+E       AssertionError: A native edit control needs its own preceding static label.
+E       assert 0 > 0
+
+tests/ui/test_reading_desk_actions.py:483: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_reading_desk_actions.py::test_reader_constructs_native_labels_without_changing_focusable_order[en-names0]
+FAILED tests/ui/test_reading_desk_actions.py::test_reader_constructs_native_labels_without_changing_focusable_order[uk-names1]
+FAILED tests/ui/test_reading_desk_actions.py::test_actual_reader_help_caller_labels_its_text_and_restores_source[en-Reader keyboard guide]
+FAILED tests/ui/test_reading_desk_actions.py::test_actual_reader_help_caller_labels_its_text_and_restores_source[uk-\u041f\u043e\u0441\u0456\u0431\u043d\u0438\u043a \u0437 \u043a\u043b\u0430\u0432\u0456\u0430\u0442\u0443\u0440\u0438 \u0447\u0438\u0442\u0430\u0447\u0430]
+4 failed, 35 deselected in 0.42s
