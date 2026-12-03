@@ -45,8 +45,8 @@ def run_probe(launcher, child):
             assert process.returncode == expected, (args, process.returncode, process.stderr.decode("utf-8", "replace"))
             return process
 
-        def arguments(root):
-            return [line[4:] for line in (root / "probe-app.txt").read_text(encoding="utf-16le").splitlines()
+        def arguments(root, name="probe-app.txt"):
+            return [line[4:] for line in (root / name).read_text(encoding="utf-16le").splitlines()
                     if line.startswith("ARG=")]
 
         ready = fixture("Готова бібліотека (A & B)", ready=True)
@@ -74,6 +74,9 @@ def run_probe(launcher, child):
         results.append("fixed-installation-check")
         execute(ready, ["--self-test"], expected=17, extra_env={"CARR_LAUNCHER_PROBE_EXIT": "17"})
         results.append("child-exit-status-propagated")
+        captured = execute(ready, ["--self-test"], extra_env={"CARR_LAUNCHER_PROBE_STDIO": "1"})
+        assert captured.stdout == b'{"probe":"stdout"}\n' and captured.stderr == b'probe stderr\n'
+        results.append("diagnostic-streams-preserved-with-explicit-handle-list")
         execute(ready, ["--self-test", "--arbitrary-command"], expected=64)
         results.append("extra-arguments-rejected")
 
@@ -97,6 +100,56 @@ def run_probe(launcher, child):
         assert (fresh / "probe-install.txt").is_file() and (fresh / "probe-app.txt").is_file()
         assert (fresh / ".venv/.installation-complete").is_file()
         results.append("fresh-package-reuses-fixed-offline-installer")
+
+
+        def setup_helper(root):
+            path = root / "tools/native-setup/setup_local_native.py"
+            path.parent.mkdir(parents=True)
+            path.write_text("# Synthetic CI owner-local setup marker only.\n")
+            return path
+
+        core = fixture("Transferable core", fresh=True)
+        setup_helper(core)
+        execute(core)
+        argv = arguments(core, "probe-owner-setup.txt")
+        assert argv[:6] == [str(core / "runtime/python.exe"), "-I", "-B", "-X", "utf8", "-c"]
+        assert argv[6].index("v.verify(p)") < argv[6].index("runpy.run_path(")
+        assert "'--native-launcher'" in argv[6] and argv[7:] == [str(core) + "\\", "launch"]
+        assert not (core / ".venv").exists() and not (core / "probe-install.txt").exists()
+        results.append("source-core-uses-sealed-owner-local-setup-without-source-venv")
+        for flag, selected in [("--self-test", "self-test"), ("--check-installation", "check-installation")]:
+            captured = execute(core, [flag], extra_env={"CARR_LAUNCHER_PROBE_STDIO": "1"})
+            assert arguments(core, "probe-owner-setup.txt")[-1] == selected
+            assert captured.stdout == b'{"probe":"stdout"}\n' and captured.stderr == b'probe stderr\n'
+        results.append("source-diagnostics-delegate-fixed-modes-and-preserve-streams")
+        execute(core, ["--self-test"], expected=17, extra_env={"CARR_LAUNCHER_PROBE_EXIT": "17"})
+        for status, label in [(0, "ready"), (3, "incomplete"), (4, "missing-runtime"),
+                              (5, "invalid-path"), (10, "needs-install")]:
+            captured = execute(core, ["--launcher-check"], expected=status,
+                               extra_env={"CARR_LAUNCHER_PROBE_EXIT": str(status), "CARR_LAUNCHER_PROBE_STDIO": "1"})
+            assert json.loads(captured.stdout)["state"] == label and captured.stderr == b""
+            assert arguments(core, "probe-owner-setup.txt")[-1] == "launcher-check"
+        assert not (core / ".venv").exists()
+        results.append("source-read-only-state-probe-uses-helper-verdict-without-install")
+        (core / ".venv").mkdir()
+        (core / ".venv/keep.txt").write_bytes(b"partial source environment is retained")
+        execute(core)
+        assert (core / ".venv/keep.txt").read_bytes() == b"partial source environment is retained"
+        assert not (core / ".venv/.installation-complete").exists()
+        assert not (core / "probe-install.txt").exists()
+        results.append("partial-source-environment-cannot-hide-derived-installation")
+        setup_helper(ready)
+        execute(ready, ["--self-test"])
+        assert arguments(ready)[0] == str(ready / ".venv/Scripts/python.exe")
+        assert not (ready / "probe-owner-setup.txt").exists()
+        results.append("ready-derived-launcher-does-not-reenter-setup")
+        wrong_helper = fixture("Invalid local helper", fresh=True)
+        setup_helper(wrong_helper).unlink()
+        (wrong_helper / "tools/native-setup/setup_local_native.py").mkdir()
+        execute(wrong_helper, ["--self-test"], expected=5)
+        assert not (wrong_helper / "probe-owner-setup.txt").exists()
+        assert not (wrong_helper / ".venv").exists()
+        results.append("non-file-setup-helper-rejected-without-starting-runtime")
 
         assert sentinel.read_bytes() == b"existing research bytes stay untouched"
         results.append("research-data-sentinel-preserved")

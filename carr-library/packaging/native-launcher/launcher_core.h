@@ -52,4 +52,22 @@ static int rl_decide(int environment, int python, int marker, int bundled, int i
     if (python || marker) return RL_INCOMPLETE;
     return bundled && installer ? RL_NEEDS_INSTALL : RL_MISSING;
 }
+
+/* A transferable source delegates setup even after a failed legacy source-local
+   install. A ready derived bundle retains the direct installed launch path. */
+static int rl_use_owner_setup(int current, int helper, int tools, int setup,
+                              int bundled, int installer) {
+    if (current == RL_READY || current == RL_MISSING || current == RL_PATH_ERROR || helper == 0)
+        return 0;
+    if (helper != 1 || tools != 1 || setup != 1) return -1;
+    return bundled == 1 && installer == 1;
+}
+
+static const wchar_t *rl_setup_mode(int mode) {
+    if (mode == 0) return L"launch";
+    if (mode == 1) return L"self-test";
+    if (mode == 2) return L"check-installation";
+    if (mode == 3) return L"launcher-check";
+    return NULL;
+}
 #endif
