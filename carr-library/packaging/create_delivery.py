@@ -334,10 +334,14 @@ def verify_archives(application, source_companion, manifest_bytes, expected_sour
 
 
 def _tree(commit):
+    # Provenance is a local read. A partial clone must not fetch missing
+    # objects, and no Git transport is authorized by delivery verification.
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1',
+                       GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
     try:
         value = subprocess.check_output(
             ["git", "--no-replace-objects", "-C", str(HERE.parent.parent), "rev-parse", "--verify", commit + "^{tree}"],
-            stderr=subprocess.DEVNULL, text=True, timeout=5).strip()
+            stderr=subprocess.DEVNULL, text=True, timeout=5, env=environment).strip()
         return value if re.fullmatch("[0-9a-f]{40}", value) else None
     except (OSError, subprocess.SubprocessError):
         return None
