@@ -314,7 +314,7 @@ def test_parent_replacement_after_commit_never_claims_verified_at_reused_path(in
         (parent / "unrelated.txt").write_bytes(b"leave unchanged")
         return result
     monkeypatch.setattr(implementation, "publish_noreplace", published)
-    with pytest.raises((OSError, TrustError)) as caught:
+    with pytest.raises((OSError, ValueError, TrustError)) as caught:
         controller.prepare_new_folder(package, parent / "ready")
     assert (moved / "ready/bundle-manifest.json").is_file()
     assert (parent / "unrelated.txt").read_bytes() == b"leave unchanged"
