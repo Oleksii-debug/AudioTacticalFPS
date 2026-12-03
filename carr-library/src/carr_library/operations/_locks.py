@@ -1,13 +1,15 @@
 """Reuse the pinned native filelock implementation; never fall back to soft locks."""
 from importlib.metadata import version
+import errno
 import os
 from pathlib import Path
+import stat
 import sys
 import threading
 import weakref
 
 from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
-from ..audio.jobs import checked_directory
+from ..audio.jobs import checked_directory, _close_stage_resource
 from ..audio.paths import filename_component
 from ._state import local_path, regular
 from .models import ResourceStateError
@@ -85,42 +87,84 @@ def _unheld_path(value, *, require_empty=False):
     raise ResourceStateError('A resource lock path kept changing before native acquisition.')
 
 
+class _NonTruncatingUnixFileLock(UnixFileLock):
+    """Keep the pinned FileLock context/release protocol, but never truncate on open."""
+
+    def _acquire(self):
+        import fcntl
+
+        flags = os.O_RDWR | os.O_CREAT | os.O_NONBLOCK | os.O_NOFOLLOW
+        try:
+            fd = os.open(self.lock_file, flags, 0o600)
+        except FileNotFoundError:
+            if Path(self.lock_file).parent.is_dir():
+                return  # A concurrent native release may have removed the leaf.
+            raise
+        retained = False
+        with _close_stage_resource(fd, label='Native resource lock descriptor',
+                                   close=lambda item: None if retained else os.close(item)):
+            info = os.fstat(fd)
+            if info.st_nlink == 0:
+                return
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != 0:
+                raise ResourceStateError('A resource lock must be an empty, unaliased regular file.')
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                if exc.errno in (errno.EAGAIN, errno.EWOULDBLOCK):
+                    return
+                raise  # Never fall back to a soft lock or remove an unchecked path.
+            info = os.fstat(fd)
+            if info.st_nlink == 0:
+                return
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != 0:
+                raise ResourceStateError('A resource lock changed during native admission.')
+            self._context.lock_file_fd = fd
+            retained = True
+
+
 class NativeLock:
-    def __init__(self, path):
+    def __init__(self, path, *, retain_path=False):
         expected = WindowsFileLock if sys.platform == 'win32' else UnixFileLock
         if version('filelock') != '3.29.0' or FileLock is not expected:
             raise ResourceStateError('The reviewed native file locking backend is unavailable.')
         self.path = _unheld_path(path)
-        self.expected, self.pid = expected, os.getpid()
+        self._retain_path = retain_path
+        self.expected = expected if sys.platform == 'win32' else _NonTruncatingUnixFileLock
+        self.pid = os.getpid()
         with _GUARD:
-            self.lock = FileLock(self.path, mode=0o600, thread_local=False)
+            self.lock = self.expected(self.path, mode=0o600, thread_local=False)
             _LOCKS.add(self)
 
     def acquire(self):
         if self.pid != os.getpid():
             raise ResourceStateError('A resource lock cannot be reused in a forked child.')
         with _GUARD:
-            # Native filelock may truncate an existing leaf on acquisition.
-            # Reject observable foreign payloads before invoking that backend.
+            # Preflight rejects existing foreign data; the POSIX adapter also
+            # validates its non-truncating descriptor after the open boundary.
             _unheld_path(self.path, require_empty=True)
             try:
-                self.lock.acquire(timeout=0)
-            except Timeout:
-                return False
-            if type(self.lock) is not self.expected:
-                self.lock.release(force=True)
-                raise ResourceStateError('The selected filesystem has no supported native file locks.')
-            try:
-                info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
-            except (OSError, ValueError) as exc:
-                self._close_only()
-                raise ResourceStateError('A native resource lock could not be validated.') from exc
-            if (info.st_dev, info.st_ino) != (held.st_dev, held.st_ino):
-                self._close_only()
-                raise ResourceStateError('A native resource lock was replaced during admission.')
-            if info.st_size != 0 or held.st_size != 0:
-                self._close_only()
-                raise ResourceStateError('A native resource lock contains unexpected data.')
+                try:
+                    self.lock.acquire(timeout=0)
+                except Timeout:
+                    return False
+                if type(self.lock) is not self.expected:
+                    raise ResourceStateError('The selected filesystem has no supported native file locks.')
+                try:
+                    info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
+                except (OSError, ValueError) as exc:
+                    raise ResourceStateError('A native resource lock could not be validated.') from exc
+                if (info.st_dev, info.st_ino) != (held.st_dev, held.st_ino):
+                    raise ResourceStateError('A native resource lock was replaced during admission.')
+                if info.st_size != 0 or held.st_size != 0:
+                    raise ResourceStateError('A native resource lock contains unexpected data.')
+            except BaseException:
+                # Validation can be interrupted after the OS lock is held.
+                # Preserve the primary error even if closing also fails; never
+                # invoke a pathname-based release on an unvalidated leaf.
+                with _close_stage_resource(self, label='Native admission descriptor',
+                                           close=lambda item: item._close_only()):
+                    raise
             return True
 
     def _close_only(self):
@@ -140,15 +184,24 @@ class NativeLock:
             if not self.lock.is_locked:
                 return
             try:
-                info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
-                unchanged = ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
-                             and info.st_size == held.st_size == 0)
-            except (OSError, ValueError):
-                unchanged = False
-            if not unchanged:
+                try:
+                    info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
+                    unchanged = ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+                                 and info.st_size == held.st_size == 0)
+                except (OSError, ValueError) as exc:
+                    raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.') from exc
+                if not unchanged:
+                    raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.')
+            except BaseException:
+                with _close_stage_resource(self, label='Native release descriptor',
+                                           close=lambda item: item._close_only()):
+                    raise
+            if self._retain_path:
+                # A fixed admission gate does not need pathname cleanup. Closing
+                # its native descriptor releases ownership without an unlink race.
                 self._close_only()
-                raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.')
-            self.lock.release(force=True)
+            else:
+                self.lock.release(force=True)
 
     @property
     def held(self):

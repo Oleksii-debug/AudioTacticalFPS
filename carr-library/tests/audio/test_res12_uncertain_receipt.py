@@ -84,13 +84,23 @@ def test_stop_before_receipt_cleans_uncommitted_payload(tmp_path, monkeypatch):
     original = jobs.publish_new
     def publish(*args, **kwargs):
         nonlocal stopped
-        original(*args, **kwargs)
+        ownership = original(*args, **kwargs)
         stopped = True
-    monkeypatch.setattr(jobs, 'publish_new', publish)
-    with pytest.raises(jobs.RenderCancelled):
-        cache.seal('c' * 64, source)
+        return ownership
+    before = identity(source)
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, 'publish_new', publish)
+        with pytest.raises(jobs.RenderCancelled):
+            cache.seal('c' * 64, source)
     assert list(root.iterdir()) == []
     assert cache.used == 0
+    assert identity(source) == before
+    restarted = jobs.ChunkCache(root)
+    assert restarted.used == 0
+    assert restarted.get('c' * 64) is None
+    restarted.seal('c' * 64, source)
+    assert restarted.get('c' * 64) is not None
+    assert identity(source) == before
 
 
 def test_invalid_visible_receipt_is_not_accepted(tmp_path, monkeypatch):

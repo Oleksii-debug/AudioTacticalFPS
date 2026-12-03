@@ -359,6 +359,28 @@ class WavePlayer:
     def enqueue(self, paths):
         self._queue = self._checked_queue(paths, self._queue)
 
+    def retain_playlist_recording(self, index):
+        """Own one verified read handle until a deferred selection is consumed.
+
+        Windows payload handles deny writers and renames while retained.
+        POSIX still requires the ordinary identity check at dispatch.
+        The caller owns the returned stream, including cancellation paths.
+        """
+        if type(index) is not int or not 0 <= index < len(self._queue):
+            raise ValueError('Choose a recording in the current playlist.')
+        from .jobs import _open_payload_file, file_identity
+        from ..native_file_metadata import stream_change_time
+        item = self._queue[index]
+        stream = _open_payload_file(item.path)
+        try:
+            identity = file_identity(os.fstat(stream.fileno())) + (stream_change_time(stream),)
+            if identity != item.identity or _queue_item(item.path) != item:
+                raise ValueError('The queued recording changed. Add its current version to the playlist again.')
+            return stream
+        except BaseException:
+            stream.close()
+            raise
+
     def play_index(self, index, *, device_id=_DEVICE_UNSET, start_seconds=None):
         if type(index) is not int or not 0 <= index < len(self._queue):
             raise ValueError('Choose a recording in the current playlist.')

@@ -79,14 +79,19 @@ class _AudioHold:
 
 
 class _MediaRequest:
-    def __init__(self, presenter, action, *, alive, failed, timeout):
+    def __init__(self, presenter, action, *, alive, failed, timeout, on_close=None):
         self.presenter, self.action = presenter, action
         self.alive, self.failed = alive, failed
         self.deadline = presenter.clock() + timeout
         self.hold, self.timer, self.closed = _AudioHold(presenter), None, False
         self.scope = presenter.library
+        self._on_close = on_close
         presenter._requests.add(self)
-        self._poll()
+        try:
+            self._poll()
+        except BaseException:
+            self.close()
+            raise
 
     def _poll(self):
         self.timer = None
@@ -117,11 +122,18 @@ class _MediaRequest:
     def close(self):
         if not self.closed:
             self.closed = True
-            if self.timer is not None:
-                self.timer.Stop()
-                self.timer = None
-            self.presenter._requests.discard(self)
-            self.hold.close()
+            release, self._on_close = self._on_close, None
+            try:
+                if self.timer is not None:
+                    timer, self.timer = self.timer, None
+                    timer.Stop()
+            finally:
+                self.presenter._requests.discard(self)
+                try:
+                    self.hold.close()
+                finally:
+                    if release is not None:
+                        release()
 
 
 class OperationProgress:
@@ -348,8 +360,12 @@ class OperationProgress:
             raise RuntimeError('Another recording or playback handoff is active. Stop it before recording.')
         return _AudioHold(self, recording=recording)
 
-    def media_action(self, action, *, alive=lambda: True, failed=None, timeout=5):
-        """Wait asynchronously for our cue to stop before starting content."""
+    def media_action(self, action, *, alive=lambda: True, failed=None, timeout=5, on_close=None):
+        """Wait asynchronously for our cue to stop before starting content.
+
+        A returned request owns on_close, including immediate completion.
+        If no request is returned, the caller retains resource ownership.
+        """
         if self.closed:
             return None
         if self._recording_holds:
@@ -359,7 +375,8 @@ class OperationProgress:
         if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError('Content-start waiting must be bounded.')
         return _MediaRequest(self, action, alive=alive,
-            failed=failed or (lambda exc: self.frame.report(str(exc))), timeout=timeout)
+            failed=failed or (lambda exc: self.frame.report(str(exc))), timeout=timeout,
+            on_close=on_close)
 
     def set_session_quiet(self, quiet):
         self.session_quiet = bool(quiet)
