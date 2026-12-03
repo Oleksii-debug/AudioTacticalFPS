@@ -138,3 +138,30 @@ def test_runtime_pin_binds_official_bytes_without_shipping_nvda(probe):
     assert pin['bytes'] == 70215952
     assert pin['sha256'] == 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
     assert pin['use'] == 'Temporary private accessibility qualification; not a shipped product dependency.'
+
+
+@pytest.mark.parametrize('synthesizer', ['espeak', 'oneCore'])
+def test_explicit_real_synthesizer_profile_matches_its_actual_runtime(probe, synthesizer):
+    profile = probe.nvda_profile(synthesizer)
+    assert '\n[speech]\nsynth = ' + synthesizer + '\n' in profile
+    actual = dict(version=probe.PIN['version'], target_pid=1234, nvda_pid=5678,
+                  synthesizer=synthesizer)
+    probe.require_nvda_identity(actual, target_pid=1234, nvda_pid=5678, synthesizer=synthesizer)
+
+
+@pytest.mark.parametrize('changes', [
+    {'synthesizer': 'silence'}, {'synthesizer': 'espeak'}, {'version': 'wrong'},
+    {'target_pid': 5678}, {'nvda_pid': 1234}, {'synthesizer': None},
+])
+def test_real_runtime_fallback_or_other_process_is_still_refused(probe, changes):
+    actual = dict(version=probe.PIN['version'], target_pid=1234, nvda_pid=5678,
+                  synthesizer='oneCore')
+    actual.update(changes)
+    with pytest.raises(AssertionError, match='unexpected'):
+        probe.require_nvda_identity(actual, target_pid=1234, nvda_pid=5678, synthesizer='oneCore')
+
+
+@pytest.mark.parametrize('synthesizer', ['silence', 'auto', 'oneCore\n[speech]', None])
+def test_mock_silent_or_unselected_synthesizer_is_not_an_acceptance_mode(probe, synthesizer):
+    with pytest.raises(AssertionError, match='explicit real'):
+        probe.nvda_profile(synthesizer)

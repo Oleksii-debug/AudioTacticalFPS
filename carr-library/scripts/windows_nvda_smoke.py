@@ -23,11 +23,29 @@ import traceback
 
 CHECKOUT = Path(__file__).resolve().parents[1]
 PIN = json.loads((Path(__file__).parent / 'nvda-runtime.json').read_text(encoding='utf-8'))
+SYNTHESIZERS = ('espeak', 'oneCore')
 
 
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
+
+
+def nvda_profile(synthesizer):
+    require(synthesizer in SYNTHESIZERS, 'Select an explicit real NVDA speech synthesizer.')
+    return ('[general]\nshowWelcomeDialogAtStartup = False\naskToExit = False\n'
+            'saveConfigurationOnExit = False\n'
+            '[speech]\nsynth = ' + synthesizer + '\n'
+            '[update]\nautoCheck = False\nstartupNotification = False\n'
+            '[development]\nenableScratchpadDir = True\n')
+
+
+def require_nvda_identity(receipt, *, target_pid, nvda_pid, synthesizer):
+    require(synthesizer in SYNTHESIZERS, 'Select an explicit real NVDA speech synthesizer.')
+    require(receipt.get('version') == PIN['version'] and receipt.get('nvda_pid') == nvda_pid
+            and receipt.get('target_pid') == target_pid
+            and receipt.get('synthesizer') == synthesizer,
+            'The actual owned NVDA version or selected speech synthesizer is unexpected.')
 
 
 def load_script(name):
@@ -275,12 +293,7 @@ def run_language(args, output, language):
     plugin = config / 'scratchpad/globalPlugins'
     plugin.mkdir(parents=True)
     shutil.copyfile(Path(__file__).parent / 'nvda_speech_observer.py', plugin / 'resonanceObserver.py')
-    (config / 'nvda.ini').write_text(
-        '[general]\nshowWelcomeDialogAtStartup = False\naskToExit = False\n'
-        'saveConfigurationOnExit = False\n'
-        '[speech]\nsynth = espeak\n'
-        '[update]\nautoCheck = False\nstartupNotification = False\n'
-        '[development]\nenableScratchpadDir = True\n', encoding='utf-8')
+    (config / 'nvda.ini').write_text(nvda_profile(args.synthesizer), encoding='utf-8')
     environment = dict(os.environ)
     for name in ('LOCALAPPDATA', 'APPDATA'):
         isolated = private / name.lower()
@@ -293,7 +306,7 @@ def run_language(args, output, language):
             streams.append((private / name).open('wb'))
         app = start_owned_process([sys.executable, '-I', '-B', str(Path(__file__).resolve()),
             '--source-commit', args.source_commit, '--output', str(private),
-            '--child-root', str(private), '--language', language],
+            '--child-root', str(private), '--language', language, '--synthesizer', args.synthesizer],
             cwd=str(CHECKOUT), env=environment, stdout=streams[0], stderr=streams[0])
         environment.update(RESONANCE_NVDA_TARGET_PID=str(app.pid),
             RESONANCE_NVDA_EVENTS=str(private / 'nvda-events.jsonl'),
@@ -310,9 +323,8 @@ def run_language(args, output, language):
                             if row.get('kind') == 'observer_ready'), None)
             if receipt is None:
                 sleep(.1)
-        require(receipt.get('version') == PIN['version'] and receipt['nvda_pid'] == nvda.pid
-                and receipt['target_pid'] == app.pid and receipt.get('synthesizer') == 'espeak',
-                'The actual owned NVDA version or active speech synthesizer is unexpected.')
+        require_nvda_identity(receipt, target_pid=app.pid, nvda_pid=nvda.pid,
+                              synthesizer=args.synthesizer)
         write_json(private / 'start.json', dict(nvda_pid=nvda.pid))
         require(app.wait(timeout=200) == 0, 'The installed keyboard/NVDA child failed; inspect its report.')
         result = json.loads((private / 'result.json').read_text(encoding='utf-8'))
@@ -343,12 +355,15 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--child-root', type=Path)
     parser.add_argument('--language', choices=('en', 'uk'))
+    parser.add_argument('--synthesizer', choices=SYNTHESIZERS, default='espeak',
+                        help='Explicit real NVDA driver; OneCore also initializes on runners without an audio endpoint.')
     args = parser.parse_args(argv)
     if sys.platform != 'win32':
         print('This acceptance requires an actual Windows desktop and NVDA.', file=sys.stderr)
         return 77
     report = dict(schema=1, status='FAIL', source_commit=args.source_commit,
                   scope='Installed desktop, library creation/cancel and Search Center keyboard navigation',
+                  selected_synthesizer=args.synthesizer,
                   manual_nvda='NOT_RUN', auditory_quality='NOT_RUN', physical_braille='NOT_RUN')
     output_owned = args.child_root is not None
     try:
