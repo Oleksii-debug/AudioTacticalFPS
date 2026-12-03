@@ -34,6 +34,7 @@ _LOCALE = re.compile(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*\Z')
 _DEVICE = re.compile(r'CPU|Vulkan[0-9]{1,2}')
 _MAX_TEXT = 400
 _PROFILE_FIELDS = {'toolkit_root', 'owner_authorized', 'device', 'languages', 'interpreter_sha256', 'runtime'}
+_CPU_PROFILE_FIELDS = _PROFILE_FIELDS | {'profile_format', 'runtime_profile', 'runtime_manifest_sha256'}
 
 
 _WORKER = r'''
@@ -180,18 +181,71 @@ def _runtime(root, cancelled, *, interpreter_sha=None):
         yield root, python, python_sha, _catalog(streams[_CATALOG])
 
 
+def _cpu_settings(cfg):
+    """Resolve only the explicit independently qualified CPU profile."""
+    from . import omnivoice_cpu_runtime as cpu
+    if (set(cfg) != _CPU_PROFILE_FIELDS or type(cfg.get('profile_format')) is not int
+            or cfg['profile_format'] != 3 or cfg['runtime_profile'] != cpu.PROFILE_ID
+            or cfg['device'] != 'CPU'):
+        raise ModelManifestError('Choose the explicit qualified OmniVoice CPU profile.')
+    checksum = cpu.require_qualified(cfg['runtime_manifest_sha256'])
+    return cpu, cpu.runtime_identity(checksum)
+
+
+@contextmanager
+def _preparation_runtime(root, cancelled, runtime_profile):
+    if runtime_profile is None:
+        with _runtime(root, cancelled) as (root, python, python_sha, languages):
+            yield root, python, python_sha, languages, {
+                'profile_format': 2, 'runtime': digest(_ASSETS)}
+        return
+    from . import omnivoice_cpu_runtime as cpu
+    if type(runtime_profile) is not str or runtime_profile != cpu.PROFILE_ID:
+        raise ModelManifestError('Choose an explicitly supported OmniVoice runtime profile.')
+    with cpu.admitted_runtime(root, cancelled=cancelled) as admitted:
+        checksum = admitted['manifest_sha256']
+        yield admitted['root'], admitted['python'], admitted['interpreter_sha256'], admitted['languages'], {
+            'profile_format': 3, 'runtime_profile': cpu.PROFILE_ID,
+            'runtime_manifest_sha256': checksum, 'runtime': cpu.runtime_identity(checksum)}
+
+
+@contextmanager
+def _profile_runtime(cfg, cancelled):
+    """Retain the exact selected runtime through the existing owned worker."""
+    if cfg.get('profile_format') == 3:
+        cpu, expected = _cpu_settings(cfg)
+        if cfg['runtime'] != expected:
+            raise ModelManifestError('The selected OmniVoice CPU runtime identity changed.')
+        with cpu.admitted_runtime(cfg['toolkit_root'],
+                expected_manifest_sha256=cfg['runtime_manifest_sha256'],
+                cancelled=cancelled) as admitted:
+            if admitted['interpreter_sha256'] != cfg['interpreter_sha256']:
+                raise ModelManifestError('The reviewed local Python executable changed.')
+            yield admitted
+        return
+    with _runtime(cfg['toolkit_root'], cancelled,
+                  interpreter_sha=cfg['interpreter_sha256']) as (root, python, python_sha, languages):
+        yield {'root': root, 'python': python, 'interpreter_sha256': python_sha,
+               'languages': languages, 'binding': root / _SCRIPT,
+               'binding_sha256': _ASSETS[_SCRIPT], 'models': root / _MODELS,
+               'native': root / _NATIVE}
+
+
 def profile_parameters(manifest, *, cancelled=lambda: False):
     _cancelled(cancelled)
     cfg = manifest.settings
     portable = (set(cfg) == _PROFILE_FIELDS | {'profile_format'}
                 and type(cfg['profile_format']) is int and cfg['profile_format'] == 2)
+    cpu_profile = (set(cfg) == _CPU_PROFILE_FIELDS
+                   and type(cfg['profile_format']) is int and cfg['profile_format'] == 3)
+    expected_runtime = _cpu_settings(cfg)[1] if cpu_profile else digest(_ASSETS)
     if (manifest.engine != ENGINE or set(dict(manifest.files)) != {_WAV, _TRANSCRIPT}
-            or (not portable and set(cfg) != _PROFILE_FIELDS)
+            or (not portable and not cpu_profile and set(cfg) != _PROFILE_FIELDS)
             or cfg['owner_authorized'] is not True or not manifest.personal_noncommercial
             or type(cfg['toolkit_root']) is not str or not Path(cfg['toolkit_root']).is_absolute()
             or type(cfg['device']) is not str or not _DEVICE.fullmatch(cfg['device'])
             or type(cfg['interpreter_sha256']) is not str or not re.fullmatch('[a-f0-9]{64}', cfg['interpreter_sha256'])
-            or cfg['runtime'] != digest(_ASSETS) or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
+            or cfg['runtime'] != expected_runtime or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
         raise ModelManifestError('Choose an authorized profile for the reviewed personal OmniVoice GGUF package.')
     _reference(manifest.asset(_WAV), cancelled=cancelled)
     with verified_reader(manifest.asset(_TRANSCRIPT)) as transcript:
@@ -206,16 +260,24 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
 
 
 def portable_binding(manifest):
-    """Keep v2 scene links portable while each installation is verified locally."""
+    """Keep approved v2/v3 scene links portable across verified installations."""
     cfg = manifest.settings
-    if cfg.get('profile_format') != 2:
+    version = cfg.get('profile_format')
+    if type(version) is not int or version not in (2, 3):
         return None
-    return digest({'profile_format': 2, 'name': manifest.model_id, 'files': dict(manifest.files),
-                   'languages': sorted(cfg['languages']), 'runtime': cfg['runtime']})
+    value = {'profile_format': version, 'name': manifest.model_id, 'files': dict(manifest.files),
+             'languages': sorted(cfg['languages']), 'runtime': cfg['runtime']}
+    if version == 3:
+        cpu, expected = _cpu_settings(cfg)
+        if cfg['runtime'] != expected:
+            raise ModelManifestError('The selected OmniVoice CPU runtime identity changed.')
+        value.update(runtime_profile=cpu.PROFILE_ID,
+                     runtime_manifest_sha256=cfg['runtime_manifest_sha256'])
+    return digest(value)
 
 
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
-                    cancelled=lambda: False, return_manifest_sha=False):
+                    cancelled=lambda: False, return_manifest_sha=False, runtime_profile=None):
     """Prepare a private profile; optionally return its exact intended manifest SHA."""
     _cancelled(cancelled)
     if type(return_manifest_sha) is not bool:
@@ -224,6 +286,10 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
         raise PermissionError('Confirm permission to use this reference and the personal OmniVoice weights.')
     if type(device) is not str or not _DEVICE.fullmatch(device):
         raise ValueError('Choose CPU or the explicit Vulkan device for this voice.')
+    if runtime_profile is not None:
+        from . import omnivoice_cpu_runtime as cpu
+        if type(runtime_profile) is not str or runtime_profile != cpu.PROFILE_ID or device != 'CPU':
+            raise ValueError('The qualified OmniVoice CPU profile requires its explicit CPU runtime.')
     name = text(name, 'OmniVoice profile name', maximum=128).strip()
     transcript = text(transcript, 'Exact reference transcript', maximum=4000).strip()
     destination = local_path(destination, must_exist=False)
@@ -231,10 +297,9 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
     with TemporaryDirectory(prefix='.omnivoice-profile-', dir=destination.parent) as temp:
         stage = Path(temp) / 'profile'
         stage.mkdir()
-        with _runtime(toolkit, cancelled) as (root, _, python_sha, available):
-            settings = {'profile_format': 2, 'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
-                        'languages': list(_languages(languages, available)), 'interpreter_sha256': python_sha,
-                        'runtime': digest(_ASSETS)}
+        with _preparation_runtime(toolkit, cancelled, runtime_profile) as (root, _, python_sha, available, identity):
+            settings = {**identity, 'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
+                        'languages': list(_languages(languages, available)), 'interpreter_sha256': python_sha}
             _, wav_sha = _copy_input(local_path(recording), stage / _WAV, maximum=_REF_BYTES, cancelled=cancelled)
             _reference(stage / _WAV, cancelled=cancelled)
             raw = transcript.encode('utf-8')
@@ -262,6 +327,15 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
     return (path, manifest_sha) if return_manifest_sha else path
 
 
+def prepare_cpu_profile(recording, transcript, toolkit, destination, *, name, languages, authorized,
+                        cancelled=lambda: False, return_manifest_sha=False):
+    """Enroll through the explicit same-source CPU package, without legacy fallback."""
+    from .omnivoice_cpu_runtime import PROFILE_ID
+    return prepare_profile(recording, transcript, toolkit, destination,
+        name=name, languages=languages, device='CPU', authorized=authorized,
+        cancelled=cancelled, return_manifest_sha=return_manifest_sha, runtime_profile=PROFILE_ID)
+
+
 class OmniVoiceEngine:
     max_segment_chars = _MAX_TEXT
 
@@ -284,10 +358,11 @@ class OmniVoiceEngine:
     def cache_identity(self, voice, *, cancelled=lambda: False):
         manifest, languages = self._selected(voice, cancelled)
         cfg = manifest.settings
-        with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
-            _languages(languages, codes)
+        with _profile_runtime(cfg, cancelled) as admitted:
+            _languages(languages, admitted['languages'])
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-3'}
+                'local_profile_id': self.profile_id,
+                'adapter': 'kx47-omnivoice-cpu-1' if cfg.get('profile_format') == 3 else 'kx47-omnivoice-3'}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
         _cancelled(cancelled)
@@ -316,10 +391,13 @@ class OmniVoiceEngine:
             env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                        MKL_NUM_THREADS='1')
             device = cfg['device']
-            with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (root, python, _, codes):
-                _languages(languages, codes)
-                _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
-                      root / _MODELS, root / _NATIVE, device, locale, '1' if device == 'CPU' else '2', ready],
+            with _profile_runtime(cfg, cancelled) as admitted:
+                _languages(languages, admitted['languages'])
+                command = [admitted['python'], '-I', '-B']
+                if cfg.get('profile_format') == 3:
+                    command += ['-X', 'utf8']
+                _run(command + ['-c', _WORKER, admitted['binding'], admitted['binding_sha256'],
+                      admitted['models'], admitted['native'], device, locale, '1' if device == 'CPU' else '2', ready],
                      data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
                 info = _wave_info(ready, cancelled=cancelled)
                 if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
