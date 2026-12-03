@@ -1,0 +1,973 @@
+﻿2026-12-03T20:09:46.9968477Z Current runner version: '2.338.2'
+2026-12-03T20:09:47.0005508Z ##[group]Runner Image Provisioner
+2026-12-03T20:09:47.0006732Z Hosted Compute Agent
+2026-12-03T20:09:47.0007631Z Version: 20261111.635
+2026-12-03T20:09:47.0008663Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T20:09:47.0009875Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T20:09:47.0010951Z Worker ID: {97a2f487-b1e7-487d-9841-afdd171f6666}
+2026-12-03T20:09:47.0012135Z Region: eastus
+2026-12-03T20:09:47.0013107Z Cloud: Azure
+2026-12-03T20:09:47.0013964Z ##[endgroup]
+2026-12-03T20:09:47.0016143Z ##[group]Operating System
+2026-12-03T20:09:47.0017221Z Microsoft Windows Server 2022
+2026-12-03T20:09:47.0018335Z 10.0.20348
+2026-12-03T20:09:47.0019277Z Datacenter
+2026-12-03T20:09:47.0020238Z ##[endgroup]
+2026-12-03T20:09:47.0021130Z ##[group]Runner Image
+2026-12-03T20:09:47.0022016Z Image: windows-2022
+2026-12-03T20:09:47.0022940Z Version: 20261129.381.1
+2026-12-03T20:09:47.0025504Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T20:09:47.0028261Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T20:09:47.0029912Z ##[endgroup]
+2026-12-03T20:09:47.0031728Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T20:09:47.0034193Z Contents: read
+2026-12-03T20:09:47.0035168Z Metadata: read
+2026-12-03T20:09:47.0036051Z ##[endgroup]
+2026-12-03T20:09:47.0039106Z Secret source: Actions
+2026-12-03T20:09:47.0040587Z Cache mode: write
+2026-12-03T20:09:47.0041777Z Prepare workflow directory
+2026-12-03T20:09:47.0613636Z Prepare all required actions
+2026-12-03T20:09:47.0719010Z Getting action download info
+2026-12-03T20:09:47.3598998Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T20:09:47.4677822Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T20:09:47.5947570Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T20:09:47.8253870Z Complete job name: source (windows, windows-2022, 3.11.9, 340)
+2026-12-03T20:09:47.9724005Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T20:09:47.9725110Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T20:09:47.9876739Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:09:47.9878087Z env:
+2026-12-03T20:09:47.9878760Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:09:47.9879593Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:47.9880211Z   PYTHONUTF8: 1
+2026-12-03T20:09:47.9880760Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:47.9881425Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:47.9881975Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:47.9882547Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:47.9883113Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:47.9883652Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:47.9884243Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:47.9884842Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:47.9885349Z ##[endgroup]
+2026-12-03T20:09:48.8380173Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:09:48.8381190Z with:
+2026-12-03T20:09:48.8381699Z   ref: 0199b5336b2d3c9f7624a132baed1f0629989827
+2026-12-03T20:09:48.8382350Z   path: control
+2026-12-03T20:09:48.8382846Z   persist-credentials: false
+2026-12-03T20:09:48.8383456Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:48.8388190Z   token: ***
+2026-12-03T20:09:48.8388658Z   ssh-strict: true
+2026-12-03T20:09:48.8389124Z   ssh-user: git
+2026-12-03T20:09:48.8389576Z   clean: true
+2026-12-03T20:09:48.8390063Z   sparse-checkout-cone-mode: true
+2026-12-03T20:09:48.8390645Z   fetch-depth: 1
+2026-12-03T20:09:48.8391112Z   fetch-tags: false
+2026-12-03T20:09:48.8391595Z   show-progress: true
+2026-12-03T20:09:48.8394151Z   lfs: false
+2026-12-03T20:09:48.8394636Z   submodules: false
+2026-12-03T20:09:48.8395129Z   set-safe-directory: true
+2026-12-03T20:09:48.8395683Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:09:48.8396293Z env:
+2026-12-03T20:09:48.8396806Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:09:48.8397479Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:48.8398001Z   PYTHONUTF8: 1
+2026-12-03T20:09:48.8398490Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:48.8399039Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:48.8399531Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:48.8400040Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:48.8400530Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:48.8401020Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:48.8401536Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:48.8402089Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:48.8402575Z ##[endgroup]
+2026-12-03T20:09:48.9957380Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:48.9959436Z ##[group]Getting Git version info
+2026-12-03T20:09:48.9960279Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\control'
+2026-12-03T20:09:49.0852622Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:09:49.1139862Z git version 2.56.1.windows.1
+2026-12-03T20:09:49.1185186Z ##[endgroup]
+2026-12-03T20:09:49.1194928Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\ccb02c72-42ae-447e-a1ea-141ba9e41934\.gitconfig'
+2026-12-03T20:09:49.1218262Z Temporarily overriding HOME='D:\a\_temp\ccb02c72-42ae-447e-a1ea-141ba9e41934' before making global git config changes
+2026-12-03T20:09:49.1219777Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:09:49.1228416Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T20:09:49.1525095Z ##[group]Determining repository object format
+2026-12-03T20:09:49.1528036Z ##[endgroup]
+2026-12-03T20:09:49.1529740Z ##[group]Initializing the repository
+2026-12-03T20:09:49.1537576Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T20:09:49.2273805Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T20:09:49.2314981Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:49.2934803Z ##[endgroup]
+2026-12-03T20:09:49.2935699Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:09:49.2944454Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T20:09:49.3232702Z ##[endgroup]
+2026-12-03T20:09:49.3234243Z ##[group]Setting up auth
+2026-12-03T20:09:49.3235472Z Removing SSH command configuration
+2026-12-03T20:09:49.3245136Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:49.3535380Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:09:50.7089823Z Removing HTTP extra header
+2026-12-03T20:09:50.7108454Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:50.7445155Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:09:51.2747809Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:51.2759495Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:51.3059752Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:09:51.8286331Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T20:09:51.8748451Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D:\a\_temp\git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:51.9127019Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D:\a\_temp\git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:51.9484156Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:51.9798954Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:52.0116914Z ##[endgroup]
+2026-12-03T20:09:52.0117727Z ##[group]Fetching the repository
+2026-12-03T20:09:52.0130059Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0199b5336b2d3c9f7624a132baed1f0629989827
+2026-12-03T20:09:54.6683773Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:54.6685009Z  * branch            0199b5336b2d3c9f7624a132baed1f0629989827 -> FETCH_HEAD
+2026-12-03T20:09:54.6731776Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 0199b5336b2d3c9f7624a132baed1f0629989827^{object}
+2026-12-03T20:09:54.7054547Z 0199b5336b2d3c9f7624a132baed1f0629989827
+2026-12-03T20:09:54.7087727Z ##[endgroup]
+2026-12-03T20:09:54.7088640Z ##[group]Determining the checkout info
+2026-12-03T20:09:54.7090075Z ##[endgroup]
+2026-12-03T20:09:54.7099075Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T20:09:54.7547131Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:09:54.7866495Z ##[group]Checking out the ref
+2026-12-03T20:09:54.7876343Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 0199b5336b2d3c9f7624a132baed1f0629989827
+2026-12-03T20:09:55.6758109Z Note: switching to '0199b5336b2d3c9f7624a132baed1f0629989827'.
+2026-12-03T20:09:55.6759030Z 
+2026-12-03T20:09:55.6759423Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:09:55.6760280Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:09:55.6760904Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:09:55.6761281Z 
+2026-12-03T20:09:55.6761498Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:09:55.6762132Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:09:55.6762447Z 
+2026-12-03T20:09:55.6762619Z   git switch -c <new-branch-name>
+2026-12-03T20:09:55.6762880Z 
+2026-12-03T20:09:55.6763936Z Or undo this operation with:
+2026-12-03T20:09:55.6764164Z 
+2026-12-03T20:09:55.6765106Z   git switch -
+2026-12-03T20:09:55.6765268Z 
+2026-12-03T20:09:55.6765541Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:09:55.6765946Z 
+2026-12-03T20:09:55.6766349Z HEAD is now at 0199b53 Record exact prospective TranslateGemma receiver scope and trigger audit
+2026-12-03T20:09:55.6881770Z ##[endgroup]
+2026-12-03T20:09:55.7293717Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T20:09:55.7575291Z 0199b5336b2d3c9f7624a132baed1f0629989827
+2026-12-03T20:09:55.7609831Z ##[group]Removing auth
+2026-12-03T20:09:55.7610336Z Removing SSH command configuration
+2026-12-03T20:09:55.7622483Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:55.7938008Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:09:56.3248773Z Removing HTTP extra header
+2026-12-03T20:09:56.3257314Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:56.3570568Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:09:56.8543887Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:56.8551947Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:56.8818657Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T20:09:56.8820005Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T20:09:56.8820847Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T20:09:56.8821523Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T20:09:56.8861242Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T20:09:56.9156111Z D:\a\_temp\git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:56.9205584Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D\:\\a\\_temp\\git\-credentials\-ce9c8938\-75c2\-41af\-8879\-3e2d8dabbdfc\.config
+2026-12-03T20:09:56.9586994Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T20:09:56.9889611Z D:\a\_temp\git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:56.9942498Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-ce9c8938\-75c2\-41af\-8879\-3e2d8dabbdfc\.config
+2026-12-03T20:09:57.0293611Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T20:09:57.0606567Z /github/runner_temp/git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:57.0651675Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-ce9c8938\-75c2\-41af\-8879\-3e2d8dabbdfc\.config
+2026-12-03T20:09:57.0995556Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T20:09:57.1299474Z /github/runner_temp/git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config
+2026-12-03T20:09:57.1344792Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-ce9c8938\-75c2\-41af\-8879\-3e2d8dabbdfc\.config
+2026-12-03T20:09:57.1670012Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:09:57.6675782Z Removing credentials config 'D:\a\_temp\git-credentials-ce9c8938-75c2-41af-8879-3e2d8dabbdfc.config'
+2026-12-03T20:09:57.6689033Z ##[endgroup]
+2026-12-03T20:09:57.7049215Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:09:57.7049642Z with:
+2026-12-03T20:09:57.7049854Z   ref: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:09:57.7050328Z   path: product
+2026-12-03T20:09:57.7050523Z   persist-credentials: false
+2026-12-03T20:09:57.7050784Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:57.7053402Z   token: ***
+2026-12-03T20:09:57.7053583Z   ssh-strict: true
+2026-12-03T20:09:57.7053762Z   ssh-user: git
+2026-12-03T20:09:57.7053929Z   clean: true
+2026-12-03T20:09:57.7054113Z   sparse-checkout-cone-mode: true
+2026-12-03T20:09:57.7054342Z   fetch-depth: 1
+2026-12-03T20:09:57.7054514Z   fetch-tags: false
+2026-12-03T20:09:57.7054695Z   show-progress: true
+2026-12-03T20:09:57.7054882Z   lfs: false
+2026-12-03T20:09:57.7055042Z   submodules: false
+2026-12-03T20:09:57.7055223Z   set-safe-directory: true
+2026-12-03T20:09:57.7055446Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:09:57.7055710Z env:
+2026-12-03T20:09:57.7055930Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:09:57.7056227Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:57.7056445Z   PYTHONUTF8: 1
+2026-12-03T20:09:57.7056632Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:57.7056856Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:57.7057039Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:57.7057230Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:57.7057403Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:57.7057601Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:57.7057801Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:57.7058003Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:57.7058169Z ##[endgroup]
+2026-12-03T20:09:57.8201070Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:57.8214554Z ##[group]Getting Git version info
+2026-12-03T20:09:57.8215143Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\product'
+2026-12-03T20:09:57.9078238Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:09:57.9369930Z git version 2.56.1.windows.1
+2026-12-03T20:09:57.9413868Z ##[endgroup]
+2026-12-03T20:09:57.9423577Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\7d645dfd-6bd9-4fd8-b98a-99f96d9c1c2d\.gitconfig'
+2026-12-03T20:09:57.9448263Z Temporarily overriding HOME='D:\a\_temp\7d645dfd-6bd9-4fd8-b98a-99f96d9c1c2d' before making global git config changes
+2026-12-03T20:09:57.9449170Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:09:57.9461087Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T20:09:57.9797794Z ##[group]Determining repository object format
+2026-12-03T20:09:57.9800470Z ##[endgroup]
+2026-12-03T20:09:57.9800932Z ##[group]Initializing the repository
+2026-12-03T20:09:57.9811140Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T20:09:58.0264467Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T20:09:58.0330907Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:58.0753902Z ##[endgroup]
+2026-12-03T20:09:58.0754414Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:09:58.0800510Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T20:09:58.1311586Z ##[endgroup]
+2026-12-03T20:09:58.1312582Z ##[group]Setting up auth
+2026-12-03T20:09:58.1313259Z Removing SSH command configuration
+2026-12-03T20:09:58.1327305Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:58.1865586Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:09:58.7988328Z Removing HTTP extra header
+2026-12-03T20:09:58.8009153Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:58.8344957Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:09:59.3083590Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:59.3098180Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:59.3470174Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:09:59.8423761Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T20:09:59.8729661Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D:\a\_temp\git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:09:59.9030933Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D:\a\_temp\git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:09:59.9335239Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:09:59.9629910Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:09:59.9924919Z ##[endgroup]
+2026-12-03T20:09:59.9925327Z ##[group]Fetching the repository
+2026-12-03T20:09:59.9936831Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:02.0094043Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:10:02.0094752Z  * branch            004119276a4850bcea64f8a29d6d4dfc9b0232eb -> FETCH_HEAD
+2026-12-03T20:10:02.0155218Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 004119276a4850bcea64f8a29d6d4dfc9b0232eb^{object}
+2026-12-03T20:10:02.0496826Z 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:02.0547768Z ##[endgroup]
+2026-12-03T20:10:02.0548256Z ##[group]Determining the checkout info
+2026-12-03T20:10:02.0550444Z ##[endgroup]
+2026-12-03T20:10:02.0566373Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T20:10:02.1001297Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:10:02.1379685Z ##[group]Checking out the ref
+2026-12-03T20:10:02.1391014Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:03.0409127Z Note: switching to '004119276a4850bcea64f8a29d6d4dfc9b0232eb'.
+2026-12-03T20:10:03.0409976Z 
+2026-12-03T20:10:03.0410216Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:10:03.0410720Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:10:03.0411222Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:10:03.0411530Z 
+2026-12-03T20:10:03.0411732Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:10:03.0412222Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:10:03.0412503Z 
+2026-12-03T20:10:03.0412610Z   git switch -c <new-branch-name>
+2026-12-03T20:10:03.0412788Z 
+2026-12-03T20:10:03.0413859Z Or undo this operation with:
+2026-12-03T20:10:03.0414058Z 
+2026-12-03T20:10:03.0414141Z   git switch -
+2026-12-03T20:10:03.0414268Z 
+2026-12-03T20:10:03.0414493Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:10:03.0415013Z 
+2026-12-03T20:10:03.0415302Z HEAD is now at 0041192 Add complete prospective TranslateGemma source and loopback contracts
+2026-12-03T20:10:03.0481639Z ##[endgroup]
+2026-12-03T20:10:03.0818949Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T20:10:03.1098694Z 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:03.1137500Z ##[group]Removing auth
+2026-12-03T20:10:03.1137813Z Removing SSH command configuration
+2026-12-03T20:10:03.1147215Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:10:03.1466271Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:10:03.6617537Z Removing HTTP extra header
+2026-12-03T20:10:03.6628549Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:10:03.6956893Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:10:04.2241269Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:10:04.2249850Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:10:04.2529049Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T20:10:04.2529898Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T20:10:04.2530575Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T20:10:04.2530991Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T20:10:04.2571174Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T20:10:04.2856497Z D:\a\_temp\git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:10:04.2900719Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D\:\\a\\_temp\\git\-credentials\-0a24fd08\-339b\-40ca\-b352\-837e4a1fbc0a\.config
+2026-12-03T20:10:04.3224313Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T20:10:04.3502439Z D:\a\_temp\git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:10:04.3544749Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-0a24fd08\-339b\-40ca\-b352\-837e4a1fbc0a\.config
+2026-12-03T20:10:04.3882875Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T20:10:04.4156290Z /github/runner_temp/git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:10:04.4193645Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-0a24fd08\-339b\-40ca\-b352\-837e4a1fbc0a\.config
+2026-12-03T20:10:04.4508569Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T20:10:04.4782238Z /github/runner_temp/git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config
+2026-12-03T20:10:04.4819892Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0a24fd08\-339b\-40ca\-b352\-837e4a1fbc0a\.config
+2026-12-03T20:10:04.5138638Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:10:05.0732259Z Removing credentials config 'D:\a\_temp\git-credentials-0a24fd08-339b-40ca-b352-837e4a1fbc0a.config'
+2026-12-03T20:10:05.0743054Z ##[endgroup]
+2026-12-03T20:10:05.1091034Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T20:10:05.1091502Z with:
+2026-12-03T20:10:05.1091690Z   python-version: 3.11.9
+2026-12-03T20:10:05.1091901Z   architecture: x64
+2026-12-03T20:10:05.1092088Z   check-latest: false
+2026-12-03T20:10:05.1094593Z   token: ***
+2026-12-03T20:10:05.1094911Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T20:10:05.1095302Z   update-environment: true
+2026-12-03T20:10:05.1095528Z   allow-prereleases: false
+2026-12-03T20:10:05.1095741Z   freethreaded: false
+2026-12-03T20:10:05.1095944Z env:
+2026-12-03T20:10:05.1096154Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:05.1096455Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:05.1096671Z   PYTHONUTF8: 1
+2026-12-03T20:10:05.1096867Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:05.1097095Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:05.1097281Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:05.1097528Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:05.1097710Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:05.1097898Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:05.1098108Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:05.1098320Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:05.1098494Z ##[endgroup]
+2026-12-03T20:10:05.2653605Z ##[group]Installed versions
+2026-12-03T20:10:05.2701354Z Successfully set up CPython (3.11.9)
+2026-12-03T20:10:05.2702161Z ##[endgroup]
+2026-12-03T20:10:05.2961964Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:05.2962473Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:05.2963065Z [36;1mif ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }[0m
+2026-12-03T20:10:05.2963820Z [36;1mif ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }[0m
+2026-12-03T20:10:05.2964660Z [36;1mif ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'b58d9727c4f2400623fdad98a6071b2abf26095a') { throw 'Product tree mismatch.' }[0m
+2026-12-03T20:10:05.2965316Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-03T20:10:05.2966296Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T20:10:05.2967536Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }[0m
+2026-12-03T20:10:05.2968006Z [36;1m}[0m
+2026-12-03T20:10:05.2968377Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res09-translategemma-prospective-evidence'[0m
+2026-12-03T20:10:05.2968962Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'res09-translategemma-prospective-python'[0m
+2026-12-03T20:10:05.2969725Z [36;1mif ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Source qualification directories already exist.' }[0m
+2026-12-03T20:10:05.2970421Z [36;1mNew-Item -ItemType Directory -Path $stage | Out-Null[0m
+2026-12-03T20:10:05.2970823Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T20:10:05.2971397Z [36;1m"TRANSLATEGEMMA_SOURCE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T20:10:05.2971898Z [36;1mif ($IsWindows) {[0m
+2026-12-03T20:10:05.2972113Z [36;1m  $extract = @'[0m
+2026-12-03T20:10:05.2972438Z [36;1mimport hashlib, json, pathlib, shutil, sys, tarfile, urllib.request[0m
+2026-12-03T20:10:05.2972873Z [36;1mstage, product = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T20:10:05.2973529Z [36;1mraw = (product / 'carr-library/packaging/windows-python.json').read_bytes()[0m
+2026-12-03T20:10:05.2974225Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':[0m
+2026-12-03T20:10:05.2974843Z [36;1m    raise SystemExit('Controller lock source bytes changed.')[0m
+2026-12-03T20:10:05.2975190Z [36;1mlock = json.loads(raw)[0m
+2026-12-03T20:10:05.2975418Z [36;1mrow = lock['download'][0m
+2026-12-03T20:10:05.2975860Z [36;1mif (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):[0m
+2026-12-03T20:10:05.2976395Z [36;1m    raise SystemExit('Wrong pinned controller identity.')[0m
+2026-12-03T20:10:05.2976906Z [36;1mif row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-03T20:10:05.2977425Z [36;1m    raise SystemExit('The reviewed controller pin changed.')[0m
+2026-12-03T20:10:05.2977806Z [36;1mif shutil.disk_usage(stage).free < 2 * 1024**3:[0m
+2026-12-03T20:10:05.2978227Z [36;1m    raise SystemExit('Source qualification requires at least 2 GiB free disk.')[0m
+2026-12-03T20:10:05.2978639Z [36;1marchive = stage / 'python.tar.gz'[0m
+2026-12-03T20:10:05.2978912Z [36;1mtotal, hashed = 0, hashlib.sha256()[0m
+2026-12-03T20:10:05.2979360Z [36;1mwith urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:[0m
+2026-12-03T20:10:05.2979825Z [36;1m    while chunk := source.read(1024**2):[0m
+2026-12-03T20:10:05.2980097Z [36;1m        total += len(chunk)[0m
+2026-12-03T20:10:05.2980326Z [36;1m        if total > 128 * 1024**2:[0m
+2026-12-03T20:10:05.2982488Z [36;1m            raise SystemExit('The pinned controller archive exceeded its byte bound.')[0m
+2026-12-03T20:10:05.2982983Z [36;1m        output.write(chunk)[0m
+2026-12-03T20:10:05.2983240Z [36;1m        hashed.update(chunk)[0m
+2026-12-03T20:10:05.2983532Z [36;1mif hashed.hexdigest() != row['sha256']:[0m
+2026-12-03T20:10:05.2983923Z [36;1m    raise SystemExit('Pinned controller archive checksum mismatch.')[0m
+2026-12-03T20:10:05.2984337Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-03T20:10:05.2984647Z [36;1m    members = source.getmembers()[0m
+2026-12-03T20:10:05.2985024Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:[0m
+2026-12-03T20:10:05.2985520Z [36;1m        raise SystemExit('Pinned controller inventory exceeds its bound.')[0m
+2026-12-03T20:10:05.2985902Z [36;1m    for item in members:[0m
+2026-12-03T20:10:05.2986183Z [36;1m        path = pathlib.PurePosixPath(item.name)[0m
+2026-12-03T20:10:05.2986590Z [36;1m        if (not path.parts or path.parts[0] != 'python' or path.is_absolute()[0m
+2026-12-03T20:10:05.2987039Z [36;1m            or '..' in path.parts or '\\' in item.name or ':' in item.name[0m
+2026-12-03T20:10:05.2987427Z [36;1m            or not (item.isfile() or item.isdir())):[0m
+2026-12-03T20:10:05.2987852Z [36;1m            raise SystemExit('Pinned controller archive contains an unsafe member.')[0m
+2026-12-03T20:10:05.2988324Z [36;1m    source.extractall(stage / 'expanded', filter='data')[0m
+2026-12-03T20:10:05.2988875Z [36;1mprint(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))[0m
+2026-12-03T20:10:05.2989349Z [36;1m'@[0m
+2026-12-03T20:10:05.2989861Z [36;1m  $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'windows-runtime-acquisition.json')[0m
+2026-12-03T20:10:05.2990502Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:05.2990904Z [36;1m  $basePython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T20:10:05.2991248Z [36;1m} else {[0m
+2026-12-03T20:10:05.2991471Z [36;1m  $basePython = (Get-Command python).Source[0m
+2026-12-03T20:10:05.2991734Z [36;1m}[0m
+2026-12-03T20:10:05.2992808Z [36;1m& $basePython -I -B -X utf8 -c "import json, struct, sys; assert sys.implementation.name == 'cpython'; assert sys.version_info[:3] == (3,11,18); assert struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version, executable=sys.executable)))" | Tee-Object (Join-Path $evidence 'base-runtime.json')[0m
+2026-12-03T20:10:05.2994676Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:05.2995132Z [36;1m& $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T20:10:05.2995546Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:05.2995978Z [36;1m$relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }[0m
+2026-12-03T20:10:05.2996519Z [36;1m$controller = Join-Path (Join-Path $stage 'environment') $relativePython[0m
+2026-12-03T20:10:05.2997140Z [36;1m"TRANSLATEGEMMA_SOURCE_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T20:10:05.3090787Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:05.3091170Z env:
+2026-12-03T20:10:05.3091400Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:05.3091703Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:05.3091918Z   PYTHONUTF8: 1
+2026-12-03T20:10:05.3092105Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:05.3092334Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:05.3092522Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:05.3092739Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:05.3092912Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:05.3093085Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:05.3093283Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:05.3093483Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:05.3093738Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:05.3095142Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:05.3095639Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:05.3096045Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:05.3096437Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:05.3096745Z ##[endgroup]
+2026-12-03T20:10:11.4359876Z {"archive_bytes": 25470122, "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "lock": {"download": {"arch": {"family": "x86_64", "variant": null}, "build": "20261110", "libc": "none", "major": 3, "minor": 11, "name": "cpython", "os": "windows", "patch": 18, "prerelease": "", "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz", "variant": null}, "metadata_url": "https://raw.githubusercontent.com/astral-sh/uv/6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce/crates/uv-python-managed/download-metadata.json", "target": "cpython-3.11.18-windows-x86_64-none", "uv_commit": "6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce", "uv_version": "0.13.9"}}
+2026-12-03T20:10:11.5440256Z {"python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "executable": "D:\\a\\_temp\\res09-translategemma-prospective-python\\expanded\\python\\python.exe"}
+2026-12-03T20:10:16.9986519Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:16.9986981Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:16.9988073Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps -r control/carr-library/packaging/translategemma-source-test-requirements.txt[0m
+2026-12-03T20:10:16.9989193Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:16.9990544Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-sync-test-cp311.lock -r product/carr-library/packaging/trusted-client.lock[0m
+2026-12-03T20:10:16.9992083Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:16.9992522Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 -m pip check[0m
+2026-12-03T20:10:16.9993017Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:16.9994449Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"[0m
+2026-12-03T20:10:16.9995789Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:16.9996654Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:TRANSLATEGEMMA_SOURCE_EVIDENCE 'dependencies.json') -Encoding utf8[0m
+2026-12-03T20:10:16.9997535Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:17.0038162Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:17.0038508Z env:
+2026-12-03T20:10:17.0038739Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:17.0039061Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:17.0039286Z   PYTHONUTF8: 1
+2026-12-03T20:10:17.0039489Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:17.0039742Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:17.0039945Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:17.0040157Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:17.0040343Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:17.0040536Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:17.0040755Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:17.0040972Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:17.0041249Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:17.0041710Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:17.0042177Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:17.0042601Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:17.0043017Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:17.0043524Z   TRANSLATEGEMMA_SOURCE_EVIDENCE: D:\a\_temp\res09-translategemma-prospective-evidence
+2026-12-03T20:10:17.0044256Z   TRANSLATEGEMMA_SOURCE_PYTHON: D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:17.0044804Z ##[endgroup]
+2026-12-03T20:10:19.1651982Z Collecting pypdf==7.1.1 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 5))
+2026-12-03T20:10:19.2132283Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T20:10:19.3797141Z Collecting pypdfium2==5.13.0 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 6))
+2026-12-03T20:10:19.3879476Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl.metadata (67 kB)
+2026-12-03T20:10:19.4509890Z Collecting python-docx==1.2.0 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 7))
+2026-12-03T20:10:19.4588918Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T20:10:19.5162011Z Collecting platformdirs==4.10.0 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 8))
+2026-12-03T20:10:19.5214861Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T20:10:19.5958210Z Collecting filelock==3.29.0 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 9))
+2026-12-03T20:10:19.6017614Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T20:10:19.8075306Z Collecting Pillow==13.0.0 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 10))
+2026-12-03T20:10:19.8127805Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-03T20:10:19.8610999Z Collecting defusedxml==0.7.1 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 11))
+2026-12-03T20:10:19.8668545Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T20:10:19.9165390Z Collecting bibtexparser==2.1.0 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 12))
+2026-12-03T20:10:19.9218606Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T20:10:19.9770431Z Collecting pylatexenc==2.11 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 13))
+2026-12-03T20:10:19.9823714Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T20:10:20.0507495Z Collecting quickjs-ng==0.18.0.2 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 14))
+2026-12-03T20:10:20.0574464Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl.metadata (8.2 kB)
+2026-12-03T20:10:20.3724308Z Collecting lxml==6.1.3 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 15))
+2026-12-03T20:10:20.4113446Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl.metadata (3.4 kB)
+2026-12-03T20:10:20.7494944Z Collecting typing-extensions==4.16.0 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 16))
+2026-12-03T20:10:20.7546614Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T20:10:20.9554613Z Collecting reportlab==4.4.9 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 17))
+2026-12-03T20:10:20.9616188Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T20:10:21.1982512Z Collecting charset-normalizer==3.5.3 (from -r control/carr-library/packaging/translategemma-source-test-requirements.txt (line 18))
+2026-12-03T20:10:21.2039124Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T20:10:21.2559425Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T20:10:21.2871159Z Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T20:10:21.3436627Z    ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-03T20:10:21.3518914Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T20:10:21.3790049Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T20:10:21.4081339Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T20:10:21.4463671Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T20:10:21.5313745Z    ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+2026-12-03T20:10:21.5365958Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T20:10:21.5620440Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T20:10:21.5916280Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T20:10:21.6181813Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T20:10:21.6458235Z Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T20:10:21.7362210Z    ---------------------------------------- 4.0/4.0 MB 48.3 MB/s  0:00:00
+2026-12-03T20:10:21.7422891Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T20:10:21.7668268Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T20:10:21.8064342Z    ---------------------------------------- 2.0/2.0 MB 36.8 MB/s  0:00:00
+2026-12-03T20:10:21.8226180Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T20:10:21.9807515Z Installing collected packages: pylatexenc, typing-extensions, reportlab, quickjs-ng, python-docx, pypdfium2, pypdf, platformdirs, Pillow, lxml, filelock, defusedxml, charset-normalizer, bibtexparser
+2026-12-03T20:10:24.1140459Z 
+2026-12-03T20:10:24.1156623Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 charset-normalizer-3.5.3 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 reportlab-4.4.9 typing-extensions-4.16.0
+2026-12-03T20:10:25.7305203Z Collecting pytest==9.0.2 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T20:10:25.7707423Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T20:10:25.8463659Z Collecting pluggy==1.7.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T20:10:25.8524601Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T20:10:25.8974154Z Collecting iniconfig==2.3.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T20:10:25.9029125Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T20:10:25.9501146Z Collecting Pygments==2.21.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T20:10:25.9561031Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T20:10:25.9947219Z      ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-03T20:10:26.0321273Z Collecting colorama==0.4.6 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T20:10:26.0397294Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T20:10:26.2049663Z Collecting setuptools==84.2.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T20:10:26.2107780Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T20:10:26.2445306Z      ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-03T20:10:26.2820330Z Collecting wheel==0.48.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T20:10:26.2878792Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T20:10:26.3647898Z Collecting packaging==26.4 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T20:10:26.3727753Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T20:10:26.5148406Z Collecting cffi==2.1.1 (from -r product/carr-library/packaging/trusted-client.lock (line 4))
+2026-12-03T20:10:26.5220213Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T20:10:26.7397664Z Collecting cryptography==50.0.2 (from -r product/carr-library/packaging/trusted-client.lock (line 104))
+2026-12-03T20:10:26.7518828Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T20:10:26.8251966Z      ---------------------------------------- 3.8/3.8 MB 45.7 MB/s  0:00:00
+2026-12-03T20:10:26.8584714Z Collecting pycparser==3.12 (from -r product/carr-library/packaging/trusted-client.lock (line 163))
+2026-12-03T20:10:26.8643722Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T20:10:26.9147207Z Collecting securesystemslib==1.6.0 (from -r product/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-03T20:10:26.9328598Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T20:10:26.9682162Z      ---------------------------------------- 874.8/874.8 kB 19.1 MB/s  0:00:00
+2026-12-03T20:10:27.0012401Z Collecting tuf==7.0.1 (from -r product/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-03T20:10:27.0071205Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T20:10:27.0632501Z Collecting urllib3==2.8.0 (from -r product/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-03T20:10:27.0734960Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T20:10:27.1452287Z Installing collected packages: wheel, urllib3, tuf, setuptools, securesystemslib, pytest, Pygments, pycparser, pluggy, packaging, iniconfig, cryptography, colorama, cffi
+2026-12-03T20:10:27.3280457Z   Attempting uninstall: setuptools
+2026-12-03T20:10:27.3304452Z     Found existing installation: setuptools 79.0.1
+2026-12-03T20:10:27.4287153Z     Uninstalling setuptools-79.0.1:
+2026-12-03T20:10:27.4913120Z       Successfully uninstalled setuptools-79.0.1
+2026-12-03T20:10:29.8104733Z 
+2026-12-03T20:10:29.8123515Z Successfully installed Pygments-2.21.0 cffi-2.1.1 colorama-0.4.6 cryptography-50.0.2 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pytest-9.0.2 securesystemslib-1.6.0 setuptools-84.2.1 tuf-7.0.1 urllib3-2.8.0 wheel-0.48.0
+2026-12-03T20:10:30.5542719Z No broken requirements found.
+2026-12-03T20:10:31.6722677Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:31.6723131Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:31.6723789Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 control/carr-library/tests/packaging/test_translategemma_receiver.py[0m
+2026-12-03T20:10:31.6724474Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:31.6764417Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:31.6764767Z env:
+2026-12-03T20:10:31.6764993Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:31.6765298Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:31.6765529Z   PYTHONUTF8: 1
+2026-12-03T20:10:31.6765726Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:31.6765963Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:31.6766283Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:31.6766548Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:31.6766776Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:31.6767106Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:31.6767364Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:31.6767645Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:31.6767976Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:31.6768482Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:31.6769017Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:31.6780574Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:31.6781136Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:31.6781991Z   TRANSLATEGEMMA_SOURCE_EVIDENCE: D:\a\_temp\res09-translategemma-prospective-evidence
+2026-12-03T20:10:31.6783172Z   TRANSLATEGEMMA_SOURCE_PYTHON: D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:31.6784024Z ##[endgroup]
+2026-12-03T20:10:32.4649871Z test_direct_native_selection_cannot_bypass_missing_source_receipts (__main__.ReceiverOracles.test_direct_native_selection_cannot_bypass_missing_source_receipts) ... ok
+2026-12-03T20:10:32.4679657Z test_exact_manifest_pins_four_complete_modules_and_35_cases (__main__.ReceiverOracles.test_exact_manifest_pins_four_complete_modules_and_35_cases) ... ok
+2026-12-03T20:10:32.4758435Z test_finalization_rereads_logs_and_identity_instead_of_summary_pass (__main__.ReceiverOracles.test_finalization_rereads_logs_and_identity_instead_of_summary_pass) ... ok
+2026-12-03T20:10:32.4814986Z test_native_cannot_drop_case_hide_refusal_or_promote_linguistic_quality (__main__.ReceiverOracles.test_native_cannot_drop_case_hide_refusal_or_promote_linguistic_quality) ... ok
+2026-12-03T20:10:32.4857257Z test_native_requires_both_settled_owners_exact_pins_and_original_files (__main__.ReceiverOracles.test_native_requires_both_settled_owners_exact_pins_and_original_files) ... ok
+2026-12-03T20:10:32.4861670Z test_original_lf_crlf_verdicts_require_every_case_without_skip (__main__.ReceiverOracles.test_original_lf_crlf_verdicts_require_every_case_without_skip) ... ok
+2026-12-03T20:10:32.4862990Z 
+2026-12-03T20:10:32.4863252Z ----------------------------------------------------------------------
+2026-12-03T20:10:32.4863870Z Ran 6 tests in 0.025s
+2026-12-03T20:10:32.4864136Z 
+2026-12-03T20:10:32.4864248Z OK
+2026-12-03T20:10:32.4864877Z {"status": "PASS", "scope": "synthetic receiver contracts only", "tests": 6, "failures": 0, "skips": 0}
+2026-12-03T20:10:32.6475069Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:32.6475688Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:32.6476897Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_translategemma_receiver.py --phase identity --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:TRANSLATEGEMMA_SOURCE_EVIDENCE[0m
+2026-12-03T20:10:32.6478149Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:32.6517363Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:32.6517703Z env:
+2026-12-03T20:10:32.6517929Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:32.6518241Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:32.6518463Z   PYTHONUTF8: 1
+2026-12-03T20:10:32.6518667Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:32.6518911Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:32.6519142Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:32.6519352Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:32.6519542Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:32.6519727Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:32.6519940Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:32.6520155Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:32.6520420Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:32.6520879Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:32.6521342Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:32.6521739Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:32.6522139Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:32.6522625Z   TRANSLATEGEMMA_SOURCE_EVIDENCE: D:\a\_temp\res09-translategemma-prospective-evidence
+2026-12-03T20:10:32.6523331Z   TRANSLATEGEMMA_SOURCE_PYTHON: D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:32.6523862Z ##[endgroup]
+2026-12-03T20:10:33.8779787Z TRANSLATEGEMMA_RECEIVER_PHASE {"schema": "res09-translategemma-prospective-native-qualification/1", "phase": "identity", "status": "PASS", "started_at": "2026-12-03T20:10:33.268211+00:00", "manifest": {"bytes": 1620, "sha256": "6e3cf6c36f79f7bacc0c34acb5bb9582d9f61dc3c9085c1e8d40d028ffb8c11f"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "runtime": {"python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "executable": "D:\\a\\_temp\\res09-translategemma-prospective-python\\environment\\Scripts\\python.exe", "prefix": "D:\\a\\_temp\\res09-translategemma-prospective-python\\environment", "base_prefix": "D:\\a\\_temp\\res09-translategemma-prospective-python\\expanded\\python", "isolated": true, "dont_write_bytecode": true, "utf8_mode": true, "source_origins": {"carr_library": {"path": "src/carr_library/__init__.py", "bytes": 181, "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"}, "bootstrap": {"path": "bootstrap/__init__.py", "bytes": 42, "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"}}, "application_distribution": "ABSENT", "dependencies": [{"name": "bibtexparser", "version": "2.1.0"}, {"name": "cffi", "version": "2.1.1"}, {"name": "charset-normalizer", "version": "3.5.3"}, {"name": "colorama", "version": "0.4.6"}, {"name": "cryptography", "version": "50.0.2"}, {"name": "defusedxml", "version": "0.7.1"}, {"name": "filelock", "version": "3.29.0"}, {"name": "iniconfig", "version": "2.3.1"}, {"name": "lxml", "version": "6.1.3"}, {"name": "packaging", "version": "26.4"}, {"name": "pillow", "version": "13.0.0"}, {"name": "pip", "version": "26.3"}, {"name": "platformdirs", "version": "4.10.0"}, {"name": "pluggy", "version": "1.7.0"}, {"name": "pycparser", "version": "3.12"}, {"name": "Pygments", "version": "2.21.0"}, {"name": "pylatexenc", "version": "2.11"}, {"name": "pypdf", "version": "7.1.1"}, {"name": "pypdfium2", "version": "5.13.0"}, {"name": "pytest", "version": "9.0.2"}, {"name": "python-docx", "version": "1.2.0"}, {"name": "quickjs-ng", "version": "0.18.0.2"}, {"name": "reportlab", "version": "4.4.9"}, {"name": "securesystemslib", "version": "1.6.0"}, {"name": "setuptools", "version": "84.2.1"}, {"name": "tuf", "version": "7.0.1"}, {"name": "typing_extensions", "version": "4.16.0"}, {"name": "urllib3", "version": "2.8.0"}, {"name": "wheel", "version": "0.48.0"}]}, "identity_after": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "finished_at": "2026-12-03T20:10:33.862027+00:00"}
+2026-12-03T20:10:33.9577132Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:33.9577566Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:33.9578649Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_translategemma_receiver.py --phase common --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:TRANSLATEGEMMA_SOURCE_EVIDENCE[0m
+2026-12-03T20:10:33.9579771Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:33.9619989Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:33.9620371Z env:
+2026-12-03T20:10:33.9620613Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:33.9620943Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:33.9621183Z   PYTHONUTF8: 1
+2026-12-03T20:10:33.9621405Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:33.9621660Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:33.9621862Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:33.9622337Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:33.9622550Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:33.9622751Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:33.9622968Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:33.9623196Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:33.9623488Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:33.9623961Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:33.9624425Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:33.9624849Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:33.9625279Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:33.9625800Z   TRANSLATEGEMMA_SOURCE_EVIDENCE: D:\a\_temp\res09-translategemma-prospective-evidence
+2026-12-03T20:10:33.9626535Z   TRANSLATEGEMMA_SOURCE_PYTHON: D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:33.9627095Z ##[endgroup]
+2026-12-03T20:10:39.2579788Z RUN: required suite: tests/packaging/test_res09_translategemma_protocol.py
+2026-12-03T20:10:39.2581193Z RUN: required suite: tests/packaging/test_res09_translategemma_gguf.py
+2026-12-03T20:10:39.2582411Z ============================= test session starts =============================
+2026-12-03T20:10:39.2583838Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:39.2584923Z cachedir: .pytest_cache
+2026-12-03T20:10:39.2585581Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T20:10:39.2586026Z configfile: pyproject.toml
+2026-12-03T20:10:39.2586312Z collecting ... collected 12 items
+2026-12-03T20:10:39.2586512Z 
+2026-12-03T20:10:39.2587189Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_actual_tokenizer_receipts_prove_exactly_one_bos PASSED [  8%]
+2026-12-03T20:10:39.2588585Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_complete_receipt_preserves_exact_native_output PASSED [ 16%]
+2026-12-03T20:10:39.2589941Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_duplicate_bos_wrong_turns_and_invalid_token_types_refuse 
+2026-12-03T20:10:39.2591327Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_duplicate_bos_wrong_turns_and_invalid_token_types_refuse PASSED [ 25%]
+2026-12-03T20:10:39.2593309Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_echo_truncation_termination_and_counts_remain_strict 
+2026-12-03T20:10:39.2595268Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_echo_truncation_termination_and_counts_remain_strict PASSED [ 33%]
+2026-12-03T20:10:39.2598611Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_exact_one_user_publisher_instruction_and_turns PASSED [ 41%]
+2026-12-03T20:10:39.2599870Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_frozen_corpus_never_enters_request_as_reference_or_checklist PASSED [ 50%]
+2026-12-03T20:10:39.2601027Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_json_duplicate_nonfinite_oversized_and_bad_utf8_refuse 
+2026-12-03T20:10:39.2602155Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_json_duplicate_nonfinite_oversized_and_bad_utf8_refuse PASSED [ 58%]
+2026-12-03T20:10:39.2603268Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_native_model_declaration_requires_distinct_alias_and_spm 
+2026-12-03T20:10:39.2604822Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_native_model_declaration_requires_distinct_alias_and_spm PASSED [ 66%]
+2026-12-03T20:10:39.2606403Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_output_control_and_exact_identifier_changes_refuse 
+2026-12-03T20:10:39.2607490Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_output_control_and_exact_identifier_changes_refuse PASSED [ 75%]
+2026-12-03T20:10:39.2608645Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_request_has_frozen_neutral_greedy_parameters_and_no_answer_hint PASSED [ 83%]
+2026-12-03T20:10:39.2609788Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_settings_bool_changed_and_huge_integer_refuse_without_overflow 
+2026-12-03T20:10:39.2610955Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_settings_bool_changed_and_huge_integer_refuse_without_overflow PASSED [ 91%]
+2026-12-03T20:10:39.2612095Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_source_language_and_control_refusals_preserve_plain_unicode 
+2026-12-03T20:10:39.2613222Z tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_source_language_and_control_refusals_preserve_plain_unicode PASSED [100%]
+2026-12-03T20:10:39.2613856Z 
+2026-12-03T20:10:39.2614110Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-sh86czb1\junit.xml -
+2026-12-03T20:10:39.2614596Z ============================= slowest 5 durations =============================
+2026-12-03T20:10:39.2616259Z 0.06s call     tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_frozen_corpus_never_enters_request_as_reference_or_checklist
+2026-12-03T20:10:39.2617451Z 0.01s call     tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_settings_bool_changed_and_huge_integer_refuse_without_overflow
+2026-12-03T20:10:39.2618612Z 0.01s call     tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_duplicate_bos_wrong_turns_and_invalid_token_types_refuse
+2026-12-03T20:10:39.2619755Z 0.01s call     tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_source_language_and_control_refusals_preserve_plain_unicode
+2026-12-03T20:10:39.2620871Z 0.00s call     tests/packaging/test_res09_translategemma_protocol.py::TranslateGemmaProtocolContracts::test_echo_truncation_termination_and_counts_remain_strict
+2026-12-03T20:10:39.2621626Z =================== 12 passed, 71 subtests passed in 0.22s ====================
+2026-12-03T20:10:39.2622309Z PASS: tests/packaging/test_res09_translategemma_protocol.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.03
+2026-12-03T20:10:39.2623048Z RUN: required suite: tests/packaging/test_res09_translategemma_source_qualification.py
+2026-12-03T20:10:39.2623517Z ============================= test session starts =============================
+2026-12-03T20:10:39.2624709Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:39.2625368Z cachedir: .pytest_cache
+2026-12-03T20:10:39.2625693Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T20:10:39.2626056Z configfile: pyproject.toml
+2026-12-03T20:10:39.2626287Z collecting ... collected 8 items
+2026-12-03T20:10:39.2626450Z 
+2026-12-03T20:10:39.2626970Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_cancel_keeps_caller_owned_stream_and_never_evaluates_template PASSED [ 12%]
+2026-12-03T20:10:39.2628094Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_complete_bounded_header_retains_inert_template_and_control_ids PASSED [ 25%]
+2026-12-03T20:10:39.2629676Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_duplicate_metadata_and_control_token_aliases_refuse 
+2026-12-03T20:10:39.2631555Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_duplicate_metadata_and_control_token_aliases_refuse PASSED [ 37%]
+2026-12-03T20:10:39.2633496Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_incompatible_operands_are_observed_then_refused_before_native_load 
+2026-12-03T20:10:39.2635249Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_incompatible_operands_are_observed_then_refused_before_native_load PASSED [ 50%]
+2026-12-03T20:10:39.2637079Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_noncanonical_boolean_nonfinite_and_nested_array_refuse 
+2026-12-03T20:10:39.2638929Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_noncanonical_boolean_nonfinite_and_nested_array_refuse PASSED [ 62%]
+2026-12-03T20:10:39.2640742Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_tampered_observation_hash_and_control_types_refuse 
+2026-12-03T20:10:39.2642074Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_tampered_observation_hash_and_control_types_refuse PASSED [ 75%]
+2026-12-03T20:10:39.2643097Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_tensor_directory_alignment_and_payload_bounds_refuse 
+2026-12-03T20:10:39.2644107Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_tensor_directory_alignment_and_payload_bounds_refuse PASSED [ 87%]
+2026-12-03T20:10:39.2645329Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_truncation_wrong_version_and_header_budget_refuse 
+2026-12-03T20:10:39.2646320Z tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_truncation_wrong_version_and_header_budget_refuse PASSED [100%]
+2026-12-03T20:10:39.2646881Z 
+2026-12-03T20:10:39.2647144Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-sbb9b57a\junit.xml -
+2026-12-03T20:10:39.2647629Z ============================= slowest 5 durations =============================
+2026-12-03T20:10:39.2648405Z 0.01s call     tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_incompatible_operands_are_observed_then_refused_before_native_load
+2026-12-03T20:10:39.2649484Z 0.00s call     tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_tampered_observation_hash_and_control_types_refuse
+2026-12-03T20:10:39.2650496Z 0.00s call     tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_tensor_directory_alignment_and_payload_bounds_refuse
+2026-12-03T20:10:39.2651524Z 0.00s call     tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_duplicate_metadata_and_control_token_aliases_refuse
+2026-12-03T20:10:39.2652622Z 0.00s call     tests/packaging/test_res09_translategemma_gguf.py::TranslateGemmaGgufContracts::test_truncation_wrong_version_and_header_budget_refuse
+2026-12-03T20:10:39.2653339Z ==================== 8 passed, 31 subtests passed in 0.27s ====================
+2026-12-03T20:10:39.2653970Z PASS: tests/packaging/test_res09_translategemma_gguf.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.08
+2026-12-03T20:10:39.2654577Z ============================= test session starts =============================
+2026-12-03T20:10:39.2655247Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:39.2655880Z cachedir: .pytest_cache
+2026-12-03T20:10:39.2656195Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T20:10:39.2656559Z configfile: pyproject.toml
+2026-12-03T20:10:39.2656789Z collecting ... collected 8 items
+2026-12-03T20:10:39.2656940Z 
+2026-12-03T20:10:39.2657478Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_consent_refuses_before_source_or_download_mutation 
+2026-12-03T20:10:39.2658658Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_consent_refuses_before_source_or_download_mutation PASSED [ 12%]
+2026-12-03T20:10:39.2659857Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_distinct_fixed_model_notices_runtime_and_prompt_are_bound 
+2026-12-03T20:10:39.2661081Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_distinct_fixed_model_notices_runtime_and_prompt_are_bound PASSED [ 25%]
+2026-12-03T20:10:39.2662711Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_fixed_native_command_and_isolated_environment_do_not_add_remote_authority PASSED [ 37%]
+2026-12-03T20:10:39.2664106Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_native_readiness_requires_owned_bind_before_http_and_live_completion PASSED [ 50%]
+2026-12-03T20:10:39.2665427Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_pending_cleanup_retains_inputs_through_errors_and_interrupts PASSED [ 62%]
+2026-12-03T20:10:39.2666652Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_public_evidence_refuses_binary_extra_and_oversized_files 
+2026-12-03T20:10:39.2667866Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_public_evidence_refuses_binary_extra_and_oversized_files PASSED [ 75%]
+2026-12-03T20:10:39.2669278Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_quiet_and_failed_real_commands_keep_settlement_and_first_error PASSED [ 87%]
+2026-12-03T20:10:39.2670781Z tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_real_spawn_failure_settles_before_retained_inputs_and_logs_close PASSED [100%]
+2026-12-03T20:10:39.2671492Z 
+2026-12-03T20:10:39.2671723Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-1r0kt2dw\junit.xml -
+2026-12-03T20:10:39.2672187Z ============================= slowest 5 durations =============================
+2026-12-03T20:10:39.2673011Z 0.97s call     tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_distinct_fixed_model_notices_runtime_and_prompt_are_bound
+2026-12-03T20:10:39.2674289Z 0.87s call     tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_real_spawn_failure_settles_before_retained_inputs_and_logs_close
+2026-12-03T20:10:39.2675644Z 0.25s call     tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_quiet_and_failed_real_commands_keep_settlement_and_first_error
+2026-12-03T20:10:39.2676896Z 0.01s call     tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_public_evidence_refuses_binary_extra_and_oversized_files
+2026-12-03T20:10:39.2678154Z 0.01s call     tests/packaging/test_res09_translategemma_source_qualification.py::TranslateGemmaControllerContracts::test_native_readiness_requires_owned_bind_before_http_and_live_completion
+2026-12-03T20:10:39.2679008Z ==================== 8 passed, 9 subtests passed in 2.37s =====================
+2026-12-03T20:10:39.2679698Z PASS: tests/packaging/test_res09_translategemma_source_qualification.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.06
+2026-12-03T20:10:39.2680344Z Required suites complete: 3; passed=3; failed=0
+2026-12-03T20:10:39.5592312Z TRANSLATEGEMMA_RECEIVER_PHASE {"schema": "res09-translategemma-prospective-native-qualification/1", "phase": "common", "status": "PASS", "started_at": "2026-12-03T20:10:34.598462+00:00", "manifest": {"bytes": 1620, "sha256": "6e3cf6c36f79f7bacc0c34acb5bb9582d9f61dc3c9085c1e8d40d028ffb8c11f"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "required_suites": ["tests/packaging/test_res09_translategemma_protocol.py", "tests/packaging/test_res09_translategemma_gguf.py", "tests/packaging/test_res09_translategemma_source_qualification.py"], "network_scope": "OFFLINE", "command": ["D:\\a\\_temp\\res09-translategemma-prospective-python\\environment\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py", "--jobs", "2", "tests/packaging/test_res09_translategemma_protocol.py", "tests/packaging/test_res09_translategemma_gguf.py", "tests/packaging/test_res09_translategemma_source_qualification.py"], "per_suite_seconds": 600, "exit_code": 0, "log": {"path": "common.log", "bytes": 12254, "sha256": "22b1c7e5a5022e15ea908124477cc10efb4c2936e785ee9de875c2c71140f48b"}, "module_results": [{"status": "PASS", "suite": "tests/packaging/test_res09_translategemma_protocol.py", "passed": 12, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 1.03}, {"status": "PASS", "suite": "tests/packaging/test_res09_translategemma_gguf.py", "passed": 8, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 1.08}, {"status": "PASS", "suite": "tests/packaging/test_res09_translategemma_source_qualification.py", "passed": 8, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 3.06}], "modules": 3, "passed": 28, "failed": 0, "skipped": 0, "identity_after": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "finished_at": "2026-12-03T20:10:39.556005+00:00"}
+2026-12-03T20:10:39.6324535Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:39.6324982Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:39.6326041Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_translategemma_receiver.py --phase loopback --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:TRANSLATEGEMMA_SOURCE_EVIDENCE[0m
+2026-12-03T20:10:39.6327131Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:39.6371587Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:39.6371931Z env:
+2026-12-03T20:10:39.6372161Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:39.6372471Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:39.6372700Z   PYTHONUTF8: 1
+2026-12-03T20:10:39.6372900Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:39.6373136Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:39.6373367Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:39.6373592Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:39.6373778Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:39.6373965Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:39.6374170Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:39.6374378Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:39.6374639Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:39.6375093Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:39.6375532Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:39.6375930Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:39.6376337Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:39.6376824Z   TRANSLATEGEMMA_SOURCE_EVIDENCE: D:\a\_temp\res09-translategemma-prospective-evidence
+2026-12-03T20:10:39.6377613Z   TRANSLATEGEMMA_SOURCE_PYTHON: D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:39.6378155Z ##[endgroup]
+2026-12-03T20:10:44.0353887Z RUN: required suite: tests/loopback/test_translategemma_native_protocol.py
+2026-12-03T20:10:44.0354681Z ============================= test session starts =============================
+2026-12-03T20:10:44.0355556Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:44.0356312Z cachedir: .pytest_cache
+2026-12-03T20:10:44.0356683Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T20:10:44.0357110Z configfile: pyproject.toml
+2026-12-03T20:10:44.0357381Z collecting ... collected 7 items
+2026-12-03T20:10:44.0357576Z 
+2026-12-03T20:10:44.0358274Z tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_actual_ambiguous_tokenizer_refuses_before_any_completion PASSED [ 14%]
+2026-12-03T20:10:44.0359789Z tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_actual_oversized_and_malformed_response_keeps_observed_bytes PASSED [ 28%]
+2026-12-03T20:10:44.0361538Z tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_actual_redirect_refuses_and_records_original_failure PASSED [ 42%]
+2026-12-03T20:10:44.0363442Z tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_identifier_refusal_retains_original_response_and_next_case FAILED [ 57%]
+2026-12-03T20:10:44.0365530Z tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_original_frame_gate_refuses_missing_changed_or_duplicate_evidence PASSED [ 71%]
+2026-12-03T20:10:44.0367795Z tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_raw_write_and_close_faults_preserve_first_error_and_short_write PASSED [ 85%]
+2026-12-03T20:10:44.0373202Z tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references FAILED [100%]
+2026-12-03T20:10:44.0374582Z 
+2026-12-03T20:10:44.0374823Z ================================== FAILURES ===================================
+2026-12-03T20:10:44.0375796Z _ TranslateGemmaLoopbackContracts.test_identifier_refusal_retains_original_response_and_next_case _
+2026-12-03T20:10:44.0376587Z 
+2026-12-03T20:10:44.0377790Z self = <test_translategemma_native_protocol.TranslateGemmaLoopbackContracts testMethod=test_identifier_refusal_retains_original_response_and_next_case>
+2026-12-03T20:10:44.0379105Z 
+2026-12-03T20:10:44.0379670Z     def test_identifier_refusal_retains_original_response_and_next_case(self):
+2026-12-03T20:10:44.0380586Z         rows = subject.inventory(ROOT / 'scripts')
+2026-12-03T20:10:44.0381380Z         selected = next(row for row in rows if row['id'] == 'T007' and row['direction'] == 'en-uk')
+2026-12-03T20:10:44.0382600Z         with TemporaryDirectory() as temporary, server('wrong-id') as (native, origin), redirect_stdout(io.StringIO()):
+2026-12-03T20:10:44.0383633Z             folder = Path(temporary).resolve()
+2026-12-03T20:10:44.0384212Z             result = subject.one_case(selected, folder / 'bad', META,
+2026-12-03T20:10:44.0384924Z                                       lambda destination: subject.Exchange(origin, destination))
+2026-12-03T20:10:44.0385598Z             self.assertIs(result['response_admitted'], False)
+2026-12-03T20:10:44.0386341Z             self.assertEqual(result['derivative'], 'Synthetic fixture lost the identifier.')
+2026-12-03T20:10:44.0387169Z             self.assertIn('exact source identifier', result['refusal'])
+2026-12-03T20:10:44.0388056Z             self.assertEqual(json.loads((folder / 'bad/completion.response.json').read_bytes())['content'],
+2026-12-03T20:10:44.0388901Z                              result['derivative'])
+2026-12-03T20:10:44.0389243Z             native.mode = 'ordinary'
+2026-12-03T20:10:44.0389607Z             next_result = subject.one_case(rows[0], folder / 'next', META,
+2026-12-03T20:10:44.0390064Z                                           lambda destination: subject.Exchange(origin, destination))
+2026-12-03T20:10:44.0390498Z >           self.assertIs(next_result['response_admitted'], True)
+2026-12-03T20:10:44.0390830Z E           AssertionError: False is not True
+2026-12-03T20:10:44.0391021Z 
+2026-12-03T20:10:44.0391222Z tests\loopback\test_translategemma_native_protocol.py:137: AssertionError
+2026-12-03T20:10:44.0391825Z _ TranslateGemmaLoopbackContracts.test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references _
+2026-12-03T20:10:44.0392254Z 
+2026-12-03T20:10:44.0392762Z self = <test_translategemma_native_protocol.TranslateGemmaLoopbackContracts testMethod=test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references>
+2026-12-03T20:10:44.0393375Z 
+2026-12-03T20:10:44.0393584Z     def test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references(self):
+2026-12-03T20:10:44.0394011Z         rows = subject.inventory(ROOT / 'scripts')
+2026-12-03T20:10:44.0394619Z         with TemporaryDirectory() as temporary, server() as (native, origin):
+2026-12-03T20:10:44.0395002Z             folder = Path(temporary).resolve()
+2026-12-03T20:10:44.0395271Z             output = io.StringIO()
+2026-12-03T20:10:44.0395495Z             results = []
+2026-12-03T20:10:44.0395710Z             with redirect_stdout(output):
+2026-12-03T20:10:44.0395957Z                 for row in rows:
+2026-12-03T20:10:44.0396313Z                     result = subject.one_case(row, folder / (row['direction'] + '-' + row['id']),
+2026-12-03T20:10:44.0396808Z                         META, lambda destination: subject.Exchange(origin, destination))
+2026-12-03T20:10:44.0397177Z                     results.append(result)
+2026-12-03T20:10:44.0397438Z             self.assertEqual(len(results), 96)
+2026-12-03T20:10:44.0397784Z >           self.assertTrue(all(row['response_admitted'] for row in results))
+2026-12-03T20:10:44.0398801Z E           AssertionError: False is not true
+2026-12-03T20:10:44.0399024Z 
+2026-12-03T20:10:44.0399233Z tests\loopback\test_translategemma_native_protocol.py:102: AssertionError
+2026-12-03T20:10:44.0399768Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-5ilxjlrz\junit.xml -
+2026-12-03T20:10:44.0400232Z ============================= slowest 5 durations =============================
+2026-12-03T20:10:44.0401019Z 1.93s call     tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references
+2026-12-03T20:10:44.0402180Z 0.05s call     tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_identifier_refusal_retains_original_response_and_next_case
+2026-12-03T20:10:44.0403312Z 0.04s call     tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_actual_oversized_and_malformed_response_keeps_observed_bytes
+2026-12-03T20:10:44.0404495Z 0.03s call     tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_original_frame_gate_refuses_missing_changed_or_duplicate_evidence
+2026-12-03T20:10:44.0406595Z 0.02s call     tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_actual_ambiguous_tokenizer_refuses_before_any_completion
+2026-12-03T20:10:44.0407940Z =========================== short test summary info ===========================
+2026-12-03T20:10:44.0409196Z FAILED tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_identifier_refusal_retains_original_response_and_next_case - AssertionError: False is not True
+2026-12-03T20:10:44.0410627Z FAILED tests/loopback/test_translategemma_native_protocol.py::TranslateGemmaLoopbackContracts::test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references - AssertionError: False is not true
+2026-12-03T20:10:44.0411539Z ========================= 2 failed, 5 passed in 2.42s =========================
+2026-12-03T20:10:44.0412079Z FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+2026-12-03T20:10:44.0412863Z FAIL: tests/loopback/test_translategemma_native_protocol.py: junit_passed=5, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=3.22
+2026-12-03T20:10:44.0413472Z Required suites complete: 1; passed=0; failed=1
+2026-12-03T20:10:44.3447818Z TRANSLATEGEMMA_RECEIVER_PHASE {"schema": "res09-translategemma-prospective-native-qualification/1", "phase": "loopback", "status": "FAIL", "started_at": "2026-12-03T20:10:40.259886+00:00", "manifest": {"bytes": 1620, "sha256": "6e3cf6c36f79f7bacc0c34acb5bb9582d9f61dc3c9085c1e8d40d028ffb8c11f"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "required_suites": ["tests/loopback/test_translategemma_native_protocol.py"], "network_scope": "NUMERIC_LOOPBACK_SYNTHETIC_HTTP_ONLY", "command": ["D:\\a\\_temp\\res09-translategemma-prospective-python\\environment\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py", "--jobs", "2", "--allow-loopback", "tests/loopback/test_translategemma_native_protocol.py"], "per_suite_seconds": 600, "exit_code": 1, "log": {"path": "loopback.log", "bytes": 6395, "sha256": "b7172b90ac746b64ef36fd2b482f19940a206c276427903bca5f0cdfa50fd3b8"}, "identity_after": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "error": {"type": "AssertionError", "message": "Every full module must pass with no failures or skips.", "notes": []}, "finished_at": "2026-12-03T20:10:44.328664+00:00"}
+2026-12-03T20:10:44.3457170Z Traceback (most recent call last):
+2026-12-03T20:10:44.3462627Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 426, in <module>
+2026-12-03T20:10:44.3463471Z     raise SystemExit(main())
+2026-12-03T20:10:44.3463768Z                      ^^^^^^
+2026-12-03T20:10:44.3477645Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 421, in main
+2026-12-03T20:10:44.3478882Z     raise primary.with_traceback(primary.__traceback__)
+2026-12-03T20:10:44.3479644Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 397, in main
+2026-12-03T20:10:44.3480346Z     run_group(product, evidence, args.phase, manifest, report)
+2026-12-03T20:10:44.3481090Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 219, in run_group
+2026-12-03T20:10:44.3481728Z     rows = verdicts(raw, modules, manifest)
+2026-12-03T20:10:44.3481996Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T20:10:44.3482640Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 173, in verdicts
+2026-12-03T20:10:44.3483292Z     require(all(r["status"] == "PASS" and r["passed"] > 0
+2026-12-03T20:10:44.3483963Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 40, in require
+2026-12-03T20:10:44.3484580Z     raise AssertionError(message)
+2026-12-03T20:10:44.3484926Z AssertionError: Every full module must pass with no failures or skips.
+2026-12-03T20:10:44.4066706Z ##[error]Process completed with exit code 1.
+2026-12-03T20:10:44.4218333Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:44.4218754Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:44.4219883Z [36;1m& $env:TRANSLATEGEMMA_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_translategemma_receiver.py --phase final --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:TRANSLATEGEMMA_SOURCE_EVIDENCE[0m
+2026-12-03T20:10:44.4221054Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:10:44.4261508Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:44.4262013Z env:
+2026-12-03T20:10:44.4262238Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:44.4262550Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:44.4262772Z   PYTHONUTF8: 1
+2026-12-03T20:10:44.4262969Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:44.4263205Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:44.4263397Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:44.4263612Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:44.4263794Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:44.4263977Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:44.4264178Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:44.4264382Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:44.4264639Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:44.4265078Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:44.4265511Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:44.4265899Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:44.4266316Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:44.4266802Z   TRANSLATEGEMMA_SOURCE_EVIDENCE: D:\a\_temp\res09-translategemma-prospective-evidence
+2026-12-03T20:10:44.4267479Z   TRANSLATEGEMMA_SOURCE_PYTHON: D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:44.4267990Z ##[endgroup]
+2026-12-03T20:10:45.7049797Z TRANSLATEGEMMA_RECEIVER_PHASE {"schema": "res09-translategemma-prospective-native-qualification/1", "phase": "final", "status": "FAIL", "started_at": "2026-12-03T20:10:45.079381+00:00", "manifest": {"bytes": 1620, "sha256": "6e3cf6c36f79f7bacc0c34acb5bb9582d9f61dc3c9085c1e8d40d028ffb8c11f"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "identity_after": {"product": {"commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb", "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a", "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"}, "control_commit": "0199b5336b2d3c9f7624a132baed1f0629989827", "control_tree": "3e06432ea9fa69e80d950f2636b1b1685032a662"}, "error": {"type": "AssertionError", "message": "A required unchanged-source phase did not complete.", "notes": []}, "finished_at": "2026-12-03T20:10:45.689041+00:00"}
+2026-12-03T20:10:45.7059807Z Traceback (most recent call last):
+2026-12-03T20:10:45.7060982Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 426, in <module>
+2026-12-03T20:10:45.7062216Z     raise SystemExit(main())
+2026-12-03T20:10:45.7062563Z                      ^^^^^^
+2026-12-03T20:10:45.7065659Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 421, in main
+2026-12-03T20:10:45.7066885Z     raise primary.with_traceback(primary.__traceback__)
+2026-12-03T20:10:45.7067947Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 392, in main
+2026-12-03T20:10:45.7068905Z     finalize(evidence, manifest, report)
+2026-12-03T20:10:45.7069868Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 232, in finalize
+2026-12-03T20:10:45.7070963Z     require(row.get("phase") == phase and row.get("status") == expected
+2026-12-03T20:10:45.7072373Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_translategemma_receiver.py", line 40, in require
+2026-12-03T20:10:45.7073479Z     raise AssertionError(message)
+2026-12-03T20:10:45.7074055Z AssertionError: A required unchanged-source phase did not complete.
+2026-12-03T20:10:45.7642915Z ##[error]Process completed with exit code 1.
+2026-12-03T20:10:45.7838175Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T20:10:45.7838650Z with:
+2026-12-03T20:10:45.7839054Z   name: res09-translategemma-prospective-windows-0199b5336b2d3c9f7624a132baed1f0629989827
+2026-12-03T20:10:45.7840722Z   path: D:\a\_temp/res09-translategemma-prospective-evidence/
+D:\a\_temp/res09-translategemma-native/*.json
+D:\a\_temp/res09-translategemma-native/*.log
+D:\a\_temp/res09-translategemma-native/probe/**/*.json
+D:\a\_temp/res09-translategemma-native/probe/**/*.txt
+D:\a\_temp/res09-translategemma-native/metadata/*.json
+D:\a\_temp/res09-translategemma-native/assets/notices/*
+
+2026-12-03T20:10:45.7842168Z   if-no-files-found: error
+2026-12-03T20:10:45.7842386Z   retention-days: 14
+2026-12-03T20:10:45.7842589Z   compression-level: 6
+2026-12-03T20:10:45.7842787Z   overwrite: false
+2026-12-03T20:10:45.7842975Z   include-hidden-files: false
+2026-12-03T20:10:45.7843191Z   archive: true
+2026-12-03T20:10:45.7843365Z env:
+2026-12-03T20:10:45.7843609Z   PRODUCT_SHA: 004119276a4850bcea64f8a29d6d4dfc9b0232eb
+2026-12-03T20:10:45.7843915Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:45.7844133Z   PYTHONUTF8: 1
+2026-12-03T20:10:45.7844325Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:10:45.7844558Z   OMP_NUM_THREADS: 1
+2026-12-03T20:10:45.7844748Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:10:45.7844939Z   MKL_NUM_THREADS: 1
+2026-12-03T20:10:45.7845113Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:10:45.7845288Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:10:45.7845493Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:45.7845696Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:45.7845943Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:45.7846374Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:45.7846802Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:45.7847186Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:45.7847569Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:45.7848035Z   TRANSLATEGEMMA_SOURCE_EVIDENCE: D:\a\_temp\res09-translategemma-prospective-evidence
+2026-12-03T20:10:45.7848716Z   TRANSLATEGEMMA_SOURCE_PYTHON: D:\a\_temp\res09-translategemma-prospective-python\environment\Scripts\python.exe
+2026-12-03T20:10:45.7849216Z ##[endgroup]
+2026-12-03T20:10:45.9722211Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T20:10:45.9725139Z The least common ancestor is D:\a\_temp. This will be the root directory of the artifact
+2026-12-03T20:10:45.9725760Z With the provided path, there will be 11 files uploaded
+2026-12-03T20:10:45.9730713Z Artifact name is valid!
+2026-12-03T20:10:45.9732510Z Root directory input is valid!
+2026-12-03T20:10:46.1539215Z Uploading artifact: res09-translategemma-prospective-windows-0199b5336b2d3c9f7624a132baed1f0629989827.zip
+2026-12-03T20:10:46.1586441Z Beginning upload of artifact content to blob storage
+2026-12-03T20:10:46.2525474Z Uploaded bytes 11903
+2026-12-03T20:10:46.2661394Z Finished uploading artifact content to blob storage!
+2026-12-03T20:10:46.2664220Z SHA256 digest of uploaded artifact is 8f0d304a2f50c2f5f8fc2bfe9fa09dc8ace41559720ecc19f3d122f1c55ee717
+2026-12-03T20:10:46.2665301Z Finalizing artifact upload
+2026-12-03T20:10:46.5970585Z Artifact res09-translategemma-prospective-windows-0199b5336b2d3c9f7624a132baed1f0629989827 successfully finalized. Artifact ID 15768087226
+2026-12-03T20:10:46.5972723Z Artifact res09-translategemma-prospective-windows-0199b5336b2d3c9f7624a132baed1f0629989827 has been successfully uploaded! Final size is 11903 bytes. Artifact ID is 15768087226
+2026-12-03T20:10:46.5979190Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47192923265/artifacts/15768087226
+2026-12-03T20:10:46.6357913Z Post job cleanup.
+2026-12-03T20:10:46.8607577Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:10:46.8905178Z git version 2.56.1.windows.1
+2026-12-03T20:10:46.8961022Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\01ad15f6-a6e5-41a7-b3e2-4169eb1fb593\.gitconfig'
+2026-12-03T20:10:46.8984700Z Temporarily overriding HOME='D:\a\_temp\01ad15f6-a6e5-41a7-b3e2-4169eb1fb593' before making global git config changes
+2026-12-03T20:10:46.8986115Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:10:46.8997469Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T20:10:46.9312936Z Removing SSH command configuration
+2026-12-03T20:10:46.9324100Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:10:46.9638344Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:10:47.4546034Z Removing HTTP extra header
+2026-12-03T20:10:47.4556498Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:10:47.4859778Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:10:48.0027456Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:10:48.0038890Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:10:48.0342006Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:10:48.5701480Z Post job cleanup.
+2026-12-03T20:10:48.7742650Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:10:48.8032824Z git version 2.56.1.windows.1
+2026-12-03T20:10:48.8091690Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\f910a6d2-c3d6-4c91-a7b4-12f83851ade5\.gitconfig'
+2026-12-03T20:10:48.8112886Z Temporarily overriding HOME='D:\a\_temp\f910a6d2-c3d6-4c91-a7b4-12f83851ade5' before making global git config changes
+2026-12-03T20:10:48.8113961Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:10:48.8125040Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T20:10:48.8424740Z Removing SSH command configuration
+2026-12-03T20:10:48.8435799Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:10:48.8746326Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:10:49.4286215Z Removing HTTP extra header
+2026-12-03T20:10:49.4299693Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:10:49.4609075Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:10:49.9596357Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:10:49.9608948Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:10:49.9926599Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:10:50.5269622Z Cleaning up orphan processes

@@ -2,7 +2,7 @@
 
 This receiver is prepared for a single new branch, verification/res09-translategemma-prospective-20261203. It does not move any ref or create a PR. Source, YAML parsing, native runtime and linguistic outcomes remain NOT_RUN / NOT_REVIEWED until their actual executions.
 
-The immutable product is 004119276a4850bcea64f8a29d6d4dfc9b0232eb, tree b58d9727c4f2400623fdad98a6071b2abf26095a. Its application tree 074e7a959bbdf0bfe2bc428175ab3d50964767ad is exactly the a477 base. Later product heads are outside this qualification claim.
+The immutable product is 214c15dcb5e4ecf9b13caf9da7e202b013561140, tree a6b46cc28c8939075e6069098698a083ab22c379. Its application tree 074e7a959bbdf0bfe2bc428175ab3d50964767ad is exactly the a477 base. Later product heads are outside this qualification claim.
 
 There are two jobs in one matrix:
 - Ubuntu: six stdlib control oracles, all three complete offline modules (12+8+8), the complete seven-case real numeric-loopback module, then original-log and source-identity reconciliation.
@@ -17,3 +17,9 @@ The artifact contains source receipts/logs and only bounded original public nati
 All64 inherited workflow blobs were independently read at exact a477. None of their44 push branch filters matches this proposed verification branch. There are no create or workflow_run receivers. The two workflow_call definitions are not invoked. A read-only branch lookup returned404 and the open-head PR query returned[]. This admission must be refreshed by root before publication. Existing build/install gates and other branches are untouched.
 
 No model has been downloaded or executed while creating this source candidate. The public community quant's original weight/conversion-recipe limitation and current Gemma terms are documented in RES09_TRANSLATEGEMMA_PROSPECTIVE.md and the fixed source lock. No login, gated official download, terms-click, answer hints, fallback, corpus rewrite or post-output tuning is part of the receiver.
+
+## Original source failure and fixture-only successor
+
+Original control0199, run47192923265, completed on both operating systems with six controller and28 offline cases passing; the complete loopback module had5passes and2failures, with zero skips. Native acquisition/inference did not run. Both original primary logs and their hashes are retained under docs/evidence/translategemma-prospective-20261203/original-0199/.
+
+The positive synthetic server copied identifier-like Gemma turn-token names from the whole prompt into its invented output. The existing production source-identifier guard correctly refused those extra identifiers. The successor changes only the test server's extraction to the literal source span. All seven methods, all35+6 required cases, production protocol, prompts, model/runtime hashes and the96 texts remain unchanged. The fixed source has no execution verdict until its own complete gate runs.

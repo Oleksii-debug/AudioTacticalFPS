@@ -22,8 +22,8 @@ import sys
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / "carr-library/tests/res09_translategemma_prospective_cases.json"
-PRODUCT = "004119276a4850bcea64f8a29d6d4dfc9b0232eb"
-PRODUCT_TREE = "b58d9727c4f2400623fdad98a6071b2abf26095a"
+PRODUCT = "214c15dcb5e4ecf9b13caf9da7e202b013561140"
+PRODUCT_TREE = "a6b46cc28c8939075e6069098698a083ab22c379"
 SOURCE_TREE = "074e7a959bbdf0bfe2bc428175ab3d50964767ad"
 BOOTSTRAP_TREE = "f0122ae5349f55ccf39137ca85961e230bfc2212"
 CI_BLOB = "83ac9abb89828a91fa4a0da081931b39cc617e03"

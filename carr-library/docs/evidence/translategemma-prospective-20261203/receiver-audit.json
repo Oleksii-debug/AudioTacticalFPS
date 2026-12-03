@@ -1,10 +1,10 @@
 {
   "schema": "res09-translategemma-prospective-receiver-audit/1",
-  "observed_at_utc": "2026-12-03 19:59:28 UTC",
-  "source_product": "004119276a4850bcea64f8a29d6d4dfc9b0232eb",
+  "observed_at_utc": "2026-12-03 20:13:54 UTC",
+  "source_product": "214c15dcb5e4ecf9b13caf9da7e202b013561140",
   "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
   "source_scope": "Qualification descendant of a477; no claim that later product heads are qualified.",
-  "control_checkpoint": "1846b07d1a2ed69822d1e5aab9bf765e44e71a47",
+  "control_checkpoint": "0199b5336b2d3c9f7624a132baed1f0629989827",
   "planned_branch": "verification/res09-translategemma-prospective-20261203",
   "planned_workflow": ".github/workflows/res09-translategemma-prospective.yml",
   "scope": {
@@ -21,9 +21,9 @@
     "model_acceptance": "NOT_ACCEPTED",
     "model_execution": "NOT_RUN",
     "default_profiles": "UNCHANGED",
-    "workflow_publication": "NOT_RUN",
+    "workflow_publication": "NOT_RUN_FOR_FIXED_CONTROL",
     "yaml_parse": "NOT_RUN",
-    "source_execution": "NOT_RUN"
+    "source_execution": "NOT_RUN_FOR_FIXED_SOURCE"
   },
   "actions": {
     "new_push_receiver_only": true,
@@ -36,9 +36,9 @@
     "upload_artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
   },
   "fresh_admission": {
-    "branch_response": "404 Not Found",
+    "branch_head": "0199b5336b2d3c9f7624a132baed1f0629989827",
     "open_pull_requests": [],
-    "source": "Actual GitHub read-only ref and open-head PR lookups; root must refresh before publication."
+    "source": "Actual GitHub read-only ref and open-head PR lookup after original completed failure; root must refresh before expected-head update."
   },
   "inherited": {
     "base": "a47715fdd645d960645a41a028cae1768c399e30",
@@ -859,21 +859,21 @@
   "control_files": [
     {
       "path": ".github/workflows/res09-translategemma-prospective.yml",
-      "git_blob_sha1": "c593dd4410a64753a6f79a1fea489aeb24fe659a",
       "bytes": 13098,
-      "sha256": "52295cfef6f1a3bf0736bd529d47107aa605be903f2a60224ab47fa48cde24b2"
+      "sha256": "3d87359649ac1d7efa55c2c06a02b36cd73ca20da5dff6bdd4b53ca71e282c2f",
+      "git_blob_sha1": "0330fffb4a538055d36720f9404cf843c1f58c7e"
     },
     {
       "path": "carr-library/scripts/qualify_res09_translategemma_receiver.py",
-      "git_blob_sha1": "7eccb20011d3d24dbc893561b771a623867c34cf",
       "bytes": 22862,
-      "sha256": "ae4cd197b75d979c11da0782d241b190bbf1615cf5bafabd869bf1e42f816731"
+      "sha256": "360b20b5ef4a6fbbd0bd24065fcc3cac0c69a9134bf6b034b2afa87ec109d451",
+      "git_blob_sha1": "ee9682057ed6ac01f63033274dba42a853f053cc"
     },
     {
       "path": "carr-library/tests/res09_translategemma_prospective_cases.json",
-      "git_blob_sha1": "89fb0deebfd467fe1e33ce3cb03c07fd48a73582",
       "bytes": 1620,
-      "sha256": "6e3cf6c36f79f7bacc0c34acb5bb9582d9f61dc3c9085c1e8d40d028ffb8c11f"
+      "sha256": "a5f413407b9ac605bc0abb29b06d1e7db8fe21a1b07a83c5f641957df2cb9b32",
+      "git_blob_sha1": "31bae059a183d7f4f5dd27a3db7bff8ada6937c1"
     },
     {
       "path": "carr-library/tests/packaging/test_translategemma_receiver.py",
@@ -893,5 +893,77 @@
       "bytes": 53434,
       "sha256": "d51f9ecdf8dc24312aa8e00369e5fd819c548f5948ddee498766fd4f4ec019ec"
     }
-  ]
+  ],
+  "source_full_tree": "a6b46cc28c8939075e6069098698a083ab22c379",
+  "prior_actual_run": {
+    "run": 47192923265,
+    "control": "0199b5336b2d3c9f7624a132baed1f0629989827",
+    "source": "004119276a4850bcea64f8a29d6d4dfc9b0232eb",
+    "jobs": [
+      {
+        "platform": "linux",
+        "id": 144563053735,
+        "primary": {
+          "bytes": 114845,
+          "sha256": "04f92a9007d4b6be6f8793a64cdfdc6ca5b393b33c8fa4476f176a9852f8f138"
+        },
+        "controller": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        "offline": {
+          "modules": 3,
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        "loopback": {
+          "modules": 1,
+          "passed": 5,
+          "failed": 2,
+          "skipped": 0
+        },
+        "source_before_after": "EXACT_EQUAL",
+        "failed_methods": [
+          "test_identifier_refusal_retains_original_response_and_next_case",
+          "test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references"
+        ],
+        "native_step": "SKIPPED"
+      },
+      {
+        "platform": "windows",
+        "id": 144563054239,
+        "primary": {
+          "bytes": 111055,
+          "sha256": "07e67354692f9bdc5e29392ef45a5c96e5cf0581d9006e91a0581a808be342d6"
+        },
+        "controller": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        "offline": {
+          "modules": 3,
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        "loopback": {
+          "modules": 1,
+          "passed": 5,
+          "failed": 2,
+          "skipped": 0
+        },
+        "source_before_after": "EXACT_EQUAL",
+        "failed_methods": [
+          "test_identifier_refusal_retains_original_response_and_next_case",
+          "test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references"
+        ],
+        "native_step": "SKIPPED"
+      }
+    ],
+    "model_acquisition": "NOT_RUN",
+    "native_model_execution": "NOT_RUN"
+  }
 }
