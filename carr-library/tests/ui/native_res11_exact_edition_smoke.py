@@ -20,6 +20,7 @@ def run_probe(language, timeout):
     from carr_library.ui.search_labels import search_caption
 
     checks, failures, timers, broad_quotes = [], [], [], set()
+    completed = [False]
     frame, simulator = None, None
     menu_session = dict(phase='idle', opened=False, closed=False, highlighted=None, highlights=[])
 
@@ -266,6 +267,7 @@ def run_probe(language, timeout):
                     and not replacement.clear_edition.IsEnabled())
             checked('original source bytes unchanged', originals == {
                 path.name: sha256(path.read_bytes()).hexdigest() for path in library.assets_dir.glob('*.txt')})
+            completed[0] = True
             gui.ExitMainLoop()
 
         deadline = wx.CallLater(int(timeout * 1000), lambda: fail('Native exact-edition search timed out.'))
@@ -280,7 +282,7 @@ def run_probe(language, timeout):
             frame.executor.shutdown(wait=True, cancel_futures=True)
             frame.Destroy()
             gui.ProcessPendingEvents()
-    result = dict(status='FAIL' if failures or len(checks) < 20 else 'PASS', language=language,
+    result = dict(status='PASS' if completed[0] and not failures else 'FAIL', language=language,
         checks=checks, errors=failures, native_keyboard='Tab and Shift+Tab via wx.UIActionSimulator',
         native_menu='Alt+R, Home, Down and Return via wx.UIActionSimulator; native open/highlight/close observed',
         native_menu_events={key: menu_session[key] for key in ('opened', 'closed', 'highlights')},
