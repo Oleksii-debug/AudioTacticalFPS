@@ -145,6 +145,7 @@ def main(argv=None):
     parser.add_argument('--author', help='Source author filter for --search')
     parser.add_argument('--language', help='Exact language code filter for --search')
     parser.add_argument('--edition', help='Exact edition filter for --search')
+    parser.add_argument('--edition-id', help='Stable source edition ID within one --workspace for --search')
     parser.add_argument('--limit-per-library', type=int, default=20,
                         help='Maximum results from each selected library, 1 to 100')
     parser.add_argument('--search-pages', action='store_true',
@@ -187,6 +188,9 @@ def main(argv=None):
     args.ocr_profile = args.ocr_profile or 'fast'
     if args.search is not None and not args.workspaces:
         parser.error('--search requires at least one --workspace; use --list-libraries to find its ID.')
+    if args.edition_id is not None and (args.search is None or not args.workspaces
+                                      or len(set(args.workspaces)) != 1):
+        parser.error('--edition-id requires --search and exactly one --workspace.')
     if args.workspaces and args.search is None and args.lookup_doi is None:
         parser.error('--workspace is used with --search or --lookup-doi.')
     native_handle = None
@@ -272,6 +276,8 @@ def main(argv=None):
                 author=args.author, language=args.language, edition=args.edition,
                 limit_per_library=args.limit_per_library, on_status=notices.append,
                 timeout=args.search_timeout if args.search_timeout is not None else 60.0)
+            if args.edition_id is not None:
+                options['edition_id'] = args.edition_id
             page = None
             if args.search_pages or args.search_cursor is not None:
                 page = service.search_page(args.workspaces, args.search, **options,

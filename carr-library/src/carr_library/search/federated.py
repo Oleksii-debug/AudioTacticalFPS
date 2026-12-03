@@ -156,7 +156,7 @@ class FederatedSearch:
             self._state_lock.release()
 
     def search(self, workspace_ids, query, *, mode='phrase', result_mode=None,
-               title=None, author=None, language=None, edition=None, collections=None,
+               title=None, author=None, language=None, edition=None, edition_id=None, collections=None,
                limit_per_library=50, timeout=60.0, cancelled=lambda: False, on_status=None):
         """Replace current only after every selected library succeeds.
 
@@ -187,6 +187,10 @@ class FederatedSearch:
                                map(_metadata, (title, author, language, edition))))
             if any(value == '' for value in filters.values()):
                 raise ValueError('Empty metadata filters are not supported.')
+            if edition_id is not None:
+                if len(selected) != 1:
+                    raise ValueError('An exact edition requires one selected library.')
+                filters['edition_id'] = _identity(edition_id)
             if collections is not None and not isinstance(collections, Mapping):
                 raise ValueError('Collections must be mapped to selected library IDs.')
             scopes = dict(collections or {})
