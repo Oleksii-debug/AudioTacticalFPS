@@ -1,0 +1,64 @@
+name: RES12 reader descriptor adoption qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-reader-adoption-3d509d7.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3d509d7ff75fd8dff8dd3c45877bc27f82d2834a
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 3d509d7ff75fd8dff8dd3c45877bc27f82d2834a
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = d542630569f30541e30fa628e3f3435fb19f746f
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_read_descriptor_adoption.py)" = 0460252b04c9b2586d48c241ec98be8d96dc4796
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Reader transfer and adjacent reader and resource regressions
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/audio/test_res12_read_descriptor_adoption.py
+          python -m pytest -ra -q tests/audio/test_res12_reader_close.py tests/test_res12_resource_metadata_close.py tests/test_res12_native_validation_cleanup.py
+      - name: Original implementation negative control
+        run: |
+          set -euo pipefail
+          git show 6401cdbf17fe4191809b3b2bcd0fddc64a8eba8e:carr-library/src/carr_library/audio/jobs.py > src/carr_library/audio/jobs.py
+          status=0
+          python -m pytest -ra -q tests/audio/test_res12_read_descriptor_adoption.py --junitxml=negative.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('negative.xml').getroot().findall('.//testcase')
+          assert len(cases) == 14, len(cases)
+          failed = {c.attrib['name'] for c in cases if c.find('failure') is not None}
+          expected = {'test_windows_reader_descriptor_transfer[' + fault + '-' + entry + ']' for fault in ('fdopen','cancel') for entry in ('_open_json_file','_open_payload_file')}
+          if os.name == 'nt':
+              expected |= {'test_actual_windows_native_descriptor_setup[' + fault + ']' for fault in ('setup','cancel')}
+              skips = 5
+          else:
+              expected |= {'test_posix_descriptor_transfer[' + fault + ']' for fault in ('stat','type','fdopen','cancel')}
+              skips = 3
+          assert failed == expected, (failed, expected)
+          assert not any(c.find('error') is not None for c in cases)
+          assert sum(c.find('skipped') is not None for c in cases) == skips
+          print('Baseline: exact expected transfer failures and unchanged successful adoption controls.')
+          PY
