@@ -12,8 +12,9 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
-SOURCE_BLOB = "7fd44516b14d89936e4035e40224a78c98969417"
+SOURCE_BLOB = "eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4"
 SOURCE = Path(__file__).with_name("verify_acestep_loaded_values.py")
 raw_source = SOURCE.read_bytes()
 assert hashlib.sha1(b"blob " + str(len(raw_source)).encode("ascii") + b"\0" + raw_source).hexdigest() == SOURCE_BLOB
@@ -244,6 +245,26 @@ class FileValueContracts(unittest.TestCase):
             self.assertEqual(path.read_bytes(), before)
             self.assertEqual(result["value_identity"], "EXACT")
 
+    def test_same_size_real_overwrite_with_frozen_metadata_requires_fresh_fd_hash(self):
+        path, expected, view = self.fixed()
+        original = path.read_bytes()
+        snapshot = PROOF.file_stamp(path.stat())
+        changed = original[:-1] + bytes([original[-1] ^ 1])
+        mutated = []
+        def mutate(_view, _offset, _length, count):
+            if count == 1:
+                path.write_bytes(changed)
+                mutated.append(True)
+        view.callback = mutate
+        # Actual bytes change on the same ordinary file. Freeze only the
+        # metadata observation to reproduce the observed Windows boundary:
+        # the final proof must come from a fresh read of the held fd.
+        with patch.object(PROOF, "file_stamp", return_value=snapshot):
+            with self.assertRaisesRegex(ValueError, "original checkpoint bytes"):
+                PROOF.compare_checkpoint(path, expected, {"weight": view})
+        self.assertEqual(mutated, [True])
+        self.assertEqual(path.read_bytes(), changed)
+
     def test_actual_checkpoint_path_replacement_is_refused_or_os_prevented(self):
         path, expected, view = self.fixed()
         before, blocked = path.read_bytes(), []
@@ -359,6 +380,10 @@ class TorchValueContracts(unittest.TestCase):
         self.assertEqual(views["first"].stamp()[0], views["second"].stamp()[0])
         result = PROOF.compare_checkpoint(path, expected, views)
         self.assertEqual(result["matching_tensors"], 2)
+        self.assertEqual(PROOF.storage_alias_groups(views), [{
+            "keys": ["first", "second"],
+            "regions": [{"key": "first", "byte_offset": 0, "bytes": 8},
+                        {"key": "second", "byte_offset": 0, "bytes": 8}]}])
 
     def test_real_model_hooks_are_not_called_and_training_mode_refuses(self):
         torch = self.torch
@@ -392,7 +417,7 @@ def main():
     parser.add_argument("--tensor", action="store_true")
     args = parser.parse_args()
     selected = TorchValueContracts if args.tensor else FileValueContracts
-    expected = 6 if args.tensor else 24
+    expected = 6 if args.tensor else 25
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(selected)
     require_count = suite.countTestCases()
     if require_count != expected:

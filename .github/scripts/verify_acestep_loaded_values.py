@@ -279,7 +279,7 @@ def compare_checkpoint(path, expected, views):
               "maximum_simultaneous_block_bytes": MAX_SIMULTANEOUS_BLOCK_BYTES,
               "model_state_changed": False, "loader_kwargs_changed": False,
               "generation": "NOT_RUN", "quality": "NOT_ATTESTED", "tensors": {}}
-    with os.fdopen(fd, "rb") as stream:
+    with os.fdopen(fd, "rb", buffering=0) as stream:
         full_file_hash(stream, path, expected, initial)
         header, payload_start = read_header(stream, expected)
         require(set(header) == set(views), "Loaded and checkpoint keys are not exactly equal.")
@@ -337,6 +337,20 @@ def compare_checkpoint(path, expected, views):
     return result
 
 
+
+def storage_alias_groups(views):
+    """Describe logical aliases without leaking addresses or dropping any key."""
+    groups = {}
+    for name, view in sorted(views.items()):
+        stamp = view.stamp()
+        address, size = view.storage.data_ptr(), view.storage.nbytes()
+        if size:
+            groups.setdefault((address, size), []).append({
+                "key": name, "byte_offset": stamp[3] * 4, "bytes": stamp[4] * 4})
+    return [{"keys": [row["key"] for row in rows], "regions": rows}
+            for rows in groups.values() if len(rows) > 1]
+
+
 def compare_original_model(role, model, checkpoint):
     """The native entry: independent original pins and exact original class."""
     require(role in CHECKPOINTS, "Only the original DiT/text roles are admitted.")
@@ -349,6 +363,7 @@ def compare_original_model(role, model, checkpoint):
     require(modules == after_modules and set(views) == set(after)
             and all(views[name].stamp() == after[name].stamp() == initial[name] for name in views),
             "The registered original model or storage was replaced.")
+    result["storage_alias_groups"] = storage_alias_groups(views)
     result["role"] = role
     result["class"] = MODEL_CLASSES[role]
     return result
