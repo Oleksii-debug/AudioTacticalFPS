@@ -304,6 +304,143 @@ def release_owned_control(wx, simulator, foreground, control, actions):
     actions.append({"key_up": wx.WXK_CONTROL, "owned_modifier_release": True})
 
 
+
+def held_control_observed(rows, *, observer_pid, process_id, window_handle,
+                          caption, vk_code, pressed):
+    """Link this real key transition to an idle NVDA observing the held Ctrl."""
+    controls = (0x11, 0xA2, 0xA3)
+    if (not caption or type(observer_pid) is not int or observer_pid <= 0
+            or type(pressed) is not bool
+            or (pressed and vk_code != 0x11)
+            or (not pressed and vk_code not in (0x41, 0x24))):
+        return False
+    original = {}
+    for row in rows:
+        if row.get("kind") == "control_chord_key":
+            key_matches = (row.get("vk_code") in controls if pressed
+                           else row.get("vk_code") == vk_code)
+            if (key_matches and row.get("pid") == observer_pid
+                    and row.get("pressed") is pressed and row.get("injected") is True
+                    and type(row.get("ignored_injected")) is bool
+                    and (not pressed or row["ignored_injected"] is False)
+                    and type(row.get("scan_code")) is int
+                    and type(row.get("extended")) is bool
+                    and type(row.get("sequence")) is int and row["sequence"] > 0):
+                original[row["sequence"]] = row
+        elif row.get("kind") == "control_chord_settled":
+            key = original.get(row.get("key_sequence"))
+            focus = row.get("focus", {})
+            modifiers = row.get("modifiers")
+            if (key is not None and row.get("pid") == observer_pid
+                    and type(row.get("sequence")) is int
+                    and row["sequence"] > key["sequence"]
+                    and all(row.get(field) == key.get(field)
+                            for field in ("vk_code", "scan_code", "extended", "pressed"))
+                    and row.get("ignored_injected") is False
+                    and row.get("script_running") is False
+                    and row.get("scripts_waiting") is False
+                    and isinstance(modifiers, list) and len(modifiers) == 1
+                    and isinstance(modifiers[0], list) and len(modifiers[0]) == 2
+                    and modifiers[0][0] in controls and modifiers[0][1] is False
+                    and focus.get("process_id") == process_id
+                    and focus.get("window_handle") == window_handle
+                    and focus.get("role") == "EDITABLETEXT"
+                    and focus.get("name") == caption):
+                return True
+    return False
+
+
+def held_control_chord(wx, simulator, foreground, control, actions, *,
+                       key, vk_code, observer_pid, process_id, caption,
+                       read_rows, wait, native_complete, label, clock=monotonic):
+    """Keep the probe's Ctrl down until the forwarded gesture actually settles."""
+    deadline = clock() + 12
+    value = control.GetValue()
+    attempted, release_attempted, primary = False, False, None
+
+    def require_owner():
+        focus = wx.Window.FindFocus()
+        owner = wx.GetTopLevelParent(focus) if focus is not None else None
+        if focus != control or owner is None or foreground() != owner.GetHandle():
+            raise RuntimeError("The tested edit does not own native foreground input.")
+        if control.GetValue() != value:
+            raise AssertionError("The held native chord changed the exact source value.")
+
+    def remaining():
+        seconds = deadline - clock()
+        if seconds <= 0:
+            raise TimeoutError(label)
+        return seconds
+
+    def observed(start, code, pressed, *, complete=False):
+        require_owner()
+        return ((not complete or native_complete())
+                and held_control_observed(read_rows()[start:],
+                    observer_pid=observer_pid, process_id=process_id,
+                    window_handle=control.GetHandle(), caption=caption,
+                    vk_code=code, pressed=pressed))
+
+    try:
+        require_owner()
+        start = len(read_rows())
+        remaining()
+        attempted = True
+        if not simulator.KeyDown(wx.WXK_CONTROL):
+            raise RuntimeError("Windows did not accept the probe's held Ctrl modifier.")
+        actions.append({"key_down": wx.WXK_CONTROL, "owned_held_modifier": True})
+        yield from wait(lambda: observed(start, 0x11, True),
+                        label + " actual NVDA held Ctrl", remaining())
+        require_owner()
+        start = len(read_rows())
+        # Char receives no modifier argument: the owned Ctrl remains physically
+        # down throughout NVDA's deferred gesture.send(), including reinjection.
+        remaining()
+        if not simulator.Char(key):
+            raise RuntimeError("Windows did not accept the held native chord.")
+        actions.append({"key": key, "held_modifier": wx.WXK_CONTROL})
+        yield from wait(lambda: observed(start, vk_code, False, complete=True),
+                        label, remaining())
+        require_owner()
+        if not native_complete():
+            raise AssertionError("The forwarded native chord lost its accepted state.")
+        start = len(read_rows())
+        release_owned_control(wx, simulator, foreground, control, actions)
+        release_attempted = True
+        yield from wait(lambda: control_release_observed(read_rows()[start:],
+                            observer_pid=observer_pid, process_id=process_id,
+                            window_handle=control.GetHandle(), caption=caption),
+                        label + " actual NVDA Ctrl release", remaining())
+        remaining()
+        require_owner()
+        if not native_complete():
+            raise AssertionError("Ctrl release changed the accepted native edit state.")
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        if attempted and not release_attempted:
+            # On a failed or closed sequence, release only the modifier that
+            # this generator introduced, even if foreground ownership changed.
+            try:
+                if not simulator.KeyUp(wx.WXK_CONTROL):
+                    raise RuntimeError("Windows did not release the probe's owned Ctrl.")
+                actions.append({"key_up": wx.WXK_CONTROL,
+                                "owned_modifier_release": True, "failure_cleanup": True})
+            except BaseException as error:
+                if primary is None or isinstance(primary, GeneratorExit):
+                    raise
+                primary.add_note("Owned Ctrl cleanup failed: " + repr(error))
+
+
+def close_native_input_sequence(driver, errors):
+    """Release any paused owned chord before the existing modal unwind."""
+    if driver is None:
+        return
+    try:
+        driver.close()
+    except BaseException as error:
+        errors.append(type(error).__name__ + ": " + str(error))
+
 def press_nvda_current_line(wx, simulator, foreground, control, actions):
     """Send the pinned desktop NVDA command to this foreground edit only."""
     def require_owner():
@@ -514,7 +651,12 @@ def main():
             lambda window: native_window_belongs_to(window, frame))
         report["failure_cleanup"] = unwind.info
 
+        driver = None
+
         def fail(reason):
+            # A timeout occurs outside the paused generator. Close it before
+            # unwinding dialogs so its owned modifier is released immediately.
+            close_native_input_sequence(driver, report.setdefault("input_cleanup_errors", []))
             unwind.fail(reason)
 
         class ProbeApp(wx.App):
@@ -858,17 +1000,19 @@ def main():
                 check(key + " reading starts on the intended edit",
                       wx.Window.FindFocus() == control)
                 before = control.GetValue()
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from wait(lambda: wx.Window.FindFocus() == control
-                                and control.GetStringSelection() == before
-                                and control.GetSelection()[0] == 0,
-                                key + " full native selection")
+                chord = dict(observer_pid=process.pid, process_id=os.getpid(),
+                             caption=caption, read_rows=lambda: read_events(events_path), wait=wait)
+                yield from held_control_chord(wx, simulator, foreground, control, actions,
+                    key=ord("A"), vk_code=0x41, **chord,
+                    native_complete=lambda: control.GetStringSelection() == before
+                        and control.GetSelection()[0] == 0,
+                    label=key + " full native selection")
                 check(key + " caret reading keeps the intended edit focused",
                       wx.Window.FindFocus() == control)
-                press(wx.WXK_HOME, wx.MOD_CONTROL)
-                yield from wait(lambda: wx.Window.FindFocus() == control
-                                and control.GetSelection() == (0, 0),
-                                key + " native caret returns to source start")
+                yield from held_control_chord(wx, simulator, foreground, control, actions,
+                    key=wx.WXK_HOME, vk_code=0x24, **chord,
+                    native_complete=lambda: control.GetSelection() == (0, 0),
+                    label=key + " native caret returns to source start")
                 check(key + " native selection and caret keep the exact field value",
                       control.GetValue() == before)
                 deadline = monotonic() + 12
@@ -879,19 +1023,6 @@ def main():
                         raise TimeoutError("NVDA speech: " + label)
                     return seconds
 
-                # wx Char batches Ctrl-up while NVDA may be re-injecting the
-                # preceding caret gesture under ignoreInjection(). Release our
-                # own Ctrl once more after the actual caret transition, then
-                # require a fresh read-only NVDA acknowledgment before any
-                # unmodified reading key. This uses the existing 12s budget.
-                release_key = key + "_ctrl_release"
-                mark(release_key)
-                release_owned_control(wx, simulator, foreground, control, actions)
-                yield from wait(lambda: control_release_observed(
-                    read_events(events_path)[marks[release_key]:],
-                    observer_pid=process.pid, process_id=os.getpid(),
-                    window_handle=control.GetHandle(), caption=caption),
-                    key + " actual NVDA Ctrl release", remaining())
                 check(key + " modifier release preserves the exact field and caret",
                       wx.Window.FindFocus() == control and control.GetValue() == before
                       and control.GetSelection() == (0, 0))
@@ -1334,6 +1465,7 @@ def main():
             try:
                 gui.MainLoop()
             finally:
+                close_native_input_sequence(driver, report.setdefault("input_cleanup_errors", []))
                 unwind.stop(timers)
                 if unwind.info["errors"] and not failures:
                     failures.append("Owned native cleanup failed; see failure_cleanup.")

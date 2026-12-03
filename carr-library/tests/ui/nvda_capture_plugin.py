@@ -2,7 +2,7 @@
 
 This module is copied to that profile's scratchpad/globalPlugins directory.
 It observes NVDA's actual accessibility focus, speech-synthesizer events and
-real Ctrl-key releases. Modifier state is observed without changing it.
+real held-Ctrl gestures and releases. Input state is observed without changing it.
 It never calls a speech function, changes a speech sequence, replaces a
 synthesizer, sends input, or exposes a network listener. Only synthetic test
 material belongs in the profile. See native_nvda_research_smoke.py.
@@ -18,6 +18,7 @@ import api
 import config
 import inputCore
 import keyboardHandler
+import scriptHandler
 import core
 import globalPluginHandler
 import globalVars
@@ -99,8 +100,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 
     def _raw_key(self, vkCode, scanCode, extended, pressed, injected):
-        # Observe only actual injected Ctrl releases that the pinned raw
-        # handler is allowed to process. Never change its key state/decision.
+        # Observe only real injected Ctrl transitions and their A/Home keys.
+        # Never change the pinned raw handler's state or decision.
         try:
             if (not self._terminated and vkCode in (0x11, 0xA2, 0xA3)
                     and not pressed and injected and not keyboardHandler.ignoreInjected
@@ -112,6 +113,22 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 # into NVDA's core queue. No accessible object is read here.
                 core.callLater(0, self._released_control, sequence, vkCode,
                                scanCode, bool(extended))
+            elif (not self._terminated and injected
+                    and config.conf["keyboard"]["handleInjectedKeys"]
+                    and ((pressed and vkCode in (0x11, 0xA2, 0xA3)
+                          and not keyboardHandler.ignoreInjected)
+                         or (not pressed and vkCode in (0x41, 0x24)
+                             and any(key in (0x11, 0xA2, 0xA3) and not flag
+                                     for key, flag in tuple(keyboardHandler.currentModifiers))))):
+                sequence = self._write("control_chord_key", vk_code=vkCode,
+                    scan_code=scanCode, extended=bool(extended), pressed=bool(pressed),
+                    injected=True, ignored_injected=bool(keyboardHandler.ignoreInjected))
+                # The hook never reads accessible objects or changes state.
+                # A main-key up may be NVDA's own forwarding. Its later idle
+                # observation is useful only together with the exact native
+                # selection/caret assertion in the external probe.
+                core.callLater(0, self._settled_control_chord, sequence, vkCode,
+                    scanCode, bool(extended), bool(pressed), time.monotonic() + 12, 0)
         except Exception as error:
             # An observation failure must never cancel or consume a real key.
             # Without a matching successful observation, the probe fails.
@@ -132,6 +149,44 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     modifiers=[[key, bool(flag)]
                                for key, flag in sorted(keyboardHandler.currentModifiers)],
                     focus=self._focus())
+
+
+    def _settled_control_chord(self, sequence, vk_code, scan_code, extended,
+                               pressed, deadline, attempts):
+        if self._terminated:
+            return
+        try:
+            if time.monotonic() >= deadline:
+                self._write("observer_error", scope="control_chord",
+                    key_sequence=sequence, error="The held gesture did not settle within 12 seconds.")
+                return
+            modifiers = [[key, bool(flag)]
+                         for key, flag in sorted(keyboardHandler.currentModifiers)]
+            ignored = bool(keyboardHandler.ignoreInjected)
+            running = scriptHandler.getCurrentScript() is not None
+            waiting = bool(scriptHandler.isScriptWaiting())
+            held = (len(modifiers) == 1 and modifiers[0][0] in (0x11, 0xA2, 0xA3)
+                    and modifiers[0][1] is False)
+            if not ignored and not running and not waiting and (held or not pressed):
+                self._write("control_chord_settled", key_sequence=sequence,
+                    vk_code=vk_code, scan_code=scan_code, extended=extended, pressed=pressed,
+                    modifiers=modifiers, ignored_injected=False,
+                    script_running=False, scripts_waiting=False, focus=self._focus())
+            elif time.monotonic() < deadline and attempts < 511:
+                # A condition-driven, bounded observation on NVDA's main queue:
+                # do not release an input modifier while its script is queued,
+                # executing or forwarding native keys under ignoreInjection().
+                core.callLater(25, self._settled_control_chord, sequence, vk_code,
+                    scan_code, extended, pressed, deadline, attempts + 1)
+            else:
+                self._write("observer_error", scope="control_chord",
+                    key_sequence=sequence, error="The held gesture did not settle within 12 seconds.")
+        except Exception as error:
+            try:
+                self._write("observer_error", scope="control_chord",
+                    key_sequence=sequence, error=type(error).__name__ + ": " + str(error))
+            except Exception:
+                pass
 
     def _done(self, synth):
         self._write("synth_done", synth=synth.name)

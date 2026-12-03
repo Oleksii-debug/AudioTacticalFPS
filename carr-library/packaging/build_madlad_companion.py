@@ -2,7 +2,8 @@
 
 No model inference or executable installation is performed by this builder.
 The service and the process-family/file admission primitives are copied unchanged
-from the fixed product. Model weights and generated companions stay outside Git.
+from their fixed companion snapshot, independently of later application changes.
+Model weights and generated companions stay outside Git.
 """
 from __future__ import annotations
 
@@ -54,6 +55,15 @@ def _checked_source(path, expected_blob):
     if _git_blob(raw) != expected_blob:
         raise ValueError("The retained product source differs from its reviewed blob: " + path.name)
     return raw
+
+
+def _support_source(product_root, name):
+    # Current source checkouts carry the exact original component files. The
+    # sealed installed builder keeps those same bytes in its original src layout.
+    retained = product_root / "packaging/madlad-support/carr_library"
+    if retained.exists() or retained.is_symlink():
+        return local_path(retained / name)
+    return product_root / "src/carr_library" / name
 
 
 def _copy_source(path, target, expected_blob):
@@ -139,7 +149,7 @@ def build(*, product_root, python_archive, native_runtime, wheelhouse, model,
             _relative(name)
             destination = "support/carr_library/" + name
             source_inventory[destination] = _copy_source(
-                product_root / "src/carr_library" / name, stage / destination, blob)
+                _support_source(product_root, name), stage / destination, blob)
         (stage / "madlad_companion.py").write_bytes(launcher_raw)
         _copy_source(PROJECT / "scripts/windows_companion_process.py",
                      stage / "windows_companion_process.py", lock["ownership_git_blob"])

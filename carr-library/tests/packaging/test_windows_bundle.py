@@ -122,6 +122,9 @@ class WindowsBundleTests(unittest.TestCase):
                             for path in (ROOT / "packaging/runtime-notices").iterdir()]
         expected.update({"tools/translation-setup/builder/" + name: ROOT / name
                          for name in builder_sources})
+        expected.update({"tools/translation-setup/builder/src/carr_library/" + name:
+                         ROOT / "packaging/madlad-support/carr_library" / name
+                         for name in admitted["support_blobs"]})
         for name, source in expected.items():
             raw = (self.output / name).read_bytes()
             self.assertEqual(raw, source.read_bytes(), name)

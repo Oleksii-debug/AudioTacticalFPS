@@ -35,7 +35,7 @@ BOOTSTRAP = (
 # The original builders, input locks and retained service sources are copied
 # unchanged. The general bundle publisher remains sealed by the installation.
 SOURCE_PINS = {
-    "packaging/build_madlad_companion.py": "2130593c7a11b3fa8706ce6713c3fe9499be21be",
+    "packaging/build_madlad_companion.py": "da7963058de0ca4e3507ccf3a351733a918ea97e",
     "packaging/build_supplied_asr_companion.py": "da5acc4d94d260e12c4fe9475732d4858e6570f5",
     "packaging/prepare_native_runtime.py": "535b8c03046e3b803cb2411cb47fb4c80d7421c2",
     "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",

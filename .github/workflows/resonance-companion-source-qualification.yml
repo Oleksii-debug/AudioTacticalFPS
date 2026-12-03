@@ -86,6 +86,17 @@ jobs:
               "carr-library/packaging/build_supplied_asr_companion.py",
               "carr-library/packaging/build_windows_bundle.py",
               "carr-library/packaging/madlad-owner-inputs.json",
+              "carr-library/packaging/madlad-support/carr_library/__init__.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/__init__.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/capture_process.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/capture_types.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/cleanup.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/jobs.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/model_manifest.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/paths.py",
+              "carr-library/packaging/madlad-support/carr_library/audio/windows_job.py",
+              "carr-library/packaging/madlad-support/carr_library/native_file_metadata.py",
+              "carr-library/packaging/madlad-support/carr_library/offline_policy.py",
               "carr-library/packaging/madlad_companion_delivery.py",
               "carr-library/packaging/prepare_nemo_diarization.py",
               "carr-library/packaging/qwen-notices/llama.cpp-LICENSE.txt",
@@ -103,6 +114,7 @@ jobs:
               "carr-library/scripts/windows_companion_process.py",
               "carr-library/scripts/windows_local_companion_gui_smoke.py",
               "carr-library/scripts/windows_madlad_companion_smoke.py",
+              "carr-library/scripts/windows_modeless_job_focus_smoke.py",
               "carr-library/scripts/windows_omnivoice_cpu_qualification.py",
               "carr-library/scripts/windows_qwen_companion_smoke.py",
               "carr-library/scripts/windows_transcription_package_gui_smoke.py",
@@ -218,6 +230,7 @@ jobs:
               "carr-library/tests/ui/test_local_companion_native_contracts.py",
               "carr-library/tests/ui/test_local_planner.py",
               "carr-library/tests/ui/test_local_translation_controls.py",
+              "carr-library/tests/ui/test_modeless_job_focus_probe.py",
               "carr-library/tests/ui/test_native_acquisition.py",
               "carr-library/tests/ui/test_nvda_observation_contracts.py",
               "carr-library/tests/ui/test_omnivoice_cpu_dialog.py",
@@ -363,6 +376,7 @@ jobs:
             tests/security/test_res14_download_identity.py \
             tests/packaging/test_ci_check.py \
             tests/audio/test_model_manifest.py \
+            tests/ui/test_modeless_job_focus_probe.py \
             | tee ci-results/companion/required-source.txt
       - name: Require explicitly admitted local provider and signed HTTPS transports
         run: |

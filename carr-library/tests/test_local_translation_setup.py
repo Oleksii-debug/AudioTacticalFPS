@@ -82,7 +82,11 @@ def source_closure(tmp_path, monkeypatch):
     for name in names:
         path = directory / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        raw = (ROOT / name).read_bytes()
+        source = ROOT / name
+        prefix = "src/carr_library/"
+        if name.startswith(prefix) and name[len(prefix):] in lock["support_blobs"]:
+            source = ROOT / "packaging/madlad-support/carr_library" / name[len(prefix):]
+        raw = source.read_bytes()
         path.write_bytes(raw)
         files[setup.DIRECTORY + "/" + name] = sha256(raw).hexdigest()
     manifest = root / "bundle-manifest.json"
@@ -120,7 +124,7 @@ def test_shipped_builder_publishes_a_real_small_tree_with_its_retained_helper(so
         assert (stage / "replacement.txt").read_bytes() == b"must remain staged"
 
 
-@pytest.mark.parametrize("change", ["missing", "extra", "altered", "rehashed-controller", "rehashed-lock"])
+@pytest.mark.parametrize("change", ["missing", "extra", "altered", "rehashed-controller", "rehashed-lock", "rehashed-support"])
 def test_builder_source_refusals_precede_any_owned_setup_child(source_closure, change):
     _root, directory, manifest, _names = source_closure
     name = "scripts/madlad_companion.py"
@@ -130,8 +134,9 @@ def test_builder_source_refusals_precede_any_owned_setup_child(source_closure, c
     elif change == "extra":
         (directory / "unlisted.py").write_text("raise RuntimeError('must not execute')", encoding="utf-8")
     else:
-        if change == "rehashed-lock":
-            name = "packaging/madlad-owner-inputs.json"
+        if change in ("rehashed-lock", "rehashed-support"):
+            name = ("packaging/madlad-owner-inputs.json" if change == "rehashed-lock"
+                    else "src/carr_library/audio/model_manifest.py")
             path = directory / name
         path.write_bytes(path.read_bytes() + b"\n# synthetic modification\n")
         if change.startswith("rehashed"):

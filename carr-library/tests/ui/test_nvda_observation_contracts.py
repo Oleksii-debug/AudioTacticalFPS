@@ -10,6 +10,7 @@ from tests.ui.native_nvda_research_smoke import (
     short_quotation_fixture_hit,
     native_edit_line_actions, press_nvda_current_line,
     control_release_observed, release_owned_control,
+    held_control_observed, held_control_chord, close_native_input_sequence,
     named_edit_speech_observed, native_window_belongs_to, NativeModalFailureUnwind,
 )
 
@@ -717,7 +718,7 @@ def test_control_release_delivery_failure_is_not_an_observed_success(raises):
 
 @pytest.fixture
 def raw_control_observer(monkeypatch):
-    """Execute the unchanged observer methods with explicit NVDA API doubles."""
+    """Execute the actual observer methods with explicit NVDA API doubles."""
     import importlib.util
     import io
     import json
@@ -732,10 +733,14 @@ def raw_control_observer(monkeypatch):
     keyboard = ModuleType("keyboardHandler")
     keyboard.ignoreInjected = False
     keyboard.currentModifiers = {(0xA2, False)}
+    scripts = SimpleNamespace(running=None, waiting=False)
+    script_handler = ModuleType("scriptHandler")
+    script_handler.getCurrentScript = lambda: scripts.running
+    script_handler.isScriptWaiting = lambda: scripts.waiting
     config = ModuleType("config")
     config.conf = {"keyboard": {"handleInjectedKeys": True}}
     modules = {"api": ModuleType("api"), "core": core, "keyboardHandler": keyboard,
-               "config": config, "inputCore": ModuleType("inputCore"),
+               "config": config, "scriptHandler": script_handler, "inputCore": ModuleType("inputCore"),
                "globalPluginHandler": ModuleType("globalPluginHandler"),
                "globalVars": ModuleType("globalVars"),
                "synthDriverHandler": ModuleType("synthDriverHandler"),
@@ -751,6 +756,8 @@ def raw_control_observer(monkeypatch):
         "_nvda_release_observer_contract", Path(__file__).with_name("nvda_capture_plugin.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    clock = [0.0]
+    module.time = SimpleNamespace(monotonic=lambda: clock[0])
     observer = module.GlobalPlugin.__new__(module.GlobalPlugin)
     observer._terminated, observer._sequence = False, 0
     observer._lock, observer._stream = threading.Lock(), io.StringIO()
@@ -762,7 +769,8 @@ def raw_control_observer(monkeypatch):
     def rows():
         return [json.loads(line) for line in observer._stream.getvalue().splitlines()]
     return SimpleNamespace(observer=observer, keyboard=keyboard, config=config,
-        core=core, pending=pending, focus_reads=focus_reads, rows=rows, pid=os.getpid())
+        core=core, pending=pending, focus_reads=focus_reads, rows=rows, pid=os.getpid(),
+        scripts=scripts, clock=clock)
 
 
 def test_raw_observer_queues_actual_state_read_without_touching_nvda_or_speech(raw_control_observer):
@@ -795,13 +803,19 @@ def test_raw_observer_never_consumes_input_or_admits_ignored_releases(raw_contro
     elif case == "disabled":
         fixture.config.conf["keyboard"]["handleInjectedKeys"] = False
     elif case == "other-key":
-        vk = 0x41
+        vk = 0x42
     else:
         fixture.observer._terminated = True
     before = set(fixture.keyboard.currentModifiers)
     assert fixture.observer._raw_key(vk, 0, False, pressed, injected) is True
     assert fixture.keyboard.currentModifiers == before
-    assert not fixture.pending and not fixture.rows() and not fixture.focus_reads
+    if case == "down":
+        assert len(fixture.pending) == 1
+        assert [row["kind"] for row in fixture.rows()] == ["control_chord_key"]
+        assert not released(fixture.rows(), observer_pid=fixture.pid)
+    else:
+        assert not fixture.pending and not fixture.rows()
+    assert not fixture.focus_reads
 
 
 def test_queued_observer_cannot_write_or_inspect_focus_after_termination(raw_control_observer):
@@ -826,3 +840,336 @@ def test_observation_scheduling_failure_cannot_change_the_real_key_decision(raw_
     assert [row["kind"] for row in fixture.rows()] == ["control_key_up", "observer_error"]
     assert not released(fixture.rows(), observer_pid=fixture.pid)
     assert not fixture.focus_reads
+
+
+def held_rows(vk_code=0x24, pressed=False, *, sequence=200, ignored=False):
+    raw = dict(kind="control_chord_key", sequence=sequence, pid=9001,
+               vk_code=vk_code, scan_code=0, extended=False, pressed=pressed,
+               injected=True, ignored_injected=ignored)
+    settled = dict(kind="control_chord_settled", sequence=sequence + 1, pid=9001,
+                   key_sequence=sequence, vk_code=vk_code, scan_code=0,
+                   extended=False, pressed=pressed, ignored_injected=False,
+                   script_running=False, scripts_waiting=False,
+                   modifiers=[[0xA2, False]], focus=deepcopy(release_rows()[1]["focus"]))
+    return [raw, settled]
+
+
+def held(rows, *, vk_code=0x24, pressed=False, **changes):
+    expected = dict(observer_pid=9001, process_id=PID, window_handle=HWND,
+                    caption="Verified original source context", vk_code=vk_code, pressed=pressed)
+    expected.update(changes)
+    return held_control_observed(rows, **expected)
+
+
+@pytest.mark.parametrize("vk,pressed,ignored", [
+    (0xA2, True, False), (0x41, False, False), (0x24, False, False),
+    (0x41, False, True), (0x24, False, True),
+])
+def test_held_ctrl_requires_real_key_then_later_idle_state(vk, pressed, ignored):
+    rows = held_rows(vk, pressed, ignored=ignored)
+    assert held(rows, vk_code=0x11 if pressed else vk, pressed=pressed)
+    assert rows[1]["modifiers"] == [[0xA2, False]]
+
+
+@pytest.mark.parametrize("row,field,value", [
+    (0, "pid", 9002), (0, "kind", "control_key_up"), (0, "injected", False),
+    (0, "vk_code", 0x23), (0, "pressed", True), (0, "sequence", 199),
+    (0, "ignored_injected", None), (0, "scan_code", None),
+    (1, "key_sequence", 199), (1, "sequence", 200), (1, "pid", 9002),
+    (1, "vk_code", 0x41), (1, "extended", True), (1, "scan_code", 1),
+    (1, "ignored_injected", True), (1, "script_running", True),
+    (1, "scripts_waiting", True), (1, "modifiers", []),
+    (1, "modifiers", [[0x10, False]]), (1, "modifiers", [[0xA2, True]]),
+    (1, "modifiers", [[0xA2, False], [0x10, False]]),
+])
+def test_unsettled_foreign_or_incomplete_chord_cannot_release_held_ctrl(row, field, value):
+    rows = held_rows()
+    rows[row][field] = value
+    assert not held(rows)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("process_id", PID + 1), ("window_handle", HWND + 1),
+    ("role", "DIALOG"), ("name", "Another edit"),
+])
+def test_held_chord_settlement_belongs_to_exact_focused_native_edit(field, value):
+    rows = held_rows()
+    rows[1]["focus"][field] = value
+    assert not held(rows)
+
+
+def test_stale_reordered_or_ignored_ctrl_down_cannot_admit_a_chord():
+    raw, settled = held_rows()
+    assert not held([settled, raw])
+    assert not held([raw])
+    assert not held([settled])
+    assert not held(held_rows(0xA2, True, ignored=True), vk_code=0x11, pressed=True)
+    assert not held(held_rows(), caption="")
+    assert not held(held_rows(), observer_pid=True)
+
+
+class HeldChordFixture:
+    """Exercise the real generator while native delivery stays explicitly delayed."""
+    def __init__(self):
+        self.rows, self.actions, self.clock = [], [], 0.0
+        self.value, self.complete, self.foreground = "exact source & Україна", False, HWND
+        self.control = SimpleNamespace(GetValue=lambda: self.value, GetHandle=lambda: HWND)
+        self.focus = self.control
+        owner = SimpleNamespace(GetHandle=lambda: HWND)
+        self.wx = SimpleNamespace(WXK_CONTROL=308, Window=SimpleNamespace(
+            FindFocus=lambda: self.focus), GetTopLevelParent=lambda focus: owner)
+        self.simulator = Mock()
+        self.simulator.KeyDown.return_value = True
+        self.simulator.Char.return_value = True
+        self.simulator.KeyUp.return_value = True
+
+    def wait(self, predicate, label, seconds):
+        yield predicate, label, seconds
+
+    def start(self):
+        return held_control_chord(self.wx, self.simulator, lambda: self.foreground,
+            self.control, self.actions, key=313, vk_code=0x24, observer_pid=9001,
+            process_id=PID, caption="Verified original source context",
+            read_rows=lambda: list(self.rows), wait=self.wait,
+            native_complete=lambda: self.complete, label="native caret reaches source start",
+            clock=lambda: self.clock)
+
+    def accept_down(self):
+        self.rows.extend(held_rows(0xA2, True))
+
+    def accept_main(self):
+        self.rows.extend(held_rows(sequence=300, ignored=True))
+
+    def accept_release(self):
+        raw, settled = release_rows()
+        raw["sequence"], settled["sequence"], settled["key_up_sequence"] = 400, 401, 400
+        self.rows.extend([raw, settled])
+
+
+def test_native_chord_holds_ctrl_until_forwarded_key_and_nvda_both_complete():
+    fixture = HeldChordFixture()
+    driver = fixture.start()
+    pending = next(driver)
+    assert fixture.simulator.mock_calls == [call.KeyDown(308)]
+    assert not pending[0]()
+    fixture.accept_down()
+    assert pending[0]()
+    fixture.clock = 4
+    pending = next(driver)
+    assert pending[2] == 8
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.Char(313)]
+    # An early native value alone cannot release Ctrl while NVDA is still
+    # forwarding. Conversely, queue-idle alone cannot replace actual caret0.
+    fixture.complete = True
+    assert not pending[0]()
+    fixture.accept_main()
+    fixture.complete = False
+    assert not pending[0]()
+    fixture.complete = True
+    assert pending[0]()
+    fixture.clock = 7
+    pending = next(driver)
+    assert pending[2] == 5
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.Char(313), call.KeyUp(308)]
+    assert not pending[0]()
+    fixture.accept_release()
+    assert pending[0]()
+    with pytest.raises(StopIteration):
+        next(driver)
+    assert fixture.actions[-1] == {"key_up": 308, "owned_modifier_release": True}
+
+
+def test_old_observer_rows_cannot_skip_new_ctrl_down_delivery():
+    fixture = HeldChordFixture()
+    fixture.accept_down()
+    driver = fixture.start()
+    pending = next(driver)
+    assert not pending[0]()
+    driver.close()
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.KeyUp(308)]
+
+
+@pytest.mark.parametrize("changed", ["foreground", "focus", "value"])
+def test_failed_owned_chord_releases_only_its_ctrl_without_sending_foreign_input(changed):
+    fixture = HeldChordFixture()
+    driver = fixture.start()
+    pending = next(driver)
+    if changed == "foreground":
+        fixture.foreground = HWND + 1
+    elif changed == "focus":
+        fixture.focus = object()
+    else:
+        fixture.value += " changed"
+    with pytest.raises((RuntimeError, AssertionError)):
+        pending[0]()
+    errors = []
+    close_native_input_sequence(driver, errors)
+    assert not errors
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.KeyUp(308)]
+    assert fixture.actions[-1]["failure_cleanup"] is True
+
+
+@pytest.mark.parametrize("stage", ["held-down", "main-sent"])
+def test_closing_a_paused_sequence_releases_owned_ctrl_before_modal_unwind(stage):
+    fixture = HeldChordFixture()
+    driver = fixture.start()
+    next(driver)
+    if stage == "main-sent":
+        fixture.accept_down()
+        next(driver)
+    errors = []
+    close_native_input_sequence(driver, errors)
+    assert not errors
+    assert fixture.simulator.mock_calls[-1] == call.KeyUp(308)
+    before = list(fixture.simulator.mock_calls)
+    close_native_input_sequence(driver, errors)
+    assert fixture.simulator.mock_calls == before
+    with pytest.raises(StopIteration):
+        next(driver)
+
+
+def test_held_chord_timeout_preserves_original_error_and_reports_failed_release():
+    fixture = HeldChordFixture()
+    driver = fixture.start()
+    next(driver)
+    original = TimeoutError("original native caret timeout")
+    fixture.simulator.KeyUp.side_effect = OSError("owned release failed")
+    with pytest.raises(TimeoutError) as caught:
+        driver.throw(original)
+    assert caught.value is original
+    assert any("owned release failed" in note for note in original.__notes__)
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.KeyUp(308)]
+
+
+def test_failed_input_close_is_diagnostic_and_cannot_hide_original_probe_failure():
+    fixture = HeldChordFixture()
+    driver = fixture.start()
+    next(driver)
+    fixture.simulator.KeyUp.side_effect = OSError("owned release failed")
+    errors = []
+    close_native_input_sequence(driver, errors)
+    assert errors == ["OSError: owned release failed"]
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.KeyUp(308)]
+
+
+@pytest.mark.parametrize("method", ["KeyDown", "Char"])
+def test_partial_delivery_failure_still_releases_the_owned_modifier(method):
+    fixture = HeldChordFixture()
+    getattr(fixture.simulator, method).return_value = False
+    driver = fixture.start()
+    with pytest.raises(RuntimeError):
+        if method == "Char":
+            next(driver)
+            fixture.accept_down()
+        next(driver)
+    assert fixture.simulator.mock_calls[-1] == call.KeyUp(308)
+
+
+def test_each_chord_retains_its_original_twelve_second_deadline():
+    fixture = HeldChordFixture()
+    driver = fixture.start()
+    pending = next(driver)
+    assert pending[2] == 12
+    fixture.accept_down()
+    fixture.clock = 12
+    with pytest.raises(TimeoutError, match="native caret"):
+        next(driver)
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.KeyUp(308)]
+
+
+def pump_observation(fixture):
+    _delay, callback, args = fixture.pending.pop(0)
+    callback(*args)
+
+
+def test_raw_ctrl_down_waits_for_real_handler_state_without_mutating_it(raw_control_observer):
+    fixture = raw_control_observer
+    fixture.keyboard.currentModifiers.clear()
+    assert fixture.observer._raw_key(0xA2, 0, False, True, True) is True
+    assert not fixture.focus_reads
+    pump_observation(fixture)
+    assert fixture.pending[0][0] == 25
+    assert fixture.keyboard.currentModifiers == set()
+    fixture.keyboard.currentModifiers.add((0xA2, False))
+    pump_observation(fixture)
+    assert held(fixture.rows(), vk_code=0x11, pressed=True, observer_pid=fixture.pid)
+    assert fixture.keyboard.currentModifiers == {(0xA2, False)}
+
+
+def test_raw_main_up_waits_through_forwarding_and_queued_or_running_scripts(raw_control_observer):
+    fixture = raw_control_observer
+    fixture.keyboard.ignoreInjected = True
+    assert fixture.observer._raw_key(0x24, 0, False, False, True) is True
+    assert fixture.rows()[0]["ignored_injected"] is True
+    pump_observation(fixture)
+    assert not fixture.focus_reads
+    fixture.keyboard.ignoreInjected = False
+    fixture.scripts.waiting = True
+    pump_observation(fixture)
+    fixture.scripts.waiting, fixture.scripts.running = False, object()
+    pump_observation(fixture)
+    assert not fixture.focus_reads
+    fixture.scripts.running = None
+    pump_observation(fixture)
+    assert held(fixture.rows(), observer_pid=fixture.pid)
+    assert fixture.keyboard.currentModifiers == {(0xA2, False)}
+    assert not fixture.pending
+
+
+def test_unmodified_main_key_does_not_start_a_chord_observation(raw_control_observer):
+    fixture = raw_control_observer
+    fixture.keyboard.currentModifiers.clear()
+    assert fixture.observer._raw_key(0x24, 0, False, False, True) is True
+    assert not fixture.pending and not fixture.rows()
+
+
+@pytest.mark.parametrize("waiting", [False, True])
+def test_observer_chord_poll_stops_at_original_deadline_without_input_or_focus(raw_control_observer, waiting):
+    fixture = raw_control_observer
+    fixture.scripts.waiting = waiting
+    fixture.observer._raw_key(0x24, 0, False, False, True)
+    fixture.clock[0] = 12
+    pump_observation(fixture)
+    assert not fixture.pending and not fixture.focus_reads
+    assert fixture.rows()[-1]["kind"] == "observer_error"
+    assert not held(fixture.rows(), observer_pid=fixture.pid)
+    assert fixture.keyboard.currentModifiers == {(0xA2, False)}
+
+
+def test_late_chord_observation_does_nothing_after_observer_termination(raw_control_observer):
+    fixture = raw_control_observer
+    fixture.scripts.waiting = True
+    fixture.observer._raw_key(0x24, 0, False, False, True)
+    pump_observation(fixture)
+    before = fixture.observer._stream.getvalue()
+    fixture.observer._terminated = True
+    fixture.observer._stream.close()
+    pump_observation(fixture)
+    assert not fixture.pending and not fixture.focus_reads and before
+
+
+def test_chord_state_observation_failure_never_fabricates_a_settled_record(raw_control_observer):
+    fixture = raw_control_observer
+    def fail():
+        raise RuntimeError("native focus unavailable")
+    fixture.observer._focus = fail
+    fixture.observer._raw_key(0x24, 0, False, False, True)
+    pump_observation(fixture)
+    assert fixture.rows()[-1]["kind"] == "observer_error"
+    assert not held(fixture.rows(), observer_pid=fixture.pid)
+    assert fixture.keyboard.currentModifiers == {(0xA2, False)}
+
+def test_late_final_release_acknowledgment_does_not_extend_the_chord_budget():
+    fixture = HeldChordFixture()
+    driver = fixture.start()
+    next(driver)
+    fixture.accept_down()
+    next(driver)
+    fixture.accept_main()
+    fixture.complete = True
+    next(driver)
+    fixture.accept_release()
+    fixture.clock = 12
+    with pytest.raises(TimeoutError, match="native caret"):
+        next(driver)
+    assert fixture.simulator.mock_calls == [call.KeyDown(308), call.Char(313), call.KeyUp(308)]

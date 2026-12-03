@@ -990,7 +990,21 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                 raise ValueError("The reviewed translation setup source path is invalid.")
             target = translation_setup / "builder" / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(regular(HERE.parent / relative), target)
+            support_prefix = "src/carr_library/"
+            support_name = name[len(support_prefix):] if name.startswith(support_prefix) else None
+            if support_name in translation_inputs["support_blobs"]:
+                # Retain the component's original admitted helper bytes even
+                # when the application has newer independent model adapters.
+                source = regular(HERE / "madlad-support/carr_library" / support_name)
+                with source.open("rb") as stream:
+                    raw = stream.read(2 * 1024**2 + 1)
+                identity = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+                if len(raw) > 2 * 1024**2 or identity != translation_inputs["support_blobs"][support_name]:
+                    raise ValueError("The retained translator support differs from its exact original.")
+                with target.open("xb") as stream:
+                    stream.write(raw)
+            else:
+                shutil.copyfile(regular(HERE.parent / relative), target)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP.txt"),
                         staged / "LOCAL_TRANSLATION_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")

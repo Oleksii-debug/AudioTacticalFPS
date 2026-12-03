@@ -46,7 +46,7 @@ def companion(tmp_path, monkeypatch):
     for name in api.SUPPORT_BLOBS:
         target = directory / "support/carr_library" / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / "src/carr_library" / name, target)
+        shutil.copyfile(ROOT / "packaging/madlad-support/carr_library" / name, target)
     (directory / "service").mkdir()
     shutil.copyfile(ROOT / "scripts/res09_madlad_diagnostic.py",
                     directory / "service/res09_madlad_diagnostic.py")
@@ -138,6 +138,7 @@ def test_portable_inventory_names_are_required(companion, path):
 
 @pytest.mark.parametrize("relative", [
     "service/res09_madlad_diagnostic.py", "support/carr_library/audio/windows_job.py",
+    "support/carr_library/audio/model_manifest.py",
     "windows_companion_process.py",
 ])
 def test_resealing_cannot_replace_reviewed_service_or_ownership_code(companion, relative):
@@ -355,6 +356,10 @@ def test_full_madlad_builder_publishes_complete_independent_files(madlad_assembl
     assert not (output / "runtime/Lib/site-packages/old-bootstrap.py").exists()
     assert not list(output.rglob("*.pyc"))
     assert b"-I -B -X utf8" in (output / "StartTranslation.cmd").read_bytes()
+    for name, pin in value.lock["support_blobs"].items():
+        raw = (output / "support/carr_library" / name).read_bytes()
+        assert hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == pin
+        assert raw == (ROOT / "packaging/madlad-support/carr_library" / name).read_bytes()
     for name, pin in value.lock["model"]["files"].items():
         assert sha((output / "model" / name).read_bytes()) == pin["sha256"]
     for path in output.rglob("*"):
