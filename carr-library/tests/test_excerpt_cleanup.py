@@ -23,6 +23,12 @@ def excerpt_index(monkeypatch):
             return super().set_progress_handler(observed, steps)
 
         def execute(self, sql, parameters=()):
+            if state.get('sql_failure') and sql.startswith('INSERT INTO source'):
+                try:
+                    super().execute('SELECT * FROM nonexistent_excerpt_table')
+                except sqlite3.DatabaseError as exc:
+                    state['sql_error'] = exc
+                    raise
             result = super().execute(sql, parameters)
             if sql.startswith('INSERT INTO source'):
                 state['inserted'] = True
@@ -89,3 +95,27 @@ def test_excerpt_normal_close_preserves_original_offsets(excerpt_index):
     assert excerpt_index['closed'] == 1
     with pytest.raises(sqlite3.ProgrammingError):
         excerpt_index['connections'][0].execute('SELECT 1')
+
+
+def test_excerpt_preserves_unrelated_native_sql_error(excerpt_index):
+    excerpt_index['sql_failure'] = True
+    excerpt_index['close_error'] = OSError('secondary close failure')
+    with pytest.raises(sqlite3.OperationalError) as failure:
+        focus(lambda: None)
+    assert failure.value is excerpt_index['sql_error']
+    assert any('excerpt' in note for note in failure.value.__notes__)
+    assert excerpt_index['closed'] == 1
+
+
+@pytest.mark.parametrize('fail_close', [False, True])
+def test_excerpt_no_match_still_closes_index(excerpt_index, fail_close):
+    raw = 'Unrelated botanical context.'
+    close_error = OSError('no-match close failure')
+    if fail_close:
+        excerpt_index['close_error'] = close_error
+        with pytest.raises(OSError) as failure:
+            presentation._lexical_focus(raw, 0, len(raw), 'railway', 360, lambda: None)
+        assert failure.value is close_error
+    else:
+        assert presentation._lexical_focus(raw, 0, len(raw), 'railway', 360, lambda: None) is None
+    assert excerpt_index['closed'] == 1
