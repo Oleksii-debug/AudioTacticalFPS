@@ -280,7 +280,6 @@ def run(args):
     def scenario():
         nonlocal recorder_start
         reader_labels = {
-            'Read a book': 'Вибір книжки для читання',
             'Read book': 'Читання книжки',
             'Full source page or text segment': 'Повна сторінка або фрагмент тексту джерела',
             'Go to reading position': 'Перехід до місця читання',
@@ -309,9 +308,9 @@ def run(args):
                  lambda: modal(help_title) is not None, (help_title,))
         yield do("Escape closes the main guide", lambda: keys("ESC"),
                  lambda: modal(help_title) is None)
-        yield do("Ctrl+R opens the real book chooser", lambda: keys("CTRL", "R"),
-                 lambda: modal(rd("Read a book")) is not None, (rd("Read a book"), "Resonance fixture"))
-        yield do("Enter opens the selected source reader", lambda: keys("ENTER"),
+        # The real catalogue selects its first book on refresh. Ctrl+R opens
+        # that selected book directly; do not manufacture an unselected state.
+        yield do("Ctrl+R opens the selected source reader", lambda: keys("CTRL", "R"),
                  lambda: modal(rd("Read book")) is not None and focus_name() == rd("Full source page or text segment"),
                  (rd("Full source page or text segment"), "Resonance fixture text", nonce),
                  native_text=(rd("Full source page or text segment"), first_source))
