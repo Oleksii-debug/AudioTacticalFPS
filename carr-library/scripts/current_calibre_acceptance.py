@@ -148,7 +148,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.office_profile": {
         "relative": "carr_library/conversion/office_profile.py",
-        "git_blob": "f3c12d72f2035aeb0d28ff05ebecbc17531a042a"
+        "git_blob": "4cfa52c174ed16db4597a1380126224ae023ac2c"
     }
 }
 PREPARER_BLOB = '7944c431325b28a443ba1d4062802c5bfbd158d8'
