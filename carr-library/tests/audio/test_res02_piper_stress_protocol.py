@@ -320,3 +320,20 @@ def test_text_model_refuses_orphan_ukrainian_combining_marks(source, cli):
 def test_text_model_preserves_valid_ukrainian_combining_marks(source, expected, cli):
     from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
     assert prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli) == expected
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+@pytest.mark.parametrize('source', ['_', '^', '$', 'а_б', 'а^б', 'а$б',
+                                    'слово _$^ слово', 'за́мок $'])
+def test_text_model_refuses_piper_sequence_control_symbols(source, cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    with pytest.raises(ValueError, match='reserved Piper sequence'):
+        prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli)
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+@pytest.mark.parametrize('source', ['слово — два!', 'П’Я́ТЬ', 'їжа́', 'а-б'])
+def test_text_model_keeps_spoken_punctuation_and_stress(source, cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    expected = source.lower().replace('’', "'")
+    assert prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli) == expected
