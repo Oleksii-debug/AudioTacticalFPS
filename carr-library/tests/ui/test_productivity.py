@@ -194,3 +194,79 @@ def test_save_no_draft_is_honest_about_modal_editors():
     assert save_current(frame)
     assert 'already saved' in frame.report.call_args.args[0]
     assert 'editors' in frame.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('language', ('uk', 'en'))
+@pytest.mark.parametrize(('command', 'view_name'), (
+    ('new', 'open_narration_editor'),
+    ('reopen', 'show_narration_projects'),
+    ('import_text', 'import_reading_text'),
+))
+def test_reading_actions_capture_language_for_retained_guards_and_keep_project_data(
+        tmp_path, monkeypatch, language, command, view_name):
+    from carr_library.reader.narration import NarrationStore
+    from carr_library.ui import narration_editor
+    from carr_library.ui.productivity import NarrationActions
+
+    owner = SimpleNamespace(ui_language=language)
+    frame = SimpleNamespace(GetParent=lambda: owner, working=False, _closing=False,
+        library=SimpleNamespace(root=tmp_path), active=None, report=Mock())
+    view = Mock()
+    monkeypatch.setattr(narration_editor, view_name, view)
+    getattr(NarrationActions(frame), command)()
+    frame.report.assert_not_called()
+    assert view.call_count == 1
+    assert view.call_args.args[0] is frame
+    store = view.call_args.args[1]
+    assert isinstance(store, NarrationStore)
+    if command == 'new':
+        project = view.call_args.args[2]
+        assert project.title == 'Untitled reading copy'
+        assert project.original_text == project.current_text == ''
+    elif command == 'reopen':
+        assert view.call_args.kwargs['workspace'] is None
+
+    guard = view.call_args.kwargs['guard']
+    guard()
+    owner.ui_language = 'en' if language == 'uk' else 'uk'
+    frame.GetParent = Mock(side_effect=AssertionError('Native parents must not be queried by a retained guard.'))
+    frame.library = object()
+    with pytest.raises(ValueError) as raised:
+        guard()
+    assert str(raised.value) == ('Бібліотека змінилася. Відкрийте копію для читання знову.'
+        if language == 'uk' else 'The library changed. Open the reading copy again.')
+    frame.GetParent.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ('uk', 'en'))
+@pytest.mark.parametrize(('command', 'view_name', 'english', 'ukrainian'), (
+    ('new', 'open_narration_editor', 'Reading copy was not opened: ',
+     'Не вдалося відкрити копію для читання: '),
+    ('reopen', 'show_narration_projects', 'Reading copies were not opened: ',
+     'Не вдалося відкрити копії для читання: '),
+    ('import_text', 'import_reading_text', 'Text was not imported: ',
+     'Не вдалося імпортувати текст: '),
+))
+def test_reading_action_errors_localize_context_and_preserve_raw_diagnostics(
+        tmp_path, monkeypatch, language, command, view_name, english, ukrainian):
+    from carr_library.ui import narration_editor
+    from carr_library.ui.productivity import NarrationActions
+
+    diagnostic = 'Disk full: /Original {path} & назва.txt; Reading copy was not opened'
+    frame = SimpleNamespace(ui_language=language, working=False, _closing=False,
+        library=SimpleNamespace(root=tmp_path), active=None, report=Mock())
+    view = Mock(side_effect=OSError(diagnostic))
+    monkeypatch.setattr(narration_editor, view_name, view)
+    action = NarrationActions(frame)
+    getattr(action, command)()
+    prefix = ukrainian if language == 'uk' else english
+    frame.report.assert_called_once_with(prefix + diagnostic)
+
+    frame.report.reset_mock()
+    view.reset_mock()
+    frame.working = True
+    getattr(action, command)()
+    view.assert_not_called()
+    frame.report.assert_called_once_with(prefix + (
+        'Дочекайтеся завершення поточної операції, перш ніж відкривати копію для читання.'
+        if language == 'uk' else 'Wait for the current operation before opening a reading copy.'))
