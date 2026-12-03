@@ -1,0 +1,431 @@
+name: RES-11 exact installed Windows Research qualification
+
+# Qualification of a private installed program. create_delivery.py remains unchanged.
+on:
+  push:
+    branches: [resonance/res11-final-installed-20261203-0f16]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-installed-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  SOURCE_SHA: b779967e9bdba552b66cff0a0e4f11821fba2162
+  SOURCE_PRODUCT_TREE: 0df9fd14380c0683968f7ebe3668a531397d9aeb
+
+jobs:
+  installed-research:
+    runs-on: windows-2022
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Require immutable source and prepare isolated paths
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:SOURCE_SHA -cnotmatch '^[0-9a-f]{40}$' -or
+              $env:SOURCE_PRODUCT_TREE -cnotmatch '^[0-9a-f]{40}$') { throw 'Exact source identities are required.' }
+          $work = Join-Path $env:RUNNER_TEMP 'res11-installed-research'
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "RES11_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES11_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: product
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile the qualification harness before acquisition
+        timeout-minutes: 1
+        run: python -B -m compileall -q qualification/.github/scripts
+
+      - name: Verify source and prepare only build tools and separate test wheels
+        timeout-minutes: 10
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tree = (git rev-parse 'HEAD:carr-library').Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($head -cne $env:SOURCE_SHA -or $tree -cne $env:SOURCE_PRODUCT_TREE) { throw 'Wrong product source.' }
+          @{ source_sha=$head; product_tree=$tree; workflow_sha=$env:GITHUB_SHA } |
+            ConvertTo-Json | Set-Content (Join-Path $env:RES11_EVIDENCE 'source.json')
+          python -B -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0 huggingface-hub==1.16.1 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'build-dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m pip download --only-binary=:all: --dest (Join-Path $env:RES11_WORK 'test-wheels') pytest==9.0.2 reportlab==4.4.9 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'test-dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble the semantic and OCR profile with existing pinned builders
+        id: assembled
+        timeout-minutes: 25
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $assemble = @'
+          import ast
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import shutil
+          import subprocess
+          import sys
+
+          root = Path.cwd()
+          work, evidence = Path(os.environ['RES11_WORK']), Path(os.environ['RES11_EVIDENCE'])
+          cache = work / 'cache'
+          cache.mkdir()
+          helper = runpy.run_path('packaging/res10_private_package.py')
+          builder = helper['module']('build_windows_bundle')
+          model_helper = runpy.run_path('packaging/model_bundle.py')
+          pins = builder.read_lock(root / 'packaging/windows-semantic-cp311.lock')
+          assert len(pins) == 55 and pins['numpy'][0] == '2.3.5'
+          assert pins['fastembed'][0] == '0.9.1' and pins['onnxruntime'][0] == '1.32.0'
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['SOURCE_SHA']
+          def run(*arguments):
+              subprocess.run([str(value) for value in arguments], check=True, timeout=600)
+          def tool(name, *arguments):
+              run(sys.executable, '-B', root / 'packaging' / name, *arguments)
+          download = helper['download']
+          python_lock = json.loads((root / 'packaging/windows-python.json').read_bytes())['download']
+          native_lock = json.loads((root / 'packaging/native-runtime/source-lock.json').read_bytes())['package']
+          download(python_lock, cache / 'windows-python.tar.gz')
+          download(native_lock, cache / 'native-runtime.conda')
+          module = ast.parse((root / 'src/carr_library/semantic.py').read_text(encoding='utf-8'))
+          approved, = [ast.literal_eval(node.value) for node in module.body
+              if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
+                  and target.id == 'APPROVED_MANIFEST' for target in node.targets)]
+          assert approved['repo'] == model_helper['REPO']
+          assert approved['revision'] == model_helper['REVISION']
+          assert set(approved['hashes']) == model_helper['FILES'] and len(approved['hashes']) == 9
+          model = work / 'approved-minilm'
+          (evidence / 'approved-model-manifest.json').write_text(
+              json.dumps(approved, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          # Only this acquisition child enables the existing native Hub downloader.
+          # The installed program and every other workflow stage stay offline.
+          acquire = r'''
+          import json
+          from pathlib import Path
+          import runpy
+          import shutil
+          import sys
+          from huggingface_hub import hf_hub_download
+          helper = runpy.run_path('packaging/model_bundle.py')
+          target, expected_path, manifest_path, cache = map(Path, sys.argv[1:])
+          expected = json.loads(expected_path.read_bytes())
+          assert expected['repo'] == helper['REPO'] and expected['revision'] == helper['REVISION']
+          assert set(expected['hashes']) == helper['FILES'] and len(helper['FILES']) == 9
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper['FILES']):
+              original = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'],
+                  cache_dir=cache, token=False)
+              shutil.copyfile(original, target / name)
+          proof = helper['seal'](target)
+          assert proof == expected
+          with manifest_path.open('x', encoding='utf-8') as stream:
+              json.dump(proof, stream, indent=2, sort_keys=True)
+              stream.write('\n')
+          print(json.dumps({'status': 'PASS', 'revision': proof['revision'], 'verified_files': len(proof['hashes'])}))
+          '''
+          import textwrap
+          subprocess.run([sys.executable, '-B', '-c', textwrap.dedent(acquire), str(model),
+              str(evidence / 'approved-model-manifest.json'), str(evidence / 'verified-model-manifest.json'),
+              str(cache / 'model')], env=dict(os.environ, HF_HUB_OFFLINE='0'),
+              check=True, timeout=600)
+          assert model_helper['hashes'](model) == approved['hashes']
+          wheelhouse, applications = work / 'wheelhouse', work / 'application'
+          applications.mkdir()
+          run(sys.executable, '-m', 'pip', 'download', '--only-binary=:all:', '--no-deps',
+              '--require-hashes', '-r', root / 'packaging/windows-semantic-cp311.lock', '--dest', wheelhouse)
+          run(sys.executable, '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation',
+              '--wheel-dir', applications, root)
+          wheels = list(applications.glob('universal_research_library-*.whl'))
+          assert len(wheels) == 1
+          tool('prepare_windows_ocr.py', '--cache', cache / 'ocr', '--output', work / 'ocr',
+              '--source-archive', work / 'ocr-corresponding-source.tar', '--download')
+          tool('prepare_native_runtime.py', '--package', cache / 'native-runtime.conda',
+              '--output', work / 'native-runtime')
+          tool('build_windows_bundle.py', '--wheel', wheels[0], '--wheelhouse', wheelhouse,
+              '--lock', root / 'packaging/windows-semantic-cp311.lock',
+              '--sbom', root / 'packaging/windows-semantic-sbom.cdx.json',
+              '--python-archive', cache / 'windows-python.tar.gz',
+              '--model-dir', model, '--model-manifest', evidence / 'verified-model-manifest.json',
+              '--ocr-dir', work / 'ocr', '--ocr-source-archive', work / 'ocr-corresponding-source.tar',
+              '--source-commit', os.environ['SOURCE_SHA'], '--output', work / 'base-bundle')
+          tool('add_native_runtime.py', '--bundle', work / 'base-bundle',
+              '--native-runtime', work / 'native-runtime', '--output', work / 'bundle')
+          tool('audit_wheel_license_evidence.py', '--lock', root / 'packaging/windows-semantic-cp311.lock',
+              '--sbom', root / 'packaging/windows-semantic-sbom.cdx.json',
+              '--wheelhouse', wheelhouse, '--notices', root / 'packaging/wheel-notices',
+              '--output', evidence / 'wheel-license-evidence.json')
+          for relative in ('bundle-manifest.json', 'application-source.json',
+                           'models/minilm-manifest.json', 'ocr/ocr-manifest.json',
+                           'native-runtime/native-manifest.json', 'runtime-sbom.cdx.json'):
+              target = evidence / relative
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(work / 'bundle' / relative, target)
+          inventory = {'source_sha': os.environ['SOURCE_SHA'], 'full_dependency_count': len(pins),
+              'wheel_sha256': hashlib.sha256(wheels[0].read_bytes()).hexdigest(),
+              'lock_sha256': hashlib.sha256((root / 'packaging/windows-semantic-cp311.lock').read_bytes()).hexdigest(),
+              'python_archive_sha256': python_lock['sha256'], 'model_revision': approved['revision'],
+              'native_supplement': 'PRIVATE_LOCAL_INSTALLATION', 'transfer_archive': 'NOT_CREATED',
+              'qualification': 'NOT_RUN'}
+          (evidence / 'assembly.json').write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(inventory, indent=2))
+          '@
+          $assemble | python -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'assembly.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundle = Join-Path $env:RES11_WORK 'bundle'
+          "RES11_BUNDLE=$bundle" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_PROGRAM_DIR=$bundle" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_TEST_MODEL_DIR=$(Join-Path $bundle 'models/minilm')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$(Join-Path $bundle 'ocr')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Enforce offline installation and runtime programs
+        id: offline
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $programs = @('runtime/python.exe', 'runtime/pythonw.exe',
+            '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe', 'ocr/tesseract.exe') |
+            ForEach-Object { [IO.Path]::GetFullPath((Join-Path $env:RES11_BUNDLE $_)) }
+          $profiles = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          $profiles | ConvertTo-Json | Set-Content (Join-Path $env:RES11_EVIDENCE 'firewall-profiles-before.json')
+          Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+          $names = @()
+          foreach ($program in $programs) {
+            $name = 'res11-installed-' + [Guid]::NewGuid().ToString('N')
+            New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+            $names += $name
+            ConvertTo-Json -InputObject $names | Set-Content (Join-Path $env:RES11_EVIDENCE 'firewall-rules.json')
+          }
+          $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names -ErrorAction Stop)
+          if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Runtime firewall rules are not active.' }
+          $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program |
+            ForEach-Object { [IO.Path]::GetFullPath($_) })
+          if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count) { throw 'Runtime firewall paths differ.' }
+          @{ status='PASS'; programs=$filters; native_egress='ACTIVE_OUTBOUND_BLOCK_RULES'; blocked_connection_probe='NOT_RUN' } |
+            ConvertTo-Json -Depth 4 | Set-Content (Join-Path $env:RES11_EVIDENCE 'offline.json')
+
+      - name: Install the real bundle and launch the installed desktop
+        id: installed
+        timeout-minutes: 15
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = $env:RES11_BUNDLE
+          $python = Join-Path $bundle '.venv/Scripts/python.exe'
+          & (Join-Path $bundle 'runtime/python.exe') -I -B (Join-Path $bundle 'install_windows.py') 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'offline-install.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip check 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'production-pip-check.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'production-native-checks.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'shipped-launchers.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:SOURCE_SHA --report (Join-Path $env:RES11_EVIDENCE 'installed-desktop.json') 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-desktop.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Complete actual installed CLI, MiniLM, DOCX and backup restore
+        id: research
+        timeout-minutes: 12
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'qualification/.github/scripts/res11_installed_research.py'
+          $arguments = @('-I', '-B', $probe, '--bundle', $env:RES11_BUNDLE,
+            '--source', (Get-Location).Path, '--source-commit', $env:SOURCE_SHA,
+            '--work', (Join-Path $env:RES11_WORK 'research-probe'), '--evidence', $env:RES11_EVIDENCE)
+          & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') @arguments 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-research.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'installed-research-exit.txt')
+          if ($code -ne 0) { exit $code }
+
+      - name: Run existing strict installed contracts sequentially
+        id: contracts
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
+        timeout-minutes: 15
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
+          & $python -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RES11_WORK 'test-wheels') pytest==9.0.2 reportlab==4.4.9 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-test-dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suites = @('tests/e2e/test_semantic_runtime.py', 'tests/e2e/test_academic_workflow.py',
+            'tests/e2e/test_academic_workflows.py', 'tests/e2e/test_notebook_research_workflow.py',
+            'tests/e2e/test_academic_document_export.py', 'tests/e2e/test_research_workflow_roundtrip.py',
+            'tests/e2e/test_research_workflows.py', 'tests/e2e/test_advanced_research_search.py')
+          $suites | Set-Content (Join-Path $env:RES11_EVIDENCE 'installed-suite-selection.txt')
+          & $python -I -B scripts/ci_check.py --installed --jobs 1 @suites 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-contracts.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'installed-contracts-exit.txt')
+          if ($code -ne 0) { exit $code }
+
+      - name: Exercise existing native academic and notebook controls
+        id: controls
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
+        timeout-minutes: 5
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $native = @'
+          from pathlib import Path
+          import runpy
+          import sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime()
+          path = Path(sys.argv[1]).resolve(strict=True)
+          sys.argv = [str(path), *sys.argv[2:]]
+          try:
+              runpy.run_path(str(path), run_name='__main__')
+          finally:
+              if handle is not None:
+                  handle.close()
+          '@
+          $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
+          $native | & $python -I -B - scripts/windows_academic_smoke.py 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-academic.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $native | & $python -I -B - tests/ui/native_notebook_search_smoke.py --native 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-notebook.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify exact installed payload and complete evidence
+        if: always()
+        timeout-minutes: 3
+        working-directory: product/carr-library
+        env:
+          INSTALLED_OUTCOME: ${{ steps.installed.outcome }}
+          RESEARCH_OUTCOME: ${{ steps.research.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          CONTROLS_OUTCOME: ${{ steps.controls.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $verify = @'
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import runpy
+          import sys
+
+          evidence = Path(os.environ['RES11_EVIDENCE'])
+          expected = {'tests/e2e/test_semantic_runtime.py': 8, 'tests/e2e/test_academic_workflow.py': 6,
+              'tests/e2e/test_academic_workflows.py': 4, 'tests/e2e/test_notebook_research_workflow.py': 11,
+              'tests/e2e/test_academic_document_export.py': 10, 'tests/e2e/test_research_workflow_roundtrip.py': 1,
+              'tests/e2e/test_research_workflows.py': 5, 'tests/e2e/test_advanced_research_search.py': 10}
+          log = (evidence / 'installed-contracts.log').read_text(encoding='utf-8-sig')
+          matches = re.findall(r'^PASS: (tests/\S+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$', log, re.M)
+          observed = {path: int(count) for path, count in matches}
+          assert len(matches) == len(expected) and observed == expected
+          assert 'Required suites complete: 8; passed=8; failed=0' in log
+          assert 'FAIL:' not in log and 'NOT_RUN' not in log
+          assert (evidence / 'installed-contracts-exit.txt').read_text(encoding='utf-8-sig').strip() == '0'
+          assert (evidence / 'installed-research-exit.txt').read_text(encoding='utf-8-sig').strip() == '0'
+          for name in ('INSTALLED_OUTCOME', 'RESEARCH_OUTCOME', 'CONTRACTS_OUTCOME', 'CONTROLS_OUTCOME'):
+              assert os.environ[name] == 'success', (name, os.environ[name])
+          for name in ('installed-research.json', 'installed-desktop.json', 'offline.json'):
+              assert json.loads((evidence / name).read_text(encoding='utf-8-sig'))['status'] == 'PASS', name
+          bundle = Path(os.environ['RES11_BUNDLE'])
+          installer = runpy.run_path('packaging/install_windows.py')
+          raw = (bundle / 'bundle-manifest.json').read_bytes()
+          assert raw == (evidence / 'bundle-manifest.json').read_bytes()
+          installer['verify'](bundle, manifest_bytes=raw)
+          manifest = json.loads(raw)
+          assert manifest['source_commit'] == os.environ['SOURCE_SHA']
+          assert all(manifest[name] is True for name in
+                     ('bundled_python', 'bundled_model', 'bundled_ocr', 'bundled_native_runtime'))
+          assert not manifest['bundled_audio_runtime'] and not manifest['bundled_launcher']
+          pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',
+              Path('packaging/windows-semantic-cp311.lock').read_text(), re.M))
+          assert len(pins) == 55 and {name: metadata.version(name) for name in pins} == pins
+          report = {'status': 'PASS', 'source_sha': os.environ['SOURCE_SHA'],
+              'product_tree': os.environ['SOURCE_PRODUCT_TREE'], 'platform': sys.platform,
+              'installed_cases': sum(observed.values()), 'observed_modules': observed,
+              'model_and_sources': 'ACTUAL_EXECUTION', 'native_controls': 'ACTUAL_EXECUTION',
+              'manifest_sha256': hashlib.sha256(raw).hexdigest(),
+              'native_egress': 'ACTIVE_OUTBOUND_BLOCK_RULES', 'nvda': 'NOT_RUN',
+              'transfer_archive': 'NOT_CREATED', 'distribution_clearance': 'NOT_DECIDED'}
+          (evidence / 'qualification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report, indent=2))
+          '@
+          & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B -c "import sys; print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $verify | & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B - 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'qualification.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Restore the disposable runner firewall state
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $rules = Join-Path $env:RES11_EVIDENCE 'firewall-rules.json'
+          if (Test-Path -LiteralPath $rules) {
+            foreach ($name in @(Get-Content -Raw -LiteralPath $rules | ConvertFrom-Json)) {
+              Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue
+            }
+          }
+          $profiles = Join-Path $env:RES11_EVIDENCE 'firewall-profiles-before.json'
+          if (Test-Path -LiteralPath $profiles) {
+            foreach ($profile in @(Get-Content -Raw -LiteralPath $profiles | ConvertFrom-Json)) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Continue
+            }
+          }
+
+      - name: Preserve qualification evidence without transferring runtime binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-installed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/res11-installed-research/evidence/
+          if-no-files-found: warn
+          retention-days: 7
