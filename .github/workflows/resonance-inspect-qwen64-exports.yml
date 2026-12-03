@@ -1,0 +1,132 @@
+name: Inspect the original Qwen64 matrix and export failure
+on:
+  push:
+    branches: [resonance/inspect-qwen64-exports-20261203-764ac38]
+    paths: [.github/workflows/resonance-inspect-qwen64-exports.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact complete Qwen output artifact without executing its contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15762078118
+          EXPECTED_SIZE = 226499
+          EXPECTED_SHA = "253226b4d4c420223e75411091483ee891c876de070addfeafe37e9717de3c97"
+          SOURCE = "3637823fff28973c643564ad47674e5eb7ef766a"
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the exact Qwen matrix run.")
+          
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 2000 and len(set(names)) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) <= 32 * 1024**2,
+                      "Original evidence exceeds the read-only bound.")
+              files, retained = {}, {}
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and 0 <= entry.file_size <= 8 * 1024**2,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  if name.suffix in (".json", ".txt", ".log"):
+                      value = data.decode("utf-8-sig")
+                      require(len(data) <= 1024**2,
+                              "The selected original Qwen report exceeds its read-only output bound.")
+                      retained[entry.filename] = value
+              require(sum(len(value.encode("utf-8")) for value in retained.values()) <= 2 * 1024**2,
+                      "Selected original Qwen evidence exceeds its output bound.")
+              required = ("run/qualification.json", "run/matrix/runtime-evidence.json",
+                          "run/matrix/en-uk/quality-review.json", "run/matrix/uk-en/quality-review.json")
+              for suffix in required:
+                  matches = [name for name in retained if name == suffix or name.endswith("/" + suffix)]
+                  require(len(matches) == 1, "An exact original Qwen matrix member is missing or ambiguous.")
+              print("QWEN64_EXPORT_EVIDENCE_JSON_BEGIN", flush=True)
+              print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "original_qualification_commit": SOURCE, "original_run": 47172899356, "original_attempt": 2,
+                  "original_status": "FAIL", "new_native_execution": "NOT_RUN",
+                  "files": files, "retained_original_text": retained},
+                  ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
+              print("QWEN64_EXPORT_EVIDENCE_JSON_END", flush=True)
+          PY
