@@ -1,4 +1,4 @@
-"""Actual installed wx + local FFmpeg media workflow on a synthetic PCM source.
+"""Actual installed or explicitly selected source wx + local FFmpeg media workflow.
 
 No microphone, private recording, network, physical playback or NVDA is used.
 The final close test blocks only a public presentation callback before work;
@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
@@ -17,7 +18,7 @@ import traceback
 import wave
 
 
-def run_native():
+def run_native(source=None):
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     import wx
@@ -51,8 +52,19 @@ def run_native():
     loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(loop)
     check('actual Windows wx controls', wx.Platform == '__WXMSW__')
-    check('media UI comes from the installed package',
-          'site-packages' in [part.casefold() for part in Path(ui.__file__).parts])
+    if source is None:
+        check('media UI comes from the installed package',
+              'site-packages' in [part.casefold() for part in Path(ui.__file__).parts])
+    else:
+        import carr_library
+        from carr_library.audio import media_conversion as core
+        check('media UI and conversion core come from the explicit source checkout',
+              all(Path(module.__file__).resolve().is_relative_to(source)
+                  for module in (carr_library, ui, core)))
+        check('application and service are the selected source implementations',
+              LibraryApp.__module__ == 'carr_library.application'
+              and MediaConversionService is core.MediaConversionService
+              and Path(sys.modules[LibraryApp.__module__].__file__).resolve().is_relative_to(source))
 
     with TemporaryDirectory(prefix='carr-native-media-') as temporary:
         root = Path(temporary).resolve()
@@ -234,22 +246,32 @@ def run_native():
             loop.ProcessIdle()
             settled.set()
     return dict(status='PASS', checks=checks, actual_ffmpeg='PASS', physical_audio='NOT_RUN',
-                nvda='NOT_RUN', scope='Actual installed Windows media controls, synthetic PCM conversion and lifecycle.')
+                nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+                execution_mode='installed' if source is None else 'source',
+                scope='Actual Windows media controls, synthetic PCM conversion and lifecycle.')
 
 
 def main():
     parser = ArgumentParser()
     parser.add_argument('--native', action='store_true')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--source', type=Path,
+                        help='Explicit carr-library checkout; the default tests the installed package.')
     options = parser.parse_args()
     if not options.native or os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Actual Windows native mode is required.'}))
         return 77
+    source = None
+    if options.source is not None:
+        source = (options.source.resolve() / 'src').resolve()
+        if not (source / 'carr_library' / 'audio' / 'media_conversion.py').is_file():
+            parser.error('--source must name the carr-library checkout.')
+        sys.path.insert(0, str(source))
     try:
-        result = run_native()
+        result = run_native(source)
     except Exception:
         result = {'status': 'FAIL', 'error': traceback.format_exc(),
-                  'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}
+                  'physical_audio': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
     if options.output is not None:
         options.output.parent.mkdir(parents=True, exist_ok=True)
         options.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

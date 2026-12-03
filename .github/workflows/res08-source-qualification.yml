@@ -138,6 +138,20 @@ jobs:
         run: |
           python -B scripts/windows_playback_controls_smoke.py --native --focus --source . 2>&1 | Tee-Object res08-source-results/native-player.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing media dialog, conversion backup and shared reader control suites
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py 2>&1 | Tee-Object res08-source-results/strict-media-ui-backup-reader.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual native converter controls and real FLAC round trip without installation
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          python -B scripts/windows_media_conversion_smoke.py --native --source . --output res08-source-results/native-converter.json 2>&1 | Tee-Object res08-source-results/native-converter.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content -Raw -LiteralPath res08-source-results/native-converter.json | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.checks.Count -lt 20) { throw 'Invalid native converter source receipt.' }
       - name: Preserve source-only qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
