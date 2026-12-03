@@ -278,7 +278,9 @@ def _encryption(archive, package_name, items, order, budget, warnings):
     if 'META-INF/encryption.xml' not in names:
         return
     document = _xml(archive, 'META-INF/encryption.xml', budget)
-    if document.tag != OCF + 'encryption' or not len(document):
+    if (document.tag != OCF + 'encryption' or not len(document)
+            or (document.text or '').strip()
+            or any((child.tail or '').strip() for child in document)):
         raise EpubError('EPUB encryption declaration is unsupported.')
     required = {'META-INF/container.xml', package_name, *(path for _, path, _ in order)}
     types_by_path = {}
@@ -291,6 +293,14 @@ def _encryption(archive, package_name, items, order, budget, warnings):
         method = _one(encrypted, ENC + 'EncryptionMethod', 'EPUB encryption method is ambiguous.')
         data = _one(encrypted, ENC + 'CipherData', 'EPUB encryption target is ambiguous.')
         target = _one(data, ENC + 'CipherReference', 'EPUB encryption target is ambiguous.')
+        # Only the simple, local font-obfuscation declaration is supported.
+        # Do not silently ignore alternate ciphertext, transforms or nested
+        # encryption records that the direct-child lookups cannot represent.
+        if (list(encrypted) != [method, data] or list(data) != [target]
+                or len(method) or len(target)
+                or any((node.text or '').strip() for node in (encrypted, method, data, target))
+                or any((node.tail or '').strip() for node in (method, data, target))):
+            raise EpubError('EPUB encryption declaration is unsupported.')
         path = _resource('', target.get('URI', ''))
         if path in required:
             raise EpubError('Encrypted EPUB content is not supported.')
