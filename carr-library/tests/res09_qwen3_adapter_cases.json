@@ -1,0 +1,38 @@
+{
+  "schema": "res09-qwen3-explicit-profile-source/1",
+  "product": {
+    "commit": "c6a41621cd99f9714ba47da0a04f683386055346",
+    "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52",
+    "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+  },
+  "groups": {
+    "common": [
+      "tests/assistant/test_translation_qwen3_wire.py"
+    ],
+    "loopback": [
+      "tests/loopback/test_translation_qwen3_adapter.py"
+    ]
+  },
+  "counts": {
+    "common": 1,
+    "loopback": 1,
+    "unique_modules": 2,
+    "linux": 2,
+    "windows": 2
+  },
+  "exact_new_cases": {
+    "tests/assistant/test_translation_qwen3_wire.py": 9,
+    "tests/loopback/test_translation_qwen3_adapter.py": 7
+  },
+  "boundaries": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "public_model_download": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED",
+    "default_profiles": "UNCHANGED"
+  },
+  "scope": "Initial complete new adapter feedback only; full inherited provider/persistence compatibility remains a separate pre-runtime obligation."
+}
