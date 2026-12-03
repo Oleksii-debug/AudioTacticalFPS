@@ -175,13 +175,22 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
             if not candidate_blocks:
                 result['status'] = 'empty_page_candidate'
                 return result, None
-            if _bytes({**result, 'first_pass_raw_text': raw, 'first_pass_raw_tsv': tsv,
-                       'candidate_raw_text': candidate_raw, 'candidate_raw_tsv': candidate_tsv}) > MAX_EVIDENCE_BYTES:
+            from .ocr_page_coverage import page_coverage_status
+            coverage = page_coverage_status(blocks, candidate_blocks, extra_remaining)
+            evidence = {'status': coverage, 'first_pass_raw_text': raw,
+                        'first_pass_raw_tsv': tsv, 'candidate_raw_text': candidate_raw,
+                        'candidate_raw_tsv': candidate_tsv}
+            if coverage == 'single_language_page_candidate':
+                evidence['chosen_page_model'] = chosen
+            if _bytes({**result, **evidence}) > MAX_EVIDENCE_BYTES:
                 result['status'] = 'whole_page_evidence_budget'
                 return result, None
-            result.update(status='single_language_page_candidate',
-                          first_pass_raw_text=raw, first_pass_raw_tsv=tsv,
-                          chosen_page_model=chosen)
+            if coverage != 'single_language_page_candidate':
+                result.update(evidence)
+                return result, None
+            # The selected candidate is already retained in the page OCR output.
+            result.update(status=coverage, first_pass_raw_text=raw,
+                          first_pass_raw_tsv=tsv, chosen_page_model=chosen)
             return result, (candidate_raw, candidate_tsv)
         return result, None
     except InterruptedError:

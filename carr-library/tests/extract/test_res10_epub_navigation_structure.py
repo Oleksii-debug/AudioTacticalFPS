@@ -107,3 +107,47 @@ def test_nested_xhtml_group_and_whitespace(tmp_path):
 def test_ncx_content_whitespace_is_harmless(tmp_path):
     rows, _, _ = parse_navigation(tmp_path, toc=POINT.replace('/>', '>\n  </content>'), ncx=True)
     assert rows[0][0]['offset'] == 7
+
+
+@pytest.mark.parametrize('toc,pages', [
+    (POINT + '<wrapper>' + POINT + '</wrapper>', ''),
+    (POINT, PAGE + '<wrapper>' + PAGE + '</wrapper>'),
+    (POINT + PAGE, ''),
+    (POINT, PAGE + POINT),
+    (POINT.replace('</navLabel>', POINT + '</navLabel>'), ''),
+    (POINT, PAGE.replace('</pageTarget>', PAGE + '</pageTarget>')),
+])
+def test_ncx_rejects_misplaced_descriptors(tmp_path, toc, pages):
+    with pytest.raises(EpubError, match='descriptors are misplaced'):
+        parse_navigation(tmp_path, toc=toc, pages=pages, ncx=True)
+
+
+@pytest.mark.parametrize('toc,pages', [
+    ('текст' + POINT, ''), (POINT + 'текст', ''),
+    (POINT, 'текст' + PAGE), (POINT, PAGE + 'текст'),
+    (POINT.replace('<navLabel>', 'текст<navLabel>'), ''),
+    (POINT.replace('</text>', '</text>текст'), ''),
+    (POINT, PAGE.replace('</navLabel>', '</navLabel>текст')),
+])
+def test_ncx_rejects_unrepresented_structural_text(tmp_path, toc, pages):
+    with pytest.raises(EpubError, match='unrepresented text'):
+        parse_navigation(tmp_path, toc=toc, pages=pages, ncx=True)
+
+
+def test_ncx_valid_nested_points_preserve_exact_offsets(tmp_path):
+    rows, _, budget = parse_navigation(
+        tmp_path, toc=POINT.replace('</navPoint>', '\n' + POINT + '\n</navPoint>'),
+        pages=PAGE, ncx=True)
+    assert rows[0] == [dict(title='Розділ ľ', ordinal=1, offset=7, depth=0),
+                       dict(title='Розділ ľ', ordinal=1, offset=7, depth=1)]
+    assert rows[1] == [dict(title='7', ordinal=1, offset=7, depth=0)]
+    assert budget.navigation_count == 3
+
+
+def test_ncx_valid_nav_map_label_is_not_a_descriptor(tmp_path):
+    rows, _, budget = parse_navigation(
+        tmp_path, toc='\n<navLabel><text>Зміст</text></navLabel>\n' + POINT + '\n',
+        pages=PAGE, ncx=True)
+    assert rows[0] == [dict(title='Розділ ľ', ordinal=1, offset=7, depth=0)]
+    assert rows[1] == [dict(title='7', ordinal=1, offset=7, depth=0)]
+    assert budget.navigation_count == 2
