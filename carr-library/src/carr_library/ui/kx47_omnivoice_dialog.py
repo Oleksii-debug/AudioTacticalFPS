@@ -10,17 +10,19 @@ from .research_actions import NativeDialogs
 
 
 def show_omnivoice(studio, toolkit, recording):
+    from .audio_studio import _studio_text
+
     wx, window = studio.wx, studio.dialog
-    fields = NativeDialogs().fields(window, 'Register a local OmniVoice GGUF voice', (
-        ('name', 'Voice name in the voice list', 'Local OmniVoice voice', False),
-        ('folder', 'New folder for this voice revision', 'omnivoice-profile', False),
-        ('transcript', 'Exact transcript in the reference language', '', True),
-        ('languages', 'Target language codes, separated by commas', 'uk, en', False),
-        ('device', 'Local device, CPU or explicit Vulkan device', 'CPU', False),
+    fields = NativeDialogs().fields(window, _studio_text(studio, 'Register a local OmniVoice GGUF voice'), (
+        ('name', _studio_text(studio, 'Voice name in the voice list'), 'Local OmniVoice voice', False),
+        ('folder', _studio_text(studio, 'New folder for this voice revision'), 'omnivoice-profile', False),
+        ('transcript', _studio_text(studio, 'Exact transcript in the reference language'), '', True),
+        ('languages', _studio_text(studio, 'Target language codes, separated by commas'), 'uk, en', False),
+        ('device', _studio_text(studio, 'Local device, CPU or explicit Vulkan device'), 'CPU', False),
     ))
     if fields is None:
         return
-    picker = wx.DirDialog(window, 'Choose a private parent folder separate from the library',
+    picker = wx.DirDialog(window, _studio_text(studio, 'Choose a private parent folder separate from the library'),
                           style=wx.DD_DIR_MUST_EXIST)
     try:
         if picker.ShowModal() != wx.ID_OK:
@@ -32,8 +34,8 @@ def show_omnivoice(studio, toolkit, recording):
     if destination.is_relative_to(store.library_root) or store.library_root.is_relative_to(destination):
         raise ValueError('Keep the private voice profile in a folder separate from the library.')
     check = wx.MessageDialog(window,
-        'Confirm permission for this speaker reference and personal noncommercial use of the local GGUF weights.',
-        'Local voice permission', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+        _studio_text(studio, 'Confirm permission for this speaker reference and personal noncommercial use of the local GGUF weights.'),
+        _studio_text(studio, 'Local voice permission'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
     try:
         if check.ShowModal() != wx.ID_YES:
             return
@@ -53,7 +55,8 @@ def show_omnivoice(studio, toolkit, recording):
             return store.register(manifest, expected_sha256=manifest_sha, cancelled=lease.cancelled)
 
     def finished(profile):
-        studio._message('OmniVoice voice registered. Reload the local voice list and select '
-                        + profile.name + ' for the role. Manifest saved at ' + profile.manifest_path, focus=True)
+        studio._message(_studio_text(studio,
+            'OmniVoice voice registered. Reload the local voice list and select {name} for the role. Manifest saved at {path}',
+            name=profile.name, path=profile.manifest_path), focus=True)
 
     studio._run('Checking and registering the local OmniVoice GGUF profile', work, finished)
