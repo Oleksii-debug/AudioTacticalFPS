@@ -151,10 +151,31 @@ class InferenceWheelTests(unittest.TestCase):
             self.build()
         self.assertFalse(self.output.exists())
 
-    def test_windows_reserved_filename_is_rejected_from_git_index(self):
-        identity = self.git("rev-parse", "HEAD:audiocraft/models/musicgen.py").decode()
-        self.git("update-index", "--add", "--cacheinfo", "100644", identity, "audiocraft/CON.py")
-        self.revision = self.commit(add=False)
+    def test_windows_reserved_filename_is_rejected_from_git_objects(self):
+        identity = self.git("rev-parse", "HEAD:audiocraft/models/musicgen.py")
+        # Windows Git rejects CON.py in its index before our validator runs.
+        # Construct only real Git objects; never create or check out that path.
+        package = self.git("ls-tree", "-z", "HEAD:audiocraft")
+        package += b"100644 blob " + identity + b"\tCON.py\0"
+        package_tree = self.git("mktree", "-z", input=package)
+        roots = []
+        for entry in self.git("ls-tree", "-z", "HEAD").split(b"\0"):
+            if not entry:
+                continue
+            metadata, name = entry.split(b"\t", 1)
+            if name == b"audiocraft":
+                entry = b"040000 tree " + package_tree + b"\taudiocraft"
+            roots.append(entry + b"\0")
+        tree = self.git("mktree", "-z", input=b"".join(roots)).decode("ascii")
+        self.revision = self.git("-c", "user.name=Inference fixture",
+            "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+            "commit-tree", tree, "-p", "HEAD", "-m", "reserved path object fixture").decode("ascii")
+        self.git("update-ref", "HEAD", self.revision)
+        self.assertEqual(self.git("rev-parse", "HEAD:audiocraft/CON.py"), identity)
+        self.assertEqual(
+            {path.relative_to(self.source).as_posix(): path.read_bytes()
+             for path in (self.source / "audiocraft").rglob("*") if path.is_file()},
+            self.package)
         with self.assertRaisesRegex(ValueError, "nonportable archive path"):
             self.build()
         self.assertFalse(self.output.exists())
