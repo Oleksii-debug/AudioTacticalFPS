@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 
-CHILD_BLOB = "b793ffa79f39969debd0602efe4583219da14884"
+CHILD_BLOB = "c8f7bf827e78d432939e3e82a4850a4184a26e8a"
 INPUT_BLOB = "11a5f5076f458813138895a463f3c5464fcd7ccc"
 LOG_LIMIT = 32 * 1024**2
 
@@ -72,6 +72,21 @@ def write(path, value):
         stream.write((json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("utf-8"))
         stream.flush()
         os.fsync(stream.fileno())
+
+
+def failure_tail(path):
+    """Transport only a bounded owned offline child tail as inert JSON text."""
+    record = {"owned_child_log_tail": None, "maximum_tail_bytes": 65536}
+    try:
+        if path.exists():
+            with path.open("rb") as stream:
+                size = os.fstat(stream.fileno()).st_size
+                stream.seek(max(0, size - 65536))
+                raw = stream.read(65536)
+            record.update(log_bytes=size, owned_child_log_tail=raw.decode("utf-8", errors="replace"))
+    except OSError as error:
+        record["tail_error_type"] = type(error).__name__
+    return json.dumps(record, ensure_ascii=True, allow_nan=False).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
 
 
 def main():
@@ -175,6 +190,7 @@ def main():
                 "sha256": hashlib.sha256(args.log.read_bytes()).hexdigest()}
         write(args.receipt, report)
     if failure is not None:
+        print(failure_tail(args.log), flush=True)
         raise failure
 
 

@@ -10,6 +10,7 @@ import argparse
 import errno
 import hashlib
 import importlib.util
+import importlib.machinery
 import inspect
 import json
 import logging
@@ -23,6 +24,7 @@ import stat
 import subprocess
 import sys
 import time
+import types
 
 UPSTREAM = "4762ad7316dcdec20016ab5985fb46a27902204d"
 CONVERTER_BLOB = "2c51b6c42d4c595f779ad22140abd73526af7956"
@@ -110,27 +112,97 @@ def offline(host_netns):
             "native_external_connects": result}
 
 
-def origins(upstream, data):
+def audited_origin(path, prefix, installed, data):
+    path = Path(path).resolve(strict=True)
+    require(path.is_relative_to(prefix), "Native origin escaped the installed prefix.")
+    expected = installed.get(path.relative_to(prefix).as_posix())
+    require(expected is not None and data.regular(path).st_size == expected["bytes"]
+            and data.digest(path) == expected["sha256"], "Native origin is not an audited original wheel member.")
+    return {"path": str(path), "sha256": expected["sha256"]}
+
+
+def native_module_origin(name, module, prefix, installed, data):
+    """Admit only live children registered by the already audited torch._C."""
+    require(isinstance(module, types.ModuleType), "Fileless runtime object is not a module.")
+    chain, current_name, current = [], name, module
+    while "." in current_name:
+        parent_name, _, leaf = current_name.rpartition(".")
+        parent = sys.modules.get(parent_name)
+        require(isinstance(parent, types.ModuleType) and vars(parent).get(leaf) is current
+                and sys.modules.get(current_name) is current,
+                "Fileless native child is not directly registered by its actual parent.")
+        chain.append(current_name)
+        filename = vars(parent).get("__file__")
+        if filename is not None:
+            require(parent_name == "torch._C" and isinstance(filename, str)
+                    and any(filename.endswith(suffix) for suffix in importlib.machinery.EXTENSION_SUFFIXES),
+                    "Fileless child has no exact native-extension owner.")
+            result = audited_origin(filename, prefix, installed, data)
+            result.update(native_extension_parent=parent_name, registered_chain=chain)
+            return result
+        current_name, current = parent_name, parent
+    raise RuntimeError("Unadmitted fileless runtime module.")
+
+
+def vf_module_origin(module, prefix, installed, data):
+    """Torch2.2.1's explicit Python proxy for its native VariableFunctions."""
+    torch = sys.modules.get("torch")
+    native = sys.modules.get("torch._C")
+    require(isinstance(torch, types.ModuleType) and isinstance(native, types.ModuleType)
+            and vars(torch).get("_C") is native and vars(torch).get("_VF") is module
+            and sys.modules.get("torch._VF") is module and isinstance(module, types.ModuleType),
+            "The exact Torch VF proxy is not registered by its real parents.")
+    cls = type(module)
+    require(cls.__name__ == "VFModule" and cls.__module__ == "torch._VF"
+            and vars(module).get("vf") is vars(native).get("_VariableFunctions")
+            and vars(native).get("_VariableFunctions") is not None,
+            "The Torch VF proxy differs from its native function owner.")
+    torch_file = vars(torch).get("__file__")
+    require(isinstance(torch_file, str), "Torch package origin is missing.")
+    source = Path(torch_file).resolve(strict=True).parent / "_VF.py"
+    source_record = audited_origin(source, prefix, installed, data)
+    for name in ("__init__", "__getattr__"):
+        method = vars(cls).get(name)
+        require(isinstance(method, types.FunctionType) and method.__module__ == "torch._VF"
+                and Path(method.__code__.co_filename).resolve(strict=True) == source
+                and method.__globals__.get("torch") is torch,
+                "The exact VF proxy method source or native binding changed.")
+    filename = vars(native).get("__file__")
+    require(isinstance(filename, str)
+            and any(filename.endswith(suffix) for suffix in importlib.machinery.EXTENSION_SUFFIXES),
+            "The VF function owner is not the audited native extension.")
+    return {"python_proxy": "torch._VF.VFModule", "source": source_record,
+            "native_extension": audited_origin(filename, prefix, installed, data)}
+
+
+def origins(upstream, data, installed_inventory):
     expected = {"torch", "numpy", "transformers", "safetensors", "tokenizers", "sentencepiece",
                 "huggingface_hub", "jinja2", "yaml", "tqdm", "packaging", "regex", "fsspec",
                 "sympy", "networkx", "requests", "certifi", "urllib3", "charset_normalizer", "idna", "filelock"}
     prefix, gguf_root = Path(sys.prefix).resolve(strict=True), upstream / "gguf-py"
+    installed = {Path(item["path"]).as_posix(): item for item in installed_inventory["installed_files"]}
     result = {}
     for name, module in sorted(sys.modules.items()):
         top = name.split(".")[0]
         if top not in expected and top != "gguf" and not name.startswith("google.protobuf"):
             continue
         allowed_root = gguf_root if top == "gguf" else prefix
-        path = getattr(module, "__file__", None)
+        if name == "torch._VF":
+            result[name] = vf_module_origin(module, prefix, installed, data)
+            continue
+        path = vars(module).get("__file__")
         if path:
             location = Path(path).resolve(strict=True)
             require(location.is_relative_to(allowed_root), "Source-shadowed conversion import: " + name)
             result[name] = {"path": str(location), "sha256": data.digest(location)}
         else:
-            paths = [Path(item).resolve(strict=True) for item in getattr(module, "__path__", ())]
-            require(paths and all(item.is_relative_to(allowed_root) for item in paths),
-                    "Source-shadowed conversion namespace: " + name)
-            result[name] = {"namespace_paths": [str(item) for item in paths]}
+            paths = [Path(item).resolve(strict=True) for item in vars(module).get("__path__", ())]
+            if paths:
+                require(all(item.is_relative_to(allowed_root) for item in paths),
+                        "Source-shadowed conversion namespace: " + name)
+                result[name] = {"namespace_paths": [str(item) for item in paths]}
+            else:
+                result[name] = native_module_origin(name, module, prefix, installed, data)
     return result
 
 
@@ -305,12 +377,12 @@ def main():
         args.metadata_sha256 = METADATA_SHA256
         report["installed_before"] = data.audit(args, wheels)
         namespace, report["framework_preflight"] = frameworks(args.upstream)
-        report["loaded_origins_before"] = origins(args.upstream, data)
+        report["loaded_origins_before"] = origins(args.upstream, data, report["installed_before"])
         if args.mode == "convert":
             report["conversion"] = convert(args, namespace, metadata, assets, data)
         else:
             require(args.inputs is None and args.output is None, "Preflight never acquires or opens model weights.")
-        report["loaded_origins_after"] = origins(args.upstream, data)
+        report["loaded_origins_after"] = origins(args.upstream, data, report["installed_before"])
         report["installed_after"] = data.audit(args, wheels)
         report["source_after"] = source_identity(args.upstream, data)
         require(report["installed_before"] == report["installed_after"]

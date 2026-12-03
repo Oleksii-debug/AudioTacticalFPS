@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import unittest
 import zipfile
 from unittest.mock import patch
@@ -251,6 +252,124 @@ class Qwen3ConversionContracts(unittest.TestCase):
                     with patch.object(data.sys, "prefix", str(prefix)), patch.object(data.sysconfig, "get_path", return_value=str(site)):
                         with self.assertRaisesRegex(RuntimeError, "top-level RECORD"):
                             data.audit(args, rows)
+
+    def _native_origin_fixture(self, root):
+        prefix = root / "prefix"
+        package = prefix / "torch"
+        package.mkdir(parents=True)
+        init = package / "__init__.py"
+        init.write_bytes(b"# synthetic package origin\n")
+        extension = package / ("_C" + converter.importlib.machinery.EXTENSION_SUFFIXES[0])
+        extension.write_bytes(b"synthetic immutable native-origin witness; never imported")
+        torch = types.ModuleType("torch")
+        torch.__file__ = str(init)
+        native = types.ModuleType("torch._C")
+        native.__file__ = str(extension)
+        native._VariableFunctions = object()
+        child = types.ModuleType("torch._C._autograd")
+        nested = types.ModuleType("torch._C._autograd.profiler")
+        torch._C, native._autograd, child.profiler = native, child, nested
+        modules = {"torch": torch, "torch._C": native, child.__name__: child, nested.__name__: nested}
+        installed = {path.relative_to(prefix).as_posix(): {"path": path.relative_to(prefix).as_posix(),
+                     "bytes": path.stat().st_size, "sha256": data.digest(path)} for path in (init, extension)}
+        return prefix, package, modules, installed, child, nested
+
+    def test_registered_native_children_anchor_to_original_extension_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            prefix, _, modules, installed, child, nested = self._native_origin_fixture(Path(temporary))
+            with patch.object(converter, "sys", Namespace(modules=modules, prefix=str(prefix))):
+                direct = converter.native_module_origin(child.__name__, child, prefix, installed, data)
+                deep = converter.native_module_origin(nested.__name__, nested, prefix, installed, data)
+            self.assertEqual("torch._C", direct["native_extension_parent"])
+            self.assertEqual([child.__name__], direct["registered_chain"])
+            self.assertEqual([nested.__name__, child.__name__], deep["registered_chain"])
+            self.assertEqual(data.digest(Path(direct["path"])), direct["sha256"])
+
+    def test_unbound_nonmodule_nonextension_and_unhashed_native_origins_refuse(self):
+        for case in ("unbound", "nonmodule", "nonextension", "outside", "changed"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                prefix, package, modules, installed, child, _ = self._native_origin_fixture(root)
+                selected = child
+                if case == "unbound":
+                    selected = types.ModuleType(child.__name__)
+                    modules[child.__name__] = selected
+                elif case == "nonmodule":
+                    selected = Namespace()
+                elif case == "nonextension":
+                    source = package / "ordinary.py"
+                    source.write_bytes(b"# ordinary Python cannot own native child modules\n")
+                    modules["torch._C"].__file__ = str(source)
+                elif case == "outside":
+                    outside = root / ("outside" + converter.importlib.machinery.EXTENSION_SUFFIXES[0])
+                    outside.write_bytes(b"outside witness")
+                    modules["torch._C"].__file__ = str(outside)
+                else:
+                    installed[next(key for key in installed if "_C." in key)]["sha256"] = "0" * 64
+                with patch.object(converter, "sys", Namespace(modules=modules, prefix=str(prefix))):
+                    with self.assertRaises(RuntimeError):
+                        converter.native_module_origin(child.__name__, selected, prefix, installed, data)
+
+    def test_exact_vf_proxy_requires_python_source_and_native_function_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            prefix, package, modules, installed, _, _ = self._native_origin_fixture(Path(temporary))
+            source = package / "_VF.py"
+            source.write_text(
+                "class VFModule(types.ModuleType):\n"
+                "    def __init__(self, name):\n"
+                "        super().__init__(name)\n"
+                "        self.vf = torch._C._VariableFunctions\n"
+                "    def __getattr__(self, attr):\n"
+                "        return getattr(self.vf, attr)\n", encoding="utf-8")
+            namespace = {"__name__": "torch._VF", "types": types, "torch": modules["torch"]}
+            exec(compile(source.read_bytes(), str(source), "exec"), namespace)
+            proxy = namespace["VFModule"]("torch._VF")
+            modules["torch._VF"] = modules["torch"]._VF = proxy
+            installed["torch/_VF.py"] = {"path": "torch/_VF.py", "bytes": source.stat().st_size, "sha256": data.digest(source)}
+            with patch.object(converter, "sys", Namespace(modules=modules, prefix=str(prefix))):
+                result = converter.vf_module_origin(proxy, prefix, installed, data)
+                self.assertEqual("torch._VF.VFModule", result["python_proxy"])
+                self.assertEqual(data.digest(source), result["source"]["sha256"])
+                original = proxy.vf
+                proxy.vf = object()
+                with self.assertRaisesRegex(RuntimeError, "native function owner"):
+                    converter.vf_module_origin(proxy, prefix, installed, data)
+                proxy.vf = original
+                type(proxy).__getattr__ = lambda self, name: None
+                with self.assertRaisesRegex(RuntimeError, "method source"):
+                    converter.vf_module_origin(proxy, prefix, installed, data)
+
+    def test_ordinary_file_and_namespace_origin_checks_stay_inside_prefix(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            prefix = root / "prefix"
+            package = prefix / "numpy"
+            package.mkdir(parents=True)
+            source = package / "__init__.py"
+            source.write_bytes(b"# ordinary fixture\n")
+            module = types.ModuleType("numpy")
+            module.__file__ = str(source)
+            with patch.object(converter, "sys", Namespace(modules={"numpy": module}, prefix=str(prefix))):
+                result = converter.origins(root, data, {"installed_files": []})
+                self.assertEqual(data.digest(source), result["numpy"]["sha256"])
+                del module.__file__
+                module.__path__ = [str(package)]
+                self.assertEqual([str(package)], converter.origins(root, data, {"installed_files": []})["numpy"]["namespace_paths"])
+                module.__path__ = [str(root)]
+                with self.assertRaisesRegex(RuntimeError, "namespace"):
+                    converter.origins(root, data, {"installed_files": []})
+
+    def test_failed_child_tail_is_bounded_json_not_workflow_commands(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "child.log"
+            path.write_bytes(b"A" * 70000 + b"\n::error::not a workflow command\n##[warning]inert\n")
+            encoded_tail = owner.failure_tail(path)
+            self.assertNotIn("::", encoded_tail)
+            self.assertNotIn("##[", encoded_tail)
+            result = json.loads(encoded_tail)
+            self.assertEqual(path.stat().st_size, result["log_bytes"])
+            self.assertLessEqual(len(result["owned_child_log_tail"].encode()), 65536)
+            self.assertTrue(result["owned_child_log_tail"].endswith("##[warning]inert\n"))
 
 
 if __name__ == "__main__":
