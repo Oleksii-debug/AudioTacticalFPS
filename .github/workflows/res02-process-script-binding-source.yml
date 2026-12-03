@@ -1,0 +1,110 @@
+name: RES-02 script-synth-PCM portable source contracts
+
+on:
+  push:
+    branches:
+      - verification/res02-process-script-binding-source-20261203
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-process-script-binding-source-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PIP_NO_INDEX: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} / complete 140 portable contracts
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve exact source bytes before checkout
+        run: git config --global core.autocrlf false
+      - name: Check out the verification controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181403ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: verification
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the immutable process-script-binding source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181403ba90b1
+        with:
+          ref: e327f99f420f69f38123230a105a6fd94e975614
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Create a fresh standard-library-only interpreter
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import os
+          from pathlib import Path
+          import platform
+          import sys
+          import venv
+          expected = (3, 11, 9) if sys.platform == 'win32' else (3, 11, 18)
+          if (sys.platform not in ('win32', 'linux')
+                  or platform.python_implementation() != 'CPython'
+                  or sys.version_info[:3] != expected
+                  or sys.maxsize != 2**63 - 1
+                  or platform.machine().lower() not in ('amd64', 'x86_64')):
+              raise SystemExit('The source interpreter differs from its explicit OS/x64 pin.')
+          root = Path(os.environ['RUNNER_TEMP']) / 'process-script-binding-source-runtime'
+          if root.exists():
+              raise SystemExit('The source runtime directory must be fresh.')
+          venv.EnvBuilder(with_pip=False, system_site_packages=False).create(root)
+          executable = root / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PROCESS_SCRIPT_BINDING_SOURCE_PYTHON=' + executable.as_posix() + '\n')
+          PY
+      - name: Compile complete files and require all six modules with 140 zero-skip methods
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          "$PROCESS_SCRIPT_BINDING_SOURCE_PYTHON" -I -B -X utf8 \
+            verification/carr-library/scripts/qualify_process_script_binding_source.py \
+            --source "$GITHUB_WORKSPACE/source" \
+            --evidence "$RUNNER_TEMP/process-script-binding-source-evidence" \
+            --control-commit "$GITHUB_SHA"
+      - name: Optionally upload original logs already retained in primary output
+        id: original_artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: process-script-binding-source-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/process-script-binding-source-evidence
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record optional artifact retention separately from source verdict
+        if: always()
+        env:
+          ARTIFACT_RETENTION_OUTCOME: ${{ steps.original_artifact.outcome }}
+        run: |
+          printf 'PROCESS_SCRIPT_BINDING_ARTIFACT_RETENTION {"optional":true,"outcome":"%s","source_verdict_authority":"PROCESS_SCRIPT_BINDING_SOURCE_QUALIFICATION in original primary log"}\n' "$ARTIFACT_RETENTION_OUTCOME"
