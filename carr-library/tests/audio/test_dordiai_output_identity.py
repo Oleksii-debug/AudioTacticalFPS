@@ -10,7 +10,7 @@ import pytest
 
 from carr_library.audio.engines import DordiaiVoicesEngine
 from carr_library.audio.model_manifest import ModelManifestError
-from test_dordiai_discovery import installed, write_manifest
+from tests.audio.test_dordiai_discovery import installed, write_manifest
 
 
 WORKER = '''
