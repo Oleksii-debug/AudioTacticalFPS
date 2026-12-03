@@ -264,7 +264,9 @@ class TranscriptionDialog:
         row = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (('files', 'Add audio/video &files...'), ('folder', 'Add fol&der...'),
                             ('remove', '&Remove selected input'), ('manifest', 'Choose runtime &manifest...'),
-                            ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...')):
+                            ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...'),
+                            ('package_install', 'Install recognition package... (&Z)'),
+                            ('package_select', 'Select installed recognition package... (&Y)')):
             button = wx.Button(body, label=self._t(label))
             button.SetName(accessible_caption(self._t(label)).replace('...', ''))
             self.buttons[name] = button
@@ -342,6 +344,7 @@ class TranscriptionDialog:
     def _bind(self):
         handlers = dict(files=self.add_files, folder=self.add_folder, remove=self.remove_source,
             manifest=self.choose_manifest, profiles=self.choose_profile, engine_settings=self.engine_settings,
+            package_install=self.install_recognition_package, package_select=self.select_recognition_package,
             new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,
             prepare=self.prepare, start=self.start, pause=self.pause, resume=self.resume,
             stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading,
@@ -376,7 +379,7 @@ class TranscriptionDialog:
         for name in ('files', 'folder'):
             self.buttons[name].Enable(editable)
         self.buttons['remove'].Enable(editable and self.source_list.GetSelection() >= 0)
-        for name in ('manifest', 'profiles', 'engine_settings'):
+        for name in ('manifest', 'profiles', 'engine_settings', 'package_install', 'package_select'):
             self.buttons[name].Enable(idle)
         for name in ('new', 'refresh', 'historical', 'subtitle_open'):
             self.buttons[name].Enable(idle)
@@ -439,6 +442,126 @@ class TranscriptionDialog:
             self.sources = self.sources[:index] + self.sources[index + 1:]
             self.source_list.SetItems(list(self.sources))
             self.controls()
+
+    def _package_consent(self, message):
+        from .studio_dialog_language import localize_dialog_buttons
+        wx = self.wx
+        confirmation = wx.MessageDialog(self.dialog, self._t(message),
+            self._t('Local recognition package'), style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+        try:
+            localize_dialog_buttons(confirmation, self.frame, wx)
+            return confirmation.ShowModal() == wx.ID_YES
+        finally:
+            confirmation.Destroy()
+
+    def _package_progress(self, row):
+        import time
+        from ..progress import report_progress
+        labels = {'checking': 'Checking recognition archive', 'extracting': 'Installing recognition files',
+                  'verifying': 'Verifying recognition runtime', 'registering': 'Registering local recognition'}
+        phase = row['phase']
+        now = time.monotonic()
+        previous = getattr(self, '_package_progress_stamp', None)
+        if (previous is not None and previous[0] == phase and now - previous[1] < 0.2
+                and row['completed'] != row['total']):
+            return
+        self._package_progress_stamp = phase, now
+        message = self._t(labels[phase])
+        if row['total'] is not None:
+            message = self._t('{phase}: {completed} of {total} bytes.',
+                              phase=message, completed=row['completed'], total=row['total'])
+        report_progress(phase=message, message=message)
+        self.wx.CallAfter(self._package_progress_display, self.session.generation, message)
+
+    def _package_progress_display(self, generation, message):
+        if (not self.session.closed and self.session.current() and self.session.busy
+                and generation == self.session.generation):
+            self.report(message)
+
+    def _selected_package(self, result):
+        self.session.guard()
+        profile = result['profile']
+        self.runtime_profile = profile.id, profile.manifest_sha256
+        self.manifest_path = profile.manifest_path
+        self.manifest.ChangeValue(self.manifest_path)
+        if self.current_job is None:
+            apply_settings(self.fields, result['settings'])
+            self.runtime_identity.ChangeValue(profile.manifest_sha256)
+        self.controls()
+        self.report(self._t('Selected {name}. The local package is ready; prepare and review a job before choosing Start.',
+                            name=profile.name))
+
+    def install_recognition_package(self, event=None):
+        if self.session.busy:
+            return
+        from .. import local_transcription_setup as setup
+        from ..audio.paths import filename_component
+        from .research_actions import NativeDialogs
+        wx = self.wx
+        try:
+            picker = wx.FileDialog(self.dialog, self._t('Choose the supplied recognition ZIP'),
+                wildcard=self._t('Recognition package (*.zip)|*.zip'),
+                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                if picker.ShowModal() != wx.ID_OK:
+                    return
+                archive = Path(picker.GetPath())
+            finally:
+                picker.Destroy()
+            folder = wx.DirDialog(self.dialog, self._t('Choose the parent folder for the recognition installation'),
+                                  style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+            try:
+                if folder.ShowModal() != wx.ID_OK:
+                    return
+                parent = Path(folder.GetPath())
+            finally:
+                folder.Destroy()
+            name = NativeDialogs().text(self.dialog, self._t('Local recognition package'),
+                self._t('Name of the new recognition folder'), value='local-recognition')
+            if name is None:
+                return
+            filename_component(name)
+            if not self._package_consent('Install and register this local recognition package for this library? '
+                                         'Start recognition separately after reviewing a prepared job.'):
+                return
+            self.session.guard()
+            settings = settings_from_controls(self.fields, translate=self._t)
+            self._package_progress_stamp = None
+            self.session.submit(self._t('Installing the qualified local recognition package'),
+                lambda: setup.install_package(archive, parent / name, self.root, approved=True,
+                    settings=settings, name=self._t('Local recognition (Small)'),
+                    cancelled=self.session.stopped, progress=self._package_progress),
+                self._selected_package, kind='install')
+        except Exception as exc:
+            self.report(_error_text(exc, self._t))
+
+    def select_recognition_package(self, event=None):
+        if self.session.busy:
+            return
+        from .. import local_transcription_setup as setup
+        wx = self.wx
+        try:
+            picker = wx.DirDialog(self.dialog, self._t('Choose the installed recognition folder'),
+                                  style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+            try:
+                if picker.ShowModal() != wx.ID_OK:
+                    return
+                root = Path(picker.GetPath())
+            finally:
+                picker.Destroy()
+            if not self._package_consent('Select and register this local recognition package for this library? '
+                                         'Start recognition separately after reviewing a prepared job.'):
+                return
+            self.session.guard()
+            settings = settings_from_controls(self.fields, translate=self._t)
+            self._package_progress_stamp = None
+            self.session.submit(self._t('Selecting the qualified local recognition package'),
+                lambda: setup.select_installed(root, self.root, approved=True,
+                    settings=settings, name=self._t('Local recognition (Small)'),
+                    cancelled=self.session.stopped, progress=self._package_progress),
+                self._selected_package, kind='review')
+        except Exception as exc:
+            self.report(_error_text(exc, self._t))
 
     def choose_manifest(self, event=None):
         if self.session.busy:
