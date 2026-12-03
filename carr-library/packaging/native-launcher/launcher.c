@@ -186,8 +186,6 @@ static int run(void) {
                 return fail(RL_PATH_ERROR, L"The local model paths exceed the Windows limit.");
         }
         if (mode == 1 && !rl_arg(command, CAP, &used, L"--self-test")) return RL_PATH_ERROR;
-        if (mode == 0 && (!rl_arg(command, CAP, &used, L"--ui-language") ||
-                          !rl_arg(command, CAP, &used, L"uk"))) return RL_PATH_ERROR;
     }
     if (!run_child(python, 0, &exit_code))
         return fail(RL_PROCESS_ERROR, L"The installed application could not start. Keep this program folder and run the installation check; your research data has not been removed.");
