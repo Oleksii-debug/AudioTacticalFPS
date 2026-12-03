@@ -397,6 +397,15 @@ def reconstruct(args):
     raw, manifest, supplied = _profile(kit, verifier, payload)
     native = module("resonance_online_native", payload / "tools/native-setup/setup_local_native.py",
                     kit["files"]["payload/tools/native-setup/setup_local_native.py"])
+    if args.core_output is None and args.output is None and args.report is None:
+        existing = native._installed(payload, raw, manifest, verifier)
+        if existing is not None:
+            if not native._completion(existing, verifier):
+                raise ValueError("The recorded installation is incomplete; its files were retained.")
+            print("This exact Resonance version is already installed: " + str(existing), flush=True)
+            print("Open Resonance from the Start menu.", flush=True)
+            return dict(schema=1, status="ALREADY_INSTALLED", source_commit=kit["source_commit"],
+                        manifest_sha256=kit["manifest_sha256"], installed_root=str(existing))
     local = os.environ.get("LOCALAPPDATA")
     if not local or not Path(local).is_absolute():
         raise ValueError("Windows did not provide an absolute LOCALAPPDATA path.")
@@ -498,8 +507,7 @@ def reconstruct(args):
                   exact_core_reconstruction="PASS", setup_decoder_pe=decoder_imports,
                   native_setup_report=str(report), kit_unchanged="PASS")
     verify_kit(kit_root)
-    with online_report.open("xb") as stream:
-        stream.write(encoded(result))
+    native._write_json(online_report, result)
     print("Resonance is installed. Use the Resonance shortcut in the Start menu.", flush=True)
     print(json.dumps(result, ensure_ascii=False))
     return result
