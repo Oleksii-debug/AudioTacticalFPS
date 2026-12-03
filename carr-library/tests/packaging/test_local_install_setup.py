@@ -369,10 +369,10 @@ def composition(base, tmp_path, monkeypatch):
             raise RuntimeError("Injected " + stage + " failure")
         if stage == "native-prepare":
             prepare = load("prepare_native_runtime", base / "tools/install-setup/prepare_native_runtime.py")
-            prepare.prepare(Path(arguments[-3]), Path(arguments[-1]))
+            prepare.main([str(value) for value in arguments[6:]])
         elif stage == "native-attach":
             attach = load("add_native_runtime", base / "tools/install-setup/add_native_runtime.py")
-            attach.attach_runtime(base, work / "native-runtime", output / "bundle")
+            attach.main([str(value) for value in arguments[6:]])
         elif stage == "offline-install":
             target = output / "bundle/.venv"
             (target / "Scripts").mkdir(parents=True)

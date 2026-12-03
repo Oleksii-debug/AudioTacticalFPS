@@ -459,7 +459,7 @@ def _install(plan, output, *, with_audio=False):
              stage="native-prepare", work=work, factory=factory, receipt=report)
         _unchanged(plan)
         _run([helper_python, "-I", "-B", "-X", "utf8", root / (PREFIX + "add_native_runtime.py"),
-              "--bundle", root, "--runtime", prepared, "--output", bundle],
+              "--bundle", root, "--native-runtime", prepared, "--output", bundle],
              stage="native-attach", work=work, factory=factory, receipt=report)
         installer.verify(bundle)
         attached = installer._manifest(bundle)
