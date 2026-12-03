@@ -1,8 +1,8 @@
 # HPLT source contracts before public weights
 
-The source receiver qualifies exact candidate **272a99082b3487ef4a8724b039acf0cc98dbda85**, full tree **38c4234264cd866e89f638db5a6137bdbd88509c**. Its application implementation remains **0b27803b2fce1f5b19f05d207a040ceb7c72d724** from the composed d3 source. The candidate adds an explicit HPLT qualification path and leaves saved/default providers, existing Qwen/MADLAD choices and the frozen bilingual corpus unchanged.
+The source receiver qualifies exact candidate **e132e4c99a66b2941668d6d960fcfe0a83be4fb6**, full tree **e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76**. Its application implementation remains **0b27803b2fce1f5b19f05d207a040ceb7c72d724** from the composed d3 source. The candidate adds an explicit HPLT qualification path and leaves saved/default providers, existing Qwen/MADLAD choices and the frozen bilingual corpus unchanged.
 
-This control contains one source-only Linux/Windows matrix on the unique push branch verification/res09-hplt-contracts-20261203. It has no pull-request, manual, create or workflow-run trigger. All 62 inherited workflow blobs were read and their actual trigger declarations checked; none matches that branch. The source branch was independently re-read at its original control e98745e9007fe4d92ebb1eb4c7d7638dab1194c7 and its exact-head open-PR query returned an empty list at the time recorded in receiver-audit.json. Those mutable observations must be repeated immediately before publishing this reviewed fast-forward. The receiver trigger and all62 inherited workflow blobs are unchanged.
+This control contains one source-only Linux/Windows matrix on the unique push branch verification/res09-hplt-contracts-20261203. It has no pull-request, manual, create or workflow-run trigger. All 62 inherited workflow blobs were read and their actual trigger declarations checked; none matches that branch. The source branch was independently re-read at control 3845d6c3426b76c2aca92e54f23b6e3ac7ae145f and its exact-head open-PR query returned an empty list at the time recorded in receiver-audit.json. Those mutable observations must be repeated immediately before publishing this reviewed fast-forward. The receiver trigger and all62 inherited workflow blobs are unchanged.
 
 ## Exact scope and environment
 
@@ -37,3 +37,21 @@ The original control e98745e9007fe4d92ebb1eb4c7d7638dab1194c7 selected bb24eb674
 The corrected product admits only the complete, already-reviewed converter Git blob in LF or uniform CRLF representation. Mixed line endings, lone CR and every non-newline content edit still refuse. It records the actual raw Git blob, SHA256 and observed line-ending representation separately from the pinned reviewed identity. The existing converter/vocabulary method tests both representations and content refusals; the full required count remains28.
 
 This rebound control changes only the product commit/tree literals and the corresponding audit/documentation. The unchanged dependencies, strict runner, source identities, branch trigger, deadlines and all model-quality boundaries remain in force. The new product's parsing and28-method execution remain NOT_RUN until this exact receiver runs; the original Linux result is not transferred to it. No model weights or application distribution were acquired by either source gate.
+
+
+## Observed NPZ spelling correction
+
+The previous source control 3845 qualified product 272a on both OS with 28 passed,
+zero failures/skips per OS. Actual runtime control dd4 then passed its own 28+6
+gates and stopped before conversion because the raw config descriptor was
+not admitted. Metadata-only run 47116681761 subsequently authenticated both
+complete original NPZs and observed exactly `<i1` for their 1298-byte config;
+each has one terminal NUL. Full original evidence is preserved at
+8822fe1299db5272e3a4fbf9e8120de50ce951b3.
+
+This rebind selects only the three-path observed-format correction. Config
+`<i1` is compared to NumPy's loaded `|i1` while the original header is retained.
+The complete 28 inventory, models, tokenizer, dependency locks, corpus, strict
+runner, deadlines and receiver triggers stay unchanged. No earlier result is
+transferred to this candidate. Its own source execution remains NOT_RUN at
+preparation; model conversion and language quality remain unqualified.

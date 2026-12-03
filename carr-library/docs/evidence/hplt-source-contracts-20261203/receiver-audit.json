@@ -1,16 +1,16 @@
 {
   "schema": "res09-hplt-source-receiver-audit/1",
   "scope": "Static full-workflow/trigger review; no execution qualification",
-  "observed_utc": "2026-12-03 12:31:43 UTC",
+  "observed_utc": "2026-12-03 13:40:21 UTC",
   "product": {
-    "commit": "272a99082b3487ef4a8724b039acf0cc98dbda85",
-    "tree": "38c4234264cd866e89f638db5a6137bdbd88509c",
+    "commit": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+    "tree": "e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76",
     "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724"
   },
   "branch": "verification/res09-hplt-contracts-20261203",
   "branch_api": {
     "ref": "refs/heads/verification/res09-hplt-contracts-20261203",
-    "sha": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+    "sha": "3845d6c3426b76c2aca92e54f23b6e3ac7ae145f",
     "required_update": "fast-forward only after review"
   },
   "open_pull_requests": [],
@@ -808,8 +808,8 @@
   "matching_new_push": [
     ".github/workflows/res09-hplt-contracts.yml"
   ],
-  "new_workflow_sha256": "2a0d4a8db3683002d78dba5a332819d1d804b7a9e2233b9b418fe49eb620a23d",
-  "new_driver_sha256": "aa0658ec6038c32c2430f5d2d3179870c7959659320965b04487a4933590436a",
+  "new_workflow_sha256": "6915437648c30ddf425853278492bad2e3e82ec32e4e1d1f6d252bacaa7c39ff",
+  "new_driver_sha256": "4a0ff411840696a899d6fa6c5b32183bf722d57499785b1a5636fc8444d23679",
   "source_modules": {
     "tests/packaging/test_res09_hplt_models.py": 12,
     "tests/assistant/test_res09_hplt_worker.py": 7,
@@ -833,8 +833,8 @@
     "numeric_runtime_lock_sha256": "db34089deb2556b93552564fd7ef83e5d3e01603e7d9f838b288599b256869e2",
     "application_distribution_installed": false
   },
-  "publication": "UNREFERENCED_CONTROL_UPDATE; require expected branch e98745e9007fe4d92ebb1eb4c7d7638dab1194c7 and no open PR immediately before publication.",
-  "rebound_parent": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+  "publication": "UNREFERENCED_CONTROL_UPDATE; require expected branch 3845d6c3426b76c2aca92e54f23b6e3ac7ae145f and no open PR immediately before publication.",
+  "rebound_parent": "3845d6c3426b76c2aca92e54f23b6e3ac7ae145f",
   "original_attempt": {
     "run": 47103865019,
     "control": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
@@ -854,5 +854,27 @@
     },
     "proof_commit": "ad16caf52c682f48677be89b8c0ca2f9e69d3436"
   },
-  "correction": "Only complete pinned converter source with LF or uniform CRLF is admitted; raw source identities remain recorded. No model, corpus, dependency, threshold, count or trigger change."
+  "correction": "Only the observed special:model.yml <i1 header spelling is admitted, with exact NumPy |i1 comparison; raw descriptor, single NUL and all tensor gates remain. No model, corpus, dependency, threshold, count or trigger change.",
+  "prior_source": {
+    "run": 47107061949,
+    "control": "3845d6c3426b76c2aca92e54f23b6e3ac7ae145f",
+    "product": "272a99082b3487ef4a8724b039acf0cc98dbda85",
+    "linux": "28_PASS_0_FAIL_0_SKIP",
+    "windows": "28_PASS_0_FAIL_0_SKIP",
+    "proof_commit": "129f027883f9a7d1b2420d842aa6f89c56f18a93"
+  },
+  "observed_format": {
+    "run": 47116681761,
+    "job": 144289428868,
+    "source": "63b315094cc91e81aecfcb0ecbd723c27f6fecfc",
+    "evidence_commit": "8822fe1299db5272e3a4fbf9e8120de50ce951b3",
+    "each_archive_members": 255,
+    "float32_tensors": 254,
+    "config_descr": "<i1",
+    "config_bytes": 1298,
+    "config_sha256": "bc5585b2e35df4df3db6dce53dcde1bdb66c2ea468fbabc6c4d254403b336ab6",
+    "terminal_nul_count": 1,
+    "array_load": "NOT_RUN",
+    "conversion": "NOT_RUN"
+  }
 }
