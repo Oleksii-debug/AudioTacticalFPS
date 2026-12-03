@@ -137,7 +137,7 @@ jobs:
           '@
           $verify | & $env:OMNI_CPU_PYTHON -I -B -X utf8 - | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'runtime.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require all 142 source contracts before any artifact or model acquisition
+      - name: Require all 148 source contracts before any artifact or model acquisition
         timeout-minutes: 12
         run: |
           $ErrorActionPreference = 'Stop'

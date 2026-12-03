@@ -32,6 +32,7 @@ if str(HERE) not in sys.path:
 import prepare_res02_omnivoice_cpu as producer
 import prepare_res02_omnivoice_models as models
 import res02_omnivoice_reader_probe as reader
+import res02_omnivoice_cpu_phases as phases
 from res02_omnivoice_cpu_abi import verify_layout
 from res02_omnivoice_cpu_pe import inspect_file, require_runtime
 
@@ -70,9 +71,9 @@ TEXT = 'На горі стоїть ста́рий за́мок. На дверя�
 CONTRACTS = (
     ('tests/packaging/test_res02_omnivoice_cpu_producer.py', 39),
     ('tests/packaging/test_res02_omnivoice_models.py', 22),
-    ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 27),
+    ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 32),
     ('tests/reader/test_res02_omnivoice_reader_probe.py', 26),
-    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 28),
+    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 29),
 )
 
 
@@ -107,7 +108,8 @@ def binding(product, control_commit):
             'Model and inference consumers must select the same compiled source.')
     admitted = models._admit(product, control_commit)
     for name in ('qualify_res02_omnivoice_cpu_inference.py',
-                 'res02_omnivoice_cpu_inference_worker.py'):
+                 'res02_omnivoice_cpu_inference_worker.py',
+                 'res02_omnivoice_cpu_phases.py'):
         reader.checked_source(admitted.control, HERE / name)
     return admitted
 
@@ -518,6 +520,30 @@ def owned_command(arguments, *, output, label, watch, seconds, check, helpers=No
     return result, row
 
 
+def observed_inference(arguments, *, output, target, check, observation):
+    """Inspect durable worker phases only after the existing owner has settled."""
+    first, result, command = None, None, None
+    phase_log = output / 'omnivoice-phase.log'
+    try:
+        result, command = owned_command(arguments, output=output,
+            label='omnivoice-inference', watch=(target, phase_log), seconds=600, check=check)
+    except BaseException as error:
+        first = error
+    try:
+        actual = phases.observe(phase_log)
+        observation.update(actual)
+        producer.write_json(output / 'omnivoice-phase-observation.json', actual)
+        print('OMNI_NATIVE_PHASES ' + json.dumps(actual, ensure_ascii=True, sort_keys=True), flush=True)
+        if first is None:
+            require(actual['completed'] is True,
+                    'The successful native command lacks its completed phase observation.')
+    except BaseException as error:
+        first = retain(first, error, 'Durable native phase observation also failed')
+    if first is not None:
+        raise first
+    return result, command
+
+
 def prepare_media(admitted, work, output, check):
     from carr_library.audio import runtime
     archive = work / 'ffmpeg-original.zip'
@@ -636,9 +662,10 @@ def qualify(args):
                     '--dll-sha256', native_before['builds']['build-a']['artifact']['sha256'],
                     '--reference-sha256', reference_row['sha256'],
                     '--request-file', str(request_path), '--request-sha256', request_row['sha256'],
-                    '--seconds', '600']
-                result, report['native_command'] = owned_command(arguments, output=output,
-                    label='omnivoice-inference', watch=(target,), seconds=600, check=check)
+                    '--seconds', '600', '--phase-log', str(output / 'omnivoice-phase.log')]
+                report['native_phases'] = {}
+                result, report['native_command'] = observed_inference(arguments, output=output,
+                    target=target, check=check, observation=report['native_phases'])
                 native = checked_json(result.stdout)
                 _, pcm = reader.pcm_snapshot(target, 24000, minimum_seconds=0, maximum_seconds=120)
                 report['native_inference'] = verify_child(native, native_before, reference_row, request_row, pcm)

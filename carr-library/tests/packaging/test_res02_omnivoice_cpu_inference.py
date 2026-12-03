@@ -625,6 +625,50 @@ class OwnedFamilyTests(TempCase):
         self.assertEqual(row['diagnostics'], 'NOT_RETURNED')
 
 
+    def test_durable_phase_observation_follows_settlement_and_preserves_original_timeout(self):
+        for mode in ('observed', 'reader-failed', 'record-exists'):
+            with self.subTest(mode=mode):
+                output = self.root / mode
+                output.mkdir()
+                original = TimeoutError('original unchanged600 second deadline')
+                state, observed = dict(settled=False), {}
+                phase_path = output / 'omnivoice-phase.log'
+                def command(arguments, **kwargs):
+                    self.assertEqual(kwargs['seconds'], 600)
+                    self.assertEqual(kwargs['watch'], (output / 'unused.wav', phase_path))
+                    with probe.phases.PhaseJournal(phase_path, clock=lambda: 1) as journal:
+                        journal.record('worker', 'ENTER')
+                        journal.record('model-initialization', 'ENTER')
+                    state['settled'] = True
+                    raise original
+                real_observer = probe.phases.observe
+                def observe(path):
+                    self.assertTrue(state['settled'])
+                    if mode == 'reader-failed':
+                        raise OSError('secondary retained phase read failed')
+                    return real_observer(path)
+                if mode == 'record-exists':
+                    (output / 'omnivoice-phase-observation.json').write_bytes(b'another owner')
+                with patch.object(probe, 'owned_command', side_effect=command):
+                    with patch.object(probe.phases, 'observe', side_effect=observe):
+                        with self.assertRaises(TimeoutError) as caught:
+                            probe.observed_inference([sys.executable, 'synthetic'],
+                                output=output, target=output / 'unused.wav',
+                                check=lambda: False, observation=observed)
+                self.assertIs(caught.exception, original)
+                if mode == 'observed':
+                    self.assertEqual(observed['status'], 'INCOMPLETE')
+                    self.assertFalse(observed['completed'])
+                    self.assertIn('model-initialization', observed['entered_without_return'])
+                    self.assertEqual(probe.producer.read_json(
+                        output / 'omnivoice-phase-observation.json'), observed)
+                else:
+                    self.assertTrue(any('phase observation' in note for note in original.__notes__))
+                if mode == 'record-exists':
+                    self.assertEqual((output / 'omnivoice-phase-observation.json').read_bytes(),
+                                     b'another owner')
+
+
 class ChildEvidenceTests(unittest.TestCase):
     def fixture(self):
         runtime, reference, request = (dict(bytes=20, sha256='a' * 64),

@@ -14,7 +14,9 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+import json
+import os
 import wave
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -288,6 +290,105 @@ class OwnershipContracts(unittest.TestCase):
             boundary.run(clock=clock)
         self.assertIs(caught.exception, failure)
         self.assertEqual(boundary.events[-3:], ['free-audio', 'free-reference', 'free-context'])
+
+
+class DurablePhaseContracts(unittest.TestCase):
+    def test_real_journal_flushes_entry_before_call_and_records_actual_return(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder).resolve() / 'omnivoice-phase.log'
+            boundary = Boundary()
+            seen = []
+            original = boundary.library.ov_init.side_effect
+            def initialization(pointer):
+                # Read while the real journal descriptor is still open.
+                actual = worker.phases.observe(path)
+                self.assertIn('model-initialization', actual['entered_without_return'])
+                self.assertFalse(actual['completed'])
+                seen.append(actual['records'][-1]['state'])
+                return original(pointer)
+            boundary.library.ov_init.side_effect = initialization
+            with worker.phases.PhaseJournal(path, clock=lambda: 1) as journal:
+                journal.record('worker', 'ENTER')
+                boundary.run(observe=journal.record)
+                journal.record('worker', 'RETURN')
+            actual = worker.phases.observe(path)
+            self.assertEqual(seen, ['ENTER'])
+            self.assertTrue(actual['completed'])
+            self.assertEqual(actual['bytes'], len(path.read_bytes()))
+            self.assertEqual(actual['sha256'], sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(actual['pid'], os.getpid())
+            self.assertEqual(boundary.events, ['init', 'extract', 'synthesize',
+                             'free-audio', 'free-reference', 'free-context'])
+
+    def test_incomplete_or_partial_final_phase_never_becomes_completion(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder).resolve() / 'omnivoice-phase.log'
+            with worker.phases.PhaseJournal(path, clock=lambda: 1) as journal:
+                journal.record('worker', 'ENTER')
+                journal.record('model-initialization', 'ENTER')
+            raw = path.read_bytes()
+            with path.open('ab') as stream:
+                stream.write(b'{"partial":')
+            actual = worker.phases.observe(path)
+            self.assertEqual(actual['status'], 'INCOMPLETE')
+            self.assertFalse(actual['completed'])
+            self.assertEqual(actual['entered_without_return'], ['worker', 'model-initialization'])
+            self.assertEqual(actual['incomplete_tail_bytes'], len(b'{"partial":'))
+            self.assertEqual(path.read_bytes(), raw + b'{"partial":')
+            absent = worker.phases.observe(Path(folder).resolve() / 'absent.log')
+            self.assertEqual(absent['status'], 'NOT_CREATED')
+            self.assertFalse(absent['completed'])
+
+    def test_unknown_changed_identity_reordered_or_oversized_phase_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder).resolve() / 'omnivoice-phase.log'
+            with worker.phases.PhaseJournal(path, clock=lambda: 1) as journal:
+                journal.record('worker', 'ENTER')
+                journal.record('worker', 'RETURN')
+            original = [json.loads(line) for line in path.read_bytes().splitlines()]
+            for index, key, value in ((0, 'phase', 'foreign'), (1, 'pid', os.getpid() + 1),
+                                      (1, 'sequence', 1), (1, 'elapsed_seconds', -1),
+                                      (1, 'state', 'ENTER'), (0, 'schema', True)):
+                changed = [dict(row) for row in original]
+                changed[index][key] = value
+                path.write_text(''.join(json.dumps(row) + '\n' for row in changed), encoding='ascii')
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    worker.phases.observe(path)
+            path.write_bytes(b'x' * (worker.phases.MAX_BYTES + 1))
+            with self.assertRaisesRegex(ValueError, 'byte bound'):
+                worker.phases.observe(path)
+            with self.assertRaisesRegex(ValueError, 'existing phase'):
+                worker.phases.PhaseJournal(path)
+
+    def test_native_failure_stays_primary_when_cleanup_phase_record_also_fails(self):
+        boundary = Boundary()
+        original = RuntimeError('actual boundary model initialization failed')
+        boundary.library.ov_init.side_effect = original
+        rows = []
+        def record(phase, state):
+            rows.append((phase, state))
+            if phase.startswith('free-'):
+                raise OSError('phase disk fault during cleanup')
+        with self.assertRaises(RuntimeError) as caught:
+            boundary.run(observe=record)
+        self.assertIs(caught.exception, original)
+        self.assertIn(('model-initialization', 'ENTER'), rows)
+        self.assertNotIn(('model-initialization', 'RETURN'), rows)
+        self.assertTrue(any('phase disk fault' in note for note in original.__notes__))
+        boundary.library.ov_audio_free.assert_called_once()
+        boundary.library.ov_voice_ref_free.assert_called_once()
+        boundary.library.ov_free.assert_not_called()
+
+    def test_phase_close_failure_preserves_a_native_error_and_attempts_close_once(self):
+        with tempfile.TemporaryDirectory() as folder:
+            journal = worker.phases.PhaseJournal(Path(folder).resolve() / 'omnivoice-phase.log', clock=lambda: 1)
+            original = RuntimeError('native call did not return a result')
+            stream = Mock()
+            stream.close.side_effect = OSError('phase close fault')
+            journal.stream = stream
+            self.assertFalse(journal.__exit__(RuntimeError, original, None))
+            stream.close.assert_called_once()
+            self.assertIn('phase close fault', original.__notes__[0])
 
 
 class LanguageContracts(unittest.TestCase):

@@ -27,6 +27,7 @@ if str(HERE) not in sys.path:
 from res02_omnivoice_cpu_abi import Init, Audio, Reference, Request, native_check
 from prepare_res02_omnivoice_cpu import plain, read_json, closing_primary, unique
 from prepare_res02_omnivoice_models import model_rows
+import res02_omnivoice_cpu_phases as phases
 
 VERSION = 'a5bd24f6b675 (2026-11-13)'
 # Exact src/lang-map.h blob adbd9974d6b41d0f7e114b569e5a99f61915f931.
@@ -154,7 +155,8 @@ def guarded_default(kind, function):
     return box
 
 
-def render(library, paths, pcm, transcript, text, language, *, deadline, clock=time.monotonic):
+def render(library, paths, pcm, transcript, text, language, *, deadline, clock=time.monotonic,
+           observe=lambda phase, state: None):
     """Render one bounded utterance; release every native allocation once.
 
     Native codes stay in their original allocation until synthesis completes.
@@ -228,14 +230,18 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
             require(not getattr(request.value, field), 'Native request defaults contain an unexpected pointer.')
         init.value.model_path, init.value.codec_path = names['base'], names['tokenizer']
         init.value.device = b'CPU'
+        observe('model-initialization', 'ENTER')
         context = library.ov_init(C.byref(init.value))
+        observe('model-initialization', 'RETURN')
         if not context:
             failed('Native model initialization', 'NULL')
         check()
         codebooks = library.ov_num_codebooks(context)
         require(type(codebooks) is int and 1 <= codebooks <= 256,
                 'The native model returned an invalid codebook count.')
+        observe('reference-extraction', 'ENTER')
         code = library.ov_extract_voice_ref(context, native_input, len(floats), C.byref(reference))
+        observe('reference-extraction', 'RETURN')
         if code:
             failed('Native reference extraction', code)
         dimensions = reference_dimensions(reference, codebooks, len(floats))
@@ -246,7 +252,9 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
         request.value.ref_audio_tokens, request.value.ref_T = reference.ref_codes, reference.ref_T
         request.value.ref_text = transcript.encode('utf-8')
         request.value.cancel = C.cast(cancel, C.c_void_p)
+        observe('synthesis', 'ENTER')
         code = library.ov_synthesize(context, C.byref(request.value), C.byref(audio))
+        observe('synthesis', 'RETURN')
         if callback_errors:
             raise callback_errors[0]
         if code:
@@ -266,9 +274,18 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
                 ('reference', lambda: library.ov_voice_ref_free(C.byref(reference))),
                 ('context', lambda: library.ov_free(context) if context else None)):
             try:
+                observe('free-' + label, 'ENTER')
+            except BaseException as error:
+                first = retain(first, error, 'Native cleanup phase observation')
+            try:
                 release()
             except BaseException as error:
                 first = retain(first, error, 'Secondary native ' + label + ' cleanup')
+            else:
+                try:
+                    observe('free-' + label, 'RETURN')
+                except BaseException as error:
+                    first = retain(first, error, 'Native cleanup phase observation')
     if first is not None:
         raise first
     check()
@@ -328,7 +345,7 @@ def read_request(request_file=None, request_sha256=None):
     return request
 
 
-def run(args):
+def run(args, *, observe=lambda phase, state: None):
     require(sys.platform == 'win32' and C.sizeof(C.c_void_p) == 8
             and sys.version_info[:3] == (3, 11, 18), 'Use the pinned Windows x64 CPython 3.11.18 child.')
     require(sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode == 1,
@@ -351,6 +368,7 @@ def run(args):
     rows = model_rows()
     require({path.name for path in models.iterdir()} == {row['name'] for row in rows.values()},
             'Use only the exact public model pair.')
+    observe('input-admission', 'ENTER')
     inputs = dict(runtime=checked_hash(dll, args.dll_sha256, 128 * 1024**2),
                   reference=checked_hash(reference, args.reference_sha256, 2 * 1024**2))
     paths = {role: models / row['name'] for role, row in rows.items()}
@@ -365,17 +383,25 @@ def run(args):
     for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
         os.environ[name] = '1'
     budget = cpu_slot()
+    observe('input-admission', 'RETURN')
 
     def offline(event, arguments):
         if event.startswith('socket.') or event in ('subprocess.Popen', 'os.system'):
             raise PermissionError('The native inference child uses only local inputs.')
     sys.addaudithook(offline)
+    observe('native-abi', 'ENTER')
     abi = native_check(dll, layout, VERSION)
+    observe('native-abi', 'RETURN')
+    observe('native-library-load', 'ENTER')
     library = C.CDLL(str(dll), winmode=0x900)
+    observe('native-library-load', 'RETURN')
+    observe('native-languages', 'ENTER')
     languages = native_languages(library)
+    observe('native-languages', 'RETURN')
     require(request['language'] in languages,
             'The requested language is absent from the actual native runtime.')
-    rendered, geometry = render(library, paths, pcm, **request, deadline=deadline)
+    rendered, geometry = render(library, paths, pcm, **request, deadline=deadline, observe=observe)
+    observe('input-readback', 'ENTER')
     after = dict(runtime=checked_hash(dll, args.dll_sha256, 128 * 1024**2),
                  reference=checked_hash(reference, args.reference_sha256, 2 * 1024**2),
                  models={role: checked_hash(paths[role], row['sha256'], row['bytes'], exact=row['bytes'])
@@ -384,6 +410,8 @@ def run(args):
         after['request'] = checked_hash(plain(request_file), request_hash, 16000)
     require(after == inputs and time.monotonic() < deadline,
             'The native inputs changed or the owned deadline expired.')
+    observe('input-readback', 'RETURN')
+    observe('output-publication', 'ENTER')
     with closing_primary(output.open('xb')) as target:
         with wave.open(target, 'wb') as audio:
             audio.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
@@ -393,6 +421,7 @@ def run(args):
     with closing_primary(output.open('rb')) as stream:
         raw_output = stream.read(MAX_SAMPLES * 2 + 65537)
     require(len(raw_output) <= MAX_SAMPLES * 2 + 65536, 'The output WAV exceeds its byte bound.')
+    observe('output-publication', 'RETURN')
     return dict(schema=1, status='NATIVE_CPU_INFERENCE_PASS', inputs=inputs, inputs_after=after,
                 native_abi=abi, cpu_budget=budget, language=request['language'],
                 native_declared_language_count=len(languages),
@@ -413,8 +442,19 @@ def main(argv=None):
     parser.add_argument('--request-file', type=Path)
     parser.add_argument('--request-sha256')
     parser.add_argument('--seconds', type=int, default=600)
+    parser.add_argument('--phase-log', type=Path)
     args = parser.parse_args(argv)
-    print(json.dumps(run(args), ensure_ascii=True, sort_keys=True, allow_nan=False))
+    if args.phase_log is None:
+        result = run(args)
+    else:
+        require(args.phase_log.parent == args.output.parent
+                and args.phase_log.name == 'omnivoice-phase.log',
+                'Keep phase evidence in the exact owned output directory.')
+        with phases.PhaseJournal(args.phase_log) as journal:
+            journal.record('worker', 'ENTER')
+            result = run(args, observe=journal.record)
+            journal.record('worker', 'RETURN')
+    print(json.dumps(result, ensure_ascii=True, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
