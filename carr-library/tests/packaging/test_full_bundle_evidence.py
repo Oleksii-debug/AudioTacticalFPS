@@ -168,10 +168,11 @@ def test_failed_capture_does_not_publish_partial_evidence(capture, bundle, monke
 
 def test_workflow_captures_after_final_native_bundle_and_before_installation():
     workflow = WORKFLOW.read_text(encoding='utf-8')
-    final_bundle = workflow.index('packaging/add_native_runtime.py --bundle')
+    plan = workflow.index('& $corePython -I -B -X utf8 $nativeSetup --output $bundle')
+    final_bundle = workflow.index('& $corePython -I -B -X utf8 $nativeSetup --download --output $bundle')
     capture = workflow.index("$captureBundleMetadata | & $env:CARR_PYTHON")
     install = workflow.index("& $bundledPython -I -B (Join-Path $bundle 'install_windows.py')")
-    assert final_bundle < capture < install
+    assert plan < final_bundle < capture < install
     # The final successful wheel proof still has to match this earlier seal.
     assert "assert proof == json.loads((retained / 'application-source.json').read_bytes())" in workflow
     assert "(retained / 'bundle-manifest.json').read_bytes()" in workflow
