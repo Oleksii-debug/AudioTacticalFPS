@@ -19,7 +19,7 @@ def run_probe(language, timeout):
     import wx
     from carr_library.application import LibraryApp
     from carr_library.catalog.read_views import browse_editions
-    from carr_library.ui import desktop_app, edition_search
+    from carr_library.ui import desktop_app, edition_search, search_panel
     from carr_library.ui.search_labels import search_caption
 
     checks, failures, timers, broad_quotes = [], [], [], set()
@@ -144,7 +144,7 @@ def run_probe(language, timeout):
         texts = tuple(f'Railway selected source {index:03d} — Україна.' for index in range(105))
         original = '\f'.join(texts)
         twin_text = 'Railway same title, different original edition.'
-        title = 'Однакова назва — Prameň'
+        title = 'Однакова назва — Prameň & AT&T'
         assert library.add_text(workspace, title, original, edition='2026', language='uk')['state'] == 'complete'
         assert library.add_text(workspace, title, twin_text, edition='2026', language='uk')['state'] == 'complete'
         assert library.add_text(foreign, 'Foreign source', 'Railway foreign workspace.')['state'] == 'complete'
@@ -289,6 +289,8 @@ def run_probe(language, timeout):
                          'Search words or phrase in selected edition: ' + title,
                          'Clear selected edition')
                 summary = title + '\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified'
+            checked('query native label preserves the complete literal title',
+                    search.field_labels['Search words or phrase'].GetLabelText() == names[1])
             targets = []
             for key, control, role, name, value, pattern, focused, readonly in (
                     ('scope', search.edition_scope, 'text', names[0], summary, 'multiline', False, True),
@@ -386,7 +388,8 @@ def run_probe(language, timeout):
             for name in ('probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py')},
         probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
         source_sha256={name: sha256(Path(module.__file__).read_bytes()).hexdigest()
-            for name, module in (('desktop_app', desktop_app), ('edition_search', edition_search))})
+            for name, module in (('desktop_app', desktop_app), ('edition_search', edition_search),
+                                 ('search_panel', search_panel))})
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] == 'PASS' else 1
 
