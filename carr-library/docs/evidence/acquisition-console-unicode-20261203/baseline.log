@@ -1,0 +1,577 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_cli_unicode_metadata_survives_strict_redirected_console[doi-ascii] ____
+
+encoding = 'ascii', lookup = 'doi'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f42d8897ec0>
+
+    @pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+    @pytest.mark.parametrize('lookup', ('doi', 'isbn', 'isbn-selected'))
+    def test_cli_unicode_metadata_survives_strict_redirected_console(encoding, lookup, monkeypatch):
+        """Exercise the real printer, including ISBN's early-return output branch."""
+        import argparse
+        import io
+        import sys
+    
+        from carr_library.acquisition.cli import add_arguments, validate_arguments
+        from carr_library.acquisition.models import MetadataPreview
+        from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    
+        title = 'Українська бібліографія — Prameň & AT&T 📚'
+        authors = ('Олексій Коваль', 'Ján Šimek')
+        abstract = 'Перший рядок.\nDruhý riadok — точний текст.'
+        warning = 'Перевірте вибране видання й сторінки.'
+        provider_bytes = json.dumps({'title': title, 'private': 'RAW-CONSOLE-NOT-EXPORTED'},
+                                   ensure_ascii=False).encode('utf-8')
+        metadata = MetadataPreview(provider='crossref', doi='10.5555/console',
+            title=title, authors=authors, abstract=abstract, language='uk',
+            isbn=('9780306406157',), source_url='https://doi.org/10.5555/console',
+            raw_json=provider_bytes)
+        preview = AcquisitionPreview('PRIVATE-CONSOLE-TOKEN', 'selected', metadata.doi,
+            metadata, (metadata,), (), (warning,), '2026-12-03T00:00:00Z')
+        isbn_result = IsbnSearchPreview('9780306406157', 1, (preview,))
+        mode = 'doi' if lookup == 'doi' else 'isbn'
+        identifier = metadata.doi if mode == 'doi' else '0306406152'
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--workspace', dest='workspaces', action='append')
+        add_arguments(parser, parser.add_mutually_exclusive_group())
+        arguments = ['--lookup-' + mode, identifier, '--allow-online-' + mode,
+                     '--workspace', 'selected']
+        if lookup == 'isbn-selected':
+            arguments.extend(('--isbn-select-doi', metadata.doi))
+        args = parser.parse_args(arguments)
+        validate_arguments(parser, args)
+        calls = []
+    
+        class App:
+            def lookup_doi(self, workspace, doi, **options):
+                assert mode == 'doi'
+                calls.append(('doi', workspace, doi, options))
+                return preview
+    
+            def lookup_isbn(self, workspace, isbn, **options):
+                assert mode == 'isbn'
+                calls.append(('isbn', workspace, isbn, options))
+                return isbn_result
+    
+            def save_doi_reference(self, *args, **kwargs):
+                raise AssertionError('Console preview must not save a reference.')
+    
+            def acquire_doi_source(self, *args, **kwargs):
+                raise AssertionError('Console preview must not download a source.')
+    
+        buffer = io.BytesIO()
+        with io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n') as console:
+            with monkeypatch.context() as patch:
+                patch.setattr(sys, 'stdout', console)
+>               assert run(App(), args) == 0
+                       ^^^^^^^^^^^^^^^^
+
+tests/acquisition/test_acquisition_cli.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <test_acquisition_cli.test_cli_unicode_metadata_survives_strict_redirected_console.<locals>.App object at 0x7f42d88ec770>
+args = Namespace(workspaces=['selected'], lookup_doi='10.5555/console', lookup_isbn=None, allow_online_isbn=False, isbn_selec...ail_env=None, save_doi_reference=False, download_source_url=None, acquisition_folder=None, confirm_source_rights=False)
+
+    def run(app, args):
+        workspace = args.workspaces[0]
+        isbn_mode = getattr(args, 'lookup_isbn', None) is not None
+        if isbn_mode:
+            result = app.lookup_isbn(workspace, args.lookup_isbn, online_allowed=args.allow_online_isbn)
+            output = {'isbn_search': {'isbn': result.isbn, 'provider': 'crossref',
+                'total_results_reported': result.total_results, 'returned_results': len(result.previews),
+                'coverage': result.coverage, 'previews': [preview_json(row) for row in result.previews]}}
+            if args.isbn_select_doi is None:
+                if args.save_doi_reference or args.download_source_url:
+                    raise ValueError('Select the exact reviewed DOI before saving or downloading an ISBN match.')
+                print(json.dumps(output, ensure_ascii=False, indent=2))
+                return 0
+            from .models import normalize_doi
+            selected = normalize_doi(args.isbn_select_doi)
+            matches = [row for row in result.previews if row.doi == selected]
+            if len(matches) != 1:
+                raise ValueError('The selected DOI is not an exact match in the fresh ISBN result.')
+            preview = matches[0]
+            output['preview'] = preview_json(preview)
+        else:
+            email = os.environ.get(args.unpaywall_email_env, '') if args.unpaywall_email_env else ''
+            preview = app.lookup_doi(workspace, args.lookup_doi, online_allowed=args.allow_online_doi,
+                providers=tuple(args.doi_provider or ('crossref',)), unpaywall_email=email)
+            output = {'preview': preview_json(preview)}
+        if args.download_source_url:
+            matches = [i for i, source in enumerate(preview.sources) if source.url == args.download_source_url
+                       and source.reported_open_access and source.format.casefold() == 'pdf']
+            if len(matches) != 1:
+                raise ValueError('The exact selected open-access PDF URL is missing or ambiguous in the fresh preview. '
+                                 'Review a new --lookup-doi result before downloading.')
+            acquired = app.acquire_doi_source(workspace, preview, matches[0], args.acquisition_folder,
+                online_allowed=args.allow_online_isbn if isbn_mode else args.allow_online_doi,
+                rights_confirmed=args.confirm_source_rights)
+            output['acquisition'] = {**asdict(acquired), 'path': str(acquired.path),
+                                     'receipt_path': str(acquired.receipt_path)}
+        elif args.save_doi_reference:
+            output['reference'] = asdict(app.save_doi_reference(workspace, preview))
+>       print(json.dumps(output, ensure_ascii=False, indent=2))
+E       UnicodeEncodeError: 'ascii' codec can't encode characters in position 236-245: ordinal not in range(128)
+
+src/carr_library/acquisition/cli.py:125: UnicodeEncodeError
+___ test_cli_unicode_metadata_survives_strict_redirected_console[doi-cp1252] ___
+
+encoding = 'cp1252', lookup = 'doi'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f42d88ecf50>
+
+    @pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+    @pytest.mark.parametrize('lookup', ('doi', 'isbn', 'isbn-selected'))
+    def test_cli_unicode_metadata_survives_strict_redirected_console(encoding, lookup, monkeypatch):
+        """Exercise the real printer, including ISBN's early-return output branch."""
+        import argparse
+        import io
+        import sys
+    
+        from carr_library.acquisition.cli import add_arguments, validate_arguments
+        from carr_library.acquisition.models import MetadataPreview
+        from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    
+        title = 'Українська бібліографія — Prameň & AT&T 📚'
+        authors = ('Олексій Коваль', 'Ján Šimek')
+        abstract = 'Перший рядок.\nDruhý riadok — точний текст.'
+        warning = 'Перевірте вибране видання й сторінки.'
+        provider_bytes = json.dumps({'title': title, 'private': 'RAW-CONSOLE-NOT-EXPORTED'},
+                                   ensure_ascii=False).encode('utf-8')
+        metadata = MetadataPreview(provider='crossref', doi='10.5555/console',
+            title=title, authors=authors, abstract=abstract, language='uk',
+            isbn=('9780306406157',), source_url='https://doi.org/10.5555/console',
+            raw_json=provider_bytes)
+        preview = AcquisitionPreview('PRIVATE-CONSOLE-TOKEN', 'selected', metadata.doi,
+            metadata, (metadata,), (), (warning,), '2026-12-03T00:00:00Z')
+        isbn_result = IsbnSearchPreview('9780306406157', 1, (preview,))
+        mode = 'doi' if lookup == 'doi' else 'isbn'
+        identifier = metadata.doi if mode == 'doi' else '0306406152'
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--workspace', dest='workspaces', action='append')
+        add_arguments(parser, parser.add_mutually_exclusive_group())
+        arguments = ['--lookup-' + mode, identifier, '--allow-online-' + mode,
+                     '--workspace', 'selected']
+        if lookup == 'isbn-selected':
+            arguments.extend(('--isbn-select-doi', metadata.doi))
+        args = parser.parse_args(arguments)
+        validate_arguments(parser, args)
+        calls = []
+    
+        class App:
+            def lookup_doi(self, workspace, doi, **options):
+                assert mode == 'doi'
+                calls.append(('doi', workspace, doi, options))
+                return preview
+    
+            def lookup_isbn(self, workspace, isbn, **options):
+                assert mode == 'isbn'
+                calls.append(('isbn', workspace, isbn, options))
+                return isbn_result
+    
+            def save_doi_reference(self, *args, **kwargs):
+                raise AssertionError('Console preview must not save a reference.')
+    
+            def acquire_doi_source(self, *args, **kwargs):
+                raise AssertionError('Console preview must not download a source.')
+    
+        buffer = io.BytesIO()
+        with io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n') as console:
+            with monkeypatch.context() as patch:
+                patch.setattr(sys, 'stdout', console)
+>               assert run(App(), args) == 0
+                       ^^^^^^^^^^^^^^^^
+
+tests/acquisition/test_acquisition_cli.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/acquisition/cli.py:125: in run
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <encodings.cp1252.IncrementalEncoder object at 0x7f42d88ed670>
+input = '{\n  "preview": {\n    "doi": "10.5555/console",\n    "workspace": "selected",\n    "fetched_utc": "2026-12-03T00:00:...\n      }\n    ],\n    "sources": [],\n    "warnings": [\n      "Перевірте вибране видання й сторінки."\n    ]\n  }\n}'
+final = False
+
+    def encode(self, input, final=False):
+>       return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeEncodeError: 'charmap' codec can't encode characters in position 236-245: character maps to <undefined>
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/encodings/cp1252.py:19: UnicodeEncodeError
+___ test_cli_unicode_metadata_survives_strict_redirected_console[isbn-ascii] ___
+
+encoding = 'ascii', lookup = 'isbn'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f42d88eede0>
+
+    @pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+    @pytest.mark.parametrize('lookup', ('doi', 'isbn', 'isbn-selected'))
+    def test_cli_unicode_metadata_survives_strict_redirected_console(encoding, lookup, monkeypatch):
+        """Exercise the real printer, including ISBN's early-return output branch."""
+        import argparse
+        import io
+        import sys
+    
+        from carr_library.acquisition.cli import add_arguments, validate_arguments
+        from carr_library.acquisition.models import MetadataPreview
+        from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    
+        title = 'Українська бібліографія — Prameň & AT&T 📚'
+        authors = ('Олексій Коваль', 'Ján Šimek')
+        abstract = 'Перший рядок.\nDruhý riadok — точний текст.'
+        warning = 'Перевірте вибране видання й сторінки.'
+        provider_bytes = json.dumps({'title': title, 'private': 'RAW-CONSOLE-NOT-EXPORTED'},
+                                   ensure_ascii=False).encode('utf-8')
+        metadata = MetadataPreview(provider='crossref', doi='10.5555/console',
+            title=title, authors=authors, abstract=abstract, language='uk',
+            isbn=('9780306406157',), source_url='https://doi.org/10.5555/console',
+            raw_json=provider_bytes)
+        preview = AcquisitionPreview('PRIVATE-CONSOLE-TOKEN', 'selected', metadata.doi,
+            metadata, (metadata,), (), (warning,), '2026-12-03T00:00:00Z')
+        isbn_result = IsbnSearchPreview('9780306406157', 1, (preview,))
+        mode = 'doi' if lookup == 'doi' else 'isbn'
+        identifier = metadata.doi if mode == 'doi' else '0306406152'
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--workspace', dest='workspaces', action='append')
+        add_arguments(parser, parser.add_mutually_exclusive_group())
+        arguments = ['--lookup-' + mode, identifier, '--allow-online-' + mode,
+                     '--workspace', 'selected']
+        if lookup == 'isbn-selected':
+            arguments.extend(('--isbn-select-doi', metadata.doi))
+        args = parser.parse_args(arguments)
+        validate_arguments(parser, args)
+        calls = []
+    
+        class App:
+            def lookup_doi(self, workspace, doi, **options):
+                assert mode == 'doi'
+                calls.append(('doi', workspace, doi, options))
+                return preview
+    
+            def lookup_isbn(self, workspace, isbn, **options):
+                assert mode == 'isbn'
+                calls.append(('isbn', workspace, isbn, options))
+                return isbn_result
+    
+            def save_doi_reference(self, *args, **kwargs):
+                raise AssertionError('Console preview must not save a reference.')
+    
+            def acquire_doi_source(self, *args, **kwargs):
+                raise AssertionError('Console preview must not download a source.')
+    
+        buffer = io.BytesIO()
+        with io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n') as console:
+            with monkeypatch.context() as patch:
+                patch.setattr(sys, 'stdout', console)
+>               assert run(App(), args) == 0
+                       ^^^^^^^^^^^^^^^^
+
+tests/acquisition/test_acquisition_cli.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <test_acquisition_cli.test_cli_unicode_metadata_survives_strict_redirected_console.<locals>.App object at 0x7f42d88eef00>
+args = Namespace(workspaces=['selected'], lookup_doi=None, lookup_isbn='0306406152', allow_online_isbn=True, isbn_select_doi=...ail_env=None, save_doi_reference=False, download_source_url=None, acquisition_folder=None, confirm_source_rights=False)
+
+    def run(app, args):
+        workspace = args.workspaces[0]
+        isbn_mode = getattr(args, 'lookup_isbn', None) is not None
+        if isbn_mode:
+            result = app.lookup_isbn(workspace, args.lookup_isbn, online_allowed=args.allow_online_isbn)
+            output = {'isbn_search': {'isbn': result.isbn, 'provider': 'crossref',
+                'total_results_reported': result.total_results, 'returned_results': len(result.previews),
+                'coverage': result.coverage, 'previews': [preview_json(row) for row in result.previews]}}
+            if args.isbn_select_doi is None:
+                if args.save_doi_reference or args.download_source_url:
+                    raise ValueError('Select the exact reviewed DOI before saving or downloading an ISBN match.')
+>               print(json.dumps(output, ensure_ascii=False, indent=2))
+E               UnicodeEncodeError: 'ascii' codec can't encode characters in position 578-587: ordinal not in range(128)
+
+src/carr_library/acquisition/cli.py:98: UnicodeEncodeError
+__ test_cli_unicode_metadata_survives_strict_redirected_console[isbn-cp1252] ___
+
+encoding = 'cp1252', lookup = 'isbn'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f42d88efdd0>
+
+    @pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+    @pytest.mark.parametrize('lookup', ('doi', 'isbn', 'isbn-selected'))
+    def test_cli_unicode_metadata_survives_strict_redirected_console(encoding, lookup, monkeypatch):
+        """Exercise the real printer, including ISBN's early-return output branch."""
+        import argparse
+        import io
+        import sys
+    
+        from carr_library.acquisition.cli import add_arguments, validate_arguments
+        from carr_library.acquisition.models import MetadataPreview
+        from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    
+        title = 'Українська бібліографія — Prameň & AT&T 📚'
+        authors = ('Олексій Коваль', 'Ján Šimek')
+        abstract = 'Перший рядок.\nDruhý riadok — точний текст.'
+        warning = 'Перевірте вибране видання й сторінки.'
+        provider_bytes = json.dumps({'title': title, 'private': 'RAW-CONSOLE-NOT-EXPORTED'},
+                                   ensure_ascii=False).encode('utf-8')
+        metadata = MetadataPreview(provider='crossref', doi='10.5555/console',
+            title=title, authors=authors, abstract=abstract, language='uk',
+            isbn=('9780306406157',), source_url='https://doi.org/10.5555/console',
+            raw_json=provider_bytes)
+        preview = AcquisitionPreview('PRIVATE-CONSOLE-TOKEN', 'selected', metadata.doi,
+            metadata, (metadata,), (), (warning,), '2026-12-03T00:00:00Z')
+        isbn_result = IsbnSearchPreview('9780306406157', 1, (preview,))
+        mode = 'doi' if lookup == 'doi' else 'isbn'
+        identifier = metadata.doi if mode == 'doi' else '0306406152'
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--workspace', dest='workspaces', action='append')
+        add_arguments(parser, parser.add_mutually_exclusive_group())
+        arguments = ['--lookup-' + mode, identifier, '--allow-online-' + mode,
+                     '--workspace', 'selected']
+        if lookup == 'isbn-selected':
+            arguments.extend(('--isbn-select-doi', metadata.doi))
+        args = parser.parse_args(arguments)
+        validate_arguments(parser, args)
+        calls = []
+    
+        class App:
+            def lookup_doi(self, workspace, doi, **options):
+                assert mode == 'doi'
+                calls.append(('doi', workspace, doi, options))
+                return preview
+    
+            def lookup_isbn(self, workspace, isbn, **options):
+                assert mode == 'isbn'
+                calls.append(('isbn', workspace, isbn, options))
+                return isbn_result
+    
+            def save_doi_reference(self, *args, **kwargs):
+                raise AssertionError('Console preview must not save a reference.')
+    
+            def acquire_doi_source(self, *args, **kwargs):
+                raise AssertionError('Console preview must not download a source.')
+    
+        buffer = io.BytesIO()
+        with io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n') as console:
+            with monkeypatch.context() as patch:
+                patch.setattr(sys, 'stdout', console)
+>               assert run(App(), args) == 0
+                       ^^^^^^^^^^^^^^^^
+
+tests/acquisition/test_acquisition_cli.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/acquisition/cli.py:98: in run
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <encodings.cp1252.IncrementalEncoder object at 0x7f42d877bb00>
+input = '{\n  "isbn_search": {\n    "isbn": "9780306406157",\n    "provider": "crossref",\n    "total_results_reported": 1,\n ...ces": [],\n        "warnings": [\n          "Перевірте вибране видання й сторінки."\n        ]\n      }\n    ]\n  }\n}'
+final = False
+
+    def encode(self, input, final=False):
+>       return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeEncodeError: 'charmap' codec can't encode characters in position 578-587: character maps to <undefined>
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/encodings/cp1252.py:19: UnicodeEncodeError
+_ test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-ascii] _
+
+encoding = 'ascii', lookup = 'isbn-selected'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f42d88ee9c0>
+
+    @pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+    @pytest.mark.parametrize('lookup', ('doi', 'isbn', 'isbn-selected'))
+    def test_cli_unicode_metadata_survives_strict_redirected_console(encoding, lookup, monkeypatch):
+        """Exercise the real printer, including ISBN's early-return output branch."""
+        import argparse
+        import io
+        import sys
+    
+        from carr_library.acquisition.cli import add_arguments, validate_arguments
+        from carr_library.acquisition.models import MetadataPreview
+        from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    
+        title = 'Українська бібліографія — Prameň & AT&T 📚'
+        authors = ('Олексій Коваль', 'Ján Šimek')
+        abstract = 'Перший рядок.\nDruhý riadok — точний текст.'
+        warning = 'Перевірте вибране видання й сторінки.'
+        provider_bytes = json.dumps({'title': title, 'private': 'RAW-CONSOLE-NOT-EXPORTED'},
+                                   ensure_ascii=False).encode('utf-8')
+        metadata = MetadataPreview(provider='crossref', doi='10.5555/console',
+            title=title, authors=authors, abstract=abstract, language='uk',
+            isbn=('9780306406157',), source_url='https://doi.org/10.5555/console',
+            raw_json=provider_bytes)
+        preview = AcquisitionPreview('PRIVATE-CONSOLE-TOKEN', 'selected', metadata.doi,
+            metadata, (metadata,), (), (warning,), '2026-12-03T00:00:00Z')
+        isbn_result = IsbnSearchPreview('9780306406157', 1, (preview,))
+        mode = 'doi' if lookup == 'doi' else 'isbn'
+        identifier = metadata.doi if mode == 'doi' else '0306406152'
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--workspace', dest='workspaces', action='append')
+        add_arguments(parser, parser.add_mutually_exclusive_group())
+        arguments = ['--lookup-' + mode, identifier, '--allow-online-' + mode,
+                     '--workspace', 'selected']
+        if lookup == 'isbn-selected':
+            arguments.extend(('--isbn-select-doi', metadata.doi))
+        args = parser.parse_args(arguments)
+        validate_arguments(parser, args)
+        calls = []
+    
+        class App:
+            def lookup_doi(self, workspace, doi, **options):
+                assert mode == 'doi'
+                calls.append(('doi', workspace, doi, options))
+                return preview
+    
+            def lookup_isbn(self, workspace, isbn, **options):
+                assert mode == 'isbn'
+                calls.append(('isbn', workspace, isbn, options))
+                return isbn_result
+    
+            def save_doi_reference(self, *args, **kwargs):
+                raise AssertionError('Console preview must not save a reference.')
+    
+            def acquire_doi_source(self, *args, **kwargs):
+                raise AssertionError('Console preview must not download a source.')
+    
+        buffer = io.BytesIO()
+        with io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n') as console:
+            with monkeypatch.context() as patch:
+                patch.setattr(sys, 'stdout', console)
+>               assert run(App(), args) == 0
+                       ^^^^^^^^^^^^^^^^
+
+tests/acquisition/test_acquisition_cli.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <test_acquisition_cli.test_cli_unicode_metadata_survives_strict_redirected_console.<locals>.App object at 0x7f42d8778a70>
+args = Namespace(workspaces=['selected'], lookup_doi=None, lookup_isbn='0306406152', allow_online_isbn=True, isbn_select_doi=...ail_env=None, save_doi_reference=False, download_source_url=None, acquisition_folder=None, confirm_source_rights=False)
+
+    def run(app, args):
+        workspace = args.workspaces[0]
+        isbn_mode = getattr(args, 'lookup_isbn', None) is not None
+        if isbn_mode:
+            result = app.lookup_isbn(workspace, args.lookup_isbn, online_allowed=args.allow_online_isbn)
+            output = {'isbn_search': {'isbn': result.isbn, 'provider': 'crossref',
+                'total_results_reported': result.total_results, 'returned_results': len(result.previews),
+                'coverage': result.coverage, 'previews': [preview_json(row) for row in result.previews]}}
+            if args.isbn_select_doi is None:
+                if args.save_doi_reference or args.download_source_url:
+                    raise ValueError('Select the exact reviewed DOI before saving or downloading an ISBN match.')
+                print(json.dumps(output, ensure_ascii=False, indent=2))
+                return 0
+            from .models import normalize_doi
+            selected = normalize_doi(args.isbn_select_doi)
+            matches = [row for row in result.previews if row.doi == selected]
+            if len(matches) != 1:
+                raise ValueError('The selected DOI is not an exact match in the fresh ISBN result.')
+            preview = matches[0]
+            output['preview'] = preview_json(preview)
+        else:
+            email = os.environ.get(args.unpaywall_email_env, '') if args.unpaywall_email_env else ''
+            preview = app.lookup_doi(workspace, args.lookup_doi, online_allowed=args.allow_online_doi,
+                providers=tuple(args.doi_provider or ('crossref',)), unpaywall_email=email)
+            output = {'preview': preview_json(preview)}
+        if args.download_source_url:
+            matches = [i for i, source in enumerate(preview.sources) if source.url == args.download_source_url
+                       and source.reported_open_access and source.format.casefold() == 'pdf']
+            if len(matches) != 1:
+                raise ValueError('The exact selected open-access PDF URL is missing or ambiguous in the fresh preview. '
+                                 'Review a new --lookup-doi result before downloading.')
+            acquired = app.acquire_doi_source(workspace, preview, matches[0], args.acquisition_folder,
+                online_allowed=args.allow_online_isbn if isbn_mode else args.allow_online_doi,
+                rights_confirmed=args.confirm_source_rights)
+            output['acquisition'] = {**asdict(acquired), 'path': str(acquired.path),
+                                     'receipt_path': str(acquired.receipt_path)}
+        elif args.save_doi_reference:
+            output['reference'] = asdict(app.save_doi_reference(workspace, preview))
+>       print(json.dumps(output, ensure_ascii=False, indent=2))
+E       UnicodeEncodeError: 'ascii' codec can't encode characters in position 578-587: ordinal not in range(128)
+
+src/carr_library/acquisition/cli.py:125: UnicodeEncodeError
+_ test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-cp1252] _
+
+encoding = 'cp1252', lookup = 'isbn-selected'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f42d877ac00>
+
+    @pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+    @pytest.mark.parametrize('lookup', ('doi', 'isbn', 'isbn-selected'))
+    def test_cli_unicode_metadata_survives_strict_redirected_console(encoding, lookup, monkeypatch):
+        """Exercise the real printer, including ISBN's early-return output branch."""
+        import argparse
+        import io
+        import sys
+    
+        from carr_library.acquisition.cli import add_arguments, validate_arguments
+        from carr_library.acquisition.models import MetadataPreview
+        from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    
+        title = 'Українська бібліографія — Prameň & AT&T 📚'
+        authors = ('Олексій Коваль', 'Ján Šimek')
+        abstract = 'Перший рядок.\nDruhý riadok — точний текст.'
+        warning = 'Перевірте вибране видання й сторінки.'
+        provider_bytes = json.dumps({'title': title, 'private': 'RAW-CONSOLE-NOT-EXPORTED'},
+                                   ensure_ascii=False).encode('utf-8')
+        metadata = MetadataPreview(provider='crossref', doi='10.5555/console',
+            title=title, authors=authors, abstract=abstract, language='uk',
+            isbn=('9780306406157',), source_url='https://doi.org/10.5555/console',
+            raw_json=provider_bytes)
+        preview = AcquisitionPreview('PRIVATE-CONSOLE-TOKEN', 'selected', metadata.doi,
+            metadata, (metadata,), (), (warning,), '2026-12-03T00:00:00Z')
+        isbn_result = IsbnSearchPreview('9780306406157', 1, (preview,))
+        mode = 'doi' if lookup == 'doi' else 'isbn'
+        identifier = metadata.doi if mode == 'doi' else '0306406152'
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--workspace', dest='workspaces', action='append')
+        add_arguments(parser, parser.add_mutually_exclusive_group())
+        arguments = ['--lookup-' + mode, identifier, '--allow-online-' + mode,
+                     '--workspace', 'selected']
+        if lookup == 'isbn-selected':
+            arguments.extend(('--isbn-select-doi', metadata.doi))
+        args = parser.parse_args(arguments)
+        validate_arguments(parser, args)
+        calls = []
+    
+        class App:
+            def lookup_doi(self, workspace, doi, **options):
+                assert mode == 'doi'
+                calls.append(('doi', workspace, doi, options))
+                return preview
+    
+            def lookup_isbn(self, workspace, isbn, **options):
+                assert mode == 'isbn'
+                calls.append(('isbn', workspace, isbn, options))
+                return isbn_result
+    
+            def save_doi_reference(self, *args, **kwargs):
+                raise AssertionError('Console preview must not save a reference.')
+    
+            def acquire_doi_source(self, *args, **kwargs):
+                raise AssertionError('Console preview must not download a source.')
+    
+        buffer = io.BytesIO()
+        with io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n') as console:
+            with monkeypatch.context() as patch:
+                patch.setattr(sys, 'stdout', console)
+>               assert run(App(), args) == 0
+                       ^^^^^^^^^^^^^^^^
+
+tests/acquisition/test_acquisition_cli.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/acquisition/cli.py:125: in run
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <encodings.cp1252.IncrementalEncoder object at 0x7f42d8779eb0>
+input = '{\n  "isbn_search": {\n    "isbn": "9780306406157",\n    "provider": "crossref",\n    "total_results_reported": 1,\n ...\n      }\n    ],\n    "sources": [],\n    "warnings": [\n      "Перевірте вибране видання й сторінки."\n    ]\n  }\n}'
+final = False
+
+    def encode(self, input, final=False):
+>       return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeEncodeError: 'charmap' codec can't encode characters in position 578-587: character maps to <undefined>
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/encodings/cp1252.py:19: UnicodeEncodeError
+=========================== short test summary info ============================
+FAILED tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[doi-ascii]
+FAILED tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[doi-cp1252]
+FAILED tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-ascii]
+FAILED tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-cp1252]
+FAILED tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-ascii]
+FAILED tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-cp1252]
+6 failed in 0.16s

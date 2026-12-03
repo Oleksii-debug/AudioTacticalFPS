@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "kind": "committed-managed-migration-recovery-source-qualification",
+  "tested_commit": "72920e4734412b1c2011ceaa5f3d730ec5babe7d",
+  "tree": "42f368041e44ac9d13812291157b4a101c015614",
+  "production_source_tree": "11c4a9957ffcf6a2af2b76a8ce3485528812cf82",
+  "production_fix_commit": "eb1dd572b7f4bd1d9ccbda3217221d06bc5b5ce8",
+  "test_only_followup": "72920e4734412b1c2011ceaa5f3d730ec5babe7d",
+  "baseline_commit": "74659886120f651b4e79561c2258058c5bd255d2",
+  "completed_utc": "2026-12-03T06:51:23.746478+00:00",
+  "interpreter": {
+    "executable": "/tmp/res11-generic-handoff-venv-20261203/bin/python",
+    "prefix": "/tmp/res11-generic-handoff-venv-20261203",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "sqlite": "3.53.1",
+    "pytest": "9.0.2",
+    "tuf": "7.0.1",
+    "securesystemslib": "1.6.0",
+    "application_installed": false
+  },
+  "raw_logs": {
+    "baseline-746598": {
+      "sha256": "06bc8db287cba8aed9687ca71e8fd11fe678ae75c217bce82268ed0f05fd3b67",
+      "bytes": 14461,
+      "exit_code": 1,
+      "junit": {
+        "cases": 2,
+        "failures": 2,
+        "errors": 0,
+        "skips": 0
+      },
+      "totals": null
+    },
+    "original-fixed-eb1": {
+      "sha256": "e8a176c48bbf3cf965092c76fb1ba574faa95643dbdb09449036a818cb416f82",
+      "bytes": 4583,
+      "exit_code": 1,
+      "junit": {
+        "cases": 2,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "totals": null
+    },
+    "corrected-72920": {
+      "sha256": "a8fbaf482cba60a9c4107796e4feb46d826ffa521d601b836eb385b8c0eda6b1",
+      "bytes": 846,
+      "exit_code": 0,
+      "junit": {
+        "cases": 2,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "totals": null
+    },
+    "full-three-72920": {
+      "sha256": "5a977f72a2d9330ffc749c35e555d58785ef312853794975da86de42ca61ae9f",
+      "bytes": 18296,
+      "exit_code": 0,
+      "junit": null,
+      "totals": {
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "strict_complete_module_result": {
+    "passed": 99,
+    "failed": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "verdict": "PASS",
+      "path": "tests/security/test_managed_maintenance_entry.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "verdict": "PASS",
+      "path": "tests/security/test_managed_installation.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "verdict": "PASS",
+      "path": "tests/security/test_managed_academic_migration.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "strict_complete_module_exit_code": 0,
+  "working_tree_clean_before_after": true,
+  "source_inventory_including_ignored_clean_after": true,
+  "scope": {
+    "actual": [
+      "SQLite DELETE and closed-WAL catalogs",
+      "current LibraryApp edition, private note and retained-source writes",
+      "real TUF fixture metadata",
+      "retained native Linux ownership and managed recovery entry",
+      "subprocess crash and precommit rollback regressions"
+    ],
+    "synthetic": [
+      "Windows setup and registry adapters",
+      "protected-state anchor fixture"
+    ],
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "native_windows": "NOT_RUN"
+  },
+  "fixture_correction": "The identical -wal/-shm/-journal absence assertion now runs after both recoveries and exact bytes checks, before the test-owned version() SQLite read. No file is deleted and no assertion removed.",
+  "review": "research_delivery independently reviewed the exact72920 fixture-order delta and reported no weakened assertion."
+}

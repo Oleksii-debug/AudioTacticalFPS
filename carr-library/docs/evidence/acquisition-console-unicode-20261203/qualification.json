@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "kind": "carr-acquisition-console-unicode-qualification",
+  "source_commit": "b721c8220276907020e7a821ec9a2f65c312322f",
+  "source_tree": "0fa338808448d18f1b3ea43fd6801b8b61922b05",
+  "baseline": {
+    "production_commit": "57ed6519a4ff8af99d97ad86b44b0524e86f8218",
+    "regression_module_from": "b721c8220276907020e7a821ec9a2f65c312322f",
+    "cases": 6,
+    "failed": 6,
+    "exception": "UnicodeEncodeError",
+    "log_sha256": "74cf6cdb8374216ec3b45ecee623a534be4f07e184bdfa1bedb9bf6923aaf15b",
+    "status": "FAIL_REPRODUCED"
+  },
+  "fixed": {
+    "module": "tests/acquisition/test_acquisition_cli.py",
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "source_clean_before": true,
+    "source_clean_after": true,
+    "log_sha256": "11221cc29478c5b5b683fd4246d9e2bb69ff56d40000c8232c9bbe5ed5bb917f",
+    "status": "PASS"
+  },
+  "platform": "Linux",
+  "python": "3.12.16",
+  "boundary": "Actual argument validation and run() printer through strict ASCII/cp1252 TextIOWrapper. Controlled in-memory service previews; DOI, ISBN early list, selected ISBN output.",
+  "preserved": [
+    "Exact decoded Ukrainian and Slovak metadata, literal ampersands and non-BMP characters",
+    "Caller raw provider bytes and retained SHA256",
+    "Existing consent, provider selection and no implicit save/download",
+    "Private token and raw payload exclusion"
+  ],
+  "independent_source_review": "CLEAR",
+  "native_windows": "NOT_RUN",
+  "network_requests": "NONE",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN"
+}

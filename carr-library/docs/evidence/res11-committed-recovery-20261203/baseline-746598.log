@@ -1,0 +1,220 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-live-recovery-replay-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[DELETE] FAILED [ 50%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[DELETE] _
+
+legacy = namespace(data=namespace(root=PosixPath('/dev/shm/res11-recovery-tests-20261203/baseline-746598/test_committed_runnabl...ted_runnable_b_reco0/authored-released-snapshot'), '87d2359a2c9549ef54fb33c0ca69199e7de5fb5233f7bba248a9c4e3966bf64e'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f595ce9ef90>
+journal_mode = 'DELETE'
+
+    @pytest.mark.parametrize('journal_mode', ['DELETE', 'WAL'])
+    def test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources(
+            legacy, monkeypatch, journal_mode):
+        value, d = legacy, legacy.data
+        _committed_before_final_journal(value, monkeypatch)
+        # The ordinary current application can now run. Its later accepted data is
+        # not required to equal the old migration-default catalog or source graph.
+        current = LibraryApp(d.app.root)
+        current.rename_workspace(d.workspace, 'Later B workspace', 'New private workspace notes.')
+        with current.write(d.workspace) as db:
+            reference = AcademicLibrary(db, d.workspace).update(
+                value.reference_id, edition='Третє, виправлене',
+                notes='Later B private bibliography notes — retain exactly.')
+        imported = current.add_text(d.workspace, 'Later B retained source',
+                                    'A new immutable source created after protected commit.')
+        assert imported['state'] == 'complete'
+        with closing(sqlite3.connect(current.database)) as db:
+            assert db.execute('PRAGMA journal_mode=' + journal_mode).fetchone()[0] == journal_mode.lower()
+        assert not any(Path(str(current.database) + suffix).exists()
+                       for suffix in ('-wal', '-shm', '-journal'))
+        original_database = current.database.read_bytes()
+        original_sources = {path.name: path.read_bytes() for path in current.assets_dir.iterdir()}
+        committed = d.anchor.load()
+    
+        def no_old_program(*args, **kwargs):
+            pytest.fail('Protected B recovery must never restore the old program or invert V6 data.')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(d.adapter, 'restore', no_old_program)
+            patch.setattr(migration, 'inverse', no_old_program)
+>           assert invoke(value, 'recover')['status'] == 'complete'
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_managed_academic_migration.py:660: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/security/test_managed_maintenance_entry.py:67: in invoke
+    return entry.run_maintenance(action, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/security/maintenance.py:116: in run_maintenance
+    status = transaction.recover()
+             ^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/security/managed_installation.py:459: in recover
+    self._require_migration_graph(record, 6, check_graph)
+src/carr_library/security/managed_installation.py:381: in _require_migration_graph
+    academic_migration.require_live(self.app, plan, required=required)
+src/carr_library/security/academic_migration.py:252: in require_live
+    if catalog(app.database, required=required) != plan['catalog']:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/dev/shm/res11-recovery-tests-20261203/baseline-746598/test_committed_runnable_b_reco0/actual-v5-source/library.sqlite')
+
+    def catalog(path, *, required, cancelled=None):
+        """Hash all actual stored table rows in their native key order, read-only.
+    
+        FTS shadow tables are included; virtual views of those same stored bytes are
+        excluded. Rowid and WITHOUT ROWID primary-key order avoid content sorters.
+        The exact V5/V6 schema identity controls every interpolated identifier.
+        """
+        if type(required) is not int or required not in (5, 6):
+            raise TrustError('Only exact V5 and V6 catalogs have a managed logical proof.')
+        path = local_path(path, exists=True)
+        before = regular(path)
+        digest = sha256(b'carr-managed-logical-catalog/1\x00')
+        rows = 0
+        with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True,
+                                     isolation_level=None, timeout=5)) as db:
+            db.execute('PRAGMA query_only=ON')
+            db.execute('BEGIN')
+            if (db.execute('PRAGMA user_version').fetchone()[0] != required
+                    or schema_fingerprint(db) != expected_schema_fingerprint(required)):
+                raise TrustError('The catalog schema differs from its exact managed proof.')
+            tables = [(name, sql) for kind, name, _, sql in _expected_signature(5)
+                      if kind == 'table' and not sql.lstrip().upper().startswith('CREATE VIRTUAL TABLE')]
+            if not 0 < len(tables) <= 256:
+                raise TrustError('The fixed managed catalog table inventory is invalid.')
+            for name, sql in tables:
+                if cancelled is not None:
+                    _cancel(cancelled)
+                _field(digest, name)
+                columns = db.execute('PRAGMA table_info(' + _quoted(name) + ')').fetchall()
+                if 'WITHOUT ROWID' in sql.upper():
+                    primary = [row[1] for row in sorted(columns, key=lambda row: row[5]) if row[5]]
+                    if not primary:
+                        raise TrustError('A stored table has no stable native key.')
+                    selected, order = '*', ','.join(_quoted(column) for column in primary)
+                else:
+                    selected, order = 'rowid,*', 'rowid'
+                if required == 6 and name == 'academic_reference':
+                    # The sole new column must still contain its migration default.
+                    # Hash every original stored field in the same V5 native order.
+                    if db.execute("SELECT 1 FROM academic_reference WHERE typeof(edition)<>'text' OR edition<>'' LIMIT 1").fetchone():
+>                       raise TrustError('New publication-edition data prevents automatic schema reversal.')
+E                       carr_library.security._files.TrustError: New publication-edition data prevents automatic schema reversal.
+
+src/carr_library/security/academic_migration.py:203: TrustError
+_ test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL] _
+
+legacy = namespace(data=namespace(root=PosixPath('/dev/shm/res11-recovery-tests-20261203/baseline-746598/test_committed_runnabl...ted_runnable_b_reco1/authored-released-snapshot'), 'f63f8ddf693bd8a56ef355e0ab54ce91d2242582f62e54a11a061894d4b889c5'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f595cf321e0>
+journal_mode = 'WAL'
+
+    @pytest.mark.parametrize('journal_mode', ['DELETE', 'WAL'])
+    def test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources(
+            legacy, monkeypatch, journal_mode):
+        value, d = legacy, legacy.data
+        _committed_before_final_journal(value, monkeypatch)
+        # The ordinary current application can now run. Its later accepted data is
+        # not required to equal the old migration-default catalog or source graph.
+        current = LibraryApp(d.app.root)
+        current.rename_workspace(d.workspace, 'Later B workspace', 'New private workspace notes.')
+        with current.write(d.workspace) as db:
+            reference = AcademicLibrary(db, d.workspace).update(
+                value.reference_id, edition='Третє, виправлене',
+                notes='Later B private bibliography notes — retain exactly.')
+        imported = current.add_text(d.workspace, 'Later B retained source',
+                                    'A new immutable source created after protected commit.')
+        assert imported['state'] == 'complete'
+        with closing(sqlite3.connect(current.database)) as db:
+            assert db.execute('PRAGMA journal_mode=' + journal_mode).fetchone()[0] == journal_mode.lower()
+        assert not any(Path(str(current.database) + suffix).exists()
+                       for suffix in ('-wal', '-shm', '-journal'))
+        original_database = current.database.read_bytes()
+        original_sources = {path.name: path.read_bytes() for path in current.assets_dir.iterdir()}
+        committed = d.anchor.load()
+    
+        def no_old_program(*args, **kwargs):
+            pytest.fail('Protected B recovery must never restore the old program or invert V6 data.')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(d.adapter, 'restore', no_old_program)
+            patch.setattr(migration, 'inverse', no_old_program)
+>           assert invoke(value, 'recover')['status'] == 'complete'
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_managed_academic_migration.py:660: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/security/test_managed_maintenance_entry.py:67: in invoke
+    return entry.run_maintenance(action, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/security/maintenance.py:116: in run_maintenance
+    status = transaction.recover()
+             ^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/security/managed_installation.py:459: in recover
+    self._require_migration_graph(record, 6, check_graph)
+src/carr_library/security/managed_installation.py:381: in _require_migration_graph
+    academic_migration.require_live(self.app, plan, required=required)
+src/carr_library/security/academic_migration.py:252: in require_live
+    if catalog(app.database, required=required) != plan['catalog']:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/dev/shm/res11-recovery-tests-20261203/baseline-746598/test_committed_runnable_b_reco1/actual-v5-source/library.sqlite')
+
+    def catalog(path, *, required, cancelled=None):
+        """Hash all actual stored table rows in their native key order, read-only.
+    
+        FTS shadow tables are included; virtual views of those same stored bytes are
+        excluded. Rowid and WITHOUT ROWID primary-key order avoid content sorters.
+        The exact V5/V6 schema identity controls every interpolated identifier.
+        """
+        if type(required) is not int or required not in (5, 6):
+            raise TrustError('Only exact V5 and V6 catalogs have a managed logical proof.')
+        path = local_path(path, exists=True)
+        before = regular(path)
+        digest = sha256(b'carr-managed-logical-catalog/1\x00')
+        rows = 0
+        with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True,
+                                     isolation_level=None, timeout=5)) as db:
+            db.execute('PRAGMA query_only=ON')
+            db.execute('BEGIN')
+            if (db.execute('PRAGMA user_version').fetchone()[0] != required
+                    or schema_fingerprint(db) != expected_schema_fingerprint(required)):
+                raise TrustError('The catalog schema differs from its exact managed proof.')
+            tables = [(name, sql) for kind, name, _, sql in _expected_signature(5)
+                      if kind == 'table' and not sql.lstrip().upper().startswith('CREATE VIRTUAL TABLE')]
+            if not 0 < len(tables) <= 256:
+                raise TrustError('The fixed managed catalog table inventory is invalid.')
+            for name, sql in tables:
+                if cancelled is not None:
+                    _cancel(cancelled)
+                _field(digest, name)
+                columns = db.execute('PRAGMA table_info(' + _quoted(name) + ')').fetchall()
+                if 'WITHOUT ROWID' in sql.upper():
+                    primary = [row[1] for row in sorted(columns, key=lambda row: row[5]) if row[5]]
+                    if not primary:
+                        raise TrustError('A stored table has no stable native key.')
+                    selected, order = '*', ','.join(_quoted(column) for column in primary)
+                else:
+                    selected, order = 'rowid,*', 'rowid'
+                if required == 6 and name == 'academic_reference':
+                    # The sole new column must still contain its migration default.
+                    # Hash every original stored field in the same V5 native order.
+                    if db.execute("SELECT 1 FROM academic_reference WHERE typeof(edition)<>'text' OR edition<>'' LIMIT 1").fetchone():
+>                       raise TrustError('New publication-edition data prevents automatic schema reversal.')
+E                       carr_library.security._files.TrustError: New publication-edition data prevents automatic schema reversal.
+
+src/carr_library/security/academic_migration.py:203: TrustError
+- generated xml file: /workspace/scratch/4ef7c988a7b5/runtime-evidence/live-recovery-eb1-20261203/baseline-746598.xml -
+=========================== short test summary info ============================
+FAILED tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[DELETE] - carr_library.security._files.TrustError: New publication-edition data prevents automatic schema reversal.
+FAILED tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL] - carr_library.security._files.TrustError: New publication-edition data prevents automatic schema reversal.
+============================== 2 failed in 2.51s ===============================

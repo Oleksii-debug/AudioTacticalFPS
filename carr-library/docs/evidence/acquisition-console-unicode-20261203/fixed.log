@@ -1,0 +1,59 @@
+RUN: required suite: tests/acquisition/test_acquisition_cli.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-cli-unicode-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments0] PASSED [  2%]
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments1] PASSED [  5%]
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments2] PASSED [  7%]
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments3] PASSED [ 10%]
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments4] PASSED [ 12%]
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments5] PASSED [ 15%]
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments6] PASSED [ 17%]
+tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments7] PASSED [ 20%]
+tests/acquisition/test_acquisition_cli.py::test_document_formats_is_offline_and_does_not_open_a_library PASSED [ 22%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments0] PASSED [ 25%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments1] PASSED [ 27%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments2] PASSED [ 30%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments3] PASSED [ 32%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments4] PASSED [ 35%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments5] PASSED [ 37%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments6] PASSED [ 40%]
+tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments7] PASSED [ 42%]
+tests/acquisition/test_acquisition_cli.py::test_cli_preview_outputs_no_raw_payload_or_contact_email PASSED [ 45%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments0] PASSED [ 47%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments1] PASSED [ 50%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments2] PASSED [ 52%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments3] PASSED [ 55%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments4] PASSED [ 57%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments5] PASSED [ 60%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments6] PASSED [ 62%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments7] PASSED [ 65%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments8] PASSED [ 67%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments9] PASSED [ 70%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments10] PASSED [ 72%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_readonly_list_uses_no_implicit_doi_lookup_or_raw_payload PASSED [ 75%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_saves_only_the_explicit_exact_current_result PASSED [ 77%]
+tests/acquisition/test_acquisition_cli.py::test_isbn_cli_missing_selected_doi_refuses_without_saving_or_substituting_first_result PASSED [ 80%]
+tests/acquisition/test_acquisition_cli.py::test_openalex_cli_choice_uses_the_existing_explicit_arguments_and_preview PASSED [ 82%]
+tests/acquisition/test_acquisition_cli.py::test_openalex_cli_missing_consent_still_precedes_any_library_or_network PASSED [ 85%]
+tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[doi-ascii] PASSED [ 87%]
+tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[doi-cp1252] PASSED [ 90%]
+tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-ascii] PASSED [ 92%]
+tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-cp1252] PASSED [ 95%]
+tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-ascii] PASSED [ 97%]
+tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-cp1252] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zpgjl_c5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments0]
+0.05s call     tests/acquisition/test_acquisition_cli.py::test_cli_preview_outputs_no_raw_payload_or_contact_email
+0.02s teardown tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments0]
+0.02s call     tests/acquisition/test_acquisition_cli.py::test_document_formats_is_offline_and_does_not_open_a_library
+0.01s call     tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments1]
+============================== 40 passed in 0.44s ==============================
+PASS: tests/acquisition/test_acquisition_cli.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+Required suites complete: 1; passed=1; failed=0

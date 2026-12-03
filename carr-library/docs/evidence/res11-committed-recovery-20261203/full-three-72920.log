@@ -1,0 +1,154 @@
+RUN: required suite: tests/security/test_managed_academic_migration.py
+RUN: required suite: tests/security/test_managed_maintenance_entry.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-live-recovery-replay-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/security/test_managed_maintenance_entry.py::test_public_cli_applies_real_signed_target_and_preserves_actual_backup_and_original PASSED [  4%]
+tests/security/test_managed_maintenance_entry.py::test_reviewed_digest_mismatch_cannot_activate_or_change_existing_program[bootstrap_sha256] PASSED [  9%]
+tests/security/test_managed_maintenance_entry.py::test_reviewed_digest_mismatch_cannot_activate_or_change_existing_program[package_sha256] PASSED [ 14%]
+tests/security/test_managed_maintenance_entry.py::test_missing_protected_anchor_does_not_provision_or_download PASSED [ 19%]
+tests/security/test_managed_maintenance_entry.py::test_public_entry_refuses_actual_running_installed_application PASSED [ 23%]
+tests/security/test_managed_maintenance_entry.py::test_public_entry_refuses_actual_library_reservation_without_releasing_it PASSED [ 28%]
+tests/security/test_managed_maintenance_entry.py::test_cancelled_public_entry_never_creates_transfer_or_activation PASSED [ 33%]
+tests/security/test_managed_maintenance_entry.py::test_public_cli_rolls_back_actual_wrapper_health_failure_and_can_report_recovery PASSED [ 38%]
+tests/security/test_managed_maintenance_entry.py::test_public_recovery_finishes_genuinely_committed_anchor_without_replaying_download PASSED [ 42%]
+tests/security/test_managed_maintenance_entry.py::test_public_recovery_restores_actual_missing_app_gap_under_the_same_native_guards PASSED [ 47%]
+tests/security/test_managed_maintenance_entry.py::test_recovery_does_not_accept_a_new_package_approval PASSED [ 52%]
+tests/security/test_managed_maintenance_entry.py::test_public_entry_refuses_overlapping_destinations_before_transfer[data] PASSED [ 57%]
+tests/security/test_managed_maintenance_entry.py::test_public_entry_refuses_overlapping_destinations_before_transfer[recovery] PASSED [ 61%]
+tests/security/test_managed_maintenance_entry.py::test_public_entry_requires_existing_research_without_creating_an_empty_library PASSED [ 66%]
+tests/security/test_managed_maintenance_entry.py::test_unknown_migration_selection_is_refused_before_local_transfer_or_library_binding[unknown-migration] PASSED [ 71%]
+tests/security/test_managed_maintenance_entry.py::test_unknown_migration_selection_is_refused_before_local_transfer_or_library_binding[True] PASSED [ 76%]
+tests/security/test_managed_maintenance_entry.py::test_unknown_migration_selection_is_refused_before_local_transfer_or_library_binding[5] PASSED [ 80%]
+tests/security/test_managed_maintenance_entry.py::test_v5_without_explicit_migration_is_refused_before_any_writable_admission PASSED [ 85%]
+tests/security/test_managed_maintenance_entry.py::test_public_parser_rejects_unavailable_activation_and_remote_surfaces[--configuration] PASSED [ 90%]
+tests/security/test_managed_maintenance_entry.py::test_public_parser_rejects_unavailable_activation_and_remote_surfaces[--application-handoff] PASSED [ 95%]
+tests/security/test_managed_maintenance_entry.py::test_public_parser_rejects_unavailable_activation_and_remote_surfaces[--network-timeout] PASSED [100%]
+
+- generated xml file: /dev/shm/res11-recovery-tests-20261203/carr-ci-mjdu_0g3/junit.xml -
+============================= slowest 5 durations ==============================
+0.26s call     tests/security/test_managed_maintenance_entry.py::test_public_cli_applies_real_signed_target_and_preserves_actual_backup_and_original
+0.24s call     tests/security/test_managed_maintenance_entry.py::test_public_cli_rolls_back_actual_wrapper_health_failure_and_can_report_recovery
+0.22s call     tests/security/test_managed_maintenance_entry.py::test_public_recovery_finishes_genuinely_committed_anchor_without_replaying_download
+0.16s call     tests/security/test_managed_maintenance_entry.py::test_public_recovery_restores_actual_missing_app_gap_under_the_same_native_guards
+0.13s setup    tests/security/test_managed_maintenance_entry.py::test_public_cli_applies_real_signed_target_and_preserves_actual_backup_and_original
+============================== 21 passed in 3.25s ==============================
+PASS: tests/security/test_managed_maintenance_entry.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.70
+RUN: required suite: tests/security/test_managed_installation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-live-recovery-replay-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 37 items
+
+tests/security/test_managed_installation.py::test_verify_payload_with_retained_modification_time PASSED [  2%]
+tests/security/test_managed_installation.py::test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall PASSED [  5%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[bootstrap] PASSED [  8%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[wrapper] PASSED [ 10%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[missing-wrapper] PASSED [ 13%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[health] PASSED [ 16%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[anchor] PASSED [ 18%]
+tests/security/test_managed_installation.py::test_running_application_prevents_managed_update_before_any_app_changes PASSED [ 21%]
+tests/security/test_managed_installation.py::test_changed_program_or_uninstall_snapshot_is_not_silently_overwritten PASSED [ 24%]
+tests/security/test_managed_installation.py::test_managed_rollback_rejects_late_uninstall_snapshot_change[unins000.exe] PASSED [ 27%]
+tests/security/test_managed_installation.py::test_managed_rollback_rejects_late_uninstall_snapshot_change[unins000.dat] PASSED [ 29%]
+tests/security/test_managed_installation.py::test_managed_rollback_rejects_late_uninstall_snapshot_change[unins000.msg] PASSED [ 32%]
+tests/security/test_managed_installation.py::test_recovery_reopens_missing_app_gap_and_restores_original_wrapper PASSED [ 35%]
+tests/security/test_managed_installation.py::test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure[finish-marker] PASSED [ 37%]
+tests/security/test_managed_installation.py::test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure[final-journal] PASSED [ 40%]
+tests/security/test_managed_installation.py::test_same_process_lease_borrow_requires_live_pid_thread_root_and_exclusivity PASSED [ 43%]
+tests/security/test_managed_installation.py::test_modified_authenticated_setup_is_refused_before_standard_installer PASSED [ 45%]
+tests/security/test_managed_installation.py::test_shared_application_handle_cannot_be_relabelled_as_exclusive_maintenance PASSED [ 48%]
+tests/security/test_managed_installation.py::test_standard_update_accepts_exact_legacy_seven_helper_inventory PASSED [ 51%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>0] PASSED [ 54%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>1] PASSED [ 56%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>2] PASSED [ 59%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>3] PASSED [ 62%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>4] PASSED [ 64%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>5] PASSED [ 67%]
+tests/security/test_managed_installation.py::test_core_update_target_contains_exact_compiled_bytes_without_publisher_claim PASSED [ 70%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[flag] PASSED [ 72%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[audio] PASSED [ 75%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[audio-runtime] PASSED [ 78%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[uppercase-namespace] PASSED [ 81%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[compiled/ResonanceSetup.exe] PASSED [ 83%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[ResonanceSetup.iss] PASSED [ 86%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[helpers/maintenance.py] PASSED [ 89%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[payload/README.txt] PASSED [ 91%]
+tests/security/test_managed_installation.py::test_update_target_last_publication_boundary_preserves_other_bytes[cancel] PASSED [ 94%]
+tests/security/test_managed_installation.py::test_update_target_last_publication_boundary_preserves_other_bytes[mutate-target] PASSED [ 97%]
+tests/security/test_managed_installation.py::test_update_target_last_publication_boundary_preserves_other_bytes[destination-race] PASSED [100%]
+
+- generated xml file: /dev/shm/res11-recovery-tests-20261203/carr-ci-ka4xqcdw/junit.xml -
+============================= slowest 5 durations ==============================
+0.22s call     tests/security/test_managed_installation.py::test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall
+0.19s call     tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[health]
+0.17s call     tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[anchor]
+0.17s call     tests/security/test_managed_installation.py::test_managed_rollback_rejects_late_uninstall_snapshot_change[unins000.msg]
+0.16s call     tests/security/test_managed_installation.py::test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure[final-journal]
+============================== 37 passed in 5.48s ==============================
+PASS: tests/security/test_managed_installation.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.84
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-live-recovery-replay-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 41 items
+
+tests/security/test_managed_academic_migration.py::test_public_cli_keeps_verified_v5_snapshot_then_migrates_and_reopens PASSED [  2%]
+tests/security/test_managed_academic_migration.py::test_ordinary_opener_and_unmodified_old_target_policy_remain_strict PASSED [  4%]
+tests/security/test_managed_academic_migration.py::test_explicit_transition_refuses_an_already_v6_source PASSED [  7%]
+tests/security/test_managed_academic_migration.py::test_real_committed_edition_is_inverted_before_old_program_readiness[RuntimeError] PASSED [  9%]
+tests/security/test_managed_academic_migration.py::test_real_committed_edition_is_inverted_before_old_program_readiness[KeyboardInterrupt] PASSED [ 12%]
+tests/security/test_managed_academic_migration.py::test_real_committed_edition_is_inverted_before_old_program_readiness[SystemExit] PASSED [ 14%]
+tests/security/test_managed_academic_migration.py::test_actual_health_failure_inverts_data_before_full_wrapper_rollback PASSED [ 17%]
+tests/security/test_managed_academic_migration.py::test_cancel_after_actual_migration_preserves_original_v5_recovery PASSED [ 19%]
+tests/security/test_managed_academic_migration.py::test_successful_anchor_write_then_exception_never_inverts_data PASSED [ 21%]
+tests/security/test_managed_academic_migration.py::test_unrelated_anchor_drift_never_authorizes_inverse PASSED [ 24%]
+tests/security/test_managed_academic_migration.py::test_last_false_callback_cannot_commit_changed_live_graph[catalog] PASSED [ 26%]
+tests/security/test_managed_academic_migration.py::test_last_false_callback_cannot_commit_changed_live_graph[edition] PASSED [ 29%]
+tests/security/test_managed_academic_migration.py::test_last_false_callback_cannot_commit_changed_live_graph[original] PASSED [ 31%]
+tests/security/test_managed_academic_migration.py::test_last_false_callback_cannot_commit_changed_live_graph[appearance] PASSED [ 34%]
+tests/security/test_managed_academic_migration.py::test_last_false_callback_cannot_commit_changed_live_graph[pending] PASSED [ 36%]
+tests/security/test_managed_academic_migration.py::test_new_hardlinked_journal_is_refused_before_storage_recovery PASSED [ 39%]
+tests/security/test_managed_academic_migration.py::test_equal_byte_foreign_database_is_refused_after_review PASSED [ 41%]
+tests/security/test_managed_academic_migration.py::test_source_preserving_backup_never_upgrades_older_schema[3] PASSED [ 43%]
+tests/security/test_managed_academic_migration.py::test_source_preserving_backup_never_upgrades_older_schema[4] PASSED [ 46%]
+tests/security/test_managed_academic_migration.py::test_inventory_callback_cannot_smuggle_v4_into_source_preserving_storage[same-inode-v4] PASSED [ 48%]
+tests/security/test_managed_academic_migration.py::test_inventory_callback_cannot_smuggle_v4_into_source_preserving_storage[foreign-inode-v4] PASSED [ 51%]
+tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[migrating-data] PASSED [ 53%]
+tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[data-migrated] PASSED [ 56%]
+tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[health-checked] PASSED [ 58%]
+tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[data-reversed] PASSED [ 60%]
+tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[anchor-committed] PASSED [ 63%]
+tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[complete] PASSED [ 65%]
+tests/security/test_managed_academic_migration.py::test_real_uncommitted_edition_spill_is_recovered_only_under_actual_owners PASSED [ 68%]
+tests/security/test_managed_academic_migration.py::test_inverse_failure_cannot_make_old_program_ready PASSED [ 70%]
+tests/security/test_managed_academic_migration.py::test_migration_selection_cannot_reinterpret_a_version_one_journal PASSED [ 73%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[DELETE] PASSED [ 75%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL] PASSED [ 78%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_refuses_invalid_state_without_data_reversal[health] PASSED [ 80%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_refuses_invalid_state_without_data_reversal[schema] PASSED [ 82%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_refuses_invalid_state_without_data_reversal[program] PASSED [ 85%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_refuses_invalid_state_without_data_reversal[anchor] PASSED [ 87%]
+tests/security/test_managed_academic_migration.py::test_completed_receipt_allows_real_user_edits_and_next_same_schema_update PASSED [ 90%]
+tests/security/test_managed_academic_migration.py::test_terminal_receipt_does_not_hide_incompatible_current_state[anchor] PASSED [ 92%]
+tests/security/test_managed_academic_migration.py::test_terminal_receipt_does_not_hide_incompatible_current_state[schema] PASSED [ 95%]
+tests/security/test_managed_academic_migration.py::test_terminal_receipt_does_not_hide_incompatible_current_state[program] PASSED [ 97%]
+tests/security/test_managed_academic_migration.py::test_ordinary_operator_argument_set_does_not_gain_migration_authority PASSED [100%]
+
+- generated xml file: /dev/shm/res11-recovery-tests-20261203/carr-ci-67tzx3bo/junit.xml -
+============================= slowest 5 durations ==============================
+12.49s call     tests/security/test_managed_academic_migration.py::test_real_uncommitted_edition_spill_is_recovered_only_under_actual_owners
+1.51s call     tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[data-migrated]
+1.43s call     tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[migrating-data]
+1.41s call     tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[health-checked]
+1.38s call     tests/security/test_managed_academic_migration.py::test_abrupt_process_death_recovers_correct_side_of_anchor[data-reversed]
+============================= 41 passed in 44.00s ==============================
+PASS: tests/security/test_managed_academic_migration.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=44.49
+Required suites complete: 3; passed=3; failed=0

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="2.263" timestamp="2026-12-03T06:49:48.096007+00:00" hostname="10e91d98536f"><testcase classname="tests.security.test_managed_academic_migration" name="test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[DELETE]" time="0.828" /><testcase classname="tests.security.test_managed_academic_migration" name="test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL]" time="0.774"><failure message="assert not True&#10; +  where True = any(&lt;generator object test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f97099c8a90&gt;)">legacy = namespace(data=namespace(root=PosixPath('/dev/shm/res11-recovery-tests-20261203/original-fixed-eb1/test_committed_runn...ted_runnable_b_reco1/authored-released-snapshot'), '42ba2063a16daec6bb04dcc9dfc44de934fe63c4c17c3532e67815d3b06c24fd'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f970a02ae10&gt;
+journal_mode = 'WAL'
+
+    @pytest.mark.parametrize('journal_mode', ['DELETE', 'WAL'])
+    def test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources(
+            legacy, monkeypatch, journal_mode):
+        value, d = legacy, legacy.data
+        _committed_before_final_journal(value, monkeypatch)
+        # The ordinary current application can now run. Its later accepted data is
+        # not required to equal the old migration-default catalog or source graph.
+        current = LibraryApp(d.app.root)
+        current.rename_workspace(d.workspace, 'Later B workspace', 'New private workspace notes.')
+        with current.write(d.workspace) as db:
+            reference = AcademicLibrary(db, d.workspace).update(
+                value.reference_id, edition='Третє, виправлене',
+                notes='Later B private bibliography notes — retain exactly.')
+        imported = current.add_text(d.workspace, 'Later B retained source',
+                                    'A new immutable source created after protected commit.')
+        assert imported['state'] == 'complete'
+        with closing(sqlite3.connect(current.database)) as db:
+            assert db.execute('PRAGMA journal_mode=' + journal_mode).fetchone()[0] == journal_mode.lower()
+        assert not any(Path(str(current.database) + suffix).exists()
+                       for suffix in ('-wal', '-shm', '-journal'))
+        original_database = current.database.read_bytes()
+        original_sources = {path.name: path.read_bytes() for path in current.assets_dir.iterdir()}
+        committed = d.anchor.load()
+    
+        def no_old_program(*args, **kwargs):
+            pytest.fail('Protected B recovery must never restore the old program or invert V6 data.')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(d.adapter, 'restore', no_old_program)
+            patch.setattr(migration, 'inverse', no_old_program)
+            assert invoke(value, 'recover')['status'] == 'complete'
+            assert invoke(value, 'recover')['status'] == 'complete'
+        assert _record(value)['phase'] == 'complete'
+        assert d.anchor.load() == committed
+        assert maintenance.marker(d.root)['state'] == 'complete'
+        assert current.database.read_bytes() == original_database
+        assert {path.name: path.read_bytes() for path in current.assets_dir.iterdir()} == original_sources
+        assert version(current.database) == 6
+&gt;       assert not any(Path(str(current.database) + suffix).exists()
+                       for suffix in ('-wal', '-shm', '-journal'))
+E       assert not True
+E        +  where True = any(&lt;generator object test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f97099c8a90&gt;)
+
+tests/security/test_managed_academic_migration.py:668: AssertionError</failure></testcase></testsuite></testsuites>

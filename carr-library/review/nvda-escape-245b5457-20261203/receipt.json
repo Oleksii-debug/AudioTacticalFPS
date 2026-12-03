@@ -1,0 +1,73 @@
+{
+  "scope": "Complete module paired regression. Baseline uses exact 57ed probe/source plus only the new 245 test-module blob; fixed is the clean immutable 245 checkout.",
+  "cases": [
+    {
+      "case": "baseline",
+      "source_commit": "57ed6519a4ff8af99d97ad86b44b0524e86f8218",
+      "tree": "a02f9e31db3d2af7498b7e0824c1e0a4d8818274",
+      "source_tree": "9505c333d4bb68c71a684a819db21ed1e281ff41",
+      "command": [
+        "/workspace/scratch/060ec3625a11/venv/bin/python",
+        "-I",
+        "-B",
+        "scripts/ci_check.py",
+        "tests/ui/test_federated_labels.py"
+      ],
+      "cwd": "/dev/shm/res11-nvda-escape-baseline-20261203/carr-library",
+      "started_utc": "2026-12-03T06:41:00.227136+00:00",
+      "finished_utc": "2026-12-03T06:41:01.502616+00:00",
+      "exit_code": 1,
+      "log_bytes": 14722,
+      "log_sha256": "766b25b2ef12d3b5a36117db8dab11e550a5594eabf1a9b266cad3b20dd4a3cd",
+      "strict_verdicts": [
+        [
+          "FAIL",
+          "44",
+          "2",
+          "0",
+          "1"
+        ]
+      ],
+      "probe_blob": "ed6dcbde4e9118e905395ba4abb05f71a4c7365d",
+      "test_blob": "dce4334c6d01f36f942c0e75fab304785d452db8",
+      "status": "M carr-library/tests/ui/test_federated_labels.py",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "actual_windows": "NOT_RUN",
+      "actual_nvda": "NOT_RUN"
+    },
+    {
+      "case": "fixed",
+      "source_commit": "245b5457be039f61b2a9e4fceb496adaa8226edb",
+      "tree": "58a0a4f161b48b0a676dea0f093bae7d922803d7",
+      "source_tree": "9505c333d4bb68c71a684a819db21ed1e281ff41",
+      "command": [
+        "/workspace/scratch/060ec3625a11/venv/bin/python",
+        "-I",
+        "-B",
+        "scripts/ci_check.py",
+        "tests/ui/test_federated_labels.py"
+      ],
+      "cwd": "/dev/shm/res11-nvda-recovery-20261203/carr-library",
+      "started_utc": "2026-12-03T06:41:00.227412+00:00",
+      "finished_utc": "2026-12-03T06:41:01.473722+00:00",
+      "exit_code": 0,
+      "log_bytes": 7400,
+      "log_sha256": "3b611abed9f06487eb7663cee68bb2b113d0a162e003c7baa36868b861b9d3ab",
+      "strict_verdicts": [
+        [
+          "PASS",
+          "46",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "probe_blob": "b2385fa2cdb567c10b3847959a8f530df695dbb4",
+      "test_blob": "dce4334c6d01f36f942c0e75fab304785d452db8",
+      "status": "",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "actual_windows": "NOT_RUN",
+      "actual_nvda": "NOT_RUN"
+    }
+  ]
+}

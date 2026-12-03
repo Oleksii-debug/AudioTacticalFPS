@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "kind": "source-workflow-trigger-audit",
+  "observed_at_utc": "2026-12-03 06:46:09 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "commit": "57ed6519a4ff8af99d97ad86b44b0524e86f8218",
+  "tree": "a02f9e31db3d2af7498b7e0824c1e0a4d8818274",
+  "workflow_count": 62,
+  "all_local_git_blobs_equal_remote_contents_inventory": true,
+  "parse": "PyYAML BaseLoader; preserves the literal on key; no execution",
+  "event_counts": {
+    "pull_request": 32,
+    "push": 44,
+    "workflow_dispatch": 45,
+    "workflow_call": 2
+  },
+  "absent_events": [
+    "create",
+    "workflow_run",
+    "pull_request_target",
+    "repository_dispatch",
+    "merge_group"
+  ],
+  "observation_basis": {
+    "live_cloud_handoff": "136d694901b6b44cca28b0c6729770024fae1f01",
+    "pull_request_merge_base": "8b3eb5f2f0956b874b7c4cb676f19b0deca99ebf",
+    "pull_request_changed_paths": [
+      ".github/workflows/res02-nvda-source-runtime.yml",
+      ".github/workflows/res11-accessibility-provider-runtime.yml",
+      ".github/workflows/res11-acquisition-source.yml",
+      ".github/workflows/res11-convergence-source.yml",
+      ".github/workflows/res11-selected-edition-runtime.yml",
+      "carr-library/docs/ACADEMIC_ACQUISITION.md",
+      "carr-library/docs/NVDA_WASAPI_BINDING.md",
+      "carr-library/docs/SCHEMA6_STAGED_HEALTH.md",
+      "carr-library/docs/WASAPI_CAPTURE_ACCEPTANCE.md",
+      "carr-library/scripts/nvda_acceptance_observer.py",
+      "carr-library/scripts/nvda_render_capture.py",
+      "carr-library/scripts/prepare_nvda_acceptance.ps1",
+      "carr-library/scripts/wdk_devcon.ps1",
+      "carr-library/scripts/windows_nvda_reader_smoke.py",
+      "carr-library/scripts/windows_render_endpoints.py",
+      "carr-library/scripts/windows_wasapi_capture.py",
+      "carr-library/src/carr_library/__main__.py",
+      "carr-library/src/carr_library/acquisition/cli.py",
+      "carr-library/src/carr_library/acquisition/models.py",
+      "carr-library/src/carr_library/acquisition/providers.py",
+      "carr-library/src/carr_library/acquisition/service.py",
+      "carr-library/src/carr_library/acquisition/transport.py",
+      "carr-library/src/carr_library/application.py",
+      "carr-library/src/carr_library/legacy_ui_preferences.py",
+      "carr-library/src/carr_library/research/export_file.py",
+      "carr-library/src/carr_library/security/schema_transition_health.py",
+      "carr-library/src/carr_library/security/schema_transition_records.py",
+      "carr-library/src/carr_library/security/schema_transition_snapshot.py",
+      "carr-library/src/carr_library/ui/academic_actions.py",
+      "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "carr-library/src/carr_library/ui/academic_tools.py",
+      "carr-library/src/carr_library/ui/acquisition_dialog.py",
+      "carr-library/src/carr_library/ui/acquisition_labels.py",
+      "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+      "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+      "carr-library/src/carr_library/ui/desktop_app.py",
+      "carr-library/src/carr_library/ui/federated_search.py",
+      "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "carr-library/src/carr_library/ui/literal_static_text.py",
+      "carr-library/src/carr_library/ui/menu_localization.py",
+      "carr-library/src/carr_library/ui/reading_desk.py",
+      "carr-library/tests/acquisition/test_acquisition_cli.py",
+      "carr-library/tests/acquisition/test_acquisition_security.py",
+      "carr-library/tests/acquisition/test_acquisition_workflow.py",
+      "carr-library/tests/acquisition/test_providers.py",
+      "carr-library/tests/security/test_schema_transition_health.py",
+      "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "carr-library/tests/ui/native_acquisition_isbn_smoke.py",
+      "carr-library/tests/ui/native_federated_provider_smoke.py",
+      "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "carr-library/tests/ui/native_reading_provider_smoke.py",
+      "carr-library/tests/ui/native_res11_academic_edition_smoke.py",
+      "carr-library/tests/ui/native_res11_exact_edition_smoke.py",
+      "carr-library/tests/ui/nvda_capture_plugin.py",
+      "carr-library/tests/ui/probe_catalog_insights_actions.py",
+      "carr-library/tests/ui/probe_catalog_quality_providers.py",
+      "carr-library/tests/ui/test_academic_actions.py",
+      "carr-library/tests/ui/test_academic_export_handler.py",
+      "carr-library/tests/ui/test_academic_library_dialog.py",
+      "carr-library/tests/ui/test_academic_tools.py",
+      "carr-library/tests/ui/test_accessibility_provider_values.py",
+      "carr-library/tests/ui/test_federated_labels.py",
+      "carr-library/tests/ui/test_literal_static_text.py",
+      "carr-library/tests/ui/test_native_acquisition.py",
+      "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+      "carr-library/tests/ui/test_nvda_owned_research.py",
+      "carr-library/tests/ui/test_nvda_source_origin.py",
+      "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+      "carr-library/tests/ui/test_reading_desk_accessibility.py",
+      "carr-library/tests/ui/test_res11_exact_edition_search.py",
+      "carr-library/tests/ui/test_res13_academic_native_label_order.py",
+      "carr-library/tests/ui/test_res13_composed_menu_contract.py",
+      "carr-library/tests/ui/test_search_panel_accessibility.py",
+      "carr-library/tests/ui/test_wdk_devcon_contract.ps1",
+      "carr-library/tests/ui/test_windows_render_endpoints.py",
+      "carr-library/tests/ui/test_windows_wasapi_capture.py"
+    ],
+    "pull_request_changed_paths_complete": true,
+    "push_compare_files_truncated": true,
+    "push_truncation_limit": "Each push comparison returned the API maximum 300 files. Branch matching was evaluated over every workflow, independent of changed-file enumeration. Every direct matched workflow has carr-library/** and the returned changes contain matching files; the truncated lists were not used to exclude any branch-matched workflow."
+  },
+  "branches": [
+    {
+      "ref": "resonance/res11-convergence-finish-literal-20261203",
+      "current_sha": "cea585ae9f21cdde3c194ea75750e2fde2c896b9",
+      "existing": true,
+      "open_prs": [],
+      "automatic_push": [
+        ".github/workflows/res11-accessibility-provider-runtime.yml",
+        ".github/workflows/res11-acquisition-source.yml",
+        ".github/workflows/res11-convergence-source.yml",
+        ".github/workflows/res11-selected-edition-runtime.yml"
+      ],
+      "application_build_install_in_push": false,
+      "safe_boundary": "Push qualification only; do not open a cloud-handoff PR while the no-application-build/install restriction applies."
+    },
+    {
+      "ref": "verification/res02-nvda-source-20261203",
+      "current_sha": "d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc",
+      "existing": true,
+      "open_prs": [
+        1498
+      ],
+      "automatic_push": [
+        ".github/workflows/res02-nvda-source-runtime.yml"
+      ],
+      "synchronize_pr_receivers": [
+        ".github/workflows/res01-voiceworkshop-pcm-source.yml",
+        ".github/workflows/res07-source-qualification.yml"
+      ],
+      "application_build_install_in_push": false,
+      "application_build_install_in_pr": true,
+      "verdict": "BLOCKED: an update of this open PR head admits the ungated RES-07 native-installed job."
+    },
+    {
+      "ref": "verification/res02-nvda-source-composed-20261203",
+      "existing": false,
+      "raw_ref_api_status": 404,
+      "open_prs": [],
+      "automatic_push": [
+        ".github/workflows/res02-nvda-source-runtime.yml"
+      ],
+      "application_build_install_in_push": false,
+      "safe_boundary": "Source qualification on a fresh branch with no pull request; no create/workflow_run receiver exists."
+    }
+  ],
+  "concrete_blocker": {
+    "workflow": ".github/workflows/res07-source-qualification.yml",
+    "git_blob": "054af1580349cad833fefdaae1f5086cc2602db8",
+    "trigger": "pull_request with cloud-handoff base and carr-library/src/carr_library/** changed",
+    "job": "native-installed",
+    "job_if": null,
+    "runs_on": "windows-2022",
+    "build": "python -m pip wheel --no-deps --no-build-isolation --wheel-dir ci-results/res07-native/wheels .",
+    "install": "subprocess.check_call([str(python), '-I', '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)])",
+    "consequence": "Builds and installs the actual first-party application wheel, independent of source-test job success."
+  },
+  "dependency_review": {
+    "direct_push_receivers": 5,
+    "reusable_job_calls": [],
+    "shell_workflow_dispatch_commands": [],
+    "action_families": [
+      "actions/checkout",
+      "actions/setup-python",
+      "actions/upload-artifact"
+    ],
+    "third_party_inputs": [
+      "project.dependencies",
+      "project.optional-dependencies.test",
+      "packaging/windows-cp311.lock",
+      "packaging/windows-sync-test-cp311.lock",
+      "packaging/windows-semantic-cp311.lock"
+    ],
+    "first_party_distribution": "universal-research-library",
+    "first_party_in_examined_dependency_lists": false,
+    "native_prerequisites": "Existing owned signed audio/portable NVDA preparation and pinned MiniLM acquisition remain explicit runtime prerequisites, not application build/install."
+  },
+  "semantics": [
+    "Push branch filters select the updated ref. Pull-request branch filters select the base ref.",
+    "When both branch and path filters are present, both must match. Default pull_request events include synchronize.",
+    "Updating an existing ref does not emit create. Fresh creation is separately covered by absence of create receivers.",
+    "No reusable workflow is called by the matched push or PR receivers, and their commands do not dispatch another workflow.",
+    "A future PR, trigger change, or new workflow requires a new audit; this record does not grant publication authority."
+  ],
+  "references": [
+    "https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions",
+    "https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows",
+    "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/contents/.github/workflows?ref=57ed6519a4ff8af99d97ad86b44b0524e86f8218",
+    "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/compare/136d694901b6b44cca28b0c6729770024fae1f01...57ed6519a4ff8af99d97ad86b44b0524e86f8218"
+  ],
+  "operations": {
+    "workflow_execution": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "ref_changes": "NONE",
+    "trigger_changes": "NONE"
+  }
+}

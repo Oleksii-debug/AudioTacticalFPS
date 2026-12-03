@@ -1,0 +1,16 @@
+{
+  "production_commit": "57ed6519a4ff8af99d97ad86b44b0524e86f8218",
+  "regression_commit": "b721c8220276907020e7a821ec9a2f65c312322f",
+  "test_sha256": "ca96edff594b286a9b3b8f413e7296d0deecfa2e7eee11ae254c9f5f4e3010d7",
+  "production_cli_sha256": "6aa0b9139b5208facd22137f11b912fe6cb2b4e379aec9242578ad9a17d49a09",
+  "command": [
+    "/tmp/res11-generic-handoff-venv-20261203/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import sys; from pathlib import Path; root=Path(sys.argv[1]); sys.path[:0]=[str(root/'src'),str(root)]; import pytest; raise SystemExit(pytest.main([sys.argv[2],'-q','-p','no:cacheprovider']))",
+    "/dev/shm/res11-cli-unicode-baseline-20261203/carr-library",
+    "tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console"
+  ],
+  "started_utc": "2026-12-03T06:42:28Z"
+}

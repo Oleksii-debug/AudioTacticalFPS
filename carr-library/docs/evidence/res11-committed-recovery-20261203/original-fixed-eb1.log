@@ -1,0 +1,66 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-live-recovery-replay-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[DELETE] PASSED [ 50%]
+tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL] _
+
+legacy = namespace(data=namespace(root=PosixPath('/dev/shm/res11-recovery-tests-20261203/original-fixed-eb1/test_committed_runn...ted_runnable_b_reco1/authored-released-snapshot'), '42ba2063a16daec6bb04dcc9dfc44de934fe63c4c17c3532e67815d3b06c24fd'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f970a02ae10>
+journal_mode = 'WAL'
+
+    @pytest.mark.parametrize('journal_mode', ['DELETE', 'WAL'])
+    def test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources(
+            legacy, monkeypatch, journal_mode):
+        value, d = legacy, legacy.data
+        _committed_before_final_journal(value, monkeypatch)
+        # The ordinary current application can now run. Its later accepted data is
+        # not required to equal the old migration-default catalog or source graph.
+        current = LibraryApp(d.app.root)
+        current.rename_workspace(d.workspace, 'Later B workspace', 'New private workspace notes.')
+        with current.write(d.workspace) as db:
+            reference = AcademicLibrary(db, d.workspace).update(
+                value.reference_id, edition='Третє, виправлене',
+                notes='Later B private bibliography notes — retain exactly.')
+        imported = current.add_text(d.workspace, 'Later B retained source',
+                                    'A new immutable source created after protected commit.')
+        assert imported['state'] == 'complete'
+        with closing(sqlite3.connect(current.database)) as db:
+            assert db.execute('PRAGMA journal_mode=' + journal_mode).fetchone()[0] == journal_mode.lower()
+        assert not any(Path(str(current.database) + suffix).exists()
+                       for suffix in ('-wal', '-shm', '-journal'))
+        original_database = current.database.read_bytes()
+        original_sources = {path.name: path.read_bytes() for path in current.assets_dir.iterdir()}
+        committed = d.anchor.load()
+    
+        def no_old_program(*args, **kwargs):
+            pytest.fail('Protected B recovery must never restore the old program or invert V6 data.')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(d.adapter, 'restore', no_old_program)
+            patch.setattr(migration, 'inverse', no_old_program)
+            assert invoke(value, 'recover')['status'] == 'complete'
+            assert invoke(value, 'recover')['status'] == 'complete'
+        assert _record(value)['phase'] == 'complete'
+        assert d.anchor.load() == committed
+        assert maintenance.marker(d.root)['state'] == 'complete'
+        assert current.database.read_bytes() == original_database
+        assert {path.name: path.read_bytes() for path in current.assets_dir.iterdir()} == original_sources
+        assert version(current.database) == 6
+>       assert not any(Path(str(current.database) + suffix).exists()
+                       for suffix in ('-wal', '-shm', '-journal'))
+E       assert not True
+E        +  where True = any(<generator object test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources.<locals>.<genexpr> at 0x7f97099c8a90>)
+
+tests/security/test_managed_academic_migration.py:668: AssertionError
+- generated xml file: /workspace/scratch/4ef7c988a7b5/runtime-evidence/live-recovery-eb1-20261203/original-fixed-eb1.xml -
+=========================== short test summary info ============================
+FAILED tests/security/test_managed_academic_migration.py::test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources[WAL] - assert not True
+ +  where True = any(<generator object test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources.<locals>.<genexpr> at 0x7f97099c8a90>)
+========================= 1 failed, 1 passed in 2.26s ==========================

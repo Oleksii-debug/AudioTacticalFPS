@@ -1,0 +1,36 @@
+{
+  "fixture": "test_managed_academic_migration.py::version",
+  "version": 6,
+  "sqlite_version": "3.53.1",
+  "before": {
+    "-wal": {
+      "exists": false,
+      "size": null
+    },
+    "-shm": {
+      "exists": false,
+      "size": null
+    },
+    "-journal": {
+      "exists": false,
+      "size": null
+    }
+  },
+  "after": {
+    "-wal": {
+      "exists": true,
+      "size": 0
+    },
+    "-shm": {
+      "exists": true,
+      "size": 32768
+    },
+    "-journal": {
+      "exists": false,
+      "size": null
+    }
+  },
+  "connection_explicitly_closed": true,
+  "database_unchanged": true,
+  "source_function": "def version(path):\n    with closing(sqlite3.connect(Path(path).as_uri() + '?mode=ro', uri=True)) as db:\n        return db.execute('PRAGMA user_version').fetchone()[0]"
+}

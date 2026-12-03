@@ -1,0 +1,1429 @@
+﻿2026-12-03T06:24:03.0326825Z Current runner version: '2.338.2'
+2026-12-03T06:24:03.0357470Z ##[group]Runner Image Provisioner
+2026-12-03T06:24:03.0358390Z Hosted Compute Agent
+2026-12-03T06:24:03.0358935Z Version: 20261111.635
+2026-12-03T06:24:03.0359556Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T06:24:03.0360263Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T06:24:03.0360910Z Worker ID: {aeb179b8-3801-4bfd-bca9-6bacd6a0619b}
+2026-12-03T06:24:03.0361613Z Region: westcentralus
+2026-12-03T06:24:03.0362156Z Cloud: Azure
+2026-12-03T06:24:03.0362656Z ##[endgroup]
+2026-12-03T06:24:03.0364027Z ##[group]Operating System
+2026-12-03T06:24:03.0364671Z Microsoft Windows Server 2022
+2026-12-03T06:24:03.0365301Z 10.0.20348
+2026-12-03T06:24:03.0365795Z Datacenter
+2026-12-03T06:24:03.0366275Z ##[endgroup]
+2026-12-03T06:24:03.0366789Z ##[group]Runner Image
+2026-12-03T06:24:03.0367315Z Image: windows-2022
+2026-12-03T06:24:03.0367897Z Version: 20261123.376.1
+2026-12-03T06:24:03.0369459Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T06:24:03.0371098Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T06:24:03.0372034Z ##[endgroup]
+2026-12-03T06:24:03.0373144Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T06:24:03.0375288Z Contents: read
+2026-12-03T06:24:03.0375892Z Metadata: read
+2026-12-03T06:24:03.0376392Z ##[endgroup]
+2026-12-03T06:24:03.0378763Z Secret source: Actions
+2026-12-03T06:24:03.0379641Z Cache mode: write
+2026-12-03T06:24:03.0380506Z Prepare workflow directory
+2026-12-03T06:24:03.0943587Z Prepare all required actions
+2026-12-03T06:24:03.1032142Z Getting action download info
+2026-12-03T06:24:03.5466793Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T06:24:03.6949341Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T06:24:03.8410505Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T06:24:04.1071223Z Complete job name: native-nvda-source
+2026-12-03T06:24:04.2984039Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T06:24:04.2985075Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T06:24:04.3137010Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:24:04.3138957Z env:
+2026-12-03T06:24:04.3139638Z   PYTHONUTF8: 1
+2026-12-03T06:24:04.3140284Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:24:04.3140987Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:24:04.3141857Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:24:04.3142430Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:24:04.3142941Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:24:04.3143374Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:24:04.3143886Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:24:04.3144458Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:24:04.3145180Z   DO_NOT_TRACK: 1
+2026-12-03T06:24:04.3145984Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:04.3147066Z ##[endgroup]
+2026-12-03T06:24:05.2743367Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T06:24:05.2744374Z with:
+2026-12-03T06:24:05.2744887Z   ref: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:05.2745531Z   persist-credentials: false
+2026-12-03T06:24:05.2746102Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:24:05.2750633Z   token: ***
+2026-12-03T06:24:05.2751081Z   ssh-strict: true
+2026-12-03T06:24:05.2751619Z   ssh-user: git
+2026-12-03T06:24:05.2752308Z   clean: true
+2026-12-03T06:24:05.2752759Z   sparse-checkout-cone-mode: true
+2026-12-03T06:24:05.2753293Z   fetch-depth: 1
+2026-12-03T06:24:05.2753726Z   fetch-tags: false
+2026-12-03T06:24:05.2754167Z   show-progress: true
+2026-12-03T06:24:05.2754608Z   lfs: false
+2026-12-03T06:24:05.2757917Z   submodules: false
+2026-12-03T06:24:05.2758486Z   set-safe-directory: true
+2026-12-03T06:24:05.2759006Z   allow-unsafe-pr-checkout: false
+2026-12-03T06:24:05.2759528Z env:
+2026-12-03T06:24:05.2759973Z   PYTHONUTF8: 1
+2026-12-03T06:24:05.2760419Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:24:05.2760891Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:24:05.2838942Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:24:05.2840707Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:24:05.2841690Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:24:05.2842500Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:24:05.2843429Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:24:05.2844383Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:24:05.2845111Z   DO_NOT_TRACK: 1
+2026-12-03T06:24:05.2845941Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:05.2846961Z ##[endgroup]
+2026-12-03T06:24:05.4530869Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:24:05.4533183Z ##[group]Getting Git version info
+2026-12-03T06:24:05.4534083Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T06:24:05.5801921Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T06:24:05.6104302Z git version 2.56.1.windows.1
+2026-12-03T06:24:05.6148634Z ##[endgroup]
+2026-12-03T06:24:05.6160589Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\5e7bcd97-8c19-4357-b841-8a2408a9566b\.gitconfig'
+2026-12-03T06:24:05.6190671Z Temporarily overriding HOME='D:\a\_temp\5e7bcd97-8c19-4357-b841-8a2408a9566b' before making global git config changes
+2026-12-03T06:24:05.6192415Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T06:24:05.6202529Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T06:24:05.6535791Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T06:24:05.6539812Z ##[group]Determining repository object format
+2026-12-03T06:24:05.6542316Z ##[endgroup]
+2026-12-03T06:24:05.6545258Z ##[group]Initializing the repository
+2026-12-03T06:24:05.6554265Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T06:24:05.7334695Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T06:24:05.7419744Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:24:05.8113022Z ##[endgroup]
+2026-12-03T06:24:05.8114381Z ##[group]Disabling automatic garbage collection
+2026-12-03T06:24:05.8123244Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T06:24:05.8456402Z ##[endgroup]
+2026-12-03T06:24:05.8457537Z ##[group]Setting up auth
+2026-12-03T06:24:05.8458362Z Removing SSH command configuration
+2026-12-03T06:24:05.8467741Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T06:24:05.8823728Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T06:24:07.4404863Z Removing HTTP extra header
+2026-12-03T06:24:07.4413696Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T06:24:07.4748434Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T06:24:08.0461742Z Removing includeIf entries pointing to credentials config files
+2026-12-03T06:24:08.0473557Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T06:24:08.0853448Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T06:24:08.6899646Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T06:24:08.7268404Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:08.7630440Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:08.8076557Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:08.8440178Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:08.8906056Z ##[endgroup]
+2026-12-03T06:24:08.8906867Z ##[group]Fetching the repository
+2026-12-03T06:24:08.8926174Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:12.1601349Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:24:12.1602476Z  * branch            d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc -> FETCH_HEAD
+2026-12-03T06:24:12.1656013Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc^{object}
+2026-12-03T06:24:12.2024987Z d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:12.2063207Z ##[endgroup]
+2026-12-03T06:24:12.2063969Z ##[group]Determining the checkout info
+2026-12-03T06:24:12.2064975Z ##[endgroup]
+2026-12-03T06:24:12.2073183Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T06:24:12.2467450Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T06:24:12.2833841Z ##[group]Checking out the ref
+2026-12-03T06:24:12.2844607Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:13.2096547Z Note: switching to 'd9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc'.
+2026-12-03T06:24:13.2098137Z 
+2026-12-03T06:24:13.2098655Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T06:24:13.2099515Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T06:24:13.2100383Z state without impacting any branches by switching back to a branch.
+2026-12-03T06:24:13.2100884Z 
+2026-12-03T06:24:13.2101218Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T06:24:13.2102041Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T06:24:13.2102542Z 
+2026-12-03T06:24:13.2102754Z   git switch -c <new-branch-name>
+2026-12-03T06:24:13.2103090Z 
+2026-12-03T06:24:13.2104366Z Or undo this operation with:
+2026-12-03T06:24:13.2104671Z 
+2026-12-03T06:24:13.2104811Z   git switch -
+2026-12-03T06:24:13.2105005Z 
+2026-12-03T06:24:13.2105349Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T06:24:13.2105887Z 
+2026-12-03T06:24:13.2106321Z HEAD is now at d9bda29 test(nvda): disable prompts only in fresh research acceptance profiles
+2026-12-03T06:24:13.2194406Z ##[endgroup]
+2026-12-03T06:24:13.2579897Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T06:24:13.2890035Z d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:13.2928025Z ##[group]Removing auth
+2026-12-03T06:24:13.2928332Z Removing SSH command configuration
+2026-12-03T06:24:13.2941346Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T06:24:13.3288715Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T06:24:13.8285127Z Removing HTTP extra header
+2026-12-03T06:24:13.8294880Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T06:24:13.8598721Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T06:24:14.3447438Z Removing includeIf entries pointing to credentials config files
+2026-12-03T06:24:14.3455694Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T06:24:14.3768645Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T06:24:14.3769723Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T06:24:14.3770444Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T06:24:14.3771034Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T06:24:14.3807374Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T06:24:14.4101707Z D:\a\_temp\git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:14.4145380Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-8834fcbd\-0ed2\-4c29\-ad4f\-94de2c0025df\.config
+2026-12-03T06:24:14.4464652Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T06:24:14.4739706Z D:\a\_temp\git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:14.4777899Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8834fcbd\-0ed2\-4c29\-ad4f\-94de2c0025df\.config
+2026-12-03T06:24:14.5097777Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T06:24:14.5399942Z /github/runner_temp/git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:14.5441175Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8834fcbd\-0ed2\-4c29\-ad4f\-94de2c0025df\.config
+2026-12-03T06:24:14.5781923Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T06:24:14.6074575Z /github/runner_temp/git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config
+2026-12-03T06:24:14.6113441Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8834fcbd\-0ed2\-4c29\-ad4f\-94de2c0025df\.config
+2026-12-03T06:24:14.6435810Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T06:24:15.1694872Z Removing credentials config 'D:\a\_temp\git-credentials-8834fcbd-0ed2-4c29-ad4f-94de2c0025df.config'
+2026-12-03T06:24:15.1707034Z ##[endgroup]
+2026-12-03T06:24:15.2047775Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T06:24:15.2048231Z with:
+2026-12-03T06:24:15.2048424Z   python-version: 3.11
+2026-12-03T06:24:15.2048633Z   architecture: x64
+2026-12-03T06:24:15.2049020Z   check-latest: false
+2026-12-03T06:24:15.2051794Z   token: ***
+2026-12-03T06:24:15.2052105Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T06:24:15.2052483Z   update-environment: true
+2026-12-03T06:24:15.2052703Z   allow-prereleases: false
+2026-12-03T06:24:15.2052912Z   freethreaded: false
+2026-12-03T06:24:15.2053099Z env:
+2026-12-03T06:24:15.2053251Z   PYTHONUTF8: 1
+2026-12-03T06:24:15.2053425Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:24:15.2053627Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:24:15.2053858Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:24:15.2054099Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:24:15.2054314Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:24:15.2054541Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:24:15.2054767Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:24:15.2054998Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:24:15.2055199Z   DO_NOT_TRACK: 1
+2026-12-03T06:24:15.2055446Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:15.2055756Z ##[endgroup]
+2026-12-03T06:24:15.3493063Z ##[group]Installed versions
+2026-12-03T06:24:15.3649758Z Successfully set up CPython (3.11.9)
+2026-12-03T06:24:15.3650425Z ##[endgroup]
+2026-12-03T06:24:15.3921046Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T06:24:15.3921505Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T06:24:15.3921950Z [36;1mNew-Item -ItemType Directory -Force nvda-source-results | Out-Null[0m
+2026-12-03T06:24:15.3922386Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-03T06:24:15.3922835Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }[0m
+2026-12-03T06:24:15.3923393Z [36;1m$sha | Set-Content nvda-source-results/tested-commit.txt[0m
+2026-12-03T06:24:15.3923919Z [36;1mgit rev-parse HEAD:carr-library/src | Set-Content nvda-source-results/source-tree.txt[0m
+2026-12-03T06:24:15.3924442Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:15.3924833Z [36;1m$suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT[0m
+2026-12-03T06:24:15.3925304Z [36;1m$work = Join-Path $env:RUNNER_TEMP ('res02-nvda-source-' + $suffix)[0m
+2026-12-03T06:24:15.3925836Z [36;1m$venv = Join-Path $env:RUNNER_TEMP ('res02-source-python-' + $suffix)[0m
+2026-12-03T06:24:15.3926340Z [36;1mif ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) {[0m
+2026-12-03T06:24:15.3926813Z [36;1m  throw 'Both owned runtime directories must be absent.'[0m
+2026-12-03T06:24:15.3927127Z [36;1m}[0m
+2026-12-03T06:24:15.3927461Z [36;1m"NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T06:24:15.3928039Z [36;1m"NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T06:24:15.4081081Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:24:15.4081449Z env:
+2026-12-03T06:24:15.4081629Z   PYTHONUTF8: 1
+2026-12-03T06:24:15.4081815Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:24:15.4082049Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:24:15.4082295Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:24:15.4082550Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:24:15.4082795Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:24:15.4082987Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:24:15.4083210Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:24:15.4083449Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:24:15.4083646Z   DO_NOT_TRACK: 1
+2026-12-03T06:24:15.4083902Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:15.4084308Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.4084780Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:24:15.4085232Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.4085624Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.4086011Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.4087289Z ##[endgroup]
+2026-12-03T06:24:15.9412420Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T06:24:15.9412875Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T06:24:15.9413406Z [36;1mpython -I -B -m venv $env:NVDA_SOURCE_VENV[0m
+2026-12-03T06:24:15.9413993Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:15.9414496Z [36;1m$python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'[0m
+2026-12-03T06:24:15.9415328Z [36;1m& $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T06:24:15.9415892Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:15.9416448Z [36;1m& $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-03T06:24:15.9416996Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:15.9417484Z [36;1m& $python -I -B -m pip check | Tee-Object nvda-source-results/pip-check.txt[0m
+2026-12-03T06:24:15.9418029Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:15.9418312Z [36;1m@'[0m
+2026-12-03T06:24:15.9418516Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-03T06:24:15.9418783Z [36;1mimport json[0m
+2026-12-03T06:24:15.9418991Z [36;1mfrom pathlib import Path[0m
+2026-12-03T06:24:15.9419222Z [36;1mimport platform[0m
+2026-12-03T06:24:15.9419427Z [36;1mimport sys[0m
+2026-12-03T06:24:15.9419641Z [36;1mroot = Path(".").resolve(strict=True)[0m
+2026-12-03T06:24:15.9419995Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode[0m
+2026-12-03T06:24:15.9420479Z [36;1massert not list(metadata.distributions(name="universal-research-library"))[0m
+2026-12-03T06:24:15.9420988Z [36;1msys.path[:0] = [str(root / "src"), str(root)][0m
+2026-12-03T06:24:15.9421277Z [36;1mimport carr_library[0m
+2026-12-03T06:24:15.9421492Z [36;1mimport bootstrap[0m
+2026-12-03T06:24:15.9421697Z [36;1mimport wx[0m
+2026-12-03T06:24:15.9422068Z [36;1massert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"[0m
+2026-12-03T06:24:15.9422606Z [36;1massert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"[0m
+2026-12-03T06:24:15.9423175Z [36;1mprint(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),[0m
+2026-12-03T06:24:15.9423710Z [36;1m                      application_build="NOT_RUN", application_installed=False,[0m
+2026-12-03T06:24:15.9424123Z [36;1m                      source=str(root), manual_nvda="NOT_RUN")))[0m
+2026-12-03T06:24:15.9424547Z [36;1m'@ | & $python -I -B - | Tee-Object nvda-source-results/source-runtime.json[0m
+2026-12-03T06:24:15.9424974Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:15.9448261Z [36;1m& $python -I -B -m pip list --format=json | Set-Content nvda-source-results/dependencies.json[0m
+2026-12-03T06:24:15.9448873Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:15.9449390Z [36;1m"NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T06:24:15.9490746Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:24:15.9491098Z env:
+2026-12-03T06:24:15.9491267Z   PYTHONUTF8: 1
+2026-12-03T06:24:15.9491454Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:24:15.9491671Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:24:15.9491905Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:24:15.9492149Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:24:15.9492375Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:24:15.9492564Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:24:15.9492788Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:24:15.9493021Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:24:15.9493225Z   DO_NOT_TRACK: 1
+2026-12-03T06:24:15.9493480Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:15.9493888Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.9496385Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:24:15.9496912Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.9497314Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.9497707Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:15.9498085Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:24:15.9498457Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:24:15.9498764Z ##[endgroup]
+2026-12-03T06:24:24.7131841Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T06:24:24.9309052Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T06:24:25.0564767Z      -------------------------------------- 325.6/325.6 kB 2.9 MB/s eta 0:00:00
+2026-12-03T06:24:25.1140816Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T06:24:25.1348551Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T06:24:25.2872518Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T06:24:25.3077676Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T06:24:25.7409857Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T06:24:25.7629219Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T06:24:25.8819089Z      ---------------------------------------- 4.0/4.0 MB 32.2 MB/s eta 0:00:00
+2026-12-03T06:24:26.1994349Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T06:24:26.2309959Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T06:24:26.3696649Z      --------------------------------------- 12.6/12.6 MB 81.8 MB/s eta 0:00:00
+2026-12-03T06:24:26.6450612Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T06:24:26.6672136Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T06:24:26.7766463Z      ---------------------------------------- 7.3/7.3 MB 66.7 MB/s eta 0:00:00
+2026-12-03T06:24:26.8683459Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T06:24:26.8946230Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T06:24:26.9836699Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T06:24:27.0045861Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T06:24:27.0352019Z      ------------------------------------- 421.0/421.0 kB 27.4 MB/s eta 0:00:00
+2026-12-03T06:24:27.2490900Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T06:24:27.2719910Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T06:24:27.3346034Z      ---------------------------------------- 3.9/3.9 MB 61.5 MB/s eta 0:00:00
+2026-12-03T06:24:27.3835518Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T06:24:27.4043049Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T06:24:27.4310866Z      -------------------------------------- 253.0/253.0 kB 7.8 MB/s eta 0:00:00
+2026-12-03T06:24:27.4821904Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T06:24:27.5027596Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T06:24:27.5263259Z      ---------------------------------------- 45.6/45.6 kB 1.1 MB/s eta 0:00:00
+2026-12-03T06:24:27.5936093Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T06:24:27.6156361Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T06:24:27.7866465Z      --------------------------------------- 16.5/16.5 MB 81.8 MB/s eta 0:00:00
+2026-12-03T06:24:27.8645942Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T06:24:27.8862520Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T06:24:27.9313753Z      -------------------------------------- 50.1/50.1 kB 867.1 kB/s eta 0:00:00
+2026-12-03T06:24:27.9854822Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T06:24:28.0062477Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T06:24:28.0318712Z      -------------------------------------- 137.5/137.5 kB 8.5 MB/s eta 0:00:00
+2026-12-03T06:24:28.0982744Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T06:24:28.1252651Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T06:24:28.1668465Z      -------------------------------------- 401.4/401.4 kB 8.3 MB/s eta 0:00:00
+2026-12-03T06:24:28.4508504Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T06:24:28.4726236Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T06:24:28.5461286Z      ---------------------------------------- 3.8/3.8 MB 48.9 MB/s eta 0:00:00
+2026-12-03T06:24:28.7309942Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T06:24:28.7530982Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T06:24:28.7841762Z      -------------------------------------- 185.1/185.1 kB 5.6 MB/s eta 0:00:00
+2026-12-03T06:24:28.8478042Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T06:24:28.8685918Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T06:24:28.9025625Z      ---------------------------------------- 62.6/62.6 kB 1.7 MB/s eta 0:00:00
+2026-12-03T06:24:29.1416338Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T06:24:35.4936514Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T06:24:37.2550499Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T06:24:37.4791913Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T06:24:37.6094403Z      -------------------------------------- 374.8/374.8 kB 2.9 MB/s eta 0:00:00
+2026-12-03T06:24:37.6627692Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T06:24:37.6835826Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T06:24:37.7627680Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T06:24:37.7837079Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T06:24:37.9031771Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T06:24:37.9359842Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T06:24:37.9996055Z      ---------------------------------------- 1.3/1.3 MB 19.7 MB/s eta 0:00:00
+2026-12-03T06:24:38.0543244Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T06:24:38.0752327Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T06:24:38.3043921Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T06:24:38.3252098Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T06:24:38.3571456Z      ------------------------------------- 876.3/876.3 kB 27.9 MB/s eta 0:00:00
+2026-12-03T06:24:38.4221151Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T06:24:38.4433351Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T06:24:38.5203473Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T06:24:38.5412373Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T06:24:38.5712360Z      -------------------------------------- 140.0/140.0 kB 8.7 MB/s eta 0:00:00
+2026-12-03T06:24:38.7881982Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T06:24:38.7883433Z   Attempting uninstall: setuptools
+2026-12-03T06:24:38.7992223Z     Found existing installation: setuptools 65.5.0
+2026-12-03T06:24:38.8568491Z     Uninstalling setuptools-65.5.0:
+2026-12-03T06:24:38.9390660Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T06:24:41.0321443Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T06:24:41.7283374Z No broken requirements found.
+2026-12-03T06:24:41.9351047Z {"python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "windows": "Windows-10-10.0.20348-SP0", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "application_build": "NOT_RUN", "application_installed": false, "source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library", "manual_nvda": "NOT_RUN"}
+2026-12-03T06:24:42.5448869Z ##[group]Run @'
+2026-12-03T06:24:42.5449178Z [36;1m@'[0m
+2026-12-03T06:24:42.5449365Z [36;1mimport json[0m
+2026-12-03T06:24:42.5449587Z [36;1mfrom pathlib import Path[0m
+2026-12-03T06:24:42.5449829Z [36;1mimport unittest[0m
+2026-12-03T06:24:42.5450049Z [36;1msuite = unittest.TestSuite()[0m
+2026-12-03T06:24:42.5450311Z [36;1mloader = unittest.TestLoader()[0m
+2026-12-03T06:24:42.5450713Z [36;1mmodules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",[0m
+2026-12-03T06:24:42.5451172Z [36;1m           "test_nvda_owned_research.py")[0m
+2026-12-03T06:24:42.5451452Z [36;1mfor pattern in modules:[0m
+2026-12-03T06:24:42.5451790Z [36;1m    suite.addTests(loader.discover("tests/ui", pattern=pattern))[0m
+2026-12-03T06:24:42.5452247Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T06:24:42.5452671Z [36;1mverdict = dict(modules=list(modules), tests=result.testsRun,[0m
+2026-12-03T06:24:42.5453144Z [36;1m               failures=len(result.failures), errors=len(result.errors),[0m
+2026-12-03T06:24:42.5453671Z [36;1m               skipped=len(result.skipped), expected_failures=len(result.expectedFailures),[0m
+2026-12-03T06:24:42.5454196Z [36;1m               unexpected_successes=len(result.unexpectedSuccesses),[0m
+2026-12-03T06:24:42.5454574Z [36;1m               native_nvda_acceptance="NOT_RUN")[0m
+2026-12-03T06:24:42.5454952Z [36;1mPath("nvda-source-results/source-contracts.json").write_text([0m
+2026-12-03T06:24:42.5455378Z [36;1m    json.dumps(verdict, indent=2) + "\n", encoding="utf-8")[0m
+2026-12-03T06:24:42.5455753Z [36;1mprint(json.dumps(verdict), flush=True)[0m
+2026-12-03T06:24:42.5456125Z [36;1massert result.testsRun == 48 and result.wasSuccessful()[0m
+2026-12-03T06:24:42.5456668Z [36;1massert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses[0m
+2026-12-03T06:24:42.5457328Z [36;1m'@ | & $env:NVDA_SOURCE_PYTHON -I -B - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt[0m
+2026-12-03T06:24:42.5457824Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:42.5496904Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:24:42.5497238Z env:
+2026-12-03T06:24:42.5497404Z   PYTHONUTF8: 1
+2026-12-03T06:24:42.5497669Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:24:42.5497879Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:24:42.5498108Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:24:42.5498354Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:24:42.5498575Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:24:42.5498765Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:24:42.5498988Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:24:42.5499989Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:24:42.5500183Z   DO_NOT_TRACK: 1
+2026-12-03T06:24:42.5500439Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:42.5500852Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:42.5501302Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:24:42.5501737Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:42.5502117Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:42.5502498Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:42.5502885Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:24:42.5503255Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:24:42.5503698Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:24:42.5504076Z ##[endgroup]
+2026-12-03T06:24:43.3155455Z [31;1mtest_fresh_owned_queued_speech_qualifies (test_nvda_acceptance_evidence.FreshSpeechTests.test_fresh_owned_queued_speech_qualifies) ... ok[0m
+2026-12-03T06:24:43.3174021Z [31;1mtest_native_edit_textinfo_preserves_all_content_except_windows_line_endings (test_nvda_acceptance_evidence.FreshSpeechTests.test_native_edit_textinfo_preserves_all_content_except_windows_line_endings) ... ok[0m
+2026-12-03T06:24:43.3180475Z [31;1mtest_other_process_wrong_focus_and_nontext_items_never_qualify (test_nvda_acceptance_evidence.FreshSpeechTests.test_other_process_wrong_focus_and_nontext_items_never_qualify) ... ok[0m
+2026-12-03T06:24:43.3188244Z [31;1mtest_source_nonce_is_required_in_actual_speech (test_nvda_acceptance_evidence.FreshSpeechTests.test_source_nonce_is_required_in_actual_speech) ... ok[0m
+2026-12-03T06:24:43.3199453Z [31;1mtest_stale_speech_and_wrong_target_never_qualify (test_nvda_acceptance_evidence.FreshSpeechTests.test_stale_speech_and_wrong_target_never_qualify) ... ok[0m
+2026-12-03T06:24:43.3207648Z [31;1mtest_invalid_rate_width_channel_count_and_incomplete_frames_are_rejected (test_nvda_acceptance_evidence.RealPcmFormatTests.test_invalid_rate_width_channel_count_and_incomplete_frames_are_rejected) ... ok[0m
+2026-12-03T06:24:43.3215302Z [31;1mtest_pinned_driver_header_describes_complete_pcm_frames (test_nvda_acceptance_evidence.RealPcmFormatTests.test_pinned_driver_header_describes_complete_pcm_frames) ... ok[0m
+2026-12-03T06:24:43.3223266Z [31;1mtest_truncated_oversized_and_mutable_packets_are_rejected (test_nvda_acceptance_evidence.RealPcmFormatTests.test_truncated_oversized_and_mutable_packets_are_rejected) ... ok[0m
+2026-12-03T06:24:43.3231300Z [31;1mtest_actual_used_file_readback_rejects_changed_bytes_and_wrong_installed_root (test_nvda_acceptance_evidence.RuntimePinTests.test_actual_used_file_readback_rejects_changed_bytes_and_wrong_installed_root) ... ok[0m
+2026-12-03T06:24:43.3238912Z [31;1mtest_bounded_source_path_owned_copy_and_identical_used_bytes_are_required (test_nvda_acceptance_evidence.RuntimePinTests.test_bounded_source_path_owned_copy_and_identical_used_bytes_are_required) ... ok[0m
+2026-12-03T06:24:43.3247315Z [31;1mtest_changed_release_url_size_hash_or_unowned_preparation_is_rejected (test_nvda_acceptance_evidence.RuntimePinTests.test_changed_release_url_size_hash_or_unowned_preparation_is_rejected) ... ok[0m
+2026-12-03T06:24:43.3255232Z [31;1mtest_devcon_requires_x64_microsoft_signature_and_versioned_identity (test_nvda_acceptance_evidence.RuntimePinTests.test_devcon_requires_x64_microsoft_signature_and_versioned_identity) ... ok[0m
+2026-12-03T06:24:43.3262914Z [31;1mtest_exact_official_pin_is_admitted (test_nvda_acceptance_evidence.RuntimePinTests.test_exact_official_pin_is_admitted) ... ok[0m
+2026-12-03T06:24:43.3270609Z [31;1mtest_missing_truncated_or_status_only_audio_is_not_evidence (test_nvda_acceptance_evidence.RuntimePinTests.test_missing_truncated_or_status_only_audio_is_not_evidence) ... ok[0m
+2026-12-03T06:24:43.3278660Z [31;1mtest_native_endpoint_requires_one_healthy_owned_device (test_nvda_acceptance_evidence.RuntimePinTests.test_native_endpoint_requires_one_healthy_owned_device) ... ok[0m
+2026-12-03T06:24:43.3285973Z [31;1mtest_no_devcon_phase_can_be_omitted_or_replaced_with_a_pass_flag (test_nvda_acceptance_evidence.RuntimePinTests.test_no_devcon_phase_can_be_omitted_or_replaced_with_a_pass_flag) ... ok[0m
+2026-12-03T06:24:43.3293336Z [31;1mtest_original_scream_pins_signatures_and_attempt_ownership_remain_required (test_nvda_acceptance_evidence.RuntimePinTests.test_original_scream_pins_signatures_and_attempt_ownership_remain_required) ... ok[0m
+2026-12-03T06:24:43.3300695Z [31;1mtest_real_ready_identity_includes_pid_version_profile_and_genuine_synth (test_nvda_acceptance_evidence.RuntimePinTests.test_real_ready_identity_includes_pid_version_profile_and_genuine_synth) ... ok[0m
+2026-12-03T06:24:43.3307860Z [31;1mtest_absent_transcript_is_not_evidence (test_nvda_acceptance_evidence.TranscriptTests.test_absent_transcript_is_not_evidence) ... ok[0m
+2026-12-03T06:24:43.3315322Z [31;1mtest_duplicate_missing_and_reordered_records_fail (test_nvda_acceptance_evidence.TranscriptTests.test_duplicate_missing_and_reordered_records_fail) ... ok[0m
+2026-12-03T06:24:43.3324630Z [31;1mtest_malformed_complete_record_fails (test_nvda_acceptance_evidence.TranscriptTests.test_malformed_complete_record_fails) ... ok[0m
+2026-12-03T06:24:43.3330774Z [31;1mtest_partial_live_record_cannot_be_counted_as_speech (test_nvda_acceptance_evidence.TranscriptTests.test_partial_live_record_cannot_be_counted_as_speech) ... ok[0m
+2026-12-03T06:24:43.3338221Z [31;1mtest_truncated_first_record_is_not_evidence (test_nvda_acceptance_evidence.TranscriptTests.test_truncated_first_record_is_not_evidence) ... ok[0m
+2026-12-03T06:24:43.3346204Z [31;1mtest_unbounded_transcript_fails_before_parse (test_nvda_acceptance_evidence.TranscriptTests.test_unbounded_transcript_fails_before_parse) ... ok[0m
+2026-12-03T06:24:43.3355619Z [31;1mtest_existing_source_mode_honestly_records_an_installed_distribution (test_nvda_source_origin.ApplicationIdentityTests.test_existing_source_mode_honestly_records_an_installed_distribution) ... ok[0m
+2026-12-03T06:24:43.3362691Z [31;1mtest_explicit_source_only_mode_refuses_an_installed_application (test_nvda_source_origin.ApplicationIdentityTests.test_explicit_source_only_mode_refuses_an_installed_application) ... ok[0m
+2026-12-03T06:24:43.3369585Z [31;1mtest_installed_mode_cannot_claim_uninstalled_acceptance (test_nvda_source_origin.ApplicationIdentityTests.test_installed_mode_cannot_claim_uninstalled_acceptance) ... ok[0m
+2026-12-03T06:24:43.3376645Z [31;1mtest_installed_mode_preserves_its_distribution_version_contract (test_nvda_source_origin.ApplicationIdentityTests.test_installed_mode_preserves_its_distribution_version_contract) ... ok[0m
+2026-12-03T06:24:43.3383699Z [31;1mtest_source_metadata_must_identify_this_application_and_an_explicit_version (test_nvda_source_origin.ApplicationIdentityTests.test_source_metadata_must_identify_this_application_and_an_explicit_version) ... ok[0m
+2026-12-03T06:24:43.3390619Z [31;1mtest_source_version_works_without_an_installed_distribution (test_nvda_source_origin.ApplicationIdentityTests.test_source_version_works_without_an_installed_distribution) ... ok[0m
+2026-12-03T06:24:43.3397557Z [31;1mtest_unknown_mode_does_not_fall_back_to_installed_metadata (test_nvda_source_origin.ApplicationIdentityTests.test_unknown_mode_does_not_fall_back_to_installed_metadata) ... ok[0m
+2026-12-03T06:24:43.3405466Z [31;1mtest_bootstrap_from_another_location_is_rejected_even_with_identical_bytes (test_nvda_source_origin.ImportedModuleOriginTests.test_bootstrap_from_another_location_is_rejected_even_with_identical_bytes) ... ok[0m
+2026-12-03T06:24:43.3425801Z [31;1mtest_installed_bootstrap_bytes_must_match_the_selected_source (test_nvda_source_origin.ImportedModuleOriginTests.test_installed_bootstrap_bytes_must_match_the_selected_source) ... ok[0m
+2026-12-03T06:24:43.3436604Z [31;1mtest_source_origin_includes_the_actual_bootstrap_package_bytes (test_nvda_source_origin.ImportedModuleOriginTests.test_source_origin_includes_the_actual_bootstrap_package_bytes) ... ok[0m
+2026-12-03T06:24:43.3475697Z [31;1mtest_complete_owned_request_requires_source_and_genuine_espeak (test_nvda_owned_research.OwnedOptionsTests.test_complete_owned_request_requires_source_and_genuine_espeak) ... ok[0m
+2026-12-03T06:24:43.3479397Z [31;1mtest_legacy_installed_and_source_modes_remain_explicit (test_nvda_owned_research.OwnedOptionsTests.test_legacy_installed_and_source_modes_remain_explicit) ... ok[0m
+2026-12-03T06:24:43.3740226Z [31;1mtest_partial_or_text_only_owned_request_cannot_fall_back_to_legacy (test_nvda_owned_research.OwnedOptionsTests.test_partial_or_text_only_owned_request_cannot_fall_back_to_legacy) ... ok[0m
+2026-12-03T06:24:43.3742548Z [31;1mtest_absent_window_does_not_authorize_any_native_message (test_nvda_owned_research.OwnedShutdownTests.test_absent_window_does_not_authorize_any_native_message) ... ok[0m
+2026-12-03T06:24:43.3754658Z [31;1mtest_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated (test_nvda_owned_research.OwnedShutdownTests.test_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated) ... ok[0m
+2026-12-03T06:24:43.3762547Z [31;1mtest_nonzero_graceful_exit_is_not_passed_or_sent_another_quit (test_nvda_owned_research.OwnedShutdownTests.test_nonzero_graceful_exit_is_not_passed_or_sent_another_quit) ... ok[0m
+2026-12-03T06:24:43.3769951Z [31;1mtest_premature_exit_never_counts_as_controlled_shutdown (test_nvda_owned_research.OwnedShutdownTests.test_premature_exit_never_counts_as_controlled_shutdown) ... ok[0m
+2026-12-03T06:24:43.3777875Z [31;1mtest_rejected_quit_is_failure_even_when_owned_fallback_stops_process (test_nvda_owned_research.OwnedShutdownTests.test_rejected_quit_is_failure_even_when_owned_fallback_stops_process) ... ok[0m
+2026-12-03T06:24:43.3785739Z [31;1mtest_shutdown_timeout_remains_failure_after_owned_fallback (test_nvda_owned_research.OwnedShutdownTests.test_shutdown_timeout_remains_failure_after_owned_fallback) ... ok[0m
+2026-12-03T06:24:43.3794415Z [31;1mtest_verified_window_receives_quit_and_normal_exit_is_recorded (test_nvda_owned_research.OwnedShutdownTests.test_verified_window_receives_quit_and_normal_exit_is_recorded) ... ok[0m
+2026-12-03T06:24:43.3802249Z [31;1mtest_fresh_locations_restore_existing_and_absent_environment_on_failure (test_nvda_owned_research.ProductLocationsTests.test_fresh_locations_restore_existing_and_absent_environment_on_failure) ... ok[0m
+2026-12-03T06:24:43.3809631Z [31;1mtest_research_scope_cannot_omit_bootstrap_identity (test_nvda_owned_research.ResearchModuleOriginsTests.test_research_scope_cannot_omit_bootstrap_identity) ... ok[0m
+2026-12-03T06:24:43.3813055Z {"modules": ["test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py", "test_nvda_owned_research.py"], "tests": 48, "failures": 0, "errors": 0, "skipped": 0, "expected_failures": 0, "unexpected_successes": 0, "native_nvda_acceptance": "NOT_RUN"}
+2026-12-03T06:24:43.3821110Z [31;1mtest_research_scope_requires_its_real_modules_without_forcing_reader_imports (test_nvda_owned_research.ResearchModuleOriginsTests.test_research_scope_requires_its_real_modules_without_forcing_reader_imports) ... ok[0m
+2026-12-03T06:24:43.3828819Z [31;1mtest_fresh_profile_disables_modal_prompts_without_overwriting_existing_profile (test_nvda_owned_research.ResearchProfileTests.test_fresh_profile_disables_modal_prompts_without_overwriting_existing_profile) ... ok[0m
+2026-12-03T06:24:43.3847541Z [31;1m[0m
+2026-12-03T06:24:43.3855215Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T06:24:43.3881470Z [31;1mRan 48 tests in 0.150s[0m
+2026-12-03T06:24:43.3890135Z [31;1m[0m
+2026-12-03T06:24:43.3897837Z [31;1mOK[0m
+2026-12-03T06:24:43.4787822Z ##[group]Run & $env:NVDA_SOURCE_PYTHON -I -B scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
+2026-12-03T06:24:43.4790690Z [36;1m& $env:NVDA_SOURCE_PYTHON -I -B scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt[0m
+2026-12-03T06:24:43.4792132Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:24:43.4833690Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:24:43.4834049Z env:
+2026-12-03T06:24:43.4834283Z   PYTHONUTF8: 1
+2026-12-03T06:24:43.4834485Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:24:43.4834705Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:24:43.4834965Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:24:43.4835217Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:24:43.4835442Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:24:43.4835719Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:24:43.4835973Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:24:43.4836206Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:24:43.4836402Z   DO_NOT_TRACK: 1
+2026-12-03T06:24:43.4836662Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:24:43.4837068Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:43.4837506Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:24:43.4837941Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:43.4838343Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:43.4838734Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:24:43.4839120Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:24:43.4839506Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:24:43.4839955Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:24:43.4840345Z ##[endgroup]
+2026-12-03T06:24:43.9118926Z RUN: required suite: tests/ui/test_reading_desk_accessibility.py
+2026-12-03T06:24:43.9121833Z RUN: required suite: tests/ui/test_reading_desk_actions.py
+2026-12-03T06:24:44.9361086Z ============================= test session starts =============================
+2026-12-03T06:24:44.9364427Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:24:44.9366259Z cachedir: .pytest_cache
+2026-12-03T06:24:44.9369935Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T06:24:44.9373566Z configfile: pyproject.toml
+2026-12-03T06:24:44.9376809Z collecting ... collected 4 items
+2026-12-03T06:24:44.9379801Z 
+2026-12-03T06:24:44.9383801Z tests/ui/test_reading_desk_accessibility.py::test_native_labels_precede_their_readonly_edits_without_new_tab_stops PASSED [ 25%]
+2026-12-03T06:24:44.9388811Z tests/ui/test_reading_desk_accessibility.py::test_page_display_preserves_literal_source_and_returns_focus_to_text PASSED [ 50%]
+2026-12-03T06:24:44.9391289Z tests/ui/test_reading_desk_accessibility.py::test_where_and_status_handlers_keep_literal_values_and_focus_targets PASSED [ 75%]
+2026-12-03T06:24:44.9394926Z tests/ui/test_reading_desk_accessibility.py::test_labels_leave_real_reader_shortcut_bindings_and_dispatch_unchanged PASSED [100%]
+2026-12-03T06:24:44.9396397Z 
+2026-12-03T06:24:44.9400216Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-hbyqa8mw\junit.xml -
+2026-12-03T06:24:44.9403268Z ============================= slowest 5 durations =============================
+2026-12-03T06:24:44.9405557Z 0.04s setup    tests/ui/test_reading_desk_accessibility.py::test_page_display_preserves_literal_source_and_returns_focus_to_text
+2026-12-03T06:24:44.9407486Z 0.04s setup    tests/ui/test_reading_desk_accessibility.py::test_native_labels_precede_their_readonly_edits_without_new_tab_stops
+2026-12-03T06:24:44.9409439Z 0.03s setup    tests/ui/test_reading_desk_accessibility.py::test_where_and_status_handlers_keep_literal_values_and_focus_targets
+2026-12-03T06:24:44.9411547Z 0.03s setup    tests/ui/test_reading_desk_accessibility.py::test_labels_leave_real_reader_shortcut_bindings_and_dispatch_unchanged
+2026-12-03T06:24:44.9413485Z 0.00s teardown tests/ui/test_reading_desk_accessibility.py::test_labels_leave_real_reader_shortcut_bindings_and_dispatch_unchanged
+2026-12-03T06:24:44.9414987Z ============================== 4 passed in 0.55s ==============================
+2026-12-03T06:24:44.9418746Z PASS: tests/ui/test_reading_desk_accessibility.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.03
+2026-12-03T06:24:44.9420205Z RUN: required suite: tests/ui/test_reader_keymap_context.py
+2026-12-03T06:24:45.7999353Z ============================= test session starts =============================
+2026-12-03T06:24:45.8001550Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:24:45.8002629Z cachedir: .pytest_cache
+2026-12-03T06:24:45.8005267Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T06:24:45.8008488Z configfile: pyproject.toml
+2026-12-03T06:24:45.8010144Z collecting ... collected 11 items
+2026-12-03T06:24:45.8012355Z 
+2026-12-03T06:24:45.8016738Z tests/ui/test_reader_keymap_context.py::test_context_reuse_dispatches_only_to_the_active_reader PASSED [  9%]
+2026-12-03T06:24:45.8019057Z tests/ui/test_reader_keymap_context.py::test_remap_refreshes_all_open_readers_without_changing_other_context_defaults PASSED [ 18%]
+2026-12-03T06:24:45.8021686Z tests/ui/test_reader_keymap_context.py::test_reset_and_unassign_remove_old_accelerators_in_every_open_reader PASSED [ 27%]
+2026-12-03T06:24:45.8023860Z tests/ui/test_reader_keymap_context.py::test_conflicting_remap_preserves_persisted_keymap_and_all_active_native_tables PASSED [ 36%]
+2026-12-03T06:24:45.8026188Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[busy] PASSED [ 45%]
+2026-12-03T06:24:45.8027779Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[disabled] PASSED [ 54%]
+2026-12-03T06:24:45.8029652Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[closed] PASSED [ 63%]
+2026-12-03T06:24:45.8032069Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[destroyed] PASSED [ 72%]
+2026-12-03T06:24:45.8034052Z tests/ui/test_reader_keymap_context.py::test_disposed_reader_drops_bound_and_queued_callbacks_and_is_not_refreshed PASSED [ 81%]
+2026-12-03T06:24:45.8036126Z tests/ui/test_reader_keymap_context.py::test_reader_launcher_and_settings_do_not_open_from_an_unavailable_context[busy] PASSED [ 90%]
+2026-12-03T06:24:45.8038680Z tests/ui/test_reader_keymap_context.py::test_reader_launcher_and_settings_do_not_open_from_an_unavailable_context[closed] PASSED [100%]
+2026-12-03T06:24:45.8040914Z 
+2026-12-03T06:24:45.8043283Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-06ejt57s\junit.xml -
+2026-12-03T06:24:45.8045908Z ============================= slowest 5 durations =============================
+2026-12-03T06:24:45.8049051Z 0.06s call     tests/ui/test_reader_keymap_context.py::test_reset_and_unassign_remove_old_accelerators_in_every_open_reader
+2026-12-03T06:24:45.8050877Z 0.04s call     tests/ui/test_reader_keymap_context.py::test_conflicting_remap_preserves_persisted_keymap_and_all_active_native_tables
+2026-12-03T06:24:45.8055833Z 0.04s call     tests/ui/test_reader_keymap_context.py::test_disposed_reader_drops_bound_and_queued_callbacks_and_is_not_refreshed
+2026-12-03T06:24:45.8058815Z 0.02s call     tests/ui/test_reader_keymap_context.py::test_remap_refreshes_all_open_readers_without_changing_other_context_defaults
+2026-12-03T06:24:45.8060478Z 0.01s setup    tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[destroyed]
+2026-12-03T06:24:45.8061170Z ============================= 11 passed in 0.46s ==============================
+2026-12-03T06:24:45.8064785Z PASS: tests/ui/test_reader_keymap_context.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.88
+2026-12-03T06:24:45.8070189Z RUN: required suite: tests/ui/test_reader_command_dispatch.py
+2026-12-03T06:24:58.9354174Z ============================= test session starts =============================
+2026-12-03T06:24:58.9355391Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:24:58.9359265Z cachedir: .pytest_cache
+2026-12-03T06:24:58.9359836Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T06:24:58.9360733Z configfile: pyproject.toml
+2026-12-03T06:24:58.9361177Z collecting ... collected 17 items
+2026-12-03T06:24:58.9361476Z 
+2026-12-03T06:24:58.9362447Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[next] PASSED [  5%]
+2026-12-03T06:24:58.9364517Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[first] PASSED [ 11%]
+2026-12-03T06:24:58.9366394Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[back] PASSED [ 17%]
+2026-12-03T06:24:58.9368385Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[go-to] PASSED [ 23%]
+2026-12-03T06:24:58.9371133Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[where] PASSED [ 29%]
+2026-12-03T06:24:58.9373632Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[add-bookmark] PASSED [ 35%]
+2026-12-03T06:24:58.9376428Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[manage-bookmarks] PASSED [ 41%]
+2026-12-03T06:24:58.9379025Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[help] PASSED [ 47%]
+2026-12-03T06:24:58.9381167Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[read-aloud] PASSED [ 52%]
+2026-12-03T06:24:58.9382895Z tests/ui/test_reader_command_dispatch.py::test_worker_completion_alone_never_advances_display_resume_or_history PASSED [ 58%]
+2026-12-03T06:24:58.9384607Z tests/ui/test_reader_command_dispatch.py::test_cancel_after_worker_completion_rejects_queued_page_without_persisting_it PASSED [ 64%]
+2026-12-03T06:24:58.9386229Z tests/ui/test_reader_command_dispatch.py::test_changed_scope_after_worker_completion_rejects_queued_page PASSED [ 70%]
+2026-12-03T06:24:58.9387833Z tests/ui/test_reader_command_dispatch.py::test_close_after_worker_completion_never_touches_destroyed_native_controls PASSED [ 76%]
+2026-12-03T06:24:58.9389359Z tests/ui/test_reader_command_dispatch.py::test_closed_reader_cannot_submit_another_navigation PASSED [ 82%]
+2026-12-03T06:24:58.9390763Z tests/ui/test_reader_command_dispatch.py::test_close_cancels_unstarted_work_without_late_ui_delivery PASSED [ 88%]
+2026-12-03T06:24:58.9392296Z tests/ui/test_reader_command_dispatch.py::test_submission_failure_restores_controls_without_false_navigation PASSED [ 94%]
+2026-12-03T06:24:58.9393905Z tests/ui/test_reader_command_dispatch.py::test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source PASSED [100%]
+2026-12-03T06:24:58.9394894Z 
+2026-12-03T06:24:58.9395613Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-5x0vdtvl\junit.xml -
+2026-12-03T06:24:58.9396495Z ============================= slowest 5 durations =============================
+2026-12-03T06:24:58.9397814Z 0.85s setup    tests/ui/test_reader_command_dispatch.py::test_changed_scope_after_worker_completion_rejects_queued_page
+2026-12-03T06:24:58.9399444Z 0.84s setup    tests/ui/test_reader_command_dispatch.py::test_cancel_after_worker_completion_rejects_queued_page_without_persisting_it
+2026-12-03T06:24:58.9401097Z 0.75s setup    tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[first]
+2026-12-03T06:24:58.9402798Z 0.75s setup    tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[manage-bookmarks]
+2026-12-03T06:24:58.9404495Z 0.74s setup    tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[where]
+2026-12-03T06:24:58.9405629Z ============================= 17 passed in 12.69s =============================
+2026-12-03T06:24:58.9649826Z PASS: tests/ui/test_reader_command_dispatch.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.16
+2026-12-03T06:24:58.9654529Z RUN: required suite: tests/ui/test_federated_labels.py
+2026-12-03T06:25:04.8890166Z ============================= test session starts =============================
+2026-12-03T06:25:04.8892923Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:25:04.8894308Z cachedir: .pytest_cache
+2026-12-03T06:25:04.8896057Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T06:25:04.8896787Z configfile: pyproject.toml
+2026-12-03T06:25:04.8897322Z collecting ... collected 33 items
+2026-12-03T06:25:04.8898307Z 
+2026-12-03T06:25:04.8899274Z tests/ui/test_reading_desk_actions.py::test_full_source_reading_resume_and_session_history PASSED [  3%]
+2026-12-03T06:25:04.8901382Z tests/ui/test_reading_desk_actions.py::test_reading_copy_preparation_is_background_and_preserves_exact_source PASSED [  6%]
+2026-12-03T06:25:04.8903216Z tests/ui/test_reading_desk_actions.py::test_history_forward_tail_is_replaced_after_new_navigation PASSED [  9%]
+2026-12-03T06:25:04.8904822Z tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[-1] PASSED [ 12%]
+2026-12-03T06:25:04.8906663Z tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[0] PASSED [ 15%]
+2026-12-03T06:25:04.8927283Z tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[4] PASSED [ 18%]
+2026-12-03T06:25:04.8928751Z tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[True] PASSED [ 21%]
+2026-12-03T06:25:04.8931950Z tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[1.0] PASSED [ 24%]
+2026-12-03T06:25:04.8934080Z tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[1] PASSED [ 27%]
+2026-12-03T06:25:04.8936088Z tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[None] PASSED [ 30%]
+2026-12-03T06:25:04.8937971Z tests/ui/test_reading_desk_actions.py::test_stale_resume_is_not_silently_retargeted PASSED [ 33%]
+2026-12-03T06:25:04.8940293Z tests/ui/test_reading_desk_actions.py::test_failed_resume_save_keeps_reading_available_without_claiming_saved PASSED [ 36%]
+2026-12-03T06:25:04.8942396Z tests/ui/test_reading_desk_actions.py::test_late_cancel_before_native_display_never_moves_resume_or_history PASSED [ 39%]
+2026-12-03T06:25:04.8944198Z tests/ui/test_reading_desk_actions.py::test_scope_change_before_native_display_never_saves_unseen_page PASSED [ 42%]
+2026-12-03T06:25:04.8945791Z tests/ui/test_reading_desk_actions.py::test_archived_workspace_cannot_list_or_modify_existing_bookmark PASSED [ 45%]
+2026-12-03T06:25:04.8947578Z tests/ui/test_reading_desk_actions.py::test_bookmark_lifecycle_preserves_source_and_binds_exact_location PASSED [ 48%]
+2026-12-03T06:25:04.8949189Z tests/ui/test_reading_desk_actions.py::test_changed_selection_cannot_save_bookmark_for_different_page PASSED [ 51%]
+2026-12-03T06:25:04.8950932Z tests/ui/test_reading_desk_actions.py::test_cancelled_or_changed_scope_never_saves_or_changes_history PASSED [ 54%]
+2026-12-03T06:25:04.8952368Z tests/ui/test_reading_desk_actions.py::test_native_choice_cannot_use_negative_or_coerced_selection[-1] PASSED [ 57%]
+2026-12-03T06:25:04.8953823Z tests/ui/test_reading_desk_actions.py::test_native_choice_cannot_use_negative_or_coerced_selection[2] PASSED [ 60%]
+2026-12-03T06:25:04.8955220Z tests/ui/test_reading_desk_actions.py::test_native_choice_cannot_use_negative_or_coerced_selection[True] PASSED [ 63%]
+2026-12-03T06:25:04.8956704Z tests/ui/test_reading_desk_actions.py::test_native_choice_cannot_use_negative_or_coerced_selection[0.0] PASSED [ 66%]
+2026-12-03T06:25:04.8958278Z tests/ui/test_reading_desk_actions.py::test_native_choice_cannot_use_negative_or_coerced_selection[None] PASSED [ 69%]
+2026-12-03T06:25:04.8959783Z tests/ui/test_reading_desk_actions.py::test_open_selected_book_preserves_unsaved_notes_and_restores_focus PASSED [ 72%]
+2026-12-03T06:25:04.8961135Z tests/ui/test_reading_desk_actions.py::test_stale_scope_cannot_open_previous_library PASSED [ 75%]
+2026-12-03T06:25:04.8962387Z tests/ui/test_reading_desk_actions.py::test_negative_book_chooser_does_not_open_last_book PASSED [ 78%]
+2026-12-03T06:25:04.8963801Z tests/ui/test_reading_desk_actions.py::test_reading_export_import_uses_real_guarded_writer_and_retains_notes PASSED [ 81%]
+2026-12-03T06:25:04.8965245Z tests/ui/test_reading_desk_actions.py::test_state_export_does_not_overwrite_private_database PASSED [ 84%]
+2026-12-03T06:25:04.8967054Z tests/ui/test_reading_desk_actions.py::test_import_rejects_stale_source_before_bookmark_publication PASSED [ 87%]
+2026-12-03T06:25:04.8969224Z tests/ui/test_reading_desk_actions.py::test_reading_state_export_keeps_destination_changes_after_selection[new] PASSED [ 90%]
+2026-12-03T06:25:04.8970161Z tests/ui/test_reading_desk_actions.py::test_reading_state_export_keeps_destination_changes_after_selection[confirmed-existing] PASSED [ 93%]
+2026-12-03T06:25:04.8971048Z tests/ui/test_reading_desk_actions.py::test_reading_export_reports_saved_receipt_without_losing_cleanup_notice PASSED [ 96%]
+2026-12-03T06:25:04.8971841Z tests/ui/test_reading_desk_actions.py::test_reading_export_honours_cancellation_during_final_staging PASSED [100%]
+2026-12-03T06:25:04.8972275Z 
+2026-12-03T06:25:04.8972543Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-dba3y1u4\junit.xml -
+2026-12-03T06:25:04.8973025Z ============================= slowest 5 durations =============================
+2026-12-03T06:25:04.8973609Z 0.85s setup    tests/ui/test_reading_desk_actions.py::test_late_cancel_before_native_display_never_moves_resume_or_history
+2026-12-03T06:25:04.8974358Z 0.83s setup    tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[True]
+2026-12-03T06:25:04.8975080Z 0.78s setup    tests/ui/test_reading_desk_actions.py::test_scope_change_before_native_display_never_saves_unseen_page
+2026-12-03T06:25:04.8975792Z 0.78s setup    tests/ui/test_reading_desk_actions.py::test_invalid_reading_position_does_not_change_resume[1]
+2026-12-03T06:25:04.8976523Z 0.75s setup    tests/ui/test_reading_desk_actions.py::test_failed_resume_save_keeps_reading_available_without_claiming_saved
+2026-12-03T06:25:04.8977089Z ============================= 33 passed in 20.50s =============================
+2026-12-03T06:25:04.9434017Z PASS: tests/ui/test_reading_desk_actions.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=21.03
+2026-12-03T06:25:04.9440050Z RUN: required suite: tests/ui/test_federated_search.py
+2026-12-03T06:25:09.8484271Z ============================= test session starts =============================
+2026-12-03T06:25:09.8486777Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:25:09.8488750Z cachedir: .pytest_cache
+2026-12-03T06:25:09.8489273Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T06:25:09.8489920Z configfile: pyproject.toml
+2026-12-03T06:25:09.8490333Z collecting ... collected 44 items
+2026-12-03T06:25:09.8490628Z 
+2026-12-03T06:25:09.8492130Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names0] PASSED [  2%]
+2026-12-03T06:25:09.8494113Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names1] PASSED [  4%]
+2026-12-03T06:25:09.8495769Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names2] PASSED [  6%]
+2026-12-03T06:25:09.8497434Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names3] PASSED [  9%]
+2026-12-03T06:25:09.8499077Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names4] PASSED [ 11%]
+2026-12-03T06:25:09.8501254Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names5] PASSED [ 13%]
+2026-12-03T06:25:09.8503529Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names6] PASSED [ 15%]
+2026-12-03T06:25:09.8505413Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names0] PASSED [ 18%]
+2026-12-03T06:25:09.8507469Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names1] PASSED [ 20%]
+2026-12-03T06:25:09.8509105Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names2] PASSED [ 22%]
+2026-12-03T06:25:09.8510805Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names3] PASSED [ 25%]
+2026-12-03T06:25:09.8512835Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names4] PASSED [ 27%]
+2026-12-03T06:25:09.8514417Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names5] PASSED [ 29%]
+2026-12-03T06:25:09.8516821Z tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names6] PASSED [ 31%]
+2026-12-03T06:25:09.8518862Z tests/ui/test_federated_labels.py::test_topic_paths_preserved_and_cycle_rejected PASSED [ 34%]
+2026-12-03T06:25:09.8520402Z tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[current-en] PASSED [ 36%]
+2026-12-03T06:25:09.8522537Z tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[current-uk] PASSED [ 38%]
+2026-12-03T06:25:09.8524579Z tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[missing-en] PASSED [ 40%]
+2026-12-03T06:25:09.8527047Z tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[missing-uk] PASSED [ 43%]
+2026-12-03T06:25:09.8530404Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names0] PASSED [ 45%]
+2026-12-03T06:25:09.8533962Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names1] PASSED [ 47%]
+2026-12-03T06:25:09.8537321Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names2] PASSED [ 50%]
+2026-12-03T06:25:09.8540497Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names3] PASSED [ 52%]
+2026-12-03T06:25:09.8544320Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names4] PASSED [ 54%]
+2026-12-03T06:25:09.8546091Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names5] PASSED [ 56%]
+2026-12-03T06:25:09.8547955Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names6] PASSED [ 59%]
+2026-12-03T06:25:09.8549617Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names0] PASSED [ 61%]
+2026-12-03T06:25:09.8551190Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names1] PASSED [ 63%]
+2026-12-03T06:25:09.8552753Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names2] PASSED [ 65%]
+2026-12-03T06:25:09.8554367Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names3] PASSED [ 68%]
+2026-12-03T06:25:09.8556657Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names4] PASSED [ 70%]
+2026-12-03T06:25:09.8558697Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names5] PASSED [ 72%]
+2026-12-03T06:25:09.8561058Z tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names6] PASSED [ 75%]
+2026-12-03T06:25:09.8563004Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names0] PASSED [ 77%]
+2026-12-03T06:25:09.8565210Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names1] PASSED [ 79%]
+2026-12-03T06:25:09.8566960Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names2] PASSED [ 81%]
+2026-12-03T06:25:09.8568689Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names3] PASSED [ 84%]
+2026-12-03T06:25:09.8570419Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names0] PASSED [ 86%]
+2026-12-03T06:25:09.8572138Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names1] PASSED [ 88%]
+2026-12-03T06:25:09.8573891Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names2] PASSED [ 90%]
+2026-12-03T06:25:09.8576259Z tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names3] PASSED [ 93%]
+2026-12-03T06:25:09.8577997Z tests/ui/test_federated_labels.py::test_repeated_page_results_and_missing_edition_have_distinct_rows PASSED [ 95%]
+2026-12-03T06:25:09.8579220Z tests/ui/test_federated_labels.py::test_real_save_uses_original_topic_id_after_label_disambiguation PASSED [ 97%]
+2026-12-03T06:25:09.8580410Z tests/ui/test_federated_labels.py::test_unverified_result_never_gets_verified_label PASSED [100%]
+2026-12-03T06:25:09.8581091Z 
+2026-12-03T06:25:09.8581493Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-9nc9yird\junit.xml -
+2026-12-03T06:25:09.8582282Z ============================= slowest 5 durations =============================
+2026-12-03T06:25:09.8583449Z 1.17s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names2]
+2026-12-03T06:25:09.8585093Z 1.16s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names3]
+2026-12-03T06:25:09.8587092Z 1.14s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names0]
+2026-12-03T06:25:09.8588881Z 1.04s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names1]
+2026-12-03T06:25:09.8590588Z 1.03s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names2]
+2026-12-03T06:25:09.8591583Z ============================= 44 passed in 10.43s =============================
+2026-12-03T06:25:09.8657266Z PASS: tests/ui/test_federated_labels.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.89
+2026-12-03T06:26:01.7455296Z ============================= test session starts =============================
+2026-12-03T06:26:01.7456513Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:26:01.7457501Z cachedir: .pytest_cache
+2026-12-03T06:26:01.7458393Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T06:26:01.7459212Z configfile: pyproject.toml
+2026-12-03T06:26:01.7459617Z collecting ... collected 198 items
+2026-12-03T06:26:01.7460092Z 
+2026-12-03T06:26:01.7461894Z tests/ui/test_federated_search.py::test_only_explicit_libraries_default_current_and_no_implicit_all PASSED [  0%]
+2026-12-03T06:26:01.7463193Z tests/ui/test_federated_search.py::test_filters_group_labels_limit_and_source_details PASSED [  1%]
+2026-12-03T06:26:01.7464563Z tests/ui/test_federated_search.py::test_copy_context_and_save_route_to_result_library_without_touching_notebook PASSED [  1%]
+2026-12-03T06:26:01.7465854Z tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions FAILED [  2%]
+2026-12-03T06:26:01.7467068Z tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[copy] PASSED [  2%]
+2026-12-03T06:26:01.7468477Z tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[context] PASSED [  3%]
+2026-12-03T06:26:01.7469940Z tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[save] PASSED [  3%]
+2026-12-03T06:26:01.7471457Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[selection-choose] PASSED [  4%]
+2026-12-03T06:26:01.7473087Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[selection-note] PASSED [  4%]
+2026-12-03T06:26:01.7474667Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-choose] PASSED [  5%]
+2026-12-03T06:26:01.7476277Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-note] PASSED [  5%]
+2026-12-03T06:26:01.7477829Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[topic-choose] PASSED [  6%]
+2026-12-03T06:26:01.7479415Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[topic-note] PASSED [  6%]
+2026-12-03T06:26:01.7481019Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[scope-choose] PASSED [  7%]
+2026-12-03T06:26:01.7482621Z tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[scope-note] PASSED [  7%]
+2026-12-03T06:26:01.7484112Z tests/ui/test_federated_search.py::test_failed_composite_hides_old_results_and_does_not_publish_partial PASSED [  8%]
+2026-12-03T06:26:01.7485505Z tests/ui/test_federated_search.py::test_cancel_between_libraries_never_shows_first_library_rows PASSED [  8%]
+2026-12-03T06:26:01.7486884Z tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[options] PASSED [  9%]
+2026-12-03T06:26:01.7488304Z tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[active] PASSED [  9%]
+2026-12-03T06:26:01.7489975Z tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[folder] PASSED [ 10%]
+2026-12-03T06:26:01.7491422Z tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[cancel] PASSED [ 10%]
+2026-12-03T06:26:01.7493091Z tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[dispose] PASSED [ 11%]
+2026-12-03T06:26:01.7494542Z tests/ui/test_federated_search.py::test_cancellation_after_worker_finished_still_hides_search_results PASSED [ 11%]
+2026-12-03T06:26:01.7495862Z tests/ui/test_federated_search.py::test_late_copy_completion_cannot_copy_new_selection PASSED [ 12%]
+2026-12-03T06:26:01.7497044Z tests/ui/test_federated_search.py::test_queued_save_rechecks_scope_before_any_write PASSED [ 12%]
+2026-12-03T06:26:01.7498285Z tests/ui/test_federated_search.py::test_data_folder_change_withdraws_idle_results_before_copy PASSED [ 13%]
+2026-12-03T06:26:01.7499750Z tests/ui/test_federated_search.py::test_close_requests_cancel_and_keeps_modal_alive_until_worker_finishes PASSED [ 13%]
+2026-12-03T06:26:01.7501260Z tests/ui/test_federated_search.py::test_native_close_veto_and_deferred_destruction PASSED [ 14%]
+2026-12-03T06:26:01.7502594Z tests/ui/test_federated_search.py::test_forced_window_destruction_never_hides_or_destroys_deleted_controls PASSED [ 14%]
+2026-12-03T06:26:01.7504120Z tests/ui/test_federated_search.py::test_menu_installer_keeps_notebook_shortcut_and_dispatches_independent_search PASSED [ 15%]
+2026-12-03T06:26:01.7505797Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names0] PASSED [ 15%]
+2026-12-03T06:26:01.7507631Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names1] PASSED [ 16%]
+2026-12-03T06:26:01.7509359Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names2] PASSED [ 16%]
+2026-12-03T06:26:01.7511086Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names3] PASSED [ 17%]
+2026-12-03T06:26:01.7512819Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names4] PASSED [ 17%]
+2026-12-03T06:26:01.7514534Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names5] PASSED [ 18%]
+2026-12-03T06:26:01.7516242Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names0] PASSED [ 18%]
+2026-12-03T06:26:01.7517918Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names1] PASSED [ 19%]
+2026-12-03T06:26:01.7519604Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names2] PASSED [ 19%]
+2026-12-03T06:26:01.7521255Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names3] PASSED [ 20%]
+2026-12-03T06:26:01.7522954Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names4] PASSED [ 20%]
+2026-12-03T06:26:01.7524666Z tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names5] PASSED [ 21%]
+2026-12-03T06:26:01.7526194Z tests/ui/test_federated_search.py::test_topic_choice_paths_preserve_hierarchy_and_reject_cycles PASSED [ 21%]
+2026-12-03T06:26:01.7527577Z tests/ui/test_federated_search.py::test_equivalent_topic_labels_save_to_each_original_destination PASSED [ 22%]
+2026-12-03T06:26:01.7529181Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names0] PASSED [ 22%]
+2026-12-03T06:26:01.7532187Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names1] PASSED [ 23%]
+2026-12-03T06:26:01.7534031Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names2] PASSED [ 23%]
+2026-12-03T06:26:01.7536093Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names3] PASSED [ 24%]
+2026-12-03T06:26:01.7537799Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names0] PASSED [ 24%]
+2026-12-03T06:26:01.7539553Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names1] PASSED [ 25%]
+2026-12-03T06:26:01.7541282Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names2] PASSED [ 25%]
+2026-12-03T06:26:01.7543022Z tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names3] PASSED [ 26%]
+2026-12-03T06:26:01.7544833Z tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names0] PASSED [ 26%]
+2026-12-03T06:26:01.7546658Z tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names1] PASSED [ 27%]
+2026-12-03T06:26:01.7548448Z tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names2] PASSED [ 27%]
+2026-12-03T06:26:01.7550211Z tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names0] PASSED [ 28%]
+2026-12-03T06:26:01.7551989Z tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names1] PASSED [ 28%]
+2026-12-03T06:26:01.7553789Z tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names2] PASSED [ 29%]
+2026-12-03T06:26:01.7555482Z tests/ui/test_federated_search.py::test_result_labels_include_unknown_edition_and_number_repeated_same_page_hits PASSED [ 29%]
+2026-12-03T06:26:01.7557075Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names0] PASSED [ 30%]
+2026-12-03T06:26:01.7558705Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names1] PASSED [ 30%]
+2026-12-03T06:26:01.7560319Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names2] PASSED [ 31%]
+2026-12-03T06:26:01.7561943Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names3] PASSED [ 31%]
+2026-12-03T06:26:01.7563575Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names4] PASSED [ 32%]
+2026-12-03T06:26:01.7565207Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names5] PASSED [ 32%]
+2026-12-03T06:26:01.7566804Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names6] PASSED [ 33%]
+2026-12-03T06:26:01.7568420Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names0] PASSED [ 33%]
+2026-12-03T06:26:01.7570019Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names1] PASSED [ 34%]
+2026-12-03T06:26:01.7571613Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names2] PASSED [ 34%]
+2026-12-03T06:26:01.7573215Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names3] PASSED [ 35%]
+2026-12-03T06:26:01.7574962Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names4] PASSED [ 35%]
+2026-12-03T06:26:01.7576576Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names5] PASSED [ 36%]
+2026-12-03T06:26:01.7578413Z tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names6] PASSED [ 36%]
+2026-12-03T06:26:01.7579914Z tests/ui/test_federated_search.py::test_federated_topic_labels_preserve_paths_and_reject_cycles PASSED [ 37%]
+2026-12-03T06:26:01.7581408Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names0] PASSED [ 37%]
+2026-12-03T06:26:01.7583073Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names1] PASSED [ 38%]
+2026-12-03T06:26:01.7584750Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names2] PASSED [ 38%]
+2026-12-03T06:26:01.7586448Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names3] PASSED [ 39%]
+2026-12-03T06:26:01.7588076Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names4] PASSED [ 39%]
+2026-12-03T06:26:01.7589764Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names5] PASSED [ 40%]
+2026-12-03T06:26:01.7591421Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names6] PASSED [ 40%]
+2026-12-03T06:26:01.7593030Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names0] PASSED [ 41%]
+2026-12-03T06:26:01.7594580Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names1] PASSED [ 41%]
+2026-12-03T06:26:01.7596206Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names2] PASSED [ 42%]
+2026-12-03T06:26:01.7597867Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names3] PASSED [ 42%]
+2026-12-03T06:26:01.7599508Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names4] PASSED [ 43%]
+2026-12-03T06:26:01.7601182Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names5] PASSED [ 43%]
+2026-12-03T06:26:01.7602839Z tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names6] PASSED [ 44%]
+2026-12-03T06:26:01.7604534Z tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names0] PASSED [ 44%]
+2026-12-03T06:26:01.7606233Z tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names1] PASSED [ 45%]
+2026-12-03T06:26:01.7608047Z tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names2] PASSED [ 45%]
+2026-12-03T06:26:01.7609778Z tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names0] PASSED [ 46%]
+2026-12-03T06:26:01.7611661Z tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names1] PASSED [ 46%]
+2026-12-03T06:26:01.7613568Z tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names2] PASSED [ 47%]
+2026-12-03T06:26:01.7615495Z tests/ui/test_federated_search.py::test_result_ordinals_distinguish_repeated_page_and_unknown_edition[en] PASSED [ 47%]
+2026-12-03T06:26:01.7617163Z tests/ui/test_federated_search.py::test_result_ordinals_distinguish_repeated_page_and_unknown_edition[uk] PASSED [ 48%]
+2026-12-03T06:26:01.7618993Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-True-en] PASSED [ 48%]
+2026-12-03T06:26:01.7621364Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-True-uk] PASSED [ 49%]
+2026-12-03T06:26:01.7623652Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-True-unknown] PASSED [ 50%]
+2026-12-03T06:26:01.7625911Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-False-en] PASSED [ 50%]
+2026-12-03T06:26:01.7628093Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-False-uk] PASSED [ 51%]
+2026-12-03T06:26:01.7629964Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-False-unknown] PASSED [ 51%]
+2026-12-03T06:26:01.7630950Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-True-en] PASSED [ 52%]
+2026-12-03T06:26:01.7631706Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-True-uk] PASSED [ 52%]
+2026-12-03T06:26:01.7632480Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-True-unknown] PASSED [ 53%]
+2026-12-03T06:26:01.7633253Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-False-en] PASSED [ 53%]
+2026-12-03T06:26:01.7634007Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-False-uk] PASSED [ 54%]
+2026-12-03T06:26:01.7634788Z tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-False-unknown] PASSED [ 54%]
+2026-12-03T06:26:01.7635551Z tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[True-en] PASSED [ 55%]
+2026-12-03T06:26:01.7636298Z tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[True-uk] PASSED [ 55%]
+2026-12-03T06:26:01.7637015Z tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[False-en] PASSED [ 56%]
+2026-12-03T06:26:01.7637730Z tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[False-uk] PASSED [ 56%]
+2026-12-03T06:26:01.7638513Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-en] PASSED [ 57%]
+2026-12-03T06:26:01.7639382Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-uk] PASSED [ 57%]
+2026-12-03T06:26:01.7640258Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-unknown] PASSED [ 58%]
+2026-12-03T06:26:01.7641140Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-None] PASSED [ 58%]
+2026-12-03T06:26:01.7642053Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-en] PASSED [ 59%]
+2026-12-03T06:26:01.7642989Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-uk] PASSED [ 59%]
+2026-12-03T06:26:01.7643939Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-unknown] PASSED [ 60%]
+2026-12-03T06:26:01.7645043Z tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-None] PASSED [ 60%]
+2026-12-03T06:26:01.7645935Z tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[en] PASSED [ 61%]
+2026-12-03T06:26:01.7646849Z tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[uk] PASSED [ 61%]
+2026-12-03T06:26:01.7647678Z tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[unknown] PASSED [ 62%]
+2026-12-03T06:26:01.7648493Z tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[] PASSED [ 62%]
+2026-12-03T06:26:01.7650702Z tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[  ] PASSED [ 63%]
+2026-12-03T06:26:01.7651942Z tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[None] PASSED [ 63%]
+2026-12-03T06:26:01.7653126Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--en] PASSED [ 64%]
+2026-12-03T06:26:01.7654234Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--uk] PASSED [ 64%]
+2026-12-03T06:26:01.7655295Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--unknown] PASSED [ 65%]
+2026-12-03T06:26:01.7655994Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--None] PASSED [ 65%]
+2026-12-03T06:26:01.7656681Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -en] PASSED [ 66%]
+2026-12-03T06:26:01.7657723Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -uk] PASSED [ 66%]
+2026-12-03T06:26:01.7658415Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -unknown] PASSED [ 67%]
+2026-12-03T06:26:01.7659084Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -None] PASSED [ 67%]
+2026-12-03T06:26:01.7659969Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -en] PASSED [ 68%]
+2026-12-03T06:26:01.7661023Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -uk] PASSED [ 68%]
+2026-12-03T06:26:01.7662081Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -unknown] PASSED [ 69%]
+2026-12-03T06:26:01.7663123Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -None] PASSED [ 69%]
+2026-12-03T06:26:01.7663986Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-en] PASSED [ 70%]
+2026-12-03T06:26:01.7664650Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-uk] PASSED [ 70%]
+2026-12-03T06:26:01.7665329Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-unknown] PASSED [ 71%]
+2026-12-03T06:26:01.7666012Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-None] PASSED [ 71%]
+2026-12-03T06:26:01.7666668Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--en] PASSED [ 72%]
+2026-12-03T06:26:01.7667298Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--uk] PASSED [ 72%]
+2026-12-03T06:26:01.7667949Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--unknown] PASSED [ 73%]
+2026-12-03T06:26:01.7668603Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--None] PASSED [ 73%]
+2026-12-03T06:26:01.7669246Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -en] PASSED [ 74%]
+2026-12-03T06:26:01.7670064Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -uk] PASSED [ 74%]
+2026-12-03T06:26:01.7670739Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -unknown] PASSED [ 75%]
+2026-12-03T06:26:01.7671519Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -None] PASSED [ 75%]
+2026-12-03T06:26:01.7672369Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -en] PASSED [ 76%]
+2026-12-03T06:26:01.7673404Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -uk] PASSED [ 76%]
+2026-12-03T06:26:01.7674444Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -unknown] PASSED [ 77%]
+2026-12-03T06:26:01.7675492Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -None] PASSED [ 77%]
+2026-12-03T06:26:01.7676334Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-en] PASSED [ 78%]
+2026-12-03T06:26:01.7676996Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-uk] PASSED [ 78%]
+2026-12-03T06:26:01.7677675Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-unknown] PASSED [ 79%]
+2026-12-03T06:26:01.7678371Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-None] PASSED [ 79%]
+2026-12-03T06:26:01.7679025Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--en] PASSED [ 80%]
+2026-12-03T06:26:01.7679651Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--uk] PASSED [ 80%]
+2026-12-03T06:26:01.7680292Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--unknown] PASSED [ 81%]
+2026-12-03T06:26:01.7680941Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--None] PASSED [ 81%]
+2026-12-03T06:26:01.7681571Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -en] PASSED [ 82%]
+2026-12-03T06:26:01.7682209Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -uk] PASSED [ 82%]
+2026-12-03T06:26:01.7682853Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -unknown] PASSED [ 83%]
+2026-12-03T06:26:01.7683513Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -None] PASSED [ 83%]
+2026-12-03T06:26:01.7684349Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -en] PASSED [ 84%]
+2026-12-03T06:26:01.7685369Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -uk] PASSED [ 84%]
+2026-12-03T06:26:01.7686398Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -unknown] PASSED [ 85%]
+2026-12-03T06:26:01.7687438Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -None] PASSED [ 85%]
+2026-12-03T06:26:01.7688274Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-en] PASSED [ 86%]
+2026-12-03T06:26:01.7688927Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-uk] PASSED [ 86%]
+2026-12-03T06:26:01.7689598Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-unknown] PASSED [ 87%]
+2026-12-03T06:26:01.7690277Z tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-None] PASSED [ 87%]
+2026-12-03T06:26:01.7691139Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-True-None] PASSED [ 88%]
+2026-12-03T06:26:01.7692011Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-True-page1] PASSED [ 88%]
+2026-12-03T06:26:01.7692952Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-True-page2] PASSED [ 89%]
+2026-12-03T06:26:01.7693800Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-False-None] PASSED [ 89%]
+2026-12-03T06:26:01.7694662Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-False-page1] PASSED [ 90%]
+2026-12-03T06:26:01.7695523Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-False-page2] PASSED [ 90%]
+2026-12-03T06:26:01.7696382Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-None-None] PASSED [ 91%]
+2026-12-03T06:26:01.7697238Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-None-page1] PASSED [ 91%]
+2026-12-03T06:26:01.7698086Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-None-page2] PASSED [ 92%]
+2026-12-03T06:26:01.7698935Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-True-None] PASSED [ 92%]
+2026-12-03T06:26:01.7699779Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-True-page1] PASSED [ 93%]
+2026-12-03T06:26:01.7700622Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-True-page2] PASSED [ 93%]
+2026-12-03T06:26:01.7701466Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-False-None] PASSED [ 94%]
+2026-12-03T06:26:01.7702330Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-False-page1] PASSED [ 94%]
+2026-12-03T06:26:01.7703187Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-False-page2] PASSED [ 95%]
+2026-12-03T06:26:01.7704034Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-None-None] PASSED [ 95%]
+2026-12-03T06:26:01.7704880Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-None-page1] PASSED [ 96%]
+2026-12-03T06:26:01.7705720Z tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-None-page2] PASSED [ 96%]
+2026-12-03T06:26:01.7706464Z tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[True-en] PASSED [ 97%]
+2026-12-03T06:26:01.7707108Z tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[True-uk] PASSED [ 97%]
+2026-12-03T06:26:01.7707810Z tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[True-unknown] PASSED [ 98%]
+2026-12-03T06:26:01.7708469Z tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[False-en] PASSED [ 98%]
+2026-12-03T06:26:01.7709110Z tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[False-uk] PASSED [ 99%]
+2026-12-03T06:26:01.7709766Z tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[False-unknown] PASSED [100%]
+2026-12-03T06:26:01.7710164Z 
+2026-12-03T06:26:01.7710292Z ================================== FAILURES ===================================
+2026-12-03T06:26:01.7710691Z __________________ test_pdf_preview_has_no_verified_actions ___________________
+2026-12-03T06:26:01.7710965Z 
+2026-12-03T06:26:01.7711899Z center = namespace(app=<carr_library.application.LibraryApp object at 0x0000018828CA8F50>, one='744d2befa0474b14ba8a8aaf9cb8100...object at 0x0000018828CA9790>, controller=<carr_library.ui.federated_search.SearchCenter object at 0x0000018828EBA610>)
+2026-12-03T06:26:01.7713223Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-a9c75mn7/pytest/test_pdf_preview_has_no_verifi0')
+2026-12-03T06:26:01.7713777Z 
+2026-12-03T06:26:01.7713943Z     def test_pdf_preview_has_no_verified_actions(center, tmp_path):
+2026-12-03T06:26:01.7714320Z >       from reportlab.pdfgen.canvas import Canvas
+2026-12-03T06:26:01.7714661Z E       ModuleNotFoundError: No module named 'reportlab'
+2026-12-03T06:26:01.7714887Z 
+2026-12-03T06:26:01.7715037Z tests\ui\test_federated_search.py:216: ModuleNotFoundError
+2026-12-03T06:26:01.7715503Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-a9c75mn7\junit.xml -
+2026-12-03T06:26:01.7715986Z ============================= slowest 5 durations =============================
+2026-12-03T06:26:01.7716537Z 1.77s setup    tests/ui/test_federated_search.py::test_only_explicit_libraries_default_current_and_no_implicit_all
+2026-12-03T06:26:01.7717217Z 1.47s setup    tests/ui/test_federated_search.py::test_filters_group_labels_limit_and_source_details
+2026-12-03T06:26:01.7717937Z 1.24s setup    tests/ui/test_federated_search.py::test_copy_context_and_save_route_to_result_library_without_touching_notebook
+2026-12-03T06:26:01.7718730Z 1.21s setup    tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[cancel]
+2026-12-03T06:26:01.7719563Z 1.20s setup    tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names3]
+2026-12-03T06:26:01.7720211Z =========================== short test summary info ===========================
+2026-12-03T06:26:01.7720856Z FAILED tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions - ModuleNotFoundError: No module named 'reportlab'
+2026-12-03T06:26:01.7721491Z ======================= 1 failed, 197 passed in 56.40s ========================
+2026-12-03T06:26:01.8471203Z FAIL: tests/ui/test_federated_search.py: junit_passed=197, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=56.92
+2026-12-03T06:26:01.8472616Z Required suites complete: 6; passed=5; failed=1
+2026-12-03T06:26:01.8843891Z ##[error]Process completed with exit code 1.
+2026-12-03T06:26:01.8991084Z ##[group]Run & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_reading_provider_smoke.py --source-commit $env:EXPECTED_SOURCE --report nvda-source-results/providers/reader.json --timeout 90 2>&1 | Tee-Object nvda-source-results/reader-providers.txt
+2026-12-03T06:26:01.8992926Z [36;1m& $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_reading_provider_smoke.py --source-commit $env:EXPECTED_SOURCE --report nvda-source-results/providers/reader.json --timeout 90 2>&1 | Tee-Object nvda-source-results/reader-providers.txt[0m
+2026-12-03T06:26:01.8994007Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:26:01.9033691Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:26:01.9034040Z env:
+2026-12-03T06:26:01.9034205Z   PYTHONUTF8: 1
+2026-12-03T06:26:01.9034400Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:26:01.9034620Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:26:01.9034878Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:26:01.9035167Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:26:01.9035405Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:26:01.9035598Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:26:01.9035822Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:26:01.9036051Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:26:01.9036258Z   DO_NOT_TRACK: 1
+2026-12-03T06:26:01.9036524Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:26:01.9036930Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:01.9037369Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:26:01.9037795Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:01.9038179Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:01.9038573Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:01.9038960Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:26:01.9039510Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:26:01.9039956Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:26:01.9040340Z ##[endgroup]
+2026-12-03T06:26:06.5477617Z [31;1mTraceback (most recent call last):[0m
+2026-12-03T06:26:06.5488311Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\tests\ui\native_reading_provider_smoke.py", line 302, in <module>[0m
+2026-12-03T06:26:06.5507456Z [31;1m    raise SystemExit(main())[0m
+2026-12-03T06:26:06.5714193Z [31;1m                     ^^^^^^[0m
+2026-12-03T06:26:06.5723572Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\tests\ui\native_reading_provider_smoke.py", line 297, in main[0m
+2026-12-03T06:26:06.5731993Z [31;1m    print(json.dumps(report, ensure_ascii=False), flush=True)[0m
+2026-12-03T06:26:06.5739876Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\encodings\cp1252.py", line 19, in encode[0m
+2026-12-03T06:26:06.5747470Z [31;1m    return codecs.charmap_encode(input,self.errors,encoding_table)[0][0m
+2026-12-03T06:26:06.5755116Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T06:26:06.5765486Z [31;1mUnicodeEncodeError: 'charmap' codec can't encode characters in position 6328-6334: character maps to <undefined>[0m
+2026-12-03T06:26:06.6239145Z ##[error]Process completed with exit code 1.
+2026-12-03T06:26:06.6375699Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T06:26:06.6376173Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T06:26:06.6376546Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-03T06:26:06.6376897Z [36;1m$outcomes = @()[0m
+2026-12-03T06:26:06.6377145Z [36;1mforeach ($language in @('en','uk')) {[0m
+2026-12-03T06:26:06.6377419Z [36;1m  $code = 1[0m
+2026-12-03T06:26:06.6377623Z [36;1m  $exception = $null[0m
+2026-12-03T06:26:06.6377971Z [36;1m  $log = "nvda-source-results/research-providers-$language.txt"[0m
+2026-12-03T06:26:06.6378315Z [36;1m  try {[0m
+2026-12-03T06:26:06.6379279Z [36;1m    & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_federated_provider_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "nvda-source-results/providers/research-$language.json" --timeout 90 2>&1 | Tee-Object $log[0m
+2026-12-03T06:26:06.6380260Z [36;1m    $code = $LASTEXITCODE[0m
+2026-12-03T06:26:06.6380560Z [36;1m  } catch {[0m
+2026-12-03T06:26:06.6380808Z [36;1m    $exception = $_.Exception.ToString()[0m
+2026-12-03T06:26:06.6381163Z [36;1m    $exception | Tee-Object -FilePath $log -Append[0m
+2026-12-03T06:26:06.6381463Z [36;1m  }[0m
+2026-12-03T06:26:06.6381857Z [36;1m  $outcomes += [ordered]@{ language = $language; exit_code = $code; exception = $exception; log = $log }[0m
+2026-12-03T06:26:06.6382309Z [36;1m}[0m
+2026-12-03T06:26:06.6382779Z [36;1m$outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 nvda-source-results/research-provider-outcomes.json[0m
+2026-12-03T06:26:06.6383617Z [36;1mif ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {[0m
+2026-12-03T06:26:06.6384317Z [36;1m  throw 'At least one required research provider flow failed; both outcomes are retained.'[0m
+2026-12-03T06:26:06.6384739Z [36;1m}[0m
+2026-12-03T06:26:06.6424350Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:26:06.6424705Z env:
+2026-12-03T06:26:06.6424880Z   PYTHONUTF8: 1
+2026-12-03T06:26:06.6425096Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:26:06.6425314Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:26:06.6425554Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:26:06.6425804Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:26:06.6426029Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:26:06.6426217Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:26:06.6426438Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:26:06.6426839Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:26:06.6427034Z   DO_NOT_TRACK: 1
+2026-12-03T06:26:06.6427292Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:26:06.6427692Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:06.6428141Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:26:06.6428581Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:06.6428971Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:06.6429364Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:26:06.6429809Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:26:06.6430188Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:26:06.6445847Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:26:06.6446482Z ##[endgroup]
+2026-12-03T06:27:38.2743614Z {"status": "FAIL", "source_commit": "d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc", "language": "en", "checks": ["initial query focus: exact independent UIA and MSAA controls and values", "empty native Enter focuses the actual query error", "query error focus: exact independent UIA and MSAA controls and values", "native Tab and Shift+Tab preserve results details status and close order"], "keyboard_events": [{"key": 13, "modifiers": 0}, {"key": 9, "modifiers": 4}, {"key": 9, "modifiers": 4}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 27, "modifiers": 0}], "native_providers": [{"state": "initial query focus", "targets": [{"control": "query", "hwnd": 66242, "expected_name": "Search query (Enter starts search)", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "value_pattern": "value", "expected_value": "", "expected_readonly": false}, {"control": "results", "hwnd": 66288, "expected_name": "Search results with library and verification status", "expected_uia_role": 50008, "expected_msaa_role": 33, "expected_focus": false}, {"control": "status", "hwnd": 66304, "expected_name": "Search Center status", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": false, "value_pattern": "multiline", "expected_value": "Only the current library is checked initially. Choose libraries and enter a query.", "expected_readonly": true}], "rows": [{"control": "query", "hwnd": 66242, "expected_name": "Search query (Enter starts search)", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "value_pattern": "value", "expected_value": "", "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Search query (Enter starts search)", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Search query (Enter starts search)", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}}, {"control": "results", "hwnd": 66288, "expected_name": "Search results with library and verification status", "expected_uia_role": 50008, "expected_msaa_role": 33, "expected_focus": false, "uia": {"result": "OBSERVED", "name": "Search results with library and verification status", "role": 50008, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Search results with library and verification status", "role": 33, "state": 1048576}}, {"control": "status", "hwnd": 66304, "expected_name": "Search Center status", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": false, "value_pattern": "multiline", "expected_value": "Only the current library is checked initially. Choose libraries and enter a query.", "expected_readonly": true, "uia": {"result": "OBSERVED", "name": "Search Center status", "role": 50004, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Only the current library is checked initially. Choose libraries and enter a query.", "complete": true, "utf16_units": 82, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Only the current library is checked initially. Choose libraries and enter a query.", "complete": true, "utf16_units": 82, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Search Center status", "role": 42, "state": 1048640, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Only the current library is checked initially. Choose libraries and enter a query.", "complete": true, "utf16_units": 82, "limit": 16384}}}], "status": "PASS"}, {"state": "query error focus", "targets": [{"control": "query", "hwnd": 66242, "expected_name": "Search query (Enter starts search)", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": false, "value_pattern": "value", "expected_value": "", "expected_readonly": false}, {"control": "results", "hwnd": 66288, "expected_name": "Search results with library and verification status", "expected_uia_role": 50008, "expected_msaa_role": 33, "expected_focus": false}, {"control": "status", "hwnd": 66304, "expected_name": "Search Center status", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "value_pattern": "multiline", "expected_value": "Enter a search query.", "expected_readonly": true}], "rows": [{"control": "query", "hwnd": 66242, "expected_name": "Search query (Enter starts search)", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": false, "value_pattern": "value", "expected_value": "", "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Search query (Enter starts search)", "role": 50004, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Search query (Enter starts search)", "role": 42, "state": 1048576, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}}, {"control": "results", "hwnd": 66288, "expected_name": "Search results with library and verification status", "expected_uia_role": 50008, "expected_msaa_role": 33, "expected_focus": false, "uia": {"result": "OBSERVED", "name": "Search results with library and verification status", "role": 50008, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Search results with library and verification status", "role": 33, "state": 1048576}}, {"control": "status", "hwnd": 66304, "expected_name": "Search Center status", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "value_pattern": "multiline", "expected_value": "Enter a search query.", "expected_readonly": true, "uia": {"result": "OBSERVED", "name": "Search Center status", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Enter a search query.", "complete": true, "utf16_units": 21, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Enter a search query.", "complete": true, "utf16_units": 21, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Search Center status", "role": 42, "state": 1048644, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Enter a search query.", "complete": true, "utf16_units": 21, "limit": 16384}}}], "status": "PASS"}], "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "application_install": "NOT_RUN", "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 262, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 220, in run\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 42, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 206, in scenario\n    pump(lambda: not view.window.IsModal())\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 132, in pump\n    raise TimeoutError('The actual Search Center workflow exceeded its deadline.')\nTimeoutError: The actual Search Center workflow exceeded its deadline.\n\n"}
+2026-12-03T06:29:09.7334866Z [31;1mTraceback (most recent call last):[0m
+2026-12-03T06:29:09.7346133Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\tests\ui\native_federated_provider_smoke.py", line 273, in <module>[0m
+2026-12-03T06:29:09.7366634Z [31;1m    raise SystemExit(main())[0m
+2026-12-03T06:29:09.7375056Z [31;1m                     ^^^^^^[0m
+2026-12-03T06:29:09.7383662Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\tests\ui\native_federated_provider_smoke.py", line 268, in main[0m
+2026-12-03T06:29:09.7391272Z [31;1m    print(json.dumps(report, ensure_ascii=False), flush=True)[0m
+2026-12-03T06:29:09.7399294Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\encodings\cp1252.py", line 19, in encode[0m
+2026-12-03T06:29:09.7407351Z [31;1m    return codecs.charmap_encode(input,self.errors,encoding_table)[0][0m
+2026-12-03T06:29:09.7414996Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T06:29:09.7426846Z [31;1mUnicodeEncodeError: 'charmap' codec can't encode characters in position 727-735: character maps to <undefined>[0m
+2026-12-03T06:29:09.9326295Z [31;1mException: [0mD:\a\_temp\03316845-c2d0-4273-8f7c-4463d781b97d.ps1:20[0m
+2026-12-03T06:29:09.9327284Z [31;1m[0m[36;1mLine |[0m
+2026-12-03T06:29:09.9328569Z [31;1m[0m[36;1m[36;1m  20 | [0m   [36;1mthrow 'At least one required research provider flow failed; both ou[0m …[0m
+2026-12-03T06:29:09.9329979Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-03T06:29:09.9331103Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mAt least one required research provider flow failed; both outcomes are retained.[0m
+2026-12-03T06:29:09.9518788Z ##[error]Process completed with exit code 1.
+2026-12-03T06:29:09.9668182Z ##[group]Run pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/devcon-contracts.txt
+2026-12-03T06:29:09.9669708Z [36;1mpwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/devcon-contracts.txt[0m
+2026-12-03T06:29:09.9670583Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:29:09.9711518Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:29:09.9711896Z env:
+2026-12-03T06:29:09.9712076Z   PYTHONUTF8: 1
+2026-12-03T06:29:09.9712281Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:29:09.9712690Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:29:09.9712960Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:29:09.9713231Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:29:09.9713489Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:29:09.9713694Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:29:09.9714200Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:29:09.9714487Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:29:09.9714707Z   DO_NOT_TRACK: 1
+2026-12-03T06:29:09.9715019Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:29:09.9715473Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:09.9715980Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:29:09.9716501Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:09.9716949Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:09.9717389Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:09.9717830Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:29:09.9718253Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:29:09.9718770Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:29:09.9719200Z ##[endgroup]
+2026-12-03T06:29:11.1481364Z DevCon prerequisite contract passed: 16 checks; no DevCon execution or driver installation.
+2026-12-03T06:29:11.2586971Z ##[group]Run pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/preparation.txt
+2026-12-03T06:29:11.2588547Z [36;1mpwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/preparation.txt[0m
+2026-12-03T06:29:11.2589432Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:29:11.2629273Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:29:11.2629618Z env:
+2026-12-03T06:29:11.2629791Z   PYTHONUTF8: 1
+2026-12-03T06:29:11.2629979Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:29:11.2630190Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:29:11.2630422Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:29:11.2630678Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:29:11.2630901Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:29:11.2631124Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:29:11.2631369Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:29:11.2631604Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:29:11.2631805Z   DO_NOT_TRACK: 1
+2026-12-03T06:29:11.2632066Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:29:11.2632483Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:11.2632923Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:29:11.2633359Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:11.2633761Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:11.2634158Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:11.2634548Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:29:11.2634931Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:29:11.2635386Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:29:11.2635772Z ##[endgroup]
+2026-12-03T06:29:13.5586279Z {
+2026-12-03T06:29:13.5590282Z   "schema": 1,
+2026-12-03T06:29:13.5592987Z   "status": "FAIL",
+2026-12-03T06:29:13.5595926Z   "preparation": "ordinary_signed_scream_4.0_driver",
+2026-12-03T06:29:13.5599064Z   "official_source": "https://github.com/duncanthrax/scream/tree/aa11ca9127c52dbd84879547ce6609b4ba02522a",
+2026-12-03T06:29:13.5601184Z   "source_commit": "aa11ca9127c52dbd84879547ce6609b4ba02522a",
+2026-12-03T06:29:13.5603221Z   "license": "MS-PL",
+2026-12-03T06:29:13.5606227Z   "work_directory": "D:\\a\\_temp\\res02-nvda-source-47033709907-1",
+2026-12-03T06:29:13.5608701Z   "initial_state": "ABSENT",
+2026-12-03T06:29:13.5611567Z   "destination": "127.0.0.1:4010",
+2026-12-03T06:29:13.5614191Z   "signing_policy": "UNCHANGED",
+2026-12-03T06:29:13.5616712Z   "physical_hearing": "NOT_RUN",
+2026-12-03T06:29:13.5619534Z   "run_id": "47033709907",
+2026-12-03T06:29:13.5622180Z   "run_attempt": "1",
+2026-12-03T06:29:13.5624849Z   "files": [
+2026-12-03T06:29:13.5627383Z     {
+2026-12-03T06:29:13.5630606Z       "source": "https://raw.githubusercontent.com/duncanthrax/scream/aa11ca9127c52dbd84879547ce6609b4ba02522a/Install/driver/x64/Scream.inf",
+2026-12-03T06:29:13.5635582Z       "bytes": 2467,
+2026-12-03T06:29:13.5638183Z       "sha256": "fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c"
+2026-12-03T06:29:13.5640235Z     },
+2026-12-03T06:29:13.5642498Z     {
+2026-12-03T06:29:13.5645427Z       "source": "https://raw.githubusercontent.com/duncanthrax/scream/aa11ca9127c52dbd84879547ce6609b4ba02522a/Install/driver/x64/Scream.sys",
+2026-12-03T06:29:13.5646554Z       "bytes": 37592,
+2026-12-03T06:29:13.5649410Z       "sha256": "2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1"
+2026-12-03T06:29:13.5651579Z     },
+2026-12-03T06:29:13.5653837Z     {
+2026-12-03T06:29:13.5659568Z       "source": "https://raw.githubusercontent.com/duncanthrax/scream/aa11ca9127c52dbd84879547ce6609b4ba02522a/Install/driver/x64/scream.cat",
+2026-12-03T06:29:13.5660862Z       "bytes": 7270,
+2026-12-03T06:29:13.5661532Z       "sha256": "7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737"
+2026-12-03T06:29:13.5663592Z     },
+2026-12-03T06:29:13.5665773Z     {
+2026-12-03T06:29:13.5668589Z       "source": "https://raw.githubusercontent.com/duncanthrax/scream/aa11ca9127c52dbd84879547ce6609b4ba02522a/LICENSE",
+2026-12-03T06:29:13.5670244Z       "bytes": 2667,
+2026-12-03T06:29:13.5672914Z       "sha256": "474efa5ba118453c1f35231db3c3b351f7fbf3575aed105263ddb4e82f8a72b4"
+2026-12-03T06:29:13.5674857Z     }
+2026-12-03T06:29:13.5677331Z   ],
+2026-12-03T06:29:13.5679729Z   "signatures": [
+2026-12-03T06:29:13.5682092Z     {
+2026-12-03T06:29:13.5684546Z       "file": "Scream.sys",
+2026-12-03T06:29:13.5686955Z       "status": "UnknownError",
+2026-12-03T06:29:13.5689525Z       "subject": "CN=Tom Kistner, O=Tom Kistner, STREET=Zelterweg 1, L=Nussloch, PostalCode=69226, C=DE",
+2026-12-03T06:29:13.5691599Z       "thumbprint": "B2353603B4837C7A86A01D12A2B34DA7B5F2D368"
+2026-12-03T06:29:13.5693697Z     }
+2026-12-03T06:29:13.5695911Z   ],
+2026-12-03T06:29:13.5698295Z   "devcon": {
+2026-12-03T06:29:13.5700541Z     "schema": 1,
+2026-12-03T06:29:13.5702913Z     "selection": "installed_wdk_x64",
+2026-12-03T06:29:13.5705192Z     "source": {
+2026-12-03T06:29:13.5707712Z       "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Tools\\10.0.26100.0\\x64\\devcon.exe",
+2026-12-03T06:29:13.5709632Z       "bytes": 120360,
+2026-12-03T06:29:13.5712152Z       "sha256": "28f7dcee19644491e5f8020f82d835976cbb27af6eff6f24c6486230ec2f336d",
+2026-12-03T06:29:13.5714128Z       "machine": "x64",
+2026-12-03T06:29:13.5716431Z       "original_filename": "DevCon.exe",
+2026-12-03T06:29:13.5718825Z       "file_version": "10.0.26100.4202 (WinBuild.160101.0800)",
+2026-12-03T06:29:13.5720886Z       "product_version": "10.0.26100.4202",
+2026-12-03T06:29:13.5723144Z       "signature": {
+2026-12-03T06:29:13.5725207Z         "status": "Valid",
+2026-12-03T06:29:13.5727516Z         "signature_type": "Authenticode",
+2026-12-03T06:29:13.5729749Z         "organization": "Microsoft Corporation",
+2026-12-03T06:29:13.5732277Z         "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+2026-12-03T06:29:13.5734662Z         "issuer": "CN=Microsoft Code Signing PCA 2010, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+2026-12-03T06:29:13.5736544Z         "thumbprint": "7920AC8FB05E0FFFE21E8FF4B4F03093BA6AC16E"
+2026-12-03T06:29:13.5738785Z       }
+2026-12-03T06:29:13.5740950Z     },
+2026-12-03T06:29:13.5743225Z     "copied": {
+2026-12-03T06:29:13.5745799Z       "path": "D:\\a\\_temp\\res02-nvda-source-47033709907-1\\audio\\devcon-x64.exe",
+2026-12-03T06:29:13.5747846Z       "bytes": 120360,
+2026-12-03T06:29:13.5750520Z       "sha256": "28f7dcee19644491e5f8020f82d835976cbb27af6eff6f24c6486230ec2f336d",
+2026-12-03T06:29:13.5752408Z       "machine": "x64",
+2026-12-03T06:29:13.5754653Z       "original_filename": "DevCon.exe",
+2026-12-03T06:29:13.5757075Z       "file_version": "10.0.26100.4202 (WinBuild.160101.0800)",
+2026-12-03T06:29:13.5759175Z       "product_version": "10.0.26100.4202",
+2026-12-03T06:29:13.5761344Z       "signature": {
+2026-12-03T06:29:13.5763717Z         "status": "Valid",
+2026-12-03T06:29:13.5766036Z         "signature_type": "Authenticode",
+2026-12-03T06:29:13.5768348Z         "organization": "Microsoft Corporation",
+2026-12-03T06:29:13.5770965Z         "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+2026-12-03T06:29:13.5773123Z         "issuer": "CN=Microsoft Code Signing PCA 2010, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+2026-12-03T06:29:13.5775095Z         "thumbprint": "7920AC8FB05E0FFFE21E8FF4B4F03093BA6AC16E"
+2026-12-03T06:29:13.5777346Z       }
+2026-12-03T06:29:13.5779690Z     },
+2026-12-03T06:29:13.5781956Z     "used": null
+2026-12-03T06:29:13.5785717Z   },
+2026-12-03T06:29:13.5786193Z   "device_ids": [],
+2026-12-03T06:29:13.5789059Z   "error": "Ordinary Windows signature validation rejected Scream.sys : UnknownError"
+2026-12-03T06:29:13.5790975Z }
+2026-12-03T06:29:13.7805668Z [31;1m[31;1mException: [0mD:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\prepare_nvda_acceptance.ps1:149[0m[0m
+2026-12-03T06:29:13.7823135Z [31;1m[31;1m[0m[36;1mLine |[0m[0m
+2026-12-03T06:29:13.7831490Z [31;1m[31;1m[0m[36;1m[36;1m 149 | [0m …             [36;1mthrow "Ordinary Windows signature validation rejected $le[0m …[0m[0m
+2026-12-03T06:29:13.7839003Z [31;1m[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m[0m
+2026-12-03T06:29:13.7847368Z [31;1m[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mOrdinary Windows signature validation rejected Scream.sys : UnknownError[0m[0m
+2026-12-03T06:29:13.8290867Z ##[error]Process completed with exit code 1.
+2026-12-03T06:29:13.8440505Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T06:29:13.8440941Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T06:29:13.8441319Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-03T06:29:13.8441661Z [36;1m$code = 1[0m
+2026-12-03T06:29:13.8441855Z [36;1mtry {[0m
+2026-12-03T06:29:13.8442677Z [36;1m  pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -CleanupAudio 2>&1 | Tee-Object nvda-source-results/cleanup.txt[0m
+2026-12-03T06:29:13.8443586Z [36;1m  $code = $LASTEXITCODE[0m
+2026-12-03T06:29:13.8443817Z [36;1m} finally {[0m
+2026-12-03T06:29:13.8444319Z [36;1m  foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {[0m
+2026-12-03T06:29:13.8444914Z [36;1m    $path = Join-Path $env:NVDA_SOURCE_WORK $leaf[0m
+2026-12-03T06:29:13.8445321Z [36;1m    if (Test-Path -LiteralPath $path -PathType Leaf) {[0m
+2026-12-03T06:29:13.8445816Z [36;1m      Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-source-results' $leaf)[0m
+2026-12-03T06:29:13.8446236Z [36;1m    }[0m
+2026-12-03T06:29:13.8446402Z [36;1m  }[0m
+2026-12-03T06:29:13.8446563Z [36;1m}[0m
+2026-12-03T06:29:13.8446743Z [36;1mif ($code -ne 0) { exit $code }[0m
+2026-12-03T06:29:13.8487869Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:29:13.8488296Z env:
+2026-12-03T06:29:13.8488705Z   PYTHONUTF8: 1
+2026-12-03T06:29:13.8488968Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:29:13.8489247Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:29:13.8507096Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:29:13.8507397Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:29:13.8507649Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:29:13.8507847Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:29:13.8508079Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:29:13.8508314Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:29:13.8508527Z   DO_NOT_TRACK: 1
+2026-12-03T06:29:13.8508788Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:29:13.8509198Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:13.8509663Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:29:13.8510126Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:13.8510531Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:13.8510938Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:13.8511323Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:29:13.8511711Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:29:13.8512176Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:29:13.8512565Z ##[endgroup]
+2026-12-03T06:29:14.7776740Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T06:29:14.7777317Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T06:29:14.7777739Z [36;1mNew-Item -ItemType Directory -Force nvda-source-results | Out-Null[0m
+2026-12-03T06:29:14.7778137Z [36;1m$outcomes = [ordered]@{[0m
+2026-12-03T06:29:14.7778417Z [36;1m  source_commit = $env:EXPECTED_SOURCE[0m
+2026-12-03T06:29:14.7778731Z [36;1m  source_identity = $env:IDENTITY_OUTCOME[0m
+2026-12-03T06:29:14.7779093Z [36;1m  dependency_runtime = $env:DEPENDENCIES_OUTCOME[0m
+2026-12-03T06:29:14.7779476Z [36;1m  source_contracts = $env:CONTRACTS_OUTCOME[0m
+2026-12-03T06:29:14.7779868Z [36;1m  product_source_regressions = $env:PRODUCT_CONTRACTS_OUTCOME[0m
+2026-12-03T06:29:14.7780298Z [36;1m  native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME[0m
+2026-12-03T06:29:14.7780702Z [36;1m  actual_reader_providers = $env:READER_PROVIDERS_OUTCOME[0m
+2026-12-03T06:29:14.7781137Z [36;1m  actual_research_providers = $env:RESEARCH_PROVIDERS_OUTCOME[0m
+2026-12-03T06:29:14.7781548Z [36;1m  actual_research_nvda_both_locales = $env:RESEARCH_OUTCOME[0m
+2026-12-03T06:29:14.7781932Z [36;1m  signed_prerequisites = $env:PREPARATION_OUTCOME[0m
+2026-12-03T06:29:14.7782266Z [36;1m  actual_source_nvda = $env:SOURCE_OUTCOME[0m
+2026-12-03T06:29:14.7782584Z [36;1m  owned_audio_cleanup = $env:CLEANUP_OUTCOME[0m
+2026-12-03T06:29:14.7782876Z [36;1m  application_build = 'NOT_RUN'[0m
+2026-12-03T06:29:14.7783150Z [36;1m  application_install = 'NOT_RUN'[0m
+2026-12-03T06:29:14.7783437Z [36;1m  installed_application_nvda = 'NOT_RUN'[0m
+2026-12-03T06:29:14.7783709Z [36;1m  manual_nvda = 'NOT_RUN'[0m
+2026-12-03T06:29:14.7783944Z [36;1m  physical_keyboard = 'NOT_RUN'[0m
+2026-12-03T06:29:14.7784193Z [36;1m  physical_hearing = 'NOT_RUN'[0m
+2026-12-03T06:29:14.7784451Z [36;1m  language_quality = 'NOT_RUN'[0m
+2026-12-03T06:29:14.7784673Z [36;1m}[0m
+2026-12-03T06:29:14.7785078Z [36;1m$outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-source-results/outcomes.json[0m
+2026-12-03T06:29:14.7786485Z [36;1mforeach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:PRODUCT_CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:READER_PROVIDERS_OUTCOME, $env:RESEARCH_PROVIDERS_OUTCOME, $env:PREPARATION_OUTCOME, $env:SOURCE_OUTCOME, $env:RESEARCH_OUTCOME, $env:CLEANUP_OUTCOME)) {[0m
+2026-12-03T06:29:14.7787854Z [36;1m  if ($gate -cne 'success') { throw 'A required source NVDA or cleanup gate did not pass.' }[0m
+2026-12-03T06:29:14.7788469Z [36;1m}[0m
+2026-12-03T06:29:14.7788853Z [36;1m$audio = Get-Content -LiteralPath nvda-source-results/nvda-audio.json -Raw | ConvertFrom-Json[0m
+2026-12-03T06:29:14.7789644Z [36;1mif ($audio.status -cne 'PASS' -or $audio.cleanup -cne 'PASS') { throw 'Actual audio preparation and owned cleanup are both required.' }[0m
+2026-12-03T06:29:14.7790453Z [36;1m$source = Get-Content -LiteralPath nvda-source-results/source/result.json -Raw | ConvertFrom-Json[0m
+2026-12-03T06:29:14.7791673Z [36;1mif ($source.status -cne 'PASS' -or $source.automated_nvda -cne 'EXECUTED' -or $source.mode -cne 'source' -or $source.source_commit -cne $env:EXPECTED_SOURCE -or $source.application_installed -cne $false -or $source.source_uninstalled_required -cne $true) {[0m
+2026-12-03T06:29:14.7792760Z [36;1m  throw 'Actual NVDA must qualify this exact uninstalled source.'[0m
+2026-12-03T06:29:14.7793094Z [36;1m}[0m
+2026-12-03T06:29:14.7793249Z [36;1m@'[0m
+2026-12-03T06:29:14.7793422Z [36;1mfrom hashlib import sha256[0m
+2026-12-03T06:29:14.7793693Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-03T06:29:14.7793955Z [36;1mimport json[0m
+2026-12-03T06:29:14.7794140Z [36;1mimport os[0m
+2026-12-03T06:29:14.7794346Z [36;1mfrom pathlib import Path[0m
+2026-12-03T06:29:14.7794561Z [36;1m[0m
+2026-12-03T06:29:14.7794744Z [36;1mroot = Path(".").resolve(strict=True)[0m
+2026-12-03T06:29:14.7796519Z [36;1mresults = root / "nvda-source-results"[0m
+2026-12-03T06:29:14.7796913Z [36;1mexpected = os.environ["EXPECTED_SOURCE"][0m
+2026-12-03T06:29:14.7797360Z [36;1massert not list(metadata.distributions(name="universal-research-library"))[0m
+2026-12-03T06:29:14.7797945Z [36;1mrequired = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",[0m
+2026-12-03T06:29:14.7798404Z [36;1m            "carr_library.ui.federated_search"}[0m
+2026-12-03T06:29:14.7798695Z [36;1mfor language in ("en", "uk"):[0m
+2026-12-03T06:29:14.7798983Z [36;1m    directory = results / ("research-" + language)[0m
+2026-12-03T06:29:14.7799443Z [36;1m    report = json.loads((directory / "result.json").read_text(encoding="utf-8"))[0m
+2026-12-03T06:29:14.7799933Z [36;1m    assert report["status"] == "PASS" and not report["failures"][0m
+2026-12-03T06:29:14.7800386Z [36;1m    assert report["ui_language"] == language and report["mode"] == "source"[0m
+2026-12-03T06:29:14.7800798Z [36;1m    assert report["source_commit"] == expected[0m
+2026-12-03T06:29:14.7801293Z [36;1m    assert report["application_installed"] is False and report["source_uninstalled_required"] is True[0m
+2026-12-03T06:29:14.7801938Z [36;1m    assert report["owned_source_contract"] is True and report["speech_output"] == "espeak"[0m
+2026-12-03T06:29:14.7802521Z [36;1m    assert report["requested_synth"] == "espeak" and report["nvda"]["synth"] == "espeak"[0m
+2026-12-03T06:29:14.7803007Z [36;1m    assert Path(report["source_override"]).resolve() == root[0m
+2026-12-03T06:29:14.7803364Z [36;1m    receipt = report["owned_source_runtime"][0m
+2026-12-03T06:29:14.7803713Z [36;1m    assert receipt["run_id"] == os.environ["GITHUB_RUN_ID"][0m
+2026-12-03T06:29:14.7804129Z [36;1m    assert receipt["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"][0m
+2026-12-03T06:29:14.7804503Z [36;1m    shutdown = report["nvda_shutdown"][0m
+2026-12-03T06:29:14.7804937Z [36;1m    assert shutdown["status"] == "PASS" and shutdown["forced_termination"] is False[0m
+2026-12-03T06:29:14.7805523Z [36;1m    assert shutdown["owned_pid"] == report["nvda"]["pid"] and shutdown["exit_code"] == 0[0m
+2026-12-03T06:29:14.7806061Z [36;1m    assert type(report["product_pid"]) is int and report["product_pid"] > 0[0m
+2026-12-03T06:29:14.7806476Z [36;1m    audio = report["loopback_render_audio"][0m
+2026-12-03T06:29:14.7806975Z [36;1m    assert audio["capture_error"] is None and audio["packet_count"] >= 10 and audio["nonzero_packets"] >= 10[0m
+2026-12-03T06:29:14.7807476Z [36;1m    assert audio["captured_bytes"] > 0[0m
+2026-12-03T06:29:14.7808144Z [36;1m    assert sha256((directory / "synthetic-research-output.wav").read_bytes()).hexdigest() == audio["wav_sha256"][0m
+2026-12-03T06:29:14.7808748Z [36;1m    transcript = directory / "profile/resonance-speech.jsonl"[0m
+2026-12-03T06:29:14.7809259Z [36;1m    assert sha256(transcript.read_bytes()).hexdigest() == report["transcript_sha256"][0m
+2026-12-03T06:29:14.7809715Z [36;1m    modules = report["product_module_sha256"][0m
+2026-12-03T06:29:14.7810032Z [36;1m    assert required.issubset(modules)[0m
+2026-12-03T06:29:14.7810328Z [36;1m    for name, digest in modules.items():[0m
+2026-12-03T06:29:14.7810616Z [36;1m        pieces = name.split(".")[0m
+2026-12-03T06:29:14.7811029Z [36;1m        source = root / ("bootstrap" if pieces[0] == "bootstrap" else "src/carr_library")[0m
+2026-12-03T06:29:14.7811504Z [36;1m        assert pieces[0] in ("bootstrap", "carr_library")[0m
+2026-12-03T06:29:14.7811844Z [36;1m        source = source.joinpath(*pieces[1:])[0m
+2026-12-03T06:29:14.7812273Z [36;1m        source = source / "__init__.py" if source.is_dir() else source.with_suffix(".py")[0m
+2026-12-03T06:29:14.7812818Z [36;1m        assert sha256(source.read_bytes()).hexdigest() == digest[0m
+2026-12-03T06:29:14.7813436Z [36;1m    assert report["probe_sha256"] == sha256((root / "tests/ui/native_nvda_research_smoke.py").read_bytes()).hexdigest()[0m
+2026-12-03T06:29:14.7814742Z [36;1m    assert report["owned_support_sha256"] == sha256((root / "scripts/windows_nvda_reader_smoke.py").read_bytes()).hexdigest()[0m
+2026-12-03T06:29:14.7815589Z [36;1m    assert report["observer_sha256"] == sha256((root / "tests/ui/nvda_capture_plugin.py").read_bytes()).hexdigest()[0m
+2026-12-03T06:29:14.7816158Z [36;1m    for private in report["profile_isolation"].values():[0m
+2026-12-03T06:29:14.7816642Z [36;1m        assert Path(private).is_relative_to(Path(os.environ["RUNNER_TEMP"]).resolve())[0m
+2026-12-03T06:29:14.7817291Z [36;1m    native = json.loads((results / ("providers/research-" + language + ".json")).read_text(encoding="utf-8"))[0m
+2026-12-03T06:29:14.7818013Z [36;1m    assert native["status"] == "PASS" and native["source_commit"] == expected and native["language"] == language[0m
+2026-12-03T06:29:14.7818678Z [36;1mreader = json.loads((results / "providers/reader.json").read_text(encoding="utf-8"))[0m
+2026-12-03T06:29:14.7819219Z [36;1massert reader["status"] == "PASS" and reader["source_commit"] == expected[0m
+2026-12-03T06:29:14.7819900Z [36;1mprint("PASS: both actual owned research NVDA reports, source bytes, render/transcript evidence and native providers match.")[0m
+2026-12-03T06:29:14.7820489Z [36;1m'@ | & $env:NVDA_SOURCE_PYTHON -I -B -[0m
+2026-12-03T06:29:14.7820811Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:29:14.7821269Z [36;1mgit diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml[0m
+2026-12-03T06:29:14.7821727Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:29:14.7862309Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:29:14.7862649Z env:
+2026-12-03T06:29:14.7862819Z   PYTHONUTF8: 1
+2026-12-03T06:29:14.7863006Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:29:14.7863217Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:29:14.7863453Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:29:14.7863697Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:29:14.7863917Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:29:14.7864118Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:29:14.7864338Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:29:14.7864559Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:29:14.7864751Z   DO_NOT_TRACK: 1
+2026-12-03T06:29:14.7865006Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:29:14.7865409Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:14.7865864Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:29:14.7866307Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:14.7866835Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:14.7867233Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:14.7868068Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:29:14.7868460Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:29:14.7868994Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:29:14.7869677Z   IDENTITY_OUTCOME: success
+2026-12-03T06:29:14.7869989Z   DEPENDENCIES_OUTCOME: success
+2026-12-03T06:29:14.7870305Z   CONTRACTS_OUTCOME: success
+2026-12-03T06:29:14.7870667Z   PRODUCT_CONTRACTS_OUTCOME: failure
+2026-12-03T06:29:14.7870980Z   NATIVE_CONTRACTS_OUTCOME: success
+2026-12-03T06:29:14.7871225Z   READER_PROVIDERS_OUTCOME: failure
+2026-12-03T06:29:14.7871458Z   RESEARCH_PROVIDERS_OUTCOME: failure
+2026-12-03T06:29:14.7871693Z   RESEARCH_OUTCOME: skipped
+2026-12-03T06:29:14.7871918Z   PREPARATION_OUTCOME: failure
+2026-12-03T06:29:14.7872129Z   SOURCE_OUTCOME: skipped
+2026-12-03T06:29:14.7872503Z   CLEANUP_OUTCOME: success
+2026-12-03T06:29:14.7872825Z ##[endgroup]
+2026-12-03T06:29:15.2990631Z [31;1mException: [0mD:\a\_temp\290f8f1f-a865-4d4f-9452-9d5bc6fd0a15.ps1:27[0m
+2026-12-03T06:29:15.2991638Z [31;1m[0m[36;1mLine |[0m
+2026-12-03T06:29:15.2993273Z [31;1m[0m[36;1m[36;1m  27 | [0m … success') { [36;1mthrow 'A required source NVDA or cleanup gate did not pas[0m …[0m
+2026-12-03T06:29:15.2994743Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-03T06:29:15.2996277Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mA required source NVDA or cleanup gate did not pass.[0m
+2026-12-03T06:29:15.3477668Z ##[error]Process completed with exit code 1.
+2026-12-03T06:29:15.3605962Z ##[group]Run foreach ($relative in @('source/nvda-events.ndjson', 'source/nvda.log', 'research-en/profile/resonance-speech.jsonl', 'research-en/nvda.log', 'research-uk/profile/resonance-speech.jsonl', 'research-uk/nvda.log')) {
+2026-12-03T06:29:15.3607664Z [36;1mforeach ($relative in @('source/nvda-events.ndjson', 'source/nvda.log', 'research-en/profile/resonance-speech.jsonl', 'research-en/nvda.log', 'research-uk/profile/resonance-speech.jsonl', 'research-uk/nvda.log')) {[0m
+2026-12-03T06:29:15.3608643Z [36;1m  $diagnostic = Join-Path 'nvda-source-results' $relative[0m
+2026-12-03T06:29:15.3609069Z [36;1m  if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {[0m
+2026-12-03T06:29:15.3609693Z [36;1m    [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } | ConvertTo-Json -Depth 4[0m
+2026-12-03T06:29:15.3610223Z [36;1m  }[0m
+2026-12-03T06:29:15.3610384Z [36;1m}[0m
+2026-12-03T06:29:15.3649962Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:29:15.3650337Z env:
+2026-12-03T06:29:15.3650646Z   PYTHONUTF8: 1
+2026-12-03T06:29:15.3650932Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:29:15.3651258Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:29:15.3651591Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:29:15.3651847Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:29:15.3652077Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:29:15.3652268Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:29:15.3652496Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:29:15.3652724Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:29:15.3652924Z   DO_NOT_TRACK: 1
+2026-12-03T06:29:15.3653186Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:29:15.3653585Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.3654034Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:29:15.3654485Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.3654869Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.3655453Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.3655833Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:29:15.3656214Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:29:15.3656656Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:29:15.3657038Z ##[endgroup]
+2026-12-03T06:29:15.7133639Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T06:29:15.7134117Z with:
+2026-12-03T06:29:15.7134420Z   name: res02-nvda-source-d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc-1
+2026-12-03T06:29:15.7134811Z   path: carr-library/nvda-source-results/
+2026-12-03T06:29:15.7135086Z   if-no-files-found: error
+2026-12-03T06:29:15.7135306Z   retention-days: 7
+2026-12-03T06:29:15.7135495Z   compression-level: 6
+2026-12-03T06:29:15.7135683Z   overwrite: false
+2026-12-03T06:29:15.7135893Z   include-hidden-files: false
+2026-12-03T06:29:15.7136109Z   archive: true
+2026-12-03T06:29:15.7136275Z env:
+2026-12-03T06:29:15.7136427Z   PYTHONUTF8: 1
+2026-12-03T06:29:15.7136603Z   PYTHONUNBUFFERED: 1
+2026-12-03T06:29:15.7136815Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:29:15.7137053Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T06:29:15.7137296Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T06:29:15.7137514Z   HF_HUB_OFFLINE: 1
+2026-12-03T06:29:15.7137720Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:29:15.7137948Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T06:29:15.7138171Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T06:29:15.7138360Z   DO_NOT_TRACK: 1
+2026-12-03T06:29:15.7138606Z   EXPECTED_SOURCE: d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc
+2026-12-03T06:29:15.7139001Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.7139425Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:29:15.7139855Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.7140250Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.7140635Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:29:15.7141022Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-source-47033709907-1
+2026-12-03T06:29:15.7141398Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-source-python-47033709907-1
+2026-12-03T06:29:15.7141845Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-source-python-47033709907-1\Scripts\python.exe
+2026-12-03T06:29:15.7142223Z ##[endgroup]
+2026-12-03T06:29:15.8980124Z With the provided path, there will be 20 files uploaded
+2026-12-03T06:29:15.8987838Z Artifact name is valid!
+2026-12-03T06:29:15.8988212Z Root directory input is valid!
+2026-12-03T06:29:16.3665785Z Uploading artifact: res02-nvda-source-d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc-1.zip
+2026-12-03T06:29:16.3706766Z Beginning upload of artifact content to blob storage
+2026-12-03T06:29:16.6824053Z Uploaded bytes 23486
+2026-12-03T06:29:16.7412988Z Finished uploading artifact content to blob storage!
+2026-12-03T06:29:16.7414003Z SHA256 digest of uploaded artifact is e4b25310222430f02f226452ac5e653f4a1dccbcc27850c47be10697be95836e
+2026-12-03T06:29:16.7414838Z Finalizing artifact upload
+2026-12-03T06:29:17.2992265Z Artifact res02-nvda-source-d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc-1 successfully finalized. Artifact ID 15691648251
+2026-12-03T06:29:17.2993970Z Artifact res02-nvda-source-d9bda29ed7c666e1c2b2fc3b0cedebdcb090fbcc-1 has been successfully uploaded! Final size is 23486 bytes. Artifact ID is 15691648251
+2026-12-03T06:29:17.2999588Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47033709907/artifacts/15691648251
+2026-12-03T06:29:17.3341978Z Post job cleanup.
+2026-12-03T06:29:17.5690261Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T06:29:17.6029818Z git version 2.56.1.windows.1
+2026-12-03T06:29:17.6086028Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\8003baf4-9a4b-4cfe-9abd-aaf5f8c7c28d\.gitconfig'
+2026-12-03T06:29:17.6112962Z Temporarily overriding HOME='D:\a\_temp\8003baf4-9a4b-4cfe-9abd-aaf5f8c7c28d' before making global git config changes
+2026-12-03T06:29:17.6114279Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T06:29:17.6127048Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T06:29:17.6454332Z Removing SSH command configuration
+2026-12-03T06:29:17.6465417Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T06:29:17.6779273Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T06:29:18.2019806Z Removing HTTP extra header
+2026-12-03T06:29:18.2030491Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T06:29:18.2338348Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T06:29:18.7539046Z Removing includeIf entries pointing to credentials config files
+2026-12-03T06:29:18.7550402Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T06:29:18.7860843Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T06:29:19.3186174Z Cleaning up orphan processes
