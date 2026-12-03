@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T05:41:35Z",
+  "updated_utc": "2026-12-03T05:49:14Z",
   "product_runtime_source": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
   "consumer_candidate": "906e8458c07864a9ba197465876b6aaec33cde27",
   "completed": [
@@ -95,6 +95,18 @@
       "native_check_observations": 41,
       "receipt": "final-academic-native.json",
       "limit": "Real backend restoration and native refresh; native Restore-button dispatch, manual keyboard, file pickers and NVDA not run."
+    },
+    {
+      "scope": "Windows source admission contracts for direct NVDA fixture process identity",
+      "status": "DONE",
+      "source": "ac262b701a5b410a04671e643b920481e90f1245",
+      "run_id": 47029104465,
+      "job_id": 143989270732,
+      "source_cases": 22,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": "final-nvda-speech-failure.json",
+      "limit": "Only source admission tests and real runtime/PID preflight passed. The following actual NVDA speech qualification failed in both languages."
     }
   ],
   "pending": [
@@ -107,18 +119,20 @@
     },
     {
       "scope": "Complete main Windows qualification with corrected academic probe",
-      "status": "IN_PROGRESS",
+      "status": "FAIL_AWAITING_CORRECTION",
       "source": "5ec490b4bfec6f12d60c503eb69a3d36a85cbe58",
-      "run_id": 47025765748
+      "run_id": 47025765748,
+      "failure_receipt": "main-windows-held-member-failure.json"
     },
     {
       "scope": "Actual NVDA after direct process identity correction",
-      "status": "IN_PROGRESS",
+      "status": "FAIL_AWAITING_SPEECH_DIAGNOSIS",
       "source": "ac262b701a5b410a04671e643b920481e90f1245",
-      "run_id": 47029104465
+      "run_id": 47029104465,
+      "failure_receipt": "final-nvda-speech-failure.json"
     },
     {
-      "scope": "First execution of corrected owner assembly and NVDA admission source modules",
+      "scope": "Linux verification of corrected owner assembly and NVDA admission source modules",
       "status": "IN_PROGRESS",
       "source": "ea7e9e8eee374ccd19dddb2621aa5fb554700979",
       "run_id": 47031779427
@@ -143,6 +157,22 @@
       "job_id": 143943229077,
       "stage": "Academic archived-reference restore-label assertion",
       "reason": "The real mnemonic label Res&tore reference fails the literal Restore substring check; 32 subsequent main steps were not executed."
+    },
+    {
+      "source": "5ec490b4bfec6f12d60c503eb69a3d36a85cbe58",
+      "run_id": 47025765748,
+      "job_id": 143978160235,
+      "stage": "Assistant step 42: held model member changes after digest",
+      "reason": "Standalone Argos evidence verifier omitted the existing native held-stream change-time guard; one Windows case failed, later required steps43–47 were not run.",
+      "receipt": "main-windows-held-member-failure.json"
+    },
+    {
+      "source": "ac262b701a5b410a04671e643b920481e90f1245",
+      "run_id": 47029104465,
+      "job_id": 143989270732,
+      "stage": "Actual NVDA speech/state observation",
+      "reason": "Both EN/UK observations failed the actual speech expectation after the corrected process identity preflight passed; underlying speech text is not printed in the original console log.",
+      "receipt": "final-nvda-speech-failure.json"
     }
   ],
   "consumer_artifact": "NOT_CREATED",
@@ -155,10 +185,11 @@
     {
       "source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
       "run_id": 47030416148,
-      "status_last_observed": "QUEUED",
-      "observed_utc": "2026-12-03T04:17:00Z",
+      "status_last_observed": "IN_PROGRESS",
+      "observed_utc": "2026-12-03T05:49:14Z",
       "reason_not_final": "Sealed startup guides were corrected in 906 before consumer delivery",
-      "cancelled": false
+      "cancelled": false,
+      "current_stage": "Source contracts passed; full base assembly running"
     }
   ]
 }
