@@ -78,14 +78,14 @@ jobs:
               ast.parse(source, filename=name, feature_version=(3, 11))
               compile(source, name, 'exec', dont_inherit=True)
           powershell = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
-          for name in ('checkInstalled', 'runInstalledResearch'):
+          for name in ('checkSourceWheel', 'checkInstalled', 'runInstalledResearch'):
               marker = '$' + name + " = @'\n"
               assert powershell.count(marker) == 1
               embedded = powershell.split(marker, 1)[1].split("\n'@", 1)[0]
               ast.parse(embedded, filename=name, feature_version=(3, 11))
               compile(embedded, name, 'exec', dont_inherit=True)
           print(json.dumps(dict(status='PASS', python=sys.version, source_files=len(paths),
-                                embedded_python_blocks=2, execution='syntax only')))
+                                embedded_python_blocks=3, execution='syntax only')))
           '@
           $verifyPython | & python -I -B -X utf8 - $script 2>&1 | Tee-Object ci-results/native-python-syntax.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

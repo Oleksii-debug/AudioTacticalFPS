@@ -14,12 +14,49 @@ $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
 $env:TESSDATA_PREFIX = Join-Path $bundle 'ocr/tessdata'
 $env:PIP_CONFIG_FILE = 'NUL'
 Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+# source_wheel.py is build tooling and uses packaging from the build host.
+# The sealed CORE runtime verifies its immutable JSON result with stdlib only.
+$sourceProof = Join-Path (Resolve-Path ci-results).Path 'native-current-source-wheel-before.json'
+$checkSourceWheel = @'
+import hashlib, json, pathlib, runpy, subprocess, sys
+bundle = pathlib.Path(sys.argv[1]).resolve(strict=True)
+project = pathlib.Path.cwd().resolve(strict=True)
+commit = sys.argv[2]
+target = pathlib.Path(sys.argv[3]).resolve()
+assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode
+assert sys.version_info[:2] == (3, 11)
+assert commit == '79a7a49197f9400184aceb567b2a54c003c2b473'
+assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == commit
+assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'
+manifest_bytes = (bundle / 'bundle-manifest.json').read_bytes()
+manifest = json.loads(manifest_bytes)
+assert manifest['source_commit'] == commit
+wheels = [name for name in manifest['files'] if name.startswith('wheelhouse/universal_research_library-') and name.endswith('.whl')]
+assert len(wheels) == 1
+wheel = (bundle / wheels[0]).resolve(strict=True)
+assert wheel.is_relative_to(bundle) and wheel.is_file()
+verifier = project / 'packaging/source_wheel.py'
+proof = runpy.run_path(str(verifier))['verify_application_wheel'](wheel, project.parent, commit)
+assert proof['source_commit'] == commit
+assert proof['wheel_sha256'] == manifest['files'][wheels[0]]
+assert proof['source_tree'] == manifest['source_tree'] == '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'
+proof.update(status='PASS', wheel_relative=wheels[0],
+             manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+             verifier_sha256=hashlib.sha256(verifier.read_bytes()).hexdigest())
+target.write_text(json.dumps(proof, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+print(json.dumps(proof, sort_keys=True))
+'@
+$checkSourceWheel | & python -I -B -X utf8 - $bundle $source $sourceProof 2>&1 | Tee-Object ci-results/native-current-source-wheel-before.txt
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$sourceProofHash = (Get-FileHash -LiteralPath $sourceProof -Algorithm SHA256).Hash.ToLowerInvariant()
 $checkInstalled = @'
 import hashlib, importlib.metadata, json, pathlib, runpy, subprocess, sys, zipfile
 bundle = pathlib.Path(sys.argv[1]).resolve(strict=True)
 project = pathlib.Path.cwd().resolve(strict=True)
 commit = sys.argv[2]
 target = pathlib.Path(sys.argv[3]).resolve()
+proof_bytes = pathlib.Path(sys.argv[4]).resolve(strict=True).read_bytes()
+assert hashlib.sha256(proof_bytes).hexdigest() == sys.argv[5]
 assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode
 assert pathlib.Path(sys.prefix).resolve(strict=True) == (bundle / '.venv').resolve(strict=True)
 assert pathlib.Path(sys.executable).resolve(strict=True) == (bundle / '.venv/Scripts/python.exe').resolve(strict=True)
@@ -42,9 +79,14 @@ manifest = json.loads(manifest_bytes)
 assert manifest['source_commit'] == commit
 wheels = [name for name in manifest['files'] if name.startswith('wheelhouse/universal_research_library-') and name.endswith('.whl')]
 assert len(wheels) == 1
-wheel = bundle / wheels[0]
-proof = runpy.run_path(str(project / 'packaging/source_wheel.py'))['verify_application_wheel'](wheel, project.parent, commit)
-assert proof['wheel_sha256'] == manifest['files'][wheels[0]]
+wheel = (bundle / wheels[0]).resolve(strict=True)
+assert wheel.is_relative_to(bundle) and wheel.is_file()
+proof = json.loads(proof_bytes)
+assert proof['status'] == 'PASS' and proof['source_commit'] == commit
+assert proof['wheel_relative'] == wheels[0]
+assert proof['manifest_sha256'] == hashlib.sha256(manifest_bytes).hexdigest()
+assert proof['verifier_sha256'] == hashlib.sha256((project / 'packaging/source_wheel.py').read_bytes()).hexdigest()
+assert proof['wheel_sha256'] == hashlib.sha256(wheel.read_bytes()).hexdigest() == manifest['files'][wheels[0]]
 assert proof['source_tree'] == manifest['source_tree'] == '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'
 distribution = importlib.metadata.distribution('universal-research-library')
 assert pathlib.Path(distribution.locate_file('')).resolve(strict=True) == site
@@ -62,6 +104,7 @@ with zipfile.ZipFile(wheel) as archive:
 assert count == 544
 result = dict(status='PASS', source_commit=commit, source_tree=proof['source_tree'],
               wheel_sha256=proof['wheel_sha256'], manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+              source_wheel_proof_sha256=hashlib.sha256(proof_bytes).hexdigest(),
               installed_python_files=457, installed_wheel_members=count,
               python=sys.executable, prefix=sys.prefix, isolated=True,
               package_origins={name: str(path) for name, path in origins.items()},
@@ -87,7 +130,7 @@ try {
   if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'The offline block does not match the bootstrap, installed interpreters and OCR executable.' }
   & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object ci-results/native-offline-install.txt
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  $checkInstalled | & $installed -I -B -X utf8 - $bundle $source (Join-Path (Resolve-Path ci-results).Path 'native-current-installed-before.json') 2>&1 | Tee-Object ci-results/native-current-installed-before.txt
+  $checkInstalled | & $installed -I -B -X utf8 - $bundle $source (Join-Path (Resolve-Path ci-results).Path 'native-current-installed-before.json') $sourceProof $sourceProofHash 2>&1 | Tee-Object ci-results/native-current-installed-before.txt
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   & $installed -I -B -m pip check 2>&1 | Tee-Object ci-results/native-installed-dependencies.txt
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -208,9 +251,14 @@ print('PASS: exact installed research bytes remained unchanged before and after 
     if ($null -eq $previousPythonPath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
     else { $env:PYTHONPATH = $previousPythonPath }
   }
-  $checkInstalled | & $installed -I -B -X utf8 - $bundle $source (Join-Path (Resolve-Path ci-results).Path 'native-current-installed-after.json') 2>&1 | Tee-Object ci-results/native-current-installed-after.txt
+  $checkInstalled | & $installed -I -B -X utf8 - $bundle $source (Join-Path (Resolve-Path ci-results).Path 'native-current-installed-after.json') $sourceProof $sourceProofHash 2>&1 | Tee-Object ci-results/native-current-installed-after.txt
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   if ((Get-FileHash ci-results/native-current-installed-before.json -Algorithm SHA256).Hash -ne (Get-FileHash ci-results/native-current-installed-after.json -Algorithm SHA256).Hash) { throw 'Installed candidate or sealed manifest changed during native observation.' }
+  $sourceProofAfter = Join-Path (Resolve-Path ci-results).Path 'native-current-source-wheel-after.json'
+  $checkSourceWheel | & python -I -B -X utf8 - $bundle $source $sourceProofAfter 2>&1 | Tee-Object ci-results/native-current-source-wheel-after.txt
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  if ((Get-FileHash -LiteralPath $sourceProofAfter -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sourceProofHash) { throw 'Exact committed source-wheel verification changed during native observation.' }
+  if ((Get-FileHash -LiteralPath $sourceProof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sourceProofHash) { throw 'The source-wheel proof changed during native observation.' }
   @{ status='PASS'; source_commit=$source; profile='existing sealed core'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; desktop='PASS'; installed_transcription_uia_msaa_tab='PASS'; installed_nvda_landing='PASS'; installed_nvda_research_studio_en_uk='PASS'; source_voice_corpus_uia_msaa_tab='PASS'; installed_python_files=457; installed_wheel_members=544; actual_model_inference='NOT_RUN'; human_listening='NOT_RUN'; physical_keyboard='NOT_RUN'; full55_bundle='NOT_RUN'; installer_lifecycle='NOT_RUN'; public_distribution='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-accessibility-qualification.json
 } finally {
   foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
