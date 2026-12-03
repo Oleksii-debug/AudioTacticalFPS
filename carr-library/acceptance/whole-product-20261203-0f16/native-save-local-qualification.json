@@ -1,0 +1,95 @@
+{
+  "schema": "res05-save-keyboard-local-qualification/1",
+  "status": "PASS",
+  "baseline_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6",
+  "started_at_utc": "2026-12-03T21:24:51.789545+00:00",
+  "completed_at_utc": "2026-12-03T21:24:53.258605+00:00",
+  "execution_platform": "linux",
+  "python": "3.12.16",
+  "command": [
+    "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/audio/test_musicgen_setup.py",
+    "--junitxml=/workspace/scratch/0f16c91ba746/research-e2e/musicgen-save-keyboard-2o0wz0e8/junit.xml"
+  ],
+  "process_exit": 0,
+  "junit": {
+    "tests": 90,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unique_cases": 90,
+  "old_test_functions_byte_unchanged": 49,
+  "old_case_count": 75,
+  "added_case_count": 15,
+  "python_3_11_grammar": "PASS",
+  "compile": "PASS",
+  "diff_check": "PASS",
+  "source_before": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "bytes": 66411,
+      "sha256": "4266dc78b0d2f61fdcbb8de749e4f2aafae86711e7dc7def5d9acec17aa3d5fd",
+      "git_blob": "92e97d2d438e6529a01ae99fd4310945bed5c60e"
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "bytes": 68407,
+      "sha256": "d894f89838cbbdd25ba7afb5a9e0e34fa95eeb2dafcee5ec15de8728faefc0a2",
+      "git_blob": "2e68b238ab3a68868b0cd2fb11ffcf6f4c93b659"
+    }
+  },
+  "source_after": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "bytes": 66411,
+      "sha256": "4266dc78b0d2f61fdcbb8de749e4f2aafae86711e7dc7def5d9acec17aa3d5fd",
+      "git_blob": "92e97d2d438e6529a01ae99fd4310945bed5c60e"
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "bytes": 68407,
+      "sha256": "d894f89838cbbdd25ba7afb5a9e0e34fa95eeb2dafcee5ec15de8728faefc0a2",
+      "git_blob": "2e68b238ab3a68868b0cd2fb11ffcf6f4c93b659"
+    }
+  },
+  "baseline": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "bytes": 63664,
+      "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d",
+      "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3"
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "bytes": 61098,
+      "sha256": "33d4519a3caf01b6daef8935458cba500c378ca5960ad0f5a46c206180c2c0b4",
+      "git_blob": "4c701ef8661de5440b780b72cb437c8f5d75da5d"
+    }
+  },
+  "original_outputs": {
+    "stdout.log": {
+      "bytes": 179,
+      "sha256": "d7c1275c5e92251ce1bfd9f0ae63b856771abe203bd2c912ad714a5f9e46567a",
+      "git_blob": "13e4301cd2e363b01578b2b7f5ea32c1dcb795fb"
+    },
+    "stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "junit.xml": {
+      "bytes": 14801,
+      "sha256": "2eab0d2fb890c5768e14fe7e02c084c4966022a4c54cd899839304d211a3407a",
+      "git_blob": "bcb77c57e89235edffb1b2b9a46e708e4ee5cc9d"
+    },
+    "source-diff.patch": {
+      "bytes": 15506,
+      "sha256": "c573594167d8371f944fea4b401f639976bb0f729a5cfb5ad81e1c3263eec0ad",
+      "git_blob": "fdf86c09576293671e1f2faec84898ab2da3bfe4"
+    }
+  },
+  "actual_windows_ui": "NOT_RUN",
+  "actual_installed_musicgen": "NOT_RUN",
+  "path": "/workspace/scratch/0f16c91ba746/research-e2e/musicgen-save-keyboard-2o0wz0e8"
+}

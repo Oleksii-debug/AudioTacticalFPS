@@ -1,0 +1,948 @@
+﻿2026-12-03T21:33:58.9810191Z Current runner version: '2.338.2'
+2026-12-03T21:33:58.9828127Z ##[group]Runner Image Provisioner
+2026-12-03T21:33:58.9828763Z Hosted Compute Agent
+2026-12-03T21:33:58.9829197Z Version: 20261111.635
+2026-12-03T21:33:58.9829671Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T21:33:58.9830220Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T21:33:58.9830746Z Worker ID: {34b75a94-003c-4c3d-b76a-ea249e432e80}
+2026-12-03T21:33:58.9831330Z Region: centralus
+2026-12-03T21:33:58.9831735Z Cloud: Azure
+2026-12-03T21:33:58.9832129Z ##[endgroup]
+2026-12-03T21:33:58.9833076Z ##[group]Operating System
+2026-12-03T21:33:58.9833547Z Microsoft Windows Server 2022
+2026-12-03T21:33:58.9833997Z 10.0.20348
+2026-12-03T21:33:58.9834384Z Datacenter
+2026-12-03T21:33:58.9834804Z ##[endgroup]
+2026-12-03T21:33:58.9835978Z ##[group]Runner Image
+2026-12-03T21:33:58.9836475Z Image: windows-2022
+2026-12-03T21:33:58.9836878Z Version: 20261129.381.1
+2026-12-03T21:33:58.9838189Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T21:33:58.9839407Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T21:33:58.9840174Z ##[endgroup]
+2026-12-03T21:33:58.9841023Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T21:33:58.9842681Z Contents: read
+2026-12-03T21:33:58.9843097Z Metadata: read
+2026-12-03T21:33:58.9843517Z ##[endgroup]
+2026-12-03T21:33:58.9845110Z Secret source: Actions
+2026-12-03T21:33:58.9845793Z Cache mode: write
+2026-12-03T21:33:58.9846323Z Prepare workflow directory
+2026-12-03T21:33:59.0154502Z Prepare all required actions
+2026-12-03T21:33:59.0211458Z Getting action download info
+2026-12-03T21:33:59.4022616Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T21:33:59.4773722Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T21:33:59.7233000Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T21:33:59.9005835Z Complete job name: native-common-dialogs
+2026-12-03T21:34:00.0237508Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T21:34:00.0238900Z with:
+2026-12-03T21:34:00.0239431Z   ref: 0c72e58294186471a2b5858ef08ad5d52d9c69b5
+2026-12-03T21:34:00.0239998Z   persist-credentials: false
+2026-12-03T21:34:00.0240514Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:34:00.0244277Z   token: ***
+2026-12-03T21:34:00.0244678Z   ssh-strict: true
+2026-12-03T21:34:00.0245134Z   ssh-user: git
+2026-12-03T21:34:00.0245549Z   clean: true
+2026-12-03T21:34:00.0245984Z   sparse-checkout-cone-mode: true
+2026-12-03T21:34:00.0246482Z   fetch-depth: 1
+2026-12-03T21:34:00.0246895Z   fetch-tags: false
+2026-12-03T21:34:00.0247339Z   show-progress: true
+2026-12-03T21:34:00.0247833Z   lfs: false
+2026-12-03T21:34:00.0248221Z   submodules: false
+2026-12-03T21:34:00.0248666Z   set-safe-directory: true
+2026-12-03T21:34:00.0249144Z   allow-unsafe-pr-checkout: false
+2026-12-03T21:34:00.0249859Z env:
+2026-12-03T21:34:00.0250341Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:34:00.0250848Z   PYTHONUTF8: 1
+2026-12-03T21:34:00.0251257Z ##[endgroup]
+2026-12-03T21:34:00.1536728Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:34:00.1538332Z ##[group]Getting Git version info
+2026-12-03T21:34:00.1539034Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T21:34:00.2378296Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T21:34:00.4563448Z git version 2.56.1.windows.1
+2026-12-03T21:34:00.4596609Z ##[endgroup]
+2026-12-03T21:34:00.4608895Z Temporarily overriding HOME='D:\a\_temp\961048ea-f63a-4bfe-b022-d14e1de21933' before making global git config changes
+2026-12-03T21:34:00.4610161Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T21:34:00.4617534Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T21:34:00.5104580Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T21:34:00.5108234Z ##[group]Determining repository object format
+2026-12-03T21:34:00.5110126Z ##[endgroup]
+2026-12-03T21:34:00.5110915Z ##[group]Initializing the repository
+2026-12-03T21:34:00.5117383Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T21:34:00.5703381Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T21:34:00.5733474Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:34:00.6357052Z ##[endgroup]
+2026-12-03T21:34:00.6359902Z ##[group]Disabling automatic garbage collection
+2026-12-03T21:34:00.6363145Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T21:34:00.6610563Z ##[endgroup]
+2026-12-03T21:34:00.6611954Z ##[group]Setting up auth
+2026-12-03T21:34:00.6612999Z Removing SSH command configuration
+2026-12-03T21:34:00.6617992Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:34:00.6868401Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T21:34:01.7406415Z Removing HTTP extra header
+2026-12-03T21:34:01.7415525Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:34:01.7666180Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T21:34:02.2284232Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:34:02.2298039Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:34:02.2554369Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T21:34:02.6990762Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T21:34:02.7311601Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:02.7569335Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:02.7865717Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:02.8119585Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:02.8374709Z ##[endgroup]
+2026-12-03T21:34:02.8375468Z ##[group]Fetching the repository
+2026-12-03T21:34:02.8384345Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0c72e58294186471a2b5858ef08ad5d52d9c69b5
+2026-12-03T21:34:04.9356953Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:34:04.9358763Z  * branch            0c72e58294186471a2b5858ef08ad5d52d9c69b5 -> FETCH_HEAD
+2026-12-03T21:34:04.9398664Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 0c72e58294186471a2b5858ef08ad5d52d9c69b5^{object}
+2026-12-03T21:34:04.9671316Z 0c72e58294186471a2b5858ef08ad5d52d9c69b5
+2026-12-03T21:34:04.9697005Z ##[endgroup]
+2026-12-03T21:34:04.9697584Z ##[group]Determining the checkout info
+2026-12-03T21:34:04.9698238Z ##[endgroup]
+2026-12-03T21:34:04.9705350Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T21:34:05.0055807Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T21:34:05.0303879Z ##[group]Checking out the ref
+2026-12-03T21:34:05.0310700Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 0c72e58294186471a2b5858ef08ad5d52d9c69b5
+2026-12-03T21:34:05.5518157Z Note: switching to '0c72e58294186471a2b5858ef08ad5d52d9c69b5'.
+2026-12-03T21:34:05.5518791Z 
+2026-12-03T21:34:05.5519440Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T21:34:05.5520069Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T21:34:05.5520724Z state without impacting any branches by switching back to a branch.
+2026-12-03T21:34:05.5521039Z 
+2026-12-03T21:34:05.5521353Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T21:34:05.5521935Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T21:34:05.5522254Z 
+2026-12-03T21:34:05.5522442Z   git switch -c <new-branch-name>
+2026-12-03T21:34:05.5522683Z 
+2026-12-03T21:34:05.5522792Z Or undo this operation with:
+2026-12-03T21:34:05.5523021Z 
+2026-12-03T21:34:05.5523128Z   git switch -
+2026-12-03T21:34:05.5523307Z 
+2026-12-03T21:34:05.5523588Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T21:34:05.5523852Z 
+2026-12-03T21:34:05.5524172Z HEAD is now at 0c72e58 Reproduce prefilled native Save destination after runtime file selection
+2026-12-03T21:34:05.5629102Z ##[endgroup]
+2026-12-03T21:34:05.5989142Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T21:34:05.6227352Z 0c72e58294186471a2b5858ef08ad5d52d9c69b5
+2026-12-03T21:34:05.6259544Z ##[group]Removing auth
+2026-12-03T21:34:05.6261010Z Removing SSH command configuration
+2026-12-03T21:34:05.6266863Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:34:05.6517521Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T21:34:06.0930281Z Removing HTTP extra header
+2026-12-03T21:34:06.0938101Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:34:06.1192258Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T21:34:06.5761235Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:34:06.5768595Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:34:06.5993792Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T21:34:06.5995253Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T21:34:06.5995794Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T21:34:06.5996244Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T21:34:06.6025387Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T21:34:06.6252566Z D:\a\_temp\git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:06.6287374Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-e06c3685\-a66f\-47e3\-8420\-bf728c6e1404\.config
+2026-12-03T21:34:06.6562981Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T21:34:06.6791812Z D:\a\_temp\git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:06.6820044Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-e06c3685\-a66f\-47e3\-8420\-bf728c6e1404\.config
+2026-12-03T21:34:06.7075199Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T21:34:06.7297572Z /github/runner_temp/git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:06.7325741Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e06c3685\-a66f\-47e3\-8420\-bf728c6e1404\.config
+2026-12-03T21:34:06.7579866Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T21:34:06.7799301Z /github/runner_temp/git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config
+2026-12-03T21:34:06.7827473Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e06c3685\-a66f\-47e3\-8420\-bf728c6e1404\.config
+2026-12-03T21:34:06.8081733Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T21:34:07.2487719Z Removing credentials config 'D:\a\_temp\git-credentials-e06c3685-a66f-47e3-8420-bf728c6e1404.config'
+2026-12-03T21:34:07.2497241Z ##[endgroup]
+2026-12-03T21:34:07.2833445Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T21:34:07.2833905Z with:
+2026-12-03T21:34:07.2834133Z   python-version: 3.11
+2026-12-03T21:34:07.2834366Z   architecture: x64
+2026-12-03T21:34:07.2834623Z   check-latest: false
+2026-12-03T21:34:07.2836854Z   token: ***
+2026-12-03T21:34:07.2837211Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T21:34:07.2837595Z   update-environment: true
+2026-12-03T21:34:07.2837849Z   allow-prereleases: false
+2026-12-03T21:34:07.2838126Z   freethreaded: false
+2026-12-03T21:34:07.2838354Z env:
+2026-12-03T21:34:07.2838621Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:34:07.2838882Z   PYTHONUTF8: 1
+2026-12-03T21:34:07.2839081Z ##[endgroup]
+2026-12-03T21:34:07.4050287Z ##[group]Installed versions
+2026-12-03T21:34:07.4175568Z Successfully set up CPython (3.11.9)
+2026-12-03T21:34:07.4176458Z ##[endgroup]
+2026-12-03T21:34:07.4561241Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T21:34:07.4561783Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T21:34:07.4562199Z [36;1mNew-Item -ItemType Directory 'res05-picker-results' | Out-Null[0m
+2026-12-03T21:34:07.4562697Z [36;1mgit rev-parse HEAD | Set-Content 'res05-picker-results/tested-commit.txt'[0m
+2026-12-03T21:34:07.4563128Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:07.4563553Z [36;1m$pickerEnvironment = Join-Path $env:RUNNER_TEMP 'res05-picker-python'[0m
+2026-12-03T21:34:07.4563986Z [36;1mpython -m venv $pickerEnvironment[0m
+2026-12-03T21:34:07.4564329Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:07.4564724Z [36;1m$pickerPython = Join-Path $pickerEnvironment 'Scripts/python.exe'[0m
+2026-12-03T21:34:07.4565300Z [36;1m"CARR_PYTHON=$pickerPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T21:34:07.4566122Z [36;1m& $pickerPython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T21:34:07.4566673Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:07.4567204Z [36;1m& $pickerPython -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0[0m
+2026-12-03T21:34:07.4567745Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:07.4568118Z [36;1m& $pickerPython -m pip install --no-deps --no-build-isolation .[0m
+2026-12-03T21:34:07.4568518Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:07.4568867Z [36;1m& $pickerPython -m pip check[0m
+2026-12-03T21:34:07.4569289Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:07.4569742Z [36;1m& $pickerPython -m pip list --format=json | Set-Content 'res05-picker-results/packages.json'[0m
+2026-12-03T21:34:07.4570195Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:07.4940198Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T21:34:07.4940716Z env:
+2026-12-03T21:34:07.4940995Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:34:07.4941367Z   PYTHONUTF8: 1
+2026-12-03T21:34:07.4941751Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:07.4942326Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T21:34:07.4942848Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:07.4943442Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:07.4943868Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:07.4944252Z ##[endgroup]
+2026-12-03T21:34:24.3399960Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T21:34:24.5309531Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T21:34:24.6223915Z      -------------------------------------- 325.6/325.6 kB 3.4 MB/s eta 0:00:00
+2026-12-03T21:34:24.6587122Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T21:34:24.6724303Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T21:34:24.8250150Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T21:34:24.8385062Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T21:34:25.1734306Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T21:34:25.1872405Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T21:34:25.4241221Z      ---------------------------------------- 4.0/4.0 MB 16.1 MB/s eta 0:00:00
+2026-12-03T21:34:25.6830349Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T21:34:25.6974740Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T21:34:26.0595463Z      --------------------------------------- 12.6/12.6 MB 34.4 MB/s eta 0:00:00
+2026-12-03T21:34:26.2765608Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T21:34:26.2896866Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T21:34:26.4314249Z      ---------------------------------------- 7.3/7.3 MB 51.5 MB/s eta 0:00:00
+2026-12-03T21:34:26.4845269Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T21:34:26.4983035Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T21:34:26.5555004Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T21:34:26.5688341Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T21:34:26.5868472Z      ------------------------------------- 421.0/421.0 kB 25.7 MB/s eta 0:00:00
+2026-12-03T21:34:26.7290812Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T21:34:26.7441096Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T21:34:26.8206275Z      ---------------------------------------- 3.9/3.9 MB 49.7 MB/s eta 0:00:00
+2026-12-03T21:34:26.8604749Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T21:34:26.8739268Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T21:34:26.8887895Z      ------------------------------------- 253.0/253.0 kB 15.2 MB/s eta 0:00:00
+2026-12-03T21:34:26.9259864Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T21:34:26.9396147Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T21:34:26.9512493Z      ---------------------------------------- 45.6/45.6 kB ? eta 0:00:00
+2026-12-03T21:34:27.0000839Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T21:34:27.0183830Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T21:34:27.2674572Z      --------------------------------------- 16.5/16.5 MB 50.3 MB/s eta 0:00:00
+2026-12-03T21:34:27.3168050Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T21:34:27.3302015Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T21:34:27.3434281Z      ---------------------------------------- 50.1/50.1 kB ? eta 0:00:00
+2026-12-03T21:34:27.3758968Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T21:34:27.3897338Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T21:34:27.4032549Z      -------------------------------------- 137.5/137.5 kB 8.5 MB/s eta 0:00:00
+2026-12-03T21:34:27.4560210Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T21:34:27.4734949Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T21:34:27.4939770Z      ------------------------------------- 401.4/401.4 kB 26.1 MB/s eta 0:00:00
+2026-12-03T21:34:27.6981531Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T21:34:27.7118037Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T21:34:27.7720142Z      ---------------------------------------- 3.8/3.8 MB 61.5 MB/s eta 0:00:00
+2026-12-03T21:34:27.8926607Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T21:34:27.9060423Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T21:34:27.9221129Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-03T21:34:27.9541420Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T21:34:27.9678361Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T21:34:27.9839009Z      ---------------------------------------- 62.6/62.6 kB 3.3 MB/s eta 0:00:00
+2026-12-03T21:34:28.1527089Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T21:34:33.4358019Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T21:34:34.2975809Z 
+2026-12-03T21:34:34.2977293Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T21:34:34.2978130Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T21:34:35.6441322Z Collecting pytest==9.0.2
+2026-12-03T21:34:35.8215350Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T21:34:35.9831875Z Collecting reportlab==4.4.9
+2026-12-03T21:34:35.9980438Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T21:34:36.0443022Z Collecting openpyxl==3.1.5
+2026-12-03T21:34:36.0582534Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T21:34:36.2097035Z Collecting setuptools==84.2.1
+2026-12-03T21:34:36.2236371Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T21:34:36.2821438Z Collecting wheel==0.48.0
+2026-12-03T21:34:36.2956661Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T21:34:36.3572885Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T21:34:36.3711272Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T21:34:36.4250177Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T21:34:36.4388852Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T21:34:36.4950796Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T21:34:36.5088335Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T21:34:36.5666368Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T21:34:36.5804309Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T21:34:36.6483550Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T21:34:36.6624298Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T21:34:36.6896980Z Requirement already satisfied: pillow>=9.0.0 in d:\a\_temp\res05-picker-python\lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-12-03T21:34:36.8715254Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T21:34:36.8889244Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T21:34:36.9146978Z      ---------------------------------------- 44.2/44.2 kB 1.1 MB/s eta 0:00:00
+2026-12-03T21:34:36.9537878Z Collecting et-xmlfile (from openpyxl==3.1.5)
+2026-12-03T21:34:36.9674918Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T21:34:37.0478541Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T21:34:37.0952231Z    ---------------------------------------- 374.8/374.8 kB 7.8 MB/s eta 0:00:00
+2026-12-03T21:34:37.1092152Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T21:34:37.1657580Z    ---------------------------------------- 2.0/2.0 MB 31.4 MB/s eta 0:00:00
+2026-12-03T21:34:37.1792198Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T21:34:37.2009189Z    --------------------------------------- 250.9/250.9 kB 16.0 MB/s eta 0:00:00
+2026-12-03T21:34:37.2146491Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T21:34:37.2416129Z    --------------------------------------- 876.3/876.3 kB 27.9 MB/s eta 0:00:00
+2026-12-03T21:34:37.2555339Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T21:34:37.2903318Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T21:34:37.3154594Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T21:34:37.3443905Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T21:34:37.3637934Z    ---------------------------------------- 140.0/140.0 kB 8.1 MB/s eta 0:00:00
+2026-12-03T21:34:37.3777136Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T21:34:37.4038325Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T21:34:37.4346923Z    ---------------------------------------- 1.3/1.3 MB 38.7 MB/s eta 0:00:00
+2026-12-03T21:34:37.4499916Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T21:34:37.4669152Z    --------------------------------------- 212.9/212.9 kB 12.7 MB/s eta 0:00:00
+2026-12-03T21:34:37.4806340Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T21:34:37.6335669Z Installing collected packages: setuptools, pygments, pluggy, packaging, iniconfig, et-xmlfile, colorama, charset-normalizer, wheel, reportlab, pytest, openpyxl
+2026-12-03T21:34:37.6336517Z   Attempting uninstall: setuptools
+2026-12-03T21:34:37.6399699Z     Found existing installation: setuptools 65.5.0
+2026-12-03T21:34:37.6763157Z     Uninstalling setuptools-65.5.0:
+2026-12-03T21:34:37.7270080Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T21:34:40.1506915Z Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 et-xmlfile-2.0.0 iniconfig-2.3.1 openpyxl-3.1.5 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 reportlab-4.4.9 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T21:34:40.7079190Z 
+2026-12-03T21:34:40.7079859Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T21:34:40.7080614Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T21:34:41.6945286Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-12-03T21:34:41.6974080Z   Preparing metadata (pyproject.toml): started
+2026-12-03T21:34:42.5652249Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T21:34:42.5696911Z Building wheels for collected packages: universal-research-library
+2026-12-03T21:34:42.5714826Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T21:34:44.0108847Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T21:34:44.0154212Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2726382 sha256=e6f3de51e1d4ed41ab4270d917e3839918863cc23e470354f5a2461b75a0ef33
+2026-12-03T21:34:44.0156356Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T21:34:44.0238939Z Successfully built universal-research-library
+2026-12-03T21:34:44.0240568Z Installing collected packages: universal-research-library
+2026-12-03T21:34:45.5817194Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T21:34:46.1222207Z 
+2026-12-03T21:34:46.1222918Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T21:34:46.1225803Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T21:34:46.5808222Z No broken requirements found.
+2026-12-03T21:34:47.5189039Z 
+2026-12-03T21:34:47.5189910Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T21:34:47.5190788Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T21:34:47.6017399Z ##[group]Run & $env:CARR_PYTHON -I -B -X utf8 -c "from pathlib import Path; paths=['scripts/windows_musicgen_setup_smoke.py','scripts/windows_musicgen_picker_preflight.py','tests/audio/test_musicgen_setup.py','scripts/test_madlad_diagnostic.py']; [compile(Path(p).read_bytes(),p,'exec') for p in paths]; print('Exact four source files compiled.')"
+2026-12-03T21:34:47.6019319Z [36;1m& $env:CARR_PYTHON -I -B -X utf8 -c "from pathlib import Path; paths=['scripts/windows_musicgen_setup_smoke.py','scripts/windows_musicgen_picker_preflight.py','tests/audio/test_musicgen_setup.py','scripts/test_madlad_diagnostic.py']; [compile(Path(p).read_bytes(),p,'exec') for p in paths]; print('Exact four source files compiled.')"[0m
+2026-12-03T21:34:47.6020369Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:47.6049757Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T21:34:47.6050113Z env:
+2026-12-03T21:34:47.6050451Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:34:47.6050713Z   PYTHONUTF8: 1
+2026-12-03T21:34:47.6050998Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.6051406Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T21:34:47.6051826Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.6052202Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.6052597Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.6052968Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T21:34:47.6053263Z ##[endgroup]
+2026-12-03T21:34:47.8400485Z Exact four source files compiled.
+2026-12-03T21:34:47.9313111Z ##[group]Run & $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/audio/test_musicgen_setup.py scripts/test_madlad_diagnostic.py 2>&1 | Tee-Object 'res05-picker-results/source-contracts.log'
+2026-12-03T21:34:47.9314433Z [36;1m& $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/audio/test_musicgen_setup.py scripts/test_madlad_diagnostic.py 2>&1 | Tee-Object 'res05-picker-results/source-contracts.log'[0m
+2026-12-03T21:34:47.9315167Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:47.9343732Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T21:34:47.9344125Z env:
+2026-12-03T21:34:47.9344374Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:34:47.9344648Z   PYTHONUTF8: 1
+2026-12-03T21:34:47.9344946Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.9345410Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T21:34:47.9345942Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.9346365Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.9346758Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:47.9347141Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T21:34:47.9347532Z ##[endgroup]
+2026-12-03T21:34:48.3646439Z RUN: required suite: tests/audio/test_musicgen_setup.py
+2026-12-03T21:34:51.3361208Z ============================= test session starts =============================
+2026-12-03T21:34:51.3363465Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T21:34:51.3365713Z cachedir: .pytest_cache
+2026-12-03T21:34:51.3367803Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T21:34:51.3368958Z configfile: pyproject.toml
+2026-12-03T21:34:51.3371314Z collecting ... collected 75 items
+2026-12-03T21:34:51.3372782Z 
+2026-12-03T21:34:51.3374844Z tests/audio/test_musicgen_setup.py::test_no_unqualified_runtime_identity_can_be_used PASSED [  1%]
+2026-12-03T21:34:51.3377023Z tests/audio/test_musicgen_setup.py::test_plan_retains_all_six_original_model_pins_and_no_automatic_runtime_url PASSED [  2%]
+2026-12-03T21:34:51.3380735Z tests/audio/test_musicgen_setup.py::test_exact_runtime_zip_is_verified_and_extracted_without_execution PASSED [  4%]
+2026-12-03T21:34:51.3382871Z tests/audio/test_musicgen_setup.py::test_different_self_consistent_zip_cannot_replace_the_pinned_runtime PASSED [  5%]
+2026-12-03T21:34:51.3384959Z tests/audio/test_musicgen_setup.py::test_inner_manifest_identity_is_required_even_with_the_right_archive_bytes PASSED [  6%]
+2026-12-03T21:34:51.3386538Z tests/audio/test_musicgen_setup.py::test_cancelled_archive_review_never_extracts_files PASSED [  8%]
+2026-12-03T21:34:51.3390077Z tests/audio/test_musicgen_setup.py::test_unsafe_windows_archive_members_are_rejected PASSED [  9%]
+2026-12-03T21:34:51.3391328Z tests/audio/test_musicgen_setup.py::test_declined_installation_does_not_touch_files_or_registration PASSED [ 10%]
+2026-12-03T21:34:51.3392687Z tests/audio/test_musicgen_setup.py::test_cancelled_model_download_cleans_only_stage_and_publishes_no_profile PASSED [ 12%]
+2026-12-03T21:34:51.3395098Z tests/audio/test_musicgen_setup.py::test_library_replacement_during_setup_prevents_runtime_publication PASSED [ 13%]
+2026-12-03T21:34:51.3400357Z tests/audio/test_musicgen_setup.py::test_complete_small_installation_registers_only_the_verified_manifest PASSED [ 14%]
+2026-12-03T21:34:51.3401537Z tests/audio/test_musicgen_setup.py::test_active_restore_marker_prevents_publication_before_database_replacement PASSED [ 16%]
+2026-12-03T21:34:51.3402940Z tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[restore-marker] PASSED [ 17%]
+2026-12-03T21:34:51.3406580Z tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[database-identity] PASSED [ 18%]
+2026-12-03T21:34:51.3408718Z tests/audio/test_musicgen_setup.py::test_native_musicgen_finds_owned_nested_window_without_desktop_child_assumption PASSED [ 20%]
+2026-12-03T21:34:51.3410513Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_ambiguous_owned_dialogs_before_uia_targeting PASSED [ 21%]
+2026-12-03T21:34:51.3411982Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentProcessId--1-outside the owned application] PASSED [ 22%]
+2026-12-03T21:34:51.3413379Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentNativeWindowHandle-999-identities differ] PASSED [ 24%]
+2026-12-03T21:34:51.3414748Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentName-Another dialog-identities differ] PASSED [ 25%]
+2026-12-03T21:34:51.3416800Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentIsOffscreen-True-not visible] PASSED [ 26%]
+2026-12-03T21:34:51.3418389Z tests/audio/test_musicgen_setup.py::test_native_musicgen_missing_dialog_preserves_timeout_and_owned_inventory PASSED [ 28%]
+2026-12-03T21:34:51.3419549Z tests/audio/test_musicgen_setup.py::test_native_musicgen_window_inventory_is_bounded_and_callback_errors_propagate[owned] PASSED [ 29%]
+2026-12-03T21:34:51.3420801Z tests/audio/test_musicgen_setup.py::test_native_musicgen_window_inventory_is_bounded_and_callback_errors_propagate[global] PASSED [ 30%]
+2026-12-03T21:34:51.3422053Z tests/audio/test_musicgen_setup.py::test_native_musicgen_window_inventory_is_bounded_and_callback_errors_propagate[title] PASSED [ 32%]
+2026-12-03T21:34:51.3423366Z tests/audio/test_musicgen_setup.py::test_native_musicgen_waits_for_outer_dialog_to_become_interactive[native] PASSED [ 33%]
+2026-12-03T21:34:51.3425417Z tests/audio/test_musicgen_setup.py::test_native_musicgen_waits_for_outer_dialog_to_become_interactive[uia] PASSED [ 34%]
+2026-12-03T21:34:51.3426561Z tests/audio/test_musicgen_setup.py::test_native_musicgen_button_diagnostic_does_not_read_closed_control PASSED [ 36%]
+2026-12-03T21:34:51.3427597Z tests/audio/test_musicgen_setup.py::test_musicgen_failure_diagnostic_reads_only_bounded_original_tail PASSED [ 37%]
+2026-12-03T21:34:51.3428985Z tests/audio/test_musicgen_setup.py::test_musicgen_failure_diagnostic_refuses_linked_log_without_displaying_content PASSED [ 38%]
+2026-12-03T21:34:51.3431199Z tests/audio/test_musicgen_setup.py::test_musicgen_failure_diagnostic_distinguishes_absent_phase_from_empty_log PASSED [ 40%]
+2026-12-03T21:34:51.3432548Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_destroys_inner_before_closing_suspended_parent PASSED [ 41%]
+2026-12-03T21:34:51.3433952Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_ignores_child_destroy_and_repeated_shutdown_request PASSED [ 42%]
+2026-12-03T21:34:51.3435622Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_keeps_busy_modal_until_owned_worker_settles PASSED [ 44%]
+2026-12-03T21:34:51.3436935Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_close_failure_never_advances_to_outer_loop PASSED [ 45%]
+2026-12-03T21:34:51.3438398Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_uses_real_default_key_and_waits_for_close[open] PASSED [ 46%]
+2026-12-03T21:34:51.3439697Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_uses_real_default_key_and_waits_for_close[save] PASSED [ 48%]
+2026-12-03T21:34:51.3441103Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[foreign-field] PASSED [ 49%]
+2026-12-03T21:34:51.3442886Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[changed-path] PASSED [ 50%]
+2026-12-03T21:34:51.3445657Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[missing-focus] PASSED [ 52%]
+2026-12-03T21:34:51.3447601Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[foreign-foreground] PASSED [ 53%]
+2026-12-03T21:34:51.3448940Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[different-owned-window] PASSED [ 54%]
+2026-12-03T21:34:51.3450641Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[partial-input] PASSED [ 56%]
+2026-12-03T21:34:51.3451999Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_retains_active_identity_if_dialog_stays_open PASSED [ 57%]
+2026-12-03T21:34:51.3453236Z tests/audio/test_musicgen_setup.py::test_musicgen_native_folder_picker_preserves_existing_selection_action PASSED [ 58%]
+2026-12-03T21:34:51.3454333Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_tracks_owned_identity_before_path_lookup PASSED [ 60%]
+2026-12-03T21:34:51.3456238Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_registration_refuses_changed_native_identity[wrong-native-title] PASSED [ 61%]
+2026-12-03T21:34:51.3457905Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_registration_refuses_changed_native_identity[missing-owner] PASSED [ 62%]
+2026-12-03T21:34:51.3459209Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_registration_refuses_changed_native_identity[foreign-owner] PASSED [ 64%]
+2026-12-03T21:34:51.3460334Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_precedes_wx_parent_even_after_observer_stop PASSED [ 65%]
+2026-12-03T21:34:51.3461968Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[foreign-process] PASSED [ 66%]
+2026-12-03T21:34:51.3464558Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[rebound-title] PASSED [ 68%]
+2026-12-03T21:34:51.3466507Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[rebound-owner] PASSED [ 69%]
+2026-12-03T21:34:51.3467937Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[foreign-owner] PASSED [ 70%]
+2026-12-03T21:34:51.3470255Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[suspended-picker] PASSED [ 72%]
+2026-12-03T21:34:51.3473704Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[post-refused] PASSED [ 73%]
+2026-12-03T21:34:51.3474921Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_deadline_cannot_advance_suspended_parent PASSED [ 74%]
+2026-12-03T21:34:51.3477320Z tests/audio/test_musicgen_setup.py::test_cleanup_advances_after_actual_showmodal_return_and_scheduled_destroy PASSED [ 76%]
+2026-12-03T21:34:51.3479473Z tests/audio/test_musicgen_setup.py::test_cleanup_late_inner_destroy_and_timer_cannot_clear_busy_outer PASSED [ 77%]
+2026-12-03T21:34:51.3480866Z tests/audio/test_musicgen_setup.py::test_cleanup_scheduled_destroy_requires_modal_return_and_enabled_owner[still-modal] PASSED [ 78%]
+2026-12-03T21:34:51.3483763Z tests/audio/test_musicgen_setup.py::test_cleanup_scheduled_destroy_requires_modal_return_and_enabled_owner[disabled-owner] PASSED [ 80%]
+2026-12-03T21:34:51.3485686Z tests/audio/test_musicgen_setup.py::test_cleanup_live_native_window_does_not_turn_readiness_error_into_destruction PASSED [ 81%]
+2026-12-03T21:34:51.3487421Z tests/audio/test_musicgen_setup.py::test_periodic_traceback_uses_real_python_thread_and_direct_all_thread_dumps PASSED [ 82%]
+2026-12-03T21:34:51.3489065Z tests/audio/test_musicgen_setup.py::test_periodic_traceback_stop_interrupts_original_cadence_without_a_dump PASSED [ 84%]
+2026-12-03T21:34:51.3490179Z tests/audio/test_musicgen_setup.py::test_periodic_traceback_close_joins_an_in_progress_real_dump PASSED [ 85%]
+2026-12-03T21:34:51.3492553Z tests/audio/test_musicgen_setup.py::test_periodic_traceback_retains_real_dump_error_and_fails_clean_shutdown PASSED [ 86%]
+2026-12-03T21:34:51.3495116Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_matches_native_button_mnemonic[\u0412\u0438\u0431\u0440\u0430\u0442\u0438 ZIP \u0456 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0438\u2026 (I)-\u0412\u0438\u0431\u0440\u0430\u0442\u0438 ZIP \u0456 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0438\u2026] PASSED [ 88%]
+2026-12-03T21:34:51.3498010Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_matches_native_button_mnemonic[\u0412\u0438\u0431\u0440\u0430\u0442\u0438 ZIP \u0456 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0438\u2026 (&I)-\u0412\u0438\u0431\u0440\u0430\u0442\u0438 ZIP \u0456 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0438\u2026] PASSED [ 89%]
+2026-12-03T21:34:51.3501474Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_matches_native_button_mnemonic[Choose ZIP and install... (I)-Choose ZIP and &install...] PASSED [ 90%]
+2026-12-03T21:34:51.3503072Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_matches_native_button_mnemonic[Choose ZIP and install...-Choose ZIP and &install...] PASSED [ 92%]
+2026-12-03T21:34:51.3504516Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_waits_for_enabled_native_button PASSED [ 93%]
+2026-12-03T21:34:51.3505602Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_rejects_missing_or_ambiguous_button[captions0] PASSED [ 94%]
+2026-12-03T21:34:51.3506798Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_rejects_missing_or_ambiguous_button[captions1] PASSED [ 96%]
+2026-12-03T21:34:51.3508075Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_keeps_owned_visible_control_guards[foreign-process] PASSED [ 97%]
+2026-12-03T21:34:51.3509224Z tests/audio/test_musicgen_setup.py::test_musicgen_setup_readiness_keeps_owned_visible_control_guards[offscreen] PASSED [ 98%]
+2026-12-03T21:34:51.3510263Z tests/audio/test_musicgen_setup.py::test_musicgen_native_button_matching_never_normalizes_profile_field_names PASSED [100%]
+2026-12-03T21:34:51.3512102Z 
+2026-12-03T21:34:51.3512511Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-22qccm44\junit.xml -
+2026-12-03T21:34:51.3513546Z ============================= slowest 5 durations =============================
+2026-12-03T21:34:51.3514363Z 0.20s call     tests/audio/test_musicgen_setup.py::test_complete_small_installation_registers_only_the_verified_manifest
+2026-12-03T21:34:51.3516193Z 0.11s call     tests/audio/test_musicgen_setup.py::test_library_replacement_during_setup_prevents_runtime_publication
+2026-12-03T21:34:51.3517470Z 0.10s call     tests/audio/test_musicgen_setup.py::test_periodic_traceback_uses_real_python_thread_and_direct_all_thread_dumps
+2026-12-03T21:34:51.3518867Z 0.09s call     tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[database-identity]
+2026-12-03T21:34:51.3520200Z 0.09s call     tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[restore-marker]
+2026-12-03T21:34:51.3521195Z ============================= 75 passed in 2.34s ==============================
+2026-12-03T21:34:51.3522494Z PASS: tests/audio/test_musicgen_setup.py: junit_passed=75, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.97
+2026-12-03T21:34:51.3523280Z RUN: required suite: scripts/test_madlad_diagnostic.py
+2026-12-03T21:34:51.7848291Z ============================= test session starts =============================
+2026-12-03T21:34:51.7849739Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T21:34:51.7850662Z cachedir: .pytest_cache
+2026-12-03T21:34:51.7851829Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T21:34:51.7852954Z configfile: pyproject.toml
+2026-12-03T21:34:51.7854725Z collecting ... collected 46 items
+2026-12-03T21:34:51.7855819Z 
+2026-12-03T21:34:51.7858108Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides0] PASSED [  2%]
+2026-12-03T21:34:51.7860214Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides1] PASSED [  4%]
+2026-12-03T21:34:51.7861317Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides2] PASSED [  6%]
+2026-12-03T21:34:51.7862212Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides3] PASSED [  8%]
+2026-12-03T21:34:51.7864166Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides4] PASSED [ 10%]
+2026-12-03T21:34:51.7865566Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides5] PASSED [ 13%]
+2026-12-03T21:34:51.7867067Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides6] PASSED [ 15%]
+2026-12-03T21:34:51.7869471Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides7] PASSED [ 17%]
+2026-12-03T21:34:51.7871092Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides8] PASSED [ 19%]
+2026-12-03T21:34:51.7871904Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides9] PASSED [ 21%]
+2026-12-03T21:34:51.7873432Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides10] PASSED [ 23%]
+2026-12-03T21:34:51.7874844Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides11] PASSED [ 26%]
+2026-12-03T21:34:51.7876229Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides12] PASSED [ 28%]
+2026-12-03T21:34:51.7877555Z scripts/test_madlad_diagnostic.py::test_invalid_wire[empty-object] PASSED [ 30%]
+2026-12-03T21:34:51.7878981Z scripts/test_madlad_diagnostic.py::test_invalid_wire[null] PASSED        [ 32%]
+2026-12-03T21:34:51.7880349Z scripts/test_madlad_diagnostic.py::test_invalid_wire[duplicate-key] PASSED [ 34%]
+2026-12-03T21:34:51.7881869Z scripts/test_madlad_diagnostic.py::test_invalid_wire[non-json-nan] PASSED [ 36%]
+2026-12-03T21:34:51.7883366Z scripts/test_madlad_diagnostic.py::test_invalid_wire[invalid-utf8] PASSED [ 39%]
+2026-12-03T21:34:51.7884708Z scripts/test_madlad_diagnostic.py::test_invalid_wire[oversized-wire] PASSED [ 41%]
+2026-12-03T21:34:51.7886101Z scripts/test_madlad_diagnostic.py::test_no_truncation_and_target_prefix[en-uk] PASSED [ 43%]
+2026-12-03T21:34:51.7888195Z scripts/test_madlad_diagnostic.py::test_no_truncation_and_target_prefix[uk-en] PASSED [ 45%]
+2026-12-03T21:34:51.7889137Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output0] PASSED [ 47%]
+2026-12-03T21:34:51.7891764Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output1] PASSED [ 50%]
+2026-12-03T21:34:51.7893017Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output2] PASSED [ 52%]
+2026-12-03T21:34:51.7894912Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output3] PASSED [ 54%]
+2026-12-03T21:34:51.7895872Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output4] PASSED [ 56%]
+2026-12-03T21:34:51.7898104Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[<2uk> name] PASSED [ 58%]
+2026-12-03T21:34:51.7899023Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[<2en> name] PASSED [ 60%]
+2026-12-03T21:34:51.7900394Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[<2de> name] PASSED [ 63%]
+2026-12-03T21:34:51.7902960Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[x <2zh> y] PASSED [ 65%]
+2026-12-03T21:34:51.7903872Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[x </s> y] PASSED [ 67%]
+2026-12-03T21:34:51.7926878Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a ] PASSED [ 69%]
+2026-12-03T21:34:51.7945931Z scripts/test_madlad_diagnostic.py::test_output_at_token_cap_is_not_accepted PASSED [ 71%]
+2026-12-03T21:34:51.7946760Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[Short sentence.] PASSED [ 73%]
+2026-12-03T21:34:51.7947890Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[  First sentence.\t\r\n\u0414\u0440\u0443\u0433\u0438\u0439 \u0430\u0431\u0437\u0430\u0446.  ] PASSED [ 76%]
+2026-12-03T21:34:51.7956773Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[\xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi ] PASSED [ 78%]
+2026-12-03T21:34:51.7967424Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB] PASSED [ 80%]
+2026-12-03T21:34:51.7981612Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance ] PASSED [ 82%]
+2026-12-03T21:34:51.7996936Z scripts/test_madlad_diagnostic.py::test_full_4498_character_request_uses_bounded_internal_inference PASSED [ 84%]
+2026-12-03T21:34:51.7997698Z scripts/test_madlad_diagnostic.py::test_internal_segmentation_rejects_late_source_controls_before_any_inference PASSED [ 86%]
+2026-12-03T21:34:51.7998383Z scripts/test_madlad_diagnostic.py::test_unbroken_oversized_token_is_not_truncated PASSED [ 89%]
+2026-12-03T21:34:51.7998976Z scripts/test_madlad_diagnostic.py::test_internal_token_budget_is_checked_before_inference PASSED [ 91%]
+2026-12-03T21:34:51.7999736Z scripts/test_madlad_diagnostic.py::test_client_stop_prevents_later_inference_units[True] PASSED [ 93%]
+2026-12-03T21:34:51.8000611Z scripts/test_madlad_diagnostic.py::test_client_stop_prevents_later_inference_units[False] PASSED [ 95%]
+2026-12-03T21:34:51.8001476Z scripts/test_madlad_diagnostic.py::test_late_missing_eos_returns_no_partial_translation PASSED [ 97%]
+2026-12-03T21:34:51.8002459Z scripts/test_madlad_diagnostic.py::test_combined_output_budget_is_not_reset_for_each_internal_unit PASSED [100%]
+2026-12-03T21:34:51.8002981Z 
+2026-12-03T21:34:51.8003369Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-jp6jiwxg\junit.xml -
+2026-12-03T21:34:51.8004079Z ============================= slowest 5 durations =============================
+2026-12-03T21:34:51.8004904Z 0.00s call     scripts/test_madlad_diagnostic.py::test_full_4498_character_request_uses_bounded_internal_inference
+2026-12-03T21:34:51.8005814Z 0.00s call     scripts/test_madlad_diagnostic.py::test_combined_output_budget_is_not_reset_for_each_internal_unit
+2026-12-03T21:34:51.8006717Z 0.00s call     scripts/test_madlad_diagnostic.py::test_late_missing_eos_returns_no_partial_translation
+2026-12-03T21:34:51.8007499Z 0.00s call     scripts/test_madlad_diagnostic.py::test_client_stop_prevents_later_inference_units[False]
+2026-12-03T21:34:51.8022062Z 0.00s call     scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance ]
+2026-12-03T21:34:51.8033809Z ============================= 46 passed in 0.16s ==============================
+2026-12-03T21:34:51.8034400Z PASS: scripts/test_madlad_diagnostic.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+2026-12-03T21:34:51.8034915Z Required suites complete: 2; passed=2; failed=0
+2026-12-03T21:34:51.8618964Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T21:34:51.8619408Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T21:34:51.8619844Z [36;1m$pickerWorkspace = Join-Path $env:RUNNER_TEMP 'res05-native-picker-preflight'[0m
+2026-12-03T21:34:51.8620350Z [36;1mNew-Item -ItemType Directory $pickerWorkspace | Out-Null[0m
+2026-12-03T21:34:51.8621202Z [36;1m& $env:CARR_PYTHON -I -B -X utf8 scripts/windows_musicgen_picker_preflight.py --work $pickerWorkspace --report 'res05-picker-results/result.json' 2>&1 | Tee-Object 'res05-picker-results/native-preflight.log'[0m
+2026-12-03T21:34:51.8622083Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T21:34:51.8650065Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T21:34:51.8650464Z env:
+2026-12-03T21:34:51.8650766Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:34:51.8651051Z   PYTHONUTF8: 1
+2026-12-03T21:34:51.8651470Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:51.8651916Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T21:34:51.8652351Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:51.8652744Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:51.8653161Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:34:51.8653551Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T21:34:51.8653874Z ##[endgroup]
+2026-12-03T21:34:57.0064819Z RES05_PICKER_PREFLIGHT {"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 131292, "parent_visible": true, "window": 262456, "window_enabled": true, "window_exists": true}
+2026-12-03T21:34:57.0066897Z 
+2026-12-03T21:34:57.0069613Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "open"}
+2026-12-03T21:34:57.0070923Z 
+2026-12-03T21:34:57.0074199Z RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": false, "monotonic_seconds": 261.078, "save": false, "thread": "res05-picker-preflight-uia", "title": "Resonance owned open picker"}
+2026-12-03T21:34:57.0075253Z 
+2026-12-03T21:34:57.0079648Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 263.468, "owner_window": 131670, "process_id": 6016, "thread": "res05-picker-preflight-uia", "title": "Resonance owned open picker", "window": 131666}
+2026-12-03T21:34:57.0080862Z 
+2026-12-03T21:34:57.0081990Z RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 264.375, "thread": "res05-picker-preflight-uia", "value": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip"}
+2026-12-03T21:34:57.0082840Z 
+2026-12-03T21:34:57.0085385Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "File name:", "process_id": 6016, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip"}, "event": "native-value-complete", "monotonic_seconds": 264.484, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:57.0086565Z 
+2026-12-03T21:34:57.0087408Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-focus-begin", "monotonic_seconds": 264.484, "thread": "res05-picker-preflight-uia", "window": 131666}
+2026-12-03T21:34:57.0088153Z 
+2026-12-03T21:34:57.0089866Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-input-begin", "monotonic_seconds": 264.484, "thread": "res05-picker-preflight-uia", "window": 131666}
+2026-12-03T21:34:57.0090693Z 
+2026-12-03T21:34:57.0094431Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-return-file-picker", "name": "File name:", "process_id": 6016, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "window": 131666}, "event": "native-file-picker-return-enqueued", "monotonic_seconds": 264.484, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:57.0096467Z 
+2026-12-03T21:34:57.0099341Z RES05_NATIVE_UI_TRACE {"event": "native-picker-accept-enqueued", "monotonic_seconds": 264.484, "thread": "res05-picker-preflight-uia", "title": "Resonance owned open picker"}
+2026-12-03T21:34:57.0100300Z 
+2026-12-03T21:34:57.0102523Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "result": 5100}
+2026-12-03T21:34:57.0103400Z 
+2026-12-03T21:34:57.0105018Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "first"}
+2026-12-03T21:34:57.0106648Z 
+2026-12-03T21:34:57.0108847Z RES05_PICKER_PREFLIGHT {"event": "actual-picker-helper-returned"}
+2026-12-03T21:34:57.0109814Z 
+2026-12-03T21:34:57.0112072Z RES05_PICKER_PREFLIGHT {"event": "inner-show-returned", "result": 5100}
+2026-12-03T21:34:57.0113109Z 
+2026-12-03T21:34:57.0114973Z RES05_PICKER_PREFLIGHT {"event": "inner-destroyed"}
+2026-12-03T21:34:57.0116433Z 
+2026-12-03T21:34:57.0118563Z RES05_PICKER_PREFLIGHT {"event": "outer-show-returned", "result": 5100}
+2026-12-03T21:34:57.0119841Z 
+2026-12-03T21:34:57.0121691Z RES05_PICKER_PREFLIGHT {"event": "outer-destroyed"}
+2026-12-03T21:34:57.0123081Z 
+2026-12-03T21:34:57.0125333Z RES05_PICKER_PREFLIGHT {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}
+2026-12-03T21:34:57.0126399Z 
+2026-12-03T21:34:57.0136598Z RES05_PICKER_CASE_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 131292, "parent_visible": true, "window": 262456, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "open"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "open", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 131670, "process_id": 6016, "title": "Resonance owned open picker", "window": 131666}, {"action": "native-value", "name": "File name:", "process_id": 6016, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 6016, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "window": 131666}, {"action": "native-window", "owner_window": 262456, "process_id": 6016, "title": "Resonance owned inner setup", "window": 131670}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}
+2026-12-03T21:34:57.0142773Z 
+2026-12-03T21:34:57.8547946Z RES05_PICKER_PREFLIGHT {"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 196774, "parent_visible": true, "window": 327992, "window_enabled": true, "window_exists": true}
+2026-12-03T21:34:57.8549723Z 
+2026-12-03T21:34:57.8552235Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "save"}
+2026-12-03T21:34:57.8554110Z 
+2026-12-03T21:34:57.8557070Z RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": false, "monotonic_seconds": 265.312, "save": true, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save picker"}
+2026-12-03T21:34:57.8558297Z 
+2026-12-03T21:34:57.8562337Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 265.578, "owner_window": 197206, "process_id": 7560, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save picker", "window": 197198}
+2026-12-03T21:34:57.8563431Z 
+2026-12-03T21:34:57.8566357Z RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 265.687, "thread": "res05-picker-preflight-uia", "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav"}
+2026-12-03T21:34:57.8567294Z 
+2026-12-03T21:34:57.8570011Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "File name:", "process_id": 7560, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav"}, "event": "native-value-complete", "monotonic_seconds": 265.703, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:57.8571213Z 
+2026-12-03T21:34:57.8574440Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-focus-begin", "monotonic_seconds": 265.703, "thread": "res05-picker-preflight-uia", "window": 197198}
+2026-12-03T21:34:57.8575424Z 
+2026-12-03T21:34:57.8578120Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-input-begin", "monotonic_seconds": 265.703, "thread": "res05-picker-preflight-uia", "window": 197198}
+2026-12-03T21:34:57.8579191Z 
+2026-12-03T21:34:57.8584432Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-return-file-picker", "name": "File name:", "process_id": 7560, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "window": 197198}, "event": "native-file-picker-return-enqueued", "monotonic_seconds": 265.703, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:57.8586138Z 
+2026-12-03T21:34:57.8586952Z RES05_NATIVE_UI_TRACE {"event": "native-picker-accept-enqueued", "monotonic_seconds": 265.703, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save picker"}
+2026-12-03T21:34:57.8587814Z 
+2026-12-03T21:34:57.8590756Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "result": 5100}
+2026-12-03T21:34:57.8592791Z 
+2026-12-03T21:34:57.8595200Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "first"}
+2026-12-03T21:34:57.8596064Z 
+2026-12-03T21:34:57.8598214Z RES05_PICKER_PREFLIGHT {"event": "actual-picker-helper-returned"}
+2026-12-03T21:34:57.8599824Z 
+2026-12-03T21:34:57.8602044Z RES05_PICKER_PREFLIGHT {"event": "inner-show-returned", "result": 5100}
+2026-12-03T21:34:57.8603498Z 
+2026-12-03T21:34:57.8606559Z RES05_PICKER_PREFLIGHT {"event": "inner-destroyed"}
+2026-12-03T21:34:57.8608499Z 
+2026-12-03T21:34:57.8611352Z RES05_PICKER_PREFLIGHT {"event": "outer-show-returned", "result": 5100}
+2026-12-03T21:34:57.8613633Z 
+2026-12-03T21:34:57.8616469Z RES05_PICKER_PREFLIGHT {"event": "outer-destroyed"}
+2026-12-03T21:34:57.8618013Z 
+2026-12-03T21:34:57.8620906Z RES05_PICKER_PREFLIGHT {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}
+2026-12-03T21:34:57.8621757Z 
+2026-12-03T21:34:57.8636157Z RES05_PICKER_CASE_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 196774, "parent_visible": true, "window": 327992, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "save"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "save", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 197206, "process_id": 7560, "title": "Resonance owned save picker", "window": 197198}, {"action": "native-value", "name": "File name:", "process_id": 7560, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 7560, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "window": 197198}, {"action": "native-window", "owner_window": 327992, "process_id": 7560, "title": "Resonance owned inner setup", "window": 197206}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}
+2026-12-03T21:34:57.8644582Z 
+2026-12-03T21:34:58.7149841Z RES05_PICKER_PREFLIGHT {"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 262362, "parent_visible": true, "window": 393528, "window_enabled": true, "window_exists": true}
+2026-12-03T21:34:58.7151077Z 
+2026-12-03T21:34:58.7151810Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "folder"}
+2026-12-03T21:34:58.7152402Z 
+2026-12-03T21:34:58.7153506Z RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": true, "monotonic_seconds": 266.187, "save": false, "thread": "res05-picker-preflight-uia", "title": "Resonance owned folder picker"}
+2026-12-03T21:34:58.7154848Z 
+2026-12-03T21:34:58.7155876Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 266.343, "owner_window": 262742, "process_id": 6460, "thread": "res05-picker-preflight-uia", "title": "Resonance owned folder picker", "window": 328402}
+2026-12-03T21:34:58.7156908Z 
+2026-12-03T21:34:58.7158311Z RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 266.437, "thread": "res05-picker-preflight-uia", "value": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω"}
+2026-12-03T21:34:58.7159405Z 
+2026-12-03T21:34:58.7160936Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "Folder:", "process_id": 6460, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω"}, "event": "native-value-complete", "monotonic_seconds": 266.437, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:58.7162145Z 
+2026-12-03T21:34:58.7162914Z RES05_NATIVE_UI_TRACE {"event": "native-button-begin", "monotonic_seconds": 266.453, "requested_names": ["Select Folder", "Select folder"], "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:58.7163740Z 
+2026-12-03T21:34:58.7164547Z RES05_NATIVE_UI_TRACE {"event": "native-button-focus-begin", "monotonic_seconds": 266.562, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:58.7165168Z 
+2026-12-03T21:34:58.7165647Z RES05_NATIVE_UI_TRACE {"event": "native-button-focus-returned", "monotonic_seconds": 266.562, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:58.7166279Z 
+2026-12-03T21:34:58.7166762Z RES05_NATIVE_UI_TRACE {"event": "native-button-input-begin", "monotonic_seconds": 266.562, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:58.7167493Z 
+2026-12-03T21:34:58.7168003Z RES05_NATIVE_UI_TRACE {"event": "native-button-input-enqueued", "monotonic_seconds": 266.562, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:58.7168594Z 
+2026-12-03T21:34:58.7169497Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-space-button", "name": "Select Folder", "process_id": 6460, "window": 328402}, "event": "native-button-complete", "monotonic_seconds": 266.562, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:34:58.7170622Z 
+2026-12-03T21:34:58.7171285Z RES05_NATIVE_UI_TRACE {"event": "native-picker-accept-enqueued", "monotonic_seconds": 266.562, "thread": "res05-picker-preflight-uia", "title": "Resonance owned folder picker"}
+2026-12-03T21:34:58.7172151Z 
+2026-12-03T21:34:58.7173005Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω", "result": 5100}
+2026-12-03T21:34:58.7173779Z 
+2026-12-03T21:34:58.7174107Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "first"}
+2026-12-03T21:34:58.7174503Z 
+2026-12-03T21:34:58.7174799Z RES05_PICKER_PREFLIGHT {"event": "actual-picker-helper-returned"}
+2026-12-03T21:34:58.7175199Z 
+2026-12-03T21:34:58.7175468Z RES05_PICKER_PREFLIGHT {"event": "inner-show-returned", "result": 5100}
+2026-12-03T21:34:58.7175874Z 
+2026-12-03T21:34:58.7176051Z RES05_PICKER_PREFLIGHT {"event": "inner-destroyed"}
+2026-12-03T21:34:58.7176360Z 
+2026-12-03T21:34:58.7176689Z RES05_PICKER_PREFLIGHT {"event": "outer-show-returned", "result": 5100}
+2026-12-03T21:34:58.7176975Z 
+2026-12-03T21:34:58.7177143Z RES05_PICKER_PREFLIGHT {"event": "outer-destroyed"}
+2026-12-03T21:34:58.7177324Z 
+2026-12-03T21:34:58.7177655Z RES05_PICKER_PREFLIGHT {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}
+2026-12-03T21:34:58.7178029Z 
+2026-12-03T21:34:58.7185276Z RES05_PICKER_CASE_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 262362, "parent_visible": true, "window": 393528, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "folder"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "folder", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 262742, "process_id": 6460, "title": "Resonance owned folder picker", "window": 328402}, {"action": "native-value", "name": "Folder:", "process_id": 6460, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω"}, {"action": "native-space-button", "name": "Select Folder", "process_id": 6460, "window": 328402}, {"action": "native-window", "owner_window": 393528, "process_id": 6460, "title": "Resonance owned inner setup", "window": 262742}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}
+2026-12-03T21:34:58.7191600Z 
+2026-12-03T21:35:00.3472815Z RES05_PICKER_PREFLIGHT {"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459230, "parent_visible": true, "window": 459064, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:00.3474691Z 
+2026-12-03T21:35:00.3475712Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "chain"}
+2026-12-03T21:35:00.3476615Z 
+2026-12-03T21:35:00.3477498Z RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": false, "monotonic_seconds": 267.031, "save": false, "thread": "res05-picker-preflight-uia", "title": "Resonance owned chain picker"}
+2026-12-03T21:35:00.3478489Z 
+2026-12-03T21:35:00.3480091Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 267.187, "owner_window": 328278, "process_id": 4448, "thread": "res05-picker-preflight-uia", "title": "Resonance owned chain picker", "window": 590356}
+2026-12-03T21:35:00.3481365Z 
+2026-12-03T21:35:00.3482614Z RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 267.296, "thread": "res05-picker-preflight-uia", "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip"}
+2026-12-03T21:35:00.3483491Z 
+2026-12-03T21:35:00.3486025Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "File name:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip"}, "event": "native-value-complete", "monotonic_seconds": 267.296, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3487945Z 
+2026-12-03T21:35:00.3488781Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-focus-begin", "monotonic_seconds": 267.296, "thread": "res05-picker-preflight-uia", "window": 590356}
+2026-12-03T21:35:00.3489584Z 
+2026-12-03T21:35:00.3490224Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-input-begin", "monotonic_seconds": 267.296, "thread": "res05-picker-preflight-uia", "window": 590356}
+2026-12-03T21:35:00.3491697Z 
+2026-12-03T21:35:00.3493728Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-return-file-picker", "name": "File name:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "window": 590356}, "event": "native-file-picker-return-enqueued", "monotonic_seconds": 267.296, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3495682Z 
+2026-12-03T21:35:00.3496400Z RES05_NATIVE_UI_TRACE {"event": "native-picker-accept-enqueued", "monotonic_seconds": 267.296, "thread": "res05-picker-preflight-uia", "title": "Resonance owned chain picker"}
+2026-12-03T21:35:00.3497222Z 
+2026-12-03T21:35:00.3498026Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "result": 5100}
+2026-12-03T21:35:00.3498822Z 
+2026-12-03T21:35:00.3499113Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "first"}
+2026-12-03T21:35:00.3499488Z 
+2026-12-03T21:35:00.3499821Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "folder", "mode": "chain"}
+2026-12-03T21:35:00.3500263Z 
+2026-12-03T21:35:00.3502804Z RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": true, "monotonic_seconds": 267.421, "save": false, "thread": "res05-picker-preflight-uia", "title": "Resonance owned chain picker folder"}
+2026-12-03T21:35:00.3504978Z 
+2026-12-03T21:35:00.3506679Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 267.437, "owner_window": 328278, "process_id": 4448, "thread": "res05-picker-preflight-uia", "title": "Resonance owned chain picker folder", "window": 328432}
+2026-12-03T21:35:00.3508020Z 
+2026-12-03T21:35:00.3509978Z RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 267.546, "thread": "res05-picker-preflight-uia", "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω"}
+2026-12-03T21:35:00.3511251Z 
+2026-12-03T21:35:00.3513033Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "Folder:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω"}, "event": "native-value-complete", "monotonic_seconds": 267.546, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3514243Z 
+2026-12-03T21:35:00.3515087Z RES05_NATIVE_UI_TRACE {"event": "native-button-begin", "monotonic_seconds": 267.546, "requested_names": ["Select Folder", "Select folder"], "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3516188Z 
+2026-12-03T21:35:00.3516923Z RES05_NATIVE_UI_TRACE {"event": "native-button-focus-begin", "monotonic_seconds": 267.64, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3518244Z 
+2026-12-03T21:35:00.3518871Z RES05_NATIVE_UI_TRACE {"event": "native-button-focus-returned", "monotonic_seconds": 267.64, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3519567Z 
+2026-12-03T21:35:00.3520074Z RES05_NATIVE_UI_TRACE {"event": "native-button-input-begin", "monotonic_seconds": 267.64, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3520701Z 
+2026-12-03T21:35:00.3521173Z RES05_NATIVE_UI_TRACE {"event": "native-button-input-enqueued", "monotonic_seconds": 267.64, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3521825Z 
+2026-12-03T21:35:00.3522677Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-space-button", "name": "Select Folder", "process_id": 4448, "window": 328432}, "event": "native-button-complete", "monotonic_seconds": 267.64, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3523590Z 
+2026-12-03T21:35:00.3524286Z RES05_NATIVE_UI_TRACE {"event": "native-picker-accept-enqueued", "monotonic_seconds": 267.64, "thread": "res05-picker-preflight-uia", "title": "Resonance owned chain picker folder"}
+2026-12-03T21:35:00.3525033Z 
+2026-12-03T21:35:00.3526267Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "folder", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω", "result": 5100}
+2026-12-03T21:35:00.3527004Z 
+2026-12-03T21:35:00.3527248Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "folder"}
+2026-12-03T21:35:00.3527649Z 
+2026-12-03T21:35:00.3527970Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "consent", "mode": "chain"}
+2026-12-03T21:35:00.3528391Z 
+2026-12-03T21:35:00.3529010Z RES05_NATIVE_UI_TRACE {"event": "native-button-begin", "monotonic_seconds": 268.046, "requested_names": ["Yes"], "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3529644Z 
+2026-12-03T21:35:00.3530174Z RES05_NATIVE_UI_TRACE {"event": "native-button-focus-begin", "monotonic_seconds": 268.093, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3530830Z 
+2026-12-03T21:35:00.3531314Z RES05_NATIVE_UI_TRACE {"event": "native-button-focus-returned", "monotonic_seconds": 268.093, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3531992Z 
+2026-12-03T21:35:00.3532489Z RES05_NATIVE_UI_TRACE {"event": "native-button-input-begin", "monotonic_seconds": 268.171, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3533086Z 
+2026-12-03T21:35:00.3533630Z RES05_NATIVE_UI_TRACE {"event": "native-button-input-enqueued", "monotonic_seconds": 268.171, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3534239Z 
+2026-12-03T21:35:00.3535323Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-space-button", "name": "Yes", "process_id": 4448, "window": 393920}, "event": "native-button-complete", "monotonic_seconds": 268.171, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:00.3536288Z 
+2026-12-03T21:35:00.3536682Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "consent", "path": null, "result": 5103}
+2026-12-03T21:35:00.3537556Z 
+2026-12-03T21:35:00.3538210Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "consent"}
+2026-12-03T21:35:00.3538652Z 
+2026-12-03T21:35:00.3538956Z RES05_PICKER_PREFLIGHT {"event": "actual-picker-helper-returned"}
+2026-12-03T21:35:00.3539351Z 
+2026-12-03T21:35:00.3539620Z RES05_PICKER_PREFLIGHT {"event": "inner-show-returned", "result": 5100}
+2026-12-03T21:35:00.3540059Z 
+2026-12-03T21:35:00.3540249Z RES05_PICKER_PREFLIGHT {"event": "inner-destroyed"}
+2026-12-03T21:35:00.3540583Z 
+2026-12-03T21:35:00.3540836Z RES05_PICKER_PREFLIGHT {"event": "outer-show-returned", "result": 5100}
+2026-12-03T21:35:00.3541238Z 
+2026-12-03T21:35:00.3541455Z RES05_PICKER_PREFLIGHT {"event": "outer-destroyed"}
+2026-12-03T21:35:00.3541808Z 
+2026-12-03T21:35:00.3542312Z RES05_PICKER_PREFLIGHT {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}
+2026-12-03T21:35:00.3542908Z 
+2026-12-03T21:35:00.3553889Z RES05_PICKER_CASE_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "chain_consent_result": 5103, "chain_folder_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω", "chain_folder_result": 5100, "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459230, "parent_visible": true, "window": 459064, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "chain"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "native-show-begin", "label": "folder", "mode": "chain"}, {"event": "native-show-returned", "label": "folder", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω", "result": 5100}, {"event": "native-destroyed", "label": "folder"}, {"event": "native-show-begin", "label": "consent", "mode": "chain"}, {"event": "native-show-returned", "label": "consent", "path": null, "result": 5103}, {"event": "native-destroyed", "label": "consent"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_chain_folder": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω", "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "chain", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 328278, "process_id": 4448, "title": "Resonance owned chain picker", "window": 590356}, {"action": "native-value", "name": "File name:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "window": 590356}, {"action": "native-window", "owner_window": 328278, "process_id": 4448, "title": "Resonance owned chain picker folder", "window": 328432}, {"action": "native-value", "name": "Folder:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω"}, {"action": "native-space-button", "name": "Select Folder", "process_id": 4448, "window": 328432}, {"action": "native-window", "owner_window": 328278, "process_id": 4448, "title": "Resonance owned chain picker consent", "window": 393920}, {"action": "native-space-button", "name": "Yes", "process_id": 4448, "window": 393920}, {"action": "native-window", "owner_window": 459064, "process_id": 4448, "title": "Resonance owned inner setup", "window": 328278}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}
+2026-12-03T21:35:00.3564997Z 
+2026-12-03T21:35:00.9862714Z RES05_PICKER_PREFLIGHT {"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459306, "parent_visible": true, "window": 524600, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:00.9864171Z 
+2026-12-03T21:35:00.9864853Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "cleanup-file"}
+2026-12-03T21:35:00.9865450Z 
+2026-12-03T21:35:00.9866491Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 268.765, "owner_window": 393814, "process_id": 3084, "thread": "res05-picker-preflight-uia", "title": "Resonance owned cleanup-file picker", "window": 459456}
+2026-12-03T21:35:00.9867740Z 
+2026-12-03T21:35:00.9868136Z RES05_PICKER_PREFLIGHT {"event": "intentional-native-picker-failure"}
+2026-12-03T21:35:00.9868587Z 
+2026-12-03T21:35:00.9869611Z RES05_NATIVE_UI_TRACE {"event": "cleanup-native-picker-close-enqueued", "monotonic_seconds": 268.765, "owner_window": 393814, "process_id": 3084, "thread": "MainThread", "title": "Resonance owned cleanup-file picker", "window": 459456}
+2026-12-03T21:35:00.9870878Z 
+2026-12-03T21:35:00.9871359Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "first", "path": null, "result": 5101}
+2026-12-03T21:35:00.9872275Z 
+2026-12-03T21:35:00.9872531Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "first"}
+2026-12-03T21:35:00.9872918Z 
+2026-12-03T21:35:00.9873885Z RES05_NATIVE_UI_TRACE {"event": "cleanup-native-picker-settled", "monotonic_seconds": 268.828, "owner_window": 393814, "process_id": 3084, "thread": "MainThread", "title": "Resonance owned cleanup-file picker", "window": 459456}
+2026-12-03T21:35:00.9874850Z 
+2026-12-03T21:35:00.9876033Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-native-admission", "monotonic_seconds": 268.828, "owner_enabled": false, "owner_exists": true, "owner_window": 524600, "parent_visible": true, "thread": "MainThread", "window": 393814, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:00.9877282Z 
+2026-12-03T21:35:00.9877826Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 268.828, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T21:35:00.9878568Z 
+2026-12-03T21:35:00.9878806Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": true}
+2026-12-03T21:35:00.9879195Z 
+2026-12-03T21:35:00.9879721Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 268.828, "thread": "MainThread"}
+2026-12-03T21:35:00.9880804Z 
+2026-12-03T21:35:00.9881132Z RES05_PICKER_PREFLIGHT {"event": "inner-show-returned", "result": 5101}
+2026-12-03T21:35:00.9881485Z 
+2026-12-03T21:35:00.9881701Z RES05_PICKER_PREFLIGHT {"event": "inner-destroyed"}
+2026-12-03T21:35:00.9881977Z 
+2026-12-03T21:35:00.9883488Z RES05_NATIVE_UI_TRACE {"depth": 2, "destruction": "completed", "event": "cleanup-modal-settled", "monotonic_seconds": 268.89, "owner_window": 524600, "thread": "MainThread", "window": 393814}
+2026-12-03T21:35:00.9884233Z 
+2026-12-03T21:35:00.9885322Z RES05_NATIVE_UI_TRACE {"depth": 1, "event": "cleanup-modal-native-admission", "monotonic_seconds": 268.89, "owner_enabled": false, "owner_exists": true, "owner_window": 459306, "parent_visible": true, "thread": "MainThread", "window": 524600, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:00.9886577Z 
+2026-12-03T21:35:00.9887241Z RES05_NATIVE_UI_TRACE {"depth": 1, "event": "cleanup-modal-close-requested", "monotonic_seconds": 268.89, "thread": "MainThread", "title": "Resonance owned outer settings"}
+2026-12-03T21:35:00.9888051Z 
+2026-12-03T21:35:00.9888313Z RES05_PICKER_PREFLIGHT {"event": "outer-close", "prerequisite": true}
+2026-12-03T21:35:00.9888730Z 
+2026-12-03T21:35:00.9889295Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 1, "event": "cleanup-modal-close-returned", "monotonic_seconds": 268.89, "thread": "MainThread"}
+2026-12-03T21:35:00.9890010Z 
+2026-12-03T21:35:00.9890337Z RES05_PICKER_PREFLIGHT {"event": "outer-show-returned", "result": 5101}
+2026-12-03T21:35:00.9890721Z 
+2026-12-03T21:35:00.9890947Z RES05_PICKER_PREFLIGHT {"event": "outer-destroyed"}
+2026-12-03T21:35:00.9891223Z 
+2026-12-03T21:35:00.9891912Z RES05_NATIVE_UI_TRACE {"depth": 1, "destruction": "completed", "event": "cleanup-modal-settled", "monotonic_seconds": 268.953, "owner_window": 459306, "thread": "MainThread", "window": 524600}
+2026-12-03T21:35:00.9892641Z 
+2026-12-03T21:35:00.9892891Z RES05_NATIVE_UI_TRACE {"event": "cleanup-main-frame", "monotonic_seconds": 268.953, "thread": "MainThread"}
+2026-12-03T21:35:00.9893261Z 
+2026-12-03T21:35:00.9893738Z RES05_PICKER_PREFLIGHT {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}
+2026-12-03T21:35:00.9894330Z 
+2026-12-03T21:35:00.9902835Z RES05_PICKER_CASE_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459306, "parent_visible": true, "window": 524600, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "cleanup-file"}, {"event": "intentional-native-picker-failure"}, {"event": "native-show-returned", "label": "first", "path": null, "result": 5101}, {"event": "native-destroyed", "label": "first"}, {"event": "inner-close", "prerequisite": true}, {"event": "inner-show-returned", "result": 5101}, {"event": "inner-destroyed"}, {"event": "outer-close", "prerequisite": true}, {"event": "outer-show-returned", "result": 5101}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-file\\Вхід Ω.zip", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5101, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": true, "mode": "cleanup-file", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 393814, "process_id": 3084, "title": "Resonance owned cleanup-file picker", "window": 459456}], "native_path": null, "native_result": 5101, "native_returned": true, "outer_result": 5101, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}
+2026-12-03T21:35:00.9916034Z 
+2026-12-03T21:35:01.7690920Z RES05_PICKER_PREFLIGHT {"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459062, "parent_visible": true, "window": 590136, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:01.7691976Z 
+2026-12-03T21:35:01.7692289Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "cleanup-folder"}
+2026-12-03T21:35:01.7693228Z 
+2026-12-03T21:35:01.7695916Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 269.453, "owner_window": 459350, "process_id": 780, "thread": "res05-picker-preflight-uia", "title": "Resonance owned cleanup-folder picker", "window": 524928}
+2026-12-03T21:35:01.7697034Z 
+2026-12-03T21:35:01.7697383Z RES05_PICKER_PREFLIGHT {"event": "intentional-native-picker-failure"}
+2026-12-03T21:35:01.7697798Z 
+2026-12-03T21:35:01.7698724Z RES05_NATIVE_UI_TRACE {"event": "cleanup-native-picker-close-enqueued", "monotonic_seconds": 269.546, "owner_window": 459350, "process_id": 780, "thread": "MainThread", "title": "Resonance owned cleanup-folder picker", "window": 524928}
+2026-12-03T21:35:01.7699707Z 
+2026-12-03T21:35:01.7700146Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "first", "path": null, "result": 5101}
+2026-12-03T21:35:01.7700730Z 
+2026-12-03T21:35:01.7701014Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "first"}
+2026-12-03T21:35:01.7701395Z 
+2026-12-03T21:35:01.7702669Z RES05_NATIVE_UI_TRACE {"event": "cleanup-native-picker-settled", "monotonic_seconds": 269.609, "owner_window": 459350, "process_id": 780, "thread": "MainThread", "title": "Resonance owned cleanup-folder picker", "window": 524928}
+2026-12-03T21:35:01.7703775Z 
+2026-12-03T21:35:01.7704850Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-native-admission", "monotonic_seconds": 269.609, "owner_enabled": false, "owner_exists": true, "owner_window": 590136, "parent_visible": true, "thread": "MainThread", "window": 459350, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:01.7706025Z 
+2026-12-03T21:35:01.7706643Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 269.609, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T21:35:01.7707388Z 
+2026-12-03T21:35:01.7707664Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": true}
+2026-12-03T21:35:01.7708012Z 
+2026-12-03T21:35:01.7708548Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 269.609, "thread": "MainThread"}
+2026-12-03T21:35:01.7709189Z 
+2026-12-03T21:35:01.7709493Z RES05_PICKER_PREFLIGHT {"event": "inner-show-returned", "result": 5101}
+2026-12-03T21:35:01.7709874Z 
+2026-12-03T21:35:01.7710026Z RES05_PICKER_PREFLIGHT {"event": "inner-destroyed"}
+2026-12-03T21:35:01.7710335Z 
+2026-12-03T21:35:01.7710942Z RES05_NATIVE_UI_TRACE {"depth": 2, "destruction": "completed", "event": "cleanup-modal-settled", "monotonic_seconds": 269.671, "owner_window": 590136, "thread": "MainThread", "window": 459350}
+2026-12-03T21:35:01.7711705Z 
+2026-12-03T21:35:01.7712742Z RES05_NATIVE_UI_TRACE {"depth": 1, "event": "cleanup-modal-native-admission", "monotonic_seconds": 269.671, "owner_enabled": false, "owner_exists": true, "owner_window": 459062, "parent_visible": true, "thread": "MainThread", "window": 590136, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:01.7713942Z 
+2026-12-03T21:35:01.7714597Z RES05_NATIVE_UI_TRACE {"depth": 1, "event": "cleanup-modal-close-requested", "monotonic_seconds": 269.671, "thread": "MainThread", "title": "Resonance owned outer settings"}
+2026-12-03T21:35:01.7715297Z 
+2026-12-03T21:35:01.7715562Z RES05_PICKER_PREFLIGHT {"event": "outer-close", "prerequisite": true}
+2026-12-03T21:35:01.7715969Z 
+2026-12-03T21:35:01.7716783Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 1, "event": "cleanup-modal-close-returned", "monotonic_seconds": 269.671, "thread": "MainThread"}
+2026-12-03T21:35:01.7717438Z 
+2026-12-03T21:35:01.7717717Z RES05_PICKER_PREFLIGHT {"event": "outer-show-returned", "result": 5101}
+2026-12-03T21:35:01.7718117Z 
+2026-12-03T21:35:01.7718338Z RES05_PICKER_PREFLIGHT {"event": "outer-destroyed"}
+2026-12-03T21:35:01.7718668Z 
+2026-12-03T21:35:01.7719393Z RES05_NATIVE_UI_TRACE {"depth": 1, "destruction": "completed", "event": "cleanup-modal-settled", "monotonic_seconds": 269.734, "owner_window": 459062, "thread": "MainThread", "window": 590136}
+2026-12-03T21:35:01.7720304Z 
+2026-12-03T21:35:01.7720661Z RES05_NATIVE_UI_TRACE {"event": "cleanup-main-frame", "monotonic_seconds": 269.734, "thread": "MainThread"}
+2026-12-03T21:35:01.7721118Z 
+2026-12-03T21:35:01.7721460Z RES05_PICKER_PREFLIGHT {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}
+2026-12-03T21:35:01.7721836Z 
+2026-12-03T21:35:01.7730166Z RES05_PICKER_CASE_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459062, "parent_visible": true, "window": 590136, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "cleanup-folder"}, {"event": "intentional-native-picker-failure"}, {"event": "native-show-returned", "label": "first", "path": null, "result": 5101}, {"event": "native-destroyed", "label": "first"}, {"event": "inner-close", "prerequisite": true}, {"event": "inner-show-returned", "result": 5101}, {"event": "inner-destroyed"}, {"event": "outer-close", "prerequisite": true}, {"event": "outer-show-returned", "result": 5101}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-folder\\ціль Ω", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5101, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": true, "mode": "cleanup-folder", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 459350, "process_id": 780, "title": "Resonance owned cleanup-folder picker", "window": 524928}], "native_path": null, "native_result": 5101, "native_returned": true, "outer_result": 5101, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}
+2026-12-03T21:35:01.7736788Z 
+2026-12-03T21:35:02.7534555Z RES05_PICKER_PREFLIGHT {"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 590166, "parent_visible": true, "window": 655672, "window_enabled": true, "window_exists": true}
+2026-12-03T21:35:02.7536429Z 
+2026-12-03T21:35:02.7536957Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "preceding-runtime", "mode": "save-default"}
+2026-12-03T21:35:02.7537681Z 
+2026-12-03T21:35:02.7538554Z RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": false, "monotonic_seconds": 270.062, "save": false, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save-default picker runtime"}
+2026-12-03T21:35:02.7539519Z 
+2026-12-03T21:35:02.7540504Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 270.234, "owner_window": 524886, "process_id": 2152, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save-default picker runtime", "window": 590464}
+2026-12-03T21:35:02.7541883Z 
+2026-12-03T21:35:02.7543034Z RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 270.328, "thread": "res05-picker-preflight-uia", "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe"}
+2026-12-03T21:35:02.7544123Z 
+2026-12-03T21:35:02.7545353Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe"}, "event": "native-value-complete", "monotonic_seconds": 270.328, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:02.7546797Z 
+2026-12-03T21:35:02.7547539Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-focus-begin", "monotonic_seconds": 270.328, "thread": "res05-picker-preflight-uia", "window": 590464}
+2026-12-03T21:35:02.7548316Z 
+2026-12-03T21:35:02.7549007Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-input-begin", "monotonic_seconds": 270.328, "thread": "res05-picker-preflight-uia", "window": 590464}
+2026-12-03T21:35:02.7549841Z 
+2026-12-03T21:35:02.7551123Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-return-file-picker", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "window": 590464}, "event": "native-file-picker-return-enqueued", "monotonic_seconds": 270.328, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:02.7552667Z 
+2026-12-03T21:35:02.7553464Z RES05_NATIVE_UI_TRACE {"event": "native-picker-accept-enqueued", "monotonic_seconds": 270.328, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save-default picker runtime"}
+2026-12-03T21:35:02.7554349Z 
+2026-12-03T21:35:02.7555149Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "preceding-runtime", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "result": 5100}
+2026-12-03T21:35:02.7556118Z 
+2026-12-03T21:35:02.7556446Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "preceding-runtime"}
+2026-12-03T21:35:02.7556949Z 
+2026-12-03T21:35:02.7557357Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "save-default"}
+2026-12-03T21:35:02.7557823Z 
+2026-12-03T21:35:02.7558677Z RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": false, "monotonic_seconds": 270.468, "save": true, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save-default picker"}
+2026-12-03T21:35:02.7559581Z 
+2026-12-03T21:35:02.7560546Z RES05_NATIVE_UI_TRACE {"event": "native-picker-tracked", "monotonic_seconds": 270.484, "owner_window": 524886, "process_id": 2152, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save-default picker", "window": 524952}
+2026-12-03T21:35:02.7561623Z 
+2026-12-03T21:35:02.7562930Z RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 270.593, "thread": "res05-picker-preflight-uia", "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav"}
+2026-12-03T21:35:02.7564029Z 
+2026-12-03T21:35:02.7565504Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav"}, "event": "native-value-complete", "monotonic_seconds": 270.593, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:02.7566940Z 
+2026-12-03T21:35:02.7567597Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-focus-begin", "monotonic_seconds": 270.593, "thread": "res05-picker-preflight-uia", "window": 524952}
+2026-12-03T21:35:02.7568342Z 
+2026-12-03T21:35:02.7569003Z RES05_NATIVE_UI_TRACE {"event": "native-file-picker-return-input-begin", "monotonic_seconds": 270.593, "thread": "res05-picker-preflight-uia", "window": 524952}
+2026-12-03T21:35:02.7569785Z 
+2026-12-03T21:35:02.7571483Z RES05_NATIVE_UI_TRACE {"action": {"action": "native-return-file-picker", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav", "window": 524952}, "event": "native-file-picker-return-enqueued", "monotonic_seconds": 270.593, "thread": "res05-picker-preflight-uia"}
+2026-12-03T21:35:02.7572773Z 
+2026-12-03T21:35:02.7573461Z RES05_NATIVE_UI_TRACE {"event": "native-picker-accept-enqueued", "monotonic_seconds": 270.593, "thread": "res05-picker-preflight-uia", "title": "Resonance owned save-default picker"}
+2026-12-03T21:35:02.7574378Z 
+2026-12-03T21:35:02.7575057Z RES05_PICKER_PREFLIGHT {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\music.wav", "result": 5100}
+2026-12-03T21:35:02.7575789Z 
+2026-12-03T21:35:02.7575956Z RES05_PICKER_PREFLIGHT {"event": "native-destroyed", "label": "first"}
+2026-12-03T21:35:02.7576229Z 
+2026-12-03T21:35:02.7576401Z RES05_PICKER_PREFLIGHT {"event": "actual-picker-helper-returned"}
+2026-12-03T21:35:02.7576773Z 
+2026-12-03T21:35:02.7577075Z RES05_PICKER_PREFLIGHT {"event": "inner-show-returned", "result": 5100}
+2026-12-03T21:35:02.7577440Z 
+2026-12-03T21:35:02.7577640Z RES05_PICKER_PREFLIGHT {"event": "inner-destroyed"}
+2026-12-03T21:35:02.7577925Z 
+2026-12-03T21:35:02.7578220Z RES05_PICKER_PREFLIGHT {"event": "outer-show-returned", "result": 5100}
+2026-12-03T21:35:02.7578649Z 
+2026-12-03T21:35:02.7578831Z RES05_PICKER_PREFLIGHT {"event": "outer-destroyed"}
+2026-12-03T21:35:02.7579135Z 
+2026-12-03T21:35:02.7579599Z RES05_PICKER_PREFLIGHT {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}
+2026-12-03T21:35:02.7580234Z 
+2026-12-03T21:35:02.7583231Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 311, in child\n    require(str(Path(state[\"native_path\"]).resolve(strict=not saving)) == expected,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 35, in require\n    raise AssertionError(message)\nAssertionError: The native picker returned another path.\n"}
+2026-12-03T21:35:02.7586646Z 
+2026-12-03T21:35:02.7606273Z RES05_PICKER_CASE_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": ["Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 311, in child\n    require(str(Path(state[\"native_path\"]).resolve(strict=not saving)) == expected,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 35, in require\n    raise AssertionError(message)\nAssertionError: The native picker returned another path.\n"], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 590166, "parent_visible": true, "window": 655672, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "preceding-runtime", "mode": "save-default"}, {"event": "native-show-returned", "label": "preceding-runtime", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "result": 5100}, {"event": "native-destroyed", "label": "preceding-runtime"}, {"event": "native-show-begin", "label": "first", "mode": "save-default"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\music.wav", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}, {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 311, in child\n    require(str(Path(state[\"native_path\"]).resolve(strict=not saving)) == expected,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 35, in require\n    raise AssertionError(message)\nAssertionError: The native picker returned another path.\n"}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "save-default", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 524886, "process_id": 2152, "title": "Resonance owned save-default picker runtime", "window": 590464}, {"action": "native-value", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "window": 590464}, {"action": "native-window", "owner_window": 524886, "process_id": 2152, "title": "Resonance owned save-default picker", "window": 524952}, {"action": "native-value", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav", "window": 524952}, {"action": "native-window", "owner_window": 655672, "process_id": 2152, "title": "Resonance owned inner setup", "window": 524886}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\music.wav", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "preceding_open_expected": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "preceding_open_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "preceding_open_result": 5100, "product_execution": "NOT_RUN", "production_save_options": {"defaultDir": null, "defaultFile": "music.wav", "style": "wx.FD_SAVE"}, "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "FAIL", "working_directory_before_save": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library"}
+2026-12-03T21:35:02.7618957Z 
+2026-12-03T21:35:02.7689452Z RES05_PICKER_PREFLIGHT_RESULT {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cases": [{"actual": {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 131292, "parent_visible": true, "window": 262456, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "open"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "open", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 131670, "process_id": 6016, "title": "Resonance owned open picker", "window": 131666}, {"action": "native-value", "name": "File name:", "process_id": 6016, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 6016, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "window": 131666}, {"action": "native-window", "owner_window": 262456, "process_id": 6016, "title": "Resonance owned inner setup", "window": 131670}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}, "command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "open", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\open", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\open.json"], "exit": 0, "log": {"bytes": 5286, "git_blob": "7a07c2b884b33f63487d0a7ad465015903fc2bc9", "sha256": "57b798cdab959a02015626cfc2ba5feba6e16c852cfa06a65885e80a564c16fe"}, "mode": "open", "original_report": {"bytes": 3026, "git_blob": "6bc79f6b77397867b65a3589b7bef682435579cf", "sha256": "0bbcbb141c54a3b7d3f47005da59fc9f55d22e2101d1df3c41d60d4e053c2bdc"}, "status": "PASS"}, {"actual": {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 196774, "parent_visible": true, "window": 327992, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "save"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "save", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 197206, "process_id": 7560, "title": "Resonance owned save picker", "window": 197198}, {"action": "native-value", "name": "File name:", "process_id": 7560, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 7560, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "window": 197198}, {"action": "native-window", "owner_window": 327992, "process_id": 7560, "title": "Resonance owned inner setup", "window": 197206}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}, "command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "save", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\save", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\save.json"], "exit": 0, "log": {"bytes": 5474, "git_blob": "56c17bede9b85f0112d82504ee53a10847137a96", "sha256": "4e732f94cbc7b59affec67ce998d164451564e52e22e7e08337280e4e38bd007"}, "mode": "save", "original_report": {"bytes": 3131, "git_blob": "5d71de397d13718685baa7bcdaffd4de677cde41", "sha256": "c20af7b2f9e510c16a1919e0f9692348cf98c55c359b24790ff765c2cbdb06ca"}, "status": "PASS"}, {"actual": {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 262362, "parent_visible": true, "window": 393528, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "folder"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "folder", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 262742, "process_id": 6460, "title": "Resonance owned folder picker", "window": 328402}, {"action": "native-value", "name": "Folder:", "process_id": 6460, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω"}, {"action": "native-space-button", "name": "Select Folder", "process_id": 6460, "window": 328402}, {"action": "native-window", "owner_window": 393528, "process_id": 6460, "title": "Resonance owned inner setup", "window": 262742}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}, "command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "folder", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\folder", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\folder.json"], "exit": 0, "log": {"bytes": 5494, "git_blob": "7b7fbd7163029c28c74906475e07233e1e8d8e34", "sha256": "1bbb382be64b35a0451968d0fa11e3190283b4b10e63ad756f5075d37571a6e1"}, "mode": "folder", "original_report": {"bytes": 2933, "git_blob": "c2095d4c9df0b5075278667daf8e159179049d7b", "sha256": "b5e39723a8a370d7730dab3bc127749f6e235abc5258f0314daa9d866e36b7d4"}, "status": "PASS"}, {"actual": {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "chain_consent_result": 5103, "chain_folder_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω", "chain_folder_result": 5100, "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459230, "parent_visible": true, "window": 459064, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "chain"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "native-show-begin", "label": "folder", "mode": "chain"}, {"event": "native-show-returned", "label": "folder", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω", "result": 5100}, {"event": "native-destroyed", "label": "folder"}, {"event": "native-show-begin", "label": "consent", "mode": "chain"}, {"event": "native-show-returned", "label": "consent", "path": null, "result": 5103}, {"event": "native-destroyed", "label": "consent"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_chain_folder": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω", "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "chain", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 328278, "process_id": 4448, "title": "Resonance owned chain picker", "window": 590356}, {"action": "native-value", "name": "File name:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "window": 590356}, {"action": "native-window", "owner_window": 328278, "process_id": 4448, "title": "Resonance owned chain picker folder", "window": 328432}, {"action": "native-value", "name": "Folder:", "process_id": 4448, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Послідовна папка Ω"}, {"action": "native-space-button", "name": "Select Folder", "process_id": 4448, "window": 328432}, {"action": "native-window", "owner_window": 328278, "process_id": 4448, "title": "Resonance owned chain picker consent", "window": 393920}, {"action": "native-space-button", "name": "Yes", "process_id": 4448, "window": 393920}, {"action": "native-window", "owner_window": 459064, "process_id": 4448, "title": "Resonance owned inner setup", "window": 328278}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}, "command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "chain", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\chain", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\chain.json"], "exit": 0, "log": {"bytes": 10354, "git_blob": "a0cfbcc656102871cb50d1c883a23e90454f6247", "sha256": "38e08d22e0fb77fddfcfb10a69fe5a86d8b03fe8ad15703512b5dc673185b899"}, "mode": "chain", "original_report": {"bytes": 4799, "git_blob": "1e88d05368868def44c5e1fa5d504523bd5d2724", "sha256": "585523ed553a0a1043cc2eefc77a5c165f2c86d0a718cc0a3d09b58ac5bb1f90"}, "status": "PASS"}, {"actual": {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459306, "parent_visible": true, "window": 524600, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "cleanup-file"}, {"event": "intentional-native-picker-failure"}, {"event": "native-show-returned", "label": "first", "path": null, "result": 5101}, {"event": "native-destroyed", "label": "first"}, {"event": "inner-close", "prerequisite": true}, {"event": "inner-show-returned", "result": 5101}, {"event": "inner-destroyed"}, {"event": "outer-close", "prerequisite": true}, {"event": "outer-show-returned", "result": 5101}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-file\\Вхід Ω.zip", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5101, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": true, "mode": "cleanup-file", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 393814, "process_id": 3084, "title": "Resonance owned cleanup-file picker", "window": 459456}], "native_path": null, "native_result": 5101, "native_returned": true, "outer_result": 5101, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}, "command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "cleanup-file", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-file", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\cleanup-file.json"], "exit": 0, "log": {"bytes": 5596, "git_blob": "9983a504e56fb6370f81294886fce15a11db041c", "sha256": "00d7f1385b8cb1fb5b3954847a34e2577f951cfdb1fa7e7edf694d8718d62843"}, "mode": "cleanup-file", "original_report": {"bytes": 2499, "git_blob": "52e16177f8cff34d22024a296c97e56556d16c0e", "sha256": "6e659116dbc84ce1cd53ead6c1b1ca5e210aba623089494106dcdc0daadf6934"}, "status": "PASS"}, {"actual": {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": [], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 459062, "parent_visible": true, "window": 590136, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "first", "mode": "cleanup-folder"}, {"event": "intentional-native-picker-failure"}, {"event": "native-show-returned", "label": "first", "path": null, "result": 5101}, {"event": "native-destroyed", "label": "first"}, {"event": "inner-close", "prerequisite": true}, {"event": "inner-show-returned", "result": 5101}, {"event": "inner-destroyed"}, {"event": "outer-close", "prerequisite": true}, {"event": "outer-show-returned", "result": 5101}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-folder\\ціль Ω", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5101, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": true, "mode": "cleanup-folder", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 459350, "process_id": 780, "title": "Resonance owned cleanup-folder picker", "window": 524928}], "native_path": null, "native_result": 5101, "native_returned": true, "outer_result": 5101, "outer_returned": true, "physical_keyboard": "NOT_RUN", "product_execution": "NOT_RUN", "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "PASS"}, "command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "cleanup-folder", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-folder", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\cleanup-folder.json"], "exit": 0, "log": {"bytes": 5608, "git_blob": "ceac4cdbdfcb8cddbb04ab88185356f79e258b01", "sha256": "7018a375eeb981dc5f18484dfa3da7865a0fbe79004ff874626b4f803e269a77"}, "mode": "cleanup-folder", "original_report": {"bytes": 2502, "git_blob": "ccfac8a6770a5f1ad68d1f9fc62d8f0003d1b3d9", "sha256": "2abd15269cc1f79ef25cdbd68abd1f61b7747deff60ba9694207a213a81649b9"}, "status": "PASS"}, {"actual": {"base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6", "cleanup_finished": true, "errors": ["Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 311, in child\n    require(str(Path(state[\"native_path\"]).resolve(strict=not saving)) == expected,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 35, in require\n    raise AssertionError(message)\nAssertionError: The native picker returned another path.\n"], "events": [{"event": "outer-native-before-show", "owner_enabled": true, "owner_exists": true, "owner_window": 590166, "parent_visible": true, "window": 655672, "window_enabled": true, "window_exists": true}, {"event": "native-show-begin", "label": "preceding-runtime", "mode": "save-default"}, {"event": "native-show-returned", "label": "preceding-runtime", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "result": 5100}, {"event": "native-destroyed", "label": "preceding-runtime"}, {"event": "native-show-begin", "label": "first", "mode": "save-default"}, {"event": "native-show-returned", "label": "first", "path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\music.wav", "result": 5100}, {"event": "native-destroyed", "label": "first"}, {"event": "actual-picker-helper-returned"}, {"event": "inner-show-returned", "result": 5100}, {"event": "inner-destroyed"}, {"event": "outer-show-returned", "result": 5100}, {"event": "outer-destroyed"}, {"event": "main-frame-finish", "inner_returned": true, "native_returned": true, "outer_returned": true}, {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 311, in child\n    require(str(Path(state[\"native_path\"]).resolve(strict=not saving)) == expected,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 35, in require\n    raise AssertionError(message)\nAssertionError: The native picker returned another path.\n"}], "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav", "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "inner_result": 5100, "inner_returned": true, "installer_execution": "NOT_RUN", "intentional_failure_requested": false, "mode": "save-default", "model_execution": "NOT_RUN", "native_actions": [{"action": "native-window", "owner_window": 524886, "process_id": 2152, "title": "Resonance owned save-default picker runtime", "window": 590464}, {"action": "native-value", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "window": 590464}, {"action": "native-window", "owner_window": 524886, "process_id": 2152, "title": "Resonance owned save-default picker", "window": 524952}, {"action": "native-value", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav"}, {"action": "native-return-file-picker", "name": "File name:", "process_id": 2152, "value": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav", "window": 524952}, {"action": "native-window", "owner_window": 655672, "process_id": 2152, "title": "Resonance owned inner setup", "window": 524886}], "native_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\music.wav", "native_result": 5100, "native_returned": true, "outer_result": 5100, "outer_returned": true, "physical_keyboard": "NOT_RUN", "preceding_open_expected": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "preceding_open_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe", "preceding_open_result": 5100, "product_execution": "NOT_RUN", "production_save_options": {"defaultDir": null, "defaultFile": "music.wav", "style": "wx.FD_SAVE"}, "schema": "res05-native-common-picker-case/1", "scope": "synthetic owned native common-dialog helper interactions", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "FAIL", "working_directory_before_save": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library"}, "command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "save-default", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\save-default", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\save-default.json"], "exit": 1, "log": {"bytes": 10628, "git_blob": "511176d6a4c345e18871b3c38664b6f755982850", "sha256": "d19ed6141b5807eba96ef39d25e8076ec48c72e3aa562a4167516cbe9c28a2ab"}, "mode": "save-default", "original_report": {"bytes": 5703, "git_blob": "e0c998f588e4b40db8342bf9a89a1ab75a52e04c", "sha256": "51a5b0180ec98be4e19abbd6622c11d0dd3d277d68f46498bd5559f9c714ab1a"}, "status": "FAIL"}], "comtypes": "1.5.0", "elapsed_seconds": 10.547, "helper": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "helper_after": {"bytes": 63664, "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3", "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"}, "installer_execution": "NOT_RUN", "model_execution": "NOT_RUN", "not_run_cases": [], "physical_keyboard": "NOT_RUN", "platform": "win32", "product_execution": "NOT_RUN", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "schema": "res05-native-common-picker-preflight/1", "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5", "status": "FAIL", "wxpython": "4.2.4"}
+2026-12-03T21:35:02.8080415Z ##[error]Process completed with exit code 1.
+2026-12-03T21:35:02.8247047Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T21:35:02.8247510Z with:
+2026-12-03T21:35:02.8247830Z   name: res05-native-picker-0c72e58294186471a2b5858ef08ad5d52d9c69b5
+2026-12-03T21:35:02.8248228Z   path: carr-library/res05-picker-results/
+2026-12-03T21:35:02.8248578Z   if-no-files-found: error
+2026-12-03T21:35:02.8248829Z   retention-days: 7
+2026-12-03T21:35:02.8249101Z   compression-level: 6
+2026-12-03T21:35:02.8249351Z   overwrite: false
+2026-12-03T21:35:02.8249700Z   include-hidden-files: false
+2026-12-03T21:35:02.8249974Z   archive: true
+2026-12-03T21:35:02.8250187Z env:
+2026-12-03T21:35:02.8250444Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:35:02.8250712Z   PYTHONUTF8: 1
+2026-12-03T21:35:02.8251007Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:35:02.8251490Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T21:35:02.8252044Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:35:02.8252437Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:35:02.8252817Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T21:35:02.8253259Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T21:35:02.8253603Z ##[endgroup]
+2026-12-03T21:35:02.9758773Z With the provided path, there will be 19 files uploaded
+2026-12-03T21:35:02.9763106Z Artifact name is valid!
+2026-12-03T21:35:02.9764426Z Root directory input is valid!
+2026-12-03T21:35:03.2385989Z Uploading artifact: res05-native-picker-0c72e58294186471a2b5858ef08ad5d52d9c69b5.zip
+2026-12-03T21:35:03.2415298Z Beginning upload of artifact content to blob storage
+2026-12-03T21:35:03.5112737Z Uploaded bytes 31828
+2026-12-03T21:35:03.5609425Z Finished uploading artifact content to blob storage!
+2026-12-03T21:35:03.5610238Z SHA256 digest of uploaded artifact is d79e37cc18826ba78b54e068f6c7d272b29f4d5734064709c3215b9fe4c492c7
+2026-12-03T21:35:03.5610932Z Finalizing artifact upload
+2026-12-03T21:35:03.9836208Z Artifact res05-native-picker-0c72e58294186471a2b5858ef08ad5d52d9c69b5 successfully finalized. Artifact ID 15774003612
+2026-12-03T21:35:03.9837162Z Artifact res05-native-picker-0c72e58294186471a2b5858ef08ad5d52d9c69b5 has been successfully uploaded! Final size is 31828 bytes. Artifact ID is 15774003612
+2026-12-03T21:35:03.9840842Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47207108696/artifacts/15774003612
+2026-12-03T21:35:04.0114317Z Post job cleanup.
+2026-12-03T21:35:04.1630485Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T21:35:04.1859319Z git version 2.56.1.windows.1
+2026-12-03T21:35:04.1902334Z Temporarily overriding HOME='D:\a\_temp\95a7a8e6-4b82-439f-8839-02c98cd963a3' before making global git config changes
+2026-12-03T21:35:04.1903409Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T21:35:04.1911207Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T21:35:04.2155704Z Removing SSH command configuration
+2026-12-03T21:35:04.2164641Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:35:04.2435111Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T21:35:04.6776912Z Removing HTTP extra header
+2026-12-03T21:35:04.6784474Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:35:04.7032315Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T21:35:05.1462247Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:35:05.1470859Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:35:05.1717616Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T21:35:05.6481738Z Cleaning up orphan processes

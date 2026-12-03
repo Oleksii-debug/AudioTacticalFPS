@@ -1,0 +1,393 @@
+{
+  "schema": "res05-production-save-native-comparison/1",
+  "status": "FIX_CONFIRMED_FOR_NATIVE_PICKER_SCOPE",
+  "recorded_at_utc": "2026-12-03T21:45:04.902713+00:00",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6",
+  "terminal_api_blob": "8d8e25fdf282da7f7e130a436c6cd3caa5d29b73",
+  "comparison": [
+    {
+      "label": "baseline",
+      "source_commit": "0c72e58294186471a2b5858ef08ad5d52d9c69b5",
+      "run_id": 47207108696,
+      "run_attempt": 1,
+      "job_id": 144614223024,
+      "job_conclusion": "failure",
+      "started_at": "2026-12-03T21:33:58Z",
+      "completed_at": "2026-12-03T21:35:07Z",
+      "status": "FAIL",
+      "elapsed_seconds": 10.547,
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "wxpython": "4.2.4",
+        "comtypes": "1.5.0",
+        "platform": "win32"
+      },
+      "raw": {
+        "name": "baseline-original.log",
+        "bytes": 170096,
+        "git_blob": "cc804ca1ca02a20410a3b40a6a46c0e8076e9e61",
+        "sha256": "8de1e9e784ef1fd84b878b947ee45847a249073db50d47b5804a513b3a568496"
+      },
+      "full_aggregate_report": {
+        "name": "baseline-original.json",
+        "bytes": 26929,
+        "git_blob": "11141b4ad20ed770acffaaad30687c75181ecf9b",
+        "sha256": "3e79f6ba2aa51c8b9597f07607088e5cd90654512324c9d09f7263be914d2be1"
+      },
+      "aggregate_matches_original_stdout": true,
+      "all_seven_child_report_byte_hashes_match": true,
+      "helper_before": {
+        "bytes": 63664,
+        "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+        "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"
+      },
+      "helper_after": {
+        "bytes": 63664,
+        "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+        "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d"
+      },
+      "cases": [
+        {
+          "mode": "open",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 3026,
+            "git_blob": "6bc79f6b77397867b65a3589b7bef682435579cf",
+            "sha256": "0bbcbb141c54a3b7d3f47005da59fc9f55d22e2101d1df3c41d60d4e053c2bdc"
+          }
+        },
+        {
+          "mode": "save",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 3131,
+            "git_blob": "5d71de397d13718685baa7bcdaffd4de677cde41",
+            "sha256": "c20af7b2f9e510c16a1919e0f9692348cf98c55c359b24790ff765c2cbdb06ca"
+          }
+        },
+        {
+          "mode": "folder",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 2933,
+            "git_blob": "c2095d4c9df0b5075278667daf8e159179049d7b",
+            "sha256": "b5e39723a8a370d7730dab3bc127749f6e235abc5258f0314daa9d866e36b7d4"
+          }
+        },
+        {
+          "mode": "chain",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 4799,
+            "git_blob": "1e88d05368868def44c5e1fa5d504523bd5d2724",
+            "sha256": "585523ed553a0a1043cc2eefc77a5c165f2c86d0a718cc0a3d09b58ac5bb1f90"
+          }
+        },
+        {
+          "mode": "cleanup-file",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-file\\Вхід Ω.zip",
+          "actual_GetPath": null,
+          "native_result": 5101,
+          "original_report": {
+            "bytes": 2499,
+            "git_blob": "52e16177f8cff34d22024a296c97e56556d16c0e",
+            "sha256": "6e659116dbc84ce1cd53ead6c1b1ca5e210aba623089494106dcdc0daadf6934"
+          }
+        },
+        {
+          "mode": "cleanup-folder",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-folder\\ціль Ω",
+          "actual_GetPath": null,
+          "native_result": 5101,
+          "original_report": {
+            "bytes": 2502,
+            "git_blob": "ccfac8a6770a5f1ad68d1f9fc62d8f0003d1b3d9",
+            "sha256": "2abd15269cc1f79ef25cdbd68abd1f61b7747deff60ba9694207a213a81649b9"
+          }
+        },
+        {
+          "mode": "save-default",
+          "status": "FAIL",
+          "exit": 1,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\music.wav",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 5703,
+            "git_blob": "e0c998f588e4b40db8342bf9a89a1ab75a52e04c",
+            "sha256": "51a5b0180ec98be4e19abbd6622c11d0dd3d277d68f46498bd5559f9c714ab1a"
+          }
+        }
+      ],
+      "source_contract_modules": [
+        {
+          "module": "tests/audio/test_musicgen_setup.py",
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "scripts/test_madlad_diagnostic.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "source_contract_cases": 121,
+      "native_case_counts": {
+        "pass": 6,
+        "fail": 1,
+        "not_run": 0
+      },
+      "production_save_options": {
+        "defaultDir": null,
+        "defaultFile": "music.wav",
+        "style": "wx.FD_SAVE"
+      },
+      "preceding_open_expected": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe",
+      "preceding_open_actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe",
+      "errors": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 311, in child\n    require(str(Path(state[\"native_path\"]).resolve(strict=not saving)) == expected,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 35, in require\n    raise AssertionError(message)\nAssertionError: The native picker returned another path.\n"
+      ],
+      "evidence_artifact": {
+        "id": 15774003612,
+        "node_id": "MDg6QXJ0aWZhY3QxNTc3NDAwMzYxMg==",
+        "name": "res05-native-picker-0c72e58294186471a2b5858ef08ad5d52d9c69b5",
+        "size_in_bytes": 31828,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15774003612",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15774003612/zip",
+        "expired": false,
+        "digest": "sha256:d79e37cc18826ba78b54e068f6c7d272b29f4d5734064709c3215b9fe4c492c7",
+        "created_at": "2026-12-03T21:35:03Z",
+        "updated_at": "2026-12-03T21:35:03Z",
+        "expires_at": "2026-12-10T21:35:02Z",
+        "workflow_run": {
+          "id": 47207108696,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "diagnostics/res05-native-picker-20261203-0f16",
+          "head_sha": "0c72e58294186471a2b5858ef08ad5d52d9c69b5"
+        }
+      }
+    },
+    {
+      "label": "fixed",
+      "source_commit": "c181e6591afadea208b5eb9d21d3bbf52cddeb8d",
+      "run_id": 47207233621,
+      "run_attempt": 1,
+      "job_id": 144614675439,
+      "job_conclusion": "success",
+      "started_at": "2026-12-03T21:34:04Z",
+      "completed_at": "2026-12-03T21:34:59Z",
+      "status": "PASS",
+      "elapsed_seconds": 6.891,
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "wxpython": "4.2.4",
+        "comtypes": "1.5.0",
+        "platform": "win32"
+      },
+      "raw": {
+        "name": "fixed-original.log",
+        "bytes": 177406,
+        "git_blob": "a62be1b3503a69bb4f8aa3f53d507d5349c049f6",
+        "sha256": "1750a9b6f0c2d8d1c291b1774b13ed81875355b297b0e2d58da90f55d223b572"
+      },
+      "full_aggregate_report": {
+        "name": "fixed-original.json",
+        "bytes": 26620,
+        "git_blob": "1cdaaa1a6941851f57b7d85d4b6fc1b1d0e4a674",
+        "sha256": "b81b565f3292a203b502e92428afeebca68c2b2b1ba85f67ab030457d3eb2987"
+      },
+      "aggregate_matches_original_stdout": true,
+      "all_seven_child_report_byte_hashes_match": true,
+      "helper_before": {
+        "bytes": 66411,
+        "git_blob": "92e97d2d438e6529a01ae99fd4310945bed5c60e",
+        "sha256": "4266dc78b0d2f61fdcbb8de749e4f2aafae86711e7dc7def5d9acec17aa3d5fd"
+      },
+      "helper_after": {
+        "bytes": 66411,
+        "git_blob": "92e97d2d438e6529a01ae99fd4310945bed5c60e",
+        "sha256": "4266dc78b0d2f61fdcbb8de749e4f2aafae86711e7dc7def5d9acec17aa3d5fd"
+      },
+      "cases": [
+        {
+          "mode": "open",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\open\\Вхід Ω.zip",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 3026,
+            "git_blob": "5887641e696f1eb25124739a312b6b6a5142558d",
+            "sha256": "6f25a797020bae89d88ae0fc7bce000c0c34bae34ff09f2097b9e31ca3b28dd3"
+          }
+        },
+        {
+          "mode": "save",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\save\\Новий результат Ω.wav",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 3544,
+            "git_blob": "45f06a7979f28fc8ce3545beb819a47b56714884",
+            "sha256": "e981c8205889ffd69aec5d5f9ebc4624a683c35ddaecc856166df21776c399c9"
+          }
+        },
+        {
+          "mode": "folder",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\folder\\ціль Ω",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 2933,
+            "git_blob": "c4a6a0664ca09ab3be28318b346cf24d320fdce9",
+            "sha256": "3d7633d819dc27b4b0c6cf33c3e14e13ddad3e39d33255c1f2c66cc6b6ffa815"
+          }
+        },
+        {
+          "mode": "chain",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\chain\\Вхід Ω.zip",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 4800,
+            "git_blob": "d099666bb8a4831823e8eae20f9d0f0e6734fc5e",
+            "sha256": "d6987535e82fc4dd2d60c358816502f67b73b9f6ebb7d6c48d269a24f5d344d8"
+          }
+        },
+        {
+          "mode": "cleanup-file",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-file\\Вхід Ω.zip",
+          "actual_GetPath": null,
+          "native_result": 5101,
+          "original_report": {
+            "bytes": 2499,
+            "git_blob": "e54c3c395e2f318d682cf3e6001f06266d14eb46",
+            "sha256": "2fe79943985a0028bec937464d20c8094f45b9ae02187b1aa034f09d013f063c"
+          }
+        },
+        {
+          "mode": "cleanup-folder",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-folder\\ціль Ω",
+          "actual_GetPath": null,
+          "native_result": 5101,
+          "original_report": {
+            "bytes": 2503,
+            "git_blob": "5429948bbd88e510f168f59dc43157c90be705b9",
+            "sha256": "d8d646d9f7d07761779386b14873f64854bfcf8d94e1d24058feb4acd47cad1d"
+          }
+        },
+        {
+          "mode": "save-default",
+          "status": "PASS",
+          "exit": 0,
+          "expected_path": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav",
+          "actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\requested outputs Ω\\relocated-musicgen.wav",
+          "native_result": 5100,
+          "original_report": {
+            "bytes": 5143,
+            "git_blob": "7d3332d50f8b6f385834496cf1d57a849868bc92",
+            "sha256": "a3d614b66438950017d43106ba40358c46a64549cc0f4f1e7493437a6cc099e4"
+          }
+        }
+      ],
+      "source_contract_modules": [
+        {
+          "module": "tests/audio/test_musicgen_setup.py",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "scripts/test_madlad_diagnostic.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "source_contract_cases": 136,
+      "native_case_counts": {
+        "pass": 7,
+        "fail": 0,
+        "not_run": 0
+      },
+      "production_save_options": {
+        "defaultDir": null,
+        "defaultFile": "music.wav",
+        "style": "wx.FD_SAVE"
+      },
+      "preceding_open_expected": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe",
+      "preceding_open_actual_GetPath": "D:\\a\\_temp\\res05-native-picker-preflight\\save-default\\runtime\\ffmpeg.exe",
+      "errors": [],
+      "evidence_artifact": {
+        "id": 15776138421,
+        "node_id": "MDg6QXJ0aWZhY3QxNTc3NjEzODQyMQ==",
+        "name": "res05-native-picker-c181e6591afadea208b5eb9d21d3bbf52cddeb8d",
+        "size_in_bytes": 31725,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15776138421",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15776138421/zip",
+        "expired": false,
+        "digest": "sha256:afa304a649e5bbd2e557a38b1ce0566e034372f2abe28bd6bfc5812d80b35047",
+        "created_at": "2026-12-03T21:34:56Z",
+        "updated_at": "2026-12-03T21:34:56Z",
+        "expires_at": "2026-12-10T21:34:55Z",
+        "workflow_run": {
+          "id": 47207233621,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "diagnostics/res05-native-picker-20261203-0f16",
+          "head_sha": "c181e6591afadea208b5eb9d21d3bbf52cddeb8d"
+        }
+      }
+    }
+  ],
+  "conclusion": "The original helper reproduced the production prefilled Save path failure; the reviewed Save-only native keyboard entry returned the exact requested path with all seven real picker/lifecycle modes passing. All original reports and original failure are retained.",
+  "boundaries": {
+    "source_contract_cases_and_native_modes_are_separate_counts": true,
+    "model_execution": "NOT_RUN",
+    "product_execution": "NOT_RUN",
+    "installer_execution": "NOT_RUN",
+    "full_installed_musicgen": "PENDING_NEW_FULL_GATE",
+    "artifact_binary_download": "NOT_RUN",
+    "no_new_execution_for_this_comparison": true,
+    "no_source_ref_or_run_changes": true
+  }
+}

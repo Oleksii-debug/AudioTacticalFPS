@@ -1,0 +1,153 @@
+{
+  "schema": "resonance-final-source-map/1",
+  "source_commit": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+  "source_tree": "571f9b0ba28b9fa0c6c12b9218dad0703fc916b0",
+  "product_tree": "5016617b7c9103f840161f0f2b047c3a60bafcda",
+  "parent": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6",
+  "branch": "resonance/res02-complete-final-20261203-0f16",
+  "branch_previous": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6",
+  "leaf_count": 3189,
+  "recursive_entries": 3323,
+  "delta": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+      "after": "c97830c82f13d05192a455168b52831758dbbb15",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "before": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+      "after": "92e97d2d438e6529a01ae99fd4310945bed5c60e",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "before": "4c701ef8661de5440b780b72cb437c8f5d75da5d",
+      "after": "2e68b238ab3a68868b0cd2fb11ffcf6f4c93b659",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "workflow_pins": {
+    ".github/workflows/carr-windows.yml": "c97830c82f13d05192a455168b52831758dbbb15",
+    ".github/workflows/res02-actual-nvda.yml": "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+    ".github/workflows/res02-installed-ukrainian-voices.yml": "29084e0b170f42643052da62a725955e8810b586",
+    ".github/workflows/res11-bibliographic-edition-runtime.yml": "216b8cbd882510ecdcd2434213e85db2ce1dfb94"
+  },
+  "review": {
+    "production_bytes_unchanged": true,
+    "windows_recipe_bytes_unchanged": true,
+    "apt_independent_review": "f0c29066f532a1ff80ad8ef47ca0ccb0c3e40c0d",
+    "save_independent_review": "073e6acda5e4a89a11ba5ffb6179f85d30b877ee",
+    "native_preflight": "REAL_BASELINE_FAILURE_AND_CORRECTED_PASS"
+  },
+  "local_qualification": {
+    "proof": "383cc39744eca1a921b8e78298db2e21b58b68fd",
+    "passed": 90,
+    "failed": 0,
+    "skipped": 0,
+    "original_cases_retained": 75,
+    "new_cases": 15
+  },
+  "native_preflight": {
+    "source": "c181e6591afadea208b5eb9d21d3bbf52cddeb8d",
+    "run": 47207233621,
+    "job": 144614675439,
+    "attempt": 1,
+    "status": "SUCCESS",
+    "original_log": "a62be1b3503a69bb4f8aa3f53d507d5349c049f6",
+    "original_report": "1cdaaa1a6941851f57b7d85d4b6fc1b1d0e4a674",
+    "native_cases": 7,
+    "actual_source_contracts": {
+      "musicgen": 90,
+      "madlad_diagnostics": 46,
+      "whole_modules": 2,
+      "unique_total": 136,
+      "failed": 0,
+      "skipped": 0
+    },
+    "baseline": {
+      "source": "0c72e58294186471a2b5858ef08ad5d52d9c69b5",
+      "run": 47207108696,
+      "job": 144614223024,
+      "original_log": "cc804ca1ca02a20410a3b40a6a46c0e8076e9e61",
+      "original_report": "11141b4ad20ed770acffaaad30687c75181ecf9b",
+      "status": "FAIL",
+      "prior_native_cases_passed": 6,
+      "default_save_case": "FAIL_WRONG_NATIVE_GETPATH"
+    },
+    "independent_comparison": "aaf04535cf0385565427acdeb378505bd147f2e2",
+    "terminal_original_api": "8d8e25fdf282da7f7e130a436c6cd3caa5d29b73",
+    "source_independent_review": "965aefc442365db5fd085c47252fd29c3b128399"
+  },
+  "public_runs": {
+    "nvda": 47208709424,
+    "carr": 47208709405,
+    "editions": 47208709438,
+    "voices": 47208709393
+  },
+  "registration_jobs": {
+    "carr": [
+      {
+        "id": 144620061013,
+        "name": "Linux / portable shared state and process boundaries"
+      },
+      {
+        "id": 144620061532,
+        "name": "Windows x64 / complete semantic, OCR and native installer delivery"
+      },
+      {
+        "id": 144620061682,
+        "name": "Windows x64 / native commands and draft recovery"
+      },
+      {
+        "id": 144620061684,
+        "name": "Windows x64 / CPython 3.11 / integrated desktop"
+      }
+    ],
+    "nvda": [
+      {
+        "id": 144619991912,
+        "name": "Actual NVDA with en application"
+      },
+      {
+        "id": 144619992631,
+        "name": "Actual NVDA with uk application"
+      }
+    ],
+    "voices": [
+      {
+        "id": 144619991004,
+        "name": "Windows installed setup, three actual Piper voices and reader cursor"
+      }
+    ],
+    "editions": [
+      {
+        "id": 144619992572,
+        "name": "windows-runtime"
+      }
+    ]
+  },
+  "registration_blobs": {
+    "run_response": "e5f379106173a5fb04eeb5b0f49437814e95acef",
+    "job_responses": "71b3b35f088fba68c836e463369ce32ccc3e785c"
+  },
+  "receiver_sources": {
+    "offline": "ea677e6c9a7e3267b541fb171963436349790749",
+    "wrapper": "91157cbed3ade6c1514db0233ffdddc979cf093f",
+    "workflow": "9dffe3dedf9aec652eab1ab39cef91930d07abde",
+    "author_review": "4612e5ee0f7f8a6444e35b84ce1ba0f5c1da6643",
+    "execution": "NOT_RUN"
+  },
+  "artifact_binding": null,
+  "core_manifest_sha256": null,
+  "private_join": null,
+  "owner_bundle": null,
+  "published": true,
+  "published_readback_utc": "2026-12-03T21:38:06.106Z",
+  "initial_publication_blob": "c7b31717ad77e3c0c4a0a58652138ed5218ec805",
+  "recorded_at_utc": "2026-12-03T21:44:43.919703+00:00"
+}

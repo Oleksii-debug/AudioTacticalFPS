@@ -1,0 +1,72 @@
+{
+  "schema": "portable-system-tools-source-check/1",
+  "status": "SOURCE_CHECKS_PASS",
+  "base_source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6",
+  "path": ".github/workflows/carr-windows.yml",
+  "baseline": {
+    "bytes": 224234,
+    "sha256": "6575e5c87b755b02c2dc754c3cfa8e6b9659a84978b4f18614a3bf93960ec089",
+    "git_blob": "a7b72d9f094836e32c859cf873f36939a2d8379f"
+  },
+  "candidate": {
+    "bytes": 225043,
+    "sha256": "f8210aedfafc56cba9898134bff21969ca21770c30d3a1452207c2669ac59fa2",
+    "git_blob": "c97830c82f13d05192a455168b52831758dbbb15"
+  },
+  "changed_step_index": 2,
+  "whole_job_limit_minutes": 25,
+  "new_acquisition_step_limit_minutes": 5,
+  "checks": {
+    "yaml_parse": true,
+    "bash_syntax": true,
+    "exact_single_step_delta": true,
+    "all_windows_jobs_byte_unchanged": true,
+    "all_other_yaml_data_unchanged": true,
+    "same_four_requested_packages": true,
+    "old_tool_version_checks_retained": true,
+    "ffprobe_and_english_inventory_added": true,
+    "exact_azure_filter_preserves_official_and_decoy_rows": true,
+    "missing_official_fallback_refuses": true,
+    "git_diff_check": true
+  },
+  "execution": {
+    "apt_network": "NOT_RUN",
+    "packages_install": "NOT_RUN",
+    "full_portable": "NOT_RUN",
+    "windows": "NOT_RUN"
+  },
+  "evidence": {
+    "original_raw_blob": "c0f659a836d8e95c40e55fc2e346d97c62878883",
+    "original_outcome_blob": "fee47a7c433ec737558bfc404cab156d34caad2f",
+    "runner_mirror_configuration_blob": "7821a5f5091fc9680d58016664c66f12b1d84041"
+  },
+  "strategy": "Retain the same four Ubuntu packages and all source tests. Remove only the literal Azure mirror row when the existing official Ubuntu archive fallback is present. Preserve suites and archive signatures; bound retries/idle time and the provisioning step, without increasing the whole-job deadline.",
+  "original_failure": {
+    "all_four_packages_new": true,
+    "additional_packages_total": 95,
+    "download_bytes_printed": "98.2 MB",
+    "download_elapsed_printed": "24min 7s",
+    "download_rate_printed": "67.9 kB/s",
+    "apt_success": true,
+    "source_phase_cancelled": true
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/configure-apt-sources.sh",
+      "note": "Git blob identity (not commit): 7821a5f5091fc9680d58016664c66f12b1d84041; read via GitHub file API at main. Azure priority1, official archive HTTPS priority2, security HTTPS priority3."
+    },
+    {
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/apt-transport-mirror.1.html",
+      "note": "Mirror priority order and fallback semantics; no package or signature bypass."
+    },
+    {
+      "url": "https://manpages.ubuntu.com/manpages/noble/man5/apt.conf.5.html",
+      "note": "Acquire::Retries controls failed-file retries."
+    },
+    {
+      "url": "https://manpages.ubuntu.com/manpages/xenial/man5/apt.conf.5.html",
+      "note": "HTTP transport Timeout applies to connection and data timeouts; overall step cap also bounds slow continuous downloads."
+    }
+  ],
+  "delta_blob": "4ae5f005209c180ddd2e5bae56b3381b64f6977f"
+}

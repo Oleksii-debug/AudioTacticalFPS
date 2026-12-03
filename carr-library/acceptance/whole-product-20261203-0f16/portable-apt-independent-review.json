@@ -1,0 +1,27 @@
+{
+  "schema": "portable-apt-independent-source-review/1",
+  "reviewer": "root",
+  "status": "APPROVED_SOURCE_ONLY",
+  "baseline_blob": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+  "candidate_blob": "c97830c82f13d05192a455168b52831758dbbb15",
+  "reviewed_original_outcome": "fee47a7c433ec737558bfc404cab156d34caad2f",
+  "reviewed_original_raw": "c0f659a836d8e95c40e55fc2e346d97c62878883",
+  "primary_runner_mirror_source": "actions/runner-images@blob7821a5f5091fc9680d58016664c66f12b1d84041",
+  "checks": {
+    "exact_one_step_byte_reversal": true,
+    "all_other_yaml_data_identical": true,
+    "all_windows_jobs_and_core_recipe_bytes_identical": true,
+    "same_four_packages_and_original_version_checks": true,
+    "bash_syntax": true,
+    "job_deadline_25_minutes_preserved": true,
+    "provisioning_deadline_5_minutes": true,
+    "only_exact_azure_mirror_row_removed_after_official_fallback_guard": true,
+    "ubuntu_signature_and_suite_configuration_untouched": true,
+    "all_test_steps_and_assertions_preserved": true
+  },
+  "limits": {
+    "actual_new_mirror_network": "NOT_RUN",
+    "actual_portable_suite": "NOT_RUN",
+    "source_only_proof": "Does not assert changed network throughput or passed complete CI"
+  }
+}

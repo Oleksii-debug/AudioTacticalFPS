@@ -1,0 +1,30 @@
+diff --git a/.github/workflows/carr-windows.yml b/.github/workflows/carr-windows.yml
+index a7b72d9..c97830c 100644
+--- a/.github/workflows/carr-windows.yml
++++ b/.github/workflows/carr-windows.yml
+@@ -1785,13 +1785,23 @@ jobs:
+         with:
+           python-version: '3.11'
+       - name: Install the actual local speech and conversion tools required by portable acceptance
++        timeout-minutes: 5
+         run: |
+           set -euo pipefail
+-          sudo apt-get update -qq
+-          sudo apt-get install -y --no-install-recommends ffmpeg pandoc tesseract-ocr tesseract-ocr-eng
++          # The hosted Azure mirror consumed almost the complete job budget.
++          # Use its existing official fallback without changing Ubuntu trust or suites.
++          if [ -f /etc/apt/apt-mirrors.txt ] && grep -Eq '^http://azure\.archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)' /etc/apt/apt-mirrors.txt; then
++            grep -Eq '^https?://archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)' /etc/apt/apt-mirrors.txt
++            sudo sed -i -E '\#^http://azure\.archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)#d' /etc/apt/apt-mirrors.txt
++          fi
++          apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
++          sudo apt-get "${apt_network[@]}" update -qq
++          sudo apt-get "${apt_network[@]}" install -y --no-install-recommends ffmpeg pandoc tesseract-ocr tesseract-ocr-eng
+           ffmpeg -hide_banner -version
++          ffprobe -hide_banner -version
+           pandoc --version
+           tesseract --version
++          tesseract --list-langs | grep -Fx eng
+       - name: Install the existing portable dependency profile and record source identity
+         run: |
+           set -euo pipefail

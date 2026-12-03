@@ -1,0 +1,36 @@
+{
+  "schema": "res05-save-default-native-preflight-independent-review/1",
+  "verdict": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "checks": {
+    "baseline_blob": "4b4d2155d0197a2fd90116d26b7b5b624a54a7a9",
+    "candidate_blob": "ba61d52ab93fb690ea1b4bb4ead4001af4435bac",
+    "anchored_changes": 7,
+    "full_reverse_byte_equal": true,
+    "old_require_calls_preserved": 23,
+    "new_require_calls": 24,
+    "old_modes_preserved": 6,
+    "new_modes": 7,
+    "probe_pin": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+    "source_pin": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6"
+  },
+  "workflow_blob": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+  "findings": [
+    "Full ba61 source read; exact seven anchored reversals reproduce the entire 4b4 baseline.",
+    "The first six actual modes, exact GetPath predicate, native cancellation/unwind predicates, fail-fast behavior and child/GUI/whole-job budgets are unchanged.",
+    "The seventh mode creates only owned synthetic files: never-executed runtime/ffmpeg.exe and a distinct existing requested outputs Ω directory.",
+    "The same exact helper performs real preceding Open and verifies the returned file, then real Save uses production FD_SAVE, wildcard PCM WAV (*.wav)|*.wav, defaultFile music.wav and no defaultDir.",
+    "The exact requested relocated-musicgen.wav path must equal the real native GetPath after ID_OK. Selecting the default music.wav is rejected. Path selection itself must not create an output.",
+    "COM first-import remains on the GUI thread; observer owns MTA UIA controls. The visible root/owned nested dialogs and failure cleanup are unchanged.",
+    "The unchanged workflow executes both complete source modules through ci_check without a stale hardcoded case total; native preflight preserves job failure if source contracts fail."
+  ],
+  "source_scope": "Production-shaped native dialog reproduction only. This baseline binds the original fa871 helper; a fixed run requires its own exact source/helper pin.",
+  "execution_by_reviewer": {
+    "compile": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native": "NOT_RUN",
+    "models": "NOT_RUN",
+    "installer": "NOT_RUN"
+  },
+  "refs_or_runs_changed": "NONE"
+}

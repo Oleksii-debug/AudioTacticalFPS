@@ -1,0 +1,78 @@
+{
+  "schema": "res05-native-save-filename-independent-review/1",
+  "verdict": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "baseline": {
+    "probe": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+    "tests": "4c701ef8661de5440b780b72cb437c8f5d75da5d"
+  },
+  "candidate": {
+    "probe": {
+      "blob": "92e97d2d438e6529a01ae99fd4310945bed5c60e",
+      "bytes": 66411,
+      "sha256": "4266dc78b0d2f61fdcbb8de749e4f2aafae86711e7dc7def5d9acec17aa3d5fd"
+    },
+    "tests": {
+      "blob": "2e68b238ab3a68868b0cd2fb11ffcf6f4c93b659",
+      "bytes": 68407,
+      "sha256": "d894f89838cbbdd25ba7afb5a9e0e34fa95eeb2dafcee5ec15de8728faefc0a2"
+    }
+  },
+  "machine_checks": {
+    "probe": {
+      "blob": "92e97d2d438e6529a01ae99fd4310945bed5c60e",
+      "bytes": 66411,
+      "sha256": "4266dc78b0d2f61fdcbb8de749e4f2aafae86711e7dc7def5d9acec17aa3d5fd"
+    },
+    "tests": {
+      "blob": "2e68b238ab3a68868b0cd2fb11ffcf6f4c93b659",
+      "bytes": 68407,
+      "sha256": "d894f89838cbbdd25ba7afb5a9e0e34fa95eeb2dafcee5ec15de8728faefc0a2"
+    },
+    "probe_reverse_exact": true,
+    "probe_anchored_changes": 3,
+    "old_test_functions_and_decorators_byte_exact": 49,
+    "test_fixture_only_delta_and_exact_old_prefix": true,
+    "new_test_cases": {
+      "test_musicgen_open_does_not_use_save_filename_clear_or_unicode_input": 1,
+      "test_musicgen_save_rechecks_owned_target_after_clearing_before_unicode_input": 7,
+      "test_musicgen_save_refuses_incomplete_unicode_batch_without_enter": 2,
+      "test_musicgen_save_refuses_uncleared_filename_before_unicode_input": 1,
+      "test_musicgen_save_replaces_prefilled_filename_through_native_keyboard": 2,
+      "test_musicgen_save_waits_for_exact_committed_text_under_same_focus_guard": 2
+    },
+    "new_total_cases": 90,
+    "tests_executed_by_reviewer": false
+  },
+  "source_findings": [
+    "Only save=True requests the new Unicode input block; Open and Folder behavior is unchanged.",
+    "Full reverse of the three anchored probe changes reproduces the baseline byte-for-byte. Existing phase/parent budgets and all following output-path/generation/receipt/cleanup guards are unchanged.",
+    "UTF-16LE units including surrogate pairs use wVk=0, flags 4/6, existing 40-byte INPUT layout and exact SendInput count.",
+    "Exact owned PID/HWND, current foreground PID/HWND, keyboard focus, visibility, enabled controls/window and writable Value pattern are checked before input, after clearing, and during bounded exact-value readback.",
+    "Zero or partial input aborts before Enter; no alternate output/default filename is accepted; active picker remains tracked for cleanup.",
+    "All 49 existing test function bodies and decorators remain exact. Only native boundary fixture additions plus six new functions/15 parameter cases were added."
+  ],
+  "primary_api_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-keybdinput",
+      "finding": "Unicode requires wVk=0 and only combines with KEYUP; VK_PACKET is translated into WM_CHAR during subsequent message processing."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput",
+      "finding": "Return count means events inserted, so separate bounded readback is necessary before acceptance."
+    }
+  ],
+  "original_failure": {
+    "source": "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6",
+    "original_generation_log": "eff761e4f240592003e715f28449633c17f676ec",
+    "mechanism": "UNDETERMINED_FROM_ORIGINAL_TRACE"
+  },
+  "author_test_evidence_blob": "383cc39744eca1a921b8e78298db2e21b58b68fd",
+  "reviewer_execution": {
+    "compile": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native": "NOT_RUN",
+    "models": "NOT_RUN"
+  },
+  "refs_or_runs_changed": "NONE"
+}
