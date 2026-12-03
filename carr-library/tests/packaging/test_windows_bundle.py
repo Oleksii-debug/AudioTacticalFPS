@@ -108,6 +108,33 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertEqual(plan.count(b"--find-links file:///"), 2)
         installer.verify(root)
 
+    def test_local_model_setup_and_start_have_complete_sealed_source_closure(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            name: ROOT / "packaging" / name
+            for name in ("SetupLocalModel.cmd", "StartLocalModel.cmd")
+        }
+        expected.update({name: ROOT / "docs" / name
+                         for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt")})
+        expected["tools/qwen-setup/setup_local_model.py"] = ROOT / "packaging/setup_local_model.py"
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN_LICENSE.txt", "QWEN_MODEL_CARD.md"):
+            expected["tools/qwen-setup/" + name] = ROOT / "packaging/qwen-setup" / name
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        self.assertEqual({name for name in manifest if name.startswith("tools/qwen-setup/")},
+                         {name for name in expected if name.startswith("tools/qwen-setup/")})
+        self.assertFalse(any(name.endswith(".gguf") for name in manifest))
+        self.assertFalse(any(name.endswith("llama-server.exe") for name in manifest))
+        helper = self.output / "tools/qwen-setup/source-lock.json"
+        helper.write_bytes(helper.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
     def test_actual_sealed_builder_manifest_reaches_native_installation_checks(self):
         # Build and verify the real bundle format with public synthetic wheels.
         # Only extension loading is substituted; the manifest is never filtered,
