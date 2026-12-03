@@ -13,7 +13,7 @@ from hashlib import sha256
 import importlib.metadata
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import shutil
 import socket
@@ -43,6 +43,123 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+SCREAM_COMMIT = 'aa11ca9127c52dbd84879547ce6609b4ba02522a'
+SCREAM_PINS = {
+    'Install/driver/x64/Scream.inf': (2467, 'fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c'),
+    'Install/driver/x64/Scream.sys': (37592, '2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1'),
+    'Install/driver/x64/scream.cat': (7270, '7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737'),
+    'LICENSE': (2667, '474efa5ba118453c1f35231db3c3b351f7fbf3575aed105263ddb4e82f8a72b4'),
+}
+
+
+def _receipt_text(value):
+    return type(value) is str and bool(value.strip()) and '\x00' not in value
+
+
+def _receipt_hex(value, length):
+    return type(value) is str and re.fullmatch(r'[0-9a-fA-F]{' + str(length) + r'}', value) is not None
+
+
+def _local_windows_path(value):
+    require(_receipt_text(value), 'A prerequisite path is missing.')
+    path = PureWindowsPath(value)
+    require(path.is_absolute() and re.fullmatch(r'[A-Za-z]:', path.drive) is not None
+            and '..' not in path.parts, 'A prerequisite path must be a local absolute Windows path.')
+    return path
+
+
+def validate_devcon_receipt(devcon, work):
+    """Validate observed provenance; native Authenticode qualification is in PowerShell."""
+    require(type(devcon) is dict and type(devcon.get('schema')) is int
+            and devcon.get('schema') == 1 and devcon.get('selection') == 'installed_wdk_x64',
+            'The audio endpoint must identify the installed WDK DevCon used.')
+    observations = []
+    for phase in ('source', 'copied', 'used'):
+        item = devcon.get(phase)
+        require(type(item) is dict and type(item.get('bytes')) is int
+                and 64 <= item['bytes'] <= 16 * 1024 * 1024 and _receipt_hex(item.get('sha256'), 64)
+                and item.get('machine') == 'x64'
+                and type(item.get('original_filename')) is str
+                and item['original_filename'].lower() == 'devcon.exe'
+                and _receipt_text(item.get('file_version')) and _receipt_text(item.get('product_version')),
+                'DevCon provenance has missing or invalid executable identity.')
+        signature = item.get('signature')
+        require(type(signature) is dict and signature.get('status') == 'Valid'
+                and signature.get('signature_type') in ('Authenticode', 'Catalog')
+                and signature.get('organization') == 'Microsoft Corporation'
+                and _receipt_text(signature.get('subject')) and _receipt_text(signature.get('issuer'))
+                and _receipt_hex(signature.get('thumbprint'), 40),
+                'DevCon provenance lacks an ordinary valid Microsoft signature.')
+        path = _local_windows_path(item.get('path'))
+        if phase == 'source':
+            suffixes = (PureWindowsPath(r'Windows Kits\10\Tools\10.0.26100.0\x64\devcon.exe'),
+                        PureWindowsPath(r'Windows Kits\10\Tools\x64\devcon.exe'))
+            require(any(tuple(part.lower() for part in path.parts[-len(suffix.parts):])
+                        == tuple(part.lower() for part in suffix.parts) for suffix in suffixes),
+                    'DevCon did not come from a bounded installed WDK candidate.')
+        else:
+            require(path == work / 'audio' / 'devcon-x64.exe',
+                    'The copied or used DevCon is outside the owned audio directory.')
+        observations.append({key: value for key, value in item.items() if key != 'path'})
+    require(observations[0] == observations[1] == observations[2],
+            'Installed, copied and used DevCon bytes or signature identity differ.')
+
+
+def validate_audio_receipt(audio, receipt):
+    require(type(audio) is dict, 'A complete native audio prerequisite receipt is required.')
+    expected = dict(schema=1, status='PASS', preparation='ordinary_signed_scream_4.0_driver',
+                    official_source=f'https://github.com/duncanthrax/scream/tree/{SCREAM_COMMIT}',
+                    source_commit=SCREAM_COMMIT, license='MS-PL', initial_state='ABSENT',
+                    destination='127.0.0.1:4010', signing_policy='UNCHANGED', physical_hearing='NOT_RUN')
+    require(all(type(audio.get(key)) is type(value) and audio.get(key) == value
+                for key, value in expected.items()), 'The original Scream preparation contract changed.')
+    require(all(_receipt_text(receipt.get(key)) and audio.get(key) == receipt[key]
+                for key in ('run_id', 'run_attempt')), 'The audio endpoint belongs to another CI attempt.')
+    work = _local_windows_path(audio.get('work_directory'))
+    require(_local_windows_path(receipt['executable']) == work / 'portable' / 'nvda.exe',
+            'NVDA and the audio endpoint must share the exact owned work directory.')
+    files = audio.get('files')
+    expected_files = [dict(source=f'https://raw.githubusercontent.com/duncanthrax/scream/{SCREAM_COMMIT}/{path}',
+                           bytes=size, sha256=digest) for path, (size, digest) in SCREAM_PINS.items()]
+    require(type(files) is list and len(files) == len(expected_files)
+            and all(type(item) is dict and type(item.get('bytes')) is int for item in files)
+            and sorted(files, key=lambda item: str(item.get('source'))) ==
+                sorted(expected_files, key=lambda item: item['source']),
+            'The original pinned Scream driver files or license differ.')
+    signatures = audio.get('signatures')
+    require(type(signatures) is list and len(signatures) == 2
+            and all(type(item) is dict and item.get('status') == 'Valid'
+                    and _receipt_text(item.get('subject')) and _receipt_hex(item.get('thumbprint'), 40)
+                    for item in signatures)
+            and {item.get('file') for item in signatures} == {'Scream.sys', 'scream.cat'},
+            'The original Scream driver and catalog require ordinary valid signatures.')
+    devices = audio.get('device_ids')
+    states = audio.get('device_status')
+    require(type(devices) is list and len(devices) == 1 and _receipt_text(devices[0])
+            and type(states) is list and len(states) == 1 and type(states[0]) is dict
+            and states[0].get('PNPDeviceID') == devices[0]
+            and type(states[0].get('ConfigManagerErrorCode')) is int
+            and states[0]['ConfigManagerErrorCode'] == 0,
+            'The audio endpoint must identify one healthy actual native device.')
+    validate_devcon_receipt(audio.get('devcon'), work)
+
+
+def validate_devcon_files(receipt, runner_temp, program_files_x86):
+    """Recheck the actual copied bytes before starting native acceptance."""
+    audio = receipt['audio_endpoint']
+    used = audio['devcon']['used']
+    path = Path(used['path']).resolve(strict=True)
+    work = Path(audio['work_directory']).resolve(strict=True)
+    require(work.is_relative_to(runner_temp) and path == work / 'audio' / 'devcon-x64.exe'
+            and path.is_file() and path.stat().st_size == used['bytes']
+            and sha256(path.read_bytes()).hexdigest() == used['sha256'],
+            'The owned DevCon executable changed after preparation.')
+    root = PureWindowsPath(program_files_x86) / 'Windows Kits' / '10' / 'Tools'
+    require(PureWindowsPath(audio['devcon']['source']['path']) in
+            (root / '10.0.26100.0' / 'x64' / 'devcon.exe', root / 'x64' / 'devcon.exe'),
+            'The recorded DevCon source is not an installed WDK candidate on this runner.')
+
+
 def validate_runtime_receipt(receipt):
     require(type(receipt) is dict and type(receipt.get('schema')) is int and receipt.get('schema') == 1,
             'Use a pinned NVDA runtime receipt with schema 1.')
@@ -55,6 +172,7 @@ def validate_runtime_receipt(receipt):
     require(isinstance(receipt.get('executable'), str) and
             re.fullmatch(r'[0-9a-f]{64}', receipt.get('executable_sha256', '')) is not None,
             'NVDA runtime receipt must identify the extracted executable.')
+    validate_audio_receipt(receipt.get('audio_endpoint'), receipt)
 
 
 def parse_scream_packet(packet):
@@ -466,6 +584,7 @@ def run(args, report):
     require(executable.is_relative_to(runner_temp) and executable.name.lower() == 'nvda.exe'
             and sha256(executable.read_bytes()).hexdigest() == receipt['executable_sha256'],
             'The owned extracted NVDA executable changed or is outside RUNNER_TEMP.')
+    validate_devcon_files(receipt, runner_temp, os.environ['ProgramFiles(x86)'])
     if args.mode == 'source':
         sys.path.insert(0, str(CHECKOUT / 'src'))
     native = native_functions()

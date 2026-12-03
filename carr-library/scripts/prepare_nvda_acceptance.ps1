@@ -5,6 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'wdk_devcon.ps1')
 
 # The official executable replaces an existing NVDA instance on normal launch.
 # This preparer therefore runs only on a fresh hosted CI VM and fails before
@@ -108,6 +109,7 @@ function Initialize-OwnedAudioEndpoint {
         run_attempt = $env:GITHUB_RUN_ATTEMPT
         files = @()
         signatures = @()
+        devcon = $null
         device_ids = @()
     }
     Save-AudioReceipt $audio
@@ -117,7 +119,6 @@ function Initialize-OwnedAudioEndpoint {
         @('Install/driver/x64/Scream.inf', 2467, 'fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c'),
         @('Install/driver/x64/Scream.sys', 37592, '2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1'),
         @('Install/driver/x64/scream.cat', 7270, '7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737'),
-        @('Install/helpers/devcon-x64.exe', 81408, '97cff42f8c0fe4fbdf991273159516bf78090625a933c3983ebd6f62284e329a'),
         @('LICENSE', 2667, '474efa5ba118453c1f35231db3c3b351f7fbf3575aed105263ddb4e82f8a72b4')
     )
     $publisherStore = $null
@@ -134,7 +135,9 @@ function Initialize-OwnedAudioEndpoint {
             }
             $audio.files += [ordered]@{ source = $downloadUrl; bytes = $pin[1]; sha256 = $pin[2] }
         }
-        foreach ($leaf in @('devcon-x64.exe', 'Scream.sys', 'scream.cat')) {
+        $devconPath = Join-Path $audioDirectory 'devcon-x64.exe'
+        $audio.devcon = Copy-InstalledWdkDevCon $devconPath
+        foreach ($leaf in @('Scream.sys', 'scream.cat')) {
             $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $audioDirectory $leaf)
             $audio.signatures += [ordered]@{
                 file = $leaf
@@ -166,7 +169,13 @@ function Initialize-OwnedAudioEndpoint {
         Start-Service AudioEndpointBuilder
         Start-Service Audiosrv
         $inf = Join-Path $audioDirectory 'Scream.inf'
-        Invoke-OwnedProcess (Join-Path $audioDirectory 'devcon-x64.exe') @('install', ('"' + $inf + '"'), '*Scream') (Join-Path $work 'audio-install.log') 60
+        $usedDevCon = Open-QualifiedDevCon $devconPath
+        try {
+            Assert-DevConCopyIdentity $audio.devcon.copied $usedDevCon.Observation
+            $audio.devcon.used = $usedDevCon.Observation
+            Save-AudioReceipt $audio
+            Invoke-OwnedProcess $devconPath @('install', ('"' + $inf + '"'), '*Scream') (Join-Path $work 'audio-install.log') 60
+        } finally { $usedDevCon.Stream.Dispose() }
         $deadline = [DateTime]::UtcNow.AddSeconds(15)
         do {
             $devices = @(Get-CimInstance Win32_PnPEntity -Filter "Service = 'Scream'")
@@ -254,4 +263,4 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
     existing_nvda = 'ABSENT'
     run_id = $env:GITHUB_RUN_ID
     run_attempt = $env:GITHUB_RUN_ATTEMPT
-} | ConvertTo-Json | Set-Content -Encoding utf8 -LiteralPath (Join-Path $EvidenceDirectory 'nvda-runtime.json')
+} | ConvertTo-Json -Depth 12 | Set-Content -Encoding utf8 -LiteralPath (Join-Path $EvidenceDirectory 'nvda-runtime.json')

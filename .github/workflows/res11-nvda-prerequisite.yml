@@ -1,0 +1,148 @@
+name: NVDA signed Windows prerequisites only
+
+on:
+  push:
+    branches: ['verification/res11-nvda-prerequisite-*']
+    paths: ['carr-library/scripts/**', 'carr-library/tests/ui/**', '.github/workflows/res11-nvda-prerequisite.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-nvda-prerequisites-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prerequisites:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source and isolated prerequisite scope
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-prerequisite-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+          $sha | Set-Content nvda-prerequisite-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content nvda-prerequisite-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $work = Join-Path $env:RUNNER_TEMP ('res11-nvda-prerequisite-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $work) { throw 'The owned prerequisite directory must be absent.' }
+          "NVDA_PREREQUISITE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -I -B -c "import importlib.metadata as m,json,platform,sys; assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(python=sys.version,windows=platform.platform(),application_build='NOT_RUN',application_installed=False,native_nvda_acceptance='NOT_RUN')))" | Tee-Object nvda-prerequisite-results/scope.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete prerequisite receipt and evidence refusal tests
+        id: source-contracts
+        timeout-minutes: 2
+        run: |
+          python -I -B -m unittest discover -s tests/ui -p test_nvda_acceptance_evidence.py -v 2>&1 | Tee-Object nvda-prerequisite-results/receipt-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Qualify actual installed WDK copy and mutation refusal
+        id: native-contracts
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-prerequisite-results 2>&1 | Tee-Object nvda-prerequisite-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare owned signed audio endpoint and official portable NVDA
+        id: prepare
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_PREREQUISITE_WORK -EvidenceDirectory nvda-prerequisite-results 2>&1 | Tee-Object nvda-prerequisite-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate actual receipt and copied bytes without launching an application
+        id: receipt
+        timeout-minutes: 1
+        run: |
+          @'
+          import importlib.metadata
+          import importlib.util
+          import json
+          import os
+          from hashlib import sha256
+          from pathlib import Path
+
+          spec = importlib.util.spec_from_file_location("prerequisite_probe", Path("scripts/windows_nvda_reader_smoke.py").resolve(strict=True))
+          probe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(probe)
+          receipt = json.loads(Path("nvda-prerequisite-results/nvda-runtime.json").read_text(encoding="utf-8-sig"))
+          probe.validate_runtime_receipt(receipt)
+          probe.validate_devcon_files(receipt, Path(os.environ["RUNNER_TEMP"]).resolve(strict=True), os.environ["ProgramFiles(x86)"])
+          assert receipt["run_id"] == os.environ["GITHUB_RUN_ID"]
+          assert receipt["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+          work = Path(os.environ["NVDA_PREREQUISITE_WORK"]).resolve(strict=True)
+          executable = Path(receipt["executable"]).resolve(strict=True)
+          assert executable == work / "portable" / "nvda.exe"
+          assert sha256(executable.read_bytes()).hexdigest() == receipt["executable_sha256"]
+          assert not list(importlib.metadata.distributions(name="universal-research-library"))
+          result = dict(status="PASS", actual_nested_receipt="VALIDATED", copied_devcon_bytes="MATCH", portable_nvda_bytes="MATCH", application_build="NOT_RUN", application_install="NOT_RUN", native_nvda_acceptance="NOT_RUN", physical_hearing="NOT_RUN")
+          Path("nvda-prerequisite-results/receipt-validation.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(result))
+          '@ | python -I -B - | Tee-Object nvda-prerequisite-results/receipt-validation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only the audio endpoint owned by this runner attempt
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_PREREQUISITE_WORK -EvidenceDirectory nvda-prerequisite-results -CleanupAudio 2>&1 | Tee-Object nvda-prerequisite-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_PREREQUISITE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) {
+                Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-prerequisite-results' $leaf)
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Require preparation validation and observed cleanup together
+        if: always()
+        env:
+          SOURCE_CONTRACTS: ${{ steps.source-contracts.outcome }}
+          NATIVE_CONTRACTS: ${{ steps.native-contracts.outcome }}
+          PREPARATION: ${{ steps.prepare.outcome }}
+          RECEIPT_VALIDATION: ${{ steps.receipt.outcome }}
+          OWNED_CLEANUP: ${{ steps.cleanup.outcome }}
+        run: |
+          foreach ($outcome in @($env:SOURCE_CONTRACTS, $env:NATIVE_CONTRACTS, $env:PREPARATION, $env:RECEIPT_VALIDATION, $env:OWNED_CLEANUP)) {
+            if ($outcome -cne 'success') { throw 'A required prerequisite, validation or cleanup gate did not pass.' }
+          }
+          $audio = Get-Content -LiteralPath nvda-prerequisite-results/nvda-audio.json -Raw | ConvertFrom-Json
+          if ($audio.status -cne 'PASS' -or $audio.cleanup -cne 'PASS') { throw 'Actual preparation and owned cleanup are both required.' }
+          Write-Output 'PASS: signed prerequisites and owned cleanup; application and native NVDA acceptance were not run.'
+      - name: Preserve logs and receipts without redistributing prerequisite binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nvda-prerequisite-${{ github.sha }}
+          path: carr-library/nvda-prerequisite-results/
+          if-no-files-found: error
+          retention-days: 7
