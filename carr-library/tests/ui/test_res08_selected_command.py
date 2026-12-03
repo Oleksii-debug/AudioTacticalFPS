@@ -1,4 +1,5 @@
 """Real Studio handlers, media requests and PCM workers; synthetic output only."""
+import os
 from threading import Event
 from types import SimpleNamespace as NS
 
@@ -131,9 +132,42 @@ def test_original_explicit_choice_survives_later_highlight(scenario, command, mo
     assert len(s.devices) == before + 1 and not s.errors
 
 
-@pytest.mark.parametrize('change', ['queue', 'device-inventory', 'player', 'backend', 'project', 'source'])
+def _mutate_queued_source(path, change):
+    """Keep the original rapid write and exercise independently observable changes."""
+    before = path.stat()
+    if change == 'source-removed':
+        path.unlink()
+    elif change == 'source-truncated':
+        with path.open('r+b') as stream:
+            stream.truncate(before.st_size - 4)
+    elif change == 'source-replaced':
+        other = path.with_name('replacement.wav')
+        data = bytearray(path.read_bytes())
+        data[-1] ^= 0x03
+        other.write_bytes(data)
+        # Replacement must be detected even when length and mtime agree.
+        os.utime(other, ns=(before.st_atime_ns, before.st_mtime_ns))
+        os.replace(other, path)
+    else:
+        with path.open('r+b') as stream:
+            stream.seek(-1, 2)
+            stream.write(b'\x03')
+            if change == 'source-durable':
+                stream.flush()
+                os.fsync(stream.fileno())
+        if change == 'source-timestamp':
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 2_000_000_000))
+            assert path.stat().st_mtime_ns != before.st_mtime_ns
+
+
+@pytest.mark.parametrize('change', [
+    'queue', 'device-inventory', 'player', 'backend', 'project',
+    'source', 'source-durable', 'source-timestamp', 'source-replaced',
+    'source-truncated', 'source-removed',
+])
 def test_changed_play_identity_cannot_dispatch(scenario, change):
     s = scenario
+    original = s.owner.playback._queue[0]
     request = s.issue('play_selected')
     if change == 'queue':
         s.owner.playback.set_playlist(s.paths)  # Same filenames, new validated queue.
@@ -146,13 +180,35 @@ def test_changed_play_identity_cannot_dispatch(scenario, change):
     elif change == 'project':
         s.owner.controller.project_path = s.paths[1].parent / 'another-project.json'
     else:
-        # A valid PCM file with changed source identity must still be rejected
-        # by WavePlayer.play_index's ordinary source verification.
-        with s.paths[0].open('r+b') as stream:
-            stream.seek(-1, 2)
-            stream.write(b'\x03')
+        if os.name == 'nt':
+            # A Windows retained payload reader denies writes and renames.
+            # Do not silently downgrade protection to a timestamp-only check.
+            original_bytes = s.paths[0].read_bytes()
+            with pytest.raises(PermissionError):
+                _mutate_queued_source(s.paths[0], change)
+            assert s.paths[0].read_bytes() == original_bytes
+            s.fire(request)
+            wait(s.owner.playback.native, lambda state: state.state == 'playing')
+            assert s.owner.playback.path == s.paths[0]
+            assert s.requested_devices == [42] and len(s.devices) == 1
+            assert not s.errors
+            return
+        _mutate_queued_source(s.paths[0], change)
     s.fire(request)
-    assert not s.devices and s.errors
+    if s.devices or not s.errors:
+        # Keep the failing assertion; collect evidence only after dispatch,
+        # so inspecting the file cannot delay or change the original race.
+        from carr_library.audio.player import _queue_item
+        try:
+            observed = _queue_item(s.paths[0]).identity
+        except Exception as exc:
+            observed = type(exc).__name__ + ': ' + str(exc)
+        pytest.fail(
+            f'Changed selection was not rejected synchronously: {change}; '
+            f'queued identity={original.identity!r}; observed identity={observed!r}; '
+            f'worker status={s.owner.playback.native.status().state!r}; '
+            f'requested output IDs={s.requested_devices!r}; errors={s.errors!r}'
+        )
 
 
 @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])
@@ -299,3 +355,97 @@ def test_immediate_action_failure_reaches_existing_error_callback(scenario):
     assert s.errors == [error]
     assert s.owner._content_request is None
     assert not s.progress._holds and not s.progress._requests
+
+
+@pytest.mark.parametrize('finish', [
+    'stop', 'close', 'timeout', 'scope', 'supersede', 'dispatch',
+    'immediate', 'recording', 'construction-error', 'timer-error',
+    'no-progress', 'reentrant-stop',
+])
+def test_selected_source_guard_lifetime(scenario, finish):
+    s = scenario
+    retained = []
+    original = s.owner.playback.retain_playlist_recording
+
+    def retain(index):
+        stream = original(index)
+        retained.append(stream)
+        return stream
+
+    s.owner.playback.retain_playlist_recording = retain
+
+    def fail(*args):
+        raise RuntimeError('Synthetic request construction failure')
+
+    if finish == 'immediate':
+        s.progress.notifications.quiescent = True
+        s.owner.play_selected()
+        wait(s.owner.playback.native, lambda state: state.state == 'playing')
+    elif finish == 'no-progress':
+        s.owner.operation_progress = None
+        s.owner.play_selected()
+        wait(s.owner.playback.native, lambda state: state.state == 'playing')
+    elif finish == 'recording':
+        s.progress._recording_holds.add(object())
+        s.owner.play_selected()
+        s.progress._recording_holds.clear()
+        assert s.errors and not s.devices
+    elif finish == 'construction-error':
+        s.progress._environment = fail
+        s.owner.play_selected()
+        assert s.errors and not s.devices
+    elif finish == 'timer-error':
+        s.progress.wx.CallLater = fail
+        s.owner.play_selected()
+        assert s.errors and not s.devices
+    elif finish == 'reentrant-stop':
+        once = [True]
+
+        def environment():
+            if once[0]:
+                once[0] = False
+                s.owner.stop_playback()
+
+        s.progress._environment = environment
+        s.owner.play_selected()
+        assert not s.errors and not s.devices
+    else:
+        request = s.issue('play_selected')
+        assert len(retained) == 1 and not retained[0].closed
+        if finish == 'stop':
+            s.owner.stop_playback()
+        elif finish == 'close':
+            s.owner.close()
+        elif finish == 'timeout':
+            s.progress.clock = lambda: 10
+            request._poll()
+            assert s.errors
+        elif finish == 'scope':
+            s.progress.frame.library = object()
+            request._poll()
+        elif finish == 'supersede':
+            latest = s.issue('play_selected')
+            assert request.closed and not latest.closed
+            assert len(retained) == 2 and retained[0].closed and not retained[1].closed
+            s.owner.stop_playback()
+        elif finish == 'dispatch':
+            s.fire(request)
+            wait(s.owner.playback.native, lambda state: state.state == 'playing')
+        assert request.closed
+    assert retained and all(stream.closed for stream in retained)
+    assert not s.progress._requests and not s.progress._holds
+    if finish not in ('immediate', 'dispatch', 'no-progress'):
+        assert not s.devices
+        # The request no longer prevents a legitimate local writer.
+        with s.paths[0].open('r+b') as stream:
+            assert stream.writable()
+
+
+def test_guard_rejects_changed_source_before_request(scenario):
+    s = scenario
+    _mutate_queued_source(s.paths[0], 'source-timestamp')
+    s.owner.play_selected()
+    assert s.owner._content_request is None and s.errors
+    assert not s.devices and not s.progress._requests and not s.progress._holds
+    with s.paths[0].open('r+b') as stream:
+        assert stream.writable()
