@@ -88,7 +88,8 @@ def site(tmp_path, repository, *, behavior='ordinary'):
                     except (BrokenPipeError, ConnectionResetError, ssl.SSLError):
                         pass
                 return
-            if target and behavior == 'tamper':
+            if target and (behavior == 'tamper' or (behavior == 'tamper-once' and
+                    sum('/targets/' in row[0] for row in observations) == 1)):
                 data = bytes([data[0] ^ 1]) + data[1:]
             offset = 0
             if self.headers.get('Range') and behavior != 'ignore-range':
@@ -323,3 +324,26 @@ def test_wrong_tuf_root_refuses_https_even_with_valid_tls(tmp_path):
             client.check(endpoint, repository.target_path)
         assert not any('/targets/' in row[0] for row in requests)
         assert not tuple(client.downloads.glob('*.zip'))
+
+
+def test_retry_recovers_complete_corrupt_private_prefix(tmp_path):
+    repository = Repository(tmp_path / 'repo')
+    expected = b'Authentic retry bytes after the first corrupt reply.' * 100
+    repository.publish(expected)
+    with site(tmp_path, repository, behavior='tamper-once') as (endpoint, ca, requests):
+        client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                       endpoint=endpoint, ca_pem=ca, timeout=30)
+        review = client.check(endpoint, repository.target_path)
+        with pytest.raises(Exception):
+            client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256,
+                            reviewed_release=review)
+        prefix = client.partials / review.sha256 / 'response.part'
+        assert prefix.stat().st_size == len(expected)
+        assert prefix.read_bytes() != expected
+        assert not tuple(client.downloads.glob('*.zip'))
+        result = client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256,
+                                 reviewed_release=review)
+        assert result.path.read_bytes() == expected
+        assert not prefix.exists()
+        targets = [row for row in requests if '/targets/' in row[0]]
+        assert len(targets) == 2 and targets[1][1] is None
