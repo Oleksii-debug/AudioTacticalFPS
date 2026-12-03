@@ -650,6 +650,49 @@ class Boundaries(unittest.TestCase):
                 probe.main(['plan', unexpected, '2'])
             self.assertEqual(caught.exception.code, 2)
 
+        # Build the unchanged acquisition's real public-reference directory from
+        # an authenticated inert ZIP. The production path is the independent
+        # oracle here; constructing a file from original_plan alone is not.
+        folder, reference_row, _ = two_cases.TwoCpuContracts.reference_fixture(self)
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_STORED) as archive:
+            for path in folder.iterdir():
+                archive.writestr(probe.baseline.REFERENCE_PREFIX + path.name, path.read_bytes())
+        body = buffer.getvalue()
+        artifact = (15771916760, len(body), sha256(body).hexdigest())
+        class ReferenceClient:
+            def json(self, path):
+                if path.endswith('/artifacts?per_page=100'):
+                    return dict(total_count=1, artifacts=[two_cases.original_artifact()])
+                if path.startswith('/actions/artifacts/'):
+                    return two_cases.original_artifact()
+                return two_cases.original_run()
+            def download(self, selected, target):
+                target.write_bytes(body)
+                return dict(bytes=len(body), sha256=sha256(body).hexdigest(), authenticated_metadata=True)
+        acquired = self.root / 'reference-acquired'; acquired.mkdir()
+        with patch.object(probe.baseline, 'REFERENCE_WAV',
+                          (reference_row['bytes'], reference_row['sha256'])), \
+             patch.object(probe.baseline, 'REFERENCE_ARTIFACT', artifact):
+            reference, evidence = probe.baseline.acquire_reference(
+                ReferenceClient(), acquired, admitted=SimpleNamespace(setup=old.setup), check=lambda: False)
+            validated, _ = probe.baseline.validate_reference_payload(reference.parent)
+        self.assertEqual(reference, validated)
+        relative = reference.relative_to(acquired).as_posix()
+        self.assertEqual(relative, 'original-public-reference/public_piper_reference_24000.wav')
+        self.assertIn((relative, 2 * 1024**2), probe.original_plan('native'))
+        self.assertNotIn(('public_piper_reference_24000.wav', 2 * 1024**2),
+                         probe.original_plan('native'))
+        self.assertEqual(evidence['archive_use']['status'], 'VERIFIED')
+        with patch.object(sys, 'stdout', io.StringIO()) as output:
+            observed = probe.emit_original_file(acquired, relative, reference_row,
+                                                phase='native', maximum=2 * 1024**2)
+        chunks = [json.loads(line.split(' ', 1)[1]) for line in output.getvalue().splitlines()
+                  if line.startswith('OMNI_ORIGINAL_CHUNK ')]
+        self.assertEqual(b''.join(base64.b64decode(row['base64'], validate=True) for row in chunks),
+                         (folder / reference.name).read_bytes())
+        self.assertEqual(observed['sha256'], reference_row['sha256'])
+
         # Full original byte framing is mandatory even when optional archive
         # storage is unavailable. Both finite inventories use the same reader.
         for phase in ('source', 'native'):

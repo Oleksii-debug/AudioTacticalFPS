@@ -41,3 +41,8 @@ both fixed inventories, missing/changed/oversized originals, full reader release
 short output writes, flush/chunk/close failures, and preservation of a native
 timeout with missing output. Method inventory remains 16 new / 217 total.
 All new source is unexecuted pending the reviewed remote source gate.
+
+The final reference path is independently bound to the unchanged actual
+acquire_reference/validate_reference_payload result under original-public-reference/.
+The contract performs that real acquisition against a hashed inert ZIP, then
+frames the returned reference bytes. No reference is copied to a guessed root path.

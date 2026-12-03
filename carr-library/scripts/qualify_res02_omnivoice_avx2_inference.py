@@ -86,7 +86,7 @@ def original_plan(phase):
         ('inference-qualification.json', MAX_JSON),
         ('original-producer-native-observations.json', MAX_JSON),
         ('public-request.json', 16000),
-        ('public_piper_reference_24000.wav', 2 * 1024**2),
+        ('original-public-reference/public_piper_reference_24000.wav', 2 * 1024**2),
         ('omnivoice-cpu-uk.wav', MAX_PCM),
         ('omnivoice-inference-command.json', MAX_JSON),
         ('omnivoice-inference.stdout.log', baseline.MAX_LOG),
