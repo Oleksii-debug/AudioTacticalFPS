@@ -118,11 +118,13 @@ def _host(owners):
     # A venv outside the installation can still borrow its base interpreter
     # and DLL/runtime directory from the program being replaced.
     _outside(sys.base_prefix, owners)
+    _outside(sys.base_exec_prefix, owners)
     base_executable = getattr(sys, '_base_executable', sys.executable)
     _outside(base_executable, owners)
     _plain(sys.executable)
     _plain(sys.prefix, folder=True)
     _plain(sys.base_prefix, folder=True)
+    _plain(sys.base_exec_prefix, folder=True)
     _plain(base_executable)
     source = _outside(project / 'src/carr_library', owners)
     spec = importlib.util.find_spec('carr_library')

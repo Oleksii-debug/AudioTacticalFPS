@@ -93,7 +93,7 @@ execution result.
 
 Independent review then found that an external virtual environment could still
 borrow its base Python runtime from the changed installation. The wrapper now
-requires both the actual base runtime directory and the reported base executable
+requires the actual base runtime and platform library directories, plus the reported base executable,
 to be ordinary paths disjoint from every changed owner before package/helper
 admission. The inert-host regression keeps the launcher and environment outside
 the installation, places each borrowed base component inside it in turn, and

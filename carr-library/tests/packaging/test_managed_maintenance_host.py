@@ -263,7 +263,7 @@ def test_actual_wrapper_refuses_mutable_cache_inside_reviewed_host_before_helper
     monkeypatch.setattr(host, 'sys', SimpleNamespace(
         argv=[], flags=SimpleNamespace(isolated=True),
         executable=str(Path(sys.executable).resolve()), prefix=sys.prefix,
-        base_prefix=sys.base_prefix,
+        base_prefix=sys.base_prefix, base_exec_prefix=sys.base_exec_prefix,
         _base_executable=str(Path(getattr(sys, '_base_executable', sys.executable)).resolve()),
         modules=sys.modules))
     monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
@@ -277,7 +277,7 @@ def test_actual_wrapper_refuses_mutable_cache_inside_reviewed_host_before_helper
     assert all(not list(owner.iterdir()) for owner in owners)
 
 
-@pytest.mark.parametrize('borrowed', ['base-prefix', 'base-executable'])
+@pytest.mark.parametrize('borrowed', ['base-prefix', 'base-exec-prefix', 'base-executable'])
 def test_external_venv_cannot_borrow_a_runtime_from_the_changed_program(
         inert_host, monkeypatch, borrowed):
     host, source, installed, here, owners = inert_host
@@ -300,6 +300,7 @@ def test_external_venv_cannot_borrow_a_runtime_from_the_changed_program(
     monkeypatch.setattr(host, 'sys', SimpleNamespace(
         executable=str(launcher), prefix=str(environment),
         base_prefix=str(runtime if borrowed == 'base-prefix' else environment),
+        base_exec_prefix=str(runtime if borrowed == 'base-exec-prefix' else environment),
         _base_executable=str(embedded if borrowed == 'base-executable' else launcher)))
     monkeypatch.setattr(host.importlib.util, 'find_spec', forbidden)
     monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
