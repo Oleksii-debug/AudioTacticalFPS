@@ -351,6 +351,7 @@ def test_forward_child_matches_existing_model_and_ocr_launch_contract(tmp_path, 
     (target / 'ocr/ocr-manifest.json').write_bytes(b'{}')
     calls = []
     monkeypatch.setenv('CARR_PROGRAM_DIR', 'unrelated original source')
+    monkeypatch.setenv('CARR_FFMPEG', 'explicit retained user audio choice')
     monkeypatch.setattr(setup.subprocess, 'call', lambda *a, **k: calls.append((a, k)) or 0)
     assert setup._forward(target, 'launch', ['--', '--self-test']) == 0
     command, kwargs = calls[0][0][0], calls[0][1]
@@ -358,6 +359,7 @@ def test_forward_child_matches_existing_model_and_ocr_launch_contract(tmp_path, 
     assert command[command.index('--model-dir') + 1] == str(target / 'models/minilm')
     assert kwargs['env']['CARR_PROGRAM_DIR'] == str(target)
     assert kwargs['env']['CARR_OCR_DIR'] == str(target / 'ocr')
+    assert kwargs['env']['CARR_FFMPEG'] == 'explicit retained user audio choice'
 
 
 @pytest.mark.parametrize('mode', ['launcher-check', 'self-test', 'check-installation'])
