@@ -284,8 +284,14 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                 captured = stage / 'recording.wav'
                 with ExitStack() as readers:
                     readers.enter_context(verified_reader(media, expected_identity=file_identity(source_info)))
-                    readers.enter_context(verified_reader(runtime.executable))
-                    readers.enter_context(verified_reader(runtime.model))
+                    # Keep every reviewed runtime asset's change-time identity
+                    # through native settlement, including auxiliary DLL/SO and
+                    # configuration files. A changed file restored byte-for-byte
+                    # must not evade the independent pre/post checksum checks.
+                    readers.enter_context(verified_reader(runtime.manifest.path))
+                    for name, _ in runtime.manifest.files:
+                        check_cancelled(running_cancelled)
+                        readers.enter_context(verified_reader(runtime.manifest.asset(name)))
                     publish_new(media, captured, cancelled=running_cancelled,
                                 expected_identity=file_identity(source_info))
                     checksum = digest_file(captured, cancelled=running_cancelled, max_bytes=source_info.st_size)
