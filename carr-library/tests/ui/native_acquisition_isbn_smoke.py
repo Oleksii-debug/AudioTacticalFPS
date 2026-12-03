@@ -202,7 +202,7 @@ def run(args, report):
                         and not form.online.GetValue())
                 tab_to(form.isbn)
                 owned_foreground()
-                require(simulator.Text(ISBN_INPUT), 'Windows refused native ISBN text input.')
+                require(simulator.Text(ISBN_INPUT.encode('ascii')), 'Windows refused native ISBN text input.')
                 report['keyboard_events'].append(dict(text=ISBN_INPUT))
                 pump(lambda: form.isbn.GetValue() == ISBN_INPUT)
                 observe_state('native ISBN entry before consent')
@@ -253,7 +253,7 @@ def run(args, report):
                 report['saved_reference_id'] = references[0].id
                 tab_to(form.doi)
                 owned_foreground()
-                require(simulator.Text(OPENALEX_DOI), 'Windows refused native DOI text input.')
+                require(simulator.Text(OPENALEX_DOI.encode('ascii')), 'Windows refused native DOI text input.')
                 report['keyboard_events'].append(dict(text=OPENALEX_DOI))
                 pump(lambda: form.doi.GetValue() == OPENALEX_DOI)
                 tab_to(form.providers['crossref'])
@@ -303,7 +303,9 @@ def run(args, report):
                         len(remaining_references) == 1
                         and remaining_references[0].id == report['saved_reference_id'])
                 press(wx.WXK_ESCAPE)
-                pump(lambda: not form.IsModal())
+                # EndModal exits the outer ShowModal loop only after this
+                # callback returns. The outer call and owner check below
+                # verify completion; the watchdog still fails a refused close.
             except BaseException:
                 failures.append(traceback.format_exc())
                 frame.cancel_event.set()
