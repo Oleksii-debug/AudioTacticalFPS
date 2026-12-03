@@ -80,8 +80,9 @@ def api_for(companion, *, bootstrap=False):
 
 def installed_identity(product):
     require(os.name == "nt" and sys.flags.isolated and sys.flags.utf8_mode
-            and sys.dont_write_bytecode and sys.version_info[:3] == (3, 11, 18),
-            "Use the exact isolated UTF-8 Windows qualification interpreter.")
+            and sys.dont_write_bytecode and sys.version_info[:3] == (3, 11, 9)
+            and ctypes.sizeof(ctypes.c_void_p) == 8,
+            "Use the exact isolated UTF-8 Windows x64 control interpreter.")
     roots = {name: Path(importlib.import_module(name).__file__).resolve().parent
              for name in ("carr_library", "bootstrap")}
     checker = runpy.run_path(str(source(product, "scripts/ci_check.py")))
@@ -360,8 +361,13 @@ def main(argv=None):
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--target-boundaries", action="store_true")
     args = parser.parse_args(argv)
-    if os.name != "nt" or sys.version_info[:3] != (3, 11, 18) or not sys.flags.utf8_mode:
-        parser.error("Use actual Windows CPython3.11.18 with explicit UTF-8.")
+    # The hosted control wheel and the pinned standalone native companion have
+    # distinct, explicit interpreters. Never relax the companion's f317 version.
+    expected_version = (3, 11, 18) if args.target_boundaries else (3, 11, 9)
+    if (os.name != "nt" or sys.version_info[:3] != expected_version
+            or ctypes.sizeof(ctypes.c_void_p) != 8 or not sys.flags.utf8_mode):
+        parser.error("Use actual Windows x64 CPython" + ".".join(map(str, expected_version)) +
+                     " with explicit UTF-8 for this qualification role.")
     companion, product, evidence = args.companion.resolve(), args.product.resolve(), args.evidence.resolve()
     result = (target_boundaries(companion, evidence, product, args.manifest_sha256)
               if args.target_boundaries else qualify(companion, evidence, product, args.manifest_sha256))
