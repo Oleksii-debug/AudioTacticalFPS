@@ -1,0 +1,46 @@
+{
+  "schema": "resonance.native-local-profile-fixture-review/1",
+  "status": "SOURCE_REVIEW_PASS_NATIVE_FOLLOWUP_REQUIRED",
+  "parent_source": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+  "parent_tree": "64175542e89a12a4077466d1680ee9d89379514a",
+  "only_changed_non_document_file": "carr-library/scripts/windows_translation_smoke.py",
+  "before_blob": "62d8411bf70fccebb92943cc675345557e06743f",
+  "after": {
+    "git_blob": "560f68c71b8710d9e5b0d614ad133857bd7580c7",
+    "bytes": 31733,
+    "sha256": "53bb714c8e95dc67cd29db392758c06674f23799370f16e247174aa6161680ab"
+  },
+  "observed_failure_proof": {
+    "commit": "eaf5b7eea1fcb3ec741ba0fa3098b80df9800f02",
+    "run": 47193820258,
+    "job": 144566266775,
+    "log": {
+      "blob": "393b26ba84a9c36598c8af30996df7fe5912e4e3",
+      "sha256": "c9b7afdb48d6aa54d1d394ab9d0292a63294d8e09b75f24d0b25c639295fe391",
+      "chars": 515043,
+      "bytes": 515057,
+      "cr": 3536,
+      "lf": 3732
+    },
+    "root_original_sha256_readback": "PASS"
+  },
+  "current_api_checked": [
+    "Seven actual provider choices, including explicit Hy-MT3 at6",
+    "Hy name uses current en/uk label",
+    "Hy endpoint defaults127.0.0.1:18090",
+    "Hy provider remains libretranslate-local, fixed model hy-mt3-7b-q8_0-llama-cpu-1",
+    "Qwen and custom Libre original semantics unchanged"
+  ],
+  "fixture_changes": [
+    "Retain all four original English/Ukrainian Libre/Qwen cases",
+    "Add two actual Hy locale/profile cases with exact persisted literals",
+    "Require seven current choices",
+    "Unwind the deepest owned native modal first and return to wx before closing the next outer loop",
+    "Exercise a controlled chooser failure before positivecases; require its exact propagated original text and settled owned dialogs",
+    "Keep transport forbidden during profile settings and every ordinary translation/export/source check unchanged"
+  ],
+  "source_parse": "PASS",
+  "actual_changed_native_probe": "NOT_RUN",
+  "runtime_change": false,
+  "requalification_boundary": "All installed runtime files, build inputs, packaging, dependencies and model helpers remain byte-identical to fed8. The changed smoke is a diagnostic and requires its own actual Windows followup. The running fed8 installed Hy service keeps its exact original source identity; any later-source reuse requires explicit whole-tree difference proof."
+}
