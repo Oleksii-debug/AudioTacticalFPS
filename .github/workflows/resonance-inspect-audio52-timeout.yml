@@ -218,7 +218,11 @@ jobs:
                   "remote_mutations": False,
                   "scope": "Existing job log read as data only. Bounded excerpts are not a complete test verdict; the original cancellation is retained.",
               }
-              raw = json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+              raw = json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2)
+              # Original log text must not become a new GitHub workflow command.
+              raw = raw.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require("##[" not in raw and "::" not in raw and json.loads(raw) == result,
+                      "Log transport changed the selected original evidence.")
               require(len(raw.encode("ascii")) <= 512 * 1024, "Selected evidence exceeds its output bound.")
               print("AUDIO52_ORIGINAL_LOG_JSON_BEGIN", flush=True)
               print(raw, flush=True)
