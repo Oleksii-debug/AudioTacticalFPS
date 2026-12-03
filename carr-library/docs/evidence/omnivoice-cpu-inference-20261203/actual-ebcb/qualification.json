@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "kind": "res02-omnivoice-public-cpu-original-inference-outcome",
+  "status": "FAIL",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control_commit": "ebcbcd347169a47deede3031434c0b76f59e9caa",
+  "control_tree": "fe692db1d5c5255b442666c6b976dba3e5be482a",
+  "run": {
+    "id": 47156170468,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47156170468",
+    "attempt": 1,
+    "conclusion": "failure",
+    "created_at": "2026-12-03T16:54:27Z",
+    "updated_at": "2026-12-03T17:09:32Z"
+  },
+  "source": {
+    "job": 144430673739,
+    "status": "PASS",
+    "cases": 142,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 19.279,
+    "python": "3.11.18"
+  },
+  "native": {
+    "job": 144431837623,
+    "status": "FAIL",
+    "observed_error": {
+      "message": "Audio worker exceeded its time allowance; completed chunks remain reusable.",
+      "notes": [],
+      "type": "AudioError"
+    },
+    "seconds": 748.8439999999999,
+    "worker_time_allowance_seconds": 600,
+    "worker_phase": "NOT_OBSERVED",
+    "completed_worker_result": "NOT_RETURNED",
+    "input_rechecks": {
+      "input_use": "FAIL",
+      "model_use": "FAILED"
+    },
+    "public_piper_reference": {
+      "converted": {
+        "bytes": 243608,
+        "frames": 121765,
+        "sample_rate": 24000,
+        "sha256": "69a171b22dae0c58b1012c3b6fc9670c570f38f37c5c5b04e97cd7e491afbd40"
+      },
+      "ffmpeg_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+      "listening": "NOT_RUN",
+      "manifest_sha256": "84ee9a0029f004388cf478283f79ebf3872fdfc03a798859a792aa3912d68a8f",
+      "model_revision": "0f820d155f56c1eff931a0089e248431b2194181",
+      "native_inference": "Piper registered adapter",
+      "original": {
+        "bytes": 223788,
+        "frames": 111872,
+        "sample_rate": 22050,
+        "sha256": "ba2cddc2debd5cbb3b9688f1287397606a065fd05b057d4e75b2ff53ebfc6566"
+      },
+      "private_recording_input": false,
+      "seconds": 25.344,
+      "setup_sha256": "b52aab9cb1888d6f5b2af6a7fbdefab95bc4ec292f28c3b220eae3044bea0e81",
+      "source": "existing pinned public Ukrainian Piper setup",
+      "transcript": "Українська мова звучить у нашій бібліотеці. Сьогодні ми читаємо нову книжку.",
+      "transcript_sha256": "2805c6ae6e722425e8dad01633e1251eabde8f08aad41e14da0d9ff56f5b0679",
+      "voice_id": "local-8375474eb592db4ae49d0fd7884737d3:84ee9a0029f004388cf47828:speaker:0",
+      "voice_identity": {
+        "adapter": "piper-module-pcm-gain-2",
+        "binary_sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809",
+        "engine": "piper",
+        "license": "Piper GPL-3.0-or-later; Ukrainian TTS dataset CC0-1.0; included runtime notices",
+        "local_profile_id": "8375474eb592db4ae49d0fd7884737d3",
+        "manifest_sha256": "84ee9a0029f004388cf478283f79ebf3872fdfc03a798859a792aa3912d68a8f",
+        "model_id": "ukrainian_tts-medium-three-speakers",
+        "revision": "0f820d155f56c1eff931a0089e248431b2194181",
+        "speaker_id": 0,
+        "worker_sha256": "99166071bb4b1ff4a78969ea665619c485845e1add8e813545a597e672b2404c"
+      }
+    },
+    "reader": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "runtime_admission": "NOT_GRANTED"
+  },
+  "product": {
+    "commit": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+    "tree": "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c",
+    "source": "c0bbd74f553e238af8c39d2030144f75dd8e7620"
+  },
+  "originals": {
+    "source-primary.log": {
+      "bytes": 100554,
+      "sha256": "611d630da1858d2642e7b43fe1eebd5238baea1d7cd54f56f64a6e3f100d81b1"
+    },
+    "native-primary.log": {
+      "bytes": 341453,
+      "sha256": "da36eb14645fa87c5f27625f056dd638df865506956f548e1ff060522cd26739"
+    },
+    "emitted-result.json": {
+      "bytes": 272375,
+      "sha256": "ce0e7ad91f37675c9962c4154c4506871d824cf85436a03b4bc3e83cfd6393c5"
+    }
+  },
+  "artifacts": {
+    "scope": "API_METADATA_ONLY; archives not downloaded by this evidence collection",
+    "rows": [
+      {
+        "id": 15753156245,
+        "name": "res02-fixed-cpu-native-observations-ebcbcd347169a47deede3031434c0b76f59e9caa",
+        "bytes": 7329920,
+        "digest": "sha256:c66021a909c6bd9894fca08f81bdc128303314d3739dac61081a2c80b8017ffb",
+        "head": "ebcbcd347169a47deede3031434c0b76f59e9caa",
+        "run": 47156170468
+      },
+      {
+        "id": 15751616996,
+        "name": "res02-fixed-cpu-inference-contracts-ebcbcd347169a47deede3031434c0b76f59e9caa",
+        "bytes": 13402,
+        "digest": "sha256:d6be191f29ad324fbf1f9bc2bce5e2b6311a48e10d0b1892f0cc06c200ca7526",
+        "head": "ebcbcd347169a47deede3031434c0b76f59e9caa",
+        "run": 47156170468
+      }
+    ]
+  },
+  "scope": "Actual public Piper synthesis and conversion succeeded; the separate native OmniVoice child exceeded its unchanged 600-second allowance. No native phase or throughput conclusion can be inferred from the missing worker result.",
+  "application_build_install": "NOT_RUN"
+}
