@@ -110,8 +110,8 @@ def test_old_admission_cache_identity_is_not_reused(monkeypatch):
         yield None, None, None, {'ja','pl'}
     monkeypatch.setattr(omni, '_runtime', runtime)
     identity = engine.cache_identity(engine.voice_id)
-    assert identity['adapter'] == 'kx47-omnivoice-3'
-    for revision in ('kx47-omnivoice-1', 'kx47-omnivoice-2'):
+    assert identity['adapter'] == 'kx47-omnivoice-4'
+    for revision in ('kx47-omnivoice-1', 'kx47-omnivoice-2', 'kx47-omnivoice-3'):
         previous = {**identity, 'adapter': revision}
         assert omni.digest(identity) != omni.digest(previous)
     assert identity == engine.cache_identity(engine.voice_id)
