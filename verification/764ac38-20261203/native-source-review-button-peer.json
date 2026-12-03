@@ -1,0 +1,43 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "scope": "SourceReview native Yes/No observation and independent native-gate routing",
+  "reviewer": "runtime_route",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "files": [
+    {
+      "before": "e2e48c536f24862554c3aa49d91bac0a8286cfd9",
+      "after": "981af2a2dd1d951fde59954b1e1930fadbcf8b51",
+      "before_bytes": 27898,
+      "after_bytes": 30059,
+      "unique_transforms": 4,
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "before": "0e5158e3efd4f9ca34147b15c4856b0dc3ad4ad5",
+      "after": "d5912ea320a60e0b4c2016a17baefe654ca6648b",
+      "before_bytes": 8487,
+      "after_bytes": 8877,
+      "diff_hunks": 6,
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "findings": [
+    "Native Button descendants must belong to the exact title/owner/PID dialog; exact translated caption matches must each be unique.",
+    "Actual HWND, control ID, caption, foreground and initial native focus are observed. Enter occurs only after exact No focus is established.",
+    "Callback exceptions are captured and re-raised; missing or ambiguous controls fail. EnumChildWindows return value is correctly not treated as a success flag.",
+    "Original source snapshots, database review state, forbidden write-job guard, native Enter verdict, observation inventory, installed/source identity, deadlines and cleanup are unchanged.",
+    "Independent native steps require their own successful installation/runtime prerequisite and !cancelled(); no continue-on-error or command/deadline changes were introduced."
+  ],
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumchildwindows",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions"
+  ],
+  "execution": {
+    "compile": "NOT_RUN",
+    "windows_native": "NOT_RUN"
+  },
+  "historical_scope": "The original native revoke failure and earlier successful ReviewDialog observations remain separate; this review does not relabel them."
+}

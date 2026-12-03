@@ -1,0 +1,34 @@
+{
+  "schema": "resonance.source-review.v1",
+  "reviewer": "release_state",
+  "subject": "M2M100 client lock repair: invocation, parser API, and nine-test admission",
+  "candidates": {
+    "carr-library/scripts/qualification/res09/select_m2m100_client_lock.py": "52d1d61b795c86162b641fd2e07f984e9a31dfe4",
+    "carr-library/scripts/qualification/res09/test_select_m2m100_client_lock.py": "ead6d817bca752bcb56fca50c3802c76719c65b5",
+    ".github/workflows/resonance-m2m100-qualification.yml": "b19a7855484c7f1cd828a2e265479e81301d7d6b"
+  },
+  "source_inputs": {
+    "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+    "pyproject_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "builder_blob": "fc82c2c0a35e1e3b3d4c80de0c94e747cab2100b",
+    "lock_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+  },
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "verified": [
+    "The unchanged actual builder read_lock accepts adjacent named exact requirements, backslash continuations and comments, returning version plus hash sets expected by the selector and tests.",
+    "All three pinned source blob identities agree with the complete current79 tree; builder execution follows byte verification.",
+    "All twelve selected client versions remain exact. Eleven original hash sets are preserved, and only the same-version QuickJS Windows-only artifact is replaced by the independently sourced Linux abi3 wheel.",
+    "The test module uses the already provisioned packaging-enabled build interpreter, an explicit application root, a staticmethod parser binding and exactly nine full cases with failure/skip/count rejection.",
+    "The actual pyproject contains the exact pypdf==7.1.1 string mutated by both negative requirement tests; these transformations are not no-ops.",
+    "Inspected literal character sequences preserve real trailing backslashes and newline escapes in the continuation tests.",
+    "set -euo pipefail preserves unittest/selector failure through tee; selection precedes require-hashes acquisition and offline installation. Actual pip check remains required.",
+    "Helper, application, client/server prefixes and qualification paths match workflow invocation; no application source path is added to import search."
+  ],
+  "execution": {
+    "compilation": "NOT_RUN",
+    "nine_contracts": "NOT_RUN",
+    "dependency_installation": "NOT_RUN",
+    "conversion_or_inference": "NOT_RUN"
+  },
+  "remaining_boundary": "Actual nine-case execution, hash-constrained Linux wheel resolution, pip check, conversion and the unchanged real translation protocol remain CI gates."
+}

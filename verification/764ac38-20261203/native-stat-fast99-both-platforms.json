@@ -1,0 +1,161 @@
+{
+  "schema": "resonance-fast-native-stat-both-platforms/1",
+  "status": "PASS",
+  "qualification_commit": "f427886eebf095b37a6a4ad8e1f8b83dfb574da1",
+  "qualification_tree": "5625e4b48982b60f87b6613c97d103a0ea8b2745",
+  "application_commit": "64596b139219bb6d1f8748b8a32e00a56e315c11",
+  "application_tree": "cc507a760a07b5d4d04bed372f691f327088a731",
+  "run_id": 47107096172,
+  "source_files": {
+    "carr-library/scripts/ci_check.py": {
+      "bytes": 17926,
+      "git_blob": "1dbe916f0a915bc60e405c68296e4f17c41d027b",
+      "sha256": "3680021d5295154e53a36d8adb0a082175235989663d16bc814a6ef6b28f654f"
+    },
+    "carr-library/src/carr_library/audio/dordiai_worker.py": {
+      "bytes": 10823,
+      "git_blob": "184fb64c0e66015455abab882973db95e133a53c",
+      "sha256": "b0762069838839e6456709bfb10700fd8c7c39db456b19da8ab3ccce660f1194"
+    },
+    "carr-library/tests/audio/test_dordiai_native_child.py": {
+      "bytes": 23556,
+      "git_blob": "0f82709d73d6741735b55ce014affb47b43efda0",
+      "sha256": "91a95091fa51c2a61465c8228ff269a599497d98f442022ec61ce2f39b9a5f4b"
+    },
+    "carr-library/tests/ui/probe_catalog_quality_providers.py": {
+      "bytes": 20319,
+      "git_blob": "b99373dfc40558a732aae67e9600eb3f9e678f27",
+      "sha256": "f90397a81024b846302a1d72c8c393094ad57a21814ee51840f4855e297eac43"
+    },
+    "carr-library/tests/ui/test_audio_native_probe_policy.py": {
+      "bytes": 16385,
+      "git_blob": "98492286dd138d2a86bf21b3c2425c127c88e12e",
+      "sha256": "34310907a28b95167381aeeb9a0f0c697cb2afefeb4ec4c12d4664393205934d"
+    }
+  },
+  "platforms": [
+    {
+      "platform_from_full_job_name": "SOURCE contracts / windows-2022 / 33 provider and 66 native-child cases",
+      "job_id": 144255679751,
+      "job_conclusion": "success",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "raw_log_git_blob": "7019f0741b93ded4b624123a054c32c596f50f1f",
+      "raw_log_bytes": 77824,
+      "original_qualification": {
+        "checks": [
+          {
+            "elapsed_seconds": 0.95,
+            "failed": 0,
+            "junit_passed": 33,
+            "module": "tests/ui/test_audio_native_probe_policy.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 21.38,
+            "failed": 0,
+            "junit_passed": 66,
+            "module": "tests/audio/test_dordiai_native_child.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          }
+        ],
+        "ci_check_exit": 0,
+        "ci_check_log_sha256": "2048fa83d8e6dd5109164b3d643dc9c76d48f112ba22998f7ee79c9f4c72af94",
+        "engine_models": "NOT_RUN",
+        "expected_cases": 99,
+        "gui_and_nvda": "NOT_RUN",
+        "qualification_commit": "f427886eebf095b37a6a4ad8e1f8b83dfb574da1",
+        "required_modules": {
+          "tests/audio/test_dordiai_native_child.py": 66,
+          "tests/ui/test_audio_native_probe_policy.py": 33
+        },
+        "run_attempt": "1",
+        "run_id": "47107096172",
+        "runner_os": "Windows",
+        "schema": 1,
+        "scope": "SOURCE required contracts; synthetic child and provider policy",
+        "source_commit": "64596b139219bb6d1f8748b8a32e00a56e315c11",
+        "source_tree": "cc507a760a07b5d4d04bed372f691f327088a731",
+        "source_unchanged": true,
+        "status": "SOURCE_REQUIRED_CASES_PASS",
+        "unchanged_per_module_timeout_seconds": 600
+      },
+      "independent_distinct_pass_node_ids": 99,
+      "artifact": {
+        "id": 15721490015,
+        "bytes": 6155,
+        "sha256": "a0a183247fc41a3316745893447b5ff531bea0526323090ca68bb1aa8f1a4c32",
+        "independently_opened": false
+      }
+    },
+    {
+      "platform_from_full_job_name": "SOURCE contracts / ubuntu-24.04 / 33 provider and 66 native-child cases",
+      "job_id": 144255680386,
+      "job_conclusion": "success",
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "raw_log_git_blob": "076b2a6c9d62b171a492bed6e5b3211d262857b9",
+      "raw_log_bytes": 93794,
+      "original_qualification": {
+        "checks": [
+          {
+            "elapsed_seconds": 0.83,
+            "failed": 0,
+            "junit_passed": 33,
+            "module": "tests/ui/test_audio_native_probe_policy.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 11.77,
+            "failed": 0,
+            "junit_passed": 66,
+            "module": "tests/audio/test_dordiai_native_child.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          }
+        ],
+        "ci_check_exit": 0,
+        "ci_check_log_sha256": "d1a0784d708feda9ac9726810ba519ee9d695b54cce7aab0ff4d4c3de931c4a4",
+        "engine_models": "NOT_RUN",
+        "expected_cases": 99,
+        "gui_and_nvda": "NOT_RUN",
+        "qualification_commit": "f427886eebf095b37a6a4ad8e1f8b83dfb574da1",
+        "required_modules": {
+          "tests/audio/test_dordiai_native_child.py": 66,
+          "tests/ui/test_audio_native_probe_policy.py": 33
+        },
+        "run_attempt": "1",
+        "run_id": "47107096172",
+        "runner_os": "Linux",
+        "schema": 1,
+        "scope": "SOURCE required contracts; synthetic child and provider policy",
+        "source_commit": "64596b139219bb6d1f8748b8a32e00a56e315c11",
+        "source_tree": "cc507a760a07b5d4d04bed372f691f327088a731",
+        "source_unchanged": true,
+        "status": "SOURCE_REQUIRED_CASES_PASS",
+        "unchanged_per_module_timeout_seconds": 600
+      },
+      "independent_distinct_pass_node_ids": 99,
+      "artifact": {
+        "id": 15722911336,
+        "bytes": 6320,
+        "sha256": "a77609ecaa583617cec238526ede5d5d5240b992340fb4c0658f2e281c24f528",
+        "independently_opened": false
+      }
+    }
+  ],
+  "total_cases": 198,
+  "failed": 0,
+  "skipped": 0,
+  "independent_checks": [
+    "Full job.name and logged runner_os agree for both platforms.",
+    "Exact source commit/tree and five critical file hashes match before/after in each run and across both platforms.",
+    "Each raw log has exactly two strict complete-module PASS summaries, one aggregate success, 99 distinct passed node IDs and zero failures/skips."
+  ],
+  "limitations": "Source contracts with synthetic native children and provider-policy tests only. Private owner runtime qualification is separate."
+}

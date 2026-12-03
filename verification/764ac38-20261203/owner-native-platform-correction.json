@@ -1,0 +1,69 @@
+{
+  "format": "resonance-owned-adapter-stat-candidate-rebind-v1",
+  "status": "PREPARED_NOT_PUBLISHED",
+  "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+  "branch": "resonance/qualify-owned-voices-adapter-20261203",
+  "expected_parent": "90af75e0f19bc5e8d5eccfd20a5d5b3398771f21",
+  "base_tree": "859e93d435f8ce812a9278108a7f511d3ac2d0f7",
+  "prepared_tree": "239d4fea02d62f610cc6f990435626900c96e893",
+  "application_before": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "application_after": "64596b139219bb6d1f8748b8a32e00a56e315c11",
+  "application_tree": "cc507a760a07b5d4d04bed372f691f327088a731",
+  "changes": [
+    {
+      "path": "dordiai-voices/tools/research/resonance_adapter_qualification.py",
+      "before": "5d3e9c68a36fd8f654055c9c15017292c2acde4f",
+      "after": "6406deaf7ad1bc60be9cc5f9a17fbbb3cdf57744",
+      "bytes": 46100,
+      "scope": "One exact SOURCE commit substitution."
+    },
+    {
+      "path": ".github/workflows/resonance-owned-voices-adapter.yml",
+      "before": "9432a79176a14c4bb728f38caf41838787b9d55a",
+      "after": "001797359cf51dbd93bb4ac50190e17d28fd94f3",
+      "bytes": 10305,
+      "scope": "Exactly PRODUCT_COMMIT and checkout ref substitutions."
+    }
+  ],
+  "proof": {
+    "inverse_source_commit_substitutions_restore_both_files_exactly": true,
+    "owner_full_recursive_union_verified": true,
+    "owner_leaves": 1914,
+    "owner_exact_changed_paths": 2,
+    "owner_other_identities_and_all_modes_unchanged": true,
+    "application_full_recursive_union_verified": true,
+    "application_leaves": 3112,
+    "application_exact_changed_paths": 2,
+    "application_changes_are_exact_reviewed_worker_and_tests": true,
+    "application_single_parent_is_79a7": true,
+    "application_first_party_python_count_unchanged": 457,
+    "application_installed_member_count_unchanged": 544
+  },
+  "unchanged_source35_tests": "66eeee3e652e4d44fbdccaa0a5f669f1b818da88",
+  "unchanged_acceptance": [
+    "all35 source contracts",
+    "same reviewed private acquisition pins and inputs",
+    "all10 native cases",
+    "exact accepted PCM observation",
+    "strict model route and geometry",
+    "cancellation and recovery",
+    "all source/runtime/installed byte checks",
+    "firewall and owned cleanup",
+    "bounded sanitized failure diagnostics"
+  ],
+  "required_gate_before_ref_update": {
+    "qualification_commit": "f427886eebf095b37a6a4ad8e1f8b83dfb574da1",
+    "run_id": 47107096172,
+    "linux_job_id": 144255680386,
+    "windows_job_id": 144255679751,
+    "expected_full_cases_per_platform": 99,
+    "provider_cases": 33,
+    "native_child_cases": 66,
+    "status": "BOTH_PLATFORMS_PENDING"
+  },
+  "publication": {
+    "commit_created": false,
+    "ref_updated": false
+  },
+  "disclosure": "Only public source/workflow identities and commit substitutions; no private acquisition metadata or payload."
+}

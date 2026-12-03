@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "task": "Fix executed M2M client-lock preparation failure without changing application or model behavior",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/m2m100-qualification-20261203-764ac38",
+  "expected_parent": "181e0e7cb2348561c4c819637bf551b3a522d27d",
+  "base_tree": "6586ffdc394ac8e32d854ded19cd1db000e7a522",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "failure_receipt_blob": "231d1b734f417b18fbf891cd676e9465464a1003",
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualification/res09/select_m2m100_client_lock.py",
+      "before": null,
+      "after": "52d1d61b795c86162b641fd2e07f984e9a31dfe4",
+      "bytes": 6348,
+      "sha256": "b102dadf10a7f27a69519cf9015ad0a9d1cc8f7068efad728a534856636b9c39",
+      "remote_readback_exact": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/test_select_m2m100_client_lock.py",
+      "before": null,
+      "after": "ead6d817bca752bcb56fca50c3802c76719c65b5",
+      "bytes": 6358,
+      "sha256": "42114ee6710d80057e9c203df8ba1cc4feb14544c1e1f60285de47de3633a149",
+      "remote_readback_exact": true
+    },
+    {
+      "path": ".github/workflows/resonance-m2m100-qualification.yml",
+      "before": "d2d514349893ee5f0808b2326fa5619a34b735c3",
+      "after": "b19a7855484c7f1cd828a2e265479e81301d7d6b",
+      "bytes": 10248,
+      "sha256": "7dec8ec5483f91f9854ea863cda4a03b1d8e776c47643a479bf239296505ec11",
+      "remote_readback_exact": true
+    }
+  ],
+  "workflow_transforms": [
+    {
+      "before": "                     \"prepare_m2m100.py\", \"run_m2m100_comparison.py\")]\n",
+      "after": "                     \"prepare_m2m100.py\", \"run_m2m100_comparison.py\",\n                     \"select_m2m100_client_lock.py\", \"test_select_m2m100_client_lock.py\")]\n"
+    },
+    {
+      "before": "          print(\"PASS: six exact helper files compile without importing model code\")\n",
+      "after": "          print(\"PASS: eight exact helper files compile without importing model code\")\n"
+    },
+    {
+      "before": "          \"$base/build/bin/python\" -I -B -m pip list --format=json > \"$base/evidence/build-tooling-versions.json\"\n",
+      "after": "          \"$base/build/bin/python\" -I -B -m pip list --format=json > \"$base/evidence/build-tooling-versions.json\"\n          helper=\"$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09\"\n          \"$base/build/bin/python\" -I -B -X utf8 \"$helper/test_select_m2m100_client_lock.py\" \\\n            --application-root \"$GITHUB_WORKSPACE/application/carr-library\" \\\n            2>&1 | tee \"$base/evidence/client-lock-regressions.log\"\n"
+    },
+    {
+      "before": "          python -I -B - \"$GITHUB_WORKSPACE/application/carr-library\" \"$base/client-dependencies.lock\" <<'PY'\n          from pathlib import Path\n          import re, sys, tomllib\n          root = Path(sys.argv[1])\n          config = tomllib.loads((root / \"pyproject.toml\").read_text())\n          canonical = lambda name: name.lower().replace(\"_\", \"-\").replace(\".\", \"-\")\n          names = {canonical(requirement.split(\"==\", 1)[0])\n                   for requirement in config[\"project\"][\"dependencies\"]}\n          if len(names) != 10:\n              raise SystemExit(\"Changed explicit application dependency roots\")\n          names.update((\"lxml\", \"typing-extensions\"))\n          text = (root / \"packaging/windows-cp311.lock\").read_text()\n          selected = {}\n          for block in text.strip().split(\"\\n\\n\"):\n              body = \"\\n\".join(line for line in block.splitlines()\n                               if not line.startswith(\"#\") and line.strip()) + \"\\n\"\n              match = re.match(r\"([A-Za-z0-9_.-]+)==\", body)\n              if match and canonical(match[1]) in names:\n                  selected[canonical(match[1])] = body\n          if set(selected) != names:\n              raise SystemExit(\"The unchanged reviewed lock lacks the exact base closure\")\n          Path(sys.argv[2]).write_text(\"\\n\".join(selected[name] for name in sorted(selected)),\n                                      encoding=\"utf-8\")\n          PY\n",
+      "after": "          \"$base/build/bin/python\" -I -B -X utf8 \"$helper/select_m2m100_client_lock.py\" \\\n            --application-root \"$GITHUB_WORKSPACE/application/carr-library\" \\\n            --output \"$base/client-dependencies.lock\" \\\n            --receipt \"$base/evidence/client-lock-selection.json\" \\\n            2>&1 | tee \"$base/evidence/client-lock-selection.log\"\n"
+    }
+  ],
+  "workflow_inverse_exact": true,
+  "parser_reused": {
+    "path": "carr-library/packaging/build_windows_bundle.py",
+    "blob": "fc82c2c0a35e1e3b3d4c80de0c94e747cab2100b",
+    "function": "read_lock",
+    "unchanged": true,
+    "source_hash_checked_before_runpy": true
+  },
+  "selected_client_roots": 12,
+  "source_requirements": 18,
+  "source_lock_unchanged": true,
+  "original_non_quickjs_hash_sets_retained": 11,
+  "official_artifact_metadata": [
+    {
+      "name": "quickjs-ng",
+      "version": "0.18.0.2",
+      "filename": "quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "46f6d9e0340a00e091b07b34000ad88fcc647e39f65302b74bbfb3603e96f378",
+      "url": "https://pypi.org/project/quickjs-ng/0.18.0.2/",
+      "in_original_lock": false,
+      "upstream_publisher_commit": "354856ccce6262895565a1497e2893a16d0cbd85",
+      "previous_actual_linux_selection": "Successful Qwen CPython 3.12.16 job; raw log dc032bfe7e9fd858ccc3795359471fe6b1633511. Hash is from official PyPI, not that log."
+    },
+    {
+      "name": "lxml",
+      "version": "6.1.3",
+      "filename": "lxml-6.1.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "909f4e927bb051f7740d6367285fc60cdcfdaf0258c2dba4ff5ba7eadadc250c",
+      "url": "https://pypi.org/project/lxml/6.1.3/",
+      "in_original_lock": true
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca",
+      "url": "https://pypi.org/project/pillow/13.0.0/",
+      "in_original_lock": true
+    },
+    {
+      "name": "pypdfium2",
+      "version": "5.13.0",
+      "filename": "pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "81df25c1ab4c13ff773102d3cbea1967511d079123b067fc077bd0c4d57d91d8",
+      "url": "https://pypi.org/project/pypdfium2/5.13.0/",
+      "in_original_lock": true
+    },
+    {
+      "name": "bibtexparser",
+      "version": "2.1.0",
+      "filename": "bibtexparser-2.1.0-py3-none-any.whl",
+      "sha256": "3b4b1de50ce45ee9091ccca72e1efc8732ab3ef615b70bcecc537c17cd84753e",
+      "url": "https://pypi.org/project/bibtexparser/2.1.0/",
+      "in_original_lock": true
+    },
+    {
+      "name": "pylatexenc",
+      "version": "2.11",
+      "filename": "pylatexenc-2.11-py2.py3-none-any.whl",
+      "sha256": "e78e7391d6c104f1ed150e21cfaa58016cdb50aa54406a2eecb793649ffdfdd0",
+      "url": "https://pypi.org/project/pylatexenc/2.11/",
+      "in_original_lock": true
+    }
+  ],
+  "quickjs_original_windows_sha256": "b8d7376657094402ea6c214c9017633fb015568d0242ed1cb41c19620388864d",
+  "contracts": {
+    "cases": 9,
+    "kind": "complete stdlib unittest module using actual pinned application parser",
+    "coverage": [
+      "all current18 input rows and exact12 selected names",
+      "contiguous rows plus multiline continuations preserve all hashes",
+      "comments and blank-line variations",
+      "roundtrip all12 selected requirements and every hash",
+      "missing required roots",
+      "version drift",
+      "original strict parser negative guards",
+      "changed or duplicate application roots",
+      "unreviewed original QuickJS artifact rejection"
+    ],
+    "execution": "NOT_RUN"
+  },
+  "unchanged": [
+    "application79 and Windows delivery lock",
+    "server27 exact wheel lock and all8 official model assets",
+    "safe converter and M2M gateway",
+    "installed-origin and all457/544 checks",
+    "namespace isolation and owned process cleanup",
+    "frozen80-operation/12-export/64-case matrix",
+    "runtime deadlines and artifact admission"
+  ],
+  "syntax_execution": "NOT_RUN",
+  "corrected_download_install": "NOT_RUN",
+  "conversion_inference_quality": "NOT_RUN",
+  "ref_mutation": "NONE; root owns publication"
+}

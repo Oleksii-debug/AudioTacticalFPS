@@ -1,0 +1,74 @@
+{
+  "schema": "resonance-book-native-independent-source-review/1",
+  "reviewer": "runtime_route",
+  "packet_git_blob": "9f0078adfd1d99aca52c417fa8f3bdb80d981f0a",
+  "application_base": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "localized_ui_git_blob": "fc509510eb22ba8896f96a10b2bdd7829ed87377",
+  "result": "NO_CONCRETE_SOURCE_BLOCKER",
+  "reconstruction": [
+    {
+      "path": "carr-library/tests/ui/probe_catalog_quality_providers.py",
+      "baseline": {
+        "sha": "b99373dfc40558a732aae67e9600eb3f9e678f27",
+        "bytes": 20319
+      },
+      "candidate": {
+        "sha": "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944",
+        "bytes": 20562
+      },
+      "transforms": 6,
+      "exact_forward": true,
+      "exact_inverse": true
+    },
+    {
+      "path": "carr-library/scripts/windows_book_batch_smoke.py",
+      "baseline": {
+        "sha": "236a58f12efafbd54768c3442ee2d647407a47b5",
+        "bytes": 14772
+      },
+      "candidate": {
+        "sha": "1e4a5f9f5da7f4b84a8d8cf2ff2b8fbf982eedb6",
+        "bytes": 26097
+      },
+      "transforms": 13,
+      "exact_forward": true,
+      "exact_inverse": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "baseline": {
+        "sha": "98492286dd138d2a86bf21b3c2425c127c88e12e",
+        "bytes": 16385
+      },
+      "candidate": {
+        "sha": "df7eeb749ee22b8484f49e0fb6f87b983fb6be62",
+        "bytes": 19761
+      },
+      "exact_old_prefix": true,
+      "new_cases": 15
+    }
+  ],
+  "findings": [
+    "The provider retains modal=True and requires an explicit boolean. Its existing HWND, PID, foreground, target, native focus, interpreter, timeout, process and log guards remain outside the six exact transformations.",
+    "The actual production Help dispatch only calls report(translated HELP), whose ChangeValue does not move focus. The following Escape is sent from the same checked Help button in the owned foreground modeless dialog.",
+    "The Close button retains wx.ID_CANCEL and the actual close/dispose path. Successful observations require native HWND destruction, stopped service/session flags and unchanged unreviewed plan rows, with no synthetic engine calls or domain jobs.",
+    "Native provider advance closes its owned client before returning success. Observation cleanup calls its existing close before disposing the view; frame.run_job and frame language are restored in finally, and outer cleanup destroys the frame and propagates cleanup errors.",
+    "The original English synthesis, publication, measured PCM and held-worker close sequence is retained exactly. Language observation is a preceding phase; original 90-second workload budget is reset afterward within the unchanged 120-second outer watchdog.",
+    "The policy test source retains the complete original 33-case prefix and appends four mode combinations and eleven ownership/focus negative cases."
+  ],
+  "budgets_seconds": {
+    "provider": 8,
+    "languages_total": 25,
+    "original_english_sequence": 90,
+    "outer_watchdog": 120
+  },
+  "validation": {
+    "source_forward_and_inverse": "PASS",
+    "git_blob_identity": "PASS",
+    "compilation": "NOT_RUN",
+    "policy_48_cases": "NOT_RUN",
+    "native_Windows": "NOT_RUN",
+    "NVDA": "NOT_RUN"
+  },
+  "scope": "Independent source review only; no application or qualification ref changed."
+}

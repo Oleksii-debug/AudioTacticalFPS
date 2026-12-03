@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "reviewer": "product_failures",
+  "scope": "Read-only source/API/lifetime review of the bounded SourceReview native qualifier",
+  "packet": "3e84b3cb30b251c15da9bd76937e8b0f02ddd0ec",
+  "helper": "e2e48c536f24862554c3aa49d91bac0a8286cfd9",
+  "workflow": "0e5158e3efd4f9ca34147b15c4856b0dc3ad4ad5",
+  "production": "4adee3d2b8b161db8bfaffbbb6ff575ea3a22f99",
+  "test": "cbea87c477d6bf098580328af84424b11d4686d2",
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "inverse_checks": [
+    {
+      "path": "carr-library/src/carr_library/ui/source_review.py",
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_review_language.py",
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "checked": [
+    "PROJECT parents[2] correctly identifies carr-library for tests/ui helper; all imported first-party roots remain installed and exact-path checked, including one-directory namespaces.",
+    "Identity and provider source blobs are checked before runpy and against unchanged bytes afterward; the provider defaults to modal mode and receives exactly the four present controls/captions.",
+    "Actual reportlab PDF import, LibraryApp/PdfReviewSession APIs and DesktopFrame search/action calls match their current contracts; the literal title marker is part of the full preview.",
+    "Review callback keeps real Tab traversal and UIA/MSAA through the existing owned provider. Only native Escape can pass; EndModal is fatal-error cleanup. Both checkbox and reviewer remain unset, write-job dispatch is forbidden, and source/catalog snapshots are compared.",
+    "Exact wxWidgets TaskDialog source uses native IDYES6/IDNO7 and NO_DEFAULT sets IDNO. The native owner/focus/button checks then Enter are consistent; this is cancel/no only and no successful affirmative action is claimed.",
+    "Provider is closed before modal destruction, native keys are released in finally, all timers stop, existing search worker/frame is settled before owned scratch deletion; on cleanup failure the scratch is retained and the verdict fails.",
+    "PowerShell caller uses installed -I -B -X utf8 with exact current commit, new report path and explicit LASTEXITCODE propagation. Existing gates/deadlines remain.",
+    "The only production behavior change is the already-labelled status TextCtrl becoming read-only multiline, which enables real Windows keyboard traversal; original consent and approval actions are unchanged."
+  ],
+  "primary_source": {
+    "repository": "wxWidgets/wxWidgets",
+    "commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "path": "src/msw/msgdlg.cpp",
+    "sha256": "44c44216a86c0fca2e5c4f47e7e0ecd7d34d5ef9b2b33ba237d8f3c2349b15f4",
+    "native_ids": {
+      "yes": 6,
+      "no": 7
+    },
+    "no_default": "tdc.nDefaultButton = IDNO"
+  },
+  "required_companion": "Root must include the already identified native_trust_status_smoke.py expected provider Git blob update from b99373dfc40558a732aae67e9600eb3f9e678f27 to40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944; the old hash would correctly reject the newer shared helper.",
+  "execution": {
+    "compile": "NOT_RUN",
+    "portable_contracts": "NOT_RUN",
+    "native_keyboard": "NOT_RUN",
+    "native_UIA_MSAA": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "human_comparison": "NOT_RUN"
+  },
+  "mutations": "NONE"
+}

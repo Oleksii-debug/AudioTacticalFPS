@@ -1,0 +1,566 @@
+{
+  "schema": "resonance-native-source-review-first-run/1",
+  "commit": "db83a1833236c702f98040eb26fa868975871ce7",
+  "tree": "92c195c116d981ef0e06be45d4f457491c721851",
+  "run": 47113495807,
+  "job": 144278188818,
+  "job_name": "Signed client / windows-2022 / CPython 3.11",
+  "status": "FAIL",
+  "source_modules": [
+    {
+      "module": "tests/security/test_anchor_locking.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_canonical_boundary.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_controller.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_independent_review_boundaries.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_entitlements.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_idle_renewal.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_publication_integrity.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_refresh.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_updates.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_trust_status_language.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_kx47_dialog_language.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_book_batch_dialog.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_desktop_handlers.py",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_installation.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_book_batch_dialog_language.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_audio_native_probe_policy.py",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_source_review.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/ui/test_source_review_language.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "module": "tests/security/test_windows_vault.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    }
+  ],
+  "source_passed": 480,
+  "native_trust": [
+    {
+      "status": "PASS",
+      "checks": 49,
+      "observations": 6
+    }
+  ],
+  "source_review_passed_checks": [
+    "fixture.actual_pdf_import_complete",
+    "fixture.actual_workspace_opened",
+    "fixture.actual_search_panel",
+    "fixture.actual_search_settled",
+    "fixture.full_unverified_pdf_page",
+    "review.en.actual_interface_language",
+    "review.en.caption.0",
+    "review.en.caption.1",
+    "review.en.caption.2",
+    "review.en.caption.3",
+    "review.en.leave_unchanged_is_default",
+    "review.en.full_literal_preview",
+    "review.en.consent_remains_unset",
+    "review.en.consent_remains_unset",
+    "review.en.text_unchanged_after_native_tab",
+    "review.en.native_escape_left_unchanged",
+    "review.en.original_database_unchanged",
+    "review.uk.actual_interface_language",
+    "review.uk.caption.0",
+    "review.uk.caption.1",
+    "review.uk.caption.2",
+    "review.uk.caption.3",
+    "review.uk.leave_unchanged_is_default",
+    "review.uk.full_literal_preview",
+    "review.uk.consent_remains_unset",
+    "review.uk.consent_remains_unset",
+    "review.uk.text_unchanged_after_native_tab",
+    "review.uk.native_escape_left_unchanged",
+    "review.uk.original_database_unchanged"
+  ],
+  "source_review_observations": [
+    {
+      "status": "PASS",
+      "scenario": "pdf-review",
+      "ui_language": "en",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED",
+      "targets": [
+        {
+          "app_pid": 7452,
+          "control": "guidance",
+          "dialog_hwnd": 66294,
+          "expected_native_name": "Independent review instructions",
+          "expected_wx_name": "Independent review instructions",
+          "hwnd": 66298
+        },
+        {
+          "app_pid": 7452,
+          "control": "preview",
+          "dialog_hwnd": 66294,
+          "expected_native_name": "Full extracted PDF page text",
+          "expected_wx_name": "Full extracted PDF page text",
+          "hwnd": 66302
+        },
+        {
+          "app_pid": 7452,
+          "control": "reviewer",
+          "dialog_hwnd": 66294,
+          "expected_native_name": "Independent reviewer's name or reference",
+          "expected_wx_name": "Independent reviewer's name or reference",
+          "hwnd": 66308
+        },
+        {
+          "app_pid": 7452,
+          "control": "status",
+          "dialog_hwnd": 66294,
+          "expected_native_name": "Source review status",
+          "expected_wx_name": "Source review status",
+          "hwnd": 66314
+        }
+      ],
+      "tab_observations": [
+        {
+          "app_pid": 7452,
+          "control": "guidance",
+          "dialog_hwnd": 66294,
+          "foreground_owner": "PASS",
+          "hwnd": 66298,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        },
+        {
+          "app_pid": 7452,
+          "control": "preview",
+          "dialog_hwnd": 66294,
+          "foreground_owner": "PASS",
+          "hwnd": 66302,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        },
+        {
+          "app_pid": 7452,
+          "control": "reviewer",
+          "dialog_hwnd": 66294,
+          "foreground_owner": "PASS",
+          "hwnd": 66308,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        },
+        {
+          "app_pid": 7452,
+          "control": "status",
+          "dialog_hwnd": 66294,
+          "foreground_owner": "PASS",
+          "hwnd": 66314,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "provider_response": {
+        "client_pid": 3056,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 7452,
+            "control": "guidance",
+            "dialog_hwnd": 66294,
+            "expected_native_name": "Independent review instructions",
+            "expected_wx_name": "Independent review instructions",
+            "hwnd": 66298,
+            "msaa": {
+              "name": "Independent review instructions",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048640
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": false,
+              "name": "Independent review instructions",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          },
+          {
+            "app_pid": 7452,
+            "control": "preview",
+            "dialog_hwnd": 66294,
+            "expected_native_name": "Full extracted PDF page text",
+            "expected_wx_name": "Full extracted PDF page text",
+            "hwnd": 66302,
+            "msaa": {
+              "name": "Full extracted PDF page text",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048640
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": false,
+              "name": "Full extracted PDF page text",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          },
+          {
+            "app_pid": 7452,
+            "control": "reviewer",
+            "dialog_hwnd": 66294,
+            "expected_native_name": "Independent reviewer's name or reference",
+            "expected_wx_name": "Independent reviewer's name or reference",
+            "hwnd": 66308,
+            "msaa": {
+              "name": "Independent reviewer's name or reference",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048576
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": false,
+              "name": "Independent reviewer's name or reference",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          },
+          {
+            "app_pid": 7452,
+            "control": "status",
+            "dialog_hwnd": 66294,
+            "expected_native_name": "Source review status",
+            "expected_wx_name": "Source review status",
+            "hwnd": 66314,
+            "msaa": {
+              "name": "Source review status",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "Source review status",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "caller_errors": []
+    },
+    {
+      "status": "PASS",
+      "scenario": "pdf-review",
+      "ui_language": "uk",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED",
+      "targets": [
+        {
+          "app_pid": 7452,
+          "control": "guidance",
+          "dialog_hwnd": 131830,
+          "expected_native_name": "Інструкції незалежної перевірки",
+          "expected_wx_name": "Інструкції незалежної перевірки",
+          "hwnd": 131852
+        },
+        {
+          "app_pid": 7452,
+          "control": "preview",
+          "dialog_hwnd": 131830,
+          "expected_native_name": "Повний отриманий текст сторінки PDF",
+          "expected_wx_name": "Повний отриманий текст сторінки PDF",
+          "hwnd": 131848
+        },
+        {
+          "app_pid": 7452,
+          "control": "reviewer",
+          "dialog_hwnd": 131830,
+          "expected_native_name": "Ім’я або позначення незалежного перевіряльника",
+          "expected_wx_name": "Ім’я або позначення незалежного перевіряльника",
+          "hwnd": 131842
+        },
+        {
+          "app_pid": 7452,
+          "control": "status",
+          "dialog_hwnd": 131830,
+          "expected_native_name": "Стан перевірки джерела",
+          "expected_wx_name": "Стан перевірки джерела",
+          "hwnd": 131836
+        }
+      ],
+      "tab_observations": [
+        {
+          "app_pid": 7452,
+          "control": "guidance",
+          "dialog_hwnd": 131830,
+          "foreground_owner": "PASS",
+          "hwnd": 131852,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        },
+        {
+          "app_pid": 7452,
+          "control": "preview",
+          "dialog_hwnd": 131830,
+          "foreground_owner": "PASS",
+          "hwnd": 131848,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        },
+        {
+          "app_pid": 7452,
+          "control": "reviewer",
+          "dialog_hwnd": 131830,
+          "foreground_owner": "PASS",
+          "hwnd": 131842,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        },
+        {
+          "app_pid": 7452,
+          "control": "status",
+          "dialog_hwnd": 131830,
+          "foreground_owner": "PASS",
+          "hwnd": 131836,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "provider_response": {
+        "client_pid": 4408,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 7452,
+            "control": "guidance",
+            "dialog_hwnd": 131830,
+            "expected_native_name": "Інструкції незалежної перевірки",
+            "expected_wx_name": "Інструкції незалежної перевірки",
+            "hwnd": 131852,
+            "msaa": {
+              "name": "Інструкції незалежної перевірки",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048640
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": false,
+              "name": "Інструкції незалежної перевірки",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          },
+          {
+            "app_pid": 7452,
+            "control": "preview",
+            "dialog_hwnd": 131830,
+            "expected_native_name": "Повний отриманий текст сторінки PDF",
+            "expected_wx_name": "Повний отриманий текст сторінки PDF",
+            "hwnd": 131848,
+            "msaa": {
+              "name": "Повний отриманий текст сторінки PDF",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048640
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": false,
+              "name": "Повний отриманий текст сторінки PDF",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          },
+          {
+            "app_pid": 7452,
+            "control": "reviewer",
+            "dialog_hwnd": 131830,
+            "expected_native_name": "Ім’я або позначення незалежного перевіряльника",
+            "expected_wx_name": "Ім’я або позначення незалежного перевіряльника",
+            "hwnd": 131842,
+            "msaa": {
+              "name": "Ім’я або позначення незалежного перевіряльника",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048576
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": false,
+              "name": "Ім’я або позначення незалежного перевіряльника",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          },
+          {
+            "app_pid": 7452,
+            "control": "status",
+            "dialog_hwnd": 131830,
+            "expected_native_name": "Стан перевірки джерела",
+            "expected_wx_name": "Стан перевірки джерела",
+            "hwnd": 131836,
+            "msaa": {
+              "name": "Стан перевірки джерела",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "Стан перевірки джерела",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "caller_errors": []
+    },
+    {
+      "status": "FAIL",
+      "scenario": "pdf-revoke",
+      "ui_language": "en",
+      "dismissal": "NOT_REQUESTED",
+      "caller_errors": [
+        {
+          "message": "revoke.en.native_no_is_initial_focus",
+          "type": "AssertionError"
+        }
+      ],
+      "failure_cleanup": "END_DIALOG_NO"
+    }
+  ],
+  "failure": {
+    "message": "revoke.en.native_no_is_initial_focus",
+    "type": "AssertionError"
+  },
+  "root_observation_verification": "Both English and Ukrainian review dialogs retained four target Tab observations and exact UIA/MSAA names, preserved literal values/consent/data, and actually closed through Escape. No later revoke success or complete installed-after check is claimed.",
+  "book_native": "NOT_RUN_AFTER_PRIOR_FAILURE",
+  "source_review_native_helper": "e2e48c536f24862554c3aa49d91bac0a8286cfd9",
+  "raw_log": "0e787eba21636059be03c48e3548cb173c822b9a",
+  "next_candidate": "Owned native Button descendant discovery with exact translated labels and No focus; not yet executed.",
+  "human_source_comparison": "NOT_RUN"
+}

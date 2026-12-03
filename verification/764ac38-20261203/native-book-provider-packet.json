@@ -1,0 +1,168 @@
+{
+  "schema": "resonance-native-book-observation-source/v1",
+  "base_application": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "localized_ui_required": "fc509510eb22ba8896f96a10b2bdd7829ed87377",
+  "candidate_files": [
+    {
+      "path": "carr-library/tests/ui/probe_catalog_quality_providers.py",
+      "baseline": "b99373dfc40558a732aae67e9600eb3f9e678f27",
+      "candidate": "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944",
+      "sha256": "516a23ce05dca19106bd323db6b56a455e9f9844e23f3e134369221eca86618e"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "baseline": "98492286dd138d2a86bf21b3c2425c127c88e12e",
+      "candidate": "df7eeb749ee22b8484f49e0fb6f87b983fb6be62",
+      "sha256": "0b0c6da2f45293d2f00476f3c9f003988d54e063b7d8ffa66b32364bea63355d"
+    },
+    {
+      "path": "carr-library/scripts/windows_book_batch_smoke.py",
+      "baseline": "236a58f12efafbd54768c3442ee2d647407a47b5",
+      "candidate": "1e4a5f9f5da7f4b84a8d8cf2ff2b8fbf982eedb6",
+      "sha256": "83de1c6b00dba58a1e82310060b58c81c4b012fb6f4da7db0efbf20ab88031da"
+    }
+  ],
+  "provider_transforms": [
+    {
+      "before": "    The caller keeps the existing modal watchdog and must close this observer\n",
+      "after": "    The caller keeps its existing window watchdog and must close this observer\n"
+    },
+    {
+      "before": "    def __init__(self, wx, dialog, controls, records, *, timeout=8):\n",
+      "after": "    def __init__(self, wx, dialog, controls, records, *, timeout=8, modal=True):\n"
+    },
+    {
+      "before": "        self.wx, self.dialog, self.owner = wx, dialog, capture_process\n",
+      "after": "        if type(modal) is not bool:\n            raise ValueError('Select an explicit boolean native window mode.')\n        self.modal = modal\n        self.wx, self.dialog, self.owner = wx, dialog, capture_process\n"
+    },
+    {
+      "before": "        self.record = {'status': 'RUNNING', 'targets': self.targets, 'tab_observations': [],\n",
+      "after": "        self.record = {'status': 'RUNNING', 'targets': self.targets, 'tab_observations': [],\n                       'window_mode': 'modal' if self.modal else 'modeless',\n"
+    },
+    {
+      "before": "        if (self.closed or not self.dialog or not self.dialog.IsModal()\n",
+      "after": "        if (self.closed or not self.dialog or self.dialog.IsModal() != self.modal\n"
+    },
+    {
+      "before": "            raise AssertionError('Native accessibility observation lost its owned foreground modal.')\n",
+      "after": "            raise AssertionError('Native accessibility observation lost its owned foreground window.')\n"
+    }
+  ],
+  "book_transforms": [
+    {
+      "before": "from argparse import ArgumentParser\n",
+      "after": "from argparse import ArgumentParser\nimport ctypes\n"
+    },
+    {
+      "before": "from pathlib import Path\n",
+      "after": "from pathlib import Path\nimport runpy\n"
+    },
+    {
+      "before": "\ndef run_native():\n",
+      "after": "\nclass BookLanguageObservation:\n    \"\"\"Use ordinary modeless book windows and the existing native provider client.\"\"\"\n    def __init__(self, wx, frame, library, workspace, plans, engine, check, records, provider):\n        self.wx, self.frame, self.library, self.workspace = wx, frame, library, workspace\n        self.plans, self.engine, self.check, self.records = plans, engine, check, records\n        self.provider = provider\n        self.view = self.books = self.observer = None\n        self.index, self.phase, self.closed = 0, 'open', False\n        self.deadline = monotonic() + 25\n        self.original_language, self.original_job = frame.ui_language, frame.run_job\n        self.jobs, self.engine_calls = [], tuple(engine.calls)\n        self.api = ctypes.WinDLL('user32', use_last_error=True)\n        self.api.IsWindow.argtypes = [ctypes.c_void_p]\n        self.api.IsWindow.restype = ctypes.c_int\n\n    def _reject_job(self, *args, **kwargs):\n        self.jobs.append(str(args[0]) if args else 'unnamed')\n        raise AssertionError('Book language observation must not start a domain operation.')\n\n    def _values(self):\n        view = self.view\n        return dict(title=view.title.GetValue(), language=view.language.GetValue(),\n            displayed=list(view.displayed), rows=[view.selected.GetString(index)\n                for index in range(view.selected.GetCount())],\n            voice_selection=view.voice.GetSelection(), report=view.report_box.GetValue())\n\n    def _key(self, key):\n        observer, view, wx = self.observer, self.view, self.wx\n        self.check('native book key remains in the owned foreground modeless window',\n            not view.dialog.IsModal()\n            and observer.api.GetForegroundWindow() == observer.dialog_hwnd\n            and observer._pid(observer.dialog_hwnd) == os.getpid()\n            and wx.Window.FindFocus() is view.buttons['help'])\n        simulator = wx.UIActionSimulator()\n        try:\n            if not simulator.KeyDown(key):\n                raise RuntimeError('Windows refused the native book observation key.')\n        finally:\n            if not simulator.KeyUp(key):\n                raise RuntimeError('Windows refused to release the native book observation key.')\n\n    def advance(self):\n        wx, frame, check = self.wx, self.frame, self.check\n        if monotonic() >= self.deadline:\n            raise TimeoutError('Native EN/UK book observations did not settle within 25 seconds.')\n        if self.index == 2:\n            check('both book languages completed real modeless Tab/provider/help/cancel observations',\n                [row.get('ui_language') for row in self.records] == ['en', 'uk']\n                and all(row.get('status') == 'PASS' and row.get('window_mode') == 'modeless'\n                    and row.get('native_help') == 'PASS' and row.get('native_escape') == 'PASS'\n                    for row in self.records))\n            return True\n        language = ('en', 'uk')[self.index]\n        prefix = 'book.' + language + '.'\n        if self.phase == 'open':\n            if frame.working or getattr(frame, 'busy', False):\n                return False\n            from carr_library.audio.book_audio import BookAudioService\n            from carr_library.ui import book_batch_dialog\n            frame.run_job = self._reject_job\n            frame.set_interface_language(language)\n            self.books = BookAudioService(self.library, self.workspace, engine=self.engine)\n            self.view = book_batch_dialog.BookBatchDialog(frame, service=self.books)\n            view = self.view\n            for plan in self.plans:\n                view.state.add(plan)\n            view.render(self.plans[0].id)\n            view.show()\n            view.dialog.Raise()\n            self.handle = int(view.dialog.GetHandle())\n            uk = language == 'uk'\n            expected = {\n                'title': 'Назва пакета' if uk else 'Batch title',\n                'selected': 'Перевірені книжки в порядку виконання' if uk\n                    else 'Reviewed books in execution order',\n                'voice': 'Явно вибраний локальний голос для наступного перегляду' if uk\n                    else 'Explicit local voice for the next review',\n                'report': 'Точний перегляд, перебіг і збережений результат' if uk\n                    else 'Exact review, progress and retained result',\n                'help': 'Довідка' if uk else 'Help',\n            }\n            check(prefix + 'localized_title_and_actual_modeless_window',\n                view.dialog.GetTitle() == ('Перевірені книжки — впорядкований пакет озвучення'\n                    if uk else 'Reviewed books — ordered audio batch')\n                and not view.dialog.IsModal())\n            self.help_text = book_batch_dialog._UK[book_batch_dialog.HELP] if uk else book_batch_dialog.HELP\n            check(prefix + 'readonly_localized_help_and_literal_title',\n                view.report_box.GetValue() == self.help_text and not view.report_box.IsEditable()\n                and view.report_box.GetWindowStyleFlag() & wx.TE_MULTILINE\n                and view.title.GetValue() == 'Book audio batch'\n                and self.help_text.startswith('Виберіть збережене джерело' if uk\n                    else 'Select a retained source'))\n            self.targets = (\n                ('title', view.title, expected['title']),\n                ('selected', view.selected, expected['selected']),\n                ('voice', view.voice, expected['voice']),\n                ('report', view.report_box, expected['report']),\n                ('help', view.buttons['help'], expected['help']),\n            )\n            for key, control, caption in self.targets:\n                check(prefix + key + '.localized_control_name', control.GetName() == caption)\n                if key != 'help':\n                    previous = control.GetPrevSibling()\n                    check(prefix + key + '.preceding_native_caption',\n                        isinstance(previous, wx.StaticText) and previous.GetParent() is control.GetParent()\n                        and previous.GetLabel() == caption)\n            self.values = self._values()\n            self.phase = 'observe'\n            return False\n        if self.phase == 'observe':\n            if self.observer is None:\n                self.observer = self.provider['NativeControlObservation'](\n                    wx, self.view.dialog, self.targets, self.records, modal=False)\n                self.observer.record.update(ui_language=language, scenario='book-batch-modeless',\n                    values_before=self.values)\n            if not self.observer.advance():\n                return False\n            after = self._values()\n            self.observer.record['values_after'] = after\n            check(prefix + 'native_tab_preserves_literal_rows_and_readonly_review',\n                after == self.values and not self.view.report_box.IsEditable())\n            # Only the displayed test message changes; native Space on Help\n            # must restore the production translated help text.\n            self.view.report_box.ChangeValue('Synthetic book help request {literal}')\n            self._key(wx.WXK_SPACE)\n            self.phase = 'help'\n            return False\n        if self.phase == 'help':\n            if self.view.report_box.GetValue() != self.help_text:\n                return False\n            check(prefix + 'native_help_restores_exact_localized_text',\n                self._values() == self.values and not self.view.report_box.IsEditable()\n                and not self.jobs and tuple(self.engine.calls) == self.engine_calls)\n            self.observer.record['native_help'] = 'PASS'\n            self._key(wx.WXK_ESCAPE)\n            self.phase = 'closing'\n            return False\n        if self.phase == 'closing':\n            if self.api.IsWindow(self.handle):\n                return False\n            check(prefix + 'native_escape_disposes_only_the_owned_review',\n                not self.view.alive and not self.view.busy and self.view.cancel.is_set()\n                and self.books._closed.is_set()\n                and not frame.working and not self.jobs and tuple(self.engine.calls) == self.engine_calls\n                and [row['plan'].id for row in self.view.state.rows] == [plan.id for plan in self.plans]\n                and all(row['output'] is None for row in self.view.state.rows)\n                and self.view.state.reviewed is None)\n            self.observer.record['native_escape'] = 'PASS'\n            self.observer.record['native_window_destroyed'] = True\n            self.observer.close()\n            self.view = self.books = self.observer = None\n            self.index += 1\n            self.phase = 'open'\n            return False\n        raise AssertionError('Unknown book language observation phase.')\n\n    def close(self):\n        if self.closed:\n            return\n        try:\n            # The provider process settles before its target window is destroyed.\n            if self.observer is not None:\n                self.observer.close()\n            if self.view is not None and self.view.alive:\n                self.view.dispose()\n            elif self.books is not None and self.view is None:\n                self.books.close()\n        finally:\n            self.frame.run_job = self.original_job\n            self.frame.set_interface_language(self.original_language)\n        self.closed = True\n\n\ndef run_native():\n"
+    },
+    {
+      "before": "    timer, frame, view = None, None, None\n",
+      "after": "    timer, frame, view = None, None, None\n    language_observer, provider_observations = None, []\n"
+    },
+    {
+      "before": "        state = {'phase': 0, 'pressed': False, 'active': True}\n",
+      "after": "        state = {'phase': 'languages', 'pressed': False, 'active': True}\n"
+    },
+    {
+      "before": "        native_handle = view.dialog.GetHandle()\n",
+      "after": "        native_handle = view.dialog.GetHandle()\n        provider = runpy.run_path(str(Path(__file__).resolve().parents[1]\n                                     / 'tests/ui/probe_catalog_quality_providers.py'))\n        language_observer = BookLanguageObservation(\n            wx, frame, library, workspace, plans, engine, check, provider_observations, provider)\n"
+    },
+    {
+      "before": "                'engine_calls': len(engine.calls)}\n",
+      "after": "                'engine_calls': len(engine.calls),\n                'book_language_phase': language_observer.phase,\n                'provider_observations': provider_observations}\n"
+    },
+    {
+      "before": "        def poll(event=None):\n            if not state['active']:\n",
+      "after": "        def poll(event=None):\n            nonlocal deadline\n            if not state['active']:\n"
+    },
+    {
+      "before": "                phase = state['phase']\n                if phase == 0:\n",
+      "after": "                phase = state['phase']\n                if phase == 'languages':\n                    if not language_observer.advance():\n                        return\n                    language_observer.close()\n                    view.dialog.Raise()\n                    deadline = monotonic() + 90\n                    state['phase'] = 0\n                    return\n                if phase == 0:\n"
+    },
+    {
+      "before": "            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'native_order': 'PASS',\n",
+      "after": "            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'native_order': 'PASS',\n                'book_languages': ['en', 'uk'], 'provider_observations': provider_observations,\n"
+    },
+    {
+      "before": "            if frame is not None:\n                frame.cancel_event.set()\n",
+      "after": "            if language_observer is not None:\n                try:\n                    language_observer.close()\n                except BaseException as error:\n                    language_cleanup_error = error\n                    errors.append(traceback.format_exc()[-2000:])\n                    print(json.dumps({'status': 'FAIL', 'book_language_cleanup': errors[-1],\n                        'provider_observations': provider_observations}), flush=True)\n            if frame is not None:\n                frame.cancel_event.set()\n"
+    },
+    {
+      "before": "        finally:\n            state['active'] = False\n",
+      "after": "        finally:\n            language_cleanup_error = None\n            state['active'] = False\n"
+    },
+    {
+      "before": "            gui.Yield()\n\n\ndef main():\n",
+      "after": "            gui.Yield()\n            if errors:\n                print(json.dumps({'status': 'FAIL', 'provider_observations': provider_observations}), flush=True)\n            if language_cleanup_error is not None:\n                raise language_cleanup_error\n\n\ndef main():\n"
+    }
+  ],
+  "policy_append": "\n\ndef _native_window_owner_contract(*, modal=True, actual_modal=True):\n    \"\"\"Owned HWND/focus doubles only; no Windows provider or keyboard is executed.\"\"\"\n    import os\n    module, _, _, _ = _provider_observations()\n    observer = module.NativeControlObservation.__new__(module.NativeControlObservation)\n    dialog = SimpleNamespace(IsModal=lambda: actual_modal, GetHandle=lambda: 101)\n    control = SimpleNamespace(GetHandle=lambda: 102, GetName=lambda: 'Exact caption',\n        IsEnabled=lambda: True, IsShownOnScreen=lambda: True)\n    observer.closed, observer.modal = False, modal\n    observer.dialog, observer.dialog_hwnd = dialog, 101\n    observer.controls = [('review', control, 'Exact caption')]\n    observer.targets = [dict(hwnd=102, expected_wx_name='Exact caption')]\n    observer.api = SimpleNamespace(GetForegroundWindow=lambda: 101)\n    observer._pid = lambda handle: os.getpid()\n    observer.wx = SimpleNamespace(\n        GetTopLevelParent=lambda window: dialog,\n        Window=SimpleNamespace(FindFocus=lambda: control),\n    )\n    return module, observer, dialog, control\n\n\n@pytest.mark.parametrize(('requested', 'actual', 'accepted'), [\n    (True, True, True), (True, False, False), (False, False, True), (False, True, False),\n])\ndef test_native_observation_requires_the_exact_modal_or_explicit_modeless_mode(requested, actual, accepted):\n    import inspect\n    module, observer, _, control = _native_window_owner_contract(modal=requested, actual_modal=actual)\n    assert inspect.signature(module.NativeControlObservation).parameters['modal'].default is True\n    if accepted:\n        assert observer._live() is control\n    else:\n        with pytest.raises(AssertionError, match='foreground window'):\n            observer._live()\n\n\n@pytest.mark.parametrize('fault', [\n    'closed_observer', 'foreign_foreground', 'changed_window', 'foreign_process',\n    'changed_target', 'changed_caption', 'disabled_target', 'hidden_target',\n    'foreign_parent', 'absent_focus', 'foreign_focus',\n])\ndef test_explicit_modeless_observation_preserves_all_existing_owner_and_target_guards(fault):\n    import os\n    _, observer, dialog, control = _native_window_owner_contract(modal=False, actual_modal=False)\n    assert observer._live() is control\n    if fault == 'closed_observer':\n        observer.closed = True\n    elif fault == 'foreign_foreground':\n        observer.api.GetForegroundWindow = lambda: 201\n    elif fault == 'changed_window':\n        dialog.GetHandle = lambda: 201\n    elif fault == 'foreign_process':\n        observer._pid = lambda handle: os.getpid() + 10000\n    elif fault == 'changed_target':\n        control.GetHandle = lambda: 202\n    elif fault == 'changed_caption':\n        control.GetName = lambda: 'Another caption'\n    elif fault == 'disabled_target':\n        control.IsEnabled = lambda: False\n    elif fault == 'hidden_target':\n        control.IsShownOnScreen = lambda: False\n    elif fault == 'foreign_parent':\n        observer.wx.GetTopLevelParent = lambda window: object()\n    elif fault == 'absent_focus':\n        observer.wx.Window.FindFocus = lambda: None\n    else:\n        foreign = SimpleNamespace(GetHandle=lambda: 203)\n        observer.wx.Window.FindFocus = lambda: foreign\n        observer.wx.GetTopLevelParent = lambda window: object() if window is foreign else dialog\n    with pytest.raises(AssertionError):\n        observer._live()\n",
+  "protected_sections": [
+    "original English workload",
+    "original synthetic engine",
+    "original native button/ready helpers",
+    "original watchdog and CLI"
+  ],
+  "provider_protected_sections": [
+    "original client(targets)",
+    "require_provider_observations exact PID/inventory/UIA/MSAA checks",
+    "_start_client, advance, close and all native Tab/deadline/log/cleanup logic"
+  ],
+  "new_native_scope": {
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "window_mode": "Actual production modeless BookBatchDialog.show(); no fake IsModal or forced modal",
+    "controls": [
+      "title",
+      "selected",
+      "voice",
+      "report",
+      "help"
+    ],
+    "actions": [
+      "normal production opening",
+      "native Tab to every exact target",
+      "cross-process stock UIA/MSAA names and owner/interpreter/PID checks",
+      "native Space on Help restores exact translated help after an explicit synthetic display message",
+      "native Escape must destroy only the current no-work review and set its existing service/session stop flags"
+    ],
+    "unchanged_literal_values": [
+      "default editable batch title",
+      "original source/title rows and identities",
+      "voice/language codes and selection",
+      "readonly review values during Tab/provider observation",
+      "unreviewed output permission"
+    ],
+    "budgets": {
+      "provider_seconds": 8,
+      "all_two_languages_seconds": 25,
+      "original_English_sequence_seconds": 90,
+      "original_outer_watchdog_seconds": 120
+    },
+    "no_domain_work": true,
+    "original_English_synthesis_and_receipt_sequence": "BYTE_IDENTICAL"
+  },
+  "policy_cases": {
+    "existing_prefix_unchanged": true,
+    "existing_expected": 33,
+    "new_expected": 15,
+    "total_expected": 48,
+    "scope": "Exact modal mode plus modeless foreground/window/target/focus ownership refusal; no native acceptance."
+  },
+  "validation": {
+    "source_inverses": "PASS",
+    "compile": "NOT_RUN",
+    "policy_execution": "NOT_RUN",
+    "native_Windows": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "refs": "NO_MUTATION"
+  }
+}

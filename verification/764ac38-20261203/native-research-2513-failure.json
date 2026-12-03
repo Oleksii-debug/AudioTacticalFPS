@@ -1,0 +1,65 @@
+{
+  "schema": "resonance-native-research-original-failure/1",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "qualification_commit": "2513b4d7170eaaf636c2f99df62770e5c9113ffa",
+  "run_id": 47107579789,
+  "job_id": 144257360103,
+  "status": "FAIL",
+  "source_guard_cases": 13,
+  "transcription_checks": 116,
+  "landing_nvda_observations": 5,
+  "academic_language": "en",
+  "academic_checks": 31,
+  "research_completed_checks": [
+    "initial evidence load",
+    "initial unsaved research note",
+    "Search Center accelerator",
+    "native accelerator opens the production Search Center",
+    "initial query focus",
+    "NVDA speech: dialog and search input",
+    "Shift+Tab to libraries",
+    "NVDA speech: selected source library",
+    "the current library alone starts checked",
+    "Space unchecks source"
+  ],
+  "failures": [
+    "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 541, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: unchecked source state\n",
+    "NVDA keyboard acceptance exceeded 180 seconds."
+  ],
+  "observed_gap": {
+    "native_key": "Space",
+    "actual_unchecked_state": "PASS",
+    "generated_unchecked_speech": "ABSENT",
+    "actual_nvda_role": "LISTITEM",
+    "actual_nvda_states": [
+      "FOCUSABLE",
+      "FOCUSED",
+      "SELECTABLE",
+      "SELECTED"
+    ],
+    "actual_generated_text": [
+      "NVDA synthetic library not selected",
+      "NVDA synthetic library"
+    ],
+    "required_generated_text": "not checked",
+    "inference": "The native source control is operable but its observed accessible item states omit check state. Preserve the original speech requirements while repairing state exposure."
+  },
+  "original_job_log": "dba982d6b2ad7b44b079b7ad1f50c39109327b87",
+  "artifact": {
+    "id": 15722279408,
+    "bytes": 164694,
+    "sha256": "e38e1ef4487a1cfb2f5261b23e294837bd533097ea514028dc7e7f36f38a6d67",
+    "members": 40,
+    "full_member_hashes_verified": true
+  },
+  "read_only_inspection": {
+    "commit": "f734fb5fa8d303f28b55fdf2b7ab69682decf264",
+    "run": 47114069838,
+    "job": 144280211180,
+    "raw": "a5822c3fb0374ad81c3c46dfe7686fc268b08649",
+    "parsed": "7ab2bc763a4e2c5fc7b2ef83b06f0d199eb5131a",
+    "result": "f407e4d04ab2159f68efc7e4cab69243ff2fb323",
+    "events": "143298900f7f0bf695668316878e01f73f1d554a"
+  },
+  "boundary": "Only the EN academic workload ran before the EN research failure; UK academic/research and Studio observations were not reached. Human listening, physical keyboard and braille remain NOT_RUN."
+}

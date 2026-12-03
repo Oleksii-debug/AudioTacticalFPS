@@ -1,0 +1,125 @@
+{
+  "schema": "resonance-native-source-review-qualification/1",
+  "base_commit": "8fbb35635964c007ffba999238678bec3f151f12",
+  "base_tree": "809a17d701ff7437fa2cf2dd9319c7e4a4b09941",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/source_review.py",
+      "base_blob": "b52a2a3bfc7833c03a9d974dce7612e6f4353ee5",
+      "blob": "4adee3d2b8b161db8bfaffbbb6ff575ea3a22f99",
+      "bytes": 31369,
+      "sha256": "90ea44b79cdf0f12337e0d68dd693a3fc4b983100c688df58d190d257f990dd3",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_review_language.py",
+      "base_blob": "de590031e80fbe5bbf10f15472e510c1fe9c8c9d",
+      "blob": "cbea87c477d6bf098580328af84424b11d4686d2",
+      "bytes": 13874,
+      "sha256": "4f7765808a1b1920c26bb30dbd5139b0b2fc353034e21d3548179a52aba0b085",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/ui/native_source_review_smoke.py",
+      "base_blob": null,
+      "blob": "e2e48c536f24862554c3aa49d91bac0a8286cfd9",
+      "bytes": 27898,
+      "sha256": "01c55399bdce652e9fd5c2ec8714cd4088f3724bce2d681bf62cb35fa37f586a",
+      "readback": "MATCH"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "base_blob": "53ecda826ccaea60977d253fd64f867063c9d457",
+      "blob": "0e5158e3efd4f9ca34147b15c4856b0dc3ad4ad5",
+      "bytes": 8487,
+      "sha256": "64610c9c5ba59ea7ff59b716d8f980b15b62a897eca60ff17e7be131c2f50733",
+      "readback": "MATCH"
+    }
+  ],
+  "exact_transforms": [
+    {
+      "path": "carr-library/src/carr_library/ui/source_review.py",
+      "before": "        self.status = wx.TextCtrl(self.dialog, value=_page_status(session.page, tr), style=wx.TE_READONLY)\n",
+      "after": "        self.status = wx.TextCtrl(self.dialog, value=_page_status(session.page, tr), style=wx.TE_READONLY | wx.TE_MULTILINE)\n",
+      "count": 1
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_review_language.py",
+      "before": "    assert view.status.style == wx.TE_READONLY\n",
+      "after": "    assert view.status.style == wx.TE_READONLY | wx.TE_MULTILINE\n",
+      "count": 1
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "before": "tests/ui/test_audio_native_probe_policy.py scripts/windows_book_batch_smoke.py\n",
+      "after": "tests/ui/test_audio_native_probe_policy.py scripts/windows_book_batch_smoke.py tests/ui/native_source_review_smoke.py\n",
+      "count": 1
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "before": "      - name: Prepare the existing pinned FFmpeg runtime for native book work\n",
+      "after": "      - name: Exercise installed source review in both languages with native cancel decisions\n        if: runner.os == 'Windows'\n        shell: pwsh\n        timeout-minutes: 3\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $commit = (git rev-parse HEAD).Trim()\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          python -I -B -X utf8 tests/ui/native_source_review_smoke.py --native --source-commit $commit --report trusted-results/native-source-review.json 2>&1 | Tee-Object 'trusted-results/native-source-review.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Prepare the existing pinned FFmpeg runtime for native book work\n",
+      "count": 1
+    }
+  ],
+  "inverse_proof": "The unique one-line production and existing-test transforms reverse byte-for-byte to b52a/de590. Removing the one native step and appended compile target reverses the workflow exactly to53ecda826. The helper is a new file; no application service or verifier is replaced.",
+  "reused_interfaces": {
+    "provider_git_blob": "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944",
+    "modal_mode": "unchanged default True",
+    "installed_identity_git_blob": "1dbe916f0a915bc60e405c68296e4f17c41d027b",
+    "inventory": "all457 declared/shipped first-party Python files, before and after",
+    "namespace_policy": "exact one installed namespace directory; ordinary modules at exact installed .py or __init__.py paths",
+    "expected_native_dependencies": {
+      "wxPython": "4.2.4",
+      "comtypes": "1.5.0",
+      "reportlab": "4.4.9"
+    },
+    "inherited_workflow_dependencies": "Existing .[test] provisions reportlab; unchanged windows-cp311.lock provisions actual wxPython/comtypes before the new installed-only gate."
+  },
+  "actual_observations_required": [
+    "Real two-page authored ReportLab PDF, real LibraryApp import and actual DesktopFrame asynchronous search",
+    "EN and UK ordinary ReviewDialog with exact guidance, full literal preview, blank reviewer and unchanged status",
+    "Each of four controls has its immediate translated preceding StaticText, followed by real native Tab plus exact UIA/MSAA HWND/PID/name observations; provider ERROR remains failure",
+    "Read-only guidance/preview/status retain multiline and readonly; Record disabled, confirmation unchecked, Leave unchanged default",
+    "Only native Escape qualifies main ReviewDialog dismissal; source bytes, retained source, catalog/import database hashes and review rows stay unchanged",
+    "Separately labelled synthetic prior review is prepared through the real service, not presented as human approval",
+    "Existing native revoke TaskDialog starts with focus on exact owned translated No button; actual Enter dismisses as No and preserves the review and source/database",
+    "All normal work/write jobs are refused during cancel-only observations; full origin/source byte verification repeats after normal frame closure"
+  ],
+  "native_taskdialog_source": {
+    "upstream_commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "source": "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/src/msw/msgdlg.cpp",
+    "finding": "YES_NO plus NO_DEFAULT maps to a TaskDialog whose nDefaultButton is IDNO. Without CANCEL it has no Escape cancellation route; this helper claims native default-No Enter only.",
+    "native_button_ids": {
+      "yes": 6,
+      "no": 7
+    }
+  },
+  "bounds": {
+    "search_seconds": 20,
+    "each_modal_seconds": 15,
+    "each_provider_seconds": 8,
+    "search_cleanup_seconds": 10,
+    "frame_close_seconds": 5,
+    "workflow_minutes": 3,
+    "source_database_bytes_each": 16777216
+  },
+  "cleanup": "Provider settles before modal destruction. Failure-only EndModal/EndDialog remains fatal. Owned temporary source data is deleted only after the frame/search worker settles; otherwise it is retained and reported as failed cleanup. No programmatic successful dismissal.",
+  "required_companion_fix": {
+    "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+    "reason": "Existing trust probe pins old providerb993 while current book candidate ships40f5; parent was notified to change that one expected Git blob in the next combined batch.",
+    "exact_old": "b99373dfc40558a732aae67e9600eb3f9e678f27",
+    "exact_new": "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944",
+    "owned_by": "parent"
+  },
+  "execution": {
+    "python311_compile": "NOT_RUN",
+    "changed_full39_headless_cases": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "uia_msaa": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "human_source_comparison": "NOT_RUN"
+  },
+  "prior_boundary": "Parent reported the original39 full SourceReview language cases passed both Windows and Linux on9b4cd113; that result is not relabelled for this style/native follow-up.",
+  "publication": "No commit or ref changes by this agent; parent composes the next reviewed UI candidate."
+}

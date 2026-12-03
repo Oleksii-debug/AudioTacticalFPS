@@ -1,0 +1,122 @@
+{
+  "status": "FAIL",
+  "ui_language": "en",
+  "nvda_ui_language": "en",
+  "manual_listening": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "speech_output": "text",
+  "requested_synth": "silence",
+  "acceptance_scope": "native keyboard and NVDA generated text; audio synthesis excluded",
+  "speech_observation": "NVDA pre_speech with unchanged bundled No speech driver",
+  "checks": [
+    "initial evidence load",
+    "initial unsaved research note",
+    "Search Center accelerator",
+    "native accelerator opens the production Search Center",
+    "initial query focus",
+    "NVDA speech: dialog and search input",
+    "Shift+Tab to libraries",
+    "NVDA speech: selected source library",
+    "the current library alone starts checked",
+    "Space unchecks source"
+  ],
+  "failures": [
+    "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 541, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: unchecked source state\n",
+    "NVDA keyboard acceptance exceeded 180 seconds."
+  ],
+  "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+  "windows": "Windows-10-10.0.20348-SP0",
+  "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+  "source_override": null,
+  "origins": {
+    "carr_library.application": {
+      "path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+      "sha256": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b"
+    },
+    "carr_library.ui.desktop_app": {
+      "path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+      "sha256": "0c3d3ddd733d9b03deff133e57e646ae611de83e20759d547ad12660245e0508"
+    },
+    "carr_library.ui.federated_search": {
+      "path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+      "sha256": "f3c003f5758613abbd589f63b5b05b64bea128000ac5edc928fb325c22d9042b"
+    },
+    "carr_library.ui.audio_studio": {
+      "path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py",
+      "sha256": "9e9b71dc3d09c2ff36d06c92249b21ff455d83c734fe99d3588407fb0cf511d9"
+    },
+    "carr_library.ui.studio_labels": {
+      "path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\ui\\studio_labels.py",
+      "sha256": "2039eff5ee5bbd8d270777b1bbefbddf6a5852e2b0591d2096da0e0d79af3d0b"
+    }
+  },
+  "nvda": {
+    "sequence": 2,
+    "kind": "ready",
+    "pid": 5556,
+    "monotonic": 1295.0142552,
+    "nvda_version": "2026.3.2",
+    "synth": "silence",
+    "config_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\application\\carr-library\\ci-results\\native-gate-nvda-research-en\\profile",
+    "observer_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\application\\carr-library\\ci-results\\native-gate-nvda-research-en\\profile\\scratchpad\\globalPlugins\\resonanceAcceptance.py",
+    "executable_path": "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda.exe"
+  },
+  "nvda_profile_sha256": "c3531f39c701def166b2a8e98a4aa9f8568dc80cf2cdc27c873c39a095f9077f",
+  "observer_sha256": "73ac96c113e9757a55cb7f0f0e17d121db2c7cac6ed0c2630d718b4f00a79664",
+  "io_observer_sha256": "d4486003727ea074fab9488331f06946b16289dba870babab1f49f686d6b3bc6",
+  "speech_assertions": [
+    {
+      "name": "dialog and search input",
+      "required_text": [
+        "Research Search Center",
+        "Search query (Enter starts search)"
+      ],
+      "sequences": [
+        14,
+        17
+      ],
+      "actual_text": [
+        "Research Search Center dialog Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.",
+        "Search query (Enter starts search) edit blank"
+      ]
+    },
+    {
+      "name": "selected source library",
+      "required_text": [
+        "NVDA synthetic library"
+      ],
+      "sequences": [
+        18,
+        21,
+        23,
+        25
+      ],
+      "actual_text": [
+        "Libraries to search (Space selects) list",
+        "NVDA synthetic library not selected",
+        "NVDA synthetic library not selected",
+        "NVDA synthetic library"
+      ]
+    }
+  ],
+  "keyboard_events": [
+    {
+      "key": 70,
+      "modifiers": 3
+    },
+    {
+      "key": 9,
+      "modifiers": 4
+    },
+    {
+      "key": 313,
+      "modifiers": 0
+    },
+    {
+      "key": 32,
+      "modifiers": 0
+    }
+  ],
+  "speech_event_count": 14
+}

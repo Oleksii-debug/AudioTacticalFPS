@@ -1,0 +1,79 @@
+{
+  "schema": "resonance-native-book-modeless-root-review-v1",
+  "application_base": "9b4cd113b2c40b8472cb9557ddc06d441c103680",
+  "tree_base": "82175f0cf81128ed41fec7d098ecedd8fac19820",
+  "source_packet": "9f0078adfd1d99aca52c417fa8f3bdb80d981f0a",
+  "peer": "237933beff2af77129148df6a04f19784e894488",
+  "root_review": {
+    "complete_original_book_helper_read": true,
+    "complete_added_observation_class_read": true,
+    "complete_policy_append_read": true,
+    "provider_and_book_exact_inverse": true,
+    "all_original33_policy_tests_exact": true,
+    "all_original_english_book_workload_and_watchdog_exact": true,
+    "actual_modeless_mode_explicit": true,
+    "native_space_help_and_native_escape_required": true,
+    "original_domain_worker_sequence_retained": true
+  },
+  "budgets": {
+    "provider_seconds": 8,
+    "all_two_languages_seconds": 25,
+    "original_English_sequence_seconds": 90,
+    "original_outer_watchdog_seconds": 120
+  },
+  "workflow": {
+    "blob": "53ecda826ccaea60977d253fd64f867063c9d457",
+    "transforms": [
+      {
+        "before": "tests/ui/test_source_review_language.py\n",
+        "after": "tests/ui/test_source_review_language.py tests/ui/test_audio_native_probe_policy.py scripts/windows_book_batch_smoke.py\n",
+        "count": 1
+      },
+      {
+        "before": "            tests/ui/test_source_review_language.py \\\n",
+        "after": "            tests/ui/test_source_review_language.py \\\n            tests/ui/test_audio_native_probe_policy.py \\\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Preserve exact-source evidence\n",
+        "after": "      - name: Prepare the existing pinned FFmpeg runtime for native book work\n        if: runner.os == 'Windows'\n        shell: pwsh\n        timeout-minutes: 6\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $audioRoot = Join-Path $env:RUNNER_TEMP 'resonance-localized-book-native'\n          if (Test-Path -LiteralPath $audioRoot) { throw 'The native book runtime directory already exists.' }\n          New-Item -ItemType Directory -Path $audioRoot | Out-Null\n          $pin = python -I -B -c \"import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))\" | ConvertFrom-Json\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          $pin | ConvertTo-Json | Set-Content -Encoding utf8 'trusted-results/book-ffmpeg-pin.json'\n          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'\n          Invoke-WebRequest -Uri $pin.url -OutFile $archive\n          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }\n          $audioBin = Join-Path $audioRoot 'audio-runtime'\n          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object 'trusted-results/book-ffmpeg-verification.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          $binary = Join-Path $audioBin 'ffmpeg.exe'\n          \"CARR_FFMPEG=$binary\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append\n      - name: Exercise both native book languages and the complete original book workflow\n        if: runner.os == 'Windows'\n        shell: pwsh\n        timeout-minutes: 3\n        run: |\n          python -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'trusted-results/native-book-batch.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Preserve exact-source evidence\n",
+        "count": 1
+      }
+    ],
+    "inverse": true,
+    "pinned_ffmpeg_donor": ".github/workflows/carr-audio.yml",
+    "pinned_ffmpeg_donor_blob": "c48c297e5040203dfd632a6b7376eda3e22cc531",
+    "same_archive_url_sha_size_and_prepare_helper": true,
+    "original_required_suites_and_trust_native_gate_preserved": true
+  },
+  "entries": [
+    {
+      "path": "carr-library/tests/ui/probe_catalog_quality_providers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df7eeb749ee22b8484f49e0fb6f87b983fb6be62"
+    },
+    {
+      "path": "carr-library/scripts/windows_book_batch_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e4a5f9f5da7f4b84a8d8cf2ff2b8fbf982eedb6"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53ecda826ccaea60977d253fd64f867063c9d457"
+    }
+  ],
+  "expected_policy_cases": 48,
+  "source_tests": "NOT_RUN",
+  "native_book": "NOT_RUN",
+  "nvda": "NOT_RUN"
+}

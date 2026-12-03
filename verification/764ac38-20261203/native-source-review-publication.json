@@ -1,0 +1,54 @@
+{
+  "schema": "resonance-combined-native-ui-publication/1",
+  "branch": "resonance/ui-locale-candidate-20261203-764ac38",
+  "parent": "8fbb35635964c007ffba999238678bec3f151f12",
+  "commit": "db83a1833236c702f98040eb26fa868975871ce7",
+  "tree": "92c195c116d981ef0e06be45d4f457491c721851",
+  "source_review_packet": "3e84b3cb30b251c15da9bd76937e8b0f02ddd0ec",
+  "peer_review": "d2a7bfb90203f34b2d329a452f9066db433c7cc1",
+  "book_native_packet": "9f0078adfd1d99aca52c417fa8f3bdb80d981f0a",
+  "book_peer_review": "237933beff2af77129148df6a04f19784e894488",
+  "full_tree_leaves": 3117,
+  "full_union_verified": true,
+  "source_review_inverses": "EXACT",
+  "companion_trust_rebind": {
+    "base": "bcdc90f7f64d635be81a6b257f2d399f9349b21e",
+    "new": "3be3bdf1ee26cc0b705117bf53d75035ee268a5b",
+    "only_change": "Expected provider Git blob b99373dfc40558a732aae67e9600eb3f9e678f27 to 40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944; all native assertions remain byte-identical.",
+    "inverse": "EXACT"
+  },
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ui/source_review.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4adee3d2b8b161db8bfaffbbb6ff575ea3a22f99"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_review_language.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbea87c477d6bf098580328af84424b11d4686d2"
+    },
+    {
+      "path": "carr-library/tests/ui/native_source_review_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2e48c536f24862554c3aa49d91bac0a8286cfd9"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e5158e3efd4f9ca34147b15c4856b0dc3ad4ad5"
+    },
+    {
+      "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3be3bdf1ee26cc0b705117bf53d75035ee268a5b"
+    }
+  ],
+  "execution": "PENDING",
+  "parent_known_qualification_fault": "8f native trust pins the previous provider. Its source/static gates may run; no current native-book/source-review pass is claimed."
+}

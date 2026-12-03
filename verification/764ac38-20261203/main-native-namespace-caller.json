@@ -1,0 +1,70 @@
+{
+  "schema": "resonance-main-installed-namespace-caller-integration/1",
+  "base_application": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "reviewed_ui_candidate": "9b4cd113b2c40b8472cb9557ddc06d441c103680",
+  "main_workflow_identical_in_both_sources": true,
+  "changes": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "01af05b2cdd306a324b559d438286cca869273ab",
+      "after": "c9d981af2d50b4789066b7db8d532a5313de0b18",
+      "bytes": 132286
+    }
+  ],
+  "transforms": [
+    {
+      "before": "            'tests/ui/test_audio_native_probe_policy.py',\n",
+      "after": "            'tests/ui/test_audio_native_probe_policy.py',\n            'tests/ui/test_native_installed_origin_guard.py',\n"
+    },
+    {
+      "before": "            tests/ui/test_audio_native_probe_policy.py \\\n",
+      "after": "            tests/ui/test_audio_native_probe_policy.py \\\n            tests/ui/test_native_installed_origin_guard.py \\\n"
+    },
+    {
+      "before": "$academicScript --installed --language $language --timeout 90 --report $academicReport",
+      "after": "$academicScript --installed --application-checkout (Resolve-Path '.').Path --language $language --timeout 90 --report $academicReport"
+    }
+  ],
+  "exact_inverse": true,
+  "required_companion_files": [
+    {
+      "path": "carr-library/tests/ui/native_res11_academic_edition_smoke.py",
+      "git_blob": "27f550ef6389dd533a133e110bf271aa2d3f57b6",
+      "kind": "Existing source-reviewed namespace guard and explicit installed checkout argument."
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_installed_origin_guard.py",
+      "git_blob": "3bc181f64d251a94fdfc8a0625c8627b201900f0",
+      "kind": "Complete thirteen-case stdlib filesystem guard module."
+    }
+  ],
+  "caller_proof": [
+    "The integrated-desktop job retains defaults.run.working-directory=carr-library. The existing transfer step has no working-directory override.",
+    "Resolve-Path '.' therefore passes the actual unchanged application checkout already used by the installed identity verifier. It does not point to or copy the frozen split-checkout qualification wrapper.",
+    "The existing Python wrapper takes sys.argv[4:] and assigns it unchanged to the academic helper before runpy. It retains the exact installed roots, manifest/source commit, every declared Python byte, helper hash and report binding before/after.",
+    "The academic helper accepts --application-checkout and requires it only with --installed. The existing EN/UK source invocations remain byte-identical, as do all90-second native limits.",
+    "The two new source-list entries run the entire thirteen-case module through the existing ci_check runner on Windows and Linux. It loads only the guard definition via runpy and uses synthetic filesystem namespaces; it imports no wx or model code at module load."
+  ],
+  "main_seam_review": {
+    "regular_academic_smoke": "scripts/windows_academic_smoke.py is a different helper and its existing installed invocation requires no CLI change.",
+    "research_nvda_helper": "tests/ui/native_nvda_research_smoke.py is unchanged blob dab76233f452588f2724d0a5c087c9416fb2be0e in both main79 and isolated2513. It records selected ordinary module origins; the main outer wrapper retains complete installed filesystem identity checks. It does not call the changed academic helper signature.",
+    "publisher": "scripts/ci_windows_create_delivery.ps1 dynamically binds the academic helper hash and existing report fields. The namespace helper preserves report schema, native case sequence and original package-origin records, so no publisher schema or acceptance relaxation is needed.",
+    "excluded_isolated_files": "Do not copy the frozen qualification PS/workflow or its older application worker files into main. Only the two required companion helpers and these three current-main workflow edits are requested."
+  },
+  "preserved": [
+    "All existing suite lists and native calls",
+    "Whole installed package and manifest before/after checks",
+    "Source/installed origin separation",
+    "All firewalls and restoration",
+    "All per-module, native and job deadlines",
+    "Existing publisher hashes and report assertions",
+    "Application source and457 declared Python files"
+  ],
+  "validation": {
+    "source_forward_inverse": "PASS",
+    "git_blob_identity": "PASS",
+    "PowerShell_parse": "NOT_RUN",
+    "new_main_workflow_execution": "NOT_RUN"
+  },
+  "ref_mutation": "NONE"
+}

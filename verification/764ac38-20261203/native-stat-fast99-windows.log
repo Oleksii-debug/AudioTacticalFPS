@@ -1,0 +1,730 @@
+﻿2026-12-03T12:46:20.5224209Z Current runner version: '2.338.2'
+2026-12-03T12:46:20.5273679Z ##[group]Runner Image Provisioner
+2026-12-03T12:46:20.5274484Z Hosted Compute Agent
+2026-12-03T12:46:20.5275036Z Version: 20261111.635
+2026-12-03T12:46:20.5275609Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T12:46:20.5276279Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T12:46:20.5276877Z Worker ID: {e2785fe0-d895-4d75-92c9-887882400b49}
+2026-12-03T12:46:20.5277511Z Region: westus2
+2026-12-03T12:46:20.5277977Z Cloud: Azure
+2026-12-03T12:46:20.5278429Z ##[endgroup]
+2026-12-03T12:46:20.5279705Z ##[group]Operating System
+2026-12-03T12:46:20.5280298Z Microsoft Windows Server 2022
+2026-12-03T12:46:20.5280855Z 10.0.20348
+2026-12-03T12:46:20.5281298Z Datacenter
+2026-12-03T12:46:20.5281799Z ##[endgroup]
+2026-12-03T12:46:20.5282285Z ##[group]Runner Image
+2026-12-03T12:46:20.5282788Z Image: windows-2022
+2026-12-03T12:46:20.5283270Z Version: 20261123.376.1
+2026-12-03T12:46:20.5284567Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T12:46:20.5286012Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T12:46:20.5286885Z ##[endgroup]
+2026-12-03T12:46:20.5287898Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T12:46:20.5289597Z Contents: read
+2026-12-03T12:46:20.5290161Z Metadata: read
+2026-12-03T12:46:20.5290695Z ##[endgroup]
+2026-12-03T12:46:20.5292570Z Secret source: Actions
+2026-12-03T12:46:20.5293519Z Cache mode: write
+2026-12-03T12:46:20.5294120Z Prepare workflow directory
+2026-12-03T12:46:20.5729790Z Prepare all required actions
+2026-12-03T12:46:20.5831077Z Getting action download info
+2026-12-03T12:46:21.0896111Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T12:46:21.1994077Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T12:46:21.3153349Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T12:46:21.5326492Z Complete job name: SOURCE contracts / windows-2022 / 33 provider and 66 native-child cases
+2026-12-03T12:46:21.6826710Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T12:46:21.6827672Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T12:46:21.6847088Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T12:46:21.6848171Z env:
+2026-12-03T12:46:21.6848596Z   PYTHONUTF8: 1
+2026-12-03T12:46:21.6849049Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:46:21.6849539Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:46:21.6850077Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:46:21.6850621Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:46:21.6851175Z   OMP_NUM_THREADS: 1
+2026-12-03T12:46:21.6851629Z   MKL_NUM_THREADS: 1
+2026-12-03T12:46:21.6852134Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:21.6852610Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:46:21.6853052Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:21.6853578Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:46:21.6854110Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:46:21.6854582Z   DO_NOT_TRACK: 1
+2026-12-03T12:46:21.6855042Z ##[endgroup]
+2026-12-03T12:46:22.4380955Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T12:46:22.4382581Z with:
+2026-12-03T12:46:22.4383465Z   ref: 64596b139219bb6d1f8748b8a32e00a56e315c11
+2026-12-03T12:46:22.4384648Z   path: application
+2026-12-03T12:46:22.4385571Z   persist-credentials: false
+2026-12-03T12:46:22.4386681Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:46:22.4396101Z   token: ***
+2026-12-03T12:46:22.4396940Z   ssh-strict: true
+2026-12-03T12:46:22.4397809Z   ssh-user: git
+2026-12-03T12:46:22.4398621Z   clean: true
+2026-12-03T12:46:22.4399483Z   sparse-checkout-cone-mode: true
+2026-12-03T12:46:22.4402182Z   fetch-depth: 1
+2026-12-03T12:46:22.4403026Z   fetch-tags: false
+2026-12-03T12:46:22.4403892Z   show-progress: true
+2026-12-03T12:46:22.4404755Z   lfs: false
+2026-12-03T12:46:22.4405544Z   submodules: false
+2026-12-03T12:46:22.4406416Z   set-safe-directory: true
+2026-12-03T12:46:22.4407417Z   allow-unsafe-pr-checkout: false
+2026-12-03T12:46:22.4408480Z env:
+2026-12-03T12:46:22.4409246Z   PYTHONUTF8: 1
+2026-12-03T12:46:22.4410103Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:46:22.4411100Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:46:22.4412143Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:46:22.4413216Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:46:22.4414143Z   OMP_NUM_THREADS: 1
+2026-12-03T12:46:22.4414999Z   MKL_NUM_THREADS: 1
+2026-12-03T12:46:22.4415896Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:22.4416829Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:46:22.4417699Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:22.4418710Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:46:22.4419772Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:46:22.4420701Z   DO_NOT_TRACK: 1
+2026-12-03T12:46:22.4421523Z ##[endgroup]
+2026-12-03T12:46:22.5843891Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:46:22.5848397Z ##[group]Getting Git version info
+2026-12-03T12:46:22.5851111Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\application'
+2026-12-03T12:46:22.6882693Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T12:46:22.7211877Z git version 2.56.1.windows.1
+2026-12-03T12:46:22.7247819Z ##[endgroup]
+2026-12-03T12:46:22.7256642Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\033408e1-a265-48c2-9517-37d34bd76a14\.gitconfig'
+2026-12-03T12:46:22.7276751Z Temporarily overriding HOME='D:\a\_temp\033408e1-a265-48c2-9517-37d34bd76a14' before making global git config changes
+2026-12-03T12:46:22.7279492Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:46:22.7287048Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T12:46:22.7556273Z ##[group]Determining repository object format
+2026-12-03T12:46:22.7558350Z ##[endgroup]
+2026-12-03T12:46:22.7559772Z ##[group]Initializing the repository
+2026-12-03T12:46:22.7566241Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T12:46:22.8224432Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/
+2026-12-03T12:46:22.8255593Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:46:22.8798751Z ##[endgroup]
+2026-12-03T12:46:22.8800284Z ##[group]Disabling automatic garbage collection
+2026-12-03T12:46:22.8806721Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T12:46:22.9085816Z ##[endgroup]
+2026-12-03T12:46:22.9087369Z ##[group]Setting up auth
+2026-12-03T12:46:22.9089272Z Removing SSH command configuration
+2026-12-03T12:46:22.9097830Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:46:22.9379371Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T12:46:23.9074937Z Removing HTTP extra header
+2026-12-03T12:46:23.9085661Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:46:23.9395349Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T12:46:24.4067671Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:46:24.4078111Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:46:24.4385476Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T12:46:24.8736124Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T12:46:24.9032602Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D:\a\_temp\git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:24.9305390Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D:\a\_temp\git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:24.9630030Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git.path /github/runner_temp/git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:24.9910314Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git/worktrees/*.path /github/runner_temp/git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:25.0191276Z ##[endgroup]
+2026-12-03T12:46:25.0191766Z ##[group]Fetching the repository
+2026-12-03T12:46:25.0208123Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 64596b139219bb6d1f8748b8a32e00a56e315c11
+2026-12-03T12:46:27.3540536Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:46:27.3541597Z  * branch            64596b139219bb6d1f8748b8a32e00a56e315c11 -> FETCH_HEAD
+2026-12-03T12:46:27.3588273Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 64596b139219bb6d1f8748b8a32e00a56e315c11^{object}
+2026-12-03T12:46:27.3902151Z 64596b139219bb6d1f8748b8a32e00a56e315c11
+2026-12-03T12:46:27.3926458Z ##[endgroup]
+2026-12-03T12:46:27.3926939Z ##[group]Determining the checkout info
+2026-12-03T12:46:27.3927496Z ##[endgroup]
+2026-12-03T12:46:27.3935272Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T12:46:27.4260065Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T12:46:27.4534401Z ##[group]Checking out the ref
+2026-12-03T12:46:27.4541663Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 64596b139219bb6d1f8748b8a32e00a56e315c11
+2026-12-03T12:46:28.2152421Z Note: switching to '64596b139219bb6d1f8748b8a32e00a56e315c11'.
+2026-12-03T12:46:28.2153025Z 
+2026-12-03T12:46:28.2153353Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T12:46:28.2154229Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T12:46:28.2155230Z state without impacting any branches by switching back to a branch.
+2026-12-03T12:46:28.2155699Z 
+2026-12-03T12:46:28.2155910Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T12:46:28.2156550Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T12:46:28.2157599Z 
+2026-12-03T12:46:28.2157763Z   git switch -c <new-branch-name>
+2026-12-03T12:46:28.2157980Z 
+2026-12-03T12:46:28.2158076Z Or undo this operation with:
+2026-12-03T12:46:28.2158235Z 
+2026-12-03T12:46:28.2158325Z   git switch -
+2026-12-03T12:46:28.2158445Z 
+2026-12-03T12:46:28.2158659Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T12:46:28.2158964Z 
+2026-12-03T12:46:28.2159253Z HEAD is now at 64596b1 Preserve asset integrity across Windows path and descriptor timestamp views
+2026-12-03T12:46:28.2260020Z ##[endgroup]
+2026-12-03T12:46:28.2646022Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T12:46:28.2912077Z 64596b139219bb6d1f8748b8a32e00a56e315c11
+2026-12-03T12:46:28.2938679Z ##[group]Removing auth
+2026-12-03T12:46:28.2939309Z Removing SSH command configuration
+2026-12-03T12:46:28.2947473Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:46:28.3228942Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T12:46:28.7695240Z Removing HTTP extra header
+2026-12-03T12:46:28.7704561Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:46:28.7992510Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T12:46:29.2710598Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:46:29.2718905Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:46:29.2973958Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T12:46:29.2975753Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T12:46:29.2976922Z includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T12:46:29.2977870Z includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T12:46:29.3004431Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T12:46:29.3255981Z D:\a\_temp\git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:29.3287105Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D\:\\a\\_temp\\git\-credentials\-25dd0bfc\-0d01\-4b38\-9953\-1c793ee320a2\.config
+2026-12-03T12:46:29.3566756Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T12:46:29.3814494Z D:\a\_temp\git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:29.3849587Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-25dd0bfc\-0d01\-4b38\-9953\-1c793ee320a2\.config
+2026-12-03T12:46:29.4128260Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T12:46:29.4394608Z /github/runner_temp/git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:29.4424566Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git.path \/github\/runner_temp\/git\-credentials\-25dd0bfc\-0d01\-4b38\-9953\-1c793ee320a2\.config
+2026-12-03T12:46:29.4710734Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T12:46:29.4960318Z /github/runner_temp/git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config
+2026-12-03T12:46:29.4987920Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-25dd0bfc\-0d01\-4b38\-9953\-1c793ee320a2\.config
+2026-12-03T12:46:29.5264046Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T12:46:29.9740076Z Removing credentials config 'D:\a\_temp\git-credentials-25dd0bfc-0d01-4b38-9953-1c793ee320a2.config'
+2026-12-03T12:46:29.9750666Z ##[endgroup]
+2026-12-03T12:46:30.0041695Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T12:46:30.0042141Z with:
+2026-12-03T12:46:30.0042324Z   python-version: 3.11
+2026-12-03T12:46:30.0042555Z   architecture: x64
+2026-12-03T12:46:30.0042743Z   check-latest: false
+2026-12-03T12:46:30.0045393Z   token: ***
+2026-12-03T12:46:30.0045709Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T12:46:30.0046087Z   update-environment: true
+2026-12-03T12:46:30.0046309Z   allow-prereleases: false
+2026-12-03T12:46:30.0046521Z   freethreaded: false
+2026-12-03T12:46:30.0046704Z env:
+2026-12-03T12:46:30.0046859Z   PYTHONUTF8: 1
+2026-12-03T12:46:30.0047037Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:46:30.0047241Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:46:30.0047474Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:46:30.0047706Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:46:30.0047925Z   OMP_NUM_THREADS: 1
+2026-12-03T12:46:30.0048110Z   MKL_NUM_THREADS: 1
+2026-12-03T12:46:30.0048322Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:30.0048518Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:46:30.0048701Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:30.0048920Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:46:30.0049145Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:46:30.0049338Z   DO_NOT_TRACK: 1
+2026-12-03T12:46:30.0049511Z ##[endgroup]
+2026-12-03T12:46:30.1404359Z ##[group]Installed versions
+2026-12-03T12:46:30.1524289Z Successfully set up CPython (3.11.9)
+2026-12-03T12:46:30.1525309Z ##[endgroup]
+2026-12-03T12:46:30.1744433Z ##[group]Run import hashlib, json, os, pathlib, subprocess, sys
+2026-12-03T12:46:30.1745005Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-03T12:46:30.1745461Z [36;1mroot = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'application'[0m
+2026-12-03T12:46:30.1746013Z [36;1mevidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'resonance-fast-native-evidence'[0m
+2026-12-03T12:46:30.1746494Z [36;1mevidence.mkdir(exist_ok=False)[0m
+2026-12-03T12:46:30.1746836Z [36;1mexpected_commit = '64596b139219bb6d1f8748b8a32e00a56e315c11'[0m
+2026-12-03T12:46:30.1747281Z [36;1mexpected_tree = 'cc507a760a07b5d4d04bed372f691f327088a731'[0m
+2026-12-03T12:46:30.1747620Z [36;1mexpected = {[0m
+2026-12-03T12:46:30.1747974Z [36;1m    'carr-library/scripts/ci_check.py': '1dbe916f0a915bc60e405c68296e4f17c41d027b',[0m
+2026-12-03T12:46:30.1748609Z [36;1m    'carr-library/src/carr_library/audio/dordiai_worker.py': '184fb64c0e66015455abab882973db95e133a53c',[0m
+2026-12-03T12:46:30.1749353Z [36;1m    'carr-library/tests/audio/test_dordiai_native_child.py': '0f82709d73d6741735b55ce014affb47b43efda0',[0m
+2026-12-03T12:46:30.1750065Z [36;1m    'carr-library/tests/ui/probe_catalog_quality_providers.py': 'b99373dfc40558a732aae67e9600eb3f9e678f27',[0m
+2026-12-03T12:46:30.1750772Z [36;1m    'carr-library/tests/ui/test_audio_native_probe_policy.py': '98492286dd138d2a86bf21b3c2425c127c88e12e',[0m
+2026-12-03T12:46:30.1751237Z [36;1m}[0m
+2026-12-03T12:46:30.1751406Z [36;1mdef git(*args):[0m
+2026-12-03T12:46:30.1751804Z [36;1m    return subprocess.check_output(['git', *args], cwd=root, text=True, encoding='utf-8').strip()[0m
+2026-12-03T12:46:30.1752441Z [36;1mif git('rev-parse', 'HEAD') != expected_commit or git('rev-parse', 'HEAD^{tree}') != expected_tree:[0m
+2026-12-03T12:46:30.1753061Z [36;1m    raise RuntimeError('The application checkout is not the exact reviewed candidate.')[0m
+2026-12-03T12:46:30.1753644Z [36;1msubprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], cwd=root, check=True)[0m
+2026-12-03T12:46:30.1754029Z [36;1mfiles = {}[0m
+2026-12-03T12:46:30.1754264Z [36;1mfor name, expected_blob in expected.items():[0m
+2026-12-03T12:46:30.1754576Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-03T12:46:30.1755033Z [36;1m    actual_blob = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()[0m
+2026-12-03T12:46:30.1756346Z [36;1m    if actual_blob != expected_blob or git('rev-parse', 'HEAD:' + name) != expected_blob:[0m
+2026-12-03T12:46:30.1756886Z [36;1m        raise RuntimeError('A required source or gate file differs: ' + name)[0m
+2026-12-03T12:46:30.1757462Z [36;1m    files[name] = dict(git_blob=actual_blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-03T12:46:30.1758109Z [36;1mreceipt = dict(schema=1, scope='SOURCE required contracts; no GUI, NVDA or model acceptance',[0m
+2026-12-03T12:46:30.1758644Z [36;1m    source_commit=expected_commit, source_tree=expected_tree,[0m
+2026-12-03T12:46:30.1759150Z [36;1m    qualification_commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'],[0m
+2026-12-03T12:46:30.1759717Z [36;1m    run_attempt=os.environ['GITHUB_RUN_ATTEMPT'], runner_os=os.environ['RUNNER_OS'],[0m
+2026-12-03T12:46:30.1760136Z [36;1m    python=sys.version, files=files)[0m
+2026-12-03T12:46:30.1760657Z [36;1m(evidence / 'source-before.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-03T12:46:30.1761219Z [36;1mprint(json.dumps(receipt, sort_keys=True))[0m
+2026-12-03T12:46:30.1811583Z shell: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.EXE {0}
+2026-12-03T12:46:30.1812031Z env:
+2026-12-03T12:46:30.1812268Z   PYTHONUTF8: 1
+2026-12-03T12:46:30.1812566Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:46:30.1812858Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:46:30.1813165Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:46:30.1813472Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:46:30.1815697Z   OMP_NUM_THREADS: 1
+2026-12-03T12:46:30.1815951Z   MKL_NUM_THREADS: 1
+2026-12-03T12:46:30.1816157Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:30.1816363Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:46:30.1816554Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:30.1816780Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:46:30.1817009Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:46:30.1817207Z   DO_NOT_TRACK: 1
+2026-12-03T12:46:30.1817464Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:30.1817914Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:46:30.1818362Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:30.1818760Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:30.1819147Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:30.1819455Z ##[endgroup]
+2026-12-03T12:46:31.4704207Z {"files": {"carr-library/scripts/ci_check.py": {"bytes": 17926, "git_blob": "1dbe916f0a915bc60e405c68296e4f17c41d027b", "sha256": "3680021d5295154e53a36d8adb0a082175235989663d16bc814a6ef6b28f654f"}, "carr-library/src/carr_library/audio/dordiai_worker.py": {"bytes": 10823, "git_blob": "184fb64c0e66015455abab882973db95e133a53c", "sha256": "b0762069838839e6456709bfb10700fd8c7c39db456b19da8ab3ccce660f1194"}, "carr-library/tests/audio/test_dordiai_native_child.py": {"bytes": 23556, "git_blob": "0f82709d73d6741735b55ce014affb47b43efda0", "sha256": "91a95091fa51c2a61465c8228ff269a599497d98f442022ec61ce2f39b9a5f4b"}, "carr-library/tests/ui/probe_catalog_quality_providers.py": {"bytes": 20319, "git_blob": "b99373dfc40558a732aae67e9600eb3f9e678f27", "sha256": "f90397a81024b846302a1d72c8c393094ad57a21814ee51840f4855e297eac43"}, "carr-library/tests/ui/test_audio_native_probe_policy.py": {"bytes": 16385, "git_blob": "98492286dd138d2a86bf21b3c2425c127c88e12e", "sha256": "34310907a28b95167381aeeb9a0f0c697cb2afefeb4ec4c12d4664393205934d"}}, "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "qualification_commit": "f427886eebf095b37a6a4ad8e1f8b83dfb574da1", "run_attempt": "1", "run_id": "47107096172", "runner_os": "Windows", "schema": 1, "scope": "SOURCE required contracts; no GUI, NVDA or model acceptance", "source_commit": "64596b139219bb6d1f8748b8a32e00a56e315c11", "source_tree": "cc507a760a07b5d4d04bed372f691f327088a731"}
+2026-12-03T12:46:31.4917416Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T12:46:31.4917850Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T12:46:31.4918301Z [36;1m$environment = Join-Path $env:RUNNER_TEMP 'resonance-fast-native-python'[0m
+2026-12-03T12:46:31.4918883Z [36;1mif (Test-Path $environment) { throw 'The source-test environment already exists.' }[0m
+2026-12-03T12:46:31.4919319Z [36;1mpython -m venv $environment[0m
+2026-12-03T12:46:31.4919632Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:46:31.4920009Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-12-03T12:46:31.4920520Z [36;1m"QUAL_REQUIRED_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T12:46:31.4921110Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'resonance-fast-native-evidence'[0m
+2026-12-03T12:46:31.4921718Z [36;1m& $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T12:46:31.4922266Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:46:31.4922833Z [36;1m& $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0[0m
+2026-12-03T12:46:31.4923405Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:46:31.4923720Z [36;1m& $python -m pip install --no-deps .[0m
+2026-12-03T12:46:31.4924030Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:46:31.4924438Z [36;1m& $python -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'pip-check.txt')[0m
+2026-12-03T12:46:31.4924861Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:46:31.4925406Z [36;1m& $python -m pip list --format=json | Set-Content -Encoding utf8 (Join-Path $evidence 'installed-packages.json')[0m
+2026-12-03T12:46:31.4925963Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:46:31.4927617Z [36;1m& $python -I -B -X utf8 -c "import json,platform,struct,sys; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11) and sys.prefix!=sys.base_prefix; print(json.dumps(dict(python=sys.version,platform=platform.platform(),executable=sys.executable,base_executable=sys._base_executable,prefix=sys.prefix,base_prefix=sys.base_prefix)))" | Set-Content -Encoding utf8 (Join-Path $evidence 'test-interpreter.json')[0m
+2026-12-03T12:46:31.4929288Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:46:31.5074422Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:46:31.5074767Z env:
+2026-12-03T12:46:31.5074935Z   PYTHONUTF8: 1
+2026-12-03T12:46:31.5075118Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:46:31.5075328Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:46:31.5075563Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:46:31.5075796Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:46:31.5075996Z   OMP_NUM_THREADS: 1
+2026-12-03T12:46:31.5076184Z   MKL_NUM_THREADS: 1
+2026-12-03T12:46:31.5076379Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:31.5076586Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:46:31.5076775Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:46:31.5076995Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:46:31.5077221Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:46:31.5077410Z   DO_NOT_TRACK: 1
+2026-12-03T12:46:31.5077673Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:31.5078124Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:46:31.5078598Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:31.5078993Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:31.5079382Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:46:31.5079691Z ##[endgroup]
+2026-12-03T12:46:38.3548169Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T12:46:38.5366116Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T12:46:38.6392646Z      -------------------------------------- 325.6/325.6 kB 3.4 MB/s eta 0:00:00
+2026-12-03T12:46:38.6698209Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T12:46:38.6786759Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T12:46:38.7750261Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T12:46:38.7884878Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T12:46:39.1586767Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T12:46:39.1701393Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T12:46:39.3676553Z      ---------------------------------------- 4.0/4.0 MB 21.4 MB/s eta 0:00:00
+2026-12-03T12:46:39.6569202Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T12:46:39.6670887Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T12:46:39.8481716Z      --------------------------------------- 12.6/12.6 MB 73.0 MB/s eta 0:00:00
+2026-12-03T12:46:40.0958358Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T12:46:40.1042544Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T12:46:40.1825633Z      ---------------------------------------- 7.3/7.3 MB 117.2 MB/s eta 0:00:00
+2026-12-03T12:46:40.2323470Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T12:46:40.2402264Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T12:46:40.3053203Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T12:46:40.3141666Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T12:46:40.3354573Z      ------------------------------------- 421.0/421.0 kB 25.7 MB/s eta 0:00:00
+2026-12-03T12:46:40.5203594Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T12:46:40.5346129Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T12:46:40.5857111Z      ---------------------------------------- 3.9/3.9 MB 82.5 MB/s eta 0:00:00
+2026-12-03T12:46:40.6178398Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T12:46:40.6264853Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T12:46:40.6447228Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-03T12:46:40.6771885Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T12:46:40.6856637Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T12:46:40.6996041Z      ---------------------------------------- 45.6/45.6 kB ? eta 0:00:00
+2026-12-03T12:46:40.7484430Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T12:46:40.7578227Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T12:46:40.9027990Z      -------------------------------------- 16.5/16.5 MB 108.7 MB/s eta 0:00:00
+2026-12-03T12:46:40.9503784Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T12:46:40.9587226Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T12:46:40.9740940Z      ---------------------------------------- 50.1/50.1 kB ? eta 0:00:00
+2026-12-03T12:46:41.0103691Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T12:46:41.0185505Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T12:46:41.0353970Z      -------------------------------------- 137.5/137.5 kB 8.0 MB/s eta 0:00:00
+2026-12-03T12:46:41.0754103Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T12:46:41.0872021Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T12:46:41.1075945Z      ------------------------------------- 401.4/401.4 kB 26.1 MB/s eta 0:00:00
+2026-12-03T12:46:41.3515217Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T12:46:41.3611959Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T12:46:41.4145399Z      ---------------------------------------- 3.8/3.8 MB 81.2 MB/s eta 0:00:00
+2026-12-03T12:46:41.5589442Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T12:46:41.5675299Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T12:46:41.5934923Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-03T12:46:41.6198122Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T12:46:41.6283877Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T12:46:41.6434614Z      ---------------------------------------- 62.6/62.6 kB 3.5 MB/s eta 0:00:00
+2026-12-03T12:46:41.8720268Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T12:46:47.6849228Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T12:46:49.1274147Z Collecting pytest==9.0.2
+2026-12-03T12:46:49.3007203Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T12:46:49.4923568Z Collecting reportlab==4.4.9
+2026-12-03T12:46:49.5011203Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T12:46:49.5465975Z Collecting openpyxl==3.1.5
+2026-12-03T12:46:49.5549902Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T12:46:49.7293250Z Collecting setuptools==84.2.1
+2026-12-03T12:46:49.7404339Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T12:46:49.7992915Z Collecting wheel==0.48.0
+2026-12-03T12:46:49.8077985Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T12:46:49.8634625Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T12:46:49.8725456Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T12:46:49.9198691Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T12:46:49.9283019Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T12:46:49.9843730Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T12:46:49.9927142Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T12:46:50.0374476Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T12:46:50.0467696Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T12:46:50.0975141Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T12:46:50.1072212Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T12:46:50.1302893Z Requirement already satisfied: pillow>=9.0.0 in d:\a\_temp\resonance-fast-native-python\lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-12-03T12:46:50.3362014Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T12:46:50.3473675Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T12:46:50.3779540Z      ---------------------------------------- 44.2/44.2 kB 1.1 MB/s eta 0:00:00
+2026-12-03T12:46:50.4141500Z Collecting et-xmlfile (from openpyxl==3.1.5)
+2026-12-03T12:46:50.4222918Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T12:46:50.5162813Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T12:46:50.5611880Z    --------------------------------------- 374.8/374.8 kB 11.8 MB/s eta 0:00:00
+2026-12-03T12:46:50.5689663Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T12:46:50.6821746Z    ---------------------------------------- 2.0/2.0 MB 17.8 MB/s eta 0:00:00
+2026-12-03T12:46:50.6901027Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T12:46:50.7157652Z    --------------------------------------- 250.9/250.9 kB 15.0 MB/s eta 0:00:00
+2026-12-03T12:46:50.7237187Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T12:46:50.7648661Z    --------------------------------------- 876.3/876.3 kB 18.4 MB/s eta 0:00:00
+2026-12-03T12:46:50.7726807Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T12:46:50.7998946Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T12:46:50.8307270Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T12:46:50.8535752Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T12:46:50.8721422Z    ---------------------------------------- 140.0/140.0 kB 8.1 MB/s eta 0:00:00
+2026-12-03T12:46:50.8798162Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T12:46:50.9051018Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T12:46:50.9484765Z    ---------------------------------------- 1.3/1.3 MB 40.0 MB/s eta 0:00:00
+2026-12-03T12:46:50.9588736Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T12:46:50.9752576Z    --------------------------------------- 212.9/212.9 kB 13.5 MB/s eta 0:00:00
+2026-12-03T12:46:50.9830302Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T12:46:51.1789997Z Installing collected packages: setuptools, pygments, pluggy, packaging, iniconfig, et-xmlfile, colorama, charset-normalizer, wheel, reportlab, pytest, openpyxl
+2026-12-03T12:46:51.1791190Z   Attempting uninstall: setuptools
+2026-12-03T12:46:51.1883442Z     Found existing installation: setuptools 65.5.0
+2026-12-03T12:46:51.2453412Z     Uninstalling setuptools-65.5.0:
+2026-12-03T12:46:51.3255522Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T12:46:54.3031448Z Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 et-xmlfile-2.0.0 iniconfig-2.3.1 openpyxl-3.1.5 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 reportlab-4.4.9 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T12:46:55.3666361Z Processing d:\a\audiotacticalfps\audiotacticalfps\application\carr-library
+2026-12-03T12:46:55.3707606Z   Installing build dependencies: started
+2026-12-03T12:46:58.5345743Z   Installing build dependencies: finished with status 'done'
+2026-12-03T12:46:58.5360707Z   Getting requirements to build wheel: started
+2026-12-03T12:46:59.4131688Z   Getting requirements to build wheel: finished with status 'done'
+2026-12-03T12:46:59.4158970Z   Preparing metadata (pyproject.toml): started
+2026-12-03T12:47:00.2944425Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T12:47:00.3003907Z Building wheels for collected packages: universal-research-library
+2026-12-03T12:47:00.3031765Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T12:47:02.3622758Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T12:47:02.3662356Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2611180 sha256=225c4df34444378c6b6eb8e42c042ec7b210702a44adac2ea8d06a7ffcbb4cd9
+2026-12-03T12:47:02.3664276Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\d3\3a\54\35152d30dd05c19c20a9d4ce61408a8499953092c52e0bb92a
+2026-12-03T12:47:02.3760237Z Successfully built universal-research-library
+2026-12-03T12:47:02.3762826Z Installing collected packages: universal-research-library
+2026-12-03T12:47:04.0877294Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T12:47:04.8066372Z No broken requirements found.
+2026-12-03T12:47:05.4456832Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T12:47:05.4457264Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T12:47:05.4457708Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'resonance-fast-native-evidence'[0m
+2026-12-03T12:47:05.4458872Z [36;1m& $env:QUAL_REQUIRED_PYTHON -B -X utf8 scripts/ci_check.py tests/ui/test_audio_native_probe_policy.py tests/audio/test_dordiai_native_child.py 2>&1 | Tee-Object (Join-Path $evidence 'required.txt')[0m
+2026-12-03T12:47:05.4459673Z [36;1m$result = $LASTEXITCODE[0m
+2026-12-03T12:47:05.4460094Z [36;1m[string]$result | Set-Content -Encoding utf8 (Join-Path $evidence 'required-exit.txt')[0m
+2026-12-03T12:47:05.4460520Z [36;1mexit $result[0m
+2026-12-03T12:47:05.4500631Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:47:05.4500967Z env:
+2026-12-03T12:47:05.4501138Z   PYTHONUTF8: 1
+2026-12-03T12:47:05.4501327Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:47:05.4501573Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:47:05.4501820Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:47:05.4502061Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:47:05.4502262Z   OMP_NUM_THREADS: 1
+2026-12-03T12:47:05.4502457Z   MKL_NUM_THREADS: 1
+2026-12-03T12:47:05.4502645Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:47:05.4502843Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:47:05.4503026Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:47:05.4503247Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:47:05.4503479Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:47:05.4503670Z   DO_NOT_TRACK: 1
+2026-12-03T12:47:05.4503929Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:05.4504365Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:47:05.4504801Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:05.4505186Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:05.4505578Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:05.4506032Z   QUAL_REQUIRED_PYTHON: D:\a\_temp\resonance-fast-native-python\Scripts\python.exe
+2026-12-03T12:47:05.4506425Z ##[endgroup]
+2026-12-03T12:47:05.8736775Z RUN: required suite: tests/ui/test_audio_native_probe_policy.py
+2026-12-03T12:47:06.8149722Z ============================= test session starts =============================
+2026-12-03T12:47:06.8152793Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-fast-native-python\Scripts\python.exe
+2026-12-03T12:47:06.8155126Z cachedir: .pytest_cache
+2026-12-03T12:47:06.8158126Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\application\carr-library
+2026-12-03T12:47:06.8160522Z configfile: pyproject.toml
+2026-12-03T12:47:06.8163142Z collecting ... collected 33 items
+2026-12-03T12:47:06.8166177Z 
+2026-12-03T12:47:06.8169224Z tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[edit] PASSED [  3%]
+2026-12-03T12:47:06.8172214Z tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[move] PASSED [  6%]
+2026-12-03T12:47:06.8178658Z tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[duration] PASSED [  9%]
+2026-12-03T12:47:06.8180389Z tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[remove] PASSED [ 12%]
+2026-12-03T12:47:06.8183146Z tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[preview] PASSED [ 15%]
+2026-12-03T12:47:06.8185531Z tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[cancel] PASSED [ 18%]
+2026-12-03T12:47:06.8187904Z tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[epub-False] PASSED [ 21%]
+2026-12-03T12:47:06.8193312Z tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[daisy-2.02-False] PASSED [ 24%]
+2026-12-03T12:47:06.8194998Z tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[epub-True] PASSED [ 27%]
+2026-12-03T12:47:06.8196850Z tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_dispatch-event was not handled-clip] PASSED [ 30%]
+2026-12-03T12:47:06.8198772Z tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_dispatch-event was not handled-metadata] PASSED [ 33%]
+2026-12-03T12:47:06.8200728Z tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_acceptance-Synthetic native validation-clip] PASSED [ 36%]
+2026-12-03T12:47:06.8202750Z tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_acceptance-Synthetic native validation-metadata] PASSED [ 39%]
+2026-12-03T12:47:06.8204424Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_accepts_static_caption_instead_of_wx_name PASSED [ 42%]
+2026-12-03T12:47:06.8205910Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[initialization] PASSED [ 45%]
+2026-12-03T12:47:06.8207998Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[uia_error] PASSED [ 48%]
+2026-12-03T12:47:06.8210028Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[msaa_error] PASSED [ 51%]
+2026-12-03T12:47:06.8212113Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[other_pid] PASSED [ 54%]
+2026-12-03T12:47:06.8214192Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[other_hwnd] PASSED [ 57%]
+2026-12-03T12:47:06.8216227Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[other_caption] PASSED [ 60%]
+2026-12-03T12:47:06.8218238Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[missing_target] PASSED [ 63%]
+2026-12-03T12:47:06.8220425Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[extra_target] PASSED [ 66%]
+2026-12-03T12:47:06.8223623Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[disabled_uia] PASSED [ 69%]
+2026-12-03T12:47:06.8225964Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[disabled_msaa] PASSED [ 72%]
+2026-12-03T12:47:06.8229822Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[untyped_state] PASSED [ 75%]
+2026-12-03T12:47:06.8232053Z tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[forged_expected_caption] PASSED [ 78%]
+2026-12-03T12:47:06.8234585Z tests/ui/test_audio_native_probe_policy.py::test_provider_launch_uses_physical_python_with_the_existing_venv PASSED [ 81%]
+2026-12-03T12:47:06.8236841Z tests/ui/test_audio_native_probe_policy.py::test_provider_rejects_another_or_unreported_installed_interpreter[executable] PASSED [ 84%]
+2026-12-03T12:47:06.8239302Z tests/ui/test_audio_native_probe_policy.py::test_provider_rejects_another_or_unreported_installed_interpreter[base_executable] PASSED [ 87%]
+2026-12-03T12:47:06.8242302Z tests/ui/test_audio_native_probe_policy.py::test_provider_rejects_another_or_unreported_installed_interpreter[prefix] PASSED [ 90%]
+2026-12-03T12:47:06.8245664Z tests/ui/test_audio_native_probe_policy.py::test_provider_rejects_another_or_unreported_installed_interpreter[base_prefix] PASSED [ 93%]
+2026-12-03T12:47:06.8247464Z tests/ui/test_audio_native_probe_policy.py::test_provider_rejects_another_or_unreported_installed_interpreter[missing] PASSED [ 96%]
+2026-12-03T12:47:06.8250414Z tests/ui/test_audio_native_probe_policy.py::test_actual_direct_provider_interpreter_preserves_environment_and_owned_pid PASSED [100%]
+2026-12-03T12:47:06.8251542Z 
+2026-12-03T12:47:06.8252197Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-p4md96up\junit.xml -
+2026-12-03T12:47:06.8254976Z ============================= slowest 5 durations =============================
+2026-12-03T12:47:06.8257781Z 0.10s call     tests/ui/test_audio_native_probe_policy.py::test_actual_direct_provider_interpreter_preserves_environment_and_owned_pid
+2026-12-03T12:47:06.8260316Z 0.03s call     tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[epub-False]
+2026-12-03T12:47:06.8262843Z 0.01s call     tests/ui/test_audio_native_probe_policy.py::test_provider_launch_uses_physical_python_with_the_existing_venv
+2026-12-03T12:47:06.8265341Z 0.00s call     tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[msaa_error]
+2026-12-03T12:47:06.8267436Z 0.00s call     tests/ui/test_audio_native_probe_policy.py::test_provider_rejects_another_or_unreported_installed_interpreter[missing]
+2026-12-03T12:47:06.8269067Z ============================= 33 passed in 0.51s ==============================
+2026-12-03T12:47:06.8272015Z PASS: tests/ui/test_audio_native_probe_policy.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.95
+2026-12-03T12:47:06.8273725Z RUN: required suite: tests/audio/test_dordiai_native_child.py
+2026-12-03T12:47:28.0037526Z ============================= test session starts =============================
+2026-12-03T12:47:28.0039653Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-fast-native-python\Scripts\python.exe
+2026-12-03T12:47:28.0041216Z cachedir: .pytest_cache
+2026-12-03T12:47:28.0043671Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\application\carr-library
+2026-12-03T12:47:28.0045866Z configfile: pyproject.toml
+2026-12-03T12:47:28.0047623Z collecting ... collected 66 items
+2026-12-03T12:47:28.0049229Z 
+2026-12-03T12:47:28.0051969Z tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it PASSED [  1%]
+2026-12-03T12:47:28.0053516Z tests/audio/test_dordiai_native_child.py::test_no_capability_does_not_advertise_russian_child_route PASSED [  3%]
+2026-12-03T12:47:28.0055758Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-executable] PASSED [  4%]
+2026-12-03T12:47:28.0057539Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[extra-argument] PASSED [  6%]
+2026-12-03T12:47:28.0059430Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-config] PASSED [  7%]
+2026-12-03T12:47:28.0061470Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-profiles] PASSED [  9%]
+2026-12-03T12:47:28.0063174Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-cwd] PASSED [ 10%]
+2026-12-03T12:47:28.0065157Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[custom-environment] PASSED [ 12%]
+2026-12-03T12:47:28.0066802Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[shell] PASSED [ 13%]
+2026-12-03T12:47:28.0068448Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[executable-override] PASSED [ 15%]
+2026-12-03T12:47:28.0070763Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[breakaway] PASSED [ 16%]
+2026-12-03T12:47:28.0073738Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[new-session] PASSED [ 18%]
+2026-12-03T12:47:28.0075680Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[preexec] PASSED [ 19%]
+2026-12-03T12:47:28.0077319Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[pass-fds] PASSED [ 21%]
+2026-12-03T12:47:28.0079003Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[redirect-output] PASSED [ 22%]
+2026-12-03T12:47:28.0080812Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[os-system] PASSED [ 24%]
+2026-12-03T12:47:28.0082651Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[network] PASSED [ 25%]
+2026-12-03T12:47:28.0085078Z tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-executable] PASSED [ 27%]
+2026-12-03T12:47:28.0086908Z tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-config] PASSED [ 28%]
+2026-12-03T12:47:28.0089390Z tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped PASSED [ 30%]
+2026-12-03T12:47:28.0091323Z tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure] PASSED [ 31%]
+2026-12-03T12:47:28.0092830Z tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel] PASSED [ 33%]
+2026-12-03T12:47:28.0095886Z tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout] PASSED [ 34%]
+2026-12-03T12:47:28.0098922Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-en] PASSED [ 36%]
+2026-12-03T12:47:28.0101083Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-ru] PASSED [ 37%]
+2026-12-03T12:47:28.0103431Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-en] PASSED [ 39%]
+2026-12-03T12:47:28.0105795Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-ru] PASSED [ 40%]
+2026-12-03T12:47:28.0107899Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-en] PASSED [ 42%]
+2026-12-03T12:47:28.0110448Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-ru] PASSED [ 43%]
+2026-12-03T12:47:28.0112409Z tests/audio/test_dordiai_native_child.py::test_native_english_fallback_is_refused_without_child_capability PASSED [ 45%]
+2026-12-03T12:47:28.0115606Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change0] PASSED [ 46%]
+2026-12-03T12:47:28.0117277Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change1] PASSED [ 48%]
+2026-12-03T12:47:28.0119009Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change2] PASSED [ 50%]
+2026-12-03T12:47:28.0120539Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change3] PASSED [ 51%]
+2026-12-03T12:47:28.0121937Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change4] PASSED [ 53%]
+2026-12-03T12:47:28.0123435Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change5] PASSED [ 54%]
+2026-12-03T12:47:28.0124557Z tests/audio/test_dordiai_native_child.py::test_extended_native_paths_keep_exact_identity_and_owned_cleanup PASSED [ 56%]
+2026-12-03T12:47:28.0127168Z tests/audio/test_dordiai_native_child.py::test_windows_native_gate_accepts_only_the_same_admitted_path_spellings[slots0-False] PASSED [ 57%]
+2026-12-03T12:47:28.0129533Z tests/audio/test_dordiai_native_child.py::test_windows_native_gate_accepts_only_the_same_admitted_path_spellings[slots1-True] PASSED [ 59%]
+2026-12-03T12:47:28.0131390Z tests/audio/test_dordiai_native_child.py::test_windows_native_gate_accepts_only_the_same_admitted_path_spellings[slots2-False] PASSED [ 60%]
+2026-12-03T12:47:28.0134099Z tests/audio/test_dordiai_native_child.py::test_windows_native_gate_accepts_only_the_same_admitted_path_spellings[slots3-True] PASSED [ 62%]
+2026-12-03T12:47:28.0137156Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[executable-\\\\.\\C:\\Public fixture\\\u043c\u043e\u0434\u0435\u043b\u0456\\native-demo\\voice-child.exe] PASSED [ 63%]
+2026-12-03T12:47:28.0140256Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[executable-\\\\?\\UNC\\server\\share\\voice-child.exe] PASSED [ 65%]
+2026-12-03T12:47:28.0143575Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[executable-\\\\?\\C:relative\\voice-child.exe] PASSED [ 66%]
+2026-12-03T12:47:28.0146116Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[executable-\\\\?\\C:\\Public fixture\\\u043c\u043e\u0434\u0435\u043b\u0456\\native-demo\\changed.exe] PASSED [ 68%]
+2026-12-03T12:47:28.0148863Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[config-\\\\?\\C:\\Public fixture\\\u043c\u043e\u0434\u0435\u043b\u0456\\native-demo\\changed.json] PASSED [ 69%]
+2026-12-03T12:47:28.0151942Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[config-\\\\?\\C:\\Public fixture\\\u043c\u043e\u0434\u0435\u043b\u0456\\native-demo\\child\\..\\settings.json] PASSED [ 71%]
+2026-12-03T12:47:28.0155174Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[profiles-\\\\?\\C:\\Public fixture\\\u043c\u043e\u0434\u0435\u043b\u0456\\voices\\changed-profiles] PASSED [ 72%]
+2026-12-03T12:47:28.0157995Z tests/audio/test_dordiai_native_child.py::test_windows_native_alias_cannot_change_an_admitted_child_binding[cwd-\\\\?\\C:\\Public fixture\\\u043c\u043e\u0434\u0435\u043b\u0456\\changed-directory] PASSED [ 74%]
+2026-12-03T12:47:28.0159739Z tests/audio/test_dordiai_native_child.py::test_native_asset_allows_stable_cross_api_ctime_views[-1000000000] PASSED [ 75%]
+2026-12-03T12:47:28.0160812Z tests/audio/test_dordiai_native_child.py::test_native_asset_allows_stable_cross_api_ctime_views[1] PASSED [ 77%]
+2026-12-03T12:47:28.0162110Z tests/audio/test_dordiai_native_child.py::test_native_asset_allows_stable_cross_api_ctime_views[1000000000] PASSED [ 78%]
+2026-12-03T12:47:28.0163242Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_same_api_ctime_change[descriptor] PASSED [ 80%]
+2026-12-03T12:47:28.0165029Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_same_api_ctime_change[path] PASSED [ 81%]
+2026-12-03T12:47:28.0166513Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_dev-opening] PASSED [ 83%]
+2026-12-03T12:47:28.0168557Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_dev-descriptor] PASSED [ 84%]
+2026-12-03T12:47:28.0170205Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_dev-path] PASSED [ 86%]
+2026-12-03T12:47:28.0172843Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_ino-opening] PASSED [ 87%]
+2026-12-03T12:47:28.0174807Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_ino-descriptor] PASSED [ 89%]
+2026-12-03T12:47:28.0176902Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_ino-path] PASSED [ 90%]
+2026-12-03T12:47:28.0178481Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_size-opening] PASSED [ 92%]
+2026-12-03T12:47:28.0179433Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_size-descriptor] PASSED [ 93%]
+2026-12-03T12:47:28.0181052Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_size-path] PASSED [ 95%]
+2026-12-03T12:47:28.0183095Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_mtime_ns-opening] PASSED [ 96%]
+2026-12-03T12:47:28.0185248Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_mtime_ns-descriptor] PASSED [ 98%]
+2026-12-03T12:47:28.0187135Z tests/audio/test_dordiai_native_child.py::test_native_asset_rejects_cross_api_or_later_identity_change[st_mtime_ns-path] PASSED [100%]
+2026-12-03T12:47:28.0187762Z 
+2026-12-03T12:47:28.0188203Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-i7mny9ky\junit.xml -
+2026-12-03T12:47:28.0188899Z ============================= slowest 5 durations =============================
+2026-12-03T12:47:28.0189536Z 8.32s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout]
+2026-12-03T12:47:28.0190863Z 0.59s call     tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it
+2026-12-03T12:47:28.0192709Z 0.57s call     tests/audio/test_dordiai_native_child.py::test_extended_native_paths_keep_exact_identity_and_owned_cleanup
+2026-12-03T12:47:28.0194279Z 0.48s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel]
+2026-12-03T12:47:28.0195660Z 0.48s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure]
+2026-12-03T12:47:28.0198320Z ============================= 66 passed in 20.80s =============================
+2026-12-03T12:47:28.1907415Z PASS: tests/audio/test_dordiai_native_child.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=21.38
+2026-12-03T12:47:28.1909098Z Required suites complete: 2; passed=2; failed=0
+2026-12-03T12:47:28.2469673Z ##[group]Run import hashlib, json, os, pathlib, re, subprocess
+2026-12-03T12:47:28.2470257Z [36;1mimport hashlib, json, os, pathlib, re, subprocess[0m
+2026-12-03T12:47:28.2470713Z [36;1mroot = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'application'[0m
+2026-12-03T12:47:28.2471275Z [36;1mevidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'resonance-fast-native-evidence'[0m
+2026-12-03T12:47:28.2471841Z [36;1mbefore = json.loads((evidence / 'source-before.json').read_bytes())[0m
+2026-12-03T12:47:28.2472242Z [36;1mdef git(*args):[0m
+2026-12-03T12:47:28.2472659Z [36;1m    return subprocess.check_output(['git', *args], cwd=root, text=True, encoding='utf-8').strip()[0m
+2026-12-03T12:47:28.2473359Z [36;1mif git('rev-parse', 'HEAD') != before['source_commit'] or git('rev-parse', 'HEAD^{tree}') != before['source_tree']:[0m
+2026-12-03T12:47:28.2474021Z [36;1m    raise RuntimeError('The exact source revision changed during qualification.')[0m
+2026-12-03T12:47:28.2474614Z [36;1msubprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], cwd=root, check=True)[0m
+2026-12-03T12:47:28.2475007Z [36;1mafter = {}[0m
+2026-12-03T12:47:28.2475256Z [36;1mfor name, expected in before['files'].items():[0m
+2026-12-03T12:47:28.2475572Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-03T12:47:28.2476063Z [36;1m    actual = dict(git_blob=hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest(),[0m
+2026-12-03T12:47:28.2476826Z [36;1m                  bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-03T12:47:28.2477183Z [36;1m    if actual != expected:[0m
+2026-12-03T12:47:28.2477575Z [36;1m        raise RuntimeError('Required source changed during qualification: ' + name)[0m
+2026-12-03T12:47:28.2477978Z [36;1m    after[name] = actual[0m
+2026-12-03T12:47:28.2478422Z [36;1m(evidence / 'source-after.json').write_text(json.dumps(dict(source_commit=before['source_commit'],[0m
+2026-12-03T12:47:28.2479102Z [36;1m    source_tree=before['source_tree'], files=after), indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-03T12:47:28.2479677Z [36;1mexpected_cases = {'tests/ui/test_audio_native_probe_policy.py': 33,[0m
+2026-12-03T12:47:28.2480104Z [36;1m                  'tests/audio/test_dordiai_native_child.py': 66}[0m
+2026-12-03T12:47:28.2480471Z [36;1mraw = (evidence / 'required.txt').read_bytes()[0m
+2026-12-03T12:47:28.2480766Z [36;1mif len(raw) > 72 * 1024 * 1024:[0m
+2026-12-03T12:47:28.2481231Z [36;1m    raise RuntimeError('Required-suite receipt exceeds the unchanged two-module stream allowance.')[0m
+2026-12-03T12:47:28.2481714Z [36;1mlog = raw.decode('utf-8-sig')[0m
+2026-12-03T12:47:28.2482145Z [36;1mexit_code = int((evidence / 'required-exit.txt').read_text(encoding='utf-8-sig').strip())[0m
+2026-12-03T12:47:28.2482880Z [36;1mpattern = r'^(PASS|FAIL): (tests/[^:\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=([0-9.]+)\r?$'[0m
+2026-12-03T12:47:28.2483468Z [36;1mrows = re.findall(pattern, log, re.M)[0m
+2026-12-03T12:47:28.2483745Z [36;1mchecks = [][0m
+2026-12-03T12:47:28.2483939Z [36;1mfor row in rows:[0m
+2026-12-03T12:47:28.2484266Z [36;1m    verdict, name, passed, failed, skipped, pytest_exit, elapsed = row[0m
+2026-12-03T12:47:28.2484780Z [36;1m    checks.append(dict(module=name, verdict=verdict, junit_passed=int(passed),[0m
+2026-12-03T12:47:28.2485303Z [36;1m        failed=int(failed), skipped=int(skipped), pytest_exit=int(pytest_exit),[0m
+2026-12-03T12:47:28.2485719Z [36;1m        elapsed_seconds=float(elapsed)))[0m
+2026-12-03T12:47:28.2486063Z [36;1mok = (exit_code == 0 and len(rows) == len(expected_cases)[0m
+2026-12-03T12:47:28.2486449Z [36;1m      and len({row[1] for row in rows}) == len(expected_cases)[0m
+2026-12-03T12:47:28.2486817Z [36;1m      and {row[1] for row in rows} == set(expected_cases)[0m
+2026-12-03T12:47:28.2488582Z [36;1m      and all(row[0] == 'PASS' and int(row[2]) == expected_cases[row[1]][0m
+2026-12-03T12:47:28.2489052Z [36;1m              and row[3:6] == ('0', '0', '0') for row in rows)[0m
+2026-12-03T12:47:28.2489566Z [36;1m      and len(re.findall(r'^Required suites complete: 2; passed=2; failed=0\r?$', log, re.M)) == 1)[0m
+2026-12-03T12:47:28.2490160Z [36;1mreceipt = dict(schema=1, status='SOURCE_REQUIRED_CASES_PASS' if ok else 'FAIL',[0m
+2026-12-03T12:47:28.2490690Z [36;1m    source_commit=before['source_commit'], source_tree=before['source_tree'],[0m
+2026-12-03T12:47:28.2491247Z [36;1m    qualification_commit=before['qualification_commit'], run_id=before['run_id'],[0m
+2026-12-03T12:47:28.2491763Z [36;1m    run_attempt=before['run_attempt'], runner_os=before['runner_os'],[0m
+2026-12-03T12:47:28.2492330Z [36;1m    source_unchanged=True, scope='SOURCE required contracts; synthetic child and provider policy',[0m
+2026-12-03T12:47:28.2492991Z [36;1m    required_modules=expected_cases, expected_cases=99, ci_check_exit=exit_code, checks=checks,[0m
+2026-12-03T12:47:28.2493510Z [36;1m    ci_check_log_sha256=hashlib.sha256(raw).hexdigest(),[0m
+2026-12-03T12:47:28.2494013Z [36;1m    unchanged_per_module_timeout_seconds=600, gui_and_nvda='NOT_RUN', engine_models='NOT_RUN')[0m
+2026-12-03T12:47:28.2494734Z [36;1m(evidence / 'qualification.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-03T12:47:28.2495292Z [36;1mprint(json.dumps(receipt, sort_keys=True))[0m
+2026-12-03T12:47:28.2496204Z [36;1mif not ok:[0m
+2026-12-03T12:47:28.2497463Z [36;1m    raise SystemExit('The complete 33 plus 66 source cases did not all pass.')[0m
+2026-12-03T12:47:28.2501140Z shell: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.EXE {0}
+2026-12-03T12:47:28.2501472Z env:
+2026-12-03T12:47:28.2501642Z   PYTHONUTF8: 1
+2026-12-03T12:47:28.2501835Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:47:28.2502048Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:47:28.2502286Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:47:28.2502540Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:47:28.2502750Z   OMP_NUM_THREADS: 1
+2026-12-03T12:47:28.2502930Z   MKL_NUM_THREADS: 1
+2026-12-03T12:47:28.2503117Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:47:28.2503319Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:47:28.2503501Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:47:28.2503723Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:47:28.2503950Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:47:28.2504140Z   DO_NOT_TRACK: 1
+2026-12-03T12:47:28.2504405Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.2504863Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:47:28.2505297Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.2505693Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.2506084Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.2506547Z   QUAL_REQUIRED_PYTHON: D:\a\_temp\resonance-fast-native-python\Scripts\python.exe
+2026-12-03T12:47:28.2506934Z ##[endgroup]
+2026-12-03T12:47:28.4350444Z {"checks": [{"elapsed_seconds": 0.95, "failed": 0, "junit_passed": 33, "module": "tests/ui/test_audio_native_probe_policy.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 21.38, "failed": 0, "junit_passed": 66, "module": "tests/audio/test_dordiai_native_child.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}], "ci_check_exit": 0, "ci_check_log_sha256": "2048fa83d8e6dd5109164b3d643dc9c76d48f112ba22998f7ee79c9f4c72af94", "engine_models": "NOT_RUN", "expected_cases": 99, "gui_and_nvda": "NOT_RUN", "qualification_commit": "f427886eebf095b37a6a4ad8e1f8b83dfb574da1", "required_modules": {"tests/audio/test_dordiai_native_child.py": 66, "tests/ui/test_audio_native_probe_policy.py": 33}, "run_attempt": "1", "run_id": "47107096172", "runner_os": "Windows", "schema": 1, "scope": "SOURCE required contracts; synthetic child and provider policy", "source_commit": "64596b139219bb6d1f8748b8a32e00a56e315c11", "source_tree": "cc507a760a07b5d4d04bed372f691f327088a731", "source_unchanged": true, "status": "SOURCE_REQUIRED_CASES_PASS", "unchanged_per_module_timeout_seconds": 600}
+2026-12-03T12:47:28.4583805Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T12:47:28.4584259Z with:
+2026-12-03T12:47:28.4584579Z   name: native-source-contracts-Windows-64596b139219-1
+2026-12-03T12:47:28.4584954Z   path: D:\a\_temp/resonance-fast-native-evidence/
+2026-12-03T12:47:28.4585272Z   if-no-files-found: error
+2026-12-03T12:47:28.4585491Z   retention-days: 7
+2026-12-03T12:47:28.4585686Z   compression-level: 6
+2026-12-03T12:47:28.4585879Z   overwrite: false
+2026-12-03T12:47:28.4586079Z   include-hidden-files: false
+2026-12-03T12:47:28.4586296Z   archive: true
+2026-12-03T12:47:28.4586472Z env:
+2026-12-03T12:47:28.4586627Z   PYTHONUTF8: 1
+2026-12-03T12:47:28.4586804Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:47:28.4587008Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:47:28.4587242Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T12:47:28.4587479Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:47:28.4587677Z   OMP_NUM_THREADS: 1
+2026-12-03T12:47:28.4587904Z   MKL_NUM_THREADS: 1
+2026-12-03T12:47:28.4588097Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:47:28.4588291Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:47:28.4588480Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:47:28.4588701Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:47:28.4588925Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:47:28.4589292Z   DO_NOT_TRACK: 1
+2026-12-03T12:47:28.4589548Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.4589986Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:47:28.4590432Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.4590828Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.4591214Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:47:28.4591665Z   QUAL_REQUIRED_PYTHON: D:\a\_temp\resonance-fast-native-python\Scripts\python.exe
+2026-12-03T12:47:28.4592045Z ##[endgroup]
+2026-12-03T12:47:28.6215980Z With the provided path, there will be 8 files uploaded
+2026-12-03T12:47:28.6221000Z Artifact name is valid!
+2026-12-03T12:47:28.6222432Z Root directory input is valid!
+2026-12-03T12:47:29.0305689Z Uploading artifact: native-source-contracts-Windows-64596b139219-1.zip
+2026-12-03T12:47:29.0345094Z Beginning upload of artifact content to blob storage
+2026-12-03T12:47:29.3717306Z Uploaded bytes 6155
+2026-12-03T12:47:29.4476110Z Finished uploading artifact content to blob storage!
+2026-12-03T12:47:29.4477415Z SHA256 digest of uploaded artifact is a0a183247fc41a3316745893447b5ff531bea0526323090ca68bb1aa8f1a4c32
+2026-12-03T12:47:29.4478472Z Finalizing artifact upload
+2026-12-03T12:47:30.0096743Z Artifact native-source-contracts-Windows-64596b139219-1 successfully finalized. Artifact ID 15721490015
+2026-12-03T12:47:30.0097881Z Artifact native-source-contracts-Windows-64596b139219-1 has been successfully uploaded! Final size is 6155 bytes. Artifact ID is 15721490015
+2026-12-03T12:47:30.0103006Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47107096172/artifacts/15721490015
+2026-12-03T12:47:30.0383228Z Post job cleanup.
+2026-12-03T12:47:30.1931552Z Post job cleanup.
+2026-12-03T12:47:30.3845397Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T12:47:30.4107988Z git version 2.56.1.windows.1
+2026-12-03T12:47:30.4154491Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\2af03051-2237-479a-917d-73445e5f03a2\.gitconfig'
+2026-12-03T12:47:30.4173763Z Temporarily overriding HOME='D:\a\_temp\2af03051-2237-479a-917d-73445e5f03a2' before making global git config changes
+2026-12-03T12:47:30.4174814Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:47:30.4184847Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T12:47:30.4459249Z Removing SSH command configuration
+2026-12-03T12:47:30.4468809Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:47:30.4749268Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T12:47:30.9046504Z Removing HTTP extra header
+2026-12-03T12:47:30.9056341Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:47:30.9336706Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T12:47:31.3927657Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:47:31.3938260Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:47:31.4221444Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T12:47:31.8938241Z Cleaning up orphan processes
