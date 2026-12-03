@@ -537,10 +537,36 @@ def remaining(checkout, bundle, evidence):
     kernel.GetModuleHandleW.restype = wintypes.HMODULE
     kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
     kernel.GetModuleFileNameW.restype = wintypes.DWORD
+    # This tail need not naturally import every optional native prerequisite.
+    # Record that observation before exercising the two admitted DLLs explicitly;
+    # the qualification load is not evidence that the application used both.
+    before_explicit_probe = {}
+    for name in ("msvcp140.dll", "msvcp140_1.dll"):
+        module = kernel.GetModuleHandleW(name)
+        if module:
+            actual = ctypes.create_unicode_buffer(32768)
+            length = kernel.GetModuleFileNameW(module, actual, len(actual))
+            require(0 < length < len(actual)
+                    and Path(actual.value).samefile(bundle / "native-runtime/bin" / name),
+                    "A native DLL was already loaded outside the owned bundle.")
+            before_explicit_probe[name] = str(Path(actual.value))
+        else:
+            before_explicit_probe[name] = None
+    from carr_library.native_runtime import verify_native_runtime
+    verify_native_runtime(bundle / "native-runtime")
+    # Full absolute paths and LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+    # LOAD_LIBRARY_SEARCH_DEFAULT_DIRS exclude PATH/current-directory lookup.
+    # Retain the actual native handles until this qualification process exits.
+    native_probe_handles = {
+        name: ctypes.WinDLL(str(bundle / "native-runtime/bin" / name), winmode=0x1100)
+        for name in ("msvcp140.dll", "msvcp140_1.dll")
+    }
     modules = {}
     for name in ("msvcp140.dll", "msvcp140_1.dll"):
         module = kernel.GetModuleHandleW(name)
         require(bool(module), "Native workflow did not load required DLL: " + name)
+        require(module == native_probe_handles[name]._handle,
+                "The observed native module differs from its admitted explicit load.")
         actual = ctypes.create_unicode_buffer(32768)
         length = kernel.GetModuleFileNameW(module, actual, len(actual))
         require(0 < length < len(actual)
@@ -554,6 +580,9 @@ def remaining(checkout, bundle, evidence):
                   cases=EXPECTED_CASES, modules=28, selectors=SELECTORS,
                   collected_nodeids=policy.nodes, failed=0, skipped=0, deselected=0, xfail=0,
                   installed_module_sha256=origins, private_native_dll_paths=modules,
+                  native_modules_before_explicit_probe=before_explicit_probe,
+                  explicit_native_probe={"status": "PASS", "loaded_absolute_paths": modules,
+                                         "application_use_claim": False},
                   sealed_payload_after_tests="PASS", original_run=47123209908,
                   original_full_suite_status="TIMED_OUT", original_full_suite_reclassified=False)
     write_report(evidence / "remaining-installed.json", result)
