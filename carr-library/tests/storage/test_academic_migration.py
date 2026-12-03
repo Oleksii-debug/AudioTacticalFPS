@@ -343,8 +343,23 @@ def test_process_exit_during_import_receipt_migration_preserves_exact_old_data(
         before = source_rows(old.db)
         if old_version == 4:
             with old.transaction():
-                AcademicLibrary(old.db, 'a').create(title='An existing reading record',
-                    notes='Preserve this independent note.')
+                # This is a released V4 fixture, not a current application
+                # write. Seed its exact old fields and index independently of
+                # the V6 Reference model, which now requires an edition column.
+                legacy = dict(workspace='a', id='legacy-reading-record',
+                    title='An existing reading record', authors='[]', item_type='book',
+                    year='', container_title='', publisher='', volume='', issue='',
+                    pages='', doi='', isbn='', url='', abstract='',
+                    notes='Preserve this independent note.', tags='[]',
+                    reading_status='unread', priority='normal', rating=0, progress=0,
+                    archived=0, edition_id=None,
+                    created_utc='2026-12-03T00:00:00.000000Z',
+                    updated_utc='2026-12-03T00:00:00.000000Z',
+                    search_text='an existing reading record' + '\n' * 11
+                                + 'preserve this independent note.')
+                old.db.execute('INSERT INTO academic_reference(' + ','.join(legacy)
+                    + ') VALUES(' + ','.join('?' for _ in legacy) + ')',
+                    tuple(legacy.values()))
             academic = tuple(tuple(row) for row in old.db.execute('SELECT * FROM academic_reference'))
         else:
             academic = ()

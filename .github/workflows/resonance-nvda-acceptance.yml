@@ -2,7 +2,7 @@ name: Resonance installed NVDA keyboard and speech acceptance
 
 on:
   push:
-    branches: ['resonance/accessibility-final-*']
+    branches: ['resonance/accessibility-final-*', 'carr/v3-acceptance-final-product-20261203']
     paths: ['carr-library/**', '.github/workflows/resonance-nvda-acceptance.yml']
   workflow_dispatch:
 
@@ -50,17 +50,21 @@ jobs:
           if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Checkout identity mismatch.' }
           New-Item -ItemType Directory -Force nvda-results | Out-Null
           git rev-parse HEAD | Out-File nvda-results/source-commit.txt -Encoding utf8
-          python -m py_compile tests/ui/native_nvda_research_smoke.py tests/ui/nvda_capture_plugin.py
+          python -m py_compile tests/ui/native_nvda_research_smoke.py tests/ui/nvda_capture_plugin.py tests/ui/test_nvda_observation_contracts.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-deps --no-build-isolation .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip list --format=json | Out-File nvda-results/installed-dependencies.json -Encoding utf8
+      - name: Require strict observation identity before real NVDA execution
+        run: |
+          python -I -B scripts/ci_check.py --installed tests/ui/test_nvda_observation_contracts.py 2>&1 | Tee-Object nvda-results/observation-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the official pinned portable NVDA without changing machine configuration
         run: |
           $ErrorActionPreference = 'Stop'
