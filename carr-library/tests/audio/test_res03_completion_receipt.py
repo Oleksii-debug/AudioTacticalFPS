@@ -37,10 +37,11 @@ def receipt(tmp_path):
                   output_name='master.mp3', stem_names=['stem-001.wav'], files=records)
     # Synthetic receipt fields bind to the exact fixture bytes. This test checks
     # receipt integrity; it does not claim a measured audio signal.
+    # Undefined level/peak still require finite nonnegative LRA (silent input: 0.0).
     result['measurement_artifact'] = 'master.wav'
     result['encoded_measurements'] = {
         'artifact': 'master.mp3', 'format': 'mp3', 'sha256': records[0]['sha256'],
-        'integrated_lufs': None, 'true_peak_dbfs': None, 'loudness_range_lu': None,
+        'integrated_lufs': None, 'true_peak_dbfs': None, 'loudness_range_lu': 0.0,
         'status': 'unmeasurable', 'true_peak_over_full_scale': None,
         'measurement': 'FFmpeg loudnorm decoded input measurements',
     }
@@ -134,3 +135,11 @@ def test_valid_silent_stem_enabled(receipt):
     write(root, data)
     plan = parse_script('[output format=mp3 sample_rate=8000 stems=true]\n# First\n[pause 0.5]\n# Second\n[pause 0.5]')
     assert _verify(root, plan=plan) == data
+
+
+@pytest.mark.parametrize('bad', [None, -1.0, True, float('nan'), float('inf'), '-inf'])
+def test_invalid_encoded_loudness_range(receipt, bad):
+    root, data = receipt
+    data['encoded_measurements']['loudness_range_lu'] = bad
+    write(root, data)
+    assert _verify(root) is None
