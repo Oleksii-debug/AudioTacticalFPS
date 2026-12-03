@@ -80,7 +80,8 @@ jobs:
             tests/assistant/test_res06_music_profile_admission.py 2>&1 | tee res06-complex-results/loopback-tests.txt
           loopback_status=$?
           set -e
-          test "$offline_status" -eq 0 && test "$loopback_status" -eq 0
+          test "$offline_status" -eq 0
+          test "$loopback_status" -eq 0
           git diff --exit-code
       - name: Preserve source-bound logs only
         if: always()
