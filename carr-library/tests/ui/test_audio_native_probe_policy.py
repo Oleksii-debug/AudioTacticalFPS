@@ -376,3 +376,75 @@ def test_actual_direct_provider_interpreter_preserves_environment_and_owned_pid(
         response = json.loads(output.read())
     assert response['client_pid'] == process.pid and process.pid != os.getpid()
     module._require_client_interpreter(response, expected)
+
+
+def _native_window_owner_contract(*, modal=True, actual_modal=True):
+    """Owned HWND/focus doubles only; no Windows provider or keyboard is executed."""
+    import os
+    module, _, _, _ = _provider_observations()
+    observer = module.NativeControlObservation.__new__(module.NativeControlObservation)
+    dialog = SimpleNamespace(IsModal=lambda: actual_modal, GetHandle=lambda: 101)
+    control = SimpleNamespace(GetHandle=lambda: 102, GetName=lambda: 'Exact caption',
+        IsEnabled=lambda: True, IsShownOnScreen=lambda: True)
+    observer.closed, observer.modal = False, modal
+    observer.dialog, observer.dialog_hwnd = dialog, 101
+    observer.controls = [('review', control, 'Exact caption')]
+    observer.targets = [dict(hwnd=102, expected_wx_name='Exact caption')]
+    observer.api = SimpleNamespace(GetForegroundWindow=lambda: 101)
+    observer._pid = lambda handle: os.getpid()
+    observer.wx = SimpleNamespace(
+        GetTopLevelParent=lambda window: dialog,
+        Window=SimpleNamespace(FindFocus=lambda: control),
+    )
+    return module, observer, dialog, control
+
+
+@pytest.mark.parametrize(('requested', 'actual', 'accepted'), [
+    (True, True, True), (True, False, False), (False, False, True), (False, True, False),
+])
+def test_native_observation_requires_the_exact_modal_or_explicit_modeless_mode(requested, actual, accepted):
+    import inspect
+    module, observer, _, control = _native_window_owner_contract(modal=requested, actual_modal=actual)
+    assert inspect.signature(module.NativeControlObservation).parameters['modal'].default is True
+    if accepted:
+        assert observer._live() is control
+    else:
+        with pytest.raises(AssertionError, match='foreground window'):
+            observer._live()
+
+
+@pytest.mark.parametrize('fault', [
+    'closed_observer', 'foreign_foreground', 'changed_window', 'foreign_process',
+    'changed_target', 'changed_caption', 'disabled_target', 'hidden_target',
+    'foreign_parent', 'absent_focus', 'foreign_focus',
+])
+def test_explicit_modeless_observation_preserves_all_existing_owner_and_target_guards(fault):
+    import os
+    _, observer, dialog, control = _native_window_owner_contract(modal=False, actual_modal=False)
+    assert observer._live() is control
+    if fault == 'closed_observer':
+        observer.closed = True
+    elif fault == 'foreign_foreground':
+        observer.api.GetForegroundWindow = lambda: 201
+    elif fault == 'changed_window':
+        dialog.GetHandle = lambda: 201
+    elif fault == 'foreign_process':
+        observer._pid = lambda handle: os.getpid() + 10000
+    elif fault == 'changed_target':
+        control.GetHandle = lambda: 202
+    elif fault == 'changed_caption':
+        control.GetName = lambda: 'Another caption'
+    elif fault == 'disabled_target':
+        control.IsEnabled = lambda: False
+    elif fault == 'hidden_target':
+        control.IsShownOnScreen = lambda: False
+    elif fault == 'foreign_parent':
+        observer.wx.GetTopLevelParent = lambda window: object()
+    elif fault == 'absent_focus':
+        observer.wx.Window.FindFocus = lambda: None
+    else:
+        foreign = SimpleNamespace(GetHandle=lambda: 203)
+        observer.wx.Window.FindFocus = lambda: foreign
+        observer.wx.GetTopLevelParent = lambda window: object() if window is foreign else dialog
+    with pytest.raises(AssertionError):
+        observer._live()

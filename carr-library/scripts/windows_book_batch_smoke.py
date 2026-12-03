@@ -4,15 +4,190 @@ All text and PCM are synthetic public fixtures. No voice quality, model
 qualification or NVDA acceptance is claimed.
 """
 from argparse import ArgumentParser
+import ctypes
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import runpy
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
 import traceback
 import wave
+
+
+class BookLanguageObservation:
+    """Use ordinary modeless book windows and the existing native provider client."""
+    def __init__(self, wx, frame, library, workspace, plans, engine, check, records, provider):
+        self.wx, self.frame, self.library, self.workspace = wx, frame, library, workspace
+        self.plans, self.engine, self.check, self.records = plans, engine, check, records
+        self.provider = provider
+        self.view = self.books = self.observer = None
+        self.index, self.phase, self.closed = 0, 'open', False
+        self.deadline = monotonic() + 25
+        self.original_language, self.original_job = frame.ui_language, frame.run_job
+        self.jobs, self.engine_calls = [], tuple(engine.calls)
+        self.api = ctypes.WinDLL('user32', use_last_error=True)
+        self.api.IsWindow.argtypes = [ctypes.c_void_p]
+        self.api.IsWindow.restype = ctypes.c_int
+
+    def _reject_job(self, *args, **kwargs):
+        self.jobs.append(str(args[0]) if args else 'unnamed')
+        raise AssertionError('Book language observation must not start a domain operation.')
+
+    def _values(self):
+        view = self.view
+        return dict(title=view.title.GetValue(), language=view.language.GetValue(),
+            displayed=list(view.displayed), rows=[view.selected.GetString(index)
+                for index in range(view.selected.GetCount())],
+            voice_selection=view.voice.GetSelection(), report=view.report_box.GetValue())
+
+    def _key(self, key):
+        observer, view, wx = self.observer, self.view, self.wx
+        self.check('native book key remains in the owned foreground modeless window',
+            not view.dialog.IsModal()
+            and observer.api.GetForegroundWindow() == observer.dialog_hwnd
+            and observer._pid(observer.dialog_hwnd) == os.getpid()
+            and wx.Window.FindFocus() is view.buttons['help'])
+        simulator = wx.UIActionSimulator()
+        try:
+            if not simulator.KeyDown(key):
+                raise RuntimeError('Windows refused the native book observation key.')
+        finally:
+            if not simulator.KeyUp(key):
+                raise RuntimeError('Windows refused to release the native book observation key.')
+
+    def advance(self):
+        wx, frame, check = self.wx, self.frame, self.check
+        if monotonic() >= self.deadline:
+            raise TimeoutError('Native EN/UK book observations did not settle within 25 seconds.')
+        if self.index == 2:
+            check('both book languages completed real modeless Tab/provider/help/cancel observations',
+                [row.get('ui_language') for row in self.records] == ['en', 'uk']
+                and all(row.get('status') == 'PASS' and row.get('window_mode') == 'modeless'
+                    and row.get('native_help') == 'PASS' and row.get('native_escape') == 'PASS'
+                    for row in self.records))
+            return True
+        language = ('en', 'uk')[self.index]
+        prefix = 'book.' + language + '.'
+        if self.phase == 'open':
+            if frame.working or getattr(frame, 'busy', False):
+                return False
+            from carr_library.audio.book_audio import BookAudioService
+            from carr_library.ui import book_batch_dialog
+            frame.run_job = self._reject_job
+            frame.set_interface_language(language)
+            self.books = BookAudioService(self.library, self.workspace, engine=self.engine)
+            self.view = book_batch_dialog.BookBatchDialog(frame, service=self.books)
+            view = self.view
+            for plan in self.plans:
+                view.state.add(plan)
+            view.render(self.plans[0].id)
+            view.show()
+            view.dialog.Raise()
+            self.handle = int(view.dialog.GetHandle())
+            uk = language == 'uk'
+            expected = {
+                'title': 'Назва пакета' if uk else 'Batch title',
+                'selected': 'Перевірені книжки в порядку виконання' if uk
+                    else 'Reviewed books in execution order',
+                'voice': 'Явно вибраний локальний голос для наступного перегляду' if uk
+                    else 'Explicit local voice for the next review',
+                'report': 'Точний перегляд, перебіг і збережений результат' if uk
+                    else 'Exact review, progress and retained result',
+                'help': 'Довідка' if uk else 'Help',
+            }
+            check(prefix + 'localized_title_and_actual_modeless_window',
+                view.dialog.GetTitle() == ('Перевірені книжки — впорядкований пакет озвучення'
+                    if uk else 'Reviewed books — ordered audio batch')
+                and not view.dialog.IsModal())
+            self.help_text = book_batch_dialog._UK[book_batch_dialog.HELP] if uk else book_batch_dialog.HELP
+            check(prefix + 'readonly_localized_help_and_literal_title',
+                view.report_box.GetValue() == self.help_text and not view.report_box.IsEditable()
+                and view.report_box.GetWindowStyleFlag() & wx.TE_MULTILINE
+                and view.title.GetValue() == 'Book audio batch'
+                and self.help_text.startswith('Виберіть збережене джерело' if uk
+                    else 'Select a retained source'))
+            self.targets = (
+                ('title', view.title, expected['title']),
+                ('selected', view.selected, expected['selected']),
+                ('voice', view.voice, expected['voice']),
+                ('report', view.report_box, expected['report']),
+                ('help', view.buttons['help'], expected['help']),
+            )
+            for key, control, caption in self.targets:
+                check(prefix + key + '.localized_control_name', control.GetName() == caption)
+                if key != 'help':
+                    previous = control.GetPrevSibling()
+                    check(prefix + key + '.preceding_native_caption',
+                        isinstance(previous, wx.StaticText) and previous.GetParent() is control.GetParent()
+                        and previous.GetLabel() == caption)
+            self.values = self._values()
+            self.phase = 'observe'
+            return False
+        if self.phase == 'observe':
+            if self.observer is None:
+                self.observer = self.provider['NativeControlObservation'](
+                    wx, self.view.dialog, self.targets, self.records, modal=False)
+                self.observer.record.update(ui_language=language, scenario='book-batch-modeless',
+                    values_before=self.values)
+            if not self.observer.advance():
+                return False
+            after = self._values()
+            self.observer.record['values_after'] = after
+            check(prefix + 'native_tab_preserves_literal_rows_and_readonly_review',
+                after == self.values and not self.view.report_box.IsEditable())
+            # Only the displayed test message changes; native Space on Help
+            # must restore the production translated help text.
+            self.view.report_box.ChangeValue('Synthetic book help request {literal}')
+            self._key(wx.WXK_SPACE)
+            self.phase = 'help'
+            return False
+        if self.phase == 'help':
+            if self.view.report_box.GetValue() != self.help_text:
+                return False
+            check(prefix + 'native_help_restores_exact_localized_text',
+                self._values() == self.values and not self.view.report_box.IsEditable()
+                and not self.jobs and tuple(self.engine.calls) == self.engine_calls)
+            self.observer.record['native_help'] = 'PASS'
+            self._key(wx.WXK_ESCAPE)
+            self.phase = 'closing'
+            return False
+        if self.phase == 'closing':
+            if self.api.IsWindow(self.handle):
+                return False
+            check(prefix + 'native_escape_disposes_only_the_owned_review',
+                not self.view.alive and not self.view.busy and self.view.cancel.is_set()
+                and self.books._closed.is_set()
+                and not frame.working and not self.jobs and tuple(self.engine.calls) == self.engine_calls
+                and [row['plan'].id for row in self.view.state.rows] == [plan.id for plan in self.plans]
+                and all(row['output'] is None for row in self.view.state.rows)
+                and self.view.state.reviewed is None)
+            self.observer.record['native_escape'] = 'PASS'
+            self.observer.record['native_window_destroyed'] = True
+            self.observer.close()
+            self.view = self.books = self.observer = None
+            self.index += 1
+            self.phase = 'open'
+            return False
+        raise AssertionError('Unknown book language observation phase.')
+
+    def close(self):
+        if self.closed:
+            return
+        try:
+            # The provider process settles before its target window is destroyed.
+            if self.observer is not None:
+                self.observer.close()
+            if self.view is not None and self.view.alive:
+                self.view.dispose()
+            elif self.books is not None and self.view is None:
+                self.books.close()
+        finally:
+            self.frame.run_job = self.original_job
+            self.frame.set_interface_language(self.original_language)
+        self.closed = True
 
 
 def run_native():
@@ -56,6 +231,7 @@ def run_native():
     check('installed product module', 'site-packages' in
           [part.casefold() for part in Path(book_batch_dialog.__file__).parts])
     timer, frame, view = None, None, None
+    language_observer, provider_observations = None, []
     with TemporaryDirectory(prefix='resonance-book-batch-') as folder:
         root = Path(folder)
         library = LibraryApp(root / 'library')
@@ -90,10 +266,14 @@ def run_native():
               and not view.report_box.IsEditable() and bool(view.report_box.GetName()))
         check('Unicode retained titles in native list', 'Перша — čítanie' in view.selected.GetString(0))
         deadline = monotonic() + 90
-        state = {'phase': 0, 'pressed': False, 'active': True}
+        state = {'phase': 'languages', 'pressed': False, 'active': True}
         hold_started, hold_release = Event(), Event()
         original_status = ['']
         native_handle = view.dialog.GetHandle()
+        provider = runpy.run_path(str(Path(__file__).resolve().parents[1]
+                                     / 'tests/ui/probe_catalog_quality_providers.py'))
+        language_observer = BookLanguageObservation(
+            wx, frame, library, workspace, plans, engine, check, provider_observations, provider)
 
         def press(key):
             button = view.buttons[key]
@@ -119,7 +299,9 @@ def run_native():
             details = {'status': 'FAIL', 'phase': state['phase'],
                 'busy': view.busy, 'frame_working': frame.working,
                 'closing': view.closing, 'measured': view.measured is not None,
-                'engine_calls': len(engine.calls)}
+                'engine_calls': len(engine.calls),
+                'book_language_phase': language_observer.phase,
+                'provider_observations': provider_observations}
             try:
                 details['report'] = view.report_box.GetValue()[-4000:]
             except BaseException as error:
@@ -136,12 +318,21 @@ def run_native():
                 pass
 
         def poll(event=None):
+            nonlocal deadline
             if not state['active']:
                 return
             try:
                 if monotonic() >= deadline:
                     raise TimeoutError('Native multi-book acceptance did not settle within its finite deadline.')
                 phase = state['phase']
+                if phase == 'languages':
+                    if not language_observer.advance():
+                        return
+                    language_observer.close()
+                    view.dialog.Raise()
+                    deadline = monotonic() + 90
+                    state['phase'] = 0
+                    return
                 if phase == 0:
                     if not press_next('down'):
                         return
@@ -247,16 +438,26 @@ def run_native():
                 raise AssertionError(errors[-1])
             check('complete native state sequence', state['phase'] == 7 and not state['active'])
             print(json.dumps({'status': 'PASS', 'checks': len(checks), 'native_order': 'PASS',
+                'book_languages': ['en', 'uk'], 'provider_observations': provider_observations,
                 'native_prepare': 'PASS', 'actual_ffmpeg_receipt_reuse': 'PASS',
                 'native_close_settlement': 'PASS', 'native_measured_pcm': 'PASS', 'voice_quality': 'NOT_QUALIFIED', 'nvda': 'NOT_RUN'}), flush=True)
             return 0
         finally:
+            language_cleanup_error = None
             state['active'] = False
             hold_release.set()
             if timer is not None:
                 timer.Stop()
             if view is not None:
                 view.cancel.set()
+            if language_observer is not None:
+                try:
+                    language_observer.close()
+                except BaseException as error:
+                    language_cleanup_error = error
+                    errors.append(traceback.format_exc()[-2000:])
+                    print(json.dumps({'status': 'FAIL', 'book_language_cleanup': errors[-1],
+                        'provider_observations': provider_observations}), flush=True)
             if frame is not None:
                 frame.cancel_event.set()
                 frame.executor.shutdown(wait=True, cancel_futures=True)
@@ -268,6 +469,10 @@ def run_native():
                     progress.close()
                 frame.Destroy()
             gui.Yield()
+            if errors:
+                print(json.dumps({'status': 'FAIL', 'provider_observations': provider_observations}), flush=True)
+            if language_cleanup_error is not None:
+                raise language_cleanup_error
 
 
 def main():

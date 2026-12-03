@@ -140,16 +140,19 @@ def require_provider_observations(response, targets, child_pid):
 class NativeControlObservation:
     """Advance bounded native Tab/provider checks from the caller's event turns.
 
-    The caller keeps the existing modal watchdog and must close this observer
+    The caller keeps its existing window watchdog and must close this observer
     in its cleanup path. No nested event loop or direct target focus is used.
     """
     LOG_LIMIT = 1024 * 1024
 
-    def __init__(self, wx, dialog, controls, records, *, timeout=8):
+    def __init__(self, wx, dialog, controls, records, *, timeout=8, modal=True):
         if sys.platform != 'win32':
             raise RuntimeError('Native accessibility observations require Windows.')
         from carr_library.audio import capture_process
 
+        if type(modal) is not bool:
+            raise ValueError('Select an explicit boolean native window mode.')
+        self.modal = modal
         self.wx, self.dialog, self.owner = wx, dialog, capture_process
         self.process = self.output = self.errors = None
         self.closed, self.done, self.index = False, False, 0
@@ -171,6 +174,7 @@ class NativeControlObservation:
                          'app_pid': os.getpid(), 'dialog_hwnd': self.dialog_hwnd}
                         for key, control, caption in self.controls]
         self.record = {'status': 'RUNNING', 'targets': self.targets, 'tab_observations': [],
+                       'window_mode': 'modal' if self.modal else 'modeless',
                        'provider_helper_sha256': hashlib.sha256(
                            Path(__file__).read_bytes()).hexdigest(),
                        'native_keyboard': 'NOT_RUN', 'native_provider_names': 'NOT_RUN'}
@@ -183,11 +187,11 @@ class NativeControlObservation:
         return pid.value
 
     def _live(self):
-        if (self.closed or not self.dialog or not self.dialog.IsModal()
+        if (self.closed or not self.dialog or self.dialog.IsModal() != self.modal
                 or int(self.dialog.GetHandle()) != self.dialog_hwnd
                 or self.api.GetForegroundWindow() != self.dialog_hwnd
                 or self._pid(self.dialog_hwnd) != os.getpid()):
-            raise AssertionError('Native accessibility observation lost its owned foreground modal.')
+            raise AssertionError('Native accessibility observation lost its owned foreground window.')
         for (_, control, _), target in zip(self.controls, self.targets):
             if (not control or int(control.GetHandle()) != target['hwnd']
                     or self._pid(target['hwnd']) != os.getpid()
