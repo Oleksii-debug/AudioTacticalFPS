@@ -1,0 +1,77 @@
+{
+  "schema": "nllb-tokenizer-only-source-packet/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent": "fa3822b5367dd5fac939dd1e3dc5a02feddd8804",
+  "parent_tree": "e9566c810bcbe751bfff4a8f9e102443703059d8",
+  "candidate_tree": "0131a2f2bab5639cc007b7af1ceaf622b541adbd",
+  "branch": "resonance/nllb600-tokenizer-audit-20261203-764ac38",
+  "complete_union": {
+    "inherited": 3127,
+    "candidate": 3129,
+    "all_inherited_modes_and_blobs": "EXACT",
+    "added": [
+      {
+        "path": ".github/workflows/resonance-nllb-tokenizer-audit.yml",
+        "sha": "13661fc55b57c193e489006468c812e9c4eee7ac",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res09/audit_nllb_tokenizers.py",
+        "sha": "a052196ca4184ba38ca96552d8dbfc2e25b4ec24",
+        "mode": "100644"
+      }
+    ]
+  },
+  "helper": {
+    "sha": "a052196ca4184ba38ca96552d8dbfc2e25b4ec24",
+    "sha256": "026ddd9df0577557e0cf2b6d2d8a55606c4b361f18efb785e4cd80674e9438f7"
+  },
+  "workflow": {
+    "sha": "13661fc55b57c193e489006468c812e9c4eee7ac",
+    "sha256": "30f66290cb48afcaa39053b3d9c59a0cc66561e152383def5c397735e869ef4f"
+  },
+  "goal": "Observe exact slow/fast tokenizer and normalization behavior before deciding whether model scaling or generic sentence-unit correction is justified.",
+  "acquisition": {
+    "selected_wheels": 27,
+    "wheels_bytes": 266054507,
+    "non_weight_model_assets": 7,
+    "model_asset_bytes": 22196044,
+    "total": 288250551,
+    "checkpoint": false
+  },
+  "observations": {
+    "frozen_cases": 64,
+    "extra_punctuation_samples": 8,
+    "extra_samples_replace_corpus": false,
+    "raw_ids": true,
+    "raw_tokens": true,
+    "unknown_positions": true,
+    "normalizers": true,
+    "slow_fast_parity": true,
+    "whole_case_segments": true
+  },
+  "preserved": [
+    "Exact original27 lock/metadata records/fetch/installed audits",
+    "Exact original600M revision and7 tokenizer assets",
+    "Actual offline namespace and IPv4/IPv6 negative probes",
+    "All original64 source strings/checklists/references",
+    "Original derivative outputs and linguistic FAIL",
+    "Exact framework sources and before/after runtime/source/tokenizer bytes"
+  ],
+  "not_run": [
+    "Compile",
+    "Tokenizer observation"
+  ],
+  "never_run": [
+    "Checkpoint acquisition",
+    "Model loading",
+    "Conversion",
+    "Model inference",
+    "Application or quality corpus changes"
+  ],
+  "notes": [
+    "Source path was corrected to res09_quality_cases.py after complete-tree inspection before publication.",
+    "Existing model/application runtime qualifier remains byte-identical."
+  ],
+  "remote_readback": "EXACT"
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "status": "PASS_TOKENIZER_DIAGNOSTIC_ONLY",
+  "commit": "714d8016778355ae4592a98766b9ecbc3f10a077",
+  "run": 47146439607,
+  "job": 144395627645,
+  "helper": "a052196ca4184ba38ca96552d8dbfc2e25b4ec24",
+  "workflow": "13661fc55b57c193e489006468c812e9c4eee7ac",
+  "full_raw_log": {
+    "blob": "1620deffe8d7017090ecf8b4d364ffe306832194",
+    "sha256": "acfa5b35cbda139a9af7f23ac4f9f23e9624d29390a393a7eaf7ce5bcd766229"
+  },
+  "full_observations_blob": "a9ae97eafafcf22d796af0200fb2f967a5ac3065",
+  "artifact": {
+    "id": 15747585880,
+    "bytes": 1939294,
+    "digest": "sha256:40218a4fc019cb72673998f41819dce7ef8923b06d96eb6d42ab21430cf8741f"
+  },
+  "same_token_ids_cases": 64,
+  "frozen_source_sha256": "970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee",
+  "all_source_strings_and_hashes": "INDEPENDENT_MATCH",
+  "source_mutation": false,
+  "model_weights_acquired": false,
+  "model_loading": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "quality": "ORIGINAL_16_MATERIAL_FAILURES_UNCHANGED",
+  "unknown_cases": {
+    "slow": [
+      "en-Q021",
+      "en-Q022",
+      "uk-Q008",
+      "uk-Q020",
+      "uk-Q021",
+      "uk-Q022",
+      "uk-Q031"
+    ],
+    "fast": [
+      "en-Q021",
+      "en-Q022",
+      "uk-Q008",
+      "uk-Q020",
+      "uk-Q021",
+      "uk-Q022",
+      "uk-Q031"
+    ]
+  },
+  "independent_findings": [
+    "Exact stock slow and fast NLLB tokenizers yield identical IDs on all64 frozen sources.",
+    "Both map typographic quotes/guillemets/apostrophes and em dash in seven source cases to unknown token3; separate ASCII quote samples contain no unknown token.",
+    "Neither corresponding normalizer maps those punctuation characters to their ASCII equivalents.",
+    "Q019 contains both sentences and no unknowns, but the existing gateway emits one77-character EN /80-character UK segment.",
+    "This proves no advantage from a slow-to-fast tokenizer switch; it does not by itself prove a quality repair."
+  ]
+}

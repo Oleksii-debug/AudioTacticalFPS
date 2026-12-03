@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "scope": "Actual source inspection only; no application execution",
+  "commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "inspector_commit": "0a0781fc0e765602d9bfcec7144814e59a1d6f61",
+  "run_id": 47144091337,
+  "job_id": 144387208772,
+  "status": "SUCCESS",
+  "python_source_files": 2067,
+  "potential_unflagged_sys_executable_lists": 111,
+  "actual_bulk_candidates": [
+    {
+      "argv": "[\n                sys.executable, *(['-I', '-B'] if installed else []), '-c', 'REQUIRE_ALL_COLLECTED = True\\n' + PYTEST_CHILD,\n                'numeric-loopback' if allow_loopback else 'offline',\n                'installed' if installed else 'source', str(ROOT),\n                *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),\n                '-o', 'addopts=',\n                '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120', '-vv', '--durations=5', '--junitxml', str(report),\n                '--basetemp', str(Path(tmp) / 'pytest'),\n                '--', str(path),\n            ]",
+      "isolated": false,
+      "line": 356,
+      "path": "carr-library/scripts/ci_check.py"
+    },
+    {
+      "argv": "[str(Path(sys.executable).absolute()), '--version']",
+      "isolated": false,
+      "line": 300,
+      "path": "carr-library/tests/conversion/test_calibre_selection.py"
+    },
+    {
+      "argv": "[str(Path(sys.executable).absolute())]",
+      "isolated": false,
+      "line": 322,
+      "path": "carr-library/tests/conversion/test_calibre_selection.py"
+    },
+    {
+      "argv": "[str(Path(sys.executable).absolute())]",
+      "isolated": false,
+      "line": 329,
+      "path": "carr-library/tests/conversion/test_calibre_selection.py"
+    },
+    {
+      "argv": "[sys.executable, str(Path(__file__).resolve()), str(path), str(int(committed))]",
+      "isolated": false,
+      "line": 282,
+      "path": "carr-library/tests/storage/test_academic_migration.py"
+    }
+  ],
+  "conclusion": "Only test_academic_migration.py:282 is an executing unflagged child among the inspected full bulk suite candidates; others are mocked or conditionally flag installed runs. Actual reproduction is separate.",
+  "raw_blob": "54c49519a01d4ea69ef1d3727779d0ee9c85b111"
+}

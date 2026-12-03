@@ -1,0 +1,60 @@
+{
+  "schema": "native-research-clipboard-fixture-presentation/1",
+  "base_commit": "8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23",
+  "application_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+  "status": "SOURCE_CANDIDATE_NATIVE_PENDING",
+  "failure": {
+    "run": 47140905631,
+    "job": 144375807040,
+    "raw_log": "00d8a55c960557c2fc082f2c2a123e1e3f03ce89",
+    "error": "native copy publishes the exact source quotation",
+    "checks": 49,
+    "original_quotation_timeout": "PASSED_ON_THIS_ATTEMPT",
+    "artifact": {
+      "id": 15744272783,
+      "bytes": 170627,
+      "sha256": "e86d1c9ae29aca5b115af7d59962f419999b3964947e9e70d6e62495d67fe8a9"
+    }
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "old": "131d034f9e5031ed60de7102ad8a303d9d5af728",
+      "new": "007ff016e8705dd0dd826335bf2524388ae1e474",
+      "transform": {
+        "before": "            hit, = library.search(workspace, \"Railway\")",
+        "after": "            hit, = library.search(workspace, \"Railway\", result_mode=\"short\")"
+      }
+    },
+    {
+      "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+      "old": "1de22c48f40300be69c99f572a90a258151b5362",
+      "new": "20fdd3fa2c8c8f2c2763ccda9ff914054e66b57e",
+      "transform": {
+        "before": "'131d034f9e5031ed60de7102ad8a303d9d5af728', '649ca044e57965024721318da300786da3506e0f'",
+        "after": "'007ff016e8705dd0dd826335bf2524388ae1e474', '649ca044e57965024721318da300786da3506e0f'"
+      }
+    }
+  ],
+  "source_proof": {
+    "application": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+    "literal": "d015a64198b78770a72d1e6bd35c3779db33a5b7",
+    "presentation": "531f05879fc4cee4bb7b62007e6286095356caf5",
+    "federated_ui": "30d33b33505bbc0e9bc964810041e1bb900fabec",
+    "federated_service": "60f62375baa72f29b1288b471bdd49ac4e7cab4d",
+    "context": "d185db9f86eddc98a31034422ce4e362a09e0192",
+    "reason": "Fixture called LibraryApp.search with result_mode=None, preserving literal match span Railway. Actual Search Center chooses explicit result_mode='short'; _materialize_search applies presentation_span's sentence boundary. Verified service copy publishes that selected source span. The fixture must use the same public presentation option while retaining exact clipboard comparison.",
+    "expected_literal": "Railway",
+    "expected_short": "Railway libraries support academic research.",
+    "actual_clipboard_bytes_in_original_log": "NOT_RETAINED; exact inequality was observed. Do not claim captured clipboard text."
+  },
+  "unchanged": [
+    "Entire native sequence, keyboard events and generated speech assertions",
+    "Exact clipboard equality; no normalization, substring acceptance or mocked clipboard",
+    "Original source bytes, disposable database setup otherwise, saved-evidence equality",
+    "Seven native quotation contracts, fourteen landing and thirteen namespace contracts",
+    "All deadlines, source/app457/544 admission, parent cleanup and network rules"
+  ],
+  "forward_inverse": "Both unique transforms reverse exactly",
+  "corrected_execution": "NOT_RUN"
+}

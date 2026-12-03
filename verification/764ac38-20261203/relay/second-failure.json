@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "qualification_commit": "aaa36a70dfdf9437dffdec494e9b48d5429fc06d",
+  "run_id": 47142382488,
+  "job_id": 144381097641,
+  "status": "FAIL",
+  "original_log_blob": "7dcaf7a03dbe0a803b2b234fbb1176925435436c",
+  "source_gates": {
+    "publisher": 13,
+    "relay": 26,
+    "crypto": "PASS"
+  },
+  "known_old_key_release": {
+    "id": 467956780,
+    "status": "DELETED_AND_CONFIRMED"
+  },
+  "new_session": {
+    "id": 467971468,
+    "status": "EMPTY_PRIVATE_DRAFT_WITH_ORIGINAL_PUBLISHER_BODY",
+    "assets": 0,
+    "private_session_key_written": false
+  },
+  "failure": {
+    "stage": "session",
+    "code": "http_403",
+    "cleanup_code": "session_cleanup_unconfirmed",
+    "cause": "UNPROVEN; previous request primitive discarded response headers"
+  },
+  "private_input_packet_submitted": false,
+  "library_payload_received": false,
+  "followup": "Passive safe HTTP observation and same-endpoint read-only diagnosis; no quota bypass"
+}

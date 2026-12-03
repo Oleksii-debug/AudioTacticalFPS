@@ -1,0 +1,331 @@
+﻿2026-12-03T16:06:30.1795025Z Current runner version: '2.338.2'
+2026-12-03T16:06:30.1820360Z ##[group]Runner Image Provisioner
+2026-12-03T16:06:30.1821144Z Hosted Compute Agent
+2026-12-03T16:06:30.1821698Z Version: 20261111.635
+2026-12-03T16:06:30.1822263Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T16:06:30.1822884Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T16:06:30.1823730Z Worker ID: {79a17b96-0a9e-4797-a901-897f8b506424}
+2026-12-03T16:06:30.1824333Z Region: eastus2
+2026-12-03T16:06:30.1824795Z Cloud: Azure
+2026-12-03T16:06:30.1825323Z ##[endgroup]
+2026-12-03T16:06:30.1826566Z ##[group]Operating System
+2026-12-03T16:06:30.1827560Z Ubuntu
+2026-12-03T16:06:30.1828023Z 24.04.5
+2026-12-03T16:06:30.1828476Z LTS
+2026-12-03T16:06:30.1828983Z ##[endgroup]
+2026-12-03T16:06:30.1829458Z ##[group]Runner Image
+2026-12-03T16:06:30.1830033Z Image: ubuntu-24.04
+2026-12-03T16:06:30.1830546Z Version: 20261129.29.1
+2026-12-03T16:06:30.1831675Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T16:06:30.1832969Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T16:06:30.1834135Z ##[endgroup]
+2026-12-03T16:06:30.1835119Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T16:06:30.1837034Z Actions: read
+2026-12-03T16:06:30.1837574Z Metadata: read
+2026-12-03T16:06:30.1838124Z ##[endgroup]
+2026-12-03T16:06:30.1840015Z Secret source: Actions
+2026-12-03T16:06:30.1840794Z Cache mode: write
+2026-12-03T16:06:30.1841637Z Prepare workflow directory
+2026-12-03T16:06:30.2131667Z Prepare all required actions
+2026-12-03T16:06:30.2226007Z Complete job name: inspect
+2026-12-03T16:06:30.3157309Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-03T16:06:30.3159183Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-03T16:06:30.3159790Z [36;1mimport hashlib[0m
+2026-12-03T16:06:30.3160406Z [36;1mimport io[0m
+2026-12-03T16:06:30.3160902Z [36;1mimport json[0m
+2026-12-03T16:06:30.3161407Z [36;1mimport math[0m
+2026-12-03T16:06:30.3161927Z [36;1mimport os[0m
+2026-12-03T16:06:30.3162634Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-03T16:06:30.3163545Z [36;1mimport stat[0m
+2026-12-03T16:06:30.3164161Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-03T16:06:30.3164818Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-03T16:06:30.3165581Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-03T16:06:30.3166351Z [36;1mimport zipfile[0m
+2026-12-03T16:06:30.3166847Z [36;1m[0m
+2026-12-03T16:06:30.3167630Z [36;1mREPOSITORY = "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension"[0m
+2026-12-03T16:06:30.3168567Z [36;1mARTIFACT_ID = 15743379666[0m
+2026-12-03T16:06:30.3169199Z [36;1mEXPECTED_SIZE = 302661[0m
+2026-12-03T16:06:30.3169952Z [36;1mEXPECTED_SHA = "28fa8835096859c7b19292d691284f6b5abc99b638368cea63d741d02851c56e"[0m
+2026-12-03T16:06:30.3170804Z [36;1mQUALIFICATION = "a12204f96acc38b921de5713476041a1f0e48c04"[0m
+2026-12-03T16:06:30.3171626Z [36;1mAPPLICATION = "47616c6d0940060fe7286db22a475fbfc279778b"[0m
+2026-12-03T16:06:30.3172391Z [36;1mAPP_TREE = "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142"[0m
+2026-12-03T16:06:30.3173424Z [36;1mCONSUMER_SHA = "04e9dc93cee9023ce706413aee825eb7a0e8171bf8c55a0053d00d5691b6a210"[0m
+2026-12-03T16:06:30.3174414Z [36;1mKIT_SHA = "a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb"[0m
+2026-12-03T16:06:30.3175224Z [36;1mKIT_BYTES = 760269278[0m
+2026-12-03T16:06:30.3176000Z [36;1mKIT_MANIFEST_SHA = "b3ba0352cbf80ce1bc5646f0018fd1bd9c43856d6ecee525ca204781b36b8810"[0m
+2026-12-03T16:06:30.3176851Z [36;1mEXPECTED_ASSETS = [[0m
+2026-12-03T16:06:30.3177584Z [36;1m    {"id": 827850586, "name": "Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip",[0m
+2026-12-03T16:06:30.3178339Z [36;1m     "bytes": KIT_BYTES, "sha256": KIT_SHA},[0m
+2026-12-03T16:06:30.3179004Z [36;1m    {"id": 827852768, "name": "Resonance_MusicGen_START_UK_EN.txt",[0m
+2026-12-03T16:06:30.3180003Z [36;1m     "bytes": 7363, "sha256": "cdbba727ddee577e51fe541fa3135963949eb53ec21e7e640d217fc04f4a5e09"},[0m
+2026-12-03T16:06:30.3181258Z [36;1m    {"id": 827853081, "name": "Resonance_MusicGen_Owner_Qualification_47616c6.json",[0m
+2026-12-03T16:06:30.3182291Z [36;1m     "bytes": 17839, "sha256": "aec536da9e5191124a90992441c642d40fb7f87ff53ed17359c2f0ad32fd9958"},[0m
+2026-12-03T16:06:30.3183076Z [36;1m][0m
+2026-12-03T16:06:30.3183631Z [36;1m[0m
+2026-12-03T16:06:30.3184126Z [36;1mdef require(value, message):[0m
+2026-12-03T16:06:30.3184666Z [36;1m    if not value:[0m
+2026-12-03T16:06:30.3185477Z [36;1m        raise RuntimeError(message)[0m
+2026-12-03T16:06:30.3186089Z [36;1m[0m
+2026-12-03T16:06:30.3186631Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-03T16:06:30.3187390Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-03T16:06:30.3188054Z [36;1m        return None[0m
+2026-12-03T16:06:30.3188599Z [36;1m[0m
+2026-12-03T16:06:30.3189053Z [36;1mdef unique(pairs):[0m
+2026-12-03T16:06:30.3189576Z [36;1m    result = {}[0m
+2026-12-03T16:06:30.3190122Z [36;1m    for key, value in pairs:[0m
+2026-12-03T16:06:30.3190834Z [36;1m        require(key not in result, "Duplicate JSON field in the original receipt.")[0m
+2026-12-03T16:06:30.3191626Z [36;1m        result[key] = value[0m
+2026-12-03T16:06:30.3192172Z [36;1m    return result[0m
+2026-12-03T16:06:30.3192688Z [36;1m[0m
+2026-12-03T16:06:30.3193169Z [36;1mdef bad_constant(value):[0m
+2026-12-03T16:06:30.3194437Z [36;1m    raise ValueError("Nonfinite JSON value in the original receipt.")[0m
+2026-12-03T16:06:30.3294142Z [36;1m[0m
+2026-12-03T16:06:30.3295395Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-03T16:06:30.3296210Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-03T16:06:30.3296866Z [36;1mrequest = Request([0m
+2026-12-03T16:06:30.3297739Z [36;1m    "https://api.github.com/repos/" + REPOSITORY + "/actions/artifacts/"[0m
+2026-12-03T16:06:30.3298598Z [36;1m    + str(ARTIFACT_ID) + "/zip",[0m
+2026-12-03T16:06:30.3299325Z [36;1m    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-03T16:06:30.3300262Z [36;1m             "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-MusicGen-evidence-inspection"})[0m
+2026-12-03T16:06:30.3300961Z [36;1mresponse = None[0m
+2026-12-03T16:06:30.3301333Z [36;1mtry:[0m
+2026-12-03T16:06:30.3301733Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-03T16:06:30.3302222Z [36;1mexcept HTTPError as error:[0m
+2026-12-03T16:06:30.3302643Z [36;1m    if error.code != 302:[0m
+2026-12-03T16:06:30.3303066Z [36;1m        error.close()[0m
+2026-12-03T16:06:30.3304035Z [36;1m        raise RuntimeError("The GitHub artifact API did not return the expected download.") from None[0m
+2026-12-03T16:06:30.3304787Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-03T16:06:30.3305330Z [36;1m    error.close()[0m
+2026-12-03T16:06:30.3305758Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-03T16:06:30.3306379Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-03T16:06:30.3307071Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-03T16:06:30.3307697Z [36;1m            "The artifact redirect is not an ordinary HTTPS download.")[0m
+2026-12-03T16:06:30.3308498Z [36;1m    request = Request(location, headers={"User-Agent": "Resonance-MusicGen-evidence-inspection"})[0m
+2026-12-03T16:06:30.3309193Z [36;1m    try:[0m
+2026-12-03T16:06:30.3309619Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-03T16:06:30.3310180Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-03T16:06:30.3310912Z [36;1m        raise RuntimeError("The original artifact object could not be retrieved.") from None[0m
+2026-12-03T16:06:30.3311610Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-03T16:06:30.3312242Z [36;1m    raise RuntimeError("The GitHub artifact API could not be reached.") from None[0m
+2026-12-03T16:06:30.3313077Z [36;1mfinally:[0m
+2026-12-03T16:06:30.3313662Z [36;1m    del token[0m
+2026-12-03T16:06:30.3314033Z [36;1mtry:[0m
+2026-12-03T16:06:30.3314376Z [36;1m    with response:[0m
+2026-12-03T16:06:30.3314809Z [36;1m        raw = response.read(EXPECTED_SIZE + 1)[0m
+2026-12-03T16:06:30.3315300Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-03T16:06:30.3315947Z [36;1m    raise RuntimeError("The original artifact download did not complete.") from None[0m
+2026-12-03T16:06:30.3316820Z [36;1mrequire(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,[0m
+2026-12-03T16:06:30.3317645Z [36;1m        "The original artifact bytes differ from the successful owner delivery.")[0m
+2026-12-03T16:06:30.3318243Z [36;1m[0m
+2026-12-03T16:06:30.3318649Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-03T16:06:30.3319165Z [36;1m    entries = archive.infolist()[0m
+2026-12-03T16:06:30.3319649Z [36;1m    names = [row.filename for row in entries][0m
+2026-12-03T16:06:30.3320246Z [36;1m    require(0 < len(entries) <= 4096 and len(set(names)) == len(names),[0m
+2026-12-03T16:06:30.3320926Z [36;1m            "The original evidence inventory is duplicate or unbounded.")[0m
+2026-12-03T16:06:30.3321591Z [36;1m    require(sum(row.file_size for row in entries) <= 64 * 1024**2,[0m
+2026-12-03T16:06:30.3322234Z [36;1m            "The evidence exceeds its read-only inspection bound.")[0m
+2026-12-03T16:06:30.3322778Z [36;1m    files, contents = {}, {}[0m
+2026-12-03T16:06:30.3323283Z [36;1m    for entry in entries:[0m
+2026-12-03T16:06:30.3323905Z [36;1m        parts = entry.filename.rstrip("/").split("/")[0m
+2026-12-03T16:06:30.3324453Z [36;1m        name = PurePosixPath(entry.filename)[0m
+2026-12-03T16:06:30.3325122Z [36;1m        require(not name.is_absolute() and all(part not in ("", ".", "..") for part in parts)[0m
+2026-12-03T16:06:30.3326004Z [36;1m                and "\\" not in entry.filename and ":" not in entry.filename and "\0" not in entry.filename[0m
+2026-12-03T16:06:30.3326687Z [36;1m                and not entry.flag_bits & 1[0m
+2026-12-03T16:06:30.3327324Z [36;1m                and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-03T16:06:30.3327988Z [36;1m                and 0 <= entry.file_size <= 16 * 1024**2,[0m
+2026-12-03T16:06:30.3328511Z [36;1m                "Unexpected evidence archive member.")[0m
+2026-12-03T16:06:30.3328994Z [36;1m        if entry.is_dir():[0m
+2026-12-03T16:06:30.3329533Z [36;1m            require(entry.file_size == 0, "A directory entry contains data.")[0m
+2026-12-03T16:06:30.3330105Z [36;1m            continue[0m
+2026-12-03T16:06:30.3330634Z [36;1m        require(stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG),[0m
+2026-12-03T16:06:30.3331257Z [36;1m                "An evidence file is not ordinary.")[0m
+2026-12-03T16:06:30.3331749Z [36;1m        data = archive.read(entry)[0m
+2026-12-03T16:06:30.3332353Z [36;1m        require(len(data) == entry.file_size, "Truncated evidence archive member.")[0m
+2026-12-03T16:06:30.3333159Z [36;1m        files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}[0m
+2026-12-03T16:06:30.3333940Z [36;1m        contents[entry.filename] = data[0m
+2026-12-03T16:06:30.3334388Z [36;1m[0m
+2026-12-03T16:06:30.3334722Z [36;1mdef selected(relative):[0m
+2026-12-03T16:06:30.3335332Z [36;1m    matches = [name for name in files if name == relative or name.endswith("/" + relative)][0m
+2026-12-03T16:06:30.3336173Z [36;1m    require(len(matches) == 1, "An exact retained evidence member is missing or ambiguous.")[0m
+2026-12-03T16:06:30.3336808Z [36;1m    name = matches[0][0m
+2026-12-03T16:06:30.3337285Z [36;1m    return json.loads(contents[name].decode("utf-8-sig"),[0m
+2026-12-03T16:06:30.3337993Z [36;1m                      object_pairs_hook=unique, parse_constant=bad_constant), files[name], name[0m
+2026-12-03T16:06:30.3338596Z [36;1m[0m
+2026-12-03T16:06:30.3338931Z [36;1mdef owner_member(relative):[0m
+2026-12-03T16:06:30.3339653Z [36;1m    return selected("resonance-musicgen-owner-evidence/" + relative)[0m
+2026-12-03T16:06:30.3340210Z [36;1m[0m
+2026-12-03T16:06:30.3340722Z [36;1mqualification, qualification_file, _ = owner_member("qualification.json")[0m
+2026-12-03T16:06:30.3341428Z [36;1mowner, owner_file, _ = owner_member("consumer/owner.json")[0m
+2026-12-03T16:06:30.3342094Z [36;1mconsumer, consumer_file, _ = owner_member("consumer/consumer.json")[0m
+2026-12-03T16:06:30.3342743Z [36;1mbuilt, built_file, _ = owner_member("kit-build.json")[0m
+2026-12-03T16:06:30.3343588Z [36;1mextracted, extracted_file, _ = owner_member("kit-extracted.json")[0m
+2026-12-03T16:06:30.3344352Z [36;1mcore_before, core_before_file, _ = owner_member("core/source-wheel-before.json")[0m
+2026-12-03T16:06:30.3345137Z [36;1mcore_after, core_after_file, _ = owner_member("core/source-wheel-after.json")[0m
+2026-12-03T16:06:30.3345863Z [36;1mfirewall, firewall_file, _ = owner_member("owner-firewall.json")[0m
+2026-12-03T16:06:30.3346566Z [36;1mprepared, prepared_file, _ = owner_member("owner-prepared.json")[0m
+2026-12-03T16:06:30.3347278Z [36;1mmanifest, manifest_file, _ = owner_member("owner-draft-manifest.json")[0m
+2026-12-03T16:06:30.3347991Z [36;1mdraft, draft_file, _ = owner_member("private-draft-receipt.json")[0m
+2026-12-03T16:06:30.3348539Z [36;1m[0m
+2026-12-03T16:06:30.3349158Z [36;1mrequire(qualification["status"] == owner["status"] == consumer["status"] == extracted["status"] == "PASS",[0m
+2026-12-03T16:06:30.3349988Z [36;1m        "The original current consumer or extraction did not pass.")[0m
+2026-12-03T16:06:30.3350971Z [36;1mrequire(qualification["application_commit"] == APPLICATION and qualification["application_tree"] == APP_TREE[0m
+2026-12-03T16:06:30.3351956Z [36;1m        and qualification["core_python"] == "3.11.18" and qualification["model_python"] == "3.11.9",[0m
+2026-12-03T16:06:30.3352730Z [36;1m        "The original owner gate source/runtime identities differ.")[0m
+2026-12-03T16:06:30.3353536Z [36;1mrequire(qualification["owner_receipt_sha256"] == owner_file["sha256"][0m
+2026-12-03T16:06:30.3354319Z [36;1m        and qualification["source_proof_after_sha256"] == core_after_file["sha256"][0m
+2026-12-03T16:06:30.3355129Z [36;1m        and owner["consumer_sha256"] == consumer_file["sha256"] and owner["returncode"] == 0,[0m
+2026-12-03T16:06:30.3355884Z [36;1m        "Original aggregate, process and child receipts disagree.")[0m
+2026-12-03T16:06:30.3356589Z [36;1mrequire(core_before == core_after and core_before_file == core_after_file[0m
+2026-12-03T16:06:30.3357404Z [36;1m        and core_after["source_commit"] == APPLICATION and core_after["source_tree"] == APP_TREE,[0m
+2026-12-03T16:06:30.3358116Z [36;1m        "The original source-wheel proof changed.")[0m
+2026-12-03T16:06:30.3358856Z [36;1mrequire(owner["seconds_limit"] == 1200 and consumer["actual_moved_musicgen_inference"] == "PASS",[0m
+2026-12-03T16:06:30.3359631Z [36;1m        "The original bounded actual moved render is absent.")[0m
+2026-12-03T16:06:30.3360193Z [36;1minstalled = consumer["installed_after"][0m
+2026-12-03T16:06:30.3360966Z [36;1mrequire(consumer["installed_before"] == installed == owner["installed_before"] == owner["installed_after"][0m
+2026-12-03T16:06:30.3361845Z [36;1m        and installed["commit"] == APPLICATION and installed["tree"] == APP_TREE[0m
+2026-12-03T16:06:30.3362527Z [36;1m        and installed["qualification_commit"] == QUALIFICATION[0m
+2026-12-03T16:06:30.3363113Z [36;1m        and installed["helper_sha256"] == CONSUMER_SHA[0m
+2026-12-03T16:06:30.3363950Z [36;1m        and installed["installed_python_files"] == 457 and installed["installed_wheel_members"] == 544[0m
+2026-12-03T16:06:30.3364847Z [36;1m        and installed["python"].startswith("3.11.18 ") and len(installed["core_versions"]) == 18[0m
+2026-12-03T16:06:30.3365599Z [36;1m        and installed["wheel_sha256"] == core_after["wheel_sha256"][0m
+2026-12-03T16:06:30.3366275Z [36;1m        and installed["source_proof_sha256"] == core_before_file["sha256"],[0m
+2026-12-03T16:06:30.3367210Z [36;1m        "The exact installed CORE18 identity or original before/after binding differs.")[0m
+2026-12-03T16:06:30.3367933Z [36;1mrequire(built["status"] == "CODE_RUNTIME_KIT_PREPARED"[0m
+2026-12-03T16:06:30.3368560Z [36;1m        and built["archive"]["all_member_bytes_rechecked"] is True[0m
+2026-12-03T16:06:30.3369236Z [36;1m        and built["archive"]["sha256"] == extracted["archive_sha256"] == KIT_SHA[0m
+2026-12-03T16:06:30.3369958Z [36;1m        and built["archive"]["bytes"] == extracted["archive_bytes"] == KIT_BYTES[0m
+2026-12-03T16:06:30.3370747Z [36;1m        and built["kit_manifest_sha256"] == extracted["kit_manifest_sha256"] == KIT_MANIFEST_SHA[0m
+2026-12-03T16:06:30.3371486Z [36;1m        and extracted["qualification_commit"] == QUALIFICATION[0m
+2026-12-03T16:06:30.3372174Z [36;1m        and extracted["files"] == 35087 and extracted["expanded_bytes"] == 2537036258,[0m
+2026-12-03T16:06:30.3372917Z [36;1m        "The complete ZIP and independently extracted kit no longer agree.")[0m
+2026-12-03T16:06:30.3373688Z [36;1mrequire(consumer["kit_before"] == consumer["kit_after"][0m
+2026-12-03T16:06:30.3374329Z [36;1m        and consumer["kit_before"]["manifest_sha256"] == KIT_MANIFEST_SHA[0m
+2026-12-03T16:06:30.3375095Z [36;1m        and prepared["status"] == "PREPARED" and prepared["application_commit"] == APPLICATION[0m
+2026-12-03T16:06:30.3375825Z [36;1m        and prepared["kit_manifest_sha256"] == KIT_MANIFEST_SHA[0m
+2026-12-03T16:06:30.3376590Z [36;1m        and prepared["model_manifest_sha256"] == consumer["manifest_sha256"],[0m
+2026-12-03T16:06:30.3377304Z [36;1m        "The actual owner setup and complete moved installation differ.")[0m
+2026-12-03T16:06:30.3378048Z [36;1mregistered, moved = consumer["registered_profile"], consumer["moved_profile"][0m
+2026-12-03T16:06:30.3378923Z [36;1mrequire(all(registered[key] == moved[key] for key in ("id", "name", "engine", "enabled", "manifest_sha256"))[0m
+2026-12-03T16:06:30.3379717Z [36;1m        and registered["manifest_path"] != moved["manifest_path"][0m
+2026-12-03T16:06:30.3380349Z [36;1m        and moved["manifest_sha256"] == consumer["manifest_sha256"][0m
+2026-12-03T16:06:30.3381005Z [36;1m        and consumer["inventory_before"] == consumer["inventory_after"],[0m
+2026-12-03T16:06:30.3381698Z [36;1m        "The saved profile identity or complete moved inventory changed.")[0m
+2026-12-03T16:06:30.3382312Z [36;1mrequire(consumer["ffmpeg"]["version"] == "9.1"[0m
+2026-12-03T16:06:30.3382948Z [36;1m        and firewall["status"] == "APPLIED" and firewall["active_rule_count"] == 24[0m
+2026-12-03T16:06:30.3383773Z [36;1m        and len(set(firewall["programs"])) == 12[0m
+2026-12-03T16:06:30.3384349Z [36;1m        and set(firewall["directions"]) == {"Inbound", "Outbound"}[0m
+2026-12-03T16:06:30.3385036Z [36;1m        and set(firewall["profiles_enabled"]) == {"Domain", "Private", "Public"}[0m
+2026-12-03T16:06:30.3385739Z [36;1m        and consumer["firewall"]["sha256"] == firewall_file["sha256"][0m
+2026-12-03T16:06:30.3386350Z [36;1m        and consumer["firewall"]["active_rule_count"] == 24[0m
+2026-12-03T16:06:30.3387107Z [36;1m        and all(PureWindowsPath(path).is_absolute() and ".." not in PureWindowsPath(path).parts[0m
+2026-12-03T16:06:30.3387810Z [36;1m                for path in firewall["programs"])[0m
+2026-12-03T16:06:30.3388465Z [36;1m        and consumer["firewall"]["programs"] == sorted(str(PureWindowsPath(path)).lower()[0m
+2026-12-03T16:06:30.3389171Z [36;1m                                                     for path in firewall["programs"]),[0m
+2026-12-03T16:06:30.3389814Z [36;1m        "The actual native denial or reviewed FULL9.1 selection differs.")[0m
+2026-12-03T16:06:30.3390485Z [36;1mrequire(consumer["network_probes"]["core"]["blocked"] is True[0m
+2026-12-03T16:06:30.3391164Z [36;1m        and consumer["network_probes"]["model"]["blocked"] is True[0m
+2026-12-03T16:06:30.3391958Z [36;1m        and consumer["network_probes"]["core"]["python"].startswith("3.11.18 ")[0m
+2026-12-03T16:06:30.3392689Z [36;1m        and consumer["network_probes"]["model"]["python"].startswith("3.11.9 "),[0m
+2026-12-03T16:06:30.3393517Z [36;1m        "Both original runtimes must have observed blocked outbound attempts.")[0m
+2026-12-03T16:06:30.3394128Z [36;1mrender = consumer["render"][0m
+2026-12-03T16:06:30.3394611Z [36;1mpeak, loudness = render["peak"], render["loudness"][0m
+2026-12-03T16:06:30.3395293Z [36;1mrequire((peak["frames"], peak["sample_rate"], peak["channels"]) == (96000, 48000, 1)[0m
+2026-12-03T16:06:30.3395989Z [36;1m        and 0 < peak["peak"] < 1 and peak["clipped"] is False[0m
+2026-12-03T16:06:30.3396565Z [36;1m        and render["sha256"] == render["provenance"]["sha256"][0m
+2026-12-03T16:06:30.3397132Z [36;1m        and render["provenance"]["engine"] == "musicgen"[0m
+2026-12-03T16:06:30.3397813Z [36;1m        and all(value is not None and math.isfinite(value) for key, value in loudness.items()[0m
+2026-12-03T16:06:30.3398479Z [36;1m                if key != "measurement")[0m
+2026-12-03T16:06:30.3398973Z [36;1m        and loudness["true_peak_dbfs"] < 0,[0m
+2026-12-03T16:06:30.3399602Z [36;1m        "The retained moved render geometry/provenance/measurements differ.")[0m
+2026-12-03T16:06:30.3400289Z [36;1mfor stream in ("stdout", "stderr"):[0m
+2026-12-03T16:06:30.3401096Z [36;1m    matches = [name for name in files if name.endswith("/resonance-musicgen-owner-evidence/consumer/" + stream + ".log")[0m
+2026-12-03T16:06:30.3402163Z [36;1m               or name == "resonance-musicgen-owner-evidence/consumer/" + stream + ".log"][0m
+2026-12-03T16:06:30.3402997Z [36;1m    require(len(matches) == 1 and owner[stream + "_sha256"] == files[matches[0]]["sha256"],[0m
+2026-12-03T16:06:30.3403787Z [36;1m            "An original owned consumer log changed.")[0m
+2026-12-03T16:06:30.3404439Z [36;1mrequire(consumer["human_listening"] == consumer["long_form_generation"] ==[0m
+2026-12-03T16:06:30.3405250Z [36;1m        qualification["listening"] == qualification["long_form_generation"] == "NOT_RUN",[0m
+2026-12-03T16:06:30.3406004Z [36;1m        "Do not relabel human listening or long-form generation.")[0m
+2026-12-03T16:06:30.3406523Z [36;1m[0m
+2026-12-03T16:06:30.3406833Z [36;1m[0m
+2026-12-03T16:06:30.3407457Z [36;1moriginal_source, original_source_file, _ = selected("resonance-musicgen-windows/evidence/source.json")[0m
+2026-12-03T16:06:30.3408502Z [36;1moriginal_ready, original_ready_file, _ = selected("resonance-musicgen-windows/evidence/runtime-ready.json")[0m
+2026-12-03T16:06:30.3409531Z [36;1moriginal_render, original_render_file, _ = selected("resonance-musicgen-windows/evidence/render.json")[0m
+2026-12-03T16:06:30.3410530Z [36;1moriginal_pyav, original_pyav_file, _ = selected("resonance-musicgen-pyav/evidence/qualification.json")[0m
+2026-12-03T16:06:30.3411279Z [36;1mprovenance = built["source_provenance"][0m
+2026-12-03T16:06:30.3412042Z [36;1mrequire(provenance["qualification_commit"] == original_source["qualification_commit"] == QUALIFICATION[0m
+2026-12-03T16:06:30.3413043Z [36;1m        and provenance["qualification_application_commit"] == original_render["application_commit"] ==[0m
+2026-12-03T16:06:30.3413898Z [36;1m            "79a7a49197f9400184aceb567b2a54c003c2b473"[0m
+2026-12-03T16:06:30.3414637Z [36;1m        and provenance["qualification_application_tree"] == original_render["application_tree"] ==[0m
+2026-12-03T16:06:30.3415374Z [36;1m            "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705"[0m
+2026-12-03T16:06:30.3416044Z [36;1m        and provenance["source_receipt_sha256"] == original_source_file["sha256"][0m
+2026-12-03T16:06:30.3416842Z [36;1m        and provenance["runtime_ready_receipt_sha256"] == original_ready_file["sha256"][0m
+2026-12-03T16:06:30.3417622Z [36;1m        and provenance["render_receipt_sha256"] == original_render_file["sha256"][0m
+2026-12-03T16:06:30.3418377Z [36;1m        and provenance["pyav_receipt_sha256"] == original_pyav_file["sha256"] ==[0m
+2026-12-03T16:06:30.3419186Z [36;1m            original_render["pyav"]["qualification_sha256"],[0m
+2026-12-03T16:06:30.3419862Z [36;1m        "The retained original79 code-runtime qualification provenance differs.")[0m
+2026-12-03T16:06:30.3420665Z [36;1mrequire(original_render["status"] == original_render["actual_musicgen_inference"] ==[0m
+2026-12-03T16:06:30.3421433Z [36;1m        original_render["windows_inference"] == original_ready["status"] ==[0m
+2026-12-03T16:06:30.3422208Z [36;1m        original_pyav["status"] == original_pyav["native_import_decode"]["status"] == "PASS"[0m
+2026-12-03T16:06:30.3423063Z [36;1m        and original_render["device"] == "cpu" and len(original_ready["versions"]) == 144[0m
+2026-12-03T16:06:30.3424066Z [36;1m        and (original_render["frames"], original_render["sample_rate"]) == (96000, 48000)[0m
+2026-12-03T16:06:30.3425021Z [36;1m        and original_source["controller_sha256"] == provenance["source_pins"]["scripts/musicgen_windows_qualification.py"][0m
+2026-12-03T16:06:30.3426102Z [36;1m        and original_source["shared_helper_sha256"] == provenance["source_pins"]["scripts/musicgen_qualification.py"][0m
+2026-12-03T16:06:30.3427191Z [36;1m        and original_source["lock_sha256"] == provenance["source_pins"]["packaging/musicgen-windows-qualification-lock.json"],[0m
+2026-12-03T16:06:30.3428120Z [36;1m        "The original model-route closure, PyAV or real-render gate differs.")[0m
+2026-12-03T16:06:30.3428697Z [36;1m[0m
+2026-12-03T16:06:30.3429012Z [36;1mreceipt = {[0m
+2026-12-03T16:06:30.3429715Z [36;1m    "schema": 1, "status": "PASS", "application_commit": APPLICATION, "application_tree": APP_TREE,[0m
+2026-12-03T16:06:30.3430540Z [36;1m    "qualification": qualification, "owner": owner, "consumer": consumer,[0m
+2026-12-03T16:06:30.3431268Z [36;1m    "kit_build": built, "kit_extraction": extracted, "source_wheel": core_after,[0m
+2026-12-03T16:06:30.3432102Z [36;1m    "receipt_sha256": {"qualification": qualification_file["sha256"], "owner": owner_file["sha256"],[0m
+2026-12-03T16:06:30.3432956Z [36;1m                      "consumer": consumer_file["sha256"], "kit_build": built_file["sha256"],[0m
+2026-12-03T16:06:30.3434079Z [36;1m                      "kit_extraction": extracted_file["sha256"], "source_wheel": core_after_file["sha256"]},[0m
+2026-12-03T16:06:30.3434979Z [36;1m    "private_owner_delivery": True, "listening": "NOT_RUN", "long_form_generation": "NOT_RUN",[0m
+2026-12-03T16:06:30.3435615Z [36;1m}[0m
+2026-12-03T16:06:30.3436245Z [36;1mreceipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")[0m
+2026-12-03T16:06:30.3437057Z [36;1mrequire(len(receipt_bytes) == EXPECTED_ASSETS[2]["bytes"][0m
+2026-12-03T16:06:30.3437769Z [36;1m        and hashlib.sha256(receipt_bytes).hexdigest() == EXPECTED_ASSETS[2]["sha256"],[0m
+2026-12-03T16:06:30.3438537Z [36;1m        "The reconstructed exact delivered qualification JSON differs.")[0m
+2026-12-03T16:06:30.3439251Z [36;1mexpected_manifest = {"schema": 1, "application_commit": APPLICATION,[0m
+2026-12-03T16:06:30.3439991Z [36;1m    "files": [{"file": row["name"], **{key: row[key] for key in ("name", "bytes", "sha256")}}[0m
+2026-12-03T16:06:30.3440611Z [36;1m              for row in EXPECTED_ASSETS]}[0m
+2026-12-03T16:06:30.3441200Z [36;1mrequire(manifest == expected_manifest and draft["status"] == "PASS"[0m
+2026-12-03T16:06:30.3442086Z [36;1m        and draft["repository"] == REPOSITORY and draft["application_repository"] == "Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-03T16:06:30.3442990Z [36;1m        and draft["application_commit"] == APPLICATION and draft["id"] == 467971439[0m
+2026-12-03T16:06:30.3443869Z [36;1m        and draft["tag"] == "resonance-owner-47135995224-1-76228060"[0m
+2026-12-03T16:06:30.3444920Z [36;1m        and draft["probe_only"] is False and draft["visibility_probe"] == "PASS_ANONYMOUS_404"[0m
+2026-12-03T16:06:30.3445612Z [36;1m        and draft["assets"] == EXPECTED_ASSETS,[0m
+2026-12-03T16:06:30.3446387Z [36;1m        "The original draft delivery differs from the exact accepted three assets.")[0m
+2026-12-03T16:06:30.3446984Z [36;1mresult = {[0m
+2026-12-03T16:06:30.3447471Z [36;1m    "schema": 1, "artifact_inspection": "PASS", "artifact_id": ARTIFACT_ID,[0m
+2026-12-03T16:06:30.3448163Z [36;1m    "artifact_bytes": EXPECTED_SIZE, "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-03T16:06:30.3448818Z [36;1m    "original_run": 47135995224, "original_job": 144358131333,[0m
+2026-12-03T16:06:30.3449645Z [36;1m    "qualification_commit": QUALIFICATION, "application_commit": APPLICATION, "application_tree": APP_TREE,[0m
+2026-12-03T16:06:30.3450582Z [36;1m    "original_moved_core_render": "PASS", "core_python": "3.11.18", "model_python": "3.11.9",[0m
+2026-12-03T16:06:30.3451613Z [36;1m    "original_code_runtime_qualification_application": original_render["application_commit"],[0m
+2026-12-03T16:06:30.3452570Z [36;1m    "model_runtime_distributions": len(original_ready["versions"]),[0m
+2026-12-03T16:06:30.3453436Z [36;1m    "installed_python_files": 457, "installed_wheel_members": 544,[0m
+2026-12-03T16:06:30.3454205Z [36;1m    "original_render_seconds": consumer["render_seconds"], "render": {[0m
+2026-12-03T16:06:30.3454887Z [36;1m        "sha256": render["sha256"], "peak": peak, "loudness": loudness},[0m
+2026-12-03T16:06:30.3455624Z [36;1m    "kit_bytes": KIT_BYTES, "kit_sha256": KIT_SHA, "kit_manifest_sha256": KIT_MANIFEST_SHA,[0m
+2026-12-03T16:06:30.3456440Z [36;1m    "kit_members": extracted["files"], "kit_expanded_bytes": extracted["expanded_bytes"],[0m
+2026-12-03T16:06:30.3457416Z [36;1m    "delivered_receipt_reconstructed_sha256": hashlib.sha256(receipt_bytes).hexdigest(),[0m
+2026-12-03T16:06:30.3458333Z [36;1m    "private_owner_assets": EXPECTED_ASSETS, "draft_id": draft["id"], "owner_url": draft["owner_url"],[0m
+2026-12-03T16:06:30.3459304Z [36;1m    "read_only_inspection": True, "new_model_execution": "NOT_RUN", "payload_download_or_publication": "NONE",[0m
+2026-12-03T16:06:30.3460125Z [36;1m    "human_listening": "NOT_RUN", "long_form_generation": "NOT_RUN",[0m
+2026-12-03T16:06:30.3460675Z [36;1m    "members": files,[0m
+2026-12-03T16:06:30.3461047Z [36;1m}[0m
+2026-12-03T16:06:30.3461454Z [36;1mprint("MUSICGEN_OWNER_EVIDENCE_JSON_BEGIN", flush=True)[0m
+2026-12-03T16:06:30.3462206Z [36;1mprint(json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)[0m
+2026-12-03T16:06:30.3462948Z [36;1mprint("MUSICGEN_OWNER_EVIDENCE_JSON_END", flush=True)[0m
+2026-12-03T16:06:30.3463658Z [36;1mPY[0m
+2026-12-03T16:06:30.4252629Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T16:06:30.4254104Z env:
+2026-12-03T16:06:30.4257549Z   GH_TOKEN: ***
+2026-12-03T16:06:30.4257913Z ##[endgroup]
+2026-12-03T16:06:31.4669523Z Traceback (most recent call last):
+2026-12-03T16:06:31.4670490Z   File "<stdin>", line 254, in <module>
+2026-12-03T16:06:31.4671212Z   File "<stdin>", line 35, in require
+2026-12-03T16:06:31.4672256Z RuntimeError: The reconstructed exact delivered qualification JSON differs.
+2026-12-03T16:06:31.4857838Z ##[error]Process completed with exit code 1.
+2026-12-03T16:06:31.4997018Z Cleaning up orphan processes

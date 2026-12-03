@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "status": "PUBLISHED_SOURCE_FIX_EXECUTION_PENDING",
+  "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+  "branch": "resonance/musicgen-owner-kit-20261203-764ac38",
+  "commit": "a12204f96acc38b921de5713476041a1f0e48c04",
+  "tree": "ff4b108446e72279e71475040c7d6df5bef4c374",
+  "parent": "032ba6d804da9944405153bd73cf04d176929604",
+  "expected_parent_lease": "PASS",
+  "ref_readback": "EXACT",
+  "full_union": {
+    "leaves": 838,
+    "changed": [
+      {
+        "path": "carr-library/packaging/build_musicgen_owner_kit.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "79fb7448346c51bccd564d84932e11d8ed3591b7"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_musicgen_owner_setup.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fea79a1616a33e7c867258015625cfb9784be57c"
+      }
+    ],
+    "all_other_modes_types_shas": "EXACT"
+  },
+  "packet": "3c4d047a9f17e8f94a010a9ebbf0c41265acb486",
+  "original_failure_receipt": "76a13b7046b372b1a011d4f63e55dcddcd6447d0",
+  "original_failure_raw": "a027de893167ce05be6ee7d2cb0acaf560030eca",
+  "review": {
+    "status": "INDEPENDENT_SOURCE_NO_CONCRETE_BLOCKER",
+    "builder_transforms": "TWO_EXACT_FORWARD_AND_INVERSE",
+    "original_13_methods": "BYTE_EXACT",
+    "new_methods": 3,
+    "primary_sources": [
+      "https://github.com/python/cpython/blob/v3.11.9/Lib/email/parser.py",
+      "https://github.com/python/cpython/blob/v3.11.9/Lib/email/_policybase.py"
+    ],
+    "finding": "BytesParser uses ASCII/surrogateescape; compat32 sanitizes surrogate-bearing values into non-JSON Header objects. Strict UTF-8 decode plus Parser retains original folded Unicode text and leaves the copied original metadata bytes unchanged."
+  },
+  "runtime": "NOT_RUN_ON_THIS_COMMIT",
+  "private_handoff": "NOT_CREATED"
+}

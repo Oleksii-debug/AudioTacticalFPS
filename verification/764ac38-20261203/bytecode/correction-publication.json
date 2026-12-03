@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "scope": "Actual Windows bytecode mutation reproduction and one missing child -B flag correction",
+  "base_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "base_tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+  "commit": "e5524e73d806aabe57ddbde1ad74c33fcde3bca8",
+  "tree": "f49871119dc91a190f073b33ac5595b7f02d04c8",
+  "branch": "resonance/qualify-bytecode-764ac38-20261203",
+  "files": [
+    {
+      "path": "carr-library/tests/storage/test_academic_migration.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1420ed055d432dad0a48595d06d2a2b63e138500"
+    },
+    {
+      "path": "carr-library/scripts/qualification/inspect_migration_bytecode.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69aebb3c2043fb5169c0f89b5cde5d8f3ad24524"
+    },
+    {
+      "path": ".github/workflows/resonance-bytecode-correction.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8624e8da51da61904393f115181a1789a3716672"
+    }
+  ],
+  "tree_union": {
+    "base": 3118,
+    "actual": 3120,
+    "changed": 3,
+    "unchangedModesAndBlobs": true
+  },
+  "fixture_inverse": {
+    "before": "[sys.executable, str(Path(__file__).resolve()), str(path), str(int(committed))]",
+    "after": "[sys.executable, '-B', str(Path(__file__).resolve()), str(path), str(int(committed))]"
+  },
+  "peer": "02e4f463cf51e7337b3b4ff1d517a35d89617317",
+  "execution": "NOT_RUN"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "INDEPENDENT_64_ROW_SOURCE_BOUND_REVIEW_AGREES_WITH_REJECTION",
+  "original_evidence_blob": "fc6528ccf5c54e7cfd774498b4955fde9ef9c8ec",
+  "agent_review_blob": "20b9c7307b14fdbf75427e2b884e150ef72b8160",
+  "model": "facebook/nllb-200-distilled-600M",
+  "run_id": 47134381971,
+  "root_read_all_64_source_derivative_checklists": true,
+  "material_error_ids": {
+    "en-uk": [
+      "Q002",
+      "Q004",
+      "Q019",
+      "Q022",
+      "Q024",
+      "Q028",
+      "Q029"
+    ],
+    "uk-en": [
+      "Q001",
+      "Q004",
+      "Q007",
+      "Q017",
+      "Q018",
+      "Q022",
+      "Q024",
+      "Q028",
+      "Q029"
+    ]
+  },
+  "examples": [
+    "EN-UK Q019 omits the complete second sentence.",
+    "UK-EN Q007 changes passing a test to merely being tested.",
+    "UK-EN Q017 changes editable derivative to editable source.",
+    "UK-EN Q029 changes cranes to crocodiles.",
+    "Both Q022 emit literal unknown-token markers."
+  ],
+  "next_check": "Original gateway groups multiple sentences up to200characters. Check sentence boundaries and original tokenizer/decode behavior without altering the frozen corpus or substituting reference output.",
+  "scope": "Model-assisted linguistic review; no independent human certification, no default promotion; retain technical80POST/12exports completion separately."
+}

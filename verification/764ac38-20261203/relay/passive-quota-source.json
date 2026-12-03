@@ -1,0 +1,203 @@
+{
+  "schema": "resonance.private-library-relay.passive-http-observer-review.v1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent": "aaa36a70dfdf9437dffdec494e9b48d5429fc06d",
+  "base_tree": "616ab48fbab4a48b03c417f5b2ec2f1b26f8b82c",
+  "candidate_tree": "96615da12bbda9cde579cfa72ee8920979716279",
+  "full_tree_union": {
+    "status": "EXACT",
+    "leaf_count": 3127,
+    "changed_paths": 3,
+    "ref_mutation": "NOT_PERFORMED"
+  },
+  "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "files": [
+    {
+      "path": "carr-library/scripts/relay_owner_inputs.py",
+      "source_bytes": 31097,
+      "bytes": 38829,
+      "sha256": "bacf2bf12b3c64954e95f8251db29c4db47762212003a4d39bbb2da06624a212",
+      "transform_count": 15,
+      "forward_inverse": "EXACT",
+      "old_blob": "9624d7b743d0f944dd8686b0a2ff5799e60e2fb6",
+      "new_blob": "e00eedf23a6930225e96b84ab01e5039daf2b6ed",
+      "transforms": [
+        {
+          "before": "\ndef api_optional(api, publisher, suffix):",
+          "after": "\ndef http_category(host, method, path):\n    \"\"\"Only closed route labels enter diagnostics; no URLs, query or asset names.\"\"\"\n    path = path.partition(\"?\")[0]\n    base = \"/repos/\" + APPLICATION_REPOSITORY\n    if host == \"github.com\":\n        return \"anonymous_release_download\"\n    if host == \"uploads.github.com\":\n        return \"release_asset_upload\"\n    if path == base:\n        return \"repository_metadata\"\n    if path.startswith(base + \"/commits/\"):\n        return \"container_commit\"\n    if path.startswith(base + \"/git/commits/\"):\n        return \"application_commit\"\n    if path.startswith(base + \"/git/ref/heads/\"):\n        return \"packet_branch\"\n    if path.startswith(base + \"/contents/\"):\n        return \"packet_file\"\n    if path == base + \"/releases\":\n        return \"release_create\"\n    if path.startswith(base + \"/releases/assets/\"):\n        return \"release_asset_metadata\"\n    if re.fullmatch(re.escape(base) + r\"/releases/[0-9]+/assets\", path):\n        return \"release_asset_inventory\"\n    if re.fullmatch(re.escape(base) + r\"/releases/[0-9]+\", path):\n        return \"release_metadata\"\n    return \"other_github_request\"\n\n\ndef rate_headers(response):\n    values = {}\n    for name in (\"X-RateLimit-Remaining\", \"X-RateLimit-Reset\", \"Retry-After\"):\n        value = response.getheader(name)\n        valid = type(value) is str and re.fullmatch(r\"[0-9]{1,12}\", value)\n        if name == \"Retry-After\" and type(value) is str:\n            valid = valid or re.fullmatch(\n                r\"(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [0-9]{2} \"\n                r\"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \"\n                r\"[0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT\", value)\n        values[name] = value if valid else None\n    return values\n\n\ndef error_message(raw):\n    # Fixed recognized prefixes only, never arbitrary server text or identifiers.\n    if type(raw) is not bytes or len(raw) > 8192:\n        return None\n    try:\n        value = json.loads(raw).get(\"message\")\n    except (ValueError, UnicodeError, AttributeError):\n        return None\n    if type(value) is not str:\n        return None\n    for prefix in (\"Not Found\", \"Bad credentials\", \"Resource not accessible by integration\",\n                   \"Resource not accessible by personal access token\", \"Forbidden\",\n                   \"API rate limit exceeded\", \"You have exceeded a secondary rate limit\",\n                   \"This API request has been rate limited\"):\n        if value == prefix or value.startswith(prefix + \" \") or value.startswith(prefix + \".\"):\n            return prefix\n    return None\n\n\nclass ObservedResponse:\n    def __init__(self, response, row):\n        self.response, self.row = response, row\n\n    def __getattr__(self, name):\n        return getattr(self.response, name)\n\n    def read(self, *args, **kwargs):\n        raw = self.response.read(*args, **kwargs)\n        # Only observe bytes the unchanged publisher itself asks to read.\n        # In particular, a failed status check never triggers an extra body read.\n        if self.row[\"status\"] is not None and self.row[\"status\"] >= 400:\n            self.row[\"message\"] = error_message(raw)\n            self.row[\"message_source\"] = \"ORIGINAL_CALLER_READ\"\n        return raw\n\n\nclass ObservedConnection:\n    def __init__(self, connection, host, rows):\n        self.connection, self.host, self.rows = connection, host, rows\n        self.method, self.path, self.authenticated = \"UNKNOWN\", \"\", False\n\n    def __getattr__(self, name):\n        return getattr(self.connection, name)\n\n    def request(self, method, path, *args, **kwargs):\n        self.method, self.path = method, path\n        headers = kwargs.get(\"headers\", args[1] if len(args) > 1 else {})\n        self.authenticated = any(str(name).casefold() == \"authorization\" for name in headers)\n        return self.connection.request(method, path, *args, **kwargs)\n\n    def putrequest(self, method, path, *args, **kwargs):\n        self.method, self.path, self.authenticated = method, path, False\n        return self.connection.putrequest(method, path, *args, **kwargs)\n\n    def putheader(self, name, *values):\n        if name.casefold() == \"authorization\":\n            self.authenticated = True\n        return self.connection.putheader(name, *values)\n\n    def getresponse(self):\n        row = {\"category\": http_category(self.host, self.method, self.path),\n               \"method\": self.method if self.method in (\"GET\", \"POST\", \"PATCH\", \"DELETE\") else \"OTHER\",\n               \"authenticated\": self.authenticated, \"status\": None,\n               \"rate_headers\": {name: None for name in\n                                (\"X-RateLimit-Remaining\", \"X-RateLimit-Reset\", \"Retry-After\")},\n               \"message\": None, \"message_source\": \"BODY_NOT_READ\",\n               \"observed_at_unix\": int(time.time())}\n        self.rows.append(row)\n        if len(self.rows) > 128:\n            del self.rows[0]\n        response = self.connection.getresponse()\n        row.update(status=response.status, rate_headers=rate_headers(response))\n        return ObservedResponse(response, row)\n\n\ndef observe_http(api, rows):\n    original = api._connection\n\n    def connection(host):\n        return ObservedConnection(original(host), host, rows)\n\n    api._connection = connection\n    return api\n\n\ndef failed_http(error, publisher, rows):\n    if isinstance(error, publisher.DeliveryError):\n        match = re.fullmatch(r\"http_([0-9]{3})\", str(error))\n        if match and rows and rows[-1][\"status\"] == int(match[1]):\n            return dict(rows[-1])\n    return None\n\n\ndef api_optional(api, publisher, suffix):"
+        },
+        {
+          "before": "def diagnostic_rows(publisher, private, diagnostics, code, stage, *, metadata_rows=(), cleanup_code=None):",
+          "after": "def diagnostic_rows(publisher, private, diagnostics, code, stage, *, metadata_rows=(), cleanup_code=None, http_rows=()):"
+        },
+        {
+          "before": "        if metadata_rows:\n            archive.writestr(\"session-metadata.json\", json_bytes(list(metadata_rows)))",
+          "after": "        if metadata_rows:\n            archive.writestr(\"session-metadata.json\", json_bytes(list(metadata_rows)))\n        if http_rows:\n            archive.writestr(\"http-metadata.json\", json_bytes(list(http_rows)))"
+        },
+        {
+          "before": "    api = publisher.GitHub(APPLICATION_REPOSITORY, token)",
+          "after": "    http_rows = []\n    api = observe_http(publisher.GitHub(APPLICATION_REPOSITORY, token), http_rows)"
+        },
+        {
+          "before": "\"code\": safe_code(error, publisher)}, sort_keys=True), flush=True)",
+          "after": "\"code\": safe_code(error, publisher),\n                              \"failed_request\": failed_http(error, publisher, http_rows)}, sort_keys=True), flush=True)"
+        },
+        {
+          "before": "    session_deleted, code, cleanup_code, stage = False, None, None, \"session\"",
+          "after": "    session_deleted, code, cleanup_code, stage = False, None, None, \"session\"\n    primary_http, cleanup_http = None, None"
+        },
+        {
+          "before": "            except BaseException as error:\n                code = safe_code(error, publisher)",
+          "after": "            except BaseException as error:\n                code = safe_code(error, publisher)\n                primary_http = failed_http(error, publisher, http_rows)"
+        },
+        {
+          "before": "                    except BaseException:\n                        cleanup_code = \"session_cleanup_unconfirmed\"",
+          "after": "                    except BaseException as error:\n                        cleanup_code = \"session_cleanup_unconfirmed\"\n                        cleanup_http = failed_http(error, publisher, http_rows)"
+        },
+        {
+          "before": "                                               metadata_rows=metadata_rows, cleanup_code=cleanup_code)",
+          "after": "                                               metadata_rows=metadata_rows, cleanup_code=cleanup_code,\n                                               http_rows=http_rows)"
+        },
+        {
+          "before": "\"cleanup_code\": cleanup_code, \"run_id\": run_id,",
+          "after": "\"cleanup_code\": cleanup_code, \"failed_request\": primary_http,\n                    \"cleanup_failed_request\": cleanup_http, \"run_id\": run_id,"
+        },
+        {
+          "before": "               \"authenticated\": self.authenticated, \"status\": None,",
+          "after": "               \"api_request\": self.host == \"api.github.com\",\n               \"authenticated\": self.authenticated, \"status\": None,"
+        },
+        {
+          "before": "\ndef api_optional(api, publisher, suffix):",
+          "after": "\ndef last_anonymous_api_request(rows):\n    \"\"\"Return already observed API quota only; no request or response body read.\"\"\"\n    for row in reversed(rows):\n        if (row.get(\"api_request\") is True and row.get(\"authenticated\") is False\n                and type(row.get(\"status\")) is int):\n            value = {key: row[key] for key in\n                     (\"category\", \"method\", \"api_request\", \"authenticated\", \"status\",\n                      \"observed_at_unix\")}\n            value[\"rate_headers\"] = dict(row[\"rate_headers\"])\n            return value\n    return None\n\n\ndef api_optional(api, publisher, suffix):"
+        },
+        {
+          "before": "                print(json.dumps(public_record(\"SESSION_READY\", context)), flush=True)",
+          "after": "                ready = public_record(\"SESSION_READY\", context)\n                ready[\"last_anonymous_api_request\"] = last_anonymous_api_request(http_rows)\n                print(json.dumps(ready), flush=True)"
+        },
+        {
+          "before": "def session_patch(state, session, before):\n    require(before.get(\"name\") == \"Resonance owner handoff\" and before.get(\"prerelease\") is True,\n            \"session_release_metadata\")\n    return {\"tag_name\": state[\"tag\"], \"target_commitish\": state[\"container_commit\"],\n            \"name\": before[\"name\"], \"draft\": True, \"prerelease\": True,\n            \"make_latest\": \"false\", \"body\": json_bytes(session).decode(\"ascii\")}\n",
+          "after": "def session_budget_name(observation):\n    \"\"\"Safe pre-final-guard quota metadata on the already required private PATCH.\"\"\"\n    observation = observation or {}\n    headers = observation.get(\"rate_headers\") or {}\n\n    def number(value):\n        return value if type(value) is str and re.fullmatch(r\"[0-9]{1,12}\", value) else \"unknown\"\n\n    observed = observation.get(\"observed_at_unix\")\n    observed = str(observed) if type(observed) is int and 0 <= observed < 10**12 else \"unknown\"\n    return (\"Resonance owner handoff | BEFORE_FINAL_GUARD remaining=\"\n            + number(headers.get(\"X-RateLimit-Remaining\")) + \" reset=\"\n            + number(headers.get(\"X-RateLimit-Reset\")) + \" observed=\" + observed)\n\n\ndef session_patch(state, session, before, *, anonymous_api=None):\n    require(before.get(\"name\") == \"Resonance owner handoff\" and before.get(\"prerelease\") is True,\n            \"session_release_metadata\")\n    return {\"tag_name\": state[\"tag\"], \"target_commitish\": state[\"container_commit\"],\n            \"name\": session_budget_name(anonymous_api), \"draft\": True, \"prerelease\": True,\n            \"make_latest\": \"false\", \"body\": json_bytes(session).decode(\"ascii\")}\n"
+        },
+        {
+          "before": "                                    body=session_patch(key_state, session, before))",
+          "after": "                                    body=session_patch(key_state, session, before,\n                                        anonymous_api=last_anonymous_api_request(http_rows)))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_input_relay.py",
+      "source_bytes": 29359,
+      "bytes": 39494,
+      "sha256": "c435d8fc6d4420f45bbc08568388d99e0c6348fefc14b323e29bc377a4f3a3a6",
+      "transform_count": 5,
+      "forward_inverse": "EXACT",
+      "old_blob": "7ac31fe884c011b873d48829e289816ff79e06aa",
+      "new_blob": "f44239dfcdd6bc9b008d6bda30c3c3d168905472",
+      "transforms": [
+        {
+          "before": "\nclass RelayBoundaryContracts(unittest.TestCase):",
+          "after": "\nclass ResponseFixture:\n    def __init__(self, status, *, headers=None, raw=b\"\"):\n        self.status, self.headers, self.raw = status, headers or {}, raw\n        self.reads = []\n\n    def getheader(self, name):\n        return self.headers.get(name)\n\n    def read(self, *args, **kwargs):\n        self.reads.append((args, kwargs))\n        return self.raw\n\n\nclass ConnectionFixture:\n    def __init__(self, response):\n        self.response = response\n        self.requests, self.headers, self.closed = [], [], False\n\n    def request(self, *args, **kwargs):\n        self.requests.append((args, kwargs))\n\n    def putrequest(self, *args, **kwargs):\n        self.requests.append((args, kwargs))\n\n    def putheader(self, *args):\n        self.headers.append(args)\n\n    def getresponse(self):\n        return self.response\n\n    def close(self):\n        self.closed = True\n\n\nclass RelayBoundaryContracts(unittest.TestCase):"
+        },
+        {
+          "before": "    def test_session_patch_retains_every_private_draft_identity_field(self):",
+          "after": "    def test_http_observer_preserves_original_403_without_body_read_or_retry(self):\n        response = ResponseFixture(403, headers={\"X-RateLimit-Remaining\": \"0\",\n            \"X-RateLimit-Reset\": \"2000000000\", \"Retry-After\": \"30\"},\n            raw=b'{\"message\":\"API rate limit exceeded for private-detail\"}')\n        connection = ConnectionFixture(response)\n        api = publisher.GitHub(relay.APPLICATION_REPOSITORY, \"synthetic-private-token\")\n        api._connection = lambda _host: connection\n        rows = []\n        relay.observe_http(api, rows)\n        with self.assertRaisesRegex(publisher.DeliveryError, \"http_403\") as failure:\n            api.get(\"/releases/42\")\n        self.assertEqual(len(connection.requests), 1)\n        self.assertEqual(response.reads, [])\n        self.assertTrue(connection.closed)\n        self.assertEqual(rows[0][\"category\"], \"release_metadata\")\n        self.assertTrue(rows[0][\"authenticated\"])\n        self.assertEqual(rows[0][\"status\"], 403)\n        self.assertEqual(rows[0][\"rate_headers\"][\"X-RateLimit-Remaining\"], \"0\")\n        self.assertIsNone(rows[0][\"message\"])\n        self.assertEqual(rows[0][\"message_source\"], \"BODY_NOT_READ\")\n        self.assertEqual(relay.failed_http(failure.exception, publisher, rows)[\"status\"], 403)\n        self.assertNotIn(\"synthetic-private-token\", json.dumps(rows))\n        self.assertNotIn(\"/releases/42\", json.dumps(rows))\n\n    def test_http_observer_keeps_anonymous_404_gate_and_only_fixed_message_prefix(self):\n        raw = b'{\"message\":\"Not Found private-detail\",\"body\":\"must-not-be-retained\"}'\n        response = ResponseFixture(404, raw=raw)\n        connection = ConnectionFixture(response)\n        api = publisher.GitHub(relay.APPLICATION_REPOSITORY, \"synthetic-private-token\")\n        api._connection = lambda _host: connection\n        rows = []\n        relay.observe_http(api, rows)\n        api.hidden(\"/releases/42\")\n        self.assertFalse(rows[0][\"authenticated\"])\n        self.assertEqual(rows[0][\"status\"], 404)\n        self.assertEqual(rows[0][\"message\"], \"Not Found\")\n        self.assertEqual(response.reads, [((8192,), {})])\n        self.assertNotIn(\"private-detail\", json.dumps(rows))\n        self.assertNotIn(\"must-not-be-retained\", json.dumps(rows))\n        self.assertTrue(connection.closed)\n\n    def test_http_observer_preserves_streamed_request_and_response_without_private_names(self):\n        raw = b'{\"private_asset_body\":\"never-recorded\"}'\n        response = ResponseFixture(201, raw=raw)\n        connection, rows = ConnectionFixture(response), []\n        observed = relay.ObservedConnection(connection, \"uploads.github.com\", rows)\n        path = \"/repos/\" + relay.APPLICATION_REPOSITORY + \"/releases/42/assets?name=private-file.zip\"\n        observed.putrequest(\"POST\", path)\n        observed.putheader(\"Authorization\", \"Bearer synthetic-private-token\")\n        observed.putheader(\"Content-Type\", \"application/octet-stream\")\n        self.assertEqual(observed.getresponse().read(8192), raw)\n        self.assertEqual(connection.requests, [((\"POST\", path), {})])\n        self.assertEqual(connection.headers[0], (\"Authorization\", \"Bearer synthetic-private-token\"))\n        self.assertEqual(rows[0][\"category\"], \"release_asset_upload\")\n        self.assertTrue(rows[0][\"authenticated\"])\n        for private in (\"private-file.zip\", \"synthetic-private-token\", \"never-recorded\"):\n            self.assertNotIn(private, json.dumps(rows))\n\n    def test_http_observer_limits_headers_and_never_exposes_unknown_server_message(self):\n        response = ResponseFixture(403, headers={\"X-RateLimit-Remaining\": \"private-token\",\n            \"X-RateLimit-Reset\": \"arbitrary-value\", \"Retry-After\": \"Thu, 03 Dec 2026 16:00:00 GMT\"})\n        self.assertEqual(relay.rate_headers(response),\n                         {\"X-RateLimit-Remaining\": None, \"X-RateLimit-Reset\": None,\n                          \"Retry-After\": \"Thu, 03 Dec 2026 16:00:00 GMT\"})\n        self.assertIsNone(relay.error_message(b'{\"message\":\"unknown private server text\"}'))\n        self.assertIsNone(relay.error_message(b\"x\" * 8193))\n        self.assertEqual(relay.error_message(b'{\"message\":\"API rate limit exceeded for private-ip\"}'),\n                         \"API rate limit exceeded\")\n\n    def test_original_http_failure_snapshot_is_not_replaced_by_cleanup_requests(self):\n        row = dict(category=\"release_metadata\", method=\"GET\", authenticated=False, status=403,\n                   rate_headers={\"X-RateLimit-Remaining\": \"0\"}, message=None)\n        rows = [row]\n        self.assertIsNone(relay.failed_http(relay.RelayError(\"packet_timeout\"), publisher, rows))\n        self.assertIsNone(relay.failed_http(publisher.DeliveryError(\"http_404\"), publisher, rows))\n        retained = relay.failed_http(publisher.DeliveryError(\"http_403\"), publisher, rows)\n        rows.append({**row, \"status\": 404})\n        self.assertEqual(retained[\"status\"], 403)\n        self.assertIsNot(retained, row)\n\n    def test_http_observer_keeps_only_the_last_128_bounded_metadata_records(self):\n        rows = []\n        for _ in range(130):\n            connection = relay.ObservedConnection(ConnectionFixture(ResponseFixture(404)),\n                                                   \"api.github.com\", rows)\n            connection.request(\"GET\", \"/repos/\" + relay.APPLICATION_REPOSITORY + \"/releases/42\",\n                               headers={\"Accept\": \"application/json\"})\n            connection.getresponse()\n        self.assertEqual(len(rows), 128)\n        self.assertTrue(all(row[\"category\"] == \"release_metadata\" and row[\"status\"] == 404 for row in rows))\n\n    def test_session_patch_retains_every_private_draft_identity_field(self):"
+        },
+        {
+          "before": "patch.object(relay, \"load_bound_tools\", return_value=(fake, Owner())), \\",
+          "after": "patch.object(relay, \"load_bound_tools\", return_value=(fake, Owner())), \\\n                        patch.object(relay, \"observe_http\", side_effect=lambda api, _rows: api), \\"
+        },
+        {
+          "before": "    def test_session_patch_retains_every_private_draft_identity_field(self):",
+          "after": "    def test_session_ready_quota_uses_only_latest_anonymous_api_headers_without_private_data(self):\n        self.assertIsNone(relay.last_anonymous_api_request([]))\n        rows, responses, connections = [], [], []\n        routes = (\n            (\"api.github.com\", False, \"53\"),\n            (\"api.github.com\", False, \"52\"),\n            (\"api.github.com\", True, \"4998\"),\n            (\"github.com\", False, \"51\"),\n            (\"uploads.github.com\", False, \"50\"),\n        )\n        for host, authenticated, remaining in routes:\n            response = ResponseFixture(404, headers={\"X-RateLimit-Remaining\": remaining,\n                \"X-RateLimit-Reset\": \"1796316875\"}, raw=b\"private response body\")\n            connection = ConnectionFixture(response)\n            observed = relay.ObservedConnection(connection, host, rows)\n            headers = {\"Authorization\": \"Bearer private-token\"} if authenticated else {}\n            observed.request(\"GET\", \"/repos/\" + relay.APPLICATION_REPOSITORY +\n                             \"/releases/42?private=signed-value\", headers=headers)\n            observed.getresponse()\n            responses.append(response)\n            connections.append(connection)\n        rows.append({**rows[1], \"status\": None})\n        rows[1][\"unexpected_private_key\"] = \"private-key\"\n        ready = relay.public_record(\"SESSION_READY\", context())\n        ready[\"last_anonymous_api_request\"] = relay.last_anonymous_api_request(rows)\n        projected = ready[\"last_anonymous_api_request\"]\n        self.assertEqual(projected[\"rate_headers\"][\"X-RateLimit-Remaining\"], \"52\")\n        self.assertEqual(projected[\"rate_headers\"][\"X-RateLimit-Reset\"], \"1796316875\")\n        self.assertTrue(projected[\"api_request\"])\n        self.assertIs(projected[\"authenticated\"], False)\n        self.assertEqual(projected[\"status\"], 404)\n        self.assertEqual(set(projected), {\"category\", \"method\", \"api_request\", \"authenticated\",\n                                         \"status\", \"observed_at_unix\", \"rate_headers\"})\n        self.assertTrue(all(not response.reads for response in responses))\n        self.assertTrue(all(len(connection.requests) == 1 for connection in connections))\n        for private in (\"private\", \"signed-value\", \"Bearer\", \"github.com\", \"key_hex\", \"nonce_hex\"):\n            self.assertNotIn(private, json.dumps(ready))\n        state = dict(id=42, tag=\"resonance-owner-fixed\", container_commit=\"b\" * 40)\n        before = dict(name=\"Resonance owner handoff\", prerelease=True)\n        session = dict(schema=relay.SESSION_SCHEMA, context=context(),\n                       key_hex=\"00\" * 32, nonce_hex=\"11\" * 24)\n        update = relay.session_patch(state, session, before, anonymous_api=projected)\n        self.assertEqual(update[\"name\"], \"Resonance owner handoff | BEFORE_FINAL_GUARD \"\n                         \"remaining=52 reset=1796316875 observed=\" + str(projected[\"observed_at_unix\"]))\n        self.assertEqual(json.loads(update[\"body\"]), session)\n        self.assertNotIn(\"key_hex\", update[\"name\"])\n        self.assertEqual(relay.session_budget_name({\"rate_headers\": {\n            \"X-RateLimit-Remaining\": \"private-token\", \"X-RateLimit-Reset\": \"signed-url\"},\n            \"observed_at_unix\": True}),\n            \"Resonance owner handoff | BEFORE_FINAL_GUARD remaining=unknown reset=unknown observed=unknown\")\n        projected[\"rate_headers\"][\"X-RateLimit-Remaining\"] = \"0\"\n        self.assertEqual(rows[1][\"rate_headers\"][\"X-RateLimit-Remaining\"], \"52\")\n\n    def test_session_patch_retains_every_private_draft_identity_field(self):"
+        },
+        {
+          "before": "        self.assertEqual(body[\"name\"], before[\"name\"])",
+          "after": "        self.assertEqual(body[\"name\"], \"Resonance owner handoff | BEFORE_FINAL_GUARD \"\n                         \"remaining=unknown reset=unknown observed=unknown\")"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-private-library-relay.yml",
+      "source_bytes": 5131,
+      "bytes": 5131,
+      "sha256": "a17ee8333a3273228746b7c04268ca84808b5425c5c2afde07d82ae3d05ba001",
+      "transform_count": 1,
+      "forward_inverse": "EXACT",
+      "old_blob": "61a26e214559401745db5df4e6c87fe7c07f34bc",
+      "new_blob": "df2cbff66e1c3e51feaa100e4fa3894375f49c12",
+      "transforms": [
+        {
+          "before": "(\"carr-library/tests/packaging/test_owner_input_relay.py\", 26)",
+          "after": "(\"carr-library/tests/packaging/test_owner_input_relay.py\", 33)"
+        }
+      ]
+    }
+  ],
+  "runtime_scope": {
+    "compile": "NOT_RUN",
+    "contracts": "NOT_RUN",
+    "expected_relay_methods": 33,
+    "unchanged_publisher_methods": 13,
+    "crypto": "UNCHANGED; actual earlier runs PASS",
+    "fresh_relay": "NOT_RUN",
+    "private_inputs_submitted": false
+  },
+  "unchanged": {
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "publisher_tests": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+    "anonymous_visibility": "All original 404 checks unchanged",
+    "requests": "No added request or retry",
+    "body_reads": "No added response read",
+    "schema": "Original private session body and authenticated context exact",
+    "budgets": "100min job/86min step/80min owner+5min cleanup/45min packet unchanged",
+    "private_materialization": "Unreachable until unchanged final guard/body equality pass; key draft deleted first"
+  },
+  "passive_observation": {
+    "maximum_rows": 128,
+    "fields": [
+      "fixed route category",
+      "closed method",
+      "api_request boolean",
+      "authenticated boolean",
+      "status",
+      "three strict numeric/date rate headers",
+      "fixed safe error-message prefix only from original caller read",
+      "observation time"
+    ],
+    "excluded": [
+      "URLs",
+      "queries",
+      "asset names",
+      "authorization values",
+      "body contents",
+      "key/nonce",
+      "transfer objects"
+    ],
+    "original_failure": "Copied before cleanup, separate cleanup failure retained"
+  },
+  "quota_projection": {
+    "session_ready": "last_anonymous_api_request returns whitelist and separate rate map from last completed anonymous api.github.com row only",
+    "private_release_name": "Resonance owner handoff | BEFORE_FINAL_GUARD remaining=<digits-or-unknown> reset=<digits-or-unknown> observed=<digits-or-unknown>",
+    "name_written": "Existing session PATCH only; original before-name/prerelease admission retained; no added request",
+    "name_scope": "Snapshot before final guard, not a guard-PASS claim",
+    "root_admission": "Root requires same current run/commit/context and remaining >=45 before posting one ciphertext packet; 41 known remaining anonymous API requests plus4 buffer",
+    "unknown_or_low": "No packet; root may honor reset/expiry with a separately bounded decision"
+  },
+  "actual_prior_http": {
+    "original_run": "47142382488",
+    "original_failure": "http_403 at session; exact original request/quota cause UNPROVEN",
+    "current_readonly_three_get_receipt": "d2eed9c6bb578a17040f993d03b3af2efa619823",
+    "active_logs_probe": {
+      "run": 47147145851,
+      "job": 144398183539,
+      "job_state": "in_progress at source contracts",
+      "result": "404 BlobNotFound at 2026-12-03T16:15:07.9026101Z; live stdout not assumed available"
+    }
+  },
+  "reviews": {
+    "initial_passive_peer": "4889ea4fcbd425ad965163cc2da8d42345da9933",
+    "final_quota_delta": "a618a75a84330f47cfafea7e67f6aa30b9f8f09f",
+    "final_quota_verdict": "No concrete source blocker; exact inverse and41-request remaining budget verified; compile/execution NOT_RUN"
+  },
+  "source_only": true
+}

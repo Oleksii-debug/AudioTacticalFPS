@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "status": "SOURCE_API_REVIEW_NO_CONCRETE_BLOCKER",
+  "reviewer": "release_state",
+  "candidate": {
+    "helper": "a052196ca4184ba38ca96552d8dbfc2e25b4ec24",
+    "workflow": "13661fc55b57c193e489006468c812e9c4eee7ac"
+  },
+  "checked": [
+    "Actual converter ASSETS excludes only pytorch_model.bin:7 non-weight entries total22196044B; exact27 wheels266054507B gives34 files/288250551B.",
+    "prepare.records/fetch/installed signatures and args.wheels shape match; unchanged whole27 original-byte audits run before/after.",
+    "Exact pinned Transformers4.57.6 slow/fast source SHA256 independently matches candidate FRAMEWORK constants.",
+    "Both tokenizers accept legacy_behaviour=False, src_lang setter resets official prefix-language andEOS suffix, explicit from_pretrained local-only uses non-weight assets.",
+    "PreTrainedTokenizerFast supports return_offsets_mapping and backend_tokenizer; encoded offset tuples are JSON serializable.",
+    "Exact SentencePiece0.2.3 SentencePieceProcessor.Normalize(input, with_offsets=None) returns normalized text by default, matching the diagnostic call.",
+    "Unicode punctuation literals use one Python backslash-u escape and become actual curly/guillemet characters, not literal escape strings.",
+    "The frozen corpus remains32 tuples×2directions=64 sources;8 punctuation samples remain separate diagnostics. No labels, translated outputs or quality thresholds change.",
+    "Source and input paths are separate; exact qualification commit and4helper pins checked; lexical venv runtime used with-I-B and no dependency/model mutation.",
+    "Workflow installs only exact27 hashes offline without dependencies, namespace verifies native IPv4/IPv6 egress rejection; no checkpoint/model load/conversion/inference."
+  ],
+  "input_geometry": {
+    "wheel_files": 27,
+    "tokenizer_files": 7,
+    "total_files": 34,
+    "wheel_bytes": 266054507,
+    "tokenizer_bytes": 22196044,
+    "total_bytes": 288250551
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/models/nllb/tokenization_nllb.py",
+      "sha256": "9c721fe66ac8ea00c4ba0b332953b0a41de658f1396b529c0452b6a914eb83e1"
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/models/nllb/tokenization_nllb_fast.py",
+      "sha256": "b93d9002d83fba920427d5ba94a9038bb1031ceaab074f28507e8e4c635a826e"
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/tokenization_utils_fast.py",
+      "sha256": "558e454ee6850e90e8bc5d1782e35878dfda1da9bfdf997ae113fa7ff771a0f3"
+    },
+    {
+      "url": "https://github.com/google/sentencepiece/blob/v0.2.3/python/src/sentencepiece/__init__.py",
+      "sha256": "0ba0cc4e3cb7c6d9c11d87a237412d694e26bc5e7ebd8262f9d5c55b0097200e"
+    }
+  ],
+  "execution": "NOT_RUN by reviewer; no tokenizer/inference result or quality PASS is inferred."
+}

@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_CANDIDATE_EXECUTION_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "base_tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+  "branch": "resonance/private-library-relay-20261203-764ac38",
+  "files": [
+    {
+      "path": ".github/workflows/resonance-private-library-relay.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7af61af3aa032be124113fe235f297201057eed7",
+      "bytes": 4814,
+      "sha256": "d24c510eca9d31c7ee165110ad26c079b0e6d8d45b99d97e2a97a3a15efb06a8"
+    },
+    {
+      "path": "carr-library/scripts/relay_owner_inputs.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d38fc31b0e8bc5b90a6477302bb1be3bdc99b78f",
+      "bytes": 25888,
+      "sha256": "a829deed29a6a841b29e8a097795603a6c56dae08f534682edb221ebe4cdd086"
+    },
+    {
+      "path": "carr-library/scripts/decrypt_owner_packet.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b9ac4687927e60d2576e7addd33208c83806577",
+      "bytes": 2816,
+      "sha256": "852fd01c45380a9c3a7a0d42bb7761630b61920688b284d51ebb8147a408c767"
+    },
+    {
+      "path": "carr-library/scripts/test_owner_relay_crypto.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82d17795397bc5bdc47234d1977f9b20a2ff1da7",
+      "bytes": 3920,
+      "sha256": "e40d8ef10e2599297ab5835eb2ebf74bfb4f9b1404249f1b2925e4f484530f03"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_input_relay.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9759d227cc2add8702027ffdab5af3e8d9ca117a",
+      "bytes": 22714,
+      "sha256": "56f6fe18e61315aaf9ec76342a5cd12ee8bea512299d38c77bb718e9c356b3c8"
+    },
+    {
+      "path": "carr-library/scripts/publish_owner_draft.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+      "bytes": 17101,
+      "sha256": "313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+      "bytes": 11026,
+      "sha256": "57df4646142ee20521d49a360b3161c9a3a7e19b048e597ba5e7181faf7de81f"
+    },
+    {
+      "path": "carr-library/scripts/owner_relay_vendor/nacl-fast.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ea5fb5883289b49f8d543f2d48af7132c3c6a6d",
+      "bytes": 61966,
+      "sha256": "6bcd37a3b20dce913f82d4b23e4e2b661058b4b953df8a3f8c45d56ac4f72447"
+    },
+    {
+      "path": "carr-library/scripts/owner_relay_vendor/LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf1ab25da0349f84a3fdd40032f0ce99db813b8b",
+      "bytes": 1210,
+      "sha256": "88d9b4eb60579c191ec391ca04c16130572d7eedc4a86daa58bf28c6e14c9bcd"
+    }
+  ],
+  "design": {
+    "scope": "Exactly eight previously authorized original Library files. No payload execution, model loading, public artifact or public release.",
+    "session": "Receiver creates a verified anonymous-404 owner draft via unchanged publisher7abb, generates one32-byte CSPRNG key and one24-byte nonce, writes only its private draft body.",
+    "packet": "One fresh run/attempt-specific public branch must be created atomically pointing to the commit already containing relay-packets/packet.json. Read the first appearing immutable commit exactly once; no packet retry or replay.",
+    "authenticated_context_keys": [
+      "repository",
+      "run_id",
+      "run_attempt",
+      "application_repository",
+      "application_commit",
+      "qualification_commit",
+      "release_id",
+      "expires_at_unix",
+      "packet_branch",
+      "packet_path"
+    ],
+    "plaintext": {
+      "schema": "resonance.private-library-relay.payload.v1",
+      "context": "Exact session context also authenticated inside ciphertext",
+      "helpers": "Exactly two unchanged UTF8 source strings matching fixed size/SHA512; never public Git",
+      "files": "Exactly8 asset_name,expected_bytes,expected_sha256-or-null,transfer records; complete signed transfer objects unchanged"
+    },
+    "transfer": "Accept absent/null workspace_path only; retain download_url,headers,xattrs and all other signed-transfer fields. Run documented unchanged Library materialize helper via absolute host Python -B -X utf8 with private0700 helper directory and complete object on readonly stdin.",
+    "consume": "Delete and confirm absence of the session key draft before any private helper execution; no key/helper/transfer source spools uploaded.",
+    "owner_delivery": "Validate exact sizes and known hashes, measure unknown digests; unchanged publisher7abb uploads originals only into a second verified private draft, requiring GitHub remote digest plus anonymous404 for every asset.",
+    "diagnostics": "On failure, optional separately verified private draft contains only bounded registered stdout/stderr and fixed-code failure metadata, never stdin/decrypted object/helpers/key.",
+    "ownership": "Reuse exact476 capture_process. SystemExit-compatible one-shot stop delivery, owned cleanup before stream close, private temp cleanup; no child inherits GH_TOKEN/GITHUB_TOKEN or connector/proxy credentials.",
+    "bounds": "45min packet wait;80min controller;5min final cleanup reserve;86min run step;90min job.1MiB combined per-child logs;384KiB plaintext;900000B public packet;8inputs;1.9GB max individualasset.",
+    "privacy": "No upload-artifact step; checkout credentials not persisted; only fixed status/run/source/release IDs/codes appear in public logs."
+  },
+  "workflow_checks": {
+    "python": "3.12.16",
+    "node": "22.21.1",
+    "publisher_tests": 13,
+    "relay_tests": 21,
+    "official_secretbox_vectors": 3,
+    "tampered_or_malformed_rejections": 13,
+    "existing_output_preservation": 3,
+    "actual_status": "NOT_RUN"
+  },
+  "upstream": {
+    "repository": "dchest/tweetnacl-js",
+    "commit": "e6141a20553498697e9e7d92fbc4517994caff52",
+    "source_blob": "7ea5fb5883289b49f8d543f2d48af7132c3c6a6d",
+    "license_blob": "cf1ab25da0349f84a3fdd40032f0ce99db813b8b",
+    "license": "Public domain/Unlicense",
+    "vectors_blob": "30f4746d10d71f43dcf80d48f873ccbd2204257c",
+    "prior_root_v8_768_vector_proof": "9bdd195145c3245ea38ae245c16b93baab5c3077"
+  },
+  "exact_delta": "All9paths are absent from complete base tree; removing them restores the base byte/mode tree. Publisher/test/upstream source/license copied unchanged.",
+  "reviews": {
+    "api_and20_contract_pre_stop_revision": "3e3b0d43244f7e44792d64606422496f955ae674",
+    "final_stop_and_workflow": "PENDING"
+  },
+  "source_execution": "NOT_RUN; executor unavailable. Actual gates run before session/key creation. No runtime/private transfer claim."
+}

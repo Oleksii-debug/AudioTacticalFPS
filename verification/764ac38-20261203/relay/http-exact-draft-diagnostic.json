@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "status": "ACTUAL_READ_ONLY_EXACT_DRAFT_VISIBILITY_PASS",
+  "commit": "8083dc11faab83bf5eed254c4a62df67fe704ab6",
+  "tree": "06d48f96621f273d22244e90bebd747d3da399cf",
+  "run": 47145453592,
+  "job": 144392120914,
+  "raw_log_blob": "ffe20954c793bbe177e3546aab1bcbeb488ee878",
+  "result": {
+    "anonymous_draft_visibility": "PASS_404",
+    "expected_anonymous_draft_status": 404,
+    "known_release_id": 467971468,
+    "original_failed_runner_cause": "NOT_INFERRED_FROM_NEW_RUNNER",
+    "private_payload": "NOT_READ_OR_TRANSFERRED",
+    "qualification_commit": "8083dc11faab83bf5eed254c4a62df67fe704ab6",
+    "quota_decisions": [
+      {
+        "automatic_retry": false,
+        "classification": "HTTP_STATUS_OBSERVED",
+        "remaining": "4998",
+        "reset": "1796316875",
+        "scope": "current diagnostic runner only",
+        "status": 200
+      },
+      {
+        "automatic_retry": false,
+        "classification": "HTTP_STATUS_OBSERVED",
+        "remaining": "51",
+        "reset": "1796315420",
+        "scope": "current diagnostic runner only",
+        "status": 200
+      },
+      {
+        "automatic_retry": false,
+        "classification": "HTTP_STATUS_OBSERVED",
+        "remaining": "50",
+        "reset": "1796315420",
+        "scope": "current diagnostic runner only",
+        "status": 404
+      }
+    ],
+    "release_mutation": "NOT_RUN",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "requests": [
+      {
+        "asset_count": 0,
+        "authenticated": true,
+        "headers": {
+          "Retry-After": null,
+          "X-RateLimit-Remaining": "4998",
+          "X-RateLimit-Reset": "1796316875"
+        },
+        "known_release_identity": true,
+        "observed_at_unix": 1796313652,
+        "release_metadata": {
+          "draft": true,
+          "id": 467971468,
+          "name": "Resonance owner handoff",
+          "prerelease": true,
+          "published_at": null,
+          "tag_name": "resonance-owner-47142382488-1-610619d6",
+          "target_commitish": "576c60ad86bae377cf5645908ad18e2c86aa72b8"
+        },
+        "request": "authenticated_known_draft",
+        "status": 200
+      },
+      {
+        "authenticated": false,
+        "headers": {
+          "Retry-After": null,
+          "X-RateLimit-Remaining": "51",
+          "X-RateLimit-Reset": "1796315420"
+        },
+        "observed_at_unix": 1796313652,
+        "public_repository_identity": true,
+        "request": "anonymous_public_repository",
+        "status": 200
+      },
+      {
+        "authenticated": false,
+        "headers": {
+          "Retry-After": null,
+          "X-RateLimit-Remaining": "50",
+          "X-RateLimit-Reset": "1796315420"
+        },
+        "message": "Not Found",
+        "observed_at_unix": 1796313652,
+        "request": "anonymous_known_draft",
+        "status": 404
+      }
+    ],
+    "run_id": "47145453592",
+    "status": "READ_ONLY_DIAGNOSTIC_COMPLETE"
+  },
+  "previous_two_request_receipt": "20dfec6f9114ccfc8c484b25429d98e8c509641f",
+  "scope": "Three actual fixedGETs; exact same current empty draft is anonymous404. No mutation, payload acquisition or relay retry. Original failed-runner403 cause remains unproven."
+}

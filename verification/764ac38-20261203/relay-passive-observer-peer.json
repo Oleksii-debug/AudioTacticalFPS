@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS",
+  "scope": "Passive existing-publisher HTTP observation in the private Library relay; no execution result claimed",
+  "baseline": {
+    "commit": "aaa36a70dfdf9437dffdec494e9b48d5429fc06d",
+    "controller": "9624d7b743d0f944dd8686b0a2ff5799e60e2fb6",
+    "contracts": "7ac31fe884c011b873d48829e289816ff79e06aa",
+    "workflow": "61a26e214559401745db5df4e6c87fe7c07f34bc"
+  },
+  "candidate": {
+    "controller": "3425a91ae405df186a3bc40f02ab4257fc087e65",
+    "contracts": "4536cd1d0812d6cc97389c4a9863d0da5ff06aff",
+    "workflow": "cc7c29e76a68d96cf4a3d83038458f1030a2844c"
+  },
+  "unchanged_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+  "inverse": {
+    "controller_forward": true,
+    "controller_inverse": true,
+    "tests_forward": true,
+    "tests_inverse": true,
+    "workflow_forward": true,
+    "workflow_inverse": true,
+    "contract_count": 32
+  },
+  "checks": [
+    "Fetched current baseline directly from the exact aaa36 commit and read the complete candidate, original publisher request/upload/hidden paths, and all six new contracts.",
+    "Request and manual upload proxies delegate original positional/keyword arguments and results unchanged. endheaders/send/close and response status are delegated; original publisher ownership/finally still closes each original connection.",
+    "ObservedResponse reads only when the original caller reads, with identical arguments and returned bytes. A failing status guard causes no new body read or retry; original http_403 and its status/route snapshot are preserved.",
+    "Retained fields are closed route/method enums, Boolean authentication, integer status/time, three strictly formatted rate headers and fixed recognized error-message prefixes. Request paths/query/headers/token values, arbitrary API bodies, session key/nonce and signed URLs are never emitted.",
+    "The original primary http failure is copied before cleanup. Subsequent cleanup and diagnostic requests cannot replace its captured record or successful verdict; unchanged failure code/return1 remain.",
+    "Bounded 128-row metadata may be placed only in the existing private diagnostics archive. Public output contains only safe selected failed-request metadata even when diagnostic publication fails. No public artifact or payload path was added.",
+    "All original cryptography/context/privacy/helper pins, session deletion-before-materialization, anonymous404 gates, process ownership, token-stripped child environments and time bounds remain unchanged.",
+    "Complete original26 contracts remain with only the lifecycle fixture pass-through hook plus six new observer contracts; source workflow changes only expected26 to32."
+  ],
+  "limits": {
+    "new_HTTP_requests": "NONE",
+    "extra_body_reads": "NONE",
+    "retries": "NONE",
+    "source_contract_execution": "NOT_RUN",
+    "fresh_receiver_execution": "NOT_RUN",
+    "historical403cause": "UNPROVEN"
+  },
+  "remaining_blockers": []
+}

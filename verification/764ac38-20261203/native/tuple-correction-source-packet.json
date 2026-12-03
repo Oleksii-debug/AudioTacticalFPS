@@ -1,0 +1,46 @@
+{
+  "schema": "native-qualification-binding-order-correction/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "a4d713a66cba3ab542efd1d66d36c64188a7a87d",
+  "base_tree": "11712c0372a13a43aa1b2478a16467b7af684b0d",
+  "application_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+  "failure": {
+    "run": 47138612079,
+    "job": 144367565729,
+    "raw_log_blob": "b2109bf02cdb04e83b0f15fe1a1e8cbb5c58ca94",
+    "error": "ValueError: Native qualification helper or immutable source baseline differs: tests/ui/native_nvda_research_smoke.py",
+    "artifact": {
+      "id": 15744696058,
+      "bytes": 152434,
+      "sha256": "3fe6ebe91f2842fa9ec9fa07c2cc084f604fbcf085b80252da9efb486842f91b"
+    },
+    "preceding_passes": [
+      "all7 native quotation contracts",
+      "all14 landing lifetime contracts",
+      "all13 namespace contracts",
+      "actual installed457/544 admission",
+      "actual landing5 NVDA announcements",
+      "academic EN31 native checks"
+    ],
+    "research_execution": "NOT_RUN on this failed attempt"
+  },
+  "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+  "old_blob": "7d407a5fdc45c19581abe7d0322954f1c4eb13d5",
+  "new_blob": "1de22c48f40300be69c99f572a90a258151b5362",
+  "new_sha256": "0f1923116c441c749c8cd7437688bdb795cbf165d7f9aafa97194d1191eb9928",
+  "transform": {
+    "before": "        ('tests/ui/native_nvda_research_smoke.py',\n         '649ca044e57965024721318da300786da3506e0f', '131d034f9e5031ed60de7102ad8a303d9d5af728'),",
+    "after": "        ('tests/ui/native_nvda_research_smoke.py',\n         '131d034f9e5031ed60de7102ad8a303d9d5af728', '649ca044e57965024721318da300786da3506e0f'),"
+  },
+  "root_cause": "Tuple consumer unpacks relative, expected qualification blob, source baseline blob. The previous replacement incorrectly put the source hash first and qualification hash second.",
+  "independent_tree_admission": {
+    "application_blob": "649ca044e57965024721318da300786da3506e0f",
+    "qualification_blob": "131d034f9e5031ed60de7102ad8a303d9d5af728",
+    "both_complete_recursive_trees_retrieved": true,
+    "truncated": false
+  },
+  "forward_inverse": "EXACT",
+  "remote_readback": "EXACT",
+  "unchanged": "Every helper/native check, application file, input comparison, before/after binding, deadline, firewall, namespace policy and cleanup branch remains byte-identical.",
+  "corrected_execution": "NOT_RUN"
+}

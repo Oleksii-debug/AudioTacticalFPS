@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source_workflow_before": "cbf483f05c810f03989c8720f86c086e32c01663",
+  "source_workflow_after": "f66a4bb809eba98f949dcaa7e01943ac6a130654",
+  "before": "receipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + \"\\n\").encode(\"utf-8\")",
+  "after": "# The original Windows binder opens this UTF-8 text file with newline=None.\n# Reconstruct its CRLF translation exactly, retaining the original size and SHA.\nreceipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + \"\\n\").replace(\"\\n\", \"\\r\\n\").encode(\"utf-8\")",
+  "inverse_exact": true,
+  "original_failure": {
+    "run": 47146613911,
+    "job": 144396252817,
+    "raw_log_blob": "435e40151dd84d8e3b164dbe18950ec62a8fa2c8",
+    "stage": "Exact delivered qualification JSON reconstruction; all preceding retained receipt assertions passed."
+  },
+  "source_proof": {
+    "workflow": "20f7e66320260b85ec37589dd0c0808320754c22",
+    "platform": "Windows",
+    "open_expression": "target.open('x', encoding='utf-8')",
+    "serialization": "json.dump(receipt, stream, ensure_ascii=False, indent=2, sort_keys=True); stream.write('\\n')",
+    "meaning": "The Windows text stream default newline=None translates output newlines to CRLF."
+  },
+  "unchanged_requirements": {
+    "bytes": 17839,
+    "sha256": "aec536da9e5191124a90992441c642d40fb7f87ff53ed17359c2f0ad32fd9958",
+    "all_other_reader_assertions": true
+  },
+  "execution": "NOT_RUN"
+}

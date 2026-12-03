@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_CANDIDATE_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "base_tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+  "files": [
+    {
+      "path": "carr-library/scripts/retain_standard_setup.py",
+      "base_blob": null,
+      "blob": "6b47aa300106252ddb693b04cd9560151d440c9e",
+      "mode": "100644",
+      "bytes": 22640,
+      "sha256": "d19a577477948e547b9e9474b4617b0cd779d878345b7f1c6827b1779addfd21"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_setup_owner_retention.py",
+      "base_blob": null,
+      "blob": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846",
+      "mode": "100644",
+      "bytes": 8752,
+      "sha256": "fc4227b52f8c46ecde34e2c91c5a1c883ac6366250983a67471f738b530dc53a"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "base_blob": "c9d981af2d50b4789066b7db8d532a5313de0b18",
+      "blob": "fe4f0c6b2375b7122755028aae918542e1172d89",
+      "mode": "100644",
+      "bytes": 134317,
+      "sha256": "0edc4461cb689cc31a25e88b0bf5d428fc09dc38c34c178637ea9cdd33d0a761"
+    },
+    {
+      "path": "carr-library/scripts/publish_owner_draft.py",
+      "base_blob": null,
+      "blob": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+      "mode": "100644",
+      "bytes": 17101,
+      "sha256": "313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef",
+      "unchanged_copy": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+      "base_blob": null,
+      "blob": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+      "mode": "100644",
+      "bytes": 11026,
+      "sha256": "57df4646142ee20521d49a360b3161c9a3a7e19b048e597ba5e7181faf7de81f",
+      "unchanged_copy": true
+    }
+  ],
+  "workflow_transforms": [
+    {
+      "before": "    timeout-minutes: 240\n    defaults:",
+      "after": "    timeout-minutes: 240\n    permissions:\n      contents: write\n    defaults:"
+    },
+    {
+      "before": "            'tests/packaging/test_standard_installer.py',",
+      "after": "            'tests/packaging/test_standard_installer.py',\n            'tests/packaging/test_setup_owner_retention.py',\n            'tests/packaging/test_owner_draft_delivery.py',"
+    },
+    {
+      "before": "            tests/packaging/test_standard_installer.py \\",
+      "after": "            tests/packaging/test_standard_installer.py \\\n            tests/packaging/test_setup_owner_retention.py \\\n            tests/packaging/test_owner_draft_delivery.py \\"
+    },
+    {
+      "before": "          Copy-Item (Join-Path $compilerRoot 'toolchain-receipt.json') (Join-Path $report 'toolchain-receipt.json')",
+      "after": "          Copy-Item (Join-Path $compilerRoot 'toolchain-receipt.json') (Join-Path $report 'toolchain-receipt.json')\n          \"CARR_STANDARD_SETUP_ROOT=$buildRoot\" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append"
+    },
+    {
+      "before": "      - name: Preserve exact-commit runtime and test evidence\n",
+      "after": "      - name: Retain the exact tested standard Setup for its owner\n        if: ${{ github.event_name == 'push' && github.repository == 'Oleksii-debug/AudioTacticalFPS' && startsWith(github.ref, 'refs/heads/carr/v3-acceptance-') }}\n        timeout-minutes: 15\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $source = (git rev-parse HEAD).Trim()\n          if ($LASTEXITCODE -ne 0 -or $source -ne $env:GITHUB_SHA) { throw 'Owner retention requires the exact trusted push source.' }\n          if (-not $env:CARR_STANDARD_SETUP_ROOT -or -not $env:CARR_FULL_DELIVERY_WORK -or -not $env:CARR_CI_BUNDLE) { throw 'The original tested Setup and complete delivery must still be available.' }\n          $output = Join-Path $env:RUNNER_TEMP ('resonance-standard-owner-' + [Guid]::NewGuid().ToString('N'))\n          $delivery = Join-Path $env:CARR_FULL_DELIVERY_WORK 'delivery'\n          & $env:CARR_PYTHON -I -B -X utf8 scripts/retain_standard_setup.py --artifact-dir $env:RUNNER_TEMP --build-root $env:CARR_STANDARD_SETUP_ROOT --complete-bundle $env:CARR_CI_BUNDLE --delivery $delivery --output $output --source-commit $source 2>&1 | Tee-Object ci-results/standard-setup-owner-retention.txt\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $env:CARR_PYTHON -I -B -X utf8 scripts/publish_owner_draft.py --repository $env:GITHUB_REPOSITORY --application-commit $source --artifact-dir $env:RUNNER_TEMP --manifest (Join-Path $output 'owner-files.json') --receipt ci-results/standard-setup-owner-delivery.json\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n\n      - name: Preserve exact-commit runtime and test evidence\n"
+    }
+  ],
+  "scope": "Retain the exact already compiled and lifecycle-tested unsigned standard Setup after every original full55, semantic, desktop, landing/research NVDA and archive transfer gate. No rebuild/reinstall, no changed runtime/model/license/signing gate.",
+  "inputs": {
+    "original_compiled_exe": "CARR_STANDARD_SETUP_ROOT/compiled/ResonanceSetup.exe",
+    "original_build": "CARR_STANDARD_SETUP_ROOT/setup-build.json",
+    "original_full_manifest": "CARR_CI_BUNDLE/bundle-manifest.json",
+    "actual_lifecycle": "ci-results/standard-installer/result.json",
+    "accepted_final_delivery": "CARR_FULL_DELIVERY_WORK/delivery/application-installation-qualification.json"
+  },
+  "retention": {
+    "source_payloads": "Original EXE and corresponding source ZIP remain in place; no duplicate large payload. Same5asset manifest uses RUNNER_TEMP as root.",
+    "new_artifacts": [
+      "Bounded ZIP of original lifecycle/toolchain/template/maintenance/source-wheel/full-transfer/NVDA evidence and exact manifest",
+      "START_SETUP_UK.txt",
+      "START_SETUP_EN.txt"
+    ],
+    "delivery": "Unchanged7abb anonymous404/private draft publisher only; no public installer artifact. Existing public transfer allowlist unchanged."
+  },
+  "boundaries": {
+    "release_status": "unsigned-private-candidate",
+    "authenticode_verified": false,
+    "installer_nvda_verified": false,
+    "unprivileged_account_qualification": "NOT_RUN",
+    "installer_native_network_trace": "NOT_RUN",
+    "human_nvda_acceptance": "NOT_RUN",
+    "audio_listening": "NOT_RUN"
+  },
+  "native_receipt_path_fix": {
+    "scope": "Only known relativeWindows NVDA log path spelling normalized to POSIX; drive/root/UNC/device/.. and colon rejected, original receipt bytes untouched.",
+    "tests": 2,
+    "collector_preimage": "1dfd21e750c5772a04f5c3834aa25b268372ab29",
+    "transforms": [
+      {
+        "before": "from pathlib import Path, PurePosixPath",
+        "after": "from pathlib import Path, PurePosixPath, PureWindowsPath"
+      },
+      {
+        "before": "\ndef collect(args):",
+        "after": "\ndef native_receipt_relative(value):\n    \"\"\"Accept only an ordinary relative spelling from a Windows native receipt.\"\"\"\n    require(type(value) is str and value and \"\\0\" not in value, \"Invalid native evidence path.\")\n    windows = PureWindowsPath(value)\n    parts = value.replace(\"\\\\\", \"/\").split(\"/\")\n    require(not windows.drive and not windows.root and not windows.is_absolute()\n            and \":\" not in value and all(part not in (\"\", \".\", \"..\") for part in parts),\n            \"Native evidence must remain a closed relative path.\")\n    return PurePosixPath(*parts).as_posix()\n\n\ndef collect(args):"
+      },
+      {
+        "before": "            name = \"gates/\" + row[\"path\"]\n            if name not in evidence:\n                add(name, ordinary(PROJECT, row[\"path\"]), row[\"sha256\"], row[\"bytes\"])",
+        "after": "            relative = native_receipt_relative(row[\"path\"])\n            name = \"gates/\" + relative\n            if name not in evidence:\n                add(name, ordinary(PROJECT, relative), row[\"sha256\"], row[\"bytes\"])"
+      }
+    ]
+  },
+  "source_gates": {
+    "new_retention_contracts": 12,
+    "unchanged_publisher_contracts": 13,
+    "complete_standard_installer_module": "Preserved",
+    "execution": "NOT_RUN; actual full pipeline must pass before any owner upload."
+  },
+  "workflow_permissions": "Only integrated job contents:write; final publication step only same-repo push to carr/v3-acceptance-*; PRs and other jobs do not run this owner step.",
+  "review": {
+    "runtime_route": "64bc2246820910da557c0e14f08eec93bec838e5",
+    "verdict": "No concrete source/API/caller blocker after exact relative Windows NVDA path correction.",
+    "execution": "NOT_RUN; original full pipeline still required before owner upload."
+  }
+}

@@ -1,0 +1,1087 @@
+﻿2026-12-03T15:39:14.7573549Z Current runner version: '2.338.2'
+2026-12-03T15:39:14.7597145Z ##[group]Runner Image Provisioner
+2026-12-03T15:39:14.7597910Z Hosted Compute Agent
+2026-12-03T15:39:14.7598403Z Version: 20261111.635
+2026-12-03T15:39:14.7598933Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T15:39:14.7599537Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T15:39:14.7600122Z Worker ID: {f98b6a25-4902-452c-8ef5-23c8378843b0}
+2026-12-03T15:39:14.7600701Z Region: westus3
+2026-12-03T15:39:14.7601143Z Cloud: Azure
+2026-12-03T15:39:14.7601598Z ##[endgroup]
+2026-12-03T15:39:14.7602739Z ##[group]Operating System
+2026-12-03T15:39:14.7603336Z Microsoft Windows Server 2022
+2026-12-03T15:39:14.7603860Z 10.0.20348
+2026-12-03T15:39:14.7604278Z Datacenter
+2026-12-03T15:39:14.7604728Z ##[endgroup]
+2026-12-03T15:39:14.7605182Z ##[group]Runner Image
+2026-12-03T15:39:14.7605671Z Image: windows-2022
+2026-12-03T15:39:14.7606124Z Version: 20261129.381.1
+2026-12-03T15:39:14.7607472Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T15:39:14.7608793Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T15:39:14.7609637Z ##[endgroup]
+2026-12-03T15:39:14.7610619Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T15:39:14.7612415Z Contents: read
+2026-12-03T15:39:14.7612883Z Metadata: read
+2026-12-03T15:39:14.7613345Z ##[endgroup]
+2026-12-03T15:39:14.7615256Z Secret source: Actions
+2026-12-03T15:39:14.7615962Z Cache mode: write
+2026-12-03T15:39:14.7616552Z Prepare workflow directory
+2026-12-03T15:39:14.8056112Z Prepare all required actions
+2026-12-03T15:39:14.8123470Z Getting action download info
+2026-12-03T15:39:15.3102141Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T15:39:15.4135630Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T15:39:15.5330176Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T15:39:15.7544988Z Complete job name: native-accessibility
+2026-12-03T15:39:15.9267461Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T15:39:15.9268940Z with:
+2026-12-03T15:39:15.9269444Z   ref: 8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23
+2026-12-03T15:39:15.9270024Z   path: qualification
+2026-12-03T15:39:15.9270489Z   persist-credentials: false
+2026-12-03T15:39:15.9271019Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:15.9275319Z   token: ***
+2026-12-03T15:39:15.9275716Z   ssh-strict: true
+2026-12-03T15:39:15.9276136Z   ssh-user: git
+2026-12-03T15:39:15.9276536Z   clean: true
+2026-12-03T15:39:15.9276975Z   sparse-checkout-cone-mode: true
+2026-12-03T15:39:15.9277481Z   fetch-depth: 1
+2026-12-03T15:39:15.9277884Z   fetch-tags: false
+2026-12-03T15:39:15.9278336Z   show-progress: true
+2026-12-03T15:39:15.9278750Z   lfs: false
+2026-12-03T15:39:15.9279128Z   submodules: false
+2026-12-03T15:39:15.9279545Z   set-safe-directory: true
+2026-12-03T15:39:15.9280030Z   allow-unsafe-pr-checkout: false
+2026-12-03T15:39:15.9280833Z env:
+2026-12-03T15:39:15.9281215Z   PYTHONUTF8: 1
+2026-12-03T15:39:15.9281626Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:15.9282081Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:15.9282564Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:15.9283012Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:15.9283416Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:15.9283841Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:15.9284278Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:15.9284763Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:15.9285260Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:15.9285714Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:15.9286160Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:15.9286590Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:15.9288787Z ##[endgroup]
+2026-12-03T15:39:16.0768207Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:16.0770040Z ##[group]Getting Git version info
+2026-12-03T15:39:16.0770972Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification'
+2026-12-03T15:39:16.1499104Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T15:39:16.4875520Z git version 2.56.1.windows.1
+2026-12-03T15:39:16.4921406Z ##[endgroup]
+2026-12-03T15:39:16.4935200Z Temporarily overriding HOME='D:\a\_temp\042fb9a7-fa9b-47d5-8a21-c14a14e85bc1' before making global git config changes
+2026-12-03T15:39:16.4938022Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:39:16.4946553Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T15:39:16.5604387Z ##[group]Determining repository object format
+2026-12-03T15:39:16.5606829Z ##[endgroup]
+2026-12-03T15:39:16.5608425Z ##[group]Initializing the repository
+2026-12-03T15:39:16.5616582Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T15:39:16.6359566Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/
+2026-12-03T15:39:16.6400344Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:16.7048058Z ##[endgroup]
+2026-12-03T15:39:16.7049677Z ##[group]Disabling automatic garbage collection
+2026-12-03T15:39:16.7076521Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T15:39:16.7363138Z ##[endgroup]
+2026-12-03T15:39:16.7365010Z ##[group]Setting up auth
+2026-12-03T15:39:16.7366928Z Removing SSH command configuration
+2026-12-03T15:39:16.7375568Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:39:16.7683234Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T15:39:18.1102791Z Removing HTTP extra header
+2026-12-03T15:39:18.1114683Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:39:18.1420185Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T15:39:18.6082670Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:39:18.6093500Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:39:18.6399884Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T15:39:19.1318060Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T15:39:19.1645937Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path D:\a\_temp\git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:19.1954637Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path D:\a\_temp\git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:19.2321958Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git.path /github/runner_temp/git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:19.2636176Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git/worktrees/*.path /github/runner_temp/git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:19.2948922Z ##[endgroup]
+2026-12-03T15:39:19.2949686Z ##[group]Fetching the repository
+2026-12-03T15:39:19.2960730Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23
+2026-12-03T15:39:21.9632240Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:21.9633151Z  * branch            8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23 -> FETCH_HEAD
+2026-12-03T15:39:21.9676181Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23^{object}
+2026-12-03T15:39:22.0009823Z 8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23
+2026-12-03T15:39:22.0039117Z ##[endgroup]
+2026-12-03T15:39:22.0039505Z ##[group]Determining the checkout info
+2026-12-03T15:39:22.0040092Z ##[endgroup]
+2026-12-03T15:39:22.0047983Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T15:39:22.0482740Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T15:39:22.0779682Z ##[group]Checking out the ref
+2026-12-03T15:39:22.0788188Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23
+2026-12-03T15:39:22.7114763Z Note: switching to '8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23'.
+2026-12-03T15:39:22.7115353Z 
+2026-12-03T15:39:22.7115715Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T15:39:22.7116605Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T15:39:22.7118233Z state without impacting any branches by switching back to a branch.
+2026-12-03T15:39:22.7118841Z 
+2026-12-03T15:39:22.7119203Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T15:39:22.7120229Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T15:39:22.7120700Z 
+2026-12-03T15:39:22.7120885Z   git switch -c <new-branch-name>
+2026-12-03T15:39:22.7121202Z 
+2026-12-03T15:39:22.7122539Z Or undo this operation with:
+2026-12-03T15:39:22.7122909Z 
+2026-12-03T15:39:22.7123069Z   git switch -
+2026-12-03T15:39:22.7123626Z 
+2026-12-03T15:39:22.7124018Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T15:39:22.7124608Z 
+2026-12-03T15:39:22.7125220Z HEAD is now at 8ddd4fe Fix qualification and source-baseline hash tuple order
+2026-12-03T15:39:22.7250981Z ##[endgroup]
+2026-12-03T15:39:22.7691442Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T15:39:22.7967918Z 8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23
+2026-12-03T15:39:22.8003781Z ##[group]Removing auth
+2026-12-03T15:39:22.8004108Z Removing SSH command configuration
+2026-12-03T15:39:22.8015179Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:39:22.8326073Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T15:39:23.3006170Z Removing HTTP extra header
+2026-12-03T15:39:23.3015263Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:39:23.3312406Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T15:39:23.7870274Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:39:23.7879069Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:39:23.8146620Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-03T15:39:23.8148109Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-03T15:39:23.8148876Z includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T15:39:23.8149500Z includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T15:39:23.8190038Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-03T15:39:23.8452122Z D:\a\_temp\git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:23.8488253Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path D\:\\a\\_temp\\git\-credentials\-bbdb7d29\-5f32\-4763\-a729\-d7e22b60fe87\.config
+2026-12-03T15:39:23.8782658Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-03T15:39:23.9044593Z D:\a\_temp\git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:23.9080410Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-bbdb7d29\-5f32\-4763\-a729\-d7e22b60fe87\.config
+2026-12-03T15:39:23.9377489Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T15:39:23.9637079Z /github/runner_temp/git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:23.9671764Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git.path \/github\/runner_temp\/git\-credentials\-bbdb7d29\-5f32\-4763\-a729\-d7e22b60fe87\.config
+2026-12-03T15:39:23.9968338Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T15:39:24.0226766Z /github/runner_temp/git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config
+2026-12-03T15:39:24.0264523Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-bbdb7d29\-5f32\-4763\-a729\-d7e22b60fe87\.config
+2026-12-03T15:39:24.0564608Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T15:39:24.5227450Z Removing credentials config 'D:\a\_temp\git-credentials-bbdb7d29-5f32-4763-a729-d7e22b60fe87.config'
+2026-12-03T15:39:24.5237277Z ##[endgroup]
+2026-12-03T15:39:24.5625665Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T15:39:24.5626113Z with:
+2026-12-03T15:39:24.5626328Z   ref: 722c2c0e19b601fad39c34cdea9b828ba2fe2dff
+2026-12-03T15:39:24.5626608Z   path: application
+2026-12-03T15:39:24.5626821Z   persist-credentials: false
+2026-12-03T15:39:24.5627086Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:24.5629771Z   token: ***
+2026-12-03T15:39:24.5629958Z   ssh-strict: true
+2026-12-03T15:39:24.5630148Z   ssh-user: git
+2026-12-03T15:39:24.5630340Z   clean: true
+2026-12-03T15:39:24.5630549Z   sparse-checkout-cone-mode: true
+2026-12-03T15:39:24.5630804Z   fetch-depth: 1
+2026-12-03T15:39:24.5631000Z   fetch-tags: false
+2026-12-03T15:39:24.5631200Z   show-progress: true
+2026-12-03T15:39:24.5631384Z   lfs: false
+2026-12-03T15:39:24.5631554Z   submodules: false
+2026-12-03T15:39:24.5631746Z   set-safe-directory: true
+2026-12-03T15:39:24.5631968Z   allow-unsafe-pr-checkout: false
+2026-12-03T15:39:24.5632228Z env:
+2026-12-03T15:39:24.5632396Z   PYTHONUTF8: 1
+2026-12-03T15:39:24.5632579Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:24.5632944Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:24.5633173Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:24.5633389Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:24.5633576Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:24.5633764Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:24.5633957Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:24.5634208Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:24.5634445Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:24.5634658Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:24.5634860Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:24.5635061Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:24.5635286Z ##[endgroup]
+2026-12-03T15:39:24.6698479Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:24.6705389Z ##[group]Getting Git version info
+2026-12-03T15:39:24.6705904Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\application'
+2026-12-03T15:39:24.7426120Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T15:39:24.7698869Z git version 2.56.1.windows.1
+2026-12-03T15:39:24.7736151Z ##[endgroup]
+2026-12-03T15:39:24.7748213Z Temporarily overriding HOME='D:\a\_temp\887c1078-7403-46b0-9729-3bf9df55f7cf' before making global git config changes
+2026-12-03T15:39:24.7749081Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:39:24.7758957Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T15:39:24.8048523Z ##[group]Determining repository object format
+2026-12-03T15:39:24.8050768Z ##[endgroup]
+2026-12-03T15:39:24.8051257Z ##[group]Initializing the repository
+2026-12-03T15:39:24.8060297Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T15:39:24.8372900Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/
+2026-12-03T15:39:24.8410555Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:24.8711866Z ##[endgroup]
+2026-12-03T15:39:24.8712514Z ##[group]Disabling automatic garbage collection
+2026-12-03T15:39:24.8721372Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T15:39:24.9104812Z ##[endgroup]
+2026-12-03T15:39:24.9105379Z ##[group]Setting up auth
+2026-12-03T15:39:24.9105789Z Removing SSH command configuration
+2026-12-03T15:39:24.9117456Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:39:24.9430629Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T15:39:25.4137492Z Removing HTTP extra header
+2026-12-03T15:39:25.4149125Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:39:25.4439861Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T15:39:25.9156918Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:39:25.9167604Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:39:25.9465385Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T15:39:26.4165012Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T15:39:26.4468798Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D:\a\_temp\git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:26.4797065Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D:\a\_temp\git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:26.5146953Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git.path /github/runner_temp/git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:26.5465863Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git/worktrees/*.path /github/runner_temp/git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:26.5762630Z ##[endgroup]
+2026-12-03T15:39:26.5763038Z ##[group]Fetching the repository
+2026-12-03T15:39:26.5774963Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 722c2c0e19b601fad39c34cdea9b828ba2fe2dff
+2026-12-03T15:39:28.6291429Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:39:28.6291923Z  * branch            722c2c0e19b601fad39c34cdea9b828ba2fe2dff -> FETCH_HEAD
+2026-12-03T15:39:28.6334208Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 722c2c0e19b601fad39c34cdea9b828ba2fe2dff^{object}
+2026-12-03T15:39:28.6602775Z 722c2c0e19b601fad39c34cdea9b828ba2fe2dff
+2026-12-03T15:39:28.6629451Z ##[endgroup]
+2026-12-03T15:39:28.6629977Z ##[group]Determining the checkout info
+2026-12-03T15:39:28.6630643Z ##[endgroup]
+2026-12-03T15:39:28.6639429Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T15:39:28.6969156Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T15:39:28.7261541Z ##[group]Checking out the ref
+2026-12-03T15:39:28.7270250Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 722c2c0e19b601fad39c34cdea9b828ba2fe2dff
+2026-12-03T15:39:29.3665849Z Note: switching to '722c2c0e19b601fad39c34cdea9b828ba2fe2dff'.
+2026-12-03T15:39:29.3666298Z 
+2026-12-03T15:39:29.3666563Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T15:39:29.3667199Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T15:39:29.3667852Z state without impacting any branches by switching back to a branch.
+2026-12-03T15:39:29.3668216Z 
+2026-12-03T15:39:29.3668471Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T15:39:29.3669055Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T15:39:29.3669528Z 
+2026-12-03T15:39:29.3669675Z   git switch -c <new-branch-name>
+2026-12-03T15:39:29.3669886Z 
+2026-12-03T15:39:29.3670833Z Or undo this operation with:
+2026-12-03T15:39:29.3671006Z 
+2026-12-03T15:39:29.3671091Z   git switch -
+2026-12-03T15:39:29.3671212Z 
+2026-12-03T15:39:29.3671422Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T15:39:29.3671699Z 
+2026-12-03T15:39:29.3671978Z HEAD is now at 722c2c0 Wait for the actual application loop before queuing native NVDA observation
+2026-12-03T15:39:29.3732208Z ##[endgroup]
+2026-12-03T15:39:29.4051802Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T15:39:29.4324759Z 722c2c0e19b601fad39c34cdea9b828ba2fe2dff
+2026-12-03T15:39:29.4359167Z ##[group]Removing auth
+2026-12-03T15:39:29.4359462Z Removing SSH command configuration
+2026-12-03T15:39:29.4368063Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:39:29.4672542Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T15:39:29.8987689Z Removing HTTP extra header
+2026-12-03T15:39:29.8997518Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:39:29.9301244Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T15:39:30.4324815Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:39:30.4333685Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:39:30.4602531Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T15:39:30.4603515Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T15:39:30.4604272Z includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T15:39:30.4604943Z includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T15:39:30.4639689Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T15:39:30.4910415Z D:\a\_temp\git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:30.4948416Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D\:\\a\\_temp\\git\-credentials\-1f0bf96b\-18d6\-4119\-bee6\-1be3cafae064\.config
+2026-12-03T15:39:30.5259822Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T15:39:30.5526648Z D:\a\_temp\git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:30.5568290Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-1f0bf96b\-18d6\-4119\-bee6\-1be3cafae064\.config
+2026-12-03T15:39:30.5882153Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T15:39:30.6153479Z /github/runner_temp/git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:30.6196313Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git.path \/github\/runner_temp\/git\-credentials\-1f0bf96b\-18d6\-4119\-bee6\-1be3cafae064\.config
+2026-12-03T15:39:30.6504434Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T15:39:30.6767188Z /github/runner_temp/git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config
+2026-12-03T15:39:30.6803557Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1f0bf96b\-18d6\-4119\-bee6\-1be3cafae064\.config
+2026-12-03T15:39:30.7107415Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T15:39:31.1974361Z Removing credentials config 'D:\a\_temp\git-credentials-1f0bf96b-18d6-4119-bee6-1be3cafae064.config'
+2026-12-03T15:39:31.1985576Z ##[endgroup]
+2026-12-03T15:39:31.2288118Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T15:39:31.2288611Z with:
+2026-12-03T15:39:31.2288806Z   python-version: 3.11
+2026-12-03T15:39:31.2289021Z   architecture: x64
+2026-12-03T15:39:31.2289220Z   check-latest: false
+2026-12-03T15:39:31.2292030Z   token: ***
+2026-12-03T15:39:31.2292328Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T15:39:31.2292719Z   update-environment: true
+2026-12-03T15:39:31.2293114Z   allow-prereleases: false
+2026-12-03T15:39:31.2293337Z   freethreaded: false
+2026-12-03T15:39:31.2293526Z env:
+2026-12-03T15:39:31.2293700Z   PYTHONUTF8: 1
+2026-12-03T15:39:31.2293893Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:31.2294116Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:31.2294343Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:31.2294560Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:31.2294749Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:31.2294937Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:31.2295186Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:31.2295419Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:31.2295660Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:31.2295876Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:31.2296089Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:31.2296289Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:31.2296523Z ##[endgroup]
+2026-12-03T15:39:31.3722846Z ##[group]Installed versions
+2026-12-03T15:39:31.3878977Z Successfully set up CPython (3.11.9)
+2026-12-03T15:39:31.3879870Z ##[endgroup]
+2026-12-03T15:39:31.4162073Z ##[group]Run $source = (git --no-replace-objects rev-parse HEAD).Trim()
+2026-12-03T15:39:31.4162750Z [36;1m$source = (git --no-replace-objects rev-parse HEAD).Trim()[0m
+2026-12-03T15:39:31.4163395Z [36;1mif ($LASTEXITCODE -ne 0 -or $source -ne '722c2c0e19b601fad39c34cdea9b828ba2fe2dff') { throw 'Application source mismatch.' }[0m
+2026-12-03T15:39:31.4164168Z [36;1m$qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path[0m
+2026-12-03T15:39:31.4164775Z [36;1m$script = Join-Path $qualification 'scripts/qualify_native_accessibility.ps1'[0m
+2026-12-03T15:39:31.4165178Z [36;1m$tokens = $null[0m
+2026-12-03T15:39:31.4165403Z [36;1m$parseErrors = $null[0m
+2026-12-03T15:39:31.4165890Z [36;1m[System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$parseErrors) | Out-Null[0m
+2026-12-03T15:39:31.4166681Z [36;1mif (@($parseErrors).Count -ne 0) { $parseErrors | Format-List; throw 'Qualification PowerShell parse failed.' }[0m
+2026-12-03T15:39:31.4167258Z [36;1mNew-Item -ItemType Directory -Force ci-results | Out-Null[0m
+2026-12-03T15:39:31.4167597Z [36;1m$verifyPython = @'[0m
+2026-12-03T15:39:31.4167852Z [36;1mimport ast, json, pathlib, sys[0m
+2026-12-03T15:39:31.4168130Z [36;1massert sys.version_info[:2] == (3, 11)[0m
+2026-12-03T15:39:31.4168414Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T15:39:31.4168651Z [36;1mpaths = ([0m
+2026-12-03T15:39:31.4168902Z [36;1m    'src/carr_library/ui/voice_corpus_dialog.py',[0m
+2026-12-03T15:39:31.4169250Z [36;1m    'src/carr_library/ui/speech_preparation.py',[0m
+2026-12-03T15:39:31.4169588Z [36;1m    'tests/ui/test_voice_corpus_dialog_language.py',[0m
+2026-12-03T15:39:31.4169932Z [36;1m    'scripts/windows_dialog_locale_smoke.py',[0m
+2026-12-03T15:39:31.4170270Z [36;1m    'tests/ui/probe_catalog_quality_providers.py',[0m
+2026-12-03T15:39:31.4170604Z [36;1m    'tests/ui/test_audio_native_probe_policy.py',[0m
+2026-12-03T15:39:31.4170939Z [36;1m    'src/carr_library/audio/dordiai_worker.py',[0m
+2026-12-03T15:39:31.4171257Z [36;1m    'tests/audio/test_dordiai_native_child.py',[0m
+2026-12-03T15:39:31.4171581Z [36;1m    'scripts/windows_installed_nvda_smoke.py',[0m
+2026-12-03T15:39:31.4171920Z [36;1m    'tests/ui/test_windows_installed_nvda_smoke.py',[0m
+2026-12-03T15:39:31.4172213Z [36;1m)[0m
+2026-12-03T15:39:31.4172410Z [36;1mfor name in paths:[0m
+2026-12-03T15:39:31.4172694Z [36;1m    source = (root / name).read_text(encoding='utf-8')[0m
+2026-12-03T15:39:31.4173076Z [36;1m    ast.parse(source, filename=name, feature_version=(3, 11))[0m
+2026-12-03T15:39:31.4173456Z [36;1m    compile(source, name, 'exec', dont_inherit=True)[0m
+2026-12-03T15:39:31.4173874Z [36;1mqualification = pathlib.Path(sys.argv[2]).resolve(strict=True)[0m
+2026-12-03T15:39:31.4174349Z [36;1mqualification_paths = ('tests/ui/native_res11_academic_edition_smoke.py',[0m
+2026-12-03T15:39:31.4174988Z [36;1m                       'tests/ui/test_native_installed_origin_guard.py',[0m
+2026-12-03T15:39:31.4175378Z [36;1m                       'tests/ui/native_nvda_research_smoke.py',[0m
+2026-12-03T15:39:31.4175747Z [36;1m                       'scripts/windows_installed_nvda_smoke.py',[0m
+2026-12-03T15:39:31.4176129Z [36;1m                       'tests/ui/test_windows_installed_nvda_smoke.py',[0m
+2026-12-03T15:39:31.4176512Z [36;1m                       'tests/ui/test_native_nvda_text_reading.py')[0m
+2026-12-03T15:39:31.4176846Z [36;1mfor name in qualification_paths:[0m
+2026-12-03T15:39:31.4177195Z [36;1m    source = (qualification / name).read_text(encoding='utf-8')[0m
+2026-12-03T15:39:31.4177614Z [36;1m    ast.parse(source, filename=name, feature_version=(3, 11))[0m
+2026-12-03T15:39:31.4177998Z [36;1m    compile(source, name, 'exec', dont_inherit=True)[0m
+2026-12-03T15:39:31.4178400Z [36;1mpowershell = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')[0m
+2026-12-03T15:39:31.4180381Z [36;1mfor name in ('checkSourceWheel', 'checkInstalled', 'runInstalledResearch'):[0m
+2026-12-03T15:39:31.4180841Z [36;1m    marker = '$' + name + " = @'\n"[0m
+2026-12-03T15:39:31.4181148Z [36;1m    assert powershell.count(marker) == 1[0m
+2026-12-03T15:39:31.4181519Z [36;1m    embedded = powershell.split(marker, 1)[1].split("\n'@", 1)[0][0m
+2026-12-03T15:39:31.4181949Z [36;1m    ast.parse(embedded, filename=name, feature_version=(3, 11))[0m
+2026-12-03T15:39:31.4182347Z [36;1m    compile(embedded, name, 'exec', dont_inherit=True)[0m
+2026-12-03T15:39:31.4182808Z [36;1mprint(json.dumps(dict(status='PASS', python=sys.version, source_files=len(paths),[0m
+2026-12-03T15:39:31.4183276Z [36;1m                      qualification_files=len(qualification_paths),[0m
+2026-12-03T15:39:31.4183674Z [36;1m                      embedded_python_blocks=3, execution='syntax only')))[0m
+2026-12-03T15:39:31.4183997Z [36;1m'@[0m
+2026-12-03T15:39:31.4184436Z [36;1m$verifyPython | & python -I -B -X utf8 - $script $qualification 2>&1 | Tee-Object ci-results/native-python-syntax.txt[0m
+2026-12-03T15:39:31.4185017Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:31.4371605Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:39:31.4371954Z env:
+2026-12-03T15:39:31.4372158Z   PYTHONUTF8: 1
+2026-12-03T15:39:31.4372363Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:31.4372595Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:31.4372849Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:31.4373067Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:31.4373268Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:31.4373534Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:31.4373755Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:31.4373993Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:31.4374240Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:31.4374466Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:31.4374692Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:31.4374905Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:31.4375251Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:31.4375711Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:39:31.4376150Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:31.4376546Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:31.4376936Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:31.4377251Z ##[endgroup]
+2026-12-03T15:39:32.8261312Z {"status": "PASS", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "source_files": 10, "qualification_files": 6, "embedded_python_blocks": 3, "execution": "syntax only"}
+2026-12-03T15:39:32.8833266Z ##[group]Run $test = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/ui/test_native_installed_origin_guard.py'
+2026-12-03T15:39:32.8834227Z [36;1m$test = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/ui/test_native_installed_origin_guard.py'[0m
+2026-12-03T15:39:32.8836075Z [36;1m& python -I -B -X utf8 $test 2>&1 | Tee-Object ci-results/native-installed-origin-contracts.txt[0m
+2026-12-03T15:39:32.8836656Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:32.8874916Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:39:32.8875249Z env:
+2026-12-03T15:39:32.8875420Z   PYTHONUTF8: 1
+2026-12-03T15:39:32.8875609Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:32.8875828Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:32.8876055Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:32.8876276Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:32.8876465Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:32.8876695Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:32.8876898Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:32.8877122Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:32.8877351Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:32.8877569Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:32.8877782Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:32.8877978Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:32.8878286Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:32.8878712Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:39:32.8879132Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:32.8879525Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:32.8879906Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:32.8880211Z ##[endgroup]
+2026-12-03T15:39:33.9182864Z [31;1mtest_another_directory_inside_installed_prefix_is_refused (__main__.InstalledOriginGuardContracts.test_another_directory_inside_installed_prefix_is_refused) ... ok[0m
+2026-12-03T15:39:33.9194598Z [31;1mtest_changed_ordinary_file_bytes_are_refused (__main__.InstalledOriginGuardContracts.test_changed_ordinary_file_bytes_are_refused) ... ok[0m
+2026-12-03T15:39:33.9207843Z [31;1mtest_installed_directory_cannot_overlap_either_checkout (__main__.InstalledOriginGuardContracts.test_installed_directory_cannot_overlap_either_checkout) ... ok[0m
+2026-12-03T15:39:33.9217578Z [31;1mtest_missing_empty_or_invalid_namespace_paths_are_refused (__main__.InstalledOriginGuardContracts.test_missing_empty_or_invalid_namespace_paths_are_refused) ... ok[0m
+2026-12-03T15:39:33.9227876Z [31;1mtest_missing_ordinary_file_is_a_hard_failure (__main__.InstalledOriginGuardContracts.test_missing_ordinary_file_is_a_hard_failure) ... ok[0m
+2026-12-03T15:39:33.9235869Z [31;1mtest_multiple_or_duplicated_namespace_paths_are_refused (__main__.InstalledOriginGuardContracts.test_multiple_or_duplicated_namespace_paths_are_refused) ... ok[0m
+2026-12-03T15:39:33.9244192Z [31;1mtest_namespace_from_either_source_checkout_is_refused (__main__.InstalledOriginGuardContracts.test_namespace_from_either_source_checkout_is_refused) ... ok[0m
+2026-12-03T15:39:33.9251863Z [31;1mtest_namespace_outside_environment_is_refused (__main__.InstalledOriginGuardContracts.test_namespace_outside_environment_is_refused) ... ok[0m
+2026-12-03T15:39:33.9259024Z [31;1mtest_namespace_path_must_be_a_directory (__main__.InstalledOriginGuardContracts.test_namespace_path_must_be_a_directory) ... ok[0m
+2026-12-03T15:39:33.9267279Z [31;1mtest_nonexistent_namespace_directory_is_refused (__main__.InstalledOriginGuardContracts.test_nonexistent_namespace_directory_is_refused) ... ok[0m
+2026-12-03T15:39:33.9307495Z [31;1mtest_ordinary_file_must_match_its_exact_installed_module_path (__main__.InstalledOriginGuardContracts.test_ordinary_file_must_match_its_exact_installed_module_path) ... ok[0m
+2026-12-03T15:39:33.9404954Z [31;1mtest_origin_record_cannot_retarget_equal_bytes (__main__.InstalledOriginGuardContracts.test_origin_record_cannot_retarget_equal_bytes) ... ok[0m
+2026-12-03T15:39:33.9483652Z [31;1mtest_single_exact_namespace_and_ordinary_packages_are_admitted (__main__.InstalledOriginGuardContracts.test_single_exact_namespace_and_ordinary_packages_are_admitted) ... ok[0m
+2026-12-03T15:39:33.9501017Z [31;1m[0m
+2026-12-03T15:39:33.9509357Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T15:39:33.9533836Z [31;1mRan 13 tests in 0.143s[0m
+2026-12-03T15:39:33.9540894Z [31;1m[0m
+2026-12-03T15:39:33.9547977Z [31;1mOK[0m
+2026-12-03T15:39:34.0193211Z ##[group]Run $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
+2026-12-03T15:39:34.0194156Z [36;1m$qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path[0m
+2026-12-03T15:39:34.0194639Z [36;1m$checkLandingContracts = @'[0m
+2026-12-03T15:39:34.0194983Z [36;1mimport hashlib, importlib.util, json, pathlib, sys, unittest[0m
+2026-12-03T15:39:34.0195429Z [36;1mqualification = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T15:39:34.0195860Z [36;1mapplication = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-03T15:39:34.0196205Z [36;1mexpected = {[0m
+2026-12-03T15:39:34.0196589Z [36;1m    'scripts/windows_installed_nvda_smoke.py': 'b522f8f3aead468577110d6cba392d27e1a5fc67',[0m
+2026-12-03T15:39:34.0197186Z [36;1m    'tests/ui/test_windows_installed_nvda_smoke.py': '9e5e76b296f4221f057519fb0f29909c33321e5d',[0m
+2026-12-03T15:39:34.0197599Z [36;1m}[0m
+2026-12-03T15:39:34.0197861Z [36;1mfor relative, digest in expected.items():[0m
+2026-12-03T15:39:34.0198192Z [36;1m    for root in (application, qualification):[0m
+2026-12-03T15:39:34.0198520Z [36;1m        payload = (root / relative).read_bytes()[0m
+2026-12-03T15:39:34.0199010Z [36;1m        observed = hashlib.sha1(b'blob ' + str(len(payload)).encode('ascii') + b'\0' + payload).hexdigest()[0m
+2026-12-03T15:39:34.0199972Z [36;1m        assert observed == digest, (root, relative, observed)[0m
+2026-12-03T15:39:34.0200836Z [36;1mtest = qualification / 'tests/ui/test_windows_installed_nvda_smoke.py'[0m
+2026-12-03T15:39:34.0201529Z [36;1mspec = importlib.util.spec_from_file_location('landing_observer_contracts', test)[0m
+2026-12-03T15:39:34.0201982Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-03T15:39:34.0202295Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-03T15:39:34.0202667Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T15:39:34.0203073Z [36;1massert suite.countTestCases() == 14[0m
+2026-12-03T15:39:34.0203425Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T15:39:34.0203888Z [36;1massert result.testsRun == 14 and result.wasSuccessful() and not result.skipped[0m
+2026-12-03T15:39:34.0204414Z [36;1mprint(json.dumps(dict(status='PASS', tests_run=result.testsRun, skipped=0,[0m
+2026-12-03T15:39:34.0204952Z [36;1m                      scope='complete stdlib landing observer contracts; no native speech claim')))[0m
+2026-12-03T15:39:34.0205351Z [36;1m'@[0m
+2026-12-03T15:39:34.0205844Z [36;1m$checkLandingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-landing-observer-contracts.txt[0m
+2026-12-03T15:39:34.0206445Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:34.0242778Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:39:34.0243114Z env:
+2026-12-03T15:39:34.0243291Z   PYTHONUTF8: 1
+2026-12-03T15:39:34.0243497Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:34.0243718Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:34.0243952Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:34.0244162Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:34.0244356Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:34.0244542Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:34.0244741Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:34.0244984Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:34.0245220Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:34.0245432Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:34.0245633Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:34.0245988Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:34.0246303Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:34.0246723Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:39:34.0247156Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:34.0249370Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:34.0249819Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:34.0250130Z ##[endgroup]
+2026-12-03T15:39:34.9534313Z [31;1mtest_native_post_failure_is_retained_once_instead_of_silent_daemon_death (landing_observer_contracts.ObserverLifetimeContracts.test_native_post_failure_is_retained_once_instead_of_silent_daemon_death) ... ok[0m
+2026-12-03T15:39:34.9547256Z [31;1mtest_parent_fails_on_observer_marker_without_waiting_for_process_timeout (landing_observer_contracts.ObserverLifetimeContracts.test_parent_fails_on_observer_marker_without_waiting_for_process_timeout) ... ok[0m
+2026-12-03T15:39:34.9556246Z [31;1mtest_partial_wx_import_waits_for_complete_running_application (landing_observer_contracts.ObserverLifetimeContracts.test_partial_wx_import_waits_for_complete_running_application) ... ok[0m
+2026-12-03T15:39:34.9568385Z [31;1mtest_readiness_deadline_retains_failure_without_posting (landing_observer_contracts.ObserverLifetimeContracts.test_readiness_deadline_retains_failure_without_posting) ... ok[0m
+2026-12-03T15:39:34.9575847Z [31;1mtest_stop_before_start_never_touches_or_queues_an_application (landing_observer_contracts.ObserverLifetimeContracts.test_stop_before_start_never_touches_or_queues_an_application) ... ok[0m
+2026-12-03T15:39:34.9583095Z [31;1mtest_waits_for_main_loop_before_touching_application_wrapper (landing_observer_contracts.ObserverLifetimeContracts.test_waits_for_main_loop_before_touching_application_wrapper) ... ok[0m
+2026-12-03T15:39:34.9591186Z [31;1mtest_handles_utf8_and_nonliteral_speech_commands_without_execution (landing_observer_contracts.RetainedAnnouncementContracts.test_handles_utf8_and_nonliteral_speech_commands_without_execution) ... ok[0m
+2026-12-03T15:39:34.9598857Z [31;1mtest_launch_is_profile_scoped_and_never_uses_global_quit (landing_observer_contracts.RetainedAnnouncementContracts.test_launch_is_profile_scoped_and_never_uses_global_quit) ... ok[0m
+2026-12-03T15:39:34.9605903Z [31;1mtest_missing_case_cannot_be_a_success (landing_observer_contracts.RetainedAnnouncementContracts.test_missing_case_cannot_be_a_success) ... ok[0m
+2026-12-03T15:39:34.9613336Z [31;1mtest_non_windows_never_creates_a_portable_copy_or_reports_pass (landing_observer_contracts.RetainedAnnouncementContracts.test_non_windows_never_creates_a_portable_copy_or_reports_pass) ... ok[0m
+2026-12-03T15:39:34.9621106Z [31;1mtest_parent_rederives_every_retained_announcement (landing_observer_contracts.RetainedAnnouncementContracts.test_parent_rederives_every_retained_announcement) ... ok[0m
+2026-12-03T15:39:34.9629041Z [31;1mtest_requires_an_actual_focus_query_before_speech (landing_observer_contracts.RetainedAnnouncementContracts.test_requires_an_actual_focus_query_before_speech) ... ok[0m
+2026-12-03T15:39:34.9635825Z [31;1mtest_stale_log_ranges_and_missing_focus_are_refused (landing_observer_contracts.RetainedAnnouncementContracts.test_stale_log_ranges_and_missing_focus_are_refused) ... ok[0m
+2026-12-03T15:39:34.9642967Z [31;1mtest_wrong_input_and_incomplete_logger_records_are_not_evidence (landing_observer_contracts.RetainedAnnouncementContracts.test_wrong_input_and_incomplete_logger_records_are_not_evidence) ... ok[0m
+2026-12-03T15:39:34.9650308Z [31;1m[0m
+2026-12-03T15:39:34.9657615Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T15:39:34.9665012Z [31;1mRan 14 tests in 0.022s[0m
+2026-12-03T15:39:34.9672000Z [31;1m[0m
+2026-12-03T15:39:34.9679097Z [31;1mOK[0m
+2026-12-03T15:39:34.9681518Z {"status": "PASS", "tests_run": 14, "skipped": 0, "scope": "complete stdlib landing observer contracts; no native speech claim"}
+2026-12-03T15:39:35.0253802Z ##[group]Run $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
+2026-12-03T15:39:35.0254674Z [36;1m$qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path[0m
+2026-12-03T15:39:35.0255185Z [36;1m$checkResearchReadingContracts = @'[0m
+2026-12-03T15:39:35.0255565Z [36;1mimport hashlib, importlib.util, json, pathlib, sys, unittest[0m
+2026-12-03T15:39:35.0256033Z [36;1mqualification = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T15:39:35.0256458Z [36;1mapplication = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-03T15:39:35.0256780Z [36;1mbindings = ([0m
+2026-12-03T15:39:35.0257062Z [36;1m    (application, 'tests/ui/native_nvda_research_smoke.py',[0m
+2026-12-03T15:39:35.0257431Z [36;1m     '649ca044e57965024721318da300786da3506e0f'),[0m
+2026-12-03T15:39:35.0257798Z [36;1m    (qualification, 'tests/ui/native_nvda_research_smoke.py',[0m
+2026-12-03T15:39:35.0258229Z [36;1m     '131d034f9e5031ed60de7102ad8a303d9d5af728'),[0m
+2026-12-03T15:39:35.0258609Z [36;1m    (qualification, 'tests/ui/test_native_nvda_text_reading.py',[0m
+2026-12-03T15:39:35.0259000Z [36;1m     'c4989c3eb227196504fb540c06337afb779e4c5f'),[0m
+2026-12-03T15:39:35.0259279Z [36;1m)[0m
+2026-12-03T15:39:35.0259489Z [36;1mfor root, relative, digest in bindings:[0m
+2026-12-03T15:39:35.0259798Z [36;1m    payload = (root / relative).read_bytes()[0m
+2026-12-03T15:39:35.0260283Z [36;1m    observed = hashlib.sha1(b'blob ' + str(len(payload)).encode('ascii') + b'\0' + payload).hexdigest()[0m
+2026-12-03T15:39:35.0260789Z [36;1m    assert observed == digest, (root, relative, observed)[0m
+2026-12-03T15:39:35.0261204Z [36;1mtest = qualification / 'tests/ui/test_native_nvda_text_reading.py'[0m
+2026-12-03T15:39:35.0261717Z [36;1mspec = importlib.util.spec_from_file_location('research_reading_contracts', test)[0m
+2026-12-03T15:39:35.0262181Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-03T15:39:35.0262496Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-03T15:39:35.0262860Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T15:39:35.0263251Z [36;1massert suite.countTestCases() == 7[0m
+2026-12-03T15:39:35.0263596Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T15:39:35.0264058Z [36;1massert result.testsRun == 7 and result.wasSuccessful() and not result.skipped[0m
+2026-12-03T15:39:35.0264572Z [36;1mprint(json.dumps(dict(status='PASS', tests_run=result.testsRun, skipped=0,[0m
+2026-12-03T15:39:35.0265152Z [36;1m                      scope='complete native caret-reading control-flow contracts; no NVDA execution claim')))[0m
+2026-12-03T15:39:35.0265595Z [36;1m'@[0m
+2026-12-03T15:39:35.0266116Z [36;1m$checkResearchReadingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-research-reading-contracts.txt[0m
+2026-12-03T15:39:35.0266781Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:35.0303441Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:39:35.0303778Z env:
+2026-12-03T15:39:35.0303960Z   PYTHONUTF8: 1
+2026-12-03T15:39:35.0304167Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:35.0304394Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:35.0304625Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:35.0304833Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:35.0305041Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:35.0305238Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:35.0305444Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:35.0305678Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:35.0305927Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:35.0306146Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:35.0306351Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:35.0306556Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:35.0306866Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.0309010Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:39:35.0309521Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.0309918Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.0310310Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.0310615Z ##[endgroup]
+2026-12-03T15:39:35.4798677Z [31;1mtest_actual_focus_or_foreground_loss_stops_before_another_key (research_reading_contracts.NativeTextReadingContracts.test_actual_focus_or_foreground_loss_stops_before_another_key) ... ok[0m
+2026-12-03T15:39:35.4806535Z [31;1mtest_all_lines_share_the_original_twelve_second_deadline (research_reading_contracts.NativeTextReadingContracts.test_all_lines_share_the_original_twelve_second_deadline) ... ok[0m
+2026-12-03T15:39:35.4812780Z [31;1mtest_live_field_content_and_read_only_state_cannot_change_during_reading (research_reading_contracts.NativeTextReadingContracts.test_live_field_content_and_read_only_state_cannot_change_during_reading) ... ok[0m
+2026-12-03T15:39:35.4825356Z [31;1mtest_long_details_use_real_caret_keys_and_fresh_field_text_without_select_all (research_reading_contracts.NativeTextReadingContracts.test_long_details_use_real_caret_keys_and_fresh_field_text_without_select_all) ... ok[0m
+2026-12-03T15:39:35.4830791Z [31;1mtest_missing_quotation_cannot_walk_more_than_sixty_four_native_lines (research_reading_contracts.NativeTextReadingContracts.test_missing_quotation_cannot_walk_more_than_sixty_four_native_lines) ... ok[0m
+2026-12-03T15:39:35.4836537Z [31;1mtest_new_speech_without_actual_forward_caret_movement_is_rejected (research_reading_contracts.NativeTextReadingContracts.test_new_speech_without_actual_forward_caret_movement_is_rejected) ... ok[0m
+2026-12-03T15:39:35.4842337Z [31;1mtest_stale_or_foreign_speech_cannot_complete_a_native_reading_turn (research_reading_contracts.NativeTextReadingContracts.test_stale_or_foreign_speech_cannot_complete_a_native_reading_turn) ... ok[0m
+2026-12-03T15:39:35.4847685Z [31;1m[0m
+2026-12-03T15:39:35.4853469Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T15:39:35.4859224Z [31;1mRan 7 tests in 0.007s[0m
+2026-12-03T15:39:35.4864661Z [31;1m[0m
+2026-12-03T15:39:35.4870294Z [31;1mOK[0m
+2026-12-03T15:39:35.4872412Z {"status": "PASS", "tests_run": 7, "skipped": 0, "scope": "complete native caret-reading control-flow contracts; no NVDA execution claim"}
+2026-12-03T15:39:35.5437786Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:39:35.5438253Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:39:35.5438624Z [36;1mNew-Item -ItemType Directory -Force ci-results | Out-Null[0m
+2026-12-03T15:39:35.5439155Z [36;1mpython -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'[0m
+2026-12-03T15:39:35.5439656Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:35.5440074Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'native-preinstall-acceptance'[0m
+2026-12-03T15:39:35.5440480Z [36;1m$wheelhouse = Join-Path $work 'wheelhouse'[0m
+2026-12-03T15:39:35.5440800Z [36;1m$firstParty = Join-Path $work 'application'[0m
+2026-12-03T15:39:35.5441213Z [36;1mNew-Item -ItemType Directory -Force $wheelhouse, $firstParty | Out-Null[0m
+2026-12-03T15:39:35.5441882Z [36;1mpython -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse[0m
+2026-12-03T15:39:35.5442589Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:35.5443037Z [36;1mpython -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .[0m
+2026-12-03T15:39:35.5443482Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:35.5443872Z [36;1m$app = @(Get-ChildItem -LiteralPath $firstParty -Filter '*.whl')[0m
+2026-12-03T15:39:35.5444338Z [36;1mif ($app.Count -ne 1) { throw 'Expected exactly one first-party wheel.' }[0m
+2026-12-03T15:39:35.5445022Z [36;1m$pythonLock = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json[0m
+2026-12-03T15:39:35.5445475Z [36;1m$archive = Join-Path $work 'python.tar.gz'[0m
+2026-12-03T15:39:35.5445875Z [36;1mInvoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive[0m
+2026-12-03T15:39:35.5446685Z [36;1mif ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pythonLock.download.sha256) { throw 'Python archive checksum mismatch.' }[0m
+2026-12-03T15:39:35.5447621Z [36;1m# Build-only decompression uses the exact already reviewed setup wheel.[0m
+2026-12-03T15:39:35.5448109Z [36;1m# It never enters the application's 18-pin dependency inventory.[0m
+2026-12-03T15:39:35.5448639Z [36;1m$setupDependency = Get-Content packaging/setup-dependencies.json -Raw | ConvertFrom-Json[0m
+2026-12-03T15:39:35.5449171Z [36;1m$buildLock = Join-Path $work 'ocr-build-decompressor.lock'[0m
+2026-12-03T15:39:35.5449860Z [36;1m"zstandard @ $($setupDependency.wheel.url) --hash=sha256:$($setupDependency.wheel.sha256)" | Set-Content -LiteralPath $buildLock -Encoding ascii[0m
+2026-12-03T15:39:35.5450772Z [36;1mpython -m pip --isolated --disable-pip-version-check install --only-binary=:all: --no-deps --require-hashes -r $buildLock[0m
+2026-12-03T15:39:35.5451367Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:35.5451681Z [36;1m$ocr = Join-Path $work 'ocr'[0m
+2026-12-03T15:39:35.5452014Z [36;1m$ocrSource = Join-Path $work 'ocr-corresponding-source.tar'[0m
+2026-12-03T15:39:35.5452876Z [36;1mpython -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'ocr-cache') --output $ocr --source-archive $ocrSource --download 2>&1 | Tee-Object ci-results/native-core-ocr-preparation.txt[0m
+2026-12-03T15:39:35.5453683Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:35.5453982Z [36;1m$core = Join-Path $work 'core'[0m
+2026-12-03T15:39:35.5454260Z [36;1m$source = (git rev-parse HEAD).Trim()[0m
+2026-12-03T15:39:35.5454550Z [36;1m$applicationWheel = $app[0].FullName[0m
+2026-12-03T15:39:35.5455639Z [36;1mpython -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core[0m
+2026-12-03T15:39:35.5456750Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:39:35.5458469Z [36;1m"CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T15:39:35.5496006Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:39:35.5496345Z env:
+2026-12-03T15:39:35.5496529Z   PYTHONUTF8: 1
+2026-12-03T15:39:35.5496731Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:39:35.5496954Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:39:35.5497185Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:39:35.5497413Z   OMP_NUM_THREADS: 1
+2026-12-03T15:39:35.5497613Z   MKL_NUM_THREADS: 1
+2026-12-03T15:39:35.5497801Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:39:35.5497998Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:35.5498235Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:39:35.5498482Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:39:35.5498701Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:39:35.5498908Z   DO_NOT_TRACK: 1
+2026-12-03T15:39:35.5499108Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:39:35.5499438Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.5499877Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:39:35.5500319Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.5500706Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.5501092Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:39:35.5501397Z ##[endgroup]
+2026-12-03T15:39:38.6435682Z Collecting setuptools==84.2.1
+2026-12-03T15:39:38.8106232Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T15:39:38.8522894Z Collecting wheel==0.48.0
+2026-12-03T15:39:38.8571160Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T15:39:38.8933426Z Collecting packaging<27,>=25
+2026-12-03T15:39:38.8993083Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T15:39:38.9245251Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T15:39:39.0360287Z    ---------------------------------------- 876.3/876.3 kB 40.9 MB/s  0:00:00
+2026-12-03T15:39:39.0409182Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T15:39:39.0587618Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T15:39:39.2587864Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T15:39:39.2599507Z   Attempting uninstall: setuptools
+2026-12-03T15:39:39.2617685Z     Found existing installation: setuptools 65.5.0
+2026-12-03T15:39:39.5547906Z     Uninstalling setuptools-65.5.0:
+2026-12-03T15:39:39.6007761Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T15:39:40.8882667Z 
+2026-12-03T15:39:40.8892560Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T15:39:42.2078586Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T15:39:42.3649815Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T15:39:42.5119371Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T15:39:42.5172951Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T15:39:42.5933632Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T15:39:42.5985086Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T15:39:42.9275062Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T15:39:42.9375404Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T15:39:43.0030888Z      ---------------------------------------- 4.0/4.0 MB 60.8 MB/s  0:00:00
+2026-12-03T15:39:43.2158285Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T15:39:43.2367344Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T15:39:43.4396580Z      ---------------------------------------- 12.6/12.6 MB 60.8 MB/s  0:00:00
+2026-12-03T15:39:43.6536980Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T15:39:43.6664973Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T15:39:43.7679419Z      ---------------------------------------- 7.3/7.3 MB 63.8 MB/s  0:00:00
+2026-12-03T15:39:43.8149407Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T15:39:43.8198693Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T15:39:43.8830642Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T15:39:43.8886085Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T15:39:44.0038403Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T15:39:44.0151160Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T15:39:44.0637121Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-03T15:39:44.1073538Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T15:39:44.1123782Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T15:39:44.1804999Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T15:39:44.1857963Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T15:39:44.2935543Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T15:39:44.2995227Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T15:39:44.4769894Z      ---------------------------------------- 16.5/16.5 MB 94.6 MB/s  0:00:00
+2026-12-03T15:39:44.5260693Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T15:39:44.5316417Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T15:39:44.5734103Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T15:39:44.5780562Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T15:39:44.6260132Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T15:39:44.6335889Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T15:39:44.8439301Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T15:39:44.8521842Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T15:39:44.9070306Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-12-03T15:39:45.0214447Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T15:39:45.0280426Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T15:39:45.0647616Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T15:39:45.0781068Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T15:39:45.1077291Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\comtypes-1.5.0-py3-none-any.whl
+2026-12-03T15:39:45.1083974Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-03T15:39:45.1090409Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\filelock-3.29.0-py3-none-any.whl
+2026-12-03T15:39:45.1122200Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-03T15:39:45.1199426Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl
+2026-12-03T15:39:45.1246512Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T15:39:45.1252971Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\platformdirs-4.10.0-py3-none-any.whl
+2026-12-03T15:39:45.1262096Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pypdf-7.1.1-py3-none-any.whl
+2026-12-03T15:39:45.1292275Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-03T15:39:45.1299867Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\python_docx-1.2.0-py3-none-any.whl
+2026-12-03T15:39:45.1305945Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-03T15:39:45.1397573Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T15:39:45.1403958Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-03T15:39:45.1410423Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-03T15:39:45.1418839Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-03T15:39:45.1448597Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-03T15:39:45.1455106Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-03T15:39:45.1461141Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pycparser-3.12-py3-none-any.whl
+2026-12-03T15:39:45.1463448Z Successfully downloaded comtypes defusedxml filelock lxml numpy pillow platformdirs pypdf pypdfium2 python-docx typing-extensions wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser
+2026-12-03T15:39:46.2398047Z Processing .\.
+2026-12-03T15:39:46.2427538Z   Preparing metadata (pyproject.toml): started
+2026-12-03T15:39:47.0824943Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T15:39:47.0892060Z Building wheels for collected packages: universal-research-library
+2026-12-03T15:39:47.0912737Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T15:39:48.7807684Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T15:39:48.7874702Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2625422 sha256=613976bd42eb588f875521701d3ae924ee098c288e8fd631a9f3b2d52c052ca3
+2026-12-03T15:39:48.7876483Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-3a4tldkh\wheels\d3\3a\54\35152d30dd05c19c20a9d4ce61408a8499953092c52e0bb92a
+2026-12-03T15:39:48.7956381Z Successfully built universal-research-library
+2026-12-03T15:39:50.8378544Z Collecting zstandard @ https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\ocr-build-decompressor.lock (line 1))
+2026-12-03T15:39:51.0239384Z   Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl (506 kB)
+2026-12-03T15:39:51.1825824Z Installing collected packages: zstandard
+2026-12-03T15:39:51.2362042Z Successfully installed zstandard-0.25.0
+2026-12-03T15:41:48.6499632Z {
+2026-12-03T15:41:48.6503218Z   "engine_version": "5.5.4",
+2026-12-03T15:41:48.6504253Z   "runtime_files": 205,
+2026-12-03T15:41:48.6506063Z   "runtime_bytes": 55302460,
+2026-12-03T15:41:48.6507834Z   "source_archive_sha256": "11a0045ed934c2d96b85ec1f78e60abb6bea21ee2c8b7af8ee91ad3b989bbab0",
+2026-12-03T15:41:48.6509361Z   "windows_execution": "NOT_RUN"
+2026-12-03T15:41:48.6510996Z }
+2026-12-03T15:42:11.1563324Z {"target": "Windows x64 / CPython 3.11", "wheels": 19, "output": "D:\\a\\_temp\\native-preinstall-acceptance\\core", "manifest_sha256": "18d6d0a846ea0c346ca143e99879d6c97f1cb177a432a38c40ed0d6d899f21bf"}
+2026-12-03T15:42:11.2177280Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:42:11.2177969Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:42:11.2178505Z [36;1m$work = $env:CARR_NATIVE_SETUP_WORK[0m
+2026-12-03T15:42:11.2178853Z [36;1m$core = Join-Path $work 'core'[0m
+2026-12-03T15:42:11.2179191Z [36;1m$prepared = Join-Path $work 'prepared'[0m
+2026-12-03T15:42:11.2179563Z [36;1m$python = Join-Path $core 'runtime/python.exe'[0m
+2026-12-03T15:42:11.2180036Z [36;1m$helper = Join-Path $core 'tools/native-copy/setup_local_native_copy.py'[0m
+2026-12-03T15:42:11.2180677Z [36;1m$sourceManifest = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash[0m
+2026-12-03T15:42:11.2181329Z [36;1mif (Test-Path (Join-Path $core '.venv')) { throw 'The core was already installed.' }[0m
+2026-12-03T15:42:11.2182064Z [36;1m& $python -I -B -X utf8 $helper --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-plan.txt[0m
+2026-12-03T15:42:11.2182708Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:42:11.2183208Z [36;1mif (Test-Path $prepared) { throw 'Plan-only setup wrote an output.' }[0m
+2026-12-03T15:42:11.2183900Z [36;1m& $python -I -B -X utf8 $helper --download --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-prepare.txt[0m
+2026-12-03T15:42:11.2184531Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:42:11.2185206Z [36;1mif ((Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash -ne $sourceManifest) { throw 'The source bundle changed.' }[0m
+2026-12-03T15:42:11.2186001Z [36;1mif (Test-Path (Join-Path $core '.venv')) { throw 'Preparation installed into the source.' }[0m
+2026-12-03T15:42:11.2186712Z [36;1mif (Test-Path (Join-Path $prepared '.venv')) { throw 'Preparation installed the application implicitly.' }[0m
+2026-12-03T15:42:11.2187665Z [36;1mif (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'The setup worker left its temporary native dependency loaded.' }[0m
+2026-12-03T15:42:11.2227368Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:42:11.2227934Z env:
+2026-12-03T15:42:11.2228280Z   PYTHONUTF8: 1
+2026-12-03T15:42:11.2228675Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:42:11.2229080Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:42:11.2229379Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:42:11.2229634Z   OMP_NUM_THREADS: 1
+2026-12-03T15:42:11.2229851Z   MKL_NUM_THREADS: 1
+2026-12-03T15:42:11.2230193Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:42:11.2230426Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:42:11.2230710Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:42:11.2230998Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:42:11.2231263Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:42:11.2231528Z   DO_NOT_TRACK: 1
+2026-12-03T15:42:11.2231777Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:42:11.2232168Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:11.2232676Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:42:11.2233141Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:11.2233580Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:11.2234004Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:11.2234452Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T15:42:11.2234826Z ##[endgroup]
+2026-12-03T15:42:11.9114606Z Резонанс: локальна підготовка Windows
+2026-12-03T15:42:11.9118080Z Початкова папка: D:\a\_temp\native-preinstall-acceptance\core
+2026-12-03T15:42:11.9120428Z Нова папка: D:\a\_temp\native-preinstall-acceptance\prepared
+2026-12-03T15:42:11.9123155Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T15:42:11.9129023Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T15:42:11.9131095Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T15:42:11.9134286Z Лише план: без завантажень і запису файлів. Для запуску додайте --interactive.
+2026-12-03T15:42:39.4301763Z Резонанс: локальна підготовка Windows
+2026-12-03T15:42:39.4304854Z Початкова папка: D:\a\_temp\native-preinstall-acceptance\core
+2026-12-03T15:42:39.4308878Z Нова папка: D:\a\_temp\native-preinstall-acceptance\prepared
+2026-12-03T15:42:39.4312526Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T15:42:39.4317504Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T15:42:39.4319545Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T15:42:39.4326693Z Підготовлено. Для встановлення відкрийте:
+2026-12-03T15:42:39.4328922Z D:\a\_temp\native-preinstall-acceptance\prepared\Install.cmd
+2026-12-03T15:42:39.4331405Z Ця підготовлена папка призначена для вашого локального використання.
+2026-12-03T15:42:39.4991166Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:42:39.4991672Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:42:39.4992054Z [36;1m$work = $env:CARR_NATIVE_SETUP_WORK[0m
+2026-12-03T15:42:39.4993134Z [36;1m$nvdaPin = python -I -B -X utf8 -c "import importlib.util,json; s=importlib.util.spec_from_file_location('nvda_probe','scripts/windows_installed_nvda_smoke.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(json.dumps(m.NVDA))" | ConvertFrom-Json[0m
+2026-12-03T15:42:39.4994232Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:42:39.4994641Z [36;1m$nvdaInstaller = Join-Path $work $nvdaPin.filename[0m
+2026-12-03T15:42:39.4995098Z [36;1mInvoke-WebRequest -Uri $nvdaPin.url -OutFile $nvdaInstaller[0m
+2026-12-03T15:42:39.4996426Z [36;1mif ((Get-Item -LiteralPath $nvdaInstaller).Length -ne $nvdaPin.bytes -or (Get-FileHash -LiteralPath $nvdaInstaller -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nvdaPin.sha256) { throw 'The NVDA installer differs from the existing exact pin.' }[0m
+2026-12-03T15:42:39.5035711Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:42:39.5036098Z env:
+2026-12-03T15:42:39.5036331Z   PYTHONUTF8: 1
+2026-12-03T15:42:39.5036612Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:42:39.5036881Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:42:39.5037163Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:42:39.5037417Z   OMP_NUM_THREADS: 1
+2026-12-03T15:42:39.5037663Z   MKL_NUM_THREADS: 1
+2026-12-03T15:42:39.5037896Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:42:39.5038139Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:42:39.5038431Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:42:39.5038718Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:42:39.5038985Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:42:39.5039184Z   DO_NOT_TRACK: 1
+2026-12-03T15:42:39.5039417Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:42:39.5039771Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:39.5040256Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:42:39.5040740Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:39.5041178Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:39.5041610Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:39.5042059Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T15:42:39.5042438Z ##[endgroup]
+2026-12-03T15:42:41.2953433Z ##[group]Run & (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualify_native_accessibility.ps1')
+2026-12-03T15:42:41.2954368Z [36;1m& (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualify_native_accessibility.ps1')[0m
+2026-12-03T15:42:41.2954983Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:42:41.2992277Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T15:42:41.2992672Z env:
+2026-12-03T15:42:41.2992910Z   PYTHONUTF8: 1
+2026-12-03T15:42:41.2993169Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:42:41.2993445Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:42:41.2993740Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:42:41.2994012Z   OMP_NUM_THREADS: 1
+2026-12-03T15:42:41.2994257Z   MKL_NUM_THREADS: 1
+2026-12-03T15:42:41.2994496Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:42:41.2994763Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:42:41.2995059Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:42:41.2995430Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:42:41.2995692Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:42:41.2995942Z   DO_NOT_TRACK: 1
+2026-12-03T15:42:41.2996182Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:42:41.2996565Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:41.2997052Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:42:41.2997526Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:41.2997966Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:41.2998396Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:42:41.2998866Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T15:42:41.2999238Z ##[endgroup]
+2026-12-03T15:42:58.2344722Z {"manifest_sha256": "9ceb5f9b78152e8e06e60f4448eda7f6bcd78da7d86b780eafb518cbf5c5a4e5", "payload_files": 528, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 457, "source_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff", "source_tree": "07860520e6ab3ad580480344d11a06e462a701d4", "status": "PASS", "verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c", "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl", "wheel_sha256": "613976bd42eb588f875521701d3ae924ee098c288e8fd631a9f3b2d52c052ca3"}
+2026-12-03T15:43:03.0814297Z Verifying complete. Creating the application environment.
+2026-12-03T15:43:05.4767841Z Looking in links: c:\Users\RUNNER~1\AppData\Local\Temp\tmpnppqe_sa
+2026-12-03T15:43:05.5013033Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpnppqe_sa\setuptools-79.0.1-py3-none-any.whl
+2026-12-03T15:43:05.5179859Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpnppqe_sa\pip-26.3-py3-none-any.whl
+2026-12-03T15:43:05.6890115Z Installing collected packages: setuptools, pip
+2026-12-03T15:43:07.6589428Z 
+2026-12-03T15:43:07.6599654Z Successfully installed pip-26.3 setuptools-79.0.1
+2026-12-03T15:43:08.9089120Z Looking in links: file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/bibtexparser-2.1.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/cffi-2.1.1-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/comtypes-1.5.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/cryptography-50.0.2-cp311-abi3-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/defusedxml-0.7.1-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/filelock-3.29.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/lxml-6.1.3-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pillow-13.0.0-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/platformdirs-4.10.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pycparser-3.12-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pylatexenc-2.11-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pypdf-7.1.1-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/python_docx-1.2.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T15:43:08.9279534Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 20))
+2026-12-03T15:43:08.9359289Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 21))
+2026-12-03T15:43:08.9418855Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\comtypes-1.5.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 22))
+2026-12-03T15:43:08.9478960Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 23))
+2026-12-03T15:43:08.9634119Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 24))
+2026-12-03T15:43:08.9696666Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\filelock-3.29.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 25))
+2026-12-03T15:43:08.9747587Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 26))
+2026-12-03T15:43:08.9914476Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 27))
+2026-12-03T15:43:09.0359573Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 28))
+2026-12-03T15:43:09.0620825Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\platformdirs-4.10.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 29))
+2026-12-03T15:43:09.0670557Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pycparser-3.12-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 30))
+2026-12-03T15:43:09.0725159Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 31))
+2026-12-03T15:43:09.0779251Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pypdf-7.1.1-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 32))
+2026-12-03T15:43:09.0856911Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 33))
+2026-12-03T15:43:09.1049858Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\python_docx-1.2.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 34))
+2026-12-03T15:43:09.1108899Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 35))
+2026-12-03T15:43:09.1170302Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 36))
+2026-12-03T15:43:09.1221214Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\universal_research_library-0.2.0.dev3-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 37))
+2026-12-03T15:43:09.1402485Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-vmg_7cy1\install.lock (line 38))
+2026-12-03T15:43:09.2497887Z Installing collected packages: pylatexenc, wxpython, universal-research-library, typing-extensions, quickjs-ng, python-docx, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, cryptography, comtypes, cffi, bibtexparser
+2026-12-03T15:43:16.5714929Z 
+2026-12-03T15:43:16.5732303Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 universal-research-library-0.2.0.dev3 wxpython-4.2.4
+2026-12-03T15:43:17.2876524Z No broken requirements found.
+2026-12-03T15:43:18.7919043Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension", "bundled OCR engine"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "PASS", "engine": "tesseract 5.5.4", "languages": ["eng", "osd", "slk", "ukr"], "runtime": "portable", "manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c", "synthetic_recognition": "RESEARCH", "platform": "win32", "windows_execution": "PASS"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T15:43:20.5932966Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T15:43:20.6268713Z Installation complete. Open ResearchLibrary.cmd. Research data has not been changed.
+2026-12-03T15:43:21.3382217Z {"installed_python_files": 457, "installed_wheel_members": 544, "isolated": true, "manifest_sha256": "9ceb5f9b78152e8e06e60f4448eda7f6bcd78da7d86b780eafb518cbf5c5a4e5", "package_origins": {"bootstrap": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\bootstrap", "carr_library": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library"}, "prefix": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv", "profile": "Existing sealed core native accessibility qualification; not full55 or installer lifecycle acceptance.", "python": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Scripts\\python.exe", "source_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff", "source_tree": "07860520e6ab3ad580480344d11a06e462a701d4", "source_wheel_proof_sha256": "18508c5603d2baadf63d3013bb76f2a8c3674d3c3cf2df77330efe18d6410296", "status": "PASS", "wheel_sha256": "613976bd42eb588f875521701d3ae924ee098c288e8fd631a9f3b2d52c052ca3"}
+2026-12-03T15:43:21.9952231Z No broken requirements found.
+2026-12-03T15:43:23.4508895Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension", "bundled OCR engine"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "PASS", "engine": "tesseract 5.5.4", "languages": ["eng", "osd", "slk", "ukr"], "runtime": "portable", "manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c", "synthetic_recognition": "RESEARCH", "platform": "win32", "windows_execution": "PASS"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T15:43:25.2405488Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T15:43:30.5520387Z {"status":"PASS","checks":4,"cases":["ResearchLibrary.cmd: incomplete install rejected","CheckInstallation.cmd: incomplete install rejected","ResearchLibrary.cmd: completed install passed","CheckInstallation.cmd: completed install passed"],"nvda":"NOT_RUN"}
+2026-12-03T15:43:32.6445762Z {"status": "PASS", "source_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff", "checks": ["real installed main entrypoint", "actual wxMSW event loop", "visible Ukrainian DesktopFrame and menus", "isolated SQLite data and preferences", "exact installed module origins and candidate bytes", "ordinary owned window shutdown", "main returned zero", "SQLite integrity"], "nvda": "NOT_RUN", "native_file_picker": "NOT_RUN", "physical_devices": "NOT_RUN", "manifest_sha256": "9ceb5f9b78152e8e06e60f4448eda7f6bcd78da7d86b780eafb518cbf5c5a4e5", "interpreter": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Scripts\\python.exe", "window": {"close_requested": true, "destroy_event_id": -31994, "observed_destroy_ids": [-31994], "id": -31994, "hwnd": 589904, "owner_pid": 7544, "live_before_close": true, "main_return_code": 0, "shown": true, "destroy_event_seen": true, "live_after_main": false, "remaining_top_level_windows": 0}, "installed_modules": 267, "source_sha256": {"carr_library.offline_policy": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0", "carr_library": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25", "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a", "carr_library.__main__": "aadd3f82bb80bd3bb902d3ce062685cbe6f1dcfdb7869f54ab6ab9e21547dc21", "carr_library.data_paths": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1", "carr_library.preferences": "751ba9b4e8e052bb7cfe5e8786e4fc95d93f8869e1e18bb740dfe630b0829d66", "carr_library.acquisition": "0e9f4679b7c45f3f76cf86ce7adb0b91fa28cf5cf2d3c6b774942e38d5c47977", "carr_library.acquisition.cli": "675aa97e6da1ee2f726abb230705e15ca2303c44565499e834a3d85f9aebf3cf", "carr_library.audio_cli": "26c4d287dd7d39e676ad1037aa1c9440b92788d99691559ef91ada0d061dbeaf", "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e", "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a", "carr_library.catalog._filetype.base": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f", "carr_library.catalog._filetype.archive": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3", "carr_library.catalog.office_archive": "46858ca6721ac0bc650e00dddbde47a1f0d05451c636e59603f3bea5c0a59593", "carr_library.catalog.intake": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72", "carr_library.catalog.membership": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0", "carr_library.catalog.read_views": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746", "carr_library.catalog.registration": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1", "carr_library.citations.anchors": "f36f7470025c6453607cbb1b87805c0e0c44e27af4d8555b037e9b206406bd60", "carr_library.citations.historical": "a4421f05e5c80c614219c4b4b00456d7f1ac6b66e2cd769045a0b9c711613d9e", "carr_library.citations.text_attestation": "554a567d495d25125e4fa5f0b9a9ecd2ca4700d977bf75a9dd95cd75241af3a2", "carr_library.citations.pdf_review_attestation": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd", "carr_library.citations.printed_label_attestation": "55014b472cbc4bbefbd5f69bb18de8d820068649511f2dc77b8c0e4bbc3ccaab", "carr_library.extract.pinned_tessdata": "02bbfccd560d26c42acfeaf6f0f7798c4a0ec025cf0bc70d2964b9894f2a1735", "carr_library.audio": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f", "carr_library.audio.paths": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308", "carr_library.audio.jobs": "9e866cfd7bbfccf3386729b67bb2e80f2ff588bb4ea269f4e46eae4777bc490f", "carr_library.extract.ocr_languages": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56", "carr_library.extract.ocr_runtime": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8", "carr_library.extract.ocr_process": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e", "carr_library.extract.ocr_model_catalog": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a", "carr_library.extract.language_manager": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f", "carr_library.extract.page_ocr": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581", "carr_library.storage.research_schema": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90", "carr_library.storage.academic_schema": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0", "carr_library.storage.revisions": "803fc8fe3c535db0b8790d76395fcad0308cfa9a3a80d7742c319ac8208f0b9e", "carr_library.ingest.pipeline": "46f36dc8601de8d9bd168004f986228c6d07c7d099172ea3431eb82fd3b4f865", "carr_library.extract.document_formats": "96dcec60e3091c454607fbf0fb42bc80f4d1a16e4993436297ab62339737336c", "carr_library.ingest.retained_assets": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7", "carr_library.ingest.writer_guard": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c", "carr_library.reader.context": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9", "carr_library.research.topic_tree": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7", "carr_library.research.evidence_export": "248d65aa34169aef64c127c58cc88d3c1656b313b9051da133c1a5096b76a29a", "carr_library.research.anchored_export": "90bc77bc3a7966554dc1d260813dfeecc391aeedb35fc4074674b51a59c541d0", "carr_library.research.span_snapshot": "c35123a4688d08403f2bce6b5126b40a89970574c4aff77dcef25b39e6db0559", "carr_library.research.saved_evidence": "3af260abd9a6c69e3c2f8199162c85852bb06b95932c9f689a93f275ad9948ce", "carr_library.research.topic_search": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085", "carr_library.research.saved_topic_query": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e", "carr_library.search.literal": "a4d6ffc95dd405fec02ad847a8d335c31e5a52dc83fe06bfa1010de7cb5c69eb", "carr_library.search.thematic": "f5a22e056a29c273677a31653f75ecd8b651a91d9de844ca4656b3a2bbe07df3", "carr_library.application": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b", "carr_library.backup_files": "56865e367342a44c89b3822dadf7517fe2ad2da4054d6ba426910f3377e68af0", "carr_library.research.academic_library": "bd028fbf1e972bdb8d8f13b510d7c9ca805e1c92412913562facc73bcb4bb026", "carr_library.ui": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "carr_library.research.export_file": "8d5fe9b884198ad02bef3a4ebe766900f02d86e47723a637e52b6e11e116458b", "carr_library.ui.studio_dialog_language": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b", "carr_library.ui.export_destination": "c7070aec9ef76a84c9b6b556f41e9ce07a83c5b2ee8a58c0e43162cdb0429952", "carr_library.ingest.streamed_text": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84", "carr_library.reader.source_file": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c", "carr_library.ui.source_launch": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d", "carr_library.citations.csl": "03407f5f78fbc2b4ff37aed4d21cd19c12336c7130a3ee571f1497276af26fcb", "carr_library.ui._vendor.wx_grid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "carr_library.ui._vendor.wx_grid.model": "4641a35dcaf106cf5b4b14ca5be0fe6091a57e79c98c1d2f138c052f42911ace", "carr_library.ui.search_labels": "8cc28e5191909789c57a6e93004b9c69e855c2e5617a2c10c6c07ddad1fc6de7", "carr_library.ui.search_model": "4ea39bcc46e384b259affde54fc31439856c033d8c7681e9c76ccd11d1486c73", "carr_library.ui._vendor.wx_grid.grid": "a882fbd283b30b20b139fe2e6ce7ef42f67dbabad57f9fa2f53109f4b04756ff", "carr_library.ui.search_panel": "a1d5f79c28532d9d21272744da70cbdde473606d66b784a42104ef37fcab3e1e", "carr_library.ui.page_context_dialog": "2c344e9eb9c7dd86b916ff851a5d57d5870c3985f0c070115cdb1882239fafd6", "carr_library.ui.paged_search_panel": "57920f7e170dd43621245b856df8e60ce0519626a471da4a39db610a3aaf4db9", "carr_library.ui.catalog_panel": "9782ca4502fcd9ee649ff8e9a14a550f0ed4b99829c3aec447fe475ea087e70e", "carr_library.ui.topic_panel": "babc00b200f0ac56d5fb14102f6fcdbf24fd931fa02fd96410a628a2ea98c9b9", "carr_library.ui.evidence_panel": "fd4896a3cfec1555129a85a76e4f64a854bc3c4ed33c1a467b42fd899b1c1b28", "carr_library.ui.scope_bindings": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8", "carr_library.ui.workspace_shell": "db100e7691698be77a68da2ce3328911dc48941e88152c7f14ae75839d339283", "carr_library.ui.catalog_metadata_dialog": "5c685114241e00b16021a266f7239541d30a9abaf7b69c11c100401f67eba11f", "carr_library.ui.catalog_tools_dialog": "1c8f6571248c879f58faa08d50d62c7843a04f34060235dd9f6769523c5d48ce", "carr_library.ui.desktop_evidence_panel": "625b36c885e78f780f84de5cd784b6c06744d22d77da1b8ae879589949ca1f54", "carr_library.ui.research_actions": "1c53318cddbf1331da28ecbfb390c108deabce4650326dfad8ef4a2aeb080935", "carr_library.ui.source_review": "90ea44b79cdf0f12337e0d68dd693a3fc4b983100c688df58d190d257f990dd3", "carr_library.research._vendor_rispy.config": "ea3484cac636d44c03f7f9e5177bc90565b237c156166adecbaeca3eb6a79f73", "carr_library.catalog._rispy_parser": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d", "carr_library.catalog.ris_preview": "9ecfa50652d157722063b2668229a521471990d47e772a1c2e3efe7b829320cf", "carr_library.catalog.reference_exchange": "8e39d888998cebf4811f3e1215e07514d7f7ca696cdce0dd33cc6b4af1129cdf", "carr_library.ui.academic_actions": "30e091ba0c8edc34da8772c825f5756f6a6c41348d5fe5746980b86436cc8dae", "carr_library.ui.notebook_search": "e33db7cdad41674251e6f2d68d35d7b7df4cd56b805de297523afe247610782d", "carr_library.research.topic_literature_matrix": "5ca49d0bf68dbaba32e3a9569fe27aa5da07fd708715659dbf2cbc04e8f2f7cd", "carr_library.research.outline_export": "44c9791cce5b0dbcf3b17f17899eea56a1eb3d28697df57aecd613b2c275e11c", "carr_library.ui.literature_matrix": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5", "carr_library.ui.academic_tools": "be81814141d18320e2e316654e771085c0a72ddfb42efad9c84364c2ad36c7c3", "carr_library.reader.reading_state": "6d8aeba239c4e542c8d7b9d7686d57ae1d5352e7bb5594c87892cec2f6ac0f7b", "carr_library.reader.reading_desk": "c4c0a848218fa635ad3960e8f6b3f83384e8164bf72323977c4e3f70f0d65f8f", "carr_library.ui.reading_desk": "65eeda218e073609ee09a56c0b02158f7628e7febbab638a566bd33676d6dbc7", "carr_library.catalog.insights": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc", "carr_library.ui.catalog_insights_actions": "3b84d199b7301b617d835126244f320c3884874e8485ec88a3228e0f404d9396", "carr_library.extract.epub_ordered": "716337dd7de8e64c2ea0e120fe147c653984bdfe2891c2723b143db446772f16", "carr_library.reader.ebook": "762ddc70867cddb5678789d03d21022b4a8771a768ce40add215acaabed15591", "carr_library.reader.ebook_contents": "775090289588bbad23a4a1ec6700da5874e1596529e0b5826fc99caae047234d", "carr_library.ui.ebook_locale": "a83337c151896da6bafc6118d14ef9db85ee866295675437c14942b6b14488ec", "carr_library.ui.ebook_model": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461", "carr_library.ui.ebook_dialog": "aea57d98abbd24cd191a4f2d0199800a81b808fe6e908e5d767ca472c9d11686", "carr_library.ui.ebook_reader": "a7b08161c0a4e62d72fb3040e8cd6398b9cd190dce1378b5f94a5105b8f5d91d", "carr_library.ui.ebook_actions": "35d8ecec3bee5bbd336329593e00a4961695c4556b33ff0ffa63003be15f4af7", "carr_library.audio.models": "c45d55c3dc1d850af4b7d35b6859527758d176d030ef02b84d35be0dac991c16", "carr_library.audio.mp3_gapless": "77f29be3534319105498f3d337be0f3ea7c6b6aa2c00e1b4735b33c7f1e25985", "carr_library.audio.capture_types": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb", "carr_library.audio.capture_process": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6", "carr_library.audio.ffmpeg": "e5ed190b600b4cc195f3856a0f27e57b767495c02e506d255a1c25bc90cafd2e", "carr_library.audio.model_manifest": "0ac8cde5cc96dbb3dae29dea8df46c4812992e654ad6eedc78b158b8511de1e7", "carr_library.audio.playback": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23", "carr_library.audio.player": "966f98aaf3b91726c8b5dd1c73d7d264a81b71b2c171e91b3e7876c5bbf5cea7", "carr_library.operations.models": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6", "carr_library.operations._state": "e0930053ed5e38aa43bd3620e1258a53305ea4bfa39a98923b8cefac7df0153f", "carr_library.operations._locks": "6b2df1be2f194a7ec27157e46223243b0b9815959c0d978a9a43895411188b1e", "carr_library.operations.broker": "49f3ec1ef2125a1de2c35a5b9a68cdfedba4ade4f5b6d7b9f24353eb0297a8f8", "carr_library.operations.facade": "b917b4080154600653bbe7b636bed20fc5464973dfd23adf95716ee4828af893", "carr_library.operations": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7", "carr_library.audio.runtime": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9", "carr_library.audio.playback_processing": "8206d3c3bc276e62544d6d81448003a587c8bf6db4e40eae761d2b8991129625", "carr_library.audio.publishing": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533", "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2", "carr_library.reader.media_overlay": "53b5bb70f8df3830b49f9f3f0ffaa3384602f94834863f544736eb69337ad091", "carr_library.reader.publication_state": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815", "carr_library.ui.publication_labels": "96f0e31ea89a83705c27ed1fe72e752ebb795c9394b0cb4197ead63446465b4e", "carr_library.ui.media_overlay_dialog": "75f11b976c66c6bee5c3c80e91ab0a485e6eb9398a316d00259b60f98feb2d68", "carr_library.search.federated": "302056cff36df42f58dddcef0ee89c66e17194ff0dc48f0a9f39041fe188af9d", "carr_library.ui.federated_search": "fb601931b0dbd93533872eb9467760a9cbc3499294f11ffdf9d0a2762bacefb4", "carr_library.research.query_manager": "f92ef0c3a354499cac438a6012eaca74eb5d2d17bc0c6e41a5418e3d08ab03ca", "carr_library.ui.saved_search_labels": "01aa9237ddcf3e7192267c80aa62660244cf376ddfc67730041f0a0a47edcd7c", "carr_library.ui.query_manager": "b7c51f839f8f97217d265d28f0dd27a8a506fb69d9352282caa5eaff4ebecb02", "carr_library.reader.narration_text": "24688a902d2a41e1572577882b0681351b19812923e4a7056946ef2cbfd23b18", "carr_library.ui.studio_labels": "2039eff5ee5bbd8d270777b1bbefbddf6a5852e2b0591d2096da0e0d79af3d0b", "carr_library.audio.managed": "ce79f657b238dae30a683774a44674269a31689591d440c471f900d9d6952045", "carr_library.audio.studio_document": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414", "carr_library.ui.audio_studio": "9e9b71dc3d09c2ff36d06c92249b21ff455d83c734fe99d3588407fb0cf511d9", "carr_library.reader.legacy_reading": "cbbd321133c1656b732eeee6ab186f96c6aba4c421e3d0161524a091835e4501", "carr_library.reader.book_source": "bd2ca28f294f88ec5b66cd1d7fef88d0d4e19667da80124f63005e872b52487e", "carr_library.audio.book_plan": "5d8063e4ecfdd3c8c53c1cb8e063727c9d87f23237cefea82e8897bb6d7de756", "carr_library.audio.book_batch": "6666648e03199c69458347f53df3fc898f9d9febb41ca4a1d866c415b4207748", "carr_library.audio.book_store": "fab45276aecf48e3b51dd4c4a8208db43a16781e46c754bfb6c23015ed232c07", "carr_library.audio.dordiai_discovery": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759", "carr_library.audio.dordiai_worker": "b0762069838839e6456709bfb10700fd8c7c39db456b19da8ab3ccce660f1194", "carr_library.audio.engines": "e410e7f69000a471b4737995902bd3e0c172cb6ad3fe15cb81428b8adce6f830", "carr_library.audio.export_measurement": "ba69b039b910d2fab84ff4f1e072c9698682310d624e9dd78246cedbdc29efc0", "carr_library.audio.peak_guard": "ca31db270a4ae5d8e138da5dfa6d558fde296d9c8b4a5d110d2a025d4720554b", "carr_library.audio.production_markers": "9245df72ed08cfd556dc5c0c00734e949f06a3c2846ef6759b46e5649c69a492", "carr_library.audio.production": "2742d91b6f93aa8e9b4b88e28abffc3001572a82ce97a3eb32be7938b06d4e88", "carr_library.audio.book_export": "0475d1db6ccfd487af38e098bdb6ff0e40237acdcdf98bbf03bb4b18f1f0e420", "carr_library.audio.book_audio": "03276803c3becb550fa38adf35e0b2bc22b4708ad9c505127a084ea0caaafa56", "carr_library.ui.book_batch_dialog": "f14dd32dbba97322e1ee655188e704cbcbe182603e489a5c0b5c70a355e85663", "carr_library.audio.recording": "63066d79bd6a23ddec9650ab474960eebb50551a9c06815996e2290a741de611", "carr_library.progress": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4", "carr_library.progress_audio": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f", "carr_library.ui.progress_labels": "f532c38e59405a99b5cbcf3cdf7614cecba683d9dfab24b6b13031e370ff4409", "carr_library.ui.operation_progress": "77801eb93b811505db06f29cad641d6514f46cf66e2b188fe652ead05d4f5d1a", "carr_library.ui.recording_dialog": "538ba6670f50bb1a4f6958fb92ca6b199020d6f10e0b9c544b38e50d961c3052", "carr_library.providers": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad", "carr_library.ui.api_connections": "4a1b1059acf8e61da033275aca93211807e3a271d8a8e6b7dfa0e60b8fa594cf", "carr_library.ui.acquisition_labels": "7156e99c6cc68f488f9a50b5ea624a63d32d218290584b9fbb8505b115ba5a9c", "carr_library.ui.acquisition_dialog": "fecef20508f9cea973e84256e8a6b0583daa39ae050f3fb31d46889adf3805f4", "carr_library.ui.assistant_dialog": "4256cb54f4b1f87525c8f69f3a7acb7beed44e20b7e516bee9d8c15bf9c3e5ab", "carr_library.ui.portable_sync": "3c560106c555420ae07600ab7d147c9cbd9e3fe4eaa1afe01ba846587bee1eb8", "carr_library.ingest.restore": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d", "carr_library.ingest.bundle": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008", "carr_library.ingest.catalog_asset_copy": "6bf2c048b25176dda254f6ff53fb84d5854b4a11ebbd0cc404273dc6b18208c0", "carr_library.backup_capacity": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5", "carr_library.audio.cleanup": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e", "carr_library.audio.voice_profiles": "884bd78f2665977b57f925501bcc19aec2674ef90fc9811035d49c0d0fa16382", "carr_library.audio.voice_profile_backup": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725", "carr_library.backup_legacy_state": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8", "carr_library.audio.legacy_playlist_state": "41ced6e132599cf3264d75e18e26e5b4917e7b52a0c009de944a45bc648deefa", "carr_library.backup_historical": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa", "carr_library.legacy_transcription_values": "55503ace0d026b6b1017017d56b6668c94fb21ca33db9f0147849f224518da81", "carr_library.legacy_transcription_schema": "2e51774766e81d9396bd6d55a6dec48365a665753551f3150bb0575e7df895b4", "carr_library.legacy_transcription": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54", "carr_library.operations.policy_backup": "7a5b9098bfbd1c8f23c69f9df45353ccb839dcea711c388dcd6e91cd7cc72e4c", "carr_library.audio.recording_backup": "5e58a2ddd77c189f71e790bc00bc5e540bdc3a67012b4fc3eb432c5a98cc28b4", "carr_library.audio.media_types": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9", "carr_library.audio.media_worker": "e5fd89fad3f6cda43e0863046f0199a025db301d0d4e34f858bfa37e093a93c7", "carr_library.audio.media_conversion": "01b6eb0e4f630d335c15a93ace42b6119e2fa6a8109dcb56a2fbb4ef49d2cf82", "carr_library.audio.media_backup": "9b7d752ccc9024aed3358ea49acb8eb3d1a66b44ae84729286d0e3358df871a8", "carr_library.storage.schema_identity": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0", "carr_library.reader.appearance": "b157f77a420bb0640f319751378108673f77024ca00d9382d32db69f21e2b4c2", "carr_library.operations.admission": "bd1fa54fcc3a29c661af1ecdf00b9e2c50183b2cb27fd0885f4cd1be47700627", "carr_library.reader.language_routing": "e80ab51927f238c6d05a5d9dd05b404526f82006b89c25faf019dc96714cebe2", "carr_library.reader.live_speech": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8", "carr_library.reader.narration": "26ae0829f7aa07b5bea1d496c48a60cc7b0b14ddf0e38e9bafbcb1905ccf36dd", "carr_library.keybindings": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6", "carr_library.ui.command_registry": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015", "carr_library.keyboard_preferences": "227e349100dd6bd0f78579bf7c004ef2044f54e7e2bb821e29b79171f72eeb9b", "carr_library.legacy_ui_preferences": "869d39d0758cda2a6364170d145bfb5866d08e8b550ea87c015991cab8c60c7b", "carr_library.evidence_drafts": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab", "carr_library.assistant.models": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40", "carr_library.assistant.planner": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94", "carr_library.assistant.backup_receipt": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336", "carr_library.assistant.local_tools": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d", "carr_library.assistant.schedule_model": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e", "carr_library.assistant.validation": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004", "carr_library.assistant.state": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec", "carr_library.assistant.service": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14", "carr_library.assistant": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f", "carr_library.assistant.templates": "9ec2f805189b48c3d6008d6b89a5e1294adfe311f1636b4301934520f0c68e63", "carr_library.assistant.snapshots": "04264de851e9a650ece840df24ad7b1085a1130942a9f3088201d3e2a9570051", "carr_library.library_backup": "32ef628f04968a4fe8d31d09d793bb37b60623a556e9abd42fd48bfff520437a", "carr_library.ingest.batch_scan": "cb4099d60b9811c97191b4d7c90a31813974b1e733b2828ca67ca275c695713d", "carr_library.ingest.worker": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa", "carr_library.ingest.batches": "cc85b231b1360875774f869f1de46980b3c68537e294271d8fb525d682cc567e", "carr_library.ingest.source_profiles": "f2415185135869592d689e80c2399d50e25d2709436c2a491b88559c139aaa4b", "carr_library.pending_backup": "437ba5ca333e69e493f369d58a5605ac158087167d94162b3912ffbba2221351", "carr_library.file_publication": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3", "carr_library.sync": "c07c744635107ad836290ea07ac9817383cf8c1f70e4548aff678299679ec7c9", "carr_library.sync.vault": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861", "carr_library.incremental_backup": "c6a2ab58cae52ad7deea327eb71e78f6c76c60f37b7355f8de3a180ea4f72aea", "carr_library.ui.backup_dialog_labels": "8c6e7b2bff05f3f6fcfed80e1170c69a1a171cd8b42f7eb131de39e681aee7c9", "carr_library.ui.incremental_backup_dialog": "25483620249b4f2c8a786d08b960c5804388d161c38f4fba60608203ccff1b4f", "carr_library.language_qualification.catalog": "55185c16306043843d0be8876bef83b95e4b9196c68d521bc4656456acfd8161", "carr_library.language_qualification": "179c764d00373e7d0d856c22f80c2a7bc91a557cb666e79ca38b3e4faf4b0955", "carr_library.ui.language_matrix_labels": "05384177d78512e706523e8c5febd63e608721bd426016adb68a94f49a01a44e", "carr_library.ui.language_matrix": "5e99ee32821a7f973c1bf39b0fa219953ec533c753144bfee8a8b415250fcb33", "carr_library.assistant.translation_state": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723", "carr_library.assistant.translation_structure": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3", "carr_library.assistant.translation": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833", "carr_library.ui.translation_labels": "02dc050ca2bb2f0c09f7b4384f1ab9eab41b905fd27afd5559424a792e602743", "carr_library.ui.translation_dialog": "ea5971b4ec120a7f4d1772fe1449edd9bd043c75ad5ff5baf8eaeb29949531cc", "carr_library.conversion.models": "b59cc89a5363304c2490fc2e3cbad7eacc271b41b7bcc7b3134b4fe063c57384", "carr_library.conversion.office_profile": "495a8fbe4530e43eec7a9c0cf94230b648c5811d4717cc28ea34256de59b1327", "carr_library.conversion.office": "002f1df757b793a41c56e5f056107045fd803b1ae608ec1e5b31f35117336bde", "carr_library.conversion.calibre": "31208ff3c3320bb6e1ce662f962ed7d35ab58667f8789de878ddf38c27ed4696", "carr_library.conversion.capabilities": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80", "carr_library.conversion.service": "214db9a8063ee7d99baf196cb09605072f698d8fda238c71e03f12c4b71f5212", "carr_library.conversion": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f", "carr_library.ui.document_conversion": "9e747ec66991cc01f83a1f34caa4b3ca499d6f1751d359532a93a26d893a654c", "carr_library.transcription_receipt": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e", "carr_library.transcription_state": "70bc0414cacb5f3d213dde8939cedc625be2c31ee381add41525698276c18e3e", "carr_library.transcription_service": "fdb67102cfc33a6cd12d22ad4b2986e38ca055506b53218b3a638204196bbfb9", "carr_library.ui.transcription_labels": "2083634f0ec6114e8614322589cf6850eac9b59955e18e2fba3a7f503625f7c6", "carr_library.ui.transcription_dialog": "61a90d419625ce56c050dc6d1dddd3c7fd76efe5a9ffad78a74235342dae93f2", "carr_library.ui.media_conversion": "c8a43cfbd04091753077ff8ff025140f0cbd1008c001ba74fde197b129129488", "carr_library.runtime_settings": "2b774a4af527c3d4471552987fe2e3fe4a6c2fba9a1c9d537ef749d1626bbac3", "carr_library.ui.engine_settings_labels": "5c0065a302f7666f0671b7173b962f203fbececb15b0e12dc25f465f5e9765c4", "carr_library.ui.engine_settings": "da7187da9bf932c2807f87a51921abf225eadb72d6485b74c86a280fcc45edf0", "carr_library.ui.operations_labels": "601b7c453a99b52222a50bcd3c6603788f0596d6f9f253f5c343ce816af8ddee", "carr_library.ui.operations_dialog": "c28e9d19209e06c2e2fa1c73d1a8d1d124e5d83b794b092ff83921339a6b6b74", "carr_library.ui.narration_editor": "7938ede6fef2a698e958667b808c5a96570421c247c059a7a302b9fb5fe5c95a", "carr_library.ui.reading_import": "e27d79bd5b88161ef6710f39acc02ed6b23f43b957b270c89cb472e56c4aea21", "carr_library.security": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f", "carr_library.delivery_contract": "436b48ec584f7a9554d5fa7ce35fa4d4d48bc44a7ef5245a4b772137f275d4be", "carr_library.security._files": "9033bc64aa1541afe8f6e40d7bf7bdba136ef2d07e61023f64a51f8f7da989cd", "carr_library.security.credentials": "4c5961bb5e012ea13fe7e2cdd38c9e9a088f4610cde4140ce38f8ecf67b01ff9", "carr_library.security.anchors": "d422bde50316f8ea4eacbc8cb138d77803b3708fdfa722a7a3817bdbc112445c", "carr_library.security.entitlements": "1b0ab8374d667c6d742acb3848f4606fe150fdaaab02d9ee8c0cb658ebc8ba79", "carr_library.security.boundary": "60fe38d06826ed0822d565742e2c6ce744c85dbb6ebd3b2277d6990f72a579ec", "carr_library.security.updates": "867b790fce1c670d067c2458316f1739998f6a277b0788fc443fb503805ec096", "carr_library.security.controller": "72afa7b2fa6feda222fc429ea392f3f96fb06175c485da89d5818db0be408ceb", "carr_library.security.refresh": "e6303372e263de5c778133b8b3998f8bdade685ddec036b333627c058f5da3f4", "carr_library.ui.builtin_keyboard_commands": "a4b92618a143f40bcc06049d89655cf232a50d1dd132cd2bbe25288e21a5a786", "carr_library.ui.menu_localization": "9fdf58925471a1c5d6b83715ad612b6ba75dbcf0d0b4076440d49bdf1eec8d62", "carr_library.ui.keyboard_labels": "639c6139c604e40763f93061b5e1a0989f7d7489aae3b40f3dee52afe79d72d3", "carr_library.ui.keyboard_settings": "730b7cfe6e7e97b13d0fccc63a75b1e62f52042d45e7c3da343d06e1b8b26e8d", "carr_library.ui.trust_status": "e9c3d13a13e4191e7fca612fafe49ecdf225c577175e0d8b96c44cce5730c5d8", "carr_library.ui.desktop_app": "0c3d3ddd733d9b03deff133e57e646ae611de83e20759d547ad12660245e0508", "carr_library.research.bibliography_file": "d1595d4c39d6c25ccae43523a334c151dc5b106e8784cd7d4ae735d9386622ec", "carr_library.catalog.ris_apply": "f34c3fa98df9fdbb7df8200032c98c37bff3d12713394a3c437f50cb1a686203", "carr_library.ui.bibliography_import": "7697ad7565bdb2db27102a2aea94cc3c787823b50f70a2e7ca524a621d8d5b8b", "carr_library.catalog.quality": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab", "carr_library.ui.catalog_quality": "4c031ee7c1ece6d4a26e915a7e39d2511df026038840eab0d060002383d7cbe7", "carr_library.ui.productivity": "54acc155afd45d18007c7bdabd9921b84b364cfc706023f73cdf916d252682ab", "carr_library.ui.save_all": "554d82d1266eeaa0369147f1082855a7443ce839d9a442272afc16bc613bd107"}}
+2026-12-03T15:43:33.2731360Z PASS: actual Windows wx controls
+2026-12-03T15:43:33.2732656Z PASS: transcription UI loaded from installed package
+2026-12-03T15:43:33.2733381Z PASS: timed subtitle editor loaded from installed package
+2026-12-03T15:43:33.2735103Z PASS: timed subtitle data and publication loaded from installed package
+2026-12-03T15:43:33.4243436Z PASS: owned native transcription modal
+2026-12-03T15:43:33.4244465Z PASS: native transcription action mnemonics are distinct
+2026-12-03T15:43:33.4245410Z PASS: all seventeen native settings have unique accessible names
+2026-12-03T15:43:33.4248256Z PASS: native choices, numeric spins and booleans remain typed
+2026-12-03T15:43:33.4249007Z PASS: saved synthetic job retains its exact Unicode title
+2026-12-03T15:43:33.4249880Z PASS: native timed editing requires verified JSON while saved projects can open independently
+2026-12-03T15:43:33.4250763Z PASS: enabled named native transcription button: load
+2026-12-03T15:43:33.4294607Z PASS: native transcription button dispatch: load
+2026-12-03T15:43:33.4295895Z PASS: fixture review uses immutable definition without running an engine
+2026-12-03T15:43:33.4615367Z PASS: reviewed synthetic job settings are frozen
+2026-12-03T15:43:33.4616100Z PASS: review preserves Ukrainian title and retained source name
+2026-12-03T15:43:33.4624697Z PASS: native runtime identities remain read-only in en
+2026-12-03T15:43:35.1855314Z PASS: native Tab preserves readonly runtime identities in en
+2026-12-03T15:43:35.1856015Z PASS: enabled named native transcription button: start
+2026-12-03T15:43:35.1881088Z PASS: native transcription button dispatch: start
+2026-12-03T15:43:35.2160295Z PASS: native progress status is a named read-only text control
+2026-12-03T15:43:35.2161226Z PASS: native progress presents exact measured file counts and phase
+2026-12-03T15:43:35.2162045Z PASS: stale progress cannot replace the active native status
+2026-12-03T15:43:35.2162750Z PASS: enabled named native transcription button: pause
+2026-12-03T15:43:35.2173364Z PASS: native transcription button dispatch: pause
+2026-12-03T15:43:35.2174710Z PASS: native pause sends one request and enables Resume
+2026-12-03T15:43:35.2175405Z PASS: enabled named native transcription button: resume
+2026-12-03T15:43:35.2184022Z PASS: native transcription button dispatch: resume
+2026-12-03T15:43:35.2185127Z PASS: native resume sends one request and re-enables Pause
+2026-12-03T15:43:35.2471164Z PASS: native file count at total does not publish an unverified success
+2026-12-03T15:43:35.2785221Z PASS: worker error is exposed in the named native status control
+2026-12-03T15:43:35.2786121Z PASS: failed worker leaves native outputs empty and permits explicit retry
+2026-12-03T15:43:35.2786861Z PASS: late progress cannot erase the settled error
+2026-12-03T15:43:35.2787438Z PASS: enabled named native transcription button: new
+2026-12-03T15:43:35.2829778Z PASS: native transcription button dispatch: new
+2026-12-03T15:43:35.2830517Z PASS: New job re-enables typed settings without starting a worker
+2026-12-03T15:43:35.2833822Z PASS: native request values preserve explicit English translation and Ukrainian source
+2026-12-03T15:43:35.2834781Z PASS: enabled named native transcription button: refresh
+2026-12-03T15:43:35.2873570Z PASS: native transcription button dispatch: refresh
+2026-12-03T15:43:35.2874288Z PASS: the public UI fixture operation is active before closing
+2026-12-03T15:43:35.3094442Z PASS: the public UI fixture operation entered before closing
+2026-12-03T15:43:35.3095666Z PASS: enabled named native transcription button: close
+2026-12-03T15:43:35.3110559Z PASS: native transcription button dispatch: close
+2026-12-03T15:43:35.3111366Z PASS: close requests stop and keeps native controls alive until settlement
+2026-12-03T15:43:35.3143619Z PASS: native close completed after the synthetic operation acknowledged cancellation
+2026-12-03T15:43:35.3872654Z PASS: owned native timed subtitle editor modal
+2026-12-03T15:43:35.3873405Z PASS: native subtitle fields have distinct descriptive accessible names
+2026-12-03T15:43:35.3874073Z PASS: native subtitle status is named and read-only
+2026-12-03T15:43:35.3874706Z PASS: native subtitle action mnemonics are distinct
+2026-12-03T15:43:35.3875346Z PASS: native subtitle baseline preserves Unicode text and source identities
+2026-12-03T15:43:35.4503504Z PASS: native Unicode caret prefix has an exact wx position
+2026-12-03T15:43:35.4505283Z PASS: native non-BMP caret prefix converts to Python characters through GetRange
+2026-12-03T15:43:35.4570473Z PASS: enabled named native transcription button: split
+2026-12-03T15:43:35.4576450Z PASS: native Split requests an explicit interior timestamp
+2026-12-03T15:43:35.4632329Z PASS: native transcription button dispatch: split
+2026-12-03T15:43:35.4633227Z PASS: native Split preserves exact non-BMP halves, timing and source identities
+2026-12-03T15:43:35.4634043Z PASS: enabled named native transcription button: undo
+2026-12-03T15:43:35.4665624Z PASS: native transcription button dispatch: undo
+2026-12-03T15:43:35.4668265Z PASS: one native Undo restores the source project before the pending split draft
+2026-12-03T15:43:35.4669140Z PASS: enabled named native transcription button: redo
+2026-12-03T15:43:35.4715504Z PASS: native transcription button dispatch: redo
+2026-12-03T15:43:35.4742791Z PASS: native split result selection dispatch selects the first half
+2026-12-03T15:43:35.4743685Z PASS: enabled named native transcription button: merge
+2026-12-03T15:43:35.4780855Z PASS: native transcription button dispatch: merge
+2026-12-03T15:43:35.4781654Z PASS: native Merge joins the split halves without losing time or Unicode
+2026-12-03T15:43:35.4782406Z PASS: enabled named native transcription button: undo
+2026-12-03T15:43:35.4809469Z PASS: native transcription button dispatch: undo
+2026-12-03T15:43:35.4810221Z PASS: one native Undo restores both split cues
+2026-12-03T15:43:35.4811148Z PASS: enabled named native transcription button: undo
+2026-12-03T15:43:35.4843515Z PASS: native transcription button dispatch: undo
+2026-12-03T15:43:35.4844202Z PASS: native split and merge probe restores the clean original baseline
+2026-12-03T15:43:35.4883362Z PASS: enabled named native transcription button: apply
+2026-12-03T15:43:35.4910720Z PASS: native transcription button dispatch: apply
+2026-12-03T15:43:35.4911825Z PASS: native Apply retains explicit timing, Unicode text and manual speaker labels
+2026-12-03T15:43:35.4912597Z PASS: enabled named native transcription button: undo
+2026-12-03T15:43:35.4940038Z PASS: native transcription button dispatch: undo
+2026-12-03T15:43:35.4941130Z PASS: native Undo restores the saved cue values
+2026-12-03T15:43:35.4942553Z PASS: enabled named native transcription button: redo
+2026-12-03T15:43:35.4984157Z PASS: native transcription button dispatch: redo
+2026-12-03T15:43:35.4985093Z PASS: native Redo restores the applied edit
+2026-12-03T15:43:35.4999273Z PASS: enabled named native transcription button: apply
+2026-12-03T15:43:35.5007537Z PASS: native transcription button dispatch: apply
+2026-12-03T15:43:35.5008372Z PASS: native invalid timing leaves the accepted cue unchanged
+2026-12-03T15:43:35.5009224Z PASS: enabled named native transcription button: undo
+2026-12-03T15:43:35.5031547Z PASS: native transcription button dispatch: undo
+2026-12-03T15:43:35.5032495Z PASS: native Undo discards an invalid draft without losing the last valid edit
+2026-12-03T15:43:35.5033389Z PASS: enabled named native transcription button: find
+2026-12-03T15:43:35.5080048Z PASS: native transcription button dispatch: find
+2026-12-03T15:43:35.5080853Z PASS: native Find selects the matching cue
+2026-12-03T15:43:35.5108497Z PASS: native cue selection dispatch restores the selected edit
+2026-12-03T15:43:35.5109297Z PASS: enabled named native transcription button: save
+2026-12-03T15:43:35.5269739Z PASS: native transcription button dispatch: save
+2026-12-03T15:43:35.5690275Z PASS: native Save publishes edited project bytes through the real storage boundary
+2026-12-03T15:43:35.5691162Z PASS: native subtitle editing keeps the original fixture independent
+2026-12-03T15:43:35.5691783Z PASS: enabled named native transcription button: close
+2026-12-03T15:43:35.5719134Z PASS: native transcription button dispatch: close
+2026-12-03T15:43:35.5720091Z PASS: native subtitle close settles without an unsaved-edit prompt
+2026-12-03T15:43:35.5721434Z PASS: native timed subtitle workflow completed
+2026-12-03T15:43:35.6862342Z PASS: native runtime identities remain read-only in uk
+2026-12-03T15:43:38.2218232Z PASS: native Tab preserves readonly runtime identities in uk
+2026-12-03T15:43:38.2219609Z PASS: Ukrainian native transcription title and accessible window name
+2026-12-03T15:43:38.2220132Z PASS: Ukrainian native task and recording-language controls are named
+2026-12-03T15:43:38.2220642Z PASS: Ukrainian native subtitle actions retain distinct accessible captions
+2026-12-03T15:43:38.2228842Z PASS: Ukrainian native labels preserve exact language and translation request values
+2026-12-03T15:43:38.2230161Z PASS: enabled named native transcription button: new
+2026-12-03T15:43:38.2250685Z PASS: native transcription button dispatch: new
+2026-12-03T15:43:38.2251295Z PASS: Ukrainian native New resets settings through the bound handler
+2026-12-03T15:43:38.2252737Z PASS: enabled named native transcription button: close
+2026-12-03T15:43:38.2278019Z PASS: native transcription button dispatch: close
+2026-12-03T15:43:38.2279333Z PASS: Ukrainian native transcription modal closes cleanly
+2026-12-03T15:43:38.2660471Z PASS: Ukrainian native timed subtitle editor is owned and named
+2026-12-03T15:43:38.2661516Z PASS: Ukrainian native subtitle controls expose translated accessible names
+2026-12-03T15:43:38.2662911Z PASS: Ukrainian native editor reopens exact edited values without an engine
+2026-12-03T15:43:38.2663636Z PASS: enabled named native transcription button: close
+2026-12-03T15:43:38.2695350Z PASS: native transcription button dispatch: close
+2026-12-03T15:43:38.2696453Z PASS: Ukrainian native saved subtitle editor closes cleanly
+2026-12-03T15:43:38.2701933Z PASS: both native languages completed exact Tab and provider observations
+2026-12-03T15:43:38.2845759Z {"status": "PASS", "checks": ["actual Windows wx controls", "transcription UI loaded from installed package", "timed subtitle editor loaded from installed package", "timed subtitle data and publication loaded from installed package", "owned native transcription modal", "native transcription action mnemonics are distinct", "all seventeen native settings have unique accessible names", "native choices, numeric spins and booleans remain typed", "saved synthetic job retains its exact Unicode title", "native timed editing requires verified JSON while saved projects can open independently", "enabled named native transcription button: load", "native transcription button dispatch: load", "fixture review uses immutable definition without running an engine", "reviewed synthetic job settings are frozen", "review preserves Ukrainian title and retained source name", "native runtime identities remain read-only in en", "native Tab preserves readonly runtime identities in en", "enabled named native transcription button: start", "native transcription button dispatch: start", "native progress status is a named read-only text control", "native progress presents exact measured file counts and phase", "stale progress cannot replace the active native status", "enabled named native transcription button: pause", "native transcription button dispatch: pause", "native pause sends one request and enables Resume", "enabled named native transcription button: resume", "native transcription button dispatch: resume", "native resume sends one request and re-enables Pause", "native file count at total does not publish an unverified success", "worker error is exposed in the named native status control", "failed worker leaves native outputs empty and permits explicit retry", "late progress cannot erase the settled error", "enabled named native transcription button: new", "native transcription button dispatch: new", "New job re-enables typed settings without starting a worker", "native request values preserve explicit English translation and Ukrainian source", "enabled named native transcription button: refresh", "native transcription button dispatch: refresh", "the public UI fixture operation is active before closing", "the public UI fixture operation entered before closing", "enabled named native transcription button: close", "native transcription button dispatch: close", "close requests stop and keeps native controls alive until settlement", "native close completed after the synthetic operation acknowledged cancellation", "owned native timed subtitle editor modal", "native subtitle fields have distinct descriptive accessible names", "native subtitle status is named and read-only", "native subtitle action mnemonics are distinct", "native subtitle baseline preserves Unicode text and source identities", "native Unicode caret prefix has an exact wx position", "native non-BMP caret prefix converts to Python characters through GetRange", "enabled named native transcription button: split", "native Split requests an explicit interior timestamp", "native transcription button dispatch: split", "native Split preserves exact non-BMP halves, timing and source identities", "enabled named native transcription button: undo", "native transcription button dispatch: undo", "one native Undo restores the source project before the pending split draft", "enabled named native transcription button: redo", "native transcription button dispatch: redo", "native split result selection dispatch selects the first half", "enabled named native transcription button: merge", "native transcription button dispatch: merge", "native Merge joins the split halves without losing time or Unicode", "enabled named native transcription button: undo", "native transcription button dispatch: undo", "one native Undo restores both split cues", "enabled named native transcription button: undo", "native transcription button dispatch: undo", "native split and merge probe restores the clean original baseline", "enabled named native transcription button: apply", "native transcription button dispatch: apply", "native Apply retains explicit timing, Unicode text and manual speaker labels", "enabled named native transcription button: undo", "native transcription button dispatch: undo", "native Undo restores the saved cue values", "enabled named native transcription button: redo", "native transcription button dispatch: redo", "native Redo restores the applied edit", "enabled named native transcription button: apply", "native transcription button dispatch: apply", "native invalid timing leaves the accepted cue unchanged", "enabled named native transcription button: undo", "native transcription button dispatch: undo", "native Undo discards an invalid draft without losing the last valid edit", "enabled named native transcription button: find", "native transcription button dispatch: find", "native Find selects the matching cue", "native cue selection dispatch restores the selected edit", "enabled named native transcription button: save", "native transcription button dispatch: save", "native Save publishes edited project bytes through the real storage boundary", "native subtitle editing keeps the original fixture independent", "enabled named native transcription button: close", "native transcription button dispatch: close", "native subtitle close settles without an unsaved-edit prompt", "native timed subtitle workflow completed", "native runtime identities remain read-only in uk", "native Tab preserves readonly runtime identities in uk", "Ukrainian native transcription title and accessible window name", "Ukrainian native task and recording-language controls are named", "Ukrainian native subtitle actions retain distinct accessible captions", "Ukrainian native labels preserve exact language and translation request values", "enabled named native transcription button: new", "native transcription button dispatch: new", "Ukrainian native New resets settings through the bound handler", "enabled named native transcription button: close", "native transcription button dispatch: close", "Ukrainian native transcription modal closes cleanly", "Ukrainian native timed subtitle editor is owned and named", "Ukrainian native subtitle controls expose translated accessible names", "Ukrainian native editor reopens exact edited values without an engine", "enabled named native transcription button: close", "native transcription button dispatch: close", "Ukrainian native saved subtitle editor closes cleanly", "both native languages completed exact Tab and provider observations"], "provider_observations": [{"status": "PASS", "targets": [{"control": "manifest", "hwnd": 393280, "expected_wx_name": "Explicitly selected local runtime manifest", "expected_native_name": "Explicitly selected local runtime manifest", "app_pid": 7400, "dialog_hwnd": 655440}, {"control": "runtime_identity", "hwnd": 327958, "expected_wx_name": "Prepared runtime identity; exact match required at Start", "expected_native_name": "Prepared runtime identity; exact match required at Start", "app_pid": 7400, "dialog_hwnd": 655440}, {"control": "source_list", "hwnd": 131478, "expected_wx_name": "Selected sources; prepared jobs show retained relative input names", "expected_native_name": "Selected sources; prepared jobs show retained relative input names", "app_pid": 7400, "dialog_hwnd": 655440}, {"control": "jobs_list", "hwnd": 66152, "expected_wx_name": "Saved local transcription jobs", "expected_native_name": "Saved jobs; review their frozen settings before starting", "app_pid": 7400, "dialog_hwnd": 655440}, {"control": "outputs", "hwnd": 66156, "expected_wx_name": "Outputs accepted after receipt and byte verification", "expected_native_name": "Verified outputs", "app_pid": 7400, "dialog_hwnd": 655440}], "tab_observations": [{"control": "manifest", "hwnd": 393280, "app_pid": 7400, "dialog_hwnd": 655440, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "runtime_identity", "hwnd": 327958, "app_pid": 7400, "dialog_hwnd": 655440, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "source_list", "hwnd": 131478, "app_pid": 7400, "dialog_hwnd": 655440, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "jobs_list", "hwnd": 66152, "app_pid": 7400, "dialog_hwnd": 655440, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "outputs", "hwnd": 66156, "app_pid": 7400, "dialog_hwnd": 655440, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}], "window_mode": "modal", "provider_helper_sha256": "516a23ce05dca19106bd323db6b56a455e9f9844e23f3e134369221eca86618e", "native_keyboard": "PASS", "native_provider_names": "PASS", "ui_language": "en", "values_before": {"manifest": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-native-transcription-oy30hld1\\synthetic-runtime.json", "runtime_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}, "client_interpreter": {"executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\scripts\\python.exe", "base_executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime\\python.exe", "prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv", "base_prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime"}, "client_pid": 3536, "client_exit": 0, "client_stdout": "{\"client_pid\": 3536, \"interpreter\": {\"executable\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\.venv\\\\scripts\\\\python.exe\", \"base_executable\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\runtime\\\\python.exe\", \"prefix\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\.venv\", \"base_prefix\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\runtime\"}, \"rows\": [{\"control\": \"manifest\", \"hwnd\": 393280, \"expected_wx_name\": \"Explicitly selected local runtime manifest\", \"expected_native_name\": \"Explicitly selected local runtime manifest\", \"app_pid\": 7400, \"dialog_hwnd\": 655440, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Explicitly selected local runtime manifest\", \"role\": 50004, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Explicitly selected local runtime manifest\", \"role\": 42, \"state\": 1048640}}, {\"control\": \"runtime_identity\", \"hwnd\": 327958, \"expected_wx_name\": \"Prepared runtime identity; exact match required at Start\", \"expected_native_name\": \"Prepared runtime identity; exact match required at Start\", \"app_pid\": 7400, \"dialog_hwnd\": 655440, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Prepared runtime identity; exact match required at Start\", \"role\": 50004, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Prepared runtime identity; exact match required at Start\", \"role\": 42, \"state\": 1048640}}, {\"control\": \"source_list\", \"hwnd\": 131478, \"expected_wx_name\": \"Selected sources; prepared jobs show retained relative input names\", \"expected_native_name\": \"Selected sources; prepared jobs show retained relative input names\", \"app_pid\": 7400, \"dialog_hwnd\": 655440, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Selected sources; prepared jobs show retained relative input names\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Selected sources; prepared jobs show retained relative input names\", \"role\": 33, \"state\": 1048576}}, {\"control\": \"jobs_list\", \"hwnd\": 66152, \"expected_wx_name\": \"Saved local transcription jobs\", \"expected_native_name\": \"Saved jobs; review their frozen settings before starting\", \"app_pid\": 7400, \"dialog_hwnd\": 655440, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Saved jobs; review their frozen settings before starting\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Saved jobs; review their frozen settings before starting\", \"role\": 33, \"state\": 1048576}}, {\"control\": \"outputs\", \"hwnd\": 66156, \"expected_wx_name\": \"Outputs accepted after receipt and byte verification\", \"expected_native_name\": \"Verified outputs\", \"app_pid\": 7400, \"dialog_hwnd\": 655440, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Verified outputs\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": true}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Verified outputs\", \"role\": 33, \"state\": 1048580}}], \"initialization_errors\": {}}\r\n", "client_stderr": "", "provider_response": {"client_pid": 3536, "interpreter": {"executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\scripts\\python.exe", "base_executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime\\python.exe", "prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv", "base_prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime"}, "rows": [{"control": "manifest", "hwnd": 393280, "expected_wx_name": "Explicitly selected local runtime manifest", "expected_native_name": "Explicitly selected local runtime manifest", "app_pid": 7400, "dialog_hwnd": 655440, "uia": {"result": "OBSERVED", "name": "Explicitly selected local runtime manifest", "role": 50004, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Explicitly selected local runtime manifest", "role": 42, "state": 1048640}}, {"control": "runtime_identity", "hwnd": 327958, "expected_wx_name": "Prepared runtime identity; exact match required at Start", "expected_native_name": "Prepared runtime identity; exact match required at Start", "app_pid": 7400, "dialog_hwnd": 655440, "uia": {"result": "OBSERVED", "name": "Prepared runtime identity; exact match required at Start", "role": 50004, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Prepared runtime identity; exact match required at Start", "role": 42, "state": 1048640}}, {"control": "source_list", "hwnd": 131478, "expected_wx_name": "Selected sources; prepared jobs show retained relative input names", "expected_native_name": "Selected sources; prepared jobs show retained relative input names", "app_pid": 7400, "dialog_hwnd": 655440, "uia": {"result": "OBSERVED", "name": "Selected sources; prepared jobs show retained relative input names", "role": 50008, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Selected sources; prepared jobs show retained relative input names", "role": 33, "state": 1048576}}, {"control": "jobs_list", "hwnd": 66152, "expected_wx_name": "Saved local transcription jobs", "expected_native_name": "Saved jobs; review their frozen settings before starting", "app_pid": 7400, "dialog_hwnd": 655440, "uia": {"result": "OBSERVED", "name": "Saved jobs; review their frozen settings before starting", "role": 50008, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Saved jobs; review their frozen settings before starting", "role": 33, "state": 1048576}}, {"control": "outputs", "hwnd": 66156, "expected_wx_name": "Outputs accepted after receipt and byte verification", "expected_native_name": "Verified outputs", "app_pid": 7400, "dialog_hwnd": 655440, "uia": {"result": "OBSERVED", "name": "Verified outputs", "role": 50008, "enabled": true, "focusable": true, "has_focus": true}, "msaa": {"result": "OBSERVED", "name": "Verified outputs", "role": 33, "state": 1048580}}], "initialization_errors": {}}, "values_after": {"manifest": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-native-transcription-oy30hld1\\synthetic-runtime.json", "runtime_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}, {"status": "PASS", "targets": [{"control": "manifest", "hwnd": 131718, "expected_wx_name": "Вибраний маніфест локального середовища", "expected_native_name": "Вибраний маніфест локального середовища", "app_pid": 7400, "dialog_hwnd": 720976}, {"control": "runtime_identity", "hwnd": 131714, "expected_wx_name": "Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг", "expected_native_name": "Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг", "app_pid": 7400, "dialog_hwnd": 720976}, {"control": "source_list", "hwnd": 131698, "expected_wx_name": "Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів", "expected_native_name": "Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів", "app_pid": 7400, "dialog_hwnd": 720976}, {"control": "jobs_list", "hwnd": 196998, "expected_wx_name": "Збережені завдання локального розпізнавання", "expected_native_name": "Збережені завдання; перед запуском перегляньте зафіксовані налаштування", "app_pid": 7400, "dialog_hwnd": 720976}, {"control": "outputs", "hwnd": 197006, "expected_wx_name": "Результати, підтверджені перевіркою квитанції та байтів", "expected_native_name": "Перевірені результати", "app_pid": 7400, "dialog_hwnd": 720976}], "tab_observations": [{"control": "manifest", "hwnd": 131718, "app_pid": 7400, "dialog_hwnd": 720976, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "runtime_identity", "hwnd": 131714, "app_pid": 7400, "dialog_hwnd": 720976, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "source_list", "hwnd": 131698, "app_pid": 7400, "dialog_hwnd": 720976, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "jobs_list", "hwnd": 196998, "app_pid": 7400, "dialog_hwnd": 720976, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "outputs", "hwnd": 197006, "app_pid": 7400, "dialog_hwnd": 720976, "navigation": "native Tab", "native_focus": "PASS", "foreground_owner": "PASS"}], "window_mode": "modal", "provider_helper_sha256": "516a23ce05dca19106bd323db6b56a455e9f9844e23f3e134369221eca86618e", "native_keyboard": "PASS", "native_provider_names": "PASS", "ui_language": "uk", "values_before": {"manifest": "", "runtime_identity": ""}, "client_interpreter": {"executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\scripts\\python.exe", "base_executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime\\python.exe", "prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv", "base_prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime"}, "client_pid": 8096, "client_exit": 0, "client_stdout": "{\"client_pid\": 8096, \"interpreter\": {\"executable\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\.venv\\\\scripts\\\\python.exe\", \"base_executable\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\runtime\\\\python.exe\", \"prefix\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\.venv\", \"base_prefix\": \"d:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\prepared\\\\runtime\"}, \"rows\": [{\"control\": \"manifest\", \"hwnd\": 131718, \"expected_wx_name\": \"Вибраний маніфест локального середовища\", \"expected_native_name\": \"Вибраний маніфест локального середовища\", \"app_pid\": 7400, \"dialog_hwnd\": 720976, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Вибраний маніфест локального середовища\", \"role\": 50004, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Вибраний маніфест локального середовища\", \"role\": 42, \"state\": 1048640}}, {\"control\": \"runtime_identity\", \"hwnd\": 131714, \"expected_wx_name\": \"Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг\", \"expected_native_name\": \"Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг\", \"app_pid\": 7400, \"dialog_hwnd\": 720976, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг\", \"role\": 50004, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг\", \"role\": 42, \"state\": 1048640}}, {\"control\": \"source_list\", \"hwnd\": 131698, \"expected_wx_name\": \"Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів\", \"expected_native_name\": \"Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів\", \"app_pid\": 7400, \"dialog_hwnd\": 720976, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів\", \"role\": 33, \"state\": 1048576}}, {\"control\": \"jobs_list\", \"hwnd\": 196998, \"expected_wx_name\": \"Збережені завдання локального розпізнавання\", \"expected_native_name\": \"Збережені завдання; перед запуском перегляньте зафіксовані налаштування\", \"app_pid\": 7400, \"dialog_hwnd\": 720976, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Збережені завдання; перед запуском перегляньте зафіксовані налаштування\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Збережені завдання; перед запуском перегляньте зафіксовані налаштування\", \"role\": 33, \"state\": 1048576}}, {\"control\": \"outputs\", \"hwnd\": 197006, \"expected_wx_name\": \"Результати, підтверджені перевіркою квитанції та байтів\", \"expected_native_name\": \"Перевірені результати\", \"app_pid\": 7400, \"dialog_hwnd\": 720976, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Перевірені результати\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": true}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Перевірені результати\", \"role\": 33, \"state\": 1048580}}], \"initialization_errors\": {}}\r\n", "client_stderr": "", "provider_response": {"client_pid": 8096, "interpreter": {"executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\scripts\\python.exe", "base_executable": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime\\python.exe", "prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv", "base_prefix": "d:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime"}, "rows": [{"control": "manifest", "hwnd": 131718, "expected_wx_name": "Вибраний маніфест локального середовища", "expected_native_name": "Вибраний маніфест локального середовища", "app_pid": 7400, "dialog_hwnd": 720976, "uia": {"result": "OBSERVED", "name": "Вибраний маніфест локального середовища", "role": 50004, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Вибраний маніфест локального середовища", "role": 42, "state": 1048640}}, {"control": "runtime_identity", "hwnd": 131714, "expected_wx_name": "Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг", "expected_native_name": "Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг", "app_pid": 7400, "dialog_hwnd": 720976, "uia": {"result": "OBSERVED", "name": "Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг", "role": 50004, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Ідентифікатор підготовленого середовища; перед запуском потрібен точний збіг", "role": 42, "state": 1048640}}, {"control": "source_list", "hwnd": 131698, "expected_wx_name": "Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів", "expected_native_name": "Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів", "app_pid": 7400, "dialog_hwnd": 720976, "uia": {"result": "OBSERVED", "name": "Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів", "role": 50008, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів", "role": 33, "state": 1048576}}, {"control": "jobs_list", "hwnd": 196998, "expected_wx_name": "Збережені завдання локального розпізнавання", "expected_native_name": "Збережені завдання; перед запуском перегляньте зафіксовані налаштування", "app_pid": 7400, "dialog_hwnd": 720976, "uia": {"result": "OBSERVED", "name": "Збережені завдання; перед запуском перегляньте зафіксовані налаштування", "role": 50008, "enabled": true, "focusable": true, "has_focus": false}, "msaa": {"result": "OBSERVED", "name": "Збережені завдання; перед запуском перегляньте зафіксовані налаштування", "role": 33, "state": 1048576}}, {"control": "outputs", "hwnd": 197006, "expected_wx_name": "Результати, підтверджені перевіркою квитанції та байтів", "expected_native_name": "Перевірені результати", "app_pid": 7400, "dialog_hwnd": 720976, "uia": {"result": "OBSERVED", "name": "Перевірені результати", "role": 50008, "enabled": true, "focusable": true, "has_focus": true}, "msaa": {"result": "OBSERVED", "name": "Перевірені результати", "role": 33, "state": 1048580}}], "initialization_errors": {}}, "values_after": {"manifest": "", "runtime_identity": ""}}], "inference": "NOT_RUN", "nvda": "NOT_RUN", "mode": "installed", "scope": "Actual English and Ukrainian Windows transcription and timed-subtitle controls and lifecycle with public synthetic fixtures."}
+2026-12-03T15:43:54.0507163Z {"status": "PREPARED", "source_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff", "nvda_generated_speech": "NOT_RUN", "native_keyboard": "NOT_RUN", "synthesizer": "silence (dedicated temporary profile)", "audio_listening": "NOT_RUN", "human_nvda_acceptance": "NOT_RUN", "physical_keyboard": "NOT_RUN", "braille": "NOT_RUN", "manifest_sha256": "9ceb5f9b78152e8e06e60f4448eda7f6bcd78da7d86b780eafb518cbf5c5a4e5", "interpreter": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Scripts\\python.exe", "nvda": {"version": "2026.3.2", "tag": "release-2026.3.2", "source_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42", "filename": "nvda_2026.3.2.exe", "url": "https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe", "bytes": 70215952, "sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e"}, "probe_sha256": "1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725", "executables": ["D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\l10nUtil.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\lib\\2026.3.2\\arm64\\nvdaHelperRemoteLoader.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\lib\\2026.3.2\\x86\\nvdaHelperRemoteLoader.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\lib\\2026.3.2\\x86\\synthDriverHost-runtime\\nvda_synthDriverHost.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\miscDeps\\tools\\msgfmt.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda_noUIAccess.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda_slave.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda_uiAccess.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\uninstall.exe"], "installer": "D:\\a\\_temp\\native-preinstall-acceptance\\nvda_2026.3.2.exe", "private_profile": "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\profile", "logs": {"prepare-nvda.log": {"path": "ci-results\\native-gate-nvda-prepare-prepare-nvda.log", "bytes": 5886, "sha256": "49744d7eea037cf9f2844bd44b41b620795d3df48533995b11834981895f8c8b"}, "prepare-process.log": {"path": "ci-results\\native-gate-nvda-prepare-prepare-process.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}}}
+2026-12-03T15:44:05.9634160Z {"status": "PASS", "source_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff", "nvda_generated_speech": "PASS", "native_keyboard": "PASS", "synthesizer": "silence (dedicated temporary profile)", "audio_listening": "NOT_RUN", "human_nvda_acceptance": "NOT_RUN", "physical_keyboard": "NOT_RUN", "braille": "NOT_RUN", "manifest_sha256": "9ceb5f9b78152e8e06e60f4448eda7f6bcd78da7d86b780eafb518cbf5c5a4e5", "interpreter": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Scripts\\python.exe", "nvda": {"version": "2026.3.2", "tag": "release-2026.3.2", "source_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42", "filename": "nvda_2026.3.2.exe", "url": "https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe", "bytes": 70215952, "sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e"}, "probe_sha256": "1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725", "nvda_pid": 8148, "observations": [{"control": "library", "expected_name": "Бібліотека й тема дослідження", "navigation": "initial focus", "query": "NVDA+Tab", "speech": ["Бібліотека й тема дослідження комбінований список у фокусі згорнуто"], "log_start": 6671, "log_end": 7019, "hwnd": 459154, "app_pid": 4336, "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "open", "expected_name": "Відкрити вибрану бібліотеку або тему", "navigation": "Tab", "query": "NVDA+Tab", "speech": ["Відкрити вибрану бібліотеку або тему кнопка у фокусі"], "log_start": 7344, "log_end": 7660, "hwnd": 852048, "app_pid": 4336, "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "refresh", "expected_name": "Оновити бібліотеки й теми", "navigation": "Tab", "query": "NVDA+Tab", "speech": ["Оновити бібліотеки й теми кнопка у фокусі"], "log_start": 7964, "log_end": 8259, "hwnd": 262858, "app_pid": 4336, "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "status", "expected_name": "Стан операцій бібліотеки", "navigation": "Tab", "query": "NVDA+Tab", "speech": ["Стан операцій бібліотеки редактор у фокусі лише для читання багаторядковий Вітаємо! Щоб почати, виберіть «Бібліотека», потім «Нова бібліотека». Ваші книжки залишаються на цьому комп’ютері."], "log_start": 8845, "log_end": 9422, "hwnd": 262854, "app_pid": 4336, "native_focus": "PASS", "foreground_owner": "PASS"}, {"control": "refresh_return", "expected_name": "Оновити бібліотеки й теми", "navigation": "Shift+Tab", "query": "NVDA+Tab", "speech": ["Оновити бібліотеки й теми кнопка у фокусі"], "log_start": 10201, "log_end": 10496, "hwnd": 262858, "app_pid": 4336, "native_focus": "PASS", "foreground_owner": "PASS"}], "window": {"hwnd": 393674, "owner_pid": 4336, "title": "Резонанс"}, "installed_modules": 267, "native_application": "PASS", "sqlite_integrity": "PASS", "owned_process_cleanup": "PASS", "portable_executables": ["D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\l10nUtil.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\lib\\2026.3.2\\arm64\\nvdaHelperRemoteLoader.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\lib\\2026.3.2\\x86\\nvdaHelperRemoteLoader.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\lib\\2026.3.2\\x86\\synthDriverHost-runtime\\nvda_synthDriverHost.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\miscDeps\\tools\\msgfmt.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda_noUIAccess.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda_slave.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\nvda_uiAccess.exe", "D:\\a\\_temp\\native-preinstall-acceptance\\nvda-private-qualification\\portable\\uninstall.exe"], "logs": {"prepare-nvda.log": {"path": "ci-results\\native-gate-nvda-prepare-nvda.log", "bytes": 5886, "sha256": "49744d7eea037cf9f2844bd44b41b620795d3df48533995b11834981895f8c8b"}, "prepare-process.log": {"path": "ci-results\\native-gate-nvda-prepare-process.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "nvda.log": {"path": "ci-results\\native-gate-nvda-nvda.log", "bytes": 10935, "sha256": "1c41fca44baedfe895a2dd330baa17e95ede5a32c072f640768d6411e094b8f0"}, "nvda-process.log": {"path": "ci-results\\native-gate-nvda-nvda-process.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "application-process.log": {"path": "ci-results\\native-gate-nvda-application-process.log", "bytes": 3246, "sha256": "91df43524772267bbc54a9c5ccc83f3478a546e78492f8d1a78ac6d7418db1e0"}}}
+2026-12-03T15:44:08.6153157Z {"status": "PASS", "language": "en", "checks": ["new reference starts with title keyboard focus", "publication edition has its localized native accessible name", "publication edition follows its associated native static label", "From book copies the explicitly selected publication edition", "changing the local source link keeps publication text independent", "native edition control accepts keyboard focus", "Shift+Tab reaches publication year", "Tab returns to publication edition", "invalid save keeps edition and notes with focus on readable status", "asynchronous save prevents conflicting edition edits", "native dialog finished with an explicit successful save", "real native form saved publication edition and independent source link", "native Save ran outside the wx UI thread", "reopened native editor restores publication edition and personal notes", "declined discard retains the edited edition and readable status focus", "native dialog finished with an explicit successful save", "updated publication edition survives application reopen", "reference details and list distinguish publication edition in selected language", "native import opens with focus on selectable references", "preview list distinguishes publications that have the same title", "native selection presents exact publication edition without moving focus", "viewing import metadata saves no reference", "native dialog finished with an explicit successful save", "only the explicitly checked edition is imported without a source link", "text export retains public edition and excludes private notes", "ris export retains public edition and excludes private notes", "bibtex export retains public edition and excludes private notes", "csl-json export retains public edition and excludes private notes", "csv export retains public edition and excludes private notes", "all original catalog metadata remains unchanged", "all retained original source bytes remain unchanged"], "errors": [], "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator", "native_events": "Production button/list handlers via native command events", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "installed_package": "PASS", "package_origins": {"carr_library": {"path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\__init__.py", "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"}, "carr_library.application": {"path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\application.py", "sha256": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b"}, "carr_library.ui.academic_library_dialog": {"path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\carr_library\\ui\\academic_library_dialog.py", "sha256": "af9694c26f620a054fe7d86747cee4dfa73a0d66ef6859511467d3a8c9b6a4b7"}, "bootstrap": {"path": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Lib\\site-packages\\bootstrap\\__init__.py", "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"}}, "source_sha256": {"academic_library_dialog": "af9694c26f620a054fe7d86747cee4dfa73a0d66ef6859511467d3a8c9b6a4b7"}}
+2026-12-03T15:44:08.6987367Z PASS: exact installed research bytes remained unchanged before and after native execution.
+2026-12-03T15:44:13.7142063Z PASS: native accelerator opens the production Search Center
+2026-12-03T15:44:14.2092975Z PASS: the current library alone starts checked
+2026-12-03T15:44:15.5405796Z PASS: details contain the exact immutable quotation
+2026-12-03T15:44:15.5406803Z PASS: source details are native read-only text
+2026-12-03T15:44:17.9670579Z PASS: original context is unmodified and read-only
+2026-12-03T15:44:18.7173761Z PASS: three Tab keys reach the verified quotation action
+2026-12-03T15:44:23.3551314Z {"status": "FAIL", "checks": 49, "failures": ["Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 614, in step\n    predicate, label, seconds = next(driver)\n                                ^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 529, in sequence\n    check(\"native copy publishes the exact source quotation\",\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 269, in check\n    raise AssertionError(name)\nAssertionError: native copy publishes the exact source quotation\n"], "report": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\application\\carr-library\\ci-results\\native-gate-nvda-research-en\\result.json"}
+2026-12-03T15:44:25.5202167Z ##[error]Process completed with exit code 1.
+2026-12-03T15:44:25.5384074Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T15:44:25.5384611Z with:
+2026-12-03T15:44:25.5384944Z   name: resonance-native-accessibility-722c2c0-47140905631-1
+2026-12-03T15:44:25.5385379Z   path: application/carr-library/ci-results/
+2026-12-03T15:44:25.5385711Z   if-no-files-found: error
+2026-12-03T15:44:25.5385980Z   retention-days: 7
+2026-12-03T15:44:25.5386228Z   compression-level: 6
+2026-12-03T15:44:25.5386488Z   overwrite: false
+2026-12-03T15:44:25.5386740Z   include-hidden-files: false
+2026-12-03T15:44:25.5387014Z   archive: true
+2026-12-03T15:44:25.5387239Z env:
+2026-12-03T15:44:25.5387463Z   PYTHONUTF8: 1
+2026-12-03T15:44:25.5387703Z   PYTHONUNBUFFERED: 1
+2026-12-03T15:44:25.5388001Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:44:25.5388306Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:44:25.5388568Z   OMP_NUM_THREADS: 1
+2026-12-03T15:44:25.5388813Z   MKL_NUM_THREADS: 1
+2026-12-03T15:44:25.5389121Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:44:25.5389373Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:44:25.5389654Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T15:44:25.5389944Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T15:44:25.5390193Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:44:25.5390437Z   DO_NOT_TRACK: 1
+2026-12-03T15:44:25.5390686Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T15:44:25.5391109Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:44:25.5391588Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T15:44:25.5392066Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:44:25.5392532Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:44:25.5392965Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T15:44:25.5393594Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T15:44:25.5393957Z ##[endgroup]
+2026-12-03T15:44:25.7278043Z With the provided path, there will be 41 files uploaded
+2026-12-03T15:44:25.7283452Z Artifact name is valid!
+2026-12-03T15:44:25.7284918Z Root directory input is valid!
+2026-12-03T15:44:26.0994674Z Uploading artifact: resonance-native-accessibility-722c2c0-47140905631-1.zip
+2026-12-03T15:44:26.1030306Z Beginning upload of artifact content to blob storage
+2026-12-03T15:44:26.5664105Z Uploaded bytes 170627
+2026-12-03T15:44:26.6272361Z Finished uploading artifact content to blob storage!
+2026-12-03T15:44:26.6273301Z SHA256 digest of uploaded artifact is e86d1c9ae29aca5b115af7d59962f419999b3964947e9e70d6e62495d67fe8a9
+2026-12-03T15:44:26.6274904Z Finalizing artifact upload
+2026-12-03T15:44:27.1348489Z Artifact resonance-native-accessibility-722c2c0-47140905631-1 successfully finalized. Artifact ID 15744272783
+2026-12-03T15:44:27.1349716Z Artifact resonance-native-accessibility-722c2c0-47140905631-1 has been successfully uploaded! Final size is 170627 bytes. Artifact ID is 15744272783
+2026-12-03T15:44:27.1357099Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47140905631/artifacts/15744272783
+2026-12-03T15:44:27.1717924Z Post job cleanup.
+2026-12-03T15:44:27.3540897Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T15:44:27.3825606Z git version 2.56.1.windows.1
+2026-12-03T15:44:27.3888207Z Temporarily overriding HOME='D:\a\_temp\b3a5bb28-920d-4d5a-ab92-b3528a66ca44' before making global git config changes
+2026-12-03T15:44:27.3889543Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:44:27.3900325Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T15:44:27.4209367Z Removing SSH command configuration
+2026-12-03T15:44:27.4220941Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:44:27.4528974Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T15:44:27.9156149Z Removing HTTP extra header
+2026-12-03T15:44:27.9166459Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:44:27.9471327Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T15:44:28.4346205Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:44:28.4346836Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:44:28.4656343Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T15:44:28.9625346Z Post job cleanup.
+2026-12-03T15:44:29.1437321Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T15:44:29.1713114Z git version 2.56.1.windows.1
+2026-12-03T15:44:29.1768921Z Temporarily overriding HOME='D:\a\_temp\2bbb1cc1-4d4d-418a-9e98-a7b87d781667' before making global git config changes
+2026-12-03T15:44:29.1770146Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:44:29.1779769Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T15:44:29.2071200Z Removing SSH command configuration
+2026-12-03T15:44:29.2081889Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:44:29.2383134Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T15:44:29.7033662Z Removing HTTP extra header
+2026-12-03T15:44:29.7041925Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:44:29.7351463Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T15:44:30.2173792Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:44:30.2184770Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:44:30.2479868Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T15:44:30.7207513Z Cleaning up orphan processes
+2026-12-03T15:44:30.7507408Z Terminate orphan process: pid (7932) (dllhost)

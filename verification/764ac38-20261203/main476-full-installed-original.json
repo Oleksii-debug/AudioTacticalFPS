@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "INTEGRATED_INSTALLED_WORKFLOWS_PASS_POSTRUN_SEAL_FAILURE",
+  "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "run_id": 47122665218,
+  "job_id": 144310516813,
+  "original_log_blob": "464c57f7515a576e8a45cb670d82f44863cd26f7",
+  "actual_results": {
+    "integrated_source_workflows": "PASS",
+    "complete55_bundle_build": "PASS",
+    "offline_installation": "PASS",
+    "sealed_bundle_before_bulk_workflows": "PASS at2026-12-03T14:59:25.5045108Z",
+    "installed_bulk_workflows": {
+      "passed": 6345,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2245.65
+    },
+    "private_native_dll_paths": "PASS",
+    "post_run_seal": "FAIL"
+  },
+  "failure": {
+    "file": "runtime/Lib/__pycache__/__future__.cpython-311.pyc",
+    "kind": "bundle checksum failed",
+    "time": "2026-12-03T15:36:54Z"
+  },
+  "following_gates": "Standard Setup, full transfer preparation, later integrated NVDA and final delivery were NOT_RUN.",
+  "retained_artifact": {
+    "id": 15745396032,
+    "bytes": 49718847,
+    "sha256": "e8885e2528faa7402678794d76aefa02babad019a72de5ffe299741c018ea6e3",
+    "files_uploaded": 401
+  },
+  "investigation": "Every direct sealed-runtime call in the full-bundle PowerShell has -I -B; mutation begins only inside installed bulk workflows. Child interpreter candidates are being inspected without weakening the seal or altering original evidence."
+}

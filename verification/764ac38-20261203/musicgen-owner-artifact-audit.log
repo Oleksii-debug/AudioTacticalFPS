@@ -1,0 +1,331 @@
+﻿2026-12-03T16:10:12.2768185Z Current runner version: '2.338.2'
+2026-12-03T16:10:12.2807538Z ##[group]Runner Image Provisioner
+2026-12-03T16:10:12.2809058Z Hosted Compute Agent
+2026-12-03T16:10:12.2810104Z Version: 20261111.635
+2026-12-03T16:10:12.2811193Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T16:10:12.2812692Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T16:10:12.2813979Z Worker ID: {a3a6d699-4d3c-43f8-85e6-0a0b3449777e}
+2026-12-03T16:10:12.2815673Z Region: eastus
+2026-12-03T16:10:12.2816763Z Cloud: Azure
+2026-12-03T16:10:12.2817683Z ##[endgroup]
+2026-12-03T16:10:12.2820191Z ##[group]Operating System
+2026-12-03T16:10:12.2821316Z Ubuntu
+2026-12-03T16:10:12.2822331Z 24.04.5
+2026-12-03T16:10:12.2823261Z LTS
+2026-12-03T16:10:12.2824304Z ##[endgroup]
+2026-12-03T16:10:12.2825652Z ##[group]Runner Image
+2026-12-03T16:10:12.2826743Z Image: ubuntu-24.04
+2026-12-03T16:10:12.2827869Z Version: 20261129.29.1
+2026-12-03T16:10:12.2830211Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T16:10:12.2833262Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T16:10:12.2835044Z ##[endgroup]
+2026-12-03T16:10:12.2837404Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T16:10:12.2840432Z Actions: read
+2026-12-03T16:10:12.2841525Z Metadata: read
+2026-12-03T16:10:12.2842523Z ##[endgroup]
+2026-12-03T16:10:12.2846251Z Secret source: Actions
+2026-12-03T16:10:12.2848103Z Cache mode: write
+2026-12-03T16:10:12.2849317Z Prepare workflow directory
+2026-12-03T16:10:12.3355937Z Prepare all required actions
+2026-12-03T16:10:12.3534173Z Complete job name: inspect
+2026-12-03T16:10:12.5040885Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-03T16:10:12.5043113Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-03T16:10:12.5043816Z [36;1mimport hashlib[0m
+2026-12-03T16:10:12.5044421Z [36;1mimport io[0m
+2026-12-03T16:10:12.5045079Z [36;1mimport json[0m
+2026-12-03T16:10:12.5046277Z [36;1mimport math[0m
+2026-12-03T16:10:12.5047012Z [36;1mimport os[0m
+2026-12-03T16:10:12.5047859Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-03T16:10:12.5048670Z [36;1mimport stat[0m
+2026-12-03T16:10:12.5049454Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-03T16:10:12.5050422Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-03T16:10:12.5154843Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-03T16:10:12.5156918Z [36;1mimport zipfile[0m
+2026-12-03T16:10:12.5157778Z [36;1m[0m
+2026-12-03T16:10:12.5159204Z [36;1mREPOSITORY = "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension"[0m
+2026-12-03T16:10:12.5160997Z [36;1mARTIFACT_ID = 15743379666[0m
+2026-12-03T16:10:12.5161981Z [36;1mEXPECTED_SIZE = 302661[0m
+2026-12-03T16:10:12.5162842Z [36;1mEXPECTED_SHA = "28fa8835096859c7b19292d691284f6b5abc99b638368cea63d741d02851c56e"[0m
+2026-12-03T16:10:12.5163874Z [36;1mQUALIFICATION = "a12204f96acc38b921de5713476041a1f0e48c04"[0m
+2026-12-03T16:10:12.5164767Z [36;1mAPPLICATION = "47616c6d0940060fe7286db22a475fbfc279778b"[0m
+2026-12-03T16:10:12.5165962Z [36;1mAPP_TREE = "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142"[0m
+2026-12-03T16:10:12.5166992Z [36;1mCONSUMER_SHA = "04e9dc93cee9023ce706413aee825eb7a0e8171bf8c55a0053d00d5691b6a210"[0m
+2026-12-03T16:10:12.5168141Z [36;1mKIT_SHA = "a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb"[0m
+2026-12-03T16:10:12.5168990Z [36;1mKIT_BYTES = 760269278[0m
+2026-12-03T16:10:12.5169813Z [36;1mKIT_MANIFEST_SHA = "b3ba0352cbf80ce1bc5646f0018fd1bd9c43856d6ecee525ca204781b36b8810"[0m
+2026-12-03T16:10:12.5170725Z [36;1mEXPECTED_ASSETS = [[0m
+2026-12-03T16:10:12.5171467Z [36;1m    {"id": 827850586, "name": "Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip",[0m
+2026-12-03T16:10:12.5172294Z [36;1m     "bytes": KIT_BYTES, "sha256": KIT_SHA},[0m
+2026-12-03T16:10:12.5173046Z [36;1m    {"id": 827852768, "name": "Resonance_MusicGen_START_UK_EN.txt",[0m
+2026-12-03T16:10:12.5174098Z [36;1m     "bytes": 7363, "sha256": "cdbba727ddee577e51fe541fa3135963949eb53ec21e7e640d217fc04f4a5e09"},[0m
+2026-12-03T16:10:12.5175954Z [36;1m    {"id": 827853081, "name": "Resonance_MusicGen_Owner_Qualification_47616c6.json",[0m
+2026-12-03T16:10:12.5177098Z [36;1m     "bytes": 17839, "sha256": "aec536da9e5191124a90992441c642d40fb7f87ff53ed17359c2f0ad32fd9958"},[0m
+2026-12-03T16:10:12.5177991Z [36;1m][0m
+2026-12-03T16:10:12.5178560Z [36;1m[0m
+2026-12-03T16:10:12.5178995Z [36;1mdef require(value, message):[0m
+2026-12-03T16:10:12.5179558Z [36;1m    if not value:[0m
+2026-12-03T16:10:12.5180094Z [36;1m        raise RuntimeError(message)[0m
+2026-12-03T16:10:12.5180685Z [36;1m[0m
+2026-12-03T16:10:12.5181172Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-03T16:10:12.5181991Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-03T16:10:12.5182730Z [36;1m        return None[0m
+2026-12-03T16:10:12.5183215Z [36;1m[0m
+2026-12-03T16:10:12.5183639Z [36;1mdef unique(pairs):[0m
+2026-12-03T16:10:12.5184174Z [36;1m    result = {}[0m
+2026-12-03T16:10:12.5184698Z [36;1m    for key, value in pairs:[0m
+2026-12-03T16:10:12.5185780Z [36;1m        require(key not in result, "Duplicate JSON field in the original receipt.")[0m
+2026-12-03T16:10:12.5186609Z [36;1m        result[key] = value[0m
+2026-12-03T16:10:12.5187158Z [36;1m    return result[0m
+2026-12-03T16:10:12.5187648Z [36;1m[0m
+2026-12-03T16:10:12.5188088Z [36;1mdef bad_constant(value):[0m
+2026-12-03T16:10:12.5188816Z [36;1m    raise ValueError("Nonfinite JSON value in the original receipt.")[0m
+2026-12-03T16:10:12.5189557Z [36;1m[0m
+2026-12-03T16:10:12.5190258Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-03T16:10:12.5190914Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-03T16:10:12.5191572Z [36;1mrequest = Request([0m
+2026-12-03T16:10:12.5192323Z [36;1m    "https://api.github.com/repos/" + REPOSITORY + "/actions/artifacts/"[0m
+2026-12-03T16:10:12.5193102Z [36;1m    + str(ARTIFACT_ID) + "/zip",[0m
+2026-12-03T16:10:12.5193991Z [36;1m    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-03T16:10:12.5195202Z [36;1m             "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-MusicGen-evidence-inspection"})[0m
+2026-12-03T16:10:12.5196253Z [36;1mresponse = None[0m
+2026-12-03T16:10:12.5196735Z [36;1mtry:[0m
+2026-12-03T16:10:12.5197258Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-03T16:10:12.5197914Z [36;1mexcept HTTPError as error:[0m
+2026-12-03T16:10:12.5198471Z [36;1m    if error.code != 302:[0m
+2026-12-03T16:10:12.5199036Z [36;1m        error.close()[0m
+2026-12-03T16:10:12.5199903Z [36;1m        raise RuntimeError("The GitHub artifact API did not return the expected download.") from None[0m
+2026-12-03T16:10:12.5200896Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-03T16:10:12.5201545Z [36;1m    error.close()[0m
+2026-12-03T16:10:12.5202072Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-03T16:10:12.5202889Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-03T16:10:12.5203813Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-03T16:10:12.5204649Z [36;1m            "The artifact redirect is not an ordinary HTTPS download.")[0m
+2026-12-03T16:10:12.5205921Z [36;1m    request = Request(location, headers={"User-Agent": "Resonance-MusicGen-evidence-inspection"})[0m
+2026-12-03T16:10:12.5206844Z [36;1m    try:[0m
+2026-12-03T16:10:12.5207379Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-03T16:10:12.5208106Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-03T16:10:12.5209047Z [36;1m        raise RuntimeError("The original artifact object could not be retrieved.") from None[0m
+2026-12-03T16:10:12.5209967Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-03T16:10:12.5210800Z [36;1m    raise RuntimeError("The GitHub artifact API could not be reached.") from None[0m
+2026-12-03T16:10:12.5211880Z [36;1mfinally:[0m
+2026-12-03T16:10:12.5212329Z [36;1m    del token[0m
+2026-12-03T16:10:12.5212852Z [36;1mtry:[0m
+2026-12-03T16:10:12.5213297Z [36;1m    with response:[0m
+2026-12-03T16:10:12.5213867Z [36;1m        raw = response.read(EXPECTED_SIZE + 1)[0m
+2026-12-03T16:10:12.5214516Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-03T16:10:12.5215502Z [36;1m    raise RuntimeError("The original artifact download did not complete.") from None[0m
+2026-12-03T16:10:12.5216628Z [36;1mrequire(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,[0m
+2026-12-03T16:10:12.5217716Z [36;1m        "The original artifact bytes differ from the successful owner delivery.")[0m
+2026-12-03T16:10:12.5218502Z [36;1m[0m
+2026-12-03T16:10:12.5219029Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-03T16:10:12.5219716Z [36;1m    entries = archive.infolist()[0m
+2026-12-03T16:10:12.5220353Z [36;1m    names = [row.filename for row in entries][0m
+2026-12-03T16:10:12.5221144Z [36;1m    require(0 < len(entries) <= 4096 and len(set(names)) == len(names),[0m
+2026-12-03T16:10:12.5222058Z [36;1m            "The original evidence inventory is duplicate or unbounded.")[0m
+2026-12-03T16:10:12.5222950Z [36;1m    require(sum(row.file_size for row in entries) <= 64 * 1024**2,[0m
+2026-12-03T16:10:12.5223801Z [36;1m            "The evidence exceeds its read-only inspection bound.")[0m
+2026-12-03T16:10:12.5224514Z [36;1m    files, contents = {}, {}[0m
+2026-12-03T16:10:12.5225129Z [36;1m    for entry in entries:[0m
+2026-12-03T16:10:12.5226267Z [36;1m        parts = entry.filename.rstrip("/").split("/")[0m
+2026-12-03T16:10:12.5227015Z [36;1m        name = PurePosixPath(entry.filename)[0m
+2026-12-03T16:10:12.5227907Z [36;1m        require(not name.is_absolute() and all(part not in ("", ".", "..") for part in parts)[0m
+2026-12-03T16:10:12.5229164Z [36;1m                and "\\" not in entry.filename and ":" not in entry.filename and "\0" not in entry.filename[0m
+2026-12-03T16:10:12.5230086Z [36;1m                and not entry.flag_bits & 1[0m
+2026-12-03T16:10:12.5230921Z [36;1m                and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-03T16:10:12.5231801Z [36;1m                and 0 <= entry.file_size <= 16 * 1024**2,[0m
+2026-12-03T16:10:12.5232520Z [36;1m                "Unexpected evidence archive member.")[0m
+2026-12-03T16:10:12.5233175Z [36;1m        if entry.is_dir():[0m
+2026-12-03T16:10:12.5233900Z [36;1m            require(entry.file_size == 0, "A directory entry contains data.")[0m
+2026-12-03T16:10:12.5234651Z [36;1m            continue[0m
+2026-12-03T16:10:12.5235590Z [36;1m        require(stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG),[0m
+2026-12-03T16:10:12.5236436Z [36;1m                "An evidence file is not ordinary.")[0m
+2026-12-03T16:10:12.5237089Z [36;1m        data = archive.read(entry)[0m
+2026-12-03T16:10:12.5237885Z [36;1m        require(len(data) == entry.file_size, "Truncated evidence archive member.")[0m
+2026-12-03T16:10:12.5238971Z [36;1m        files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}[0m
+2026-12-03T16:10:12.5239861Z [36;1m        contents[entry.filename] = data[0m
+2026-12-03T16:10:12.5240437Z [36;1m[0m
+2026-12-03T16:10:12.5240871Z [36;1mdef selected(relative):[0m
+2026-12-03T16:10:12.5241676Z [36;1m    matches = [name for name in files if name == relative or name.endswith("/" + relative)][0m
+2026-12-03T16:10:12.5242801Z [36;1m    require(len(matches) == 1, "An exact retained evidence member is missing or ambiguous.")[0m
+2026-12-03T16:10:12.5243676Z [36;1m    name = matches[0][0m
+2026-12-03T16:10:12.5244308Z [36;1m    return json.loads(contents[name].decode("utf-8-sig"),[0m
+2026-12-03T16:10:12.5245509Z [36;1m                      object_pairs_hook=unique, parse_constant=bad_constant), files[name], name[0m
+2026-12-03T16:10:12.5246366Z [36;1m[0m
+2026-12-03T16:10:12.5246809Z [36;1mdef owner_member(relative):[0m
+2026-12-03T16:10:12.5247735Z [36;1m    return selected("resonance-musicgen-owner-evidence/" + relative)[0m
+2026-12-03T16:10:12.5248696Z [36;1m[0m
+2026-12-03T16:10:12.5249371Z [36;1mqualification, qualification_file, _ = owner_member("qualification.json")[0m
+2026-12-03T16:10:12.5250350Z [36;1mowner, owner_file, _ = owner_member("consumer/owner.json")[0m
+2026-12-03T16:10:12.5251232Z [36;1mconsumer, consumer_file, _ = owner_member("consumer/consumer.json")[0m
+2026-12-03T16:10:12.5252121Z [36;1mbuilt, built_file, _ = owner_member("kit-build.json")[0m
+2026-12-03T16:10:12.5252992Z [36;1mextracted, extracted_file, _ = owner_member("kit-extracted.json")[0m
+2026-12-03T16:10:12.5254013Z [36;1mcore_before, core_before_file, _ = owner_member("core/source-wheel-before.json")[0m
+2026-12-03T16:10:12.5255071Z [36;1mcore_after, core_after_file, _ = owner_member("core/source-wheel-after.json")[0m
+2026-12-03T16:10:12.5256313Z [36;1mfirewall, firewall_file, _ = owner_member("owner-firewall.json")[0m
+2026-12-03T16:10:12.5257266Z [36;1mprepared, prepared_file, _ = owner_member("owner-prepared.json")[0m
+2026-12-03T16:10:12.5258233Z [36;1mmanifest, manifest_file, _ = owner_member("owner-draft-manifest.json")[0m
+2026-12-03T16:10:12.5259209Z [36;1mdraft, draft_file, _ = owner_member("private-draft-receipt.json")[0m
+2026-12-03T16:10:12.5259929Z [36;1m[0m
+2026-12-03T16:10:12.5260739Z [36;1mrequire(qualification["status"] == owner["status"] == consumer["status"] == extracted["status"] == "PASS",[0m
+2026-12-03T16:10:12.5261849Z [36;1m        "The original current consumer or extraction did not pass.")[0m
+2026-12-03T16:10:12.5263464Z [36;1mrequire(qualification["application_commit"] == APPLICATION and qualification["application_tree"] == APP_TREE[0m
+2026-12-03T16:10:12.5264777Z [36;1m        and qualification["core_python"] == "3.11.18" and qualification["model_python"] == "3.11.9",[0m
+2026-12-03T16:10:12.5266100Z [36;1m        "The original owner gate source/runtime identities differ.")[0m
+2026-12-03T16:10:12.5267049Z [36;1mrequire(qualification["owner_receipt_sha256"] == owner_file["sha256"][0m
+2026-12-03T16:10:12.5268065Z [36;1m        and qualification["source_proof_after_sha256"] == core_after_file["sha256"][0m
+2026-12-03T16:10:12.5269166Z [36;1m        and owner["consumer_sha256"] == consumer_file["sha256"] and owner["returncode"] == 0,[0m
+2026-12-03T16:10:12.5270191Z [36;1m        "Original aggregate, process and child receipts disagree.")[0m
+2026-12-03T16:10:12.5271139Z [36;1mrequire(core_before == core_after and core_before_file == core_after_file[0m
+2026-12-03T16:10:12.5272234Z [36;1m        and core_after["source_commit"] == APPLICATION and core_after["source_tree"] == APP_TREE,[0m
+2026-12-03T16:10:12.5273200Z [36;1m        "The original source-wheel proof changed.")[0m
+2026-12-03T16:10:12.5274182Z [36;1mrequire(owner["seconds_limit"] == 1200 and consumer["actual_moved_musicgen_inference"] == "PASS",[0m
+2026-12-03T16:10:12.5275215Z [36;1m        "The original bounded actual moved render is absent.")[0m
+2026-12-03T16:10:12.5276083Z [36;1minstalled = consumer["installed_after"][0m
+2026-12-03T16:10:12.5277096Z [36;1mrequire(consumer["installed_before"] == installed == owner["installed_before"] == owner["installed_after"][0m
+2026-12-03T16:10:12.5278273Z [36;1m        and installed["commit"] == APPLICATION and installed["tree"] == APP_TREE[0m
+2026-12-03T16:10:12.5279200Z [36;1m        and installed["qualification_commit"] == QUALIFICATION[0m
+2026-12-03T16:10:12.5279977Z [36;1m        and installed["helper_sha256"] == CONSUMER_SHA[0m
+2026-12-03T16:10:12.5280958Z [36;1m        and installed["installed_python_files"] == 457 and installed["installed_wheel_members"] == 544[0m
+2026-12-03T16:10:12.5282166Z [36;1m        and installed["python"].startswith("3.11.18 ") and len(installed["core_versions"]) == 18[0m
+2026-12-03T16:10:12.5283181Z [36;1m        and installed["wheel_sha256"] == core_after["wheel_sha256"][0m
+2026-12-03T16:10:12.5284093Z [36;1m        and installed["source_proof_sha256"] == core_before_file["sha256"],[0m
+2026-12-03T16:10:12.5285963Z [36;1m        "The exact installed CORE18 identity or original before/after binding differs.")[0m
+2026-12-03T16:10:12.5286967Z [36;1mrequire(built["status"] == "CODE_RUNTIME_KIT_PREPARED"[0m
+2026-12-03T16:10:12.5287798Z [36;1m        and built["archive"]["all_member_bytes_rechecked"] is True[0m
+2026-12-03T16:10:12.5288701Z [36;1m        and built["archive"]["sha256"] == extracted["archive_sha256"] == KIT_SHA[0m
+2026-12-03T16:10:12.5289675Z [36;1m        and built["archive"]["bytes"] == extracted["archive_bytes"] == KIT_BYTES[0m
+2026-12-03T16:10:12.5290731Z [36;1m        and built["kit_manifest_sha256"] == extracted["kit_manifest_sha256"] == KIT_MANIFEST_SHA[0m
+2026-12-03T16:10:12.5291718Z [36;1m        and extracted["qualification_commit"] == QUALIFICATION[0m
+2026-12-03T16:10:12.5292646Z [36;1m        and extracted["files"] == 35087 and extracted["expanded_bytes"] == 2537036258,[0m
+2026-12-03T16:10:12.5293649Z [36;1m        "The complete ZIP and independently extracted kit no longer agree.")[0m
+2026-12-03T16:10:12.5294552Z [36;1mrequire(consumer["kit_before"] == consumer["kit_after"][0m
+2026-12-03T16:10:12.5295618Z [36;1m        and consumer["kit_before"]["manifest_sha256"] == KIT_MANIFEST_SHA[0m
+2026-12-03T16:10:12.5296652Z [36;1m        and prepared["status"] == "PREPARED" and prepared["application_commit"] == APPLICATION[0m
+2026-12-03T16:10:12.5297650Z [36;1m        and prepared["kit_manifest_sha256"] == KIT_MANIFEST_SHA[0m
+2026-12-03T16:10:12.5298718Z [36;1m        and prepared["model_manifest_sha256"] == consumer["manifest_sha256"],[0m
+2026-12-03T16:10:12.5299679Z [36;1m        "The actual owner setup and complete moved installation differ.")[0m
+2026-12-03T16:10:12.5300682Z [36;1mregistered, moved = consumer["registered_profile"], consumer["moved_profile"][0m
+2026-12-03T16:10:12.5301880Z [36;1mrequire(all(registered[key] == moved[key] for key in ("id", "name", "engine", "enabled", "manifest_sha256"))[0m
+2026-12-03T16:10:12.5302945Z [36;1m        and registered["manifest_path"] != moved["manifest_path"][0m
+2026-12-03T16:10:12.5303796Z [36;1m        and moved["manifest_sha256"] == consumer["manifest_sha256"][0m
+2026-12-03T16:10:12.5304691Z [36;1m        and consumer["inventory_before"] == consumer["inventory_after"],[0m
+2026-12-03T16:10:12.5305875Z [36;1m        "The saved profile identity or complete moved inventory changed.")[0m
+2026-12-03T16:10:12.5306711Z [36;1mrequire(consumer["ffmpeg"]["version"] == "9.1"[0m
+2026-12-03T16:10:12.5307565Z [36;1m        and firewall["status"] == "APPLIED" and firewall["active_rule_count"] == 24[0m
+2026-12-03T16:10:12.5308413Z [36;1m        and len(set(firewall["programs"])) == 12[0m
+2026-12-03T16:10:12.5309161Z [36;1m        and set(firewall["directions"]) == {"Inbound", "Outbound"}[0m
+2026-12-03T16:10:12.5310071Z [36;1m        and set(firewall["profiles_enabled"]) == {"Domain", "Private", "Public"}[0m
+2026-12-03T16:10:12.5311002Z [36;1m        and consumer["firewall"]["sha256"] == firewall_file["sha256"][0m
+2026-12-03T16:10:12.5311818Z [36;1m        and consumer["firewall"]["active_rule_count"] == 24[0m
+2026-12-03T16:10:12.5312814Z [36;1m        and all(PureWindowsPath(path).is_absolute() and ".." not in PureWindowsPath(path).parts[0m
+2026-12-03T16:10:12.5313754Z [36;1m                for path in firewall["programs"])[0m
+2026-12-03T16:10:12.5314644Z [36;1m        and consumer["firewall"]["programs"] == sorted(str(PureWindowsPath(path)).lower()[0m
+2026-12-03T16:10:12.5315726Z [36;1m                                                     for path in firewall["programs"]),[0m
+2026-12-03T16:10:12.5316594Z [36;1m        "The actual native denial or reviewed FULL9.1 selection differs.")[0m
+2026-12-03T16:10:12.5317506Z [36;1mrequire(consumer["network_probes"]["core"]["blocked"] is True[0m
+2026-12-03T16:10:12.5318372Z [36;1m        and consumer["network_probes"]["model"]["blocked"] is True[0m
+2026-12-03T16:10:12.5319446Z [36;1m        and consumer["network_probes"]["core"]["python"].startswith("3.11.18 ")[0m
+2026-12-03T16:10:12.5320436Z [36;1m        and consumer["network_probes"]["model"]["python"].startswith("3.11.9 "),[0m
+2026-12-03T16:10:12.5321434Z [36;1m        "Both original runtimes must have observed blocked outbound attempts.")[0m
+2026-12-03T16:10:12.5322241Z [36;1mrender = consumer["render"][0m
+2026-12-03T16:10:12.5322891Z [36;1mpeak, loudness = render["peak"], render["loudness"][0m
+2026-12-03T16:10:12.5323803Z [36;1mrequire((peak["frames"], peak["sample_rate"], peak["channels"]) == (96000, 48000, 1)[0m
+2026-12-03T16:10:12.5324732Z [36;1m        and 0 < peak["peak"] < 1 and peak["clipped"] is False[0m
+2026-12-03T16:10:12.5325783Z [36;1m        and render["sha256"] == render["provenance"]["sha256"][0m
+2026-12-03T16:10:12.5326552Z [36;1m        and render["provenance"]["engine"] == "musicgen"[0m
+2026-12-03T16:10:12.5327473Z [36;1m        and all(value is not None and math.isfinite(value) for key, value in loudness.items()[0m
+2026-12-03T16:10:12.5328365Z [36;1m                if key != "measurement")[0m
+2026-12-03T16:10:12.5329003Z [36;1m        and loudness["true_peak_dbfs"] < 0,[0m
+2026-12-03T16:10:12.5329961Z [36;1m        "The retained moved render geometry/provenance/measurements differ.")[0m
+2026-12-03T16:10:12.5330948Z [36;1mfor stream in ("stdout", "stderr"):[0m
+2026-12-03T16:10:12.5332009Z [36;1m    matches = [name for name in files if name.endswith("/resonance-musicgen-owner-evidence/consumer/" + stream + ".log")[0m
+2026-12-03T16:10:12.5333460Z [36;1m               or name == "resonance-musicgen-owner-evidence/consumer/" + stream + ".log"][0m
+2026-12-03T16:10:12.5334551Z [36;1m    require(len(matches) == 1 and owner[stream + "_sha256"] == files[matches[0]]["sha256"],[0m
+2026-12-03T16:10:12.5335596Z [36;1m            "An original owned consumer log changed.")[0m
+2026-12-03T16:10:12.5336624Z [36;1mrequire(consumer["human_listening"] == consumer["long_form_generation"] ==[0m
+2026-12-03T16:10:12.5337711Z [36;1m        qualification["listening"] == qualification["long_form_generation"] == "NOT_RUN",[0m
+2026-12-03T16:10:12.5338696Z [36;1m        "Do not relabel human listening or long-form generation.")[0m
+2026-12-03T16:10:12.5339388Z [36;1m[0m
+2026-12-03T16:10:12.5339787Z [36;1m[0m
+2026-12-03T16:10:12.5340610Z [36;1moriginal_source, original_source_file, _ = selected("resonance-musicgen-windows/evidence/source.json")[0m
+2026-12-03T16:10:12.5342039Z [36;1moriginal_ready, original_ready_file, _ = selected("resonance-musicgen-windows/evidence/runtime-ready.json")[0m
+2026-12-03T16:10:12.5343422Z [36;1moriginal_render, original_render_file, _ = selected("resonance-musicgen-windows/evidence/render.json")[0m
+2026-12-03T16:10:12.5344780Z [36;1moriginal_pyav, original_pyav_file, _ = selected("resonance-musicgen-pyav/evidence/qualification.json")[0m
+2026-12-03T16:10:12.5345909Z [36;1mprovenance = built["source_provenance"][0m
+2026-12-03T16:10:12.5346920Z [36;1mrequire(provenance["qualification_commit"] == original_source["qualification_commit"] == QUALIFICATION[0m
+2026-12-03T16:10:12.5348269Z [36;1m        and provenance["qualification_application_commit"] == original_render["application_commit"] ==[0m
+2026-12-03T16:10:12.5349302Z [36;1m            "79a7a49197f9400184aceb567b2a54c003c2b473"[0m
+2026-12-03T16:10:12.5350325Z [36;1m        and provenance["qualification_application_tree"] == original_render["application_tree"] ==[0m
+2026-12-03T16:10:12.5351298Z [36;1m            "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705"[0m
+2026-12-03T16:10:12.5352150Z [36;1m        and provenance["source_receipt_sha256"] == original_source_file["sha256"][0m
+2026-12-03T16:10:12.5353203Z [36;1m        and provenance["runtime_ready_receipt_sha256"] == original_ready_file["sha256"][0m
+2026-12-03T16:10:12.5354256Z [36;1m        and provenance["render_receipt_sha256"] == original_render_file["sha256"][0m
+2026-12-03T16:10:12.5355487Z [36;1m        and provenance["pyav_receipt_sha256"] == original_pyav_file["sha256"] ==[0m
+2026-12-03T16:10:12.5356591Z [36;1m            original_render["pyav"]["qualification_sha256"],[0m
+2026-12-03T16:10:12.5357693Z [36;1m        "The retained original79 code-runtime qualification provenance differs.")[0m
+2026-12-03T16:10:12.5358886Z [36;1mrequire(original_render["status"] == original_render["actual_musicgen_inference"] ==[0m
+2026-12-03T16:10:12.5360072Z [36;1m        original_render["windows_inference"] == original_ready["status"] ==[0m
+2026-12-03T16:10:12.5361243Z [36;1m        original_pyav["status"] == original_pyav["native_import_decode"]["status"] == "PASS"[0m
+2026-12-03T16:10:12.5362341Z [36;1m        and original_render["device"] == "cpu" and len(original_ready["versions"]) == 144[0m
+2026-12-03T16:10:12.5363405Z [36;1m        and (original_render["frames"], original_render["sample_rate"]) == (96000, 48000)[0m
+2026-12-03T16:10:12.5364686Z [36;1m        and original_source["controller_sha256"] == provenance["source_pins"]["scripts/musicgen_windows_qualification.py"][0m
+2026-12-03T16:10:12.5366388Z [36;1m        and original_source["shared_helper_sha256"] == provenance["source_pins"]["scripts/musicgen_qualification.py"][0m
+2026-12-03T16:10:12.5367854Z [36;1m        and original_source["lock_sha256"] == provenance["source_pins"]["packaging/musicgen-windows-qualification-lock.json"],[0m
+2026-12-03T16:10:12.5369125Z [36;1m        "The original model-route closure, PyAV or real-render gate differs.")[0m
+2026-12-03T16:10:12.5369879Z [36;1m[0m
+2026-12-03T16:10:12.5370286Z [36;1mreceipt = {[0m
+2026-12-03T16:10:12.5371207Z [36;1m    "schema": 1, "status": "PASS", "application_commit": APPLICATION, "application_tree": APP_TREE,[0m
+2026-12-03T16:10:12.5372304Z [36;1m    "qualification": qualification, "owner": owner, "consumer": consumer,[0m
+2026-12-03T16:10:12.5373282Z [36;1m    "kit_build": built, "kit_extraction": extracted, "source_wheel": core_after,[0m
+2026-12-03T16:10:12.5374412Z [36;1m    "receipt_sha256": {"qualification": qualification_file["sha256"], "owner": owner_file["sha256"],[0m
+2026-12-03T16:10:12.5375709Z [36;1m                      "consumer": consumer_file["sha256"], "kit_build": built_file["sha256"],[0m
+2026-12-03T16:10:12.5376811Z [36;1m                      "kit_extraction": extracted_file["sha256"], "source_wheel": core_after_file["sha256"]},[0m
+2026-12-03T16:10:12.5377988Z [36;1m    "private_owner_delivery": True, "listening": "NOT_RUN", "long_form_generation": "NOT_RUN",[0m
+2026-12-03T16:10:12.5378838Z [36;1m}[0m
+2026-12-03T16:10:12.5379478Z [36;1m# The original Windows binder opens this UTF-8 text file with newline=None.[0m
+2026-12-03T16:10:12.5380523Z [36;1m# Reconstruct its CRLF translation exactly, retaining the original size and SHA.[0m
+2026-12-03T16:10:12.5382159Z [36;1mreceipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n").replace("\n", "\r\n").encode("utf-8")[0m
+2026-12-03T16:10:12.5383353Z [36;1mrequire(len(receipt_bytes) == EXPECTED_ASSETS[2]["bytes"][0m
+2026-12-03T16:10:12.5384316Z [36;1m        and hashlib.sha256(receipt_bytes).hexdigest() == EXPECTED_ASSETS[2]["sha256"],[0m
+2026-12-03T16:10:12.5385428Z [36;1m        "The reconstructed exact delivered qualification JSON differs.")[0m
+2026-12-03T16:10:12.5386366Z [36;1mexpected_manifest = {"schema": 1, "application_commit": APPLICATION,[0m
+2026-12-03T16:10:12.5387344Z [36;1m    "files": [{"file": row["name"], **{key: row[key] for key in ("name", "bytes", "sha256")}}[0m
+2026-12-03T16:10:12.5388189Z [36;1m              for row in EXPECTED_ASSETS]}[0m
+2026-12-03T16:10:12.5388977Z [36;1mrequire(manifest == expected_manifest and draft["status"] == "PASS"[0m
+2026-12-03T16:10:12.5390151Z [36;1m        and draft["repository"] == REPOSITORY and draft["application_repository"] == "Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-03T16:10:12.5391366Z [36;1m        and draft["application_commit"] == APPLICATION and draft["id"] == 467971439[0m
+2026-12-03T16:10:12.5392290Z [36;1m        and draft["tag"] == "resonance-owner-47135995224-1-76228060"[0m
+2026-12-03T16:10:12.5393410Z [36;1m        and draft["probe_only"] is False and draft["visibility_probe"] == "PASS_ANONYMOUS_404"[0m
+2026-12-03T16:10:12.5394309Z [36;1m        and draft["assets"] == EXPECTED_ASSETS,[0m
+2026-12-03T16:10:12.5395444Z [36;1m        "The original draft delivery differs from the exact accepted three assets.")[0m
+2026-12-03T16:10:12.5396511Z [36;1mresult = {[0m
+2026-12-03T16:10:12.5397168Z [36;1m    "schema": 1, "artifact_inspection": "PASS", "artifact_id": ARTIFACT_ID,[0m
+2026-12-03T16:10:12.5398115Z [36;1m    "artifact_bytes": EXPECTED_SIZE, "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-03T16:10:12.5398965Z [36;1m    "original_run": 47135995224, "original_job": 144358131333,[0m
+2026-12-03T16:10:12.5400352Z [36;1m    "qualification_commit": QUALIFICATION, "application_commit": APPLICATION, "application_tree": APP_TREE,[0m
+2026-12-03T16:10:12.5401612Z [36;1m    "original_moved_core_render": "PASS", "core_python": "3.11.18", "model_python": "3.11.9",[0m
+2026-12-03T16:10:12.5402804Z [36;1m    "original_code_runtime_qualification_application": original_render["application_commit"],[0m
+2026-12-03T16:10:12.5403869Z [36;1m    "model_runtime_distributions": len(original_ready["versions"]),[0m
+2026-12-03T16:10:12.5404762Z [36;1m    "installed_python_files": 457, "installed_wheel_members": 544,[0m
+2026-12-03T16:10:12.5405941Z [36;1m    "original_render_seconds": consumer["render_seconds"], "render": {[0m
+2026-12-03T16:10:12.5406843Z [36;1m        "sha256": render["sha256"], "peak": peak, "loudness": loudness},[0m
+2026-12-03T16:10:12.5408021Z [36;1m    "kit_bytes": KIT_BYTES, "kit_sha256": KIT_SHA, "kit_manifest_sha256": KIT_MANIFEST_SHA,[0m
+2026-12-03T16:10:12.5409139Z [36;1m    "kit_members": extracted["files"], "kit_expanded_bytes": extracted["expanded_bytes"],[0m
+2026-12-03T16:10:12.5410270Z [36;1m    "delivered_receipt_reconstructed_sha256": hashlib.sha256(receipt_bytes).hexdigest(),[0m
+2026-12-03T16:10:12.5411487Z [36;1m    "private_owner_assets": EXPECTED_ASSETS, "draft_id": draft["id"], "owner_url": draft["owner_url"],[0m
+2026-12-03T16:10:12.5412762Z [36;1m    "read_only_inspection": True, "new_model_execution": "NOT_RUN", "payload_download_or_publication": "NONE",[0m
+2026-12-03T16:10:12.5413859Z [36;1m    "human_listening": "NOT_RUN", "long_form_generation": "NOT_RUN",[0m
+2026-12-03T16:10:12.5414577Z [36;1m    "members": files,[0m
+2026-12-03T16:10:12.5415073Z [36;1m}[0m
+2026-12-03T16:10:12.5415748Z [36;1mprint("MUSICGEN_OWNER_EVIDENCE_JSON_BEGIN", flush=True)[0m
+2026-12-03T16:10:12.5416765Z [36;1mprint(json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)[0m
+2026-12-03T16:10:12.5417767Z [36;1mprint("MUSICGEN_OWNER_EVIDENCE_JSON_END", flush=True)[0m
+2026-12-03T16:10:12.5418417Z [36;1mPY[0m
+2026-12-03T16:10:12.6546196Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T16:10:12.6547295Z env:
+2026-12-03T16:10:12.6551639Z   GH_TOKEN: ***
+2026-12-03T16:10:12.6552114Z ##[endgroup]
+2026-12-03T16:10:13.1393690Z MUSICGEN_OWNER_EVIDENCE_JSON_BEGIN
+2026-12-03T16:10:13.1529188Z {"application_commit":"47616c6d0940060fe7286db22a475fbfc279778b","application_tree":"9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142","artifact_bytes":302661,"artifact_id":15743379666,"artifact_inspection":"PASS","artifact_sha256":"28fa8835096859c7b19292d691284f6b5abc99b638368cea63d741d02851c56e","core_python":"3.11.18","delivered_receipt_reconstructed_sha256":"aec536da9e5191124a90992441c642d40fb7f87ff53ed17359c2f0ad32fd9958","draft_id":467971439,"human_listening":"NOT_RUN","installed_python_files":457,"installed_wheel_members":544,"kit_bytes":760269278,"kit_expanded_bytes":2537036258,"kit_manifest_sha256":"b3ba0352cbf80ce1bc5646f0018fd1bd9c43856d6ecee525ca204781b36b8810","kit_members":35087,"kit_sha256":"a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb","long_form_generation":"NOT_RUN","members":{"resonance-musicgen-owner-evidence/consumer/consumer.json":{"bytes":8355,"sha256":"22f1137c622d43d6695bfea6ff635745cfd004de2dd61977ab5627a3df8a7dae"},"resonance-musicgen-owner-evidence/consumer/moved-musicgen.music-work/state.json":{"bytes":987,"sha256":"b565ff05517b580efc003dabea420d83f0b2070b2543af91901c4871e83dfc58"},"resonance-musicgen-owner-evidence/consumer/moved-musicgen.music.json":{"bytes":846,"sha256":"da8f120103b64dd134207c152934848c4fc37bca811b4e1f03b9dfd284339393"},"resonance-musicgen-owner-evidence/consumer/owner.json":{"bytes":3389,"sha256":"2657448f2c9e8c58a73aadcff9a81f79cfeb16dc1dccf62a02df10842bceb1bd"},"resonance-musicgen-owner-evidence/consumer/stderr.log":{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"resonance-musicgen-owner-evidence/consumer/stdout.log":{"bytes":50,"sha256":"15945e42348f7ef2bef4d69ae6ce02b8a00a677fa486b0f9e6ad73598dddbc07"},"resonance-musicgen-owner-evidence/core/core-native-checks.txt":{"bytes":390,"sha256":"a565b50cdff9a099f873bdf4560d9e1fbfb6e05d2e02b387f1bef2d298732718"},"resonance-musicgen-owner-evidence/core/core-native-plan.txt":{"bytes":823,"sha256":"d9c6ca6614b1270d6877ad1cc06de9437a145d683c79e82f13d4102a14f486a2"},"resonance-musicgen-owner-evidence/core/core-native-prepare.txt":{"bytes":968,"sha256":"833fba0ddf004545947563d57af9ae6ab5033ffff75ebcd84fb96d459324b3d5"},"resonance-musicgen-owner-evidence/core/core-offline-install.txt":{"bytes":8389,"sha256":"2c5eace0a2d35449a9eaf5f168e2e373cd275bd9afb44eff64e616eea2074bfb"},"resonance-musicgen-owner-evidence/core/core-pip-check.txt":{"bytes":31,"sha256":"672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"},"resonance-musicgen-owner-evidence/core/core-self-test.txt":{"bytes":272,"sha256":"20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"},"resonance-musicgen-owner-evidence/core/core-state.json":{"bytes":610,"sha256":"53dd8007dc6ff3e21dfed441837eea5e9ea58ee8613798261aabfe6a74ca7ff4"},"resonance-musicgen-owner-evidence/core/source-wheel-after.json":{"bytes":653,"sha256":"c1c80470a38441c40f23fccf872cc3a9eda04be913ac264537f0135d979c91c6"},"resonance-musicgen-owner-evidence/core/source-wheel-after.json.txt":{"bytes":617,"sha256":"fa3ca38776b26e4ed05806ea2e365128e45827099f941d6fdbb5e8a6a0eb80f4"},"resonance-musicgen-owner-evidence/core/source-wheel-before.json":{"bytes":653,"sha256":"c1c80470a38441c40f23fccf872cc3a9eda04be913ac264537f0135d979c91c6"},"resonance-musicgen-owner-evidence/core/source-wheel-before.json.txt":{"bytes":617,"sha256":"fa3ca38776b26e4ed05806ea2e365128e45827099f941d6fdbb5e8a6a0eb80f4"},"resonance-musicgen-owner-evidence/kit-build.json":{"bytes":2251,"sha256":"f14b4b3a3b641ef9fd7f3e496fa848d837163dab0d2902a403c960fc87dcc2c6"},"resonance-musicgen-owner-evidence/kit-extracted.json":{"bytes":529,"sha256":"2bec6fe5dd819fe4bf82f21c3b2d58e762fe234eb8a7c7c67005e0afe18652ae"},"resonance-musicgen-owner-evidence/owner-draft-manifest.json":{"bytes":858,"sha256":"3bab1c679ccebf0b5528f0447275eaea2ad390c3bb3ee0c0cd79d187f177e29f"},"resonance-musicgen-owner-evidence/owner-firewall.json":{"bytes":1314,"sha256":"f023b10bb3f124c0d7d44854f25b6c00ec52218ee79de3005835d3c597217a99"},"resonance-musicgen-owner-evidence/owner-full-audio-setup.txt":{"bytes":1722,"sha256":"f37d69fece575144582852d62a591be856ba2d6adb3ed67f7b510b535e77875a"},"resonance-musicgen-owner-evidence/owner-plan-en.txt":{"bytes":761,"sha256":"713000dd3bd20ff8a8ad927ea12add77b3087cb9734b043ed0d02b766dbcdba1"},"resonance-musicgen-owner-evidence/owner-plan-uk.txt":{"bytes":1362,"sha256":"968fe28c65b5fe7bb107d8478ff3d0f79d0227cb648c20ea171f604df3a012b2"},"resonance-musicgen-owner-evidence/owner-prepared.json":{"bytes":386,"sha256":"07e0ca760bb93fe183179597896c8d580d73ed4d8328532dd93feec5366a0bcd"},"resonance-musicgen-owner-evidence/owner-setup-download.txt":{"bytes":3348,"sha256":"f1e784f437dc1a691df44220f53b0538e717392be3752f15369751f1ed3589ab"},"resonance-musicgen-owner-evidence/private-draft-receipt.json":{"bytes":1272,"sha256":"98702058a3c3588d293378fa8f85d8e5fa3e8367dcea9b7eb1328b3933f7fef3"},"resonance-musicgen-owner-evidence/qualification.json":{"bytes":715,"sha256":"610ab6349730d8ca56fa2be9b9285f97764d2aa331104f63583f564df56cf7c5"},"resonance-musicgen-pyav/evidence/build-av11.json":{"bytes":573,"sha256":"9ae7a4c6b9c169dd9a551cef655656b809efd3288e5f8824dda016d331afcc11"},"resonance-musicgen-pyav/evidence/build-av11.log":{"bytes":686,"sha256":"99fc352383071bfa1626ff37910affc0cdc31682d8822b15cb466cb94dfe5ca2"},"resonance-musicgen-pyav/evidence/build-tools-pip-check.json":{"bytes":335,"sha256":"036615d8efdb3291178aa4f84fc7b0448e2ef81b6d59eb177dcdaf7d7197fb9b"},"resonance-musicgen-pyav/evidence/build-tools-pip-check.log":{"bytes":31,"sha256":"672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"},"resonance-musicgen-pyav/evidence/built-wheel.json":{"bytes":483,"sha256":"139164ddd7d19bd19f98c0b833d4d3d43750110f767757568922518a59792161"},"resonance-musicgen-pyav/evidence/compiler-identity.json":{"bytes":321,"sha256":"4d082cca5c7c0ac9dca28ce82346c25b042918fa2fe907b76b77f1e18901fdba"},"resonance-musicgen-pyav/evidence/compiler-version.json":{"bytes":302,"sha256":"698a597a18798667f18a775d54a4dcde92d30151073ff3e62ea6f12d258164cf"},"resonance-musicgen-pyav/evidence/compiler-version.log":{"bytes":1312,"sha256":"4c2953daf52392ef002206136f9c6e64fd77adcfdb745a980a305f1e470e5840"},"resonance-musicgen-pyav/evidence/create-build-environment.json":{"bytes":333,"sha256":"894aee4b7ecc8fd48540d6279d49bb1d5d81338efe539a771e5cdb040b5af7bf"},"resonance-musicgen-pyav/evidence/create-build-environment.log":{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"resonance-musicgen-pyav/evidence/create-clean-runtime.json":{"bytes":330,"sha256":"1f31bb0b90259bf48ee8e8ac02503b0ece753e496c1e530b0e918e14eee5ed64"},"resonance-musicgen-pyav/evidence/create-clean-runtime.log":{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"resonance-musicgen-pyav/evidence/delvewheel-repair.json":{"bytes":529,"sha256":"bb184747ef96eea9df24b27b1c37a09e3bedbd47d87f11b4cc688171159a98e2"},"resonance-musicgen-pyav/evidence/delvewheel-repair.log":{"bytes":319,"sha256":"af254a85f9088992eb4135b567f9f8ef47fd755acf4f97e9d234b65756580b43"},"resonance-musicgen-pyav/evidence/delvewheel-show.json":{"bytes":401,"sha256":"d455369bde5e102b475e028b0b33345aaf3b2ed42f55b5ec0a102a913638e053"},"resonance-musicgen-pyav/evidence/delvewheel-show.log":{"bytes":101,"sha256":"002874276d81598448080f1c48517ef3c1ff8c2a6d49f4ee499dcd177fb1a32e"},"resonance-musicgen-pyav/evidence/install-build-tools.json":{"bytes":604,"sha256":"fe640dcbd29435c95a9ddf7c8822e3dbe022f6d2de5079745cc6b00924bf8ab1"},"resonance-musicgen-pyav/evidence/install-build-tools.log":{"bytes":1753,"sha256":"b6155040de0f263a505dc30348536bd77d3df9826760fc52eadc9ec94f8b5dbc"},"resonance-musicgen-pyav/evidence/install-clean-runtime.json":{"bytes":686,"sha256":"6142b6d1b17320332d99bd5968680ce6c7dff240ec0d42f49c9bd0cb2be0ad4a"},"resonance-musicgen-pyav/evidence/install-clean-runtime.log":{"bytes":1424,"sha256":"66f6f84af246c57cc5184602b357b6dcaf378353e94af6f8f52c2f025af8f907"},"resonance-musicgen-pyav/evidence/installed-wheel-members.json":{"bytes":25631,"sha256":"968c64906613f32c6022e8d638cc5e0ff6da04cfb8bc8d1a6514f6165ee6663f"},"resonance-musicgen-pyav/evidence/native-import-decode.json":{"bytes":526,"sha256":"fed1d81305d25105b98b727a0565dbcd3667585a78de6d88537fbe8df0bdac0d"},"resonance-musicgen-pyav/evidence/native-import-decode.log":{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"resonance-musicgen-pyav/evidence/native-smoke.json":{"bytes":10814,"sha256":"37b5754b867bfdd1d18f4713ca56168ddbe76642d5448784b849e4acb1aebd54"},"resonance-musicgen-pyav/evidence/prepared.json":{"bytes":4099,"sha256":"540fc65cded746c6aa31541d10e538181ecb1d1d0a514c56ae0cd96f4894825c"},"resonance-musicgen-pyav/evidence/qualification.json":{"bytes":12645,"sha256":"81972e82c0857fbb91fb34ad4e525f3e859144e0456dcd5e7ba3ac00df81acd7"},"resonance-musicgen-pyav/evidence/runtime-pip-check.json":{"bytes":333,"sha256":"ec57516a7ad2caa3b9646a7944b3bab44e0d3570423abcdefc1caa1cf7efb440"},"resonance-musicgen-pyav/evidence/runtime-pip-check.log":{"bytes":31,"sha256":"672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"},"resonance-musicgen-pyav/evidence/sdk-inventory.json":{"bytes":95080,"sha256":"1b9868e3e18cbfea19485f15c88217643c7de48615ad37ed7c8b14217c25b67a"},"resonance-musicgen-pyav/evidence/source-binding.json":{"bytes":670,"sha256":"5d4f1a9be17d6439162c9eff59f1715e59d40d565471e9387c5904c544e7236c"},"resonance-musicgen-pyav/evidence/source-inventory.json":{"bytes":44191,"sha256":"fd311a1c66d08b682d5038c7c95a56ec48c1be5b98142310541c59abdf9b05eb"},"resonance-musicgen-windows/evidence/assets-installed-after.json":{"bytes":87635,"sha256":"d0c69e5c5f5b3c1b94d45cefcadc1687339fcbe821b0be8a8cfa6d2f520751df"},"resonance-musicgen-windows/evidence/assets-installed-before.json":{"bytes":83425,"sha256":"73bcbe269c38488573bc76445221b117ef7703acfea23e41f6975a110eec6b60"},"resonance-musicgen-windows/evidence/assets.json":{"bytes":5759,"sha256":"5b89ae9ac60c31c706a6e567dd7e174cff6fb05942e12f49ab24565c77e46bb1"},"resonance-musicgen-windows/evidence/audit-firewall.json":{"bytes":1380,"sha256":"2548adcc3435e97815df29ae2a7bc78d552333fe9169def17be73f43f5374cba"},"resonance-musicgen-windows/evidence/audit-installed-after.json":{"bytes":87217,"sha256":"12a1adb0f4079f622bda2f0046e501765dc1846227c8f4eea5dc360a5fe438d7"},"resonance-musicgen-windows/evidence/audit-installed-before.json":{"bytes":83425,"sha256":"73bcbe269c38488573bc76445221b117ef7703acfea23e41f6975a110eec6b60"},"resonance-musicgen-windows/evidence/audit.json":{"bytes":5985,"sha256":"0a821f10d524e1f4184e37a37f99df4db0d9eb53ba4b3d6058d7642de4b63446"},"resonance-musicgen-windows/evidence/build-antlr4-python3-runtime.json":{"bytes":608,"sha256":"45d012fa3ec610a428bea26765c3fcf9c6a22a848d7bbcd5536125105d79efdb"},"resonance-musicgen-windows/evidence/build-antlr4-python3-runtime.log":{"bytes":801,"sha256":"8936ddfa19fd968ea59d0c42c25439d2a913cb373b22444badeb71ec8b0a8e16"},"resonance-musicgen-windows/evidence/build-current-application.json":{"bytes":676,"sha256":"31da34d155f865c9695a58037f1bce04e544c0d7d2dfd9019359f8f130c18f51"},"resonance-musicgen-windows/evidence/build-current-application.log":{"bytes":913,"sha256":"8c557d5ed100d9424d53bcbeb25322140a40b584bb8537c538e80473b2ef6557"},"resonance-musicgen-windows/evidence/build-demucs.json":{"bytes":577,"sha256":"b0f759e24def5cb2297af42aa25471b640782e2fe1786da6a4d51ca1ab2ad5b7"},"resonance-musicgen-windows/evidence/build-demucs.log":{"bytes":688,"sha256":"515dc2a83e20cd5fc88995186e402b85c101c0f4efeb868d62288e0105c1f533"},"resonance-musicgen-windows/evidence/build-docopt.json":{"bytes":592,"sha256":"6df9bbe4cb7010febbb557581b62dacc60c60717f7b7cafa346e587a97134c85"},"resonance-musicgen-windows/evidence/build-docopt.log":{"bytes":692,"sha256":"b2b1068fd8d8292a3f0671db177af6685ac75d1ebb385d75393f02e847249814"},"resonance-musicgen-windows/evidence/build-dora-search.json":{"bytes":598,"sha256":"cd562bdfc765d69531d1d1e12ddae67c90f4f439cd176ad34120434c520c9ad3"},"resonance-musicgen-windows/evidence/build-dora-search.log":{"bytes":749,"sha256":"f5f17efdecadd5a6592a4d379f9d876253351fbc1e7e6f2e732c2ac1e5781f50"},"resonance-musicgen-windows/evidence/build-encodec.json":{"bytes":592,"sha256":"a790f2b77fd9d2f15c9d228584a902bd624fb5ea541535eeed5e41a13d434f1b"},"resonance-musicgen-windows/evidence/build-encodec.log":{"bytes":695,"sha256":"5d5c9d8ea78595b37dcd11d7ec6d9513fec5d58a63430d23bbb68ee0e51747de"},"resonance-musicgen-windows/evidence/build-flashy.json":{"bytes":592,"sha256":"c471dca24c31b23d12bb6c20e45d1d6731d6637f7d7260693da378f7ad80ae96"},"resonance-musicgen-windows/evidence/build-flashy.log":{"bytes":712,"sha256":"b06f125b7330433ed757e8f4bc917b29af709e81e00504942439a9faee0fc7f6"},"resonance-musicgen-windows/evidence/build-julius.json":{"bytes":592,"sha256":"1f7c3448c415040e0c3a827c4e31f9e4a7beb9fa2c86f3482b32df8f61576704"},"resonance-musicgen-windows/evidence/build-julius.log":{"bytes":688,"sha256":"5bc8598943dc2d62939871c82191462d0b857707bff24a16572118349be03caf"},"resonance-musicgen-windows/evidence/build-pesq.json":{"bytes":589,"sha256":"1a8df2d8f51f66164d3f4f0024bccd60573946a3a4c01ab47926a86928a18599"},"resonance-musicgen-windows/evidence/build-pesq.log":{"bytes":684,"sha256":"81e65839409ab96e25b77144a4f6519d03429075a6d4749cc9c621b67e82ee2e"},"resonance-musicgen-windows/evidence/build-stock-audiocraft.json":{"bytes":581,"sha256":"3bd8d1ba2a821a5de9a29651393d960b35eee634ef956665f9a1863034f94a3d"},"resonance-musicgen-windows/evidence/build-stock-audiocraft.log":{"bytes":705,"sha256":"b841b3971cea807125fffe3e3a60d27ad5dd47f2e6bb609f2be0b069d31c8669"},"resonance-musicgen-windows/evidence/controller-pip-check.json":{"bytes":354,"sha256":"f48bd4d2f097eb6de780eb8e85fd9812db04fc4d8f3b9d686e1d8c80a6071f64"},"resonance-musicgen-windows/evidence/controller-pip-check.log":{"bytes":31,"sha256":"672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"},"resonance-musicgen-windows/evidence/create-controller.json":{"bytes":337,"sha256":"1349257656376edd76aece9074f6866cb347b261d14c9dce8710cdbc3bb8aa9c"},"resonance-musicgen-windows/evidence/create-controller.log":{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"resonance-musicgen-windows/evidence/extra-source-build-tools.json":{"bytes":594,"sha256":"e0bc8bd9bf0fd6890d56e2efdd511743251963dce395169f78052470ed49f2f1"},"resonance-musicgen-windows/evidence/extra-source-build-tools.log":{"bytes":544,"sha256":"a9ea84bb3edb29329aca26e01f35f279183573a04f782a17d311f5e8136ce4ba"},"resonance-musicgen-windows/evidence/install-complete-model-runtime.json":{"bytes":582,"sha256":"808ffb1877864bdb491f475425f2073882d26015ad76604e0f4f8194a590622d"},"resonance-musicgen-windows/evidence/install-complete-model-runtime.log":{"bytes":30432,"sha256":"bf380279abedc688c6778e2d4ac9eba0375777a7fce6e50416de96bb3b92b044"},"resonance-musicgen-windows/evidence/install-controller-dependencies.json":{"bytes":597,"sha256":"996ebc1b83b317ba86816e6a209d350e9a1b5cf44dee9ed4dde0ce58b03550fe"},"resonance-musicgen-windows/evidence/install-controller-dependencies.log":{"bytes":4941,"sha256":"28c3d03e29c493edada0d05ec70716cdc56d27e676da95c64e9a8051e7b10ab4"},"resonance-musicgen-windows/evidence/install-current-application.json":{"bytes":534,"sha256":"a09a203ae0a81866fca26c9e2b587429ac09f7b989312aa363235e9b18269ea2"},"resonance-musicgen-windows/evidence/install-current-application.log":{"bytes":208,"sha256":"12ff4880b1a46f702664d2855be008f75069958ebc218ffb0d7c42c9e39d7fdf"},"resonance-musicgen-windows/evidence/model-runtime-pip-check.json":{"bytes":349,"sha256":"ac2673da1b535c02a6219aa481a5caddaf166410c61abe378ed12cf59308b283"},"resonance-musicgen-windows/evidence/model-runtime-pip-check.log":{"bytes":31,"sha256":"672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"},"resonance-musicgen-windows/evidence/model-runtime-versions.json":{"bytes":445,"sha256":"2257603fc035a5ebacd77406415c7d1a012272624b6ceb37fa8615a28246cdfb"},"resonance-musicgen-windows/evidence/model-runtime-versions.log":{"bytes":3222,"sha256":"301ed91bf8dc6e843a6e3fde1d04e19c87c281695d8b895e66fa06d3f938fbdb"},"resonance-musicgen-windows/evidence/prepared.json":{"bytes":919,"sha256":"8cd3871c66521e60f8997a8cb07c536bfe3467fb334cf1c9806fa754a570c9e9"},"resonance-musicgen-windows/evidence/render-firewall.json":{"bytes":1380,"sha256":"a7f4cdf5c0342979f2c07620d66d1570fa4e6b2059902a462c4b84d11d39cdcb"},"resonance-musicgen-windows/evidence/render-installed-after.json":{"bytes":88655,"sha256":"8839536922009dd49557b0f647a1f14cd61366214a7d47fd41acbe0d33f25a34"},"resonance-musicgen-windows/evidence/render-installed-before.json":{"bytes":83425,"sha256":"73bcbe269c38488573bc76445221b117ef7703acfea23e41f6975a110eec6b60"},"resonance-musicgen-windows/evidence/render-observation.log":{"bytes":1925,"sha256":"ac85b51d52a9f317fbc8612066d3edac5ca93cfff1f099b2fa787e84aae18ed9"},"resonance-musicgen-windows/evidence/render.json":{"bytes":9402,"sha256":"0410312e274932e2fde64d049c19c9426921fcd4374b327cd4ab2276d2c83fc8"},"resonance-musicgen-windows/evidence/runtime-ready.json":{"bytes":3978,"sha256":"25e09fe8defefde6c5f8008b1c4e260ad48b61ee7720c60ac1868aadf8a6efd0"},"resonance-musicgen-windows/evidence/runtime-wheel-closure.json":{"bytes":33084,"sha256":"ea4009618502e098993724348c274494032324107acfae37b490b0df5c7f0879"},"resonance-musicgen-windows/evidence/source-build-tools-pip-check.json":{"bytes":335,"sha256":"036615d8efdb3291178aa4f84fc7b0448e2ef81b6d59eb177dcdaf7d7197fb9b"},"resonance-musicgen-windows/evidence/source-build-tools-pip-check.log":{"bytes":31,"sha256":"672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"},"resonance-musicgen-windows/evidence/source.json":{"bytes":1465,"sha256":"b604ad2a14870e1ed623d4208c258b7ebb61f92fc6f592f0a70d38b0379c9b00"},"resonance-musicgen-windows/evidence/upstream-checkout.json":{"bytes":338,"sha256":"17c49dfc7423ca298e52f4ca5e2413996c5709c4d90f3ba74e4967d2dda9a29a"},"resonance-musicgen-windows/evidence/upstream-checkout.log":{"bytes":83,"sha256":"b2bba5bb92c9ad4051669c33599b10ff9c952c66073c320e14efc8c6f3de81cc"},"resonance-musicgen-windows/evidence/upstream-fetch.json":{"bytes":490,"sha256":"51cb5dbdd78122023143b0899422c97c910159c996219a7b00027c1c8f224b98"},"resonance-musicgen-windows/evidence/upstream-fetch.log":{"bytes":128,"sha256":"380a945f90781f9787a0f8a98310738027c0766b5090a20ebe38f85d72c82889"},"resonance-musicgen-windows/evidence/upstream-init.json":{"bytes":290,"sha256":"a703f736576d35b6c7d1e42ebb7ab7817bc7c0987be4c6f08ca2e1e06e24cde0"},"resonance-musicgen-windows/evidence/upstream-init.log":{"bytes":98,"sha256":"82e0f8ad886bd1a77d67457ec86589b93cb608c4394c6a7302805996aa9011f7"}},"model_python":"3.11.9","model_runtime_distributions":144,"new_model_execution":"NOT_RUN","original_code_runtime_qualification_application":"79a7a49197f9400184aceb567b2a54c003c2b473","original_job":144358131333,"original_moved_core_render":"PASS","original_render_seconds":270.172,"original_run":47135995224,"owner_url":"https://github.com/Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/releases/tag/untagged-e978e85997210fb98777","payload_download_or_publication":"NONE","private_owner_assets":[{"bytes":760269278,"id":827850586,"name":"Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip","sha256":"a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb"},{"bytes":7363,"id":827852768,"name":"Resonance_MusicGen_START_UK_EN.txt","sha256":"cdbba727ddee577e51fe541fa3135963949eb53ec21e7e640d217fc04f4a5e09"},{"bytes":17839,"id":827853081,"name":"Resonance_MusicGen_Owner_Qualification_47616c6.json","sha256":"aec536da9e5191124a90992441c642d40fb7f87ff53ed17359c2f0ad32fd9958"}],"qualification_commit":"a12204f96acc38b921de5713476041a1f0e48c04","read_only_inspection":true,"render":{"loudness":{"integrated_lufs":-40.84,"loudness_range_lu":0.0,"measurement":"FFmpeg loudnorm input measurements","true_peak_dbfs":-19.98},"peak":{"channels":1,"clipped":false,"duration_seconds":2.0,"frames":96000,"peak":0.100189208984375,"sample_rate":48000},"sha256":"c417a74b7d8c2a514f2be2652ced806d83649214c1ea4530acfd5d13c01a8926"},"schema":1}
+2026-12-03T16:10:13.1661442Z MUSICGEN_OWNER_EVIDENCE_JSON_END
+2026-12-03T16:10:13.1821028Z Cleaning up orphan processes

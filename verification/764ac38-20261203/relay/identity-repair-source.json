@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_CANDIDATE_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "584412b7ed58387196d7fd231fe1d7e51b2dc561",
+  "base_tree": "4c7c63ad3f14c1422098f0cc3f9e47396b7189e5",
+  "branch": "resonance/private-library-relay-20261203-764ac38",
+  "files": [
+    {
+      "path": "carr-library/scripts/relay_owner_inputs.py",
+      "base_blob": "d38fc31b0e8bc5b90a6477302bb1be3bdc99b78f",
+      "blob": "9624d7b743d0f944dd8686b0a2ff5799e60e2fb6",
+      "bytes": 31097,
+      "sha256": "79d99877245a26300e95e8a369362eba63a09cd3b213bdf67fed675d6846e5e3",
+      "transforms": [
+        {
+          "before": "HERE = Path(__file__).resolve().parent",
+          "after": "KNOWN_ORPHAN = {\n    \"id\": 467956780,\n    \"tag\": \"untagged-01065e0c019f2bb54b0d\",\n    \"container_commit\": \"576c60ad86bae377cf5645908ad18e2c86aa72b8\",\n    \"name\": \"Resonance owner handoff\",\n    \"prerelease\": True,\n    \"context\": {\n        \"application_commit\": \"47616c6d0940060fe7286db22a475fbfc279778b\",\n        \"application_repository\": \"Oleksii-debug/AudioTacticalFPS\",\n        \"expires_at_unix\": 1796314793,\n        \"packet_branch\": \"resonance/private-library-packet-20261203-764ac38-47139886554-1\",\n        \"packet_path\": \"relay-packets/packet.json\",\n        \"qualification_commit\": \"584412b7ed58387196d7fd231fe1d7e51b2dc561\",\n        \"release_id\": 467956780,\n        \"repository\": \"Oleksii-debug/AudioTacticalFPS\",\n        \"run_attempt\": \"1\",\n        \"run_id\": \"47139886554\"\n    },\n    \"body_bytes\": 685,\n    \"body_sha512\": \"d89df3a8efecf7e62b3d03437bdaad657a5edee5ce3702d553e756e9d0cc9a6b798ca4ea0fe300d75db7f1e00adfb8d5e6c79d7d3430f654936fdf4542242aa3\"\n}\nHERE = Path(__file__).resolve().parent"
+        },
+        {
+          "before": "def safe_code(error):",
+          "after": "def safe_code(error, publisher=None):"
+        },
+        {
+          "before": "    if isinstance(error, RelayError) and re.fullmatch(r\"[a-z0-9_]{1,96}\", str(error)):\n        return str(error)",
+          "after": "    approved = isinstance(error, RelayError) or (\n        publisher is not None and isinstance(error, publisher.DeliveryError))\n    if approved and re.fullmatch(r\"[a-z0-9_]{1,96}\", str(error)):\n        return str(error)"
+        },
+        {
+          "before": "\ndef receive_packet(api, publisher, context):",
+          "after": "\ndef session_patch(state, session, before):\n    require(before.get(\"name\") == \"Resonance owner handoff\" and before.get(\"prerelease\") is True,\n            \"session_release_metadata\")\n    return {\"tag_name\": state[\"tag\"], \"target_commitish\": state[\"container_commit\"],\n            \"name\": before[\"name\"], \"draft\": True, \"prerelease\": True,\n            \"make_latest\": \"false\", \"body\": json_bytes(session).decode(\"ascii\")}\n\n\ndef session_metadata(phase, value):\n    # Explicit safe metadata only. Never capture the release body or API headers.\n    row = {key: value.get(key) for key in\n           (\"id\", \"tag_name\", \"target_commitish\", \"name\", \"draft\", \"prerelease\", \"published_at\")}\n    row[\"phase\"] = phase\n    require(len(json_bytes(row)) <= 2048, \"session_metadata_size\")\n    return row\n\n\ndef cleanup_known_orphan(api, publisher):\n    expected = KNOWN_ORPHAN\n    suffix = \"/releases/\" + str(expected[\"id\"])\n    value = api_optional(api, publisher, suffix)\n    if value is None:\n        api.hidden(suffix)\n        return {\"status\": \"KNOWN_SESSION_ABSENT\", \"release_id\": expected[\"id\"]}\n\n    def verify(current):\n        publisher.draft_identity(current, expected)\n        require(current.get(\"name\") == expected[\"name\"]\n                and current.get(\"prerelease\") is True, \"orphan_release_metadata\")\n        body = current.get(\"body\")\n        require(type(body) is str\n                and len(body.encode(\"utf-8\")) == expected[\"body_bytes\"]\n                and hashlib.sha512(body.encode(\"utf-8\")).hexdigest() == expected[\"body_sha512\"],\n                \"orphan_body_identity\")\n        session = decode(body.encode(\"utf-8\"), MAX_PACKET)\n        require(type(session) is dict\n                and set(session) == {\"schema\", \"context\", \"key_hex\", \"nonce_hex\"}\n                and session[\"schema\"] == SESSION_SCHEMA\n                and session[\"context\"] == expected[\"context\"], \"orphan_session_context\")\n        validate_context(session[\"context\"])\n        require(type(session[\"key_hex\"]) is str and type(session[\"nonce_hex\"]) is str\n                and re.fullmatch(r\"[0-9a-f]{64}\", session[\"key_hex\"])\n                and re.fullmatch(r\"[0-9a-f]{48}\", session[\"nonce_hex\"]), \"orphan_session_shape\")\n        require(api.get(suffix + \"/assets?per_page=100\") == [], \"orphan_assets_not_empty\")\n\n    verify(value)\n    api.hidden(suffix)\n    verify(api.get(suffix))\n    api.delete(suffix)\n    require(api_optional(api, publisher, suffix) is None, \"orphan_delete_unconfirmed\")\n    api.hidden(suffix)\n    return {\"status\": \"KNOWN_SESSION_DELETED\", \"release_id\": expected[\"id\"]}\n\n\ndef receive_packet(api, publisher, context):"
+        },
+        {
+          "before": "def diagnostic_rows(publisher, private, diagnostics, code, stage):",
+          "after": "def diagnostic_rows(publisher, private, diagnostics, code, stage, *, metadata_rows=(), cleanup_code=None):"
+        },
+        {
+          "before": "archive.writestr(\"failure.json\", json_bytes({\"status\": \"FAIL\", \"code\": code, \"stage\": stage}))",
+          "after": "archive.writestr(\"failure.json\", json_bytes(\n            {\"status\": \"FAIL\", \"code\": code, \"stage\": stage, \"cleanup_code\": cleanup_code}))\n        if metadata_rows:\n            archive.writestr(\"session-metadata.json\", json_bytes(list(metadata_rows)))"
+        },
+        {
+          "before": "    parser.parse_args()\n",
+          "after": "    parser.add_argument(\"--cleanup-known-orphan\", action=\"store_true\",\n                        help=\"Delete only the exact failed session467956780 after its closed identity checks.\")\n    args = parser.parse_args()\n"
+        },
+        {
+          "before": "    api = publisher.GitHub(APPLICATION_REPOSITORY, token)\n",
+          "after": "    api = publisher.GitHub(APPLICATION_REPOSITORY, token)\n    if args.cleanup_known_orphan:\n        print(json.dumps(cleanup_known_orphan(api, publisher), sort_keys=True), flush=True)\n        return 0\n"
+        },
+        {
+          "before": "    context, diagnostics = None, []\n    session_deleted, code, stage = False, None, \"session\"",
+          "after": "    context, diagnostics, metadata_rows = None, [], []\n    session_deleted, code, cleanup_code, stage = False, None, None, \"session\""
+        },
+        {
+          "before": "                reply = api.request(\"PATCH\", api.base + \"/releases/\" + str(key_state[\"id\"]),\n                                    body={\"body\": json_bytes(session).decode(\"ascii\")})\n                publisher.draft_identity(reply, key_state)\n                guard_session(api, publisher, key_state)\n                require(decode(api.get(\"/releases/\" + str(key_state[\"id\"]))[\"body\"].encode(\"utf-8\"),\n                               MAX_PACKET) == session, \"session_body_changed\")",
+          "after": "                suffix = \"/releases/\" + str(key_state[\"id\"])\n                before = api.get(suffix)\n                publisher.draft_identity(before, key_state)\n                metadata_rows.append(session_metadata(\"before_patch\", before))\n                reply = api.request(\"PATCH\", api.base + suffix,\n                                    body=session_patch(key_state, session, before))\n                metadata_rows.append(session_metadata(\"patch_reply\", reply))\n                after = api.get(suffix)\n                metadata_rows.append(session_metadata(\"after_get\", after))\n                publisher.draft_identity(reply, key_state)\n                publisher.draft_identity(after, key_state)\n                guard_session(api, publisher, key_state)\n                require(decode(after[\"body\"].encode(\"utf-8\"), MAX_PACKET) == session,\n                        \"session_body_changed\")"
+        },
+        {
+          "before": "                code = safe_code(error)",
+          "after": "                code = safe_code(error, publisher)"
+        },
+        {
+          "before": "                    except BaseException:\n                        code = \"session_cleanup_unconfirmed\"",
+          "after": "                    except BaseException:\n                        cleanup_code = \"session_cleanup_unconfirmed\"\n                        if code is None:\n                            code = cleanup_code"
+        },
+        {
+          "before": "rows = diagnostic_rows(publisher, private, diagnostics, code, stage)",
+          "after": "rows = diagnostic_rows(publisher, private, diagnostics, code, stage,\n                                               metadata_rows=metadata_rows, cleanup_code=cleanup_code)"
+        },
+        {
+          "before": "\"status\": \"RELAY_FAILED\", \"code\": code, \"stage\": stage,\n                    \"run_id\"",
+          "after": "\"status\": \"RELAY_FAILED\", \"code\": code, \"stage\": stage,\n                    \"cleanup_code\": cleanup_code, \"run_id\""
+        },
+        {
+          "before": "    if args.cleanup_known_orphan:\n        print(json.dumps(cleanup_known_orphan(api, publisher), sort_keys=True), flush=True)\n        return 0",
+          "after": "    if args.cleanup_known_orphan:\n        try:\n            result = cleanup_known_orphan(api, publisher)\n        except Exception as error:\n            print(json.dumps({\"status\": \"KNOWN_SESSION_CLEANUP_FAILED\",\n                              \"release_id\": KNOWN_ORPHAN[\"id\"],\n                              \"code\": safe_code(error, publisher)}, sort_keys=True), flush=True)\n            return 1\n        print(json.dumps(result, sort_keys=True), flush=True)\n        return 0"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_input_relay.py",
+      "base_blob": "9759d227cc2add8702027ffdab5af3e8d9ca117a",
+      "blob": "7ac31fe884c011b873d48829e289816ff79e06aa",
+      "bytes": 29359,
+      "sha256": "67b2e08f7b6a6d2a18575a10b1711210bdc8c3e6dbf717521aba326cf28ff2cd",
+      "transforms": [
+        {
+          "before": "\nclass Owner:",
+          "after": "\ndef orphan_fixture():\n    expected = json.loads(json.dumps(relay.KNOWN_ORPHAN))\n    session = dict(schema=relay.SESSION_SCHEMA, context=context(),\n                   key_hex=\"00\" * 32, nonce_hex=\"11\" * 24)\n    session[\"context\"][\"release_id\"] = expected[\"id\"]\n    expected[\"context\"] = session[\"context\"]\n    body = relay.json_bytes(session).decode(\"ascii\")\n    expected[\"body_bytes\"] = len(body.encode())\n    expected[\"body_sha512\"] = hashlib.sha512(body.encode()).hexdigest()\n    release = dict(id=expected[\"id\"], draft=True, published_at=None,\n                   tag_name=expected[\"tag\"], target_commitish=expected[\"container_commit\"],\n                   name=expected[\"name\"], prerelease=True, body=body)\n    records = {expected[\"id\"]: release}\n    events, assets = [], []\n\n    class API:\n        def get(self, suffix):\n            events.append((\"get\", suffix))\n            if suffix.endswith(\"/assets?per_page=100\"):\n                return list(assets)\n            if expected[\"id\"] not in records:\n                raise publisher.DeliveryError(\"http_404\")\n            return dict(records[expected[\"id\"]])\n\n        def hidden(self, suffix):\n            events.append((\"hidden\", suffix))\n\n        def delete(self, suffix):\n            events.append((\"delete\", suffix))\n            del records[expected[\"id\"]]\n\n    return API(), expected, records, events, assets\n\n\nclass Owner:"
+        },
+        {
+          "before": "    def test_controller_stop_is_compatible_with_owner_cleanup_and_disarms_repeated_signals(self):",
+          "after": "    def test_session_patch_retains_every_private_draft_identity_field(self):\n        state = dict(id=42, tag=\"resonance-owner-fixed\", container_commit=\"b\" * 40)\n        before = dict(id=42, tag_name=state[\"tag\"], target_commitish=state[\"container_commit\"],\n                      name=\"Resonance owner handoff\", draft=True, prerelease=True, published_at=None)\n        session = dict(schema=relay.SESSION_SCHEMA, context=context(),\n                       key_hex=\"00\" * 32, nonce_hex=\"11\" * 24)\n        body = relay.session_patch(state, session, before)\n        self.assertEqual(set(body), {\"tag_name\", \"target_commitish\", \"name\", \"draft\",\n                                     \"prerelease\", \"make_latest\", \"body\"})\n        self.assertEqual(body[\"tag_name\"], state[\"tag\"])\n        self.assertEqual(body[\"target_commitish\"], state[\"container_commit\"])\n        self.assertIs(body[\"draft\"], True)\n        self.assertIs(body[\"prerelease\"], True)\n        self.assertEqual(body[\"name\"], before[\"name\"])\n        self.assertEqual(body[\"make_latest\"], \"false\")\n        self.assertEqual(json.loads(body[\"body\"]), session)\n        with self.assertRaisesRegex(relay.RelayError, \"session_release_metadata\"):\n            relay.session_patch(state, session, {**before, \"prerelease\": False})\n\n    def test_session_metadata_is_a_body_free_bounded_whitelist(self):\n        raw = dict(id=42, tag_name=\"original\", target_commitish=\"b\" * 40,\n                   name=\"Resonance owner handoff\", draft=True, prerelease=True,\n                   published_at=None, body=\"private-key-and-nonce\",\n                   headers={\"Authorization\": \"private-token\"})\n        row = relay.session_metadata(\"after_get\", raw)\n        self.assertEqual(set(row), {\"phase\", \"id\", \"tag_name\", \"target_commitish\",\n                                   \"name\", \"draft\", \"prerelease\", \"published_at\"})\n        self.assertNotIn(\"private\", json.dumps(row))\n        with self.assertRaisesRegex(relay.RelayError, \"session_metadata_size\"):\n            relay.session_metadata(\"after_get\", {**raw, \"name\": \"x\" * 3000})\n\n    def test_known_orphan_cleanup_is_guarded_and_confirms_absence(self):\n        api, expected, records, events, _assets = orphan_fixture()\n        with patch.dict(relay.KNOWN_ORPHAN, expected, clear=True):\n            result = relay.cleanup_known_orphan(api, publisher)\n            self.assertEqual(result, dict(status=\"KNOWN_SESSION_DELETED\", release_id=expected[\"id\"]))\n            repeated = relay.cleanup_known_orphan(api, publisher)\n        self.assertEqual(repeated[\"status\"], \"KNOWN_SESSION_ABSENT\")\n        self.assertEqual(records, {})\n        self.assertEqual(sum(kind == \"delete\" for kind, _ in events), 1)\n        deleted = next(index for index, event in enumerate(events) if event[0] == \"delete\")\n        self.assertGreaterEqual(sum(event[0] == \"get\" for event in events[:deleted]), 4)\n        self.assertTrue(any(event[0] == \"hidden\" for event in events[:deleted]))\n        self.assertTrue(any(event[0] == \"get\" for event in events[deleted + 1:]))\n\n    def test_known_orphan_cleanup_refuses_changed_metadata_or_private_body(self):\n        mutations = ((\"id\", 123), (\"draft\", False), (\"published_at\", \"2026-12-03T00:00:00Z\"),\n                     (\"tag_name\", \"another-tag\"), (\"target_commitish\", \"e\" * 40),\n                     (\"name\", \"different handoff\"), (\"prerelease\", False),\n                     (\"body\", \"another-private-session\"))\n        for field, wrong in mutations:\n            with self.subTest(field=field):\n                api, expected, records, events, _assets = orphan_fixture()\n                records[expected[\"id\"]][field] = wrong\n                with patch.dict(relay.KNOWN_ORPHAN, expected, clear=True):\n                    with self.assertRaises((relay.RelayError, publisher.DeliveryError)):\n                        relay.cleanup_known_orphan(api, publisher)\n                self.assertFalse(any(kind == \"delete\" for kind, _ in events))\n\n    def test_known_orphan_cleanup_cannot_delete_a_draft_with_any_asset(self):\n        api, expected, _records, events, assets = orphan_fixture()\n        assets.append({\"id\": 1, \"name\": \"must-remain\"})\n        with patch.dict(relay.KNOWN_ORPHAN, expected, clear=True):\n            with self.assertRaisesRegex(relay.RelayError, \"orphan_assets_not_empty\"):\n                relay.cleanup_known_orphan(api, publisher)\n        self.assertFalse(any(kind == \"delete\" for kind, _ in events))\n\n    def test_controller_stop_is_compatible_with_owner_cleanup_and_disarms_repeated_signals(self):"
+        },
+        {
+          "before": "        for failure in (relay.RelayError(\"packet_timeout\"), relay.RelayStopped()):\n            with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as directory:",
+          "after": "        for failure, cleanup_fails in ((relay.RelayError(\"packet_timeout\"), False),\n                                        (relay.RelayStopped(), False),\n                                        (relay.RelayError(\"packet_timeout\"), True)):\n            with self.subTest(failure=type(failure).__name__, cleanup_fails=cleanup_fails), tempfile.TemporaryDirectory() as directory:"
+        },
+        {
+          "before": "                    def delete(self, suffix):\n                        release_id = int(suffix.rsplit(\"/\", 1)[1])\n                        deleted.append(release_id)",
+          "after": "                    def delete(self, suffix):\n                        if cleanup_fails:\n                            raise publisher.DeliveryError(\"http_403\")\n                        release_id = int(suffix.rsplit(\"/\", 1)[1])\n                        deleted.append(release_id)"
+        },
+        {
+          "before": "tag_name=state[\"tag\"], target_commitish=state[\"container_commit\"], body=\"\")",
+          "after": "tag_name=state[\"tag\"], target_commitish=state[\"container_commit\"],\n                        name=\"Resonance owner handoff\", prerelease=True, body=\"\")"
+        },
+        {
+          "before": "                self.assertEqual(deleted, [42])",
+          "after": "                self.assertEqual(deleted, [] if cleanup_fails else [42])"
+        },
+        {
+          "before": "                self.assertTrue(result[\"session_deleted\"])\n                self.assertEqual(result[\"status\"], \"RELAY_FAILED\")",
+          "after": "                self.assertEqual(result[\"session_deleted\"], not cleanup_fails)\n                self.assertEqual(result[\"status\"], \"RELAY_FAILED\")\n                self.assertEqual(result[\"code\"], \"packet_timeout\" if isinstance(failure, relay.RelayError)\n                                 else \"controller_stopped\")\n                self.assertEqual(result[\"cleanup_code\"], \"session_cleanup_unconfirmed\" if cleanup_fails else None)"
+        },
+        {
+          "before": "        self.assertEqual(relay.safe_code(relay.RelayError(\"private_child_failed\")), \"private_child_failed\")",
+          "after": "        self.assertEqual(relay.safe_code(relay.RelayError(\"private_child_failed\")), \"private_child_failed\")\n        self.assertEqual(relay.safe_code(publisher.DeliveryError(\"draft_identity_changed\"), publisher),\n                         \"draft_identity_changed\")"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-private-library-relay.yml",
+      "base_blob": "7af61af3aa032be124113fe235f297201057eed7",
+      "blob": "61a26e214559401745db5df4e6c87fe7c07f34bc",
+      "bytes": 5131,
+      "sha256": "b6b35abaaf1a736dc815647351aabf6a78bfada449d2ab7debdc3b274ca547fa",
+      "transforms": [
+        {
+          "before": "(\"carr-library/tests/packaging/test_owner_input_relay.py\", 21)",
+          "after": "(\"carr-library/tests/packaging/test_owner_input_relay.py\", 26)"
+        },
+        {
+          "before": "      - name: Receive exactly eight authenticated owner inputs privately",
+          "after": "      - name: Remove only the exact failed first session key draft\n        timeout-minutes: 5\n        shell: bash\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: |\n          set -euo pipefail\n          python -I -B -X utf8 carr-library/scripts/relay_owner_inputs.py --cleanup-known-orphan\n\n      - name: Receive exactly eight authenticated owner inputs privately"
+        },
+        {
+          "before": "    timeout-minutes: 90\n",
+          "after": "    timeout-minutes: 100\n"
+        }
+      ]
+    }
+  ],
+  "actual_failure": {
+    "run": 47139886554,
+    "job": 144372146485,
+    "publisher_contracts": 13,
+    "relay_contracts": 21,
+    "crypto": "PASS",
+    "stage": "session",
+    "ciphertext_submitted": false,
+    "inputs_submitted": false,
+    "orphan_release_id": 467956780,
+    "diagnostic_release_id": 467956916,
+    "raw_log_blob": "68ed3047c8c1d17a182296f276398d505d9d4258",
+    "receipt": "bbaee5f5dfddce884c138f53f171acc8d5671fc0",
+    "finding": "Body-only PATCH was followed by a changed tag while the draft stayed unpublished. Existing strict identity guard correctly stopped before any input. Original primary error was overwritten by cleanup status; now retained separately."
+  },
+  "orphan_guard": {
+    "id": 467956780,
+    "tag": "untagged-01065e0c019f2bb54b0d",
+    "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "name": "Resonance owner handoff",
+    "prerelease": true,
+    "context": {
+      "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+      "application_repository": "Oleksii-debug/AudioTacticalFPS",
+      "expires_at_unix": 1796314793,
+      "packet_branch": "resonance/private-library-packet-20261203-764ac38-47139886554-1",
+      "packet_path": "relay-packets/packet.json",
+      "qualification_commit": "584412b7ed58387196d7fd231fe1d7e51b2dc561",
+      "release_id": 467956780,
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "run_attempt": "1",
+      "run_id": "47139886554"
+    },
+    "body_bytes": 685,
+    "body_sha512": "d89df3a8efecf7e62b3d03437bdaad657a5edee5ce3702d553e756e9d0cc9a6b798ca4ea0fe300d75db7f1e00adfb8d5e6c79d7d3430f654936fdf4542242aa3"
+  },
+  "scope": [
+    "Explicit original tag_name,target_commitish,name,draft:true,prerelease:true and make_latest:false accompany the session body PATCH.",
+    "Body-free before/reply/after same-token metadata is retained only in private diagnostic ZIP.",
+    "Exact known orphan only: full metadata, empty assets, original private-body length/SHA512 and authenticated context; anonymous404 before delete and authenticated404 after. No old session/key reuse.",
+    "Five new meaningful contracts; original source guard/crypto/publisher/transfer/ownership/deadlines remain. Full13+26+crypto must pass before old-session cleanup and fresh receiver.",
+    "Only overalljobtimeout90→100min reserves setup/contracts+known-orphan cleanup outside unchanged80mincontroller/5mincleanup/86minreceiver.",
+    "Known-orphan cleanup failures report only fixedKNOWN_SESSION_CLEANUP_FAILED/release_id/safe original code, without body or metadata."
+  ],
+  "syntax_runtime": "NOT_RUN for candidate; no local executor. All3readbacks and exact forward/reverse transforms verified.",
+  "publication": "Root only, expected584412b7 lease; no ref mutation by author.",
+  "root_review": "Root source review accepted controller/tests; requested only job100min reserve.",
+  "peer_review": "af9a1c8eb872a32be907de61134802195d066fcf; final safe-error wrapper requested/read by root"
+}

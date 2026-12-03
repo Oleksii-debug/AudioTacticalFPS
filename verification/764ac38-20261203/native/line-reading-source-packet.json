@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "status": "SOURCE_CANDIDATE_NATIVE_EXECUTION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "qualification_parent": "1c83d427c4cf385db17768f38b3a016b054bf66f",
+  "application_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+  "files": [
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "before": "649ca044e57965024721318da300786da3506e0f",
+      "after": "131d034f9e5031ed60de7102ad8a303d9d5af728",
+      "transforms": [
+        {
+          "before": "\ndef start_nvda(root, profile, log, requested_synth):\n",
+          "after": "\n\ndef read_native_lines(wx, control, press, rows, required, foreground, *, timeout=12, clock=monotonic):\n    \"\"\"Read through the real native caret; long selections are only counted by NVDA.\"\"\"\n    deadline = clock() + timeout\n    original = control.GetValue()\n    owner = wx.GetTopLevelParent(control)\n    handle = int(control.GetHandle())\n    name = control.GetName()\n\n    def remaining():\n        value = deadline - clock()\n        if value <= 0:\n            raise TimeoutError(\"NVDA speech: exact quotation in native details\")\n        return value\n\n    def live():\n        remaining()\n        if (wx.Window.FindFocus() != control\n                or wx.GetTopLevelParent(control) != owner\n                or foreground() != owner.GetHandle()\n                or not control.IsEnabled() or not control.IsShownOnScreen()\n                or control.IsEditable() or control.GetValue() != original):\n            raise AssertionError(\"Native source reading lost its unchanged focused read-only field.\")\n\n    def field_rows(start=0):\n        return [row for row in rows()[start:]\n                if row.get(\"focus\", {}).get(\"process_id\") == os.getpid()\n                and row.get(\"focus\", {}).get(\"window_handle\") == handle\n                and row.get(\"focus\", {}).get(\"name\") == name]\n\n    def heard():\n        text = \" \".join(row[\"text\"] for row in field_rows())\n        return all(part.casefold() in text.casefold() for part in required)\n\n    def observed(start, previous, *, home=False):\n        def ready():\n            live()\n            position = control.GetInsertionPoint()\n            moved = position == 0 if home else position > previous\n            return moved and bool(field_rows(start))\n        return ready\n\n    live()\n    start = len(rows())\n    press(wx.WXK_HOME, wx.MOD_CONTROL)\n    yield (observed(start, None, home=True),\n           \"native source reading starts at the first line\", remaining())\n    for _ in range(64):\n        live()\n        if heard():\n            return\n        previous = control.GetInsertionPoint()\n        start = len(rows())\n        press(wx.WXK_DOWN)\n        yield (observed(start, previous),\n               \"native Down reads the next source line\", remaining())\n    raise AssertionError(\"The exact source quotation was not read within64 native lines.\")\n\n\ndef start_nvda(root, profile, log, requested_synth):\n"
+        },
+        {
+          "before": "                # Selecting text asks NVDA to announce an actual native text\n                # selection, including the source excerpt, through its normal\n                # text provider and the explicitly selected observation path.\n                mark(\"excerpt\")\n                press(ord(\"A\"), wx.MOD_CONTROL)\n                yield from speech(\"excerpt\", [QUOTE], \"exact quotation in native details\")\n",
+          "after": "                # NVDA summarizes selections of512+ characters as a count.\n                # Read the unchanged native text with ordinary caret keys instead.\n                mark(\"excerpt\")\n                yield from read_native_lines(wx, details, press,\n                    lambda: speech_since(\"excerpt\"), [QUOTE], foreground)\n                yield from speech(\"excerpt\", [QUOTE], \"exact quotation in native details\")\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_nvda_text_reading.py",
+      "before": null,
+      "after": "c4989c3eb227196504fb540c06337afb779e4c5f",
+      "expected_methods": 7
+    },
+    {
+      "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+      "before": "a6bb6ed0ea14cbaafe30da5fed06e7f333ccc65b",
+      "after": "7d407a5fdc45c19581abe7d0322954f1c4eb13d5",
+      "transforms": [
+        {
+          "before": "        ('tests/ui/native_nvda_research_smoke.py',\n         '649ca044e57965024721318da300786da3506e0f', '649ca044e57965024721318da300786da3506e0f'),",
+          "after": "        ('tests/ui/native_nvda_research_smoke.py',\n         '649ca044e57965024721318da300786da3506e0f', '131d034f9e5031ed60de7102ad8a303d9d5af728'),"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-native-accessibility.yml",
+      "before": "7d744e8d34acf7e89fe9a2ed81a09b4e709832d2",
+      "after": "55ec26da47239f31162ea811fe1670548f67173d",
+      "transforms": [
+        {
+          "before": "      - carr-library/tests/ui/test_windows_installed_nvda_smoke.py\n",
+          "after": "      - carr-library/tests/ui/test_windows_installed_nvda_smoke.py\n      - carr-library/tests/ui/native_nvda_research_smoke.py\n      - carr-library/tests/ui/test_native_nvda_text_reading.py\n"
+        },
+        {
+          "before": "                                 'tests/ui/test_windows_installed_nvda_smoke.py')\n",
+          "after": "                                 'tests/ui/test_windows_installed_nvda_smoke.py',\n                                 'tests/ui/test_native_nvda_text_reading.py')\n"
+        },
+        {
+          "before": "      - name: Assemble the existing sealed core and pinned OCR sources\n",
+          "after": "      - name: Require bounded native quotation reading contracts\n        timeout-minutes: 3\n        run: |\n          $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path\n          $checkResearchReadingContracts = @'\n          import hashlib, importlib.util, json, pathlib, sys, unittest\n          qualification = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          application = pathlib.Path.cwd().resolve(strict=True)\n          bindings = (\n              (application, 'tests/ui/native_nvda_research_smoke.py',\n               '649ca044e57965024721318da300786da3506e0f'),\n              (qualification, 'tests/ui/native_nvda_research_smoke.py',\n               '131d034f9e5031ed60de7102ad8a303d9d5af728'),\n              (qualification, 'tests/ui/test_native_nvda_text_reading.py',\n               'c4989c3eb227196504fb540c06337afb779e4c5f'),\n          )\n          for root, relative, digest in bindings:\n              payload = (root / relative).read_bytes()\n              observed = hashlib.sha1(b'blob ' + str(len(payload)).encode('ascii') + b'\\0' + payload).hexdigest()\n              assert observed == digest, (root, relative, observed)\n          test = qualification / 'tests/ui/test_native_nvda_text_reading.py'\n          spec = importlib.util.spec_from_file_location('research_reading_contracts', test)\n          module = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(module)\n          suite = unittest.defaultTestLoader.loadTestsFromModule(module)\n          assert suite.countTestCases() == 7\n          result = unittest.TextTestRunner(verbosity=2).run(suite)\n          assert result.testsRun == 7 and result.wasSuccessful() and not result.skipped\n          print(json.dumps(dict(status='PASS', tests_run=result.testsRun, skipped=0,\n                                scope='complete native caret-reading control-flow contracts; no NVDA execution claim')))\n          '@\n          $checkResearchReadingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-research-reading-contracts.txt\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Assemble the existing sealed core and pinned OCR sources\n"
+        }
+      ]
+    }
+  ],
+  "failure": {
+    "run": 47129633500,
+    "job": 144335478873,
+    "raw_blob": "60fa9436dc86242a995f6094c40fea37fea76108",
+    "artifact": {
+      "id": 15738050671,
+      "bytes": 166749,
+      "sha256": "953dfb2f4a60f4331371a4d30ebe501ecb38faa0547f6b566f1c9dc1646d8243",
+      "members": 41
+    },
+    "reader_commit": "9e08bb439085841dfbac4e2d15d0d5ce6cb3adbb",
+    "reader_run": 47133935988,
+    "reader_raw_blob": "5ad4a0ed37fa02a680eb865e2f5bd28d111f6091",
+    "parsed_evidence_blob": "f96caa677f0e0fc09a3f4161ac1f7997730e80db",
+    "exact_io": "Input: kb(desktop):control+a -> Speaking ... '635 characters selected'",
+    "native_check_count": 21,
+    "checkbox_unchecked_and_checked_speech": "BOTH_PASS_IN_THIS_FAILED_RUN",
+    "original_full_status": "FAIL"
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/speech/speech.py",
+      "sha256": "595a44b9a50ea2892320a4c1121d5c7a1c4d183260f51d4fe937baff06bf3dbc",
+      "finding": "Selection reporting at512+ characters intentionally reports only the character count."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/editableText.py",
+      "sha256": "f88d0f2b1edf2f146cd8e7020916ec73eecb4dcc3adbe52a745082a1c57ab36f",
+      "finding": "Ctrl+Home/Down drive the actual caret and speakTextInfo(UNIT_LINE), bypassing selection summarization."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/synthDrivers/silence.py",
+      "sha256": "8162f3e586ac190d3a3943bbc6b8b955f3e87ce31baaff9eb77004fc9d764a2a",
+      "finding": "Do not depend on Say All callback notifications for the unchanged No speech driver."
+    }
+  ],
+  "invariants": [
+    "All original12 exact speech assertions, quotation/source bytes, selected library/state actions and context/copy/Studio sequence remain.",
+    "Only the details Ctrl+A route changes; context selection remains original.",
+    "Fresh speech must match the actual focused HWND/name/app PID after every actual Home/Down key and real caret progress.",
+    "One total12-second quotation deadline,64 native Down keys, existing180-second outer bound and owned cleanup remain.",
+    "Original application722, full457/544 byte checks and app649ca source baseline remain; only the qualifier helper has131d.",
+    "Original14 landing and13 namespace contract gates remain;7 meaningful stdlib reading contracts are added before acquisition."
+  ],
+  "inverse": "EXACT",
+  "readback": "ALL_FOUR_EXACT",
+  "execution": {
+    "compile": "NOT_RUN",
+    "new7": "NOT_RUN",
+    "native": "NOT_RUN"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "resonance.private-library-relay.actual-quota-stop.v1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "commit": "243aa87c6f63d6de2ec04d88f7cd41b2a2f43397",
+  "tree": "96615da12bbda9cde579cfa72ee8920979716279",
+  "run": 47149326853,
+  "job": 144406069008,
+  "job_status": "FAIL",
+  "contracts": {
+    "status": "PASS",
+    "source": "243aa87c6f63d6de2ec04d88f7cd41b2a2f43397",
+    "contracts": [
+      {
+        "module": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+        "passed": 13,
+        "skipped": 0
+      },
+      {
+        "module": "carr-library/tests/packaging/test_owner_input_relay.py",
+        "passed": 33,
+        "skipped": 0
+      }
+    ],
+    "scope": "synthetic boundary tests; no private session or Library transfer"
+  },
+  "crypto": {
+    "status": "PASS",
+    "known_answer_vectors": 3,
+    "tampered_or_malformed_inputs_rejected": 13,
+    "existing_outputs_unchanged": 3,
+    "scope": "public cryptographic and byte-IO contracts; no private session or transfer"
+  },
+  "failure": {
+    "code": "http_403",
+    "failed_request": {
+      "api_request": true,
+      "authenticated": false,
+      "category": "release_metadata",
+      "message": null,
+      "message_source": "BODY_NOT_READ",
+      "method": "GET",
+      "observed_at_unix": 1796314884,
+      "rate_headers": {
+        "Retry-After": null,
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": "1796316192"
+      },
+      "status": 403
+    },
+    "release_id": 467956780,
+    "status": "KNOWN_SESSION_CLEANUP_FAILED"
+  },
+  "raw": {
+    "blob": "e4008953fd9cf1b47615e1e67154765dbac4f251",
+    "bytes": 554435,
+    "sha256": "b4bf70c095faa4709379bfe2cb3981dda64a695c8396aadcaa016095b3443763"
+  },
+  "interpretation": {
+    "current_observation": "Anonymous GitHub API quota is0 on the exact failed release metadata GET; HTTP403 retained without added body read.",
+    "observed_utc": "2026-12-03T16:21:24Z",
+    "reset_utc": "2026-12-03T16:43:12Z",
+    "wait_seconds_at_observation": 1308,
+    "earlier_run47142382488_cause": "UNPROVEN; do not infer earlier runner quota from this run."
+  },
+  "private_boundary": {
+    "fresh_receiver_step": "SKIPPED",
+    "new_key_session": "NOT_CREATED",
+    "ciphertext": "NOT_SUBMITTED",
+    "library_materialization": "NOT_RUN",
+    "owner_payload_upload": "NOT_RUN",
+    "known_old_key_draft": "Previously deleted successfully; this run could not reconfirm anonymous absence because quota403."
+  },
+  "next_action": "Parent requires no request/retry on this route before recorded reset; no quota bypass or 404 weakening."
+}

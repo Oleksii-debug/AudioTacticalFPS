@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "status": "ACTUAL_FAILURE_BEFORE_PACKET",
+  "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "qualification_commit": "584412b7ed58387196d7fd231fe1d7e51b2dc561",
+  "run_id": 47139886554,
+  "job_id": 144372146485,
+  "original_log_blob": "68ed3047c8c1d17a182296f276398d505d9d4258",
+  "actual_passes": {
+    "publisher_contracts": 13,
+    "relay_contracts": 21,
+    "crypto_vectors": 3,
+    "tampered_or_malformed_refusals": 13,
+    "existing_outputs_preserved": 3
+  },
+  "failure": {
+    "stage": "session",
+    "code": "session_cleanup_unconfirmed",
+    "session_release_id": 467956780,
+    "session_deleted": false,
+    "diagnostic_release_id": 467956916
+  },
+  "private_input_status": "No packet branch/ciphertext created; no transfer delivered to receiver. Guarded retirement and source correction required before retry.",
+  "scope": "Original actual failure retained. Synthetic tests do not prove live session identity."
+}
