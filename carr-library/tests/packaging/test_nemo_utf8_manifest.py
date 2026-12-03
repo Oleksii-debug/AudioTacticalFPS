@@ -1,9 +1,12 @@
 """Portable PE/resource contracts; fixture executables are never executed."""
 from __future__ import annotations
 
+import base64
 import ctypes
 import hashlib
 import importlib.util
+import io
+import json
 import os
 from pathlib import Path
 import struct
@@ -183,7 +186,9 @@ class ManifestCopyContracts(unittest.TestCase):
         resources = dict(original["resources"])
         resources[(24, 1, 1033)] = (0, expected)
         valid = image(resources)
-        utility._verify(original, utility._pe(valid), expected)
+        with mock.patch("builtins.print") as output:
+            utility._verify(original, utility._pe(valid), expected)
+        output.assert_not_called()
         for damage in ("version", "manifest", "language", "codepage"):
             changed_resources = dict(resources)
             if damage == "version":
@@ -194,8 +199,60 @@ class ManifestCopyContracts(unittest.TestCase):
                 changed_resources[(24, 1, 0)] = changed_resources.pop((24, 1, 1033))
             else:
                 changed_resources[(24, 1, 1033)] = (65001, expected)
-            with self.subTest(damage=damage), self.assertRaises(ValueError):
-                utility._verify(original, utility._pe(image(changed_resources)), expected)
+            with self.subTest(damage=damage), mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+                with self.assertRaises(ValueError):
+                    utility._verify(original, utility._pe(image(changed_resources)), expected)
+                lines = output.getvalue().splitlines()
+                if damage not in ("manifest", "codepage"):
+                    self.assertEqual(lines, [])
+                    continue
+                self.assertTrue(all(len((line + "\n").encode("utf-8")) <= 16 * 1024 for line in lines))
+                frames = [(line.split(" ", 1)[0], json.loads(line.split(" ", 1)[1])) for line in lines]
+                self.assertEqual(frames[0][0], "NEMO_MANIFEST_VERIFY_FAILURE")
+                observation = frames[0][1]
+                self.assertEqual(observation["status"], "FAIL")
+                self.assertEqual(observation["failed_copy"], "UNACCEPTED")
+                self.assertEqual(observation["resource"], dict(type=24, name=1, language=1033))
+                self.assertEqual(observation["comparisons"],
+                    dict(codepage_equal=damage != "codepage", manifest_bytes_equal=damage != "manifest"))
+                actual = changed_resources[(24, 1, 1033)]
+                for role, codepage, raw in (("original", 0, MANIFEST),
+                                           ("planned", 0, expected),
+                                           ("derived", actual[0], actual[1])):
+                    item = next(row for row in observation["manifests"] if row["role"] == role)
+                    self.assertEqual(item, dict(role=role, codepage=codepage,
+                        bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+                    chunks = [row for kind, row in frames[1:] if row["role"] == role]
+                    self.assertTrue(chunks)
+                    self.assertEqual([row["index"] for row in chunks], list(range(len(chunks))))
+                    self.assertTrue(all(row["chunks"] == len(chunks) for row in chunks))
+                    decoded = [base64.b64decode(row["base64"], validate=True) for row in chunks]
+                    for row, chunk in zip(chunks, decoded):
+                        self.assertEqual(row["bytes"], len(chunk))
+                        self.assertEqual(row["sha256"], hashlib.sha256(chunk).hexdigest())
+                    self.assertEqual(b"".join(decoded), raw)
+        # Observe the actual largest admitted manifest without a giant log frame.
+        maximum = b" " * utility.MAX_MANIFEST_BYTES
+        large = dict(original["resources"])
+        large[(24, 1, 1033)] = (0, maximum)
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output, self.assertRaises(ValueError):
+            utility._verify(original, utility._pe(image(large)), expected)
+        frames = [line.split(" ", 1) for line in output.getvalue().splitlines()]
+        self.assertTrue(all(len((" ".join(frame) + "\n").encode("utf-8")) <= 16 * 1024
+                            for frame in frames))
+        parts = [json.loads(raw) for kind, raw in frames
+                 if kind == "NEMO_MANIFEST_VERIFY_BYTES" and json.loads(raw)["role"] == "derived"]
+        self.assertEqual(len(parts), 11)
+        self.assertEqual(b"".join(base64.b64decode(row["base64"]) for row in parts), maximum)
+        # Diagnostic output failures and cancellation never replace the first refusal.
+        bad = dict(resources)
+        bad[(24, 1, 1033)] = (65001, expected)
+        for secondary in (OSError("diagnostic write failed"), KeyboardInterrupt("diagnostic interrupted")):
+            with self.subTest(error=type(secondary).__name__), mock.patch(
+                    "builtins.print", side_effect=secondary), self.assertRaisesRegex(
+                    ValueError, "derived manifest is not the exact planned byte sequence") as refused:
+                utility._verify(original, utility._pe(image(bad)), expected)
+            self.assertTrue(any(str(secondary) in note for note in getattr(refused.exception, "__notes__", ())))
 
     def test_machine_code_imports_entry_point_and_other_header_changes_are_refused(self):
         original = utility._pe(self.raw)

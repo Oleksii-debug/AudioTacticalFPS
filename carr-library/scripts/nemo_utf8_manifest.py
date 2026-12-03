@@ -20,6 +20,7 @@ from __future__ import annotations
 import base64
 import ctypes
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -437,14 +438,64 @@ def _audit_pe(parsed):
                     for s in parsed["sections"] if s["name"] != ".rsrc"])
 
 
+def _manifest_diagnostic_frame(kind, value):
+    raw = json.dumps(value, ensure_ascii=True, sort_keys=True, allow_nan=False)
+    _require(len((kind + " " + raw + "\n").encode("utf-8")) <= 16 * 1024,
+             "The manifest refusal observation exceeds its frame bound.")
+    print(kind + " " + raw, flush=True)
+
+
+def _observe_manifest_refusal(original, derived, expected_manifest):
+    """Report only already-read inert operands; never repair or admit a copy."""
+    key = original["manifest_key"]
+    original_value = original["resources"][key]
+    derived_value = derived["resources"][key]
+    values = (
+        ("original", original_value[0], original_value[1]),
+        ("planned", original_value[0], expected_manifest),
+        ("derived", derived_value[0], derived_value[1]),
+    )
+    for _, codepage, raw in values:
+        _require(type(codepage) is int and 0 <= codepage <= 0xFFFFFFFF
+                 and type(raw) is bytes and 0 < len(raw) <= MAX_MANIFEST_BYTES,
+                 "The already-read manifest observation is outside its byte/type bounds.")
+    summary = dict(schema=1, kind="nemo-utf8-manifest-verification-failure",
+        status="FAIL", acceptance="UNCHANGED_EXACT_TUPLE_GUARD",
+        resource=dict(type=key[0], name=key[1], language=key[2]),
+        comparisons=dict(codepage_equal=derived_value[0] == original_value[0],
+                         manifest_bytes_equal=derived_value[1] == expected_manifest),
+        manifests=[dict(role=role, codepage=codepage, bytes=len(raw), sha256=_sha(raw))
+                   for role, codepage, raw in values],
+        native_execution="NOT_RUN", failed_copy="UNACCEPTED")
+    _manifest_diagnostic_frame("NEMO_MANIFEST_VERIFY_FAILURE", summary)
+    for role, _, raw in values:
+        chunks = [raw[index:index + 6144] for index in range(0, len(raw), 6144)]
+        for index, chunk in enumerate(chunks):
+            _manifest_diagnostic_frame("NEMO_MANIFEST_VERIFY_BYTES",
+                dict(role=role, index=index, chunks=len(chunks), bytes=len(chunk),
+                     sha256=_sha(chunk), base64=base64.b64encode(chunk).decode("ascii")))
+
+
 def _verify(original, derived, expected_manifest):
     _require(original["invariants"] == derived["invariants"],
              "The resource update changed non-resource PE bytes or metadata.")
     _require(original["manifest_key"] == derived["manifest_key"],
              "The application manifest resource identity changed.")
     key = original["manifest_key"]
-    _require(derived["resources"].get(key) == (original["resources"][key][0], expected_manifest),
-             "The derived manifest is not the exact planned byte sequence.")
+    try:
+        _require(derived["resources"].get(key) == (original["resources"][key][0], expected_manifest),
+                 "The derived manifest is not the exact planned byte sequence.")
+    except ValueError as primary:
+        try:
+            _observe_manifest_refusal(original, derived, expected_manifest)
+        except BaseException as secondary:
+            # Broken output, observation or a second interruption must not replace
+            # the original refusal or authorize touching/executing the failed copy.
+            try:
+                _retain(primary, secondary)
+            except BaseException:
+                pass
+        raise
     before = {k: v for k, v in original["resources"].items() if k != key}
     after = {k: v for k, v in derived["resources"].items() if k != key}
     _require(before == after, "The resource update changed another resource.")
