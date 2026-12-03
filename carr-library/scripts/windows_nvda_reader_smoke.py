@@ -12,6 +12,7 @@ from contextlib import contextmanager
 import ctypes
 from hashlib import sha256
 import importlib.metadata
+import importlib.util
 import json
 import os
 from pathlib import Path, PureWindowsPath
@@ -175,6 +176,27 @@ def validate_runtime_receipt(receipt):
             re.fullmatch(r'[0-9a-f]{64}', receipt.get('executable_sha256', '')) is not None,
             'NVDA runtime receipt must identify the extracted executable.')
     validate_audio_receipt(receipt.get('audio_endpoint'), receipt)
+    selected_render_endpoint(receipt)
+
+
+def render_capture_support():
+    path = CHECKOUT / 'scripts/nvda_render_capture.py'
+    spec = importlib.util.spec_from_file_location('owned_nvda_render_capture', path)
+    require(spec is not None and spec.loader is not None, 'The source render adapter is absent.')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def selected_render_endpoint(receipt):
+    return render_capture_support().receipt_endpoint(receipt)
+
+
+def create_render_capture(receipt, path):
+    support = render_capture_support()
+    endpoint = support.receipt_endpoint(receipt)
+    return (LoopbackPcmCapture(path) if endpoint is None
+            else support.OwnedWasapiCapture(endpoint, path))
 
 
 def parse_scream_packet(packet):
@@ -299,7 +321,7 @@ def native_text_matches(actual, expected):
     return type(actual) is str and actual.replace('\r\n', '\n') == expected.replace('\r\n', '\n')
 
 
-def validate_ready(row, *, pid, target_pid, profile, observer):
+def validate_ready(row, *, pid, target_pid, profile, observer, output_device=None):
     require(row.get('kind') == 'ready' and row.get('nvda_pid') == pid
             and row.get('target_pid') == target_pid and row.get('version') == VERSION
             and row.get('synthesizer') == 'espeak',
@@ -309,6 +331,8 @@ def validate_ready(row, *, pid, target_pid, profile, observer):
     require(Path(row.get('config_path', '')).resolve() == profile.resolve()
             and Path(row.get('observer_path', '')).resolve() == observer.resolve(),
             'NVDA did not use this run\'s isolated configuration and passive observer.')
+    require(output_device is None or row.get('configured_output_device') == output_device,
+            'The actual NVDA configuration did not retain the selected literal endpoint ID.')
 
 
 def native_functions():
@@ -386,7 +410,7 @@ def require_no_nvda(native):
             'An NVDA process already exists. No instance or configuration will be replaced.')
 
 
-def isolated_profile(private, events):
+def isolated_profile(private, events, *, output_device=None):
     profile = private / 'nvda-profile'
     plugin = profile / 'scratchpad/globalPlugins/resonanceAcceptanceObserver.py'
     plugin.parent.mkdir(parents=True)
@@ -409,7 +433,7 @@ rate = 100
 enableScratchpadDir = True
 [virtualBuffers]
 autoSayAllOnPageLoad = False
-''', encoding='utf-8')
+''' + render_capture_support().profile_audio_section(output_device), encoding='utf-8')
     environment = dict(os.environ, RESONANCE_NVDA_TARGET_PID=str(os.getpid()),
                        RESONANCE_NVDA_EVENTS=str(events))
     return profile, plugin, environment
@@ -665,8 +689,50 @@ def admit_owned_runtime(nvda_receipt, source_commit):
     return receipt, runner_temp, executable
 
 
+def finish_owned_reader(nvda, native, events, report, report_directory, old_locations, primary=None):
+    """Retain the first failure while attempting every owned cleanup action."""
+    errors = []
+    if nvda is not None:
+        try:
+            report['nvda_shutdown'] = {}
+            shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
+            report['checks'].append('only the owned NVDA process shut down normally')
+        except BaseException as error:
+            errors.append(error)
+        try:
+            if nvda.poll() is None:
+                nvda.terminate()
+                nvda.wait(timeout=10)
+        except BaseException as error:
+            errors.append(error)
+    try:
+        if events.exists():
+            shutil.copyfile(events, report_directory / 'nvda-events.ndjson')
+    except BaseException as error:
+        errors.append(error)
+    finally:
+        for key, value in old_locations.items():
+            try:
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+            except BaseException as error:
+                errors.append(error)
+    if errors:
+        report['cleanup_errors'] = [type(error).__name__ + ': ' + str(error) for error in errors]
+        first = primary if primary is not None else errors[0]
+        for error in errors:
+            if error is not first:
+                first.add_note('Owned reader cleanup also failed: ' + str(error))
+        if primary is None:
+            raise first
+
+
 def run(args, report):
     receipt, runner_temp, executable = admit_owned_runtime(args.nvda_receipt, args.source_commit)
+    endpoint = selected_render_endpoint(receipt)
+    output_device = endpoint['endpoint_id'] if endpoint is not None else None
     identity = application_identity(args.mode, require_uninstalled=args.require_uninstalled)
     if args.mode == 'source':
         sys.path[:0] = [str(CHECKOUT / 'src'), str(CHECKOUT)]
@@ -674,11 +740,12 @@ def run(args, report):
     native = native_functions()
     require_no_nvda(native)
     report['nvda_runtime'] = receipt
+    report['selected_render_endpoint'] = endpoint
     report.update(identity)
     with TemporaryDirectory(prefix='resonance-nvda-reader-', dir=runner_temp) as temporary:
         private = Path(temporary)
         events = private / 'nvda-events.ndjson'
-        profile, observer, environment = isolated_profile(private, events)
+        profile, observer, environment = isolated_profile(private, events, output_device=output_device)
         profile_digest = sha256((profile / 'nvda.ini').read_bytes()).hexdigest()
         # All product preferences/cache locations also belong to this CI run.
         old_locations = {key: os.environ.get(key) for key in ('APPDATA', 'LOCALAPPDATA')}
@@ -688,6 +755,7 @@ def run(args, report):
             os.environ[key] = str(path)
             environment[key] = str(path)
         nvda = None
+        primary = None
         try:
             require_no_nvda(native)
             nvda = subprocess.Popen([str(executable), '--minimal', '--no-sr-flag',
@@ -703,12 +771,13 @@ def run(args, report):
                 sleep(.05)
             require(ready is not None, 'The actual isolated NVDA did not report startup; inspect nvda.log.')
             report['nvda_startup'] = ready
-            validate_ready(ready, pid=nvda.pid, target_pid=os.getpid(), profile=profile, observer=observer)
+            validate_ready(ready, pid=nvda.pid, target_pid=os.getpid(), profile=profile,
+                           observer=observer, output_device=output_device)
             report.update(nvda_pid=nvda.pid, product_pid=os.getpid(),
                           nvda_profile_sha256=profile_digest,
                           observer_sha256=sha256(observer.read_bytes()).hexdigest())
             report['checks'].append('owned official NVDA and actual eSpeak driver started in fresh profile')
-            capture = LoopbackPcmCapture(args.report.parent / 'synthetic-reader-output.wav')
+            capture = create_render_capture(receipt, args.report.parent / 'synthetic-reader-output.wav')
             try:
                 with capture:
                     exercise_reader(private, events, nvda, native, report)
@@ -718,26 +787,18 @@ def run(args, report):
                     and capture.nonzero_packets >= 10 and capture.path.is_file(),
                     'The actual product/NVDA workflow did not produce bounded non-silent loopback PCM.')
             report['checks'].append('real non-silent loopback render PCM recorded during product reading')
+        except BaseException as error:
+            primary = error
+            raise
         finally:
-            try:
-                if nvda is not None:
-                    report['nvda_shutdown'] = {}
-                    shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
-                    report['checks'].append('only the owned NVDA process shut down normally')
-            finally:
-                if nvda is not None and nvda.poll() is None:
-                    nvda.terminate()
-                    nvda.wait(timeout=10)
-                if events.exists():
-                    shutil.copyfile(events, args.report.parent / 'nvda-events.ndjson')
-                for key, value in old_locations.items():
-                    if value is None:
-                        os.environ.pop(key, None)
-                    else:
-                        os.environ[key] = value
+            finish_owned_reader(nvda, native, events, report, args.report.parent,
+                                old_locations, primary)
         transcript = read_events(events, complete=True)
         require(transcript and transcript[-1].get('kind') == 'stopped',
                 'The passive NVDA observer did not close its actual transcript.')
+        require(output_device is None
+                or transcript[-1].get('configured_output_device') == output_device,
+                'The actual NVDA configuration changed the selected render endpoint.')
         report.update(status='PASS', automated_nvda='EXECUTED',
                       transcript_sha256=sha256(events.read_bytes()).hexdigest(),
                       transcript_records=len(transcript))

@@ -11,6 +11,7 @@ from time import monotonic_ns
 
 import api
 import controlTypes
+import config
 import core
 import globalPluginHandler
 import globalVars
@@ -60,6 +61,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self.write('ready', version=versionInfo.version,
                    synthesizer=None if synth is None else synth.name,
                    config_path=globalVars.appArgs.configPath,
+                   configured_output_device=config.conf['audio']['outputDevice'],
                    observer_path=str(Path(__file__).resolve()))
 
     def on_speech(self, speechSequence, **kwargs):
@@ -80,6 +82,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def terminate(self):
         pre_speechQueued.unregister(self.on_speech)
         core.postNvdaStartup.unregister(self.on_started)
-        self.write('stopped')
+        self.write('stopped', configured_output_device=config.conf['audio']['outputDevice'])
         self.stream.close()
         super().terminate()

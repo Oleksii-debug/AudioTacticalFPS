@@ -111,7 +111,8 @@ jobs:
           suite = unittest.TestSuite()
           loader = unittest.TestLoader()
           modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
-                     "test_nvda_owned_research.py")
+                     "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
+                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py")
           for pattern in modules:
               suite.addTests(loader.discover("tests/ui", pattern=pattern))
           result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -123,7 +124,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 48 and result.wasSuccessful()
+          assert result.testsRun == 106 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -178,7 +179,7 @@ jobs:
         if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
         timeout-minutes: 8
         run: |
-          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/preparation.txt
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real NVDA speech native keys focus and non-silent render output
         id: source
@@ -293,6 +294,36 @@ jobs:
           assert not list(metadata.distributions(name="universal-research-library"))
           required = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
                       "carr_library.ui.federated_search"}
+          def require_bound_wasapi(report, directory, receipt, startup, transcript):
+              selected = receipt["render_capture"]
+              assert selected["schema"] == 1 and selected["backend"] == "wasapi-loopback"
+              endpoint = selected["endpoint"]
+              assert report["selected_render_endpoint"] == endpoint
+              assert endpoint["adapter_instance_id"] == receipt["audio_endpoint"]["device_ids"][0]
+              audio = report["loopback_render_audio"]
+              assert audio["status"] == "PASS" and audio["backend"] == "wasapi-loopback"
+              assert audio["actual_native"] == "WASAPI_CAPTURED" and audio["binding_status"] == "PASS"
+              assert audio["selected_endpoint"] == audio["binding_before"] == audio["binding_after"] == endpoint
+              assert audio["endpoint_id"] == endpoint["endpoint_id"]
+              assert audio["cleanup"] == "OWNED_RESOURCES_CLOSED" and audio["ended_by"] == "owner_stop"
+              assert audio["capture_error"] is None and not audio["capture_errors"]
+              assert audio["signal_packets"] >= 10 and audio["nonzero_samples"] > 0
+              assert audio["packet_count"] == len(audio["packets"]) >= 10
+              assert audio["physical_hearing"] == "NOT_RUN"
+              assert audio["speaker_or_process_identity"] == "NOT_ESTABLISHED"
+              assert startup["configured_output_device"] == endpoint["endpoint_id"]
+              rows = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines()]
+              assert rows[-1]["configured_output_device"] == endpoint["endpoint_id"]
+              helpers = audio["source_helper_sha256"]
+              assert set(helpers) == {"nvda_render_capture.py", "windows_render_endpoints.py", "windows_wasapi_capture.py"}
+              for name, digest in helpers.items():
+                  assert sha256((root / "scripts" / name).read_bytes()).hexdigest() == digest
+              wave = directory / ("synthetic-reader-output.wav" if "nvda_runtime" in report else "synthetic-research-output.wav")
+              assert wave.stat().st_size == audio["wav_bytes"]
+              assert sha256(wave.read_bytes()).hexdigest() == audio["wav_sha256"]
+          source = json.loads((results / "source/result.json").read_text(encoding="utf-8"))
+          require_bound_wasapi(source, results / "source", source["nvda_runtime"],
+                              source["nvda_startup"], results / "source/nvda-events.ndjson")
           for language in ("en", "uk"):
               directory = results / ("research-" + language)
               report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
@@ -316,6 +347,7 @@ jobs:
               assert sha256((directory / "synthetic-research-output.wav").read_bytes()).hexdigest() == audio["wav_sha256"]
               transcript = directory / "profile/resonance-speech.jsonl"
               assert sha256(transcript.read_bytes()).hexdigest() == report["transcript_sha256"]
+              require_bound_wasapi(report, directory, receipt, report["nvda"], transcript)
               modules = report["product_module_sha256"]
               assert required.issubset(modules)
               for name, digest in modules.items():

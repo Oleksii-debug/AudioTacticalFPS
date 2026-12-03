@@ -46,7 +46,8 @@ def read_events(path):
     return [json.loads(line) for line in raw.split(b"\n")[:-1] if line]
 
 
-def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events):
+def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
+               output_device=None):
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -81,7 +82,8 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events)
         "volume = 100\n"
         "[keyboard]\n"
         "speakTypedCharacters = False\n"
-        "speakTypedWords = False\n",
+        "speakTypedWords = False\n" + (owned_source_support().render_capture_support()
+            .profile_audio_section(output_device) if output_device is not None else ""),
         encoding="utf-8")
     process = subprocess.Popen([str(executable), "--minimal", "--no-sr-flag",
                                 "--config-path=" + str(profile),
@@ -103,6 +105,8 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events)
                     raise RuntimeError("Unexpected or duplicated owned NVDA identity: " + repr(ready))
                 if ready[0]["synth"] != requested_synth:
                     raise RuntimeError("Requested bundled NVDA driver was not selected: " + repr(ready))
+                if output_device is not None and ready[0].get("configured_output_device") != output_device:
+                    raise RuntimeError("The actual NVDA configuration did not retain the literal endpoint ID.")
                 return process, events_path, ready[0]
             sleep(0.1)
         raise TimeoutError("NVDA did not start its speech observer within 40 seconds.")
@@ -169,6 +173,7 @@ def main():
     process = None
     gui = frame = None
     support = native = capture = events_path = None
+    endpoint = None
     capture_started = False
     resources = ExitStack()
     event_reader = read_events
@@ -181,6 +186,7 @@ def main():
             event_reader = support.read_events
             receipt, runner_temp, executable = support.admit_owned_runtime(
                 args.owned_source_receipt, args.source_commit)
+            endpoint = support.selected_render_endpoint(receipt)
             checkout = support.CHECKOUT.resolve(strict=True)
             support.require(args.source.resolve(strict=True) == checkout,
                             "The research probe must use the admitted exact checkout.")
@@ -194,6 +200,7 @@ def main():
             support.require_no_nvda(native)
             report.update(identity, mode="source", source_commit=args.source_commit,
                           owned_source_runtime=receipt, application_build="NOT_RUN",
+                          selected_render_endpoint=endpoint,
                           application_install="NOT_RUN", owned_source_contract=True,
                           product_pid=os.getpid(),
                           probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -221,12 +228,13 @@ def main():
                       source_override=str(args.source) if args.source else None, origins=origins)
         process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
                                                   output / "nvda.log", requested_synth,
-                                                  event_reader=event_reader)
+                                                  event_reader=event_reader,
+                                                  output_device=endpoint['endpoint_id'] if endpoint else None)
         report["nvda"] = identity
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
         if support is not None:
-            capture = support.LoopbackPcmCapture(output / "synthetic-research-output.wav")
+            capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
             capture.__enter__()
             capture_started = True
         failures = report["failures"]
@@ -524,6 +532,9 @@ def main():
             try:
                 if capture_started:
                     capture.__exit__(None, None, None)
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+            try:
                 report["loopback_render_audio"] = capture.evidence()
                 support.require(capture_started and capture.error is None
                                 and capture.packet_count >= 10 and capture.nonzero_packets >= 10
@@ -552,6 +563,9 @@ def main():
                 support.require(captured and captured[-1].get("kind") == "observer_stopped"
                                 and all(row.get("pid") == process.pid for row in captured),
                                 "The owned research observer did not close its exact transcript.")
+                support.require(endpoint is None
+                    or captured[-1].get("configured_output_device") == endpoint['endpoint_id'],
+                    "The actual NVDA configuration changed the selected render endpoint.")
                 report.update(transcript_sha256=sha256(events_path.read_bytes()).hexdigest(),
                               transcript_records=len(captured))
                 support.application_identity("source", require_uninstalled=True)
