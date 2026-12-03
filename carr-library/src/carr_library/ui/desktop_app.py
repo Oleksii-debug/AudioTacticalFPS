@@ -931,7 +931,10 @@ class DesktopFrame(WorkspaceFrame):
 
     def report(self, text):
         self.status.SetValue(text)
-        self.status.SetFocus()
+        # A background job may belong to an active modeless window. Updating
+        # the main status must not activate the main frame over that window.
+        if self.IsActive():
+            self.status.SetFocus()
 
     def cancel_current_operation(self, event=None):
         from .progress_labels import caption
