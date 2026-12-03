@@ -1,0 +1,46 @@
+name: RES-02 read original failed render-observation diagnostics
+on:
+  push:
+    branches: [verification/res02-nvda-render-originals-20261203]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res02-original-render-audio-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require all ten inert original-render contracts
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/tests/ui/test_read_original_nvda_render_artifact.py 2>&1 | tee "$RUNNER_TEMP/nvda-render-original-contracts.log"
+          git diff --exit-code
+      - name: Read only the exact original render archive and full retained bytes
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/scripts/read_original_nvda_render_artifact.py
+          git diff --exit-code
+      - name: Retain original archive members and independent collection receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: original-render-audio-diagnostics-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/original-render-audio-diagnostics/
+            ${{ runner.temp }}/nvda-render-original-contracts.log
+          if-no-files-found: error
+          retention-days: 14
