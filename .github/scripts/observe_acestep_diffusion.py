@@ -259,10 +259,12 @@ def checkpoint_inventory(path, expected):
     fd = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0))
     with os.fdopen(fd, "rb") as stream:
         require(identity(os.fstat(stream.fileno())) == identity(before), "Checkpoint changed before held read.")
-        digest = sha256()
+        digest, total = sha256(), 0
         while block := stream.read(1024 * 1024):
+            total += len(block)
+            require(total <= before.st_size, "The original checkpoint grew during hashing.")
             digest.update(block)
-        require(digest.hexdigest() == expected["sha256"], "The original checkpoint digest changed.")
+        require(total == before.st_size and digest.hexdigest() == expected["sha256"], "The original checkpoint digest changed.")
         stream.seek(0)
         prefix = stream.read(8)
         require(len(prefix) == 8, "The original safetensors prefix is incomplete.")
