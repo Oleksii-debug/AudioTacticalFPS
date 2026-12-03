@@ -1,0 +1,477 @@
+.................................FFFFFFFFFFFFFF......................FFF [ 97%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_owned_readiness_waits_for_health_before_requesting_loaded_model _____
+
+readiness_server = {'health_raw': None, 'health_status': None, 'loaded': <threading.Event at 0x7f0ef625b350: unset>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+
+    def test_owned_readiness_waits_for_health_before_requesting_loaded_model(readiness_server):
+        state = readiness_server
+        with pytest.raises(urllib.error.HTTPError) as error:
+>           setup._ready()
+
+tests/packaging/test_local_model_setup.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/setup_local_model.py:400: in _ready
+    translation_qwen.response(raw, operation='languages')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'{"models": [{"name": "qwen2.5-7b-instruct-q4_k_m", "model": "qwen2.5-7b-instruct-q4_k_m", "type": "model", "capabili...ect": "list", "data": [{"id": "qwen2.5-7b-instruct-q4_k_m", "object": "model", "owned_by": "llamacpp", "meta": null}]}'
+
+    def response(raw, *, operation, text='', source='auto', target='en'):
+        value = _decode(raw)
+        if operation == 'languages':
+            # b6000 returns both its Ollama-compatible ``models`` declaration and
+            # its OpenAI-compatible ``data`` declaration from this same endpoint.
+            if (type(value) is not dict or set(value) != {'models', 'object', 'data'}
+                    or value['object'] != 'list' or type(value['data']) is not list
+                    or len(value['data']) != 1 or type(value['models']) is not list
+                    or len(value['models']) != 1):
+                raise ValueError('The local server did not declare the selected Qwen model.')
+            summary = value['models'][0]
+            if (type(summary) is not dict or summary.get('name') != MODEL
+                    or summary.get('model') != MODEL or summary.get('type') != 'model'
+                    or summary.get('capabilities') != ['completion']
+                    or type(summary.get('details')) is not dict
+                    or summary['details'].get('format') != 'gguf'):
+                raise ValueError('The local model declarations disagree with the selected Qwen runtime.')
+            model = value['data'][0]
+            if (type(model) is not dict or model.get('id') != MODEL or model.get('object') != 'model'
+                    or model.get('owned_by') != 'llamacpp' or type(model.get('meta')) is not dict
+                    or model['meta'].get('vocab_type') != 2
+                    or type(model['meta'].get('n_ctx_train')) is not int
+                    or model['meta']['n_ctx_train'] < CONTEXT_TOKENS):
+>               raise ValueError('The selected Qwen runtime is not ready or declares an incompatible tokenizer.')
+E               ValueError: The selected Qwen runtime is not ready or declares an incompatible tokenizer.
+
+src/carr_library/assistant/translation_qwen.py:155: ValueError
+________ test_malformed_health_never_reaches_model_admission[malformed] ________
+
+readiness_server = {'health_raw': b'{', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef625a390: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+raw = b'{'
+
+    @pytest.mark.parametrize('raw', [
+        b'{', b'', b'{"status":"loading"}', b'{"status":true}',
+        b'{"status":"ok","status":"ok"}', b'{"status":"ok","extra":1}',
+    ], ids=['malformed', 'empty', 'loading', 'boolean', 'duplicate', 'extra'])
+    def test_malformed_health_never_reaches_model_admission(readiness_server, raw):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = raw
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:446: Failed
+__________ test_malformed_health_never_reaches_model_admission[empty] __________
+
+readiness_server = {'health_raw': b'', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef6339790: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+raw = b''
+
+    @pytest.mark.parametrize('raw', [
+        b'{', b'', b'{"status":"loading"}', b'{"status":true}',
+        b'{"status":"ok","status":"ok"}', b'{"status":"ok","extra":1}',
+    ], ids=['malformed', 'empty', 'loading', 'boolean', 'duplicate', 'extra'])
+    def test_malformed_health_never_reaches_model_admission(readiness_server, raw):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = raw
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:446: Failed
+_________ test_malformed_health_never_reaches_model_admission[loading] _________
+
+readiness_server = {'health_raw': b'{"status":"loading"}', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef6339940: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+raw = b'{"status":"loading"}'
+
+    @pytest.mark.parametrize('raw', [
+        b'{', b'', b'{"status":"loading"}', b'{"status":true}',
+        b'{"status":"ok","status":"ok"}', b'{"status":"ok","extra":1}',
+    ], ids=['malformed', 'empty', 'loading', 'boolean', 'duplicate', 'extra'])
+    def test_malformed_health_never_reaches_model_admission(readiness_server, raw):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = raw
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:446: Failed
+_________ test_malformed_health_never_reaches_model_admission[boolean] _________
+
+readiness_server = {'health_raw': b'{"status":true}', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef6088da0: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+raw = b'{"status":true}'
+
+    @pytest.mark.parametrize('raw', [
+        b'{', b'', b'{"status":"loading"}', b'{"status":true}',
+        b'{"status":"ok","status":"ok"}', b'{"status":"ok","extra":1}',
+    ], ids=['malformed', 'empty', 'loading', 'boolean', 'duplicate', 'extra'])
+    def test_malformed_health_never_reaches_model_admission(readiness_server, raw):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = raw
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:446: Failed
+________ test_malformed_health_never_reaches_model_admission[duplicate] ________
+
+readiness_server = {'health_raw': b'{"status":"ok","status":"ok"}', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef633b140: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+raw = b'{"status":"ok","status":"ok"}'
+
+    @pytest.mark.parametrize('raw', [
+        b'{', b'', b'{"status":"loading"}', b'{"status":true}',
+        b'{"status":"ok","status":"ok"}', b'{"status":"ok","extra":1}',
+    ], ids=['malformed', 'empty', 'loading', 'boolean', 'duplicate', 'extra'])
+    def test_malformed_health_never_reaches_model_admission(readiness_server, raw):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = raw
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:446: Failed
+__________ test_malformed_health_never_reaches_model_admission[extra] __________
+
+readiness_server = {'health_raw': b'{"status":"ok","extra":1}', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef633b1a0: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+raw = b'{"status":"ok","extra":1}'
+
+    @pytest.mark.parametrize('raw', [
+        b'{', b'', b'{"status":"loading"}', b'{"status":true}',
+        b'{"status":"ok","status":"ok"}', b'{"status":"ok","extra":1}',
+    ], ids=['malformed', 'empty', 'loading', 'boolean', 'duplicate', 'extra'])
+    def test_malformed_health_never_reaches_model_admission(readiness_server, raw):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = raw
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:446: Failed
+_____________ test_unexpected_health_status_never_announces_ready ______________
+
+readiness_server = {'health_raw': None, 'health_status': 204, 'loaded': <threading.Event at 0x7f0ef625adb0: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+
+    def test_unexpected_health_status_never_announces_ready(readiness_server):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_status'] = 204
+>       with pytest.raises(ValueError, match='unexpected status'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:455: Failed
+_____ test_health_redirect_is_refused_without_following_even_local_target ______
+
+readiness_server = {'health_raw': None, 'health_status': 302, 'loaded': <threading.Event at 0x7f0ef6259c70: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+
+    def test_health_redirect_is_refused_without_following_even_local_target(readiness_server):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_status'] = 302
+        state['redirect'] = '/v1/models'
+>       with pytest.raises(ValueError, match='redirected'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/packaging/test_local_model_setup.py:465: Failed
+______ test_health_response_byte_limit_is_checked_before_model_admission _______
+
+readiness_server = {'health_raw': b'{"status":"ok"}                                                                ', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef62599a0: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0ef6259df0>
+
+    def test_health_response_byte_limit_is_checked_before_model_admission(readiness_server, monkeypatch):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = b'{"status":"ok"}' + b' ' * 64
+        monkeypatch.setattr(setup, 'MAX_SMALL', 32)
+        with pytest.raises(ValueError, match='health response exceeds'):
+>           setup._ready()
+
+tests/packaging/test_local_model_setup.py:476: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _ready():
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+        with opener.open(ENDPOINT + '/v1/models', timeout=1) as response:
+            if response.status != 200:
+                return False
+            raw = response.read(MAX_SMALL + 1)
+        if len(raw) > MAX_SMALL:
+>           raise ValueError('The local model declaration exceeds its byte limit.')
+E           ValueError: The local model declaration exceeds its byte limit.
+
+packaging/setup_local_model.py:399: ValueError
+
+During handling of the above exception, another exception occurred:
+
+readiness_server = {'health_raw': b'{"status":"ok"}                                                                ', 'health_status': None, 'loaded': <threading.Event at 0x7f0ef62599a0: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 2}, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0ef6259df0>
+
+    def test_health_response_byte_limit_is_checked_before_model_admission(readiness_server, monkeypatch):
+        state = readiness_server
+        state['loaded'].set()
+        state['health_raw'] = b'{"status":"ok"}' + b' ' * 64
+        monkeypatch.setattr(setup, 'MAX_SMALL', 32)
+>       with pytest.raises(ValueError, match='health response exceeds'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'health response exceeds'
+E         Actual message: 'The local model declaration exceeds its byte limit.'
+
+tests/packaging/test_local_model_setup.py:475: AssertionError
+___ test_ready_health_does_not_weaken_strict_model_admission[still-loading] ____
+
+readiness_server = {'health_raw': None, 'health_status': None, 'loaded': <threading.Event at 0x7f0ef6325a30: set>, 'meta': None, ...}
+meta = None
+
+    @pytest.mark.parametrize('meta', [
+        None, {'vocab_type': 1, 'n_ctx_train': 32768},
+        {'vocab_type': 2, 'n_ctx_train': 1024},
+        {'vocab_type': 2, 'n_ctx_train': 32768.0},
+    ], ids=['still-loading', 'wrong-tokenizer', 'small-context', 'noninteger-context'])
+    def test_ready_health_does_not_weaken_strict_model_admission(readiness_server, meta):
+        state = readiness_server
+        state['loaded'].set()
+        state['meta'] = meta
+        with pytest.raises(ValueError, match='incompatible tokenizer'):
+            setup._ready()
+>       assert state['requests'] == ['/health', '/v1/models']
+E       AssertionError: assert ['/v1/models'] == ['/health', '/v1/models']
+E         
+E         At index 0 diff: '/v1/models' != '/health'
+E         Right contains one more item: '/v1/models'
+E         Use -v to get more diff
+
+tests/packaging/test_local_model_setup.py:491: AssertionError
+__ test_ready_health_does_not_weaken_strict_model_admission[wrong-tokenizer] ___
+
+readiness_server = {'health_raw': None, 'health_status': None, 'loaded': <threading.Event at 0x7f0ef63275c0: set>, 'meta': {'n_ctx_train': 32768, 'vocab_type': 1}, ...}
+meta = {'n_ctx_train': 32768, 'vocab_type': 1}
+
+    @pytest.mark.parametrize('meta', [
+        None, {'vocab_type': 1, 'n_ctx_train': 32768},
+        {'vocab_type': 2, 'n_ctx_train': 1024},
+        {'vocab_type': 2, 'n_ctx_train': 32768.0},
+    ], ids=['still-loading', 'wrong-tokenizer', 'small-context', 'noninteger-context'])
+    def test_ready_health_does_not_weaken_strict_model_admission(readiness_server, meta):
+        state = readiness_server
+        state['loaded'].set()
+        state['meta'] = meta
+        with pytest.raises(ValueError, match='incompatible tokenizer'):
+            setup._ready()
+>       assert state['requests'] == ['/health', '/v1/models']
+E       AssertionError: assert ['/v1/models'] == ['/health', '/v1/models']
+E         
+E         At index 0 diff: '/v1/models' != '/health'
+E         Right contains one more item: '/v1/models'
+E         Use -v to get more diff
+
+tests/packaging/test_local_model_setup.py:491: AssertionError
+___ test_ready_health_does_not_weaken_strict_model_admission[small-context] ____
+
+readiness_server = {'health_raw': None, 'health_status': None, 'loaded': <threading.Event at 0x7f0ef631d310: set>, 'meta': {'n_ctx_train': 1024, 'vocab_type': 2}, ...}
+meta = {'n_ctx_train': 1024, 'vocab_type': 2}
+
+    @pytest.mark.parametrize('meta', [
+        None, {'vocab_type': 1, 'n_ctx_train': 32768},
+        {'vocab_type': 2, 'n_ctx_train': 1024},
+        {'vocab_type': 2, 'n_ctx_train': 32768.0},
+    ], ids=['still-loading', 'wrong-tokenizer', 'small-context', 'noninteger-context'])
+    def test_ready_health_does_not_weaken_strict_model_admission(readiness_server, meta):
+        state = readiness_server
+        state['loaded'].set()
+        state['meta'] = meta
+        with pytest.raises(ValueError, match='incompatible tokenizer'):
+            setup._ready()
+>       assert state['requests'] == ['/health', '/v1/models']
+E       AssertionError: assert ['/v1/models'] == ['/health', '/v1/models']
+E         
+E         At index 0 diff: '/v1/models' != '/health'
+E         Right contains one more item: '/v1/models'
+E         Use -v to get more diff
+
+tests/packaging/test_local_model_setup.py:491: AssertionError
+_ test_ready_health_does_not_weaken_strict_model_admission[noninteger-context] _
+
+readiness_server = {'health_raw': None, 'health_status': None, 'loaded': <threading.Event at 0x7f0ef631fb60: set>, 'meta': {'n_ctx_train': 32768.0, 'vocab_type': 2}, ...}
+meta = {'n_ctx_train': 32768.0, 'vocab_type': 2}
+
+    @pytest.mark.parametrize('meta', [
+        None, {'vocab_type': 1, 'n_ctx_train': 32768},
+        {'vocab_type': 2, 'n_ctx_train': 1024},
+        {'vocab_type': 2, 'n_ctx_train': 32768.0},
+    ], ids=['still-loading', 'wrong-tokenizer', 'small-context', 'noninteger-context'])
+    def test_ready_health_does_not_weaken_strict_model_admission(readiness_server, meta):
+        state = readiness_server
+        state['loaded'].set()
+        state['meta'] = meta
+        with pytest.raises(ValueError, match='incompatible tokenizer'):
+            setup._ready()
+>       assert state['requests'] == ['/health', '/v1/models']
+E       AssertionError: assert ['/v1/models'] == ['/health', '/v1/models']
+E         
+E         At index 0 diff: '/v1/models' != '/health'
+E         Right contains one more item: '/v1/models'
+E         Use -v to get more diff
+
+tests/packaging/test_local_model_setup.py:491: AssertionError
+_______ test_pinned_ukrainian_model_redirect_accepts_exact_observed_cdn ________
+
+setup = <module 'test_setup_ukrainian_voices' from '/tmp/resonance-helper-fixes-20261203/carr-library/packaging/setup_ukrainian_voices.py'>
+
+    def test_pinned_ukrainian_model_redirect_accepts_exact_observed_cdn(setup):
+        request = setup.urllib.request.Request(_PINNED_UK_ONNX)
+>       redirected = setup._Redirects().redirect_request(
+            request, None, 302, 'Found', {}, _UK_ONNX_CDN)
+
+tests/packaging/test_setup_ukrainian_voices.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/setup_ukrainian_voices.py:136: in redirect_request
+    _remote_url(newurl)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 'https://us.aws.cdn.hf.co/xet-bridge-us/64949e47c841c90374a1fb82/f05c77acf726e7aa408f10a8e96b9ef7860128a31e74cf704838ffce45133991'
+
+    def _remote_url(value):
+        parsed = urllib.parse.urlsplit(value)
+        if (parsed.scheme != 'https' or parsed.hostname not in DOWNLOAD_HOSTS
+                or parsed.username is not None or parsed.password is not None
+                or parsed.port not in (None, 443) or parsed.fragment):
+>           raise ValueError('The voice download redirected outside its reviewed HTTPS hosts.')
+E           ValueError: The voice download redirected outside its reviewed HTTPS hosts.
+
+packaging/setup_ukrainian_voices.py:127: ValueError
+______ test_cdn_response_still_requires_exact_pinned_content[exact-bytes] ______
+
+setup = <module 'test_setup_ukrainian_voices' from '/tmp/resonance-helper-fixes-20261203/carr-library/packaging/setup_ukrainian_voices.py'>
+tmp_path = PosixPath('/tmp/resonance-helper-fixes-20261203/verification/helper-gates/baseline-tmp/test_cdn_response_still_requir0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0ef5d217c0>
+corrupt = False
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['exact-bytes', 'same-size-corruption'])
+    def test_cdn_response_still_requires_exact_pinned_content(setup, tmp_path, monkeypatch, corrupt):
+        raw = b'synthetic fixed public voice input'
+        record = {'name': 'synthetic.onnx', 'bytes': len(raw),
+                  'sha256': hashlib.sha256(raw).hexdigest(), 'url': _PINNED_UK_ONNX}
+        response = BytesIO(b'x' * len(raw) if corrupt else raw)
+        response.geturl = lambda: _UK_ONNX_CDN
+        response.status = 200
+        monkeypatch.setattr(setup, '_preparer',
+                            lambda: SimpleNamespace(inputs=lambda: {'downloads': [record]}))
+        monkeypatch.setattr(setup, '_opener', lambda: SimpleNamespace(open=lambda *a, **k: response))
+        if corrupt:
+            with pytest.raises(ValueError, match='SHA-256'):
+                setup._download(record, tmp_path)
+            assert not list(tmp_path.iterdir())
+        else:
+>           assert setup._download(record, tmp_path).read_bytes() == raw
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_setup_ukrainian_voices.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/setup_ukrainian_voices.py:171: in _download
+    _remote_url(response.geturl())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 'https://us.aws.cdn.hf.co/xet-bridge-us/64949e47c841c90374a1fb82/f05c77acf726e7aa408f10a8e96b9ef7860128a31e74cf704838ffce45133991'
+
+    def _remote_url(value):
+        parsed = urllib.parse.urlsplit(value)
+        if (parsed.scheme != 'https' or parsed.hostname not in DOWNLOAD_HOSTS
+                or parsed.username is not None or parsed.password is not None
+                or parsed.port not in (None, 443) or parsed.fragment):
+>           raise ValueError('The voice download redirected outside its reviewed HTTPS hosts.')
+E           ValueError: The voice download redirected outside its reviewed HTTPS hosts.
+
+packaging/setup_ukrainian_voices.py:127: ValueError
+_ test_cdn_response_still_requires_exact_pinned_content[same-size-corruption] __
+
+setup = <module 'test_setup_ukrainian_voices' from '/tmp/resonance-helper-fixes-20261203/carr-library/packaging/setup_ukrainian_voices.py'>
+tmp_path = PosixPath('/tmp/resonance-helper-fixes-20261203/verification/helper-gates/baseline-tmp/test_cdn_response_still_requir1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0ef5d20ef0>
+corrupt = True
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['exact-bytes', 'same-size-corruption'])
+    def test_cdn_response_still_requires_exact_pinned_content(setup, tmp_path, monkeypatch, corrupt):
+        raw = b'synthetic fixed public voice input'
+        record = {'name': 'synthetic.onnx', 'bytes': len(raw),
+                  'sha256': hashlib.sha256(raw).hexdigest(), 'url': _PINNED_UK_ONNX}
+        response = BytesIO(b'x' * len(raw) if corrupt else raw)
+        response.geturl = lambda: _UK_ONNX_CDN
+        response.status = 200
+        monkeypatch.setattr(setup, '_preparer',
+                            lambda: SimpleNamespace(inputs=lambda: {'downloads': [record]}))
+        monkeypatch.setattr(setup, '_opener', lambda: SimpleNamespace(open=lambda *a, **k: response))
+        if corrupt:
+            with pytest.raises(ValueError, match='SHA-256'):
+>               setup._download(record, tmp_path)
+
+tests/packaging/test_setup_ukrainian_voices.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/setup_ukrainian_voices.py:171: in _download
+    _remote_url(response.geturl())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 'https://us.aws.cdn.hf.co/xet-bridge-us/64949e47c841c90374a1fb82/f05c77acf726e7aa408f10a8e96b9ef7860128a31e74cf704838ffce45133991'
+
+    def _remote_url(value):
+        parsed = urllib.parse.urlsplit(value)
+        if (parsed.scheme != 'https' or parsed.hostname not in DOWNLOAD_HOSTS
+                or parsed.username is not None or parsed.password is not None
+                or parsed.port not in (None, 443) or parsed.fragment):
+>           raise ValueError('The voice download redirected outside its reviewed HTTPS hosts.')
+E           ValueError: The voice download redirected outside its reviewed HTTPS hosts.
+
+packaging/setup_ukrainian_voices.py:127: ValueError
+
+During handling of the above exception, another exception occurred:
+
+setup = <module 'test_setup_ukrainian_voices' from '/tmp/resonance-helper-fixes-20261203/carr-library/packaging/setup_ukrainian_voices.py'>
+tmp_path = PosixPath('/tmp/resonance-helper-fixes-20261203/verification/helper-gates/baseline-tmp/test_cdn_response_still_requir1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0ef5d20ef0>
+corrupt = True
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['exact-bytes', 'same-size-corruption'])
+    def test_cdn_response_still_requires_exact_pinned_content(setup, tmp_path, monkeypatch, corrupt):
+        raw = b'synthetic fixed public voice input'
+        record = {'name': 'synthetic.onnx', 'bytes': len(raw),
+                  'sha256': hashlib.sha256(raw).hexdigest(), 'url': _PINNED_UK_ONNX}
+        response = BytesIO(b'x' * len(raw) if corrupt else raw)
+        response.geturl = lambda: _UK_ONNX_CDN
+        response.status = 200
+        monkeypatch.setattr(setup, '_preparer',
+                            lambda: SimpleNamespace(inputs=lambda: {'downloads': [record]}))
+        monkeypatch.setattr(setup, '_opener', lambda: SimpleNamespace(open=lambda *a, **k: response))
+        if corrupt:
+>           with pytest.raises(ValueError, match='SHA-256'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'SHA-256'
+E             Actual message: 'The voice download redirected outside its reviewed HTTPS hosts.'
+
+tests/packaging/test_setup_ukrainian_voices.py:273: AssertionError
+=========================== short test summary info ============================
+FAILED tests/packaging/test_local_model_setup.py::test_owned_readiness_waits_for_health_before_requesting_loaded_model
+FAILED tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[malformed]
+FAILED tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[empty]
+FAILED tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[loading]
+FAILED tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[boolean]
+FAILED tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[duplicate]
+FAILED tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[extra]
+FAILED tests/packaging/test_local_model_setup.py::test_unexpected_health_status_never_announces_ready
+FAILED tests/packaging/test_local_model_setup.py::test_health_redirect_is_refused_without_following_even_local_target
+FAILED tests/packaging/test_local_model_setup.py::test_health_response_byte_limit_is_checked_before_model_admission
+FAILED tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[still-loading]
+FAILED tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[wrong-tokenizer]
+FAILED tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[small-context]
+FAILED tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[noninteger-context]
+FAILED tests/packaging/test_setup_ukrainian_voices.py::test_pinned_ukrainian_model_redirect_accepts_exact_observed_cdn
+FAILED tests/packaging/test_setup_ukrainian_voices.py::test_cdn_response_still_requires_exact_pinned_content[exact-bytes]
+FAILED tests/packaging/test_setup_ukrainian_voices.py::test_cdn_response_still_requires_exact_pinned_content[same-size-corruption]
+17 failed, 57 passed in 1.58s

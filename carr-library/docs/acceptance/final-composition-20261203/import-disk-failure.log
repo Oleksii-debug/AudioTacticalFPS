@@ -1,0 +1,29 @@
+F
+=================================== FAILURES ===================================
+__________ test_resume_menu_executes_existing_request_in_real_worker ___________
+
+frame = <test_research_actions.Frame object at 0x7f8a3e38f9e0>
+tmp_path = PosixPath('/tmp/resonance-helper-fixes-20261203/verification/docx-diagnosis/direct-tmp/test_resume_menu_executes_exis0')
+
+    def test_resume_menu_executes_existing_request_in_real_worker(frame, tmp_path):
+        result = pending_docx(frame, tmp_path)
+        before = len(frame.library.browse(frame.active[0]))
+        ResearchActions(frame, Dialogs(0)).resume_import()
+        requests = frame.library.import_requests(frame.active[0])
+        assert len(requests) == 1 and requests[0]['request_id'] == result['request_id']
+>       assert requests[0]['state'] == 'complete'
+E       AssertionError: assert 'pending' == 'complete'
+E         
+E         - complete
+E         + pending
+
+before     = 1
+frame      = <test_research_actions.Frame object at 0x7f8a3e38f9e0>
+requests   = ({'file': 'interrupted.docx', 'request_id': 'af8efc9e4b9d40859534abd87f0f696e', 'result': {'isolated': True, 'message'... for shared resources.', 'request_id': 'af8efc9e4b9d40859534abd87f0f696e', 'state': 'cancelled'}, 'state': 'pending'},)
+result     = {'isolated': True, 'message': 'Import stopped while waiting for shared resources.', 'request_id': 'af8efc9e4b9d40859534abd87f0f696e', 'state': 'cancelled'}
+tmp_path   = PosixPath('/tmp/resonance-helper-fixes-20261203/verification/docx-diagnosis/direct-tmp/test_resume_menu_executes_exis0')
+
+tests/ui/test_research_actions.py:420: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_research_actions.py::test_resume_menu_executes_existing_request_in_real_worker
+1 failed in 60.57s (0:01:00)

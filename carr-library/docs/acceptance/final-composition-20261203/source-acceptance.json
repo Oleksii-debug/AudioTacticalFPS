@@ -1,0 +1,415 @@
+{
+  "schema": "resonance-composed-source-acceptance/1",
+  "status": "DONE",
+  "scope": "47 complete source modules on the exact clean ad3d checkout; no installed Windows or full-product claim",
+  "source": {
+    "commit": "ad3d11356fa28518fa59a0f099ea2ed5ab2562be",
+    "root_tree": "c0efd5fac4816a69b522ecf0b1d49242d82a4ddf",
+    "carr_library_tree": "68d94390a6dc3800a03d3f90b63de1d3919d6a07",
+    "clean_before_and_after": true
+  },
+  "later_execution_candidate": {
+    "commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+    "root_tree": "743514d3a83848af4dd4194a655facd8772a24a3",
+    "carr_library_tree": "68d94390a6dc3800a03d3f90b63de1d3919d6a07",
+    "difference": "Exactly nine workflow comment additions; no application change. Runtime execution is recorded separately."
+  },
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "linux",
+    "test_interpreter": "ocr-test-runtime Python 3.12.16",
+    "jobs": 2,
+    "network_modes": [
+      "offline",
+      "numeric-loopback for four explicitly allowlisted synthetic fixture modules"
+    ]
+  },
+  "totals": {
+    "full_modules": 47,
+    "offline_modules": 43,
+    "offline_passed": 1356,
+    "loopback_modules": 4,
+    "loopback_passed": 172,
+    "unique_passing_cases": 1528,
+    "accepted_module_failures": 0,
+    "accepted_module_skips": 0
+  },
+  "attempts": [
+    {
+      "file": "offline-initial.log",
+      "bytes": 190578,
+      "sha256": "566223952502862b281622bf3203d922d2b3d788254ab5b409991906de924400",
+      "process_exit": 130,
+      "complete_passing_modules": 22,
+      "complete_passing_cases": 658,
+      "historical_failure_lines": [
+        "FAIL: tests/ui/test_research_actions.py: junit_passed=30, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=61.77",
+        "FAIL: tests/reader/test_reading_desk.py: junit_passed=29, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=181.39",
+        "FAIL: tests/ui/test_federated_search.py: junit_passed=197, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=63.91",
+        "FAIL: tests/search/test_federated.py: junit_passed=89, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=62.59"
+      ]
+    },
+    {
+      "file": "offline-completion.log",
+      "bytes": 142249,
+      "sha256": "b74faa5ad1ac0a870c90f0880fb4cbfbfacd9e97fc33dcd0c791b005b771c234",
+      "process_exit": 0,
+      "complete_passing_modules": 21,
+      "complete_passing_cases": 698,
+      "historical_failure_lines": []
+    },
+    {
+      "file": "loopback.log",
+      "bytes": 87634,
+      "sha256": "bdee1532b6b21a23933255f68a3dcda8e34e4f9eb9dd192ab503fcc3d04d5c57",
+      "process_exit": 0,
+      "complete_passing_modules": 4,
+      "complete_passing_cases": 172,
+      "historical_failure_lines": []
+    }
+  ],
+  "historical_failure_disposition": {
+    "initial_process_exit": 130,
+    "failed_complete_modules": 4,
+    "failed_cases": 6,
+    "cause": "Real free-disk admission: 1,879,048,192 bytes required on the shared volume, 1,335,996,416 bytes available, zero active broker leases. Imports timed out waiting for the existing reserve.",
+    "action": "Stop the incomplete aggregate and run only failed/incomplete/not-run complete modules with TMPDIR on owned /dev/shm, which had sufficient free space.",
+    "changed_policy_timeouts_assertions_or_source": false,
+    "already_passing_modules_repeated": false,
+    "independent_diagnosis_blob": "e2d50efb23d5fce181bb40e098e0fe67423fbc53"
+  },
+  "modules": [
+    {
+      "module": "tests/packaging/test_res10_private_package.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_res10_core_delivery.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_owner_draft_retention.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/test_transcription_diarization.py",
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_transcription_diarization.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_nemo_diarization_package.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "scripts/qualification/res07/test_product_diarization_probe.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_local_native_setup.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_local_native_handoff.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_setup_ukrainian_voices.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_local_component_setup.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_live_reading_preferences.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_live_reading_locale.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_reader_command_dispatch.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_reading_desk_actions.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_research_actions.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/reader/test_reading_desk.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/e2e/test_desktop_preferences.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/e2e/test_import_worker_publication.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/packaging/test_res15_local_ocr_reconstruction.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_ci_check.py",
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_model_bundle.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/packaging/test_res14_model_seal.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/search/test_semantic_bundle_integrity.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/ui/test_federated_search.py",
+      "passed": 198,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_federated_labels.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-initial.log"
+    },
+    {
+      "module": "tests/search/test_federated.py",
+      "passed": 90,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/search/test_federated_epub.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/search/test_federated_independent.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/search/test_federated_pagination.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_engine_settings.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_api_connections_locale.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_translation_advanced.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_translation_locale.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_translation_setup.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/packaging/test_windows_bundle.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/packaging/test_res14_staged_wheel_runtime.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/test_translation_cli.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "scripts/test_madlad_diagnostic.py",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_translation_dialog.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/ui/test_transcription_dialog.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/audio/test_engine_profiles.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/assistant/test_translation_local_wire.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "offline-completion.log"
+    },
+    {
+      "module": "tests/packaging/test_local_model_setup.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "loopback.log"
+    },
+    {
+      "module": "tests/loopback/test_translation_qwen_adapter.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "loopback.log"
+    },
+    {
+      "module": "tests/loopback/test_managed_translation.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "loopback.log"
+    },
+    {
+      "module": "tests/loopback/test_translation_local_adapter.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "loopback.log"
+    }
+  ],
+  "pending": [
+    "Exact installed Windows core, native NVDA, new Qwen runtime, managed translation, and optional owner engine companions retain their independent actual execution gates."
+  ]
+}

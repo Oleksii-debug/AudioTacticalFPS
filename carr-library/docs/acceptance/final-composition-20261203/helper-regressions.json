@@ -1,0 +1,106 @@
+{
+  "schema": "resonance-qwen-voice-helper-regression/1",
+  "source_parent": "3a28a0e1b530484c3543e3a1304a7a3dc74b938f",
+  "status": "SOURCE_REGRESSIONS_PASS",
+  "scope": "Two complete packaging helper modules; actual corrected Windows setup and inference remain separate pending gates.",
+  "changed_files": [
+    {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "before": "8d13b45d11cf5a891443d281480a97fef576edaf",
+      "after": "056417b51a8a61ae2d2783a532ae5830fc8d376f"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_model_setup.py",
+      "before": "032ad133b5e51a70e1950f1071853028659998f1",
+      "after": "bb7076129afe39f6da2a45e21f724c94f9cfe48d"
+    },
+    {
+      "path": "carr-library/packaging/setup_ukrainian_voices.py",
+      "before": "005642828413154b64f7d39fc19fd4456e71e795",
+      "after": "33fce95bdca82fdd6f4e3d542c11ca91847bcce4"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_setup_ukrainian_voices.py",
+      "before": "17401bad85095f7f828443def1f485efe1d86e05",
+      "after": "70545adceb589ae0f33b42891f1d6380c5de89ab"
+    }
+  ],
+  "execution": {
+    "interpreter": "/workspace/scratch/ecbf381a1df3/test-runtime/bin/python",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "platform": "Linux",
+    "suites": [
+      "tests/packaging/test_local_model_setup.py",
+      "tests/packaging/test_setup_ukrainian_voices.py"
+    ],
+    "mode": "complete modules, no deselection",
+    "baseline": {
+      "passed": 57,
+      "failed": 17,
+      "skipped": 0,
+      "pytest_exit": 1,
+      "seconds": 1.58,
+      "production": "unchanged source-parent helpers with proposed test files"
+    },
+    "after": {
+      "passed": 74,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 1.51
+    },
+    "new_cases": {
+      "qwen_readiness": 14,
+      "voice_cdn": 5
+    },
+    "no_model_downloads_or_inference": true,
+    "diff_check": "PASS"
+  },
+  "primary_failures": [
+    {
+      "run": 47029080700,
+      "job": 143989184974,
+      "source": "5230e01a73f2bc75ac400fdd30625e55cdd8b122",
+      "artifact": 15690138500,
+      "artifact_sha256": "851110367420f7d3329f4e5e40488570a2f7210b0129c07c3f841e14ec26c0cd",
+      "cause": "Owned b6000 server exposed /v1/models during model loading; strict metadata validator refused before readiness."
+    },
+    {
+      "run": 47018811818,
+      "source": "6d214d6f21e0e23f50c6b1748d3bd32d5af10af3",
+      "artifact": 15683254733,
+      "artifact_sha256": "6c5ee23571e03fb8276b8ae683ae6a21bb2e07b3612cbd747bc5dd2a3819ebe7",
+      "setup_log_sha256": "7e2c62090d2fbb68c744230d6da74cb715a3d1eddc38df4f8ec4695adde12f0d",
+      "cause": "Pinned Ukrainian ONNX acquisition redirected to an omitted exact Hugging Face CDN host."
+    }
+  ],
+  "observed_head_redirect": {
+    "revision": "0f820d155f56c1eff931a0089e248431b2194181",
+    "status": 302,
+    "host": "us.aws.cdn.hf.co",
+    "linked_size": 76735663,
+    "linked_sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+    "model_bytes_read": 0
+  },
+  "evidence": [
+    {
+      "name": "baseline.log",
+      "bytes": 27416,
+      "sha256": "5a769c92bcac103bd0d30dac1b7e4f26ef66bf656462e730e041f67e1b7de4fa",
+      "blob_sha": "16282a4f60cdd5b41b6134da1c4124a6ec9f0025"
+    },
+    {
+      "name": "after.log",
+      "bytes": 179,
+      "sha256": "4e7a243cb7c873b5c824f47b7310ce2ca23783ec0b9891309f927d4acd84aa85",
+      "blob_sha": "f99efe6776b07f5a4ca2d6d03e3f320106c1df4f"
+    },
+    {
+      "name": "after.xml",
+      "bytes": 11100,
+      "sha256": "d1a50af584a1440fff28e9554905bfbc146246f0db911a7801e21d32a659d388",
+      "blob_sha": "6c0724e9faa8a467f8e95f4f26506021988967e7"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "resonance-docx-resource-admission-diagnosis/1",
+  "status": "ENVIRONMENT_RESOURCE_LIMIT_CONFIRMED",
+  "source_parent": "3a28a0e1b530484c3543e3a1304a7a3dc74b938f",
+  "source_files": {
+    "carr-library/src/carr_library/ingest/worker.py": "e39d6514b6f99b1503472391bc1d833491985e2c",
+    "carr-library/src/carr_library/operations/admission.py": "821b046791e2d247acfce68d283be61119a7e380",
+    "carr-library/src/carr_library/operations/broker.py": "7e490f51850d38a0dcca2aaa727fd2eeac73067b",
+    "carr-library/src/carr_library/operations/models.py": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+    "carr-library/tests/ui/test_research_actions.py": "8a86bf1c891036d7bd9d73b07cc53b43ca3899a8"
+  },
+  "product_changes": "NONE; the relevant source is identical to execution candidate ad3d11356fa28518fa59a0f099ea2ed5ab2562be.",
+  "test": "tests/ui/test_research_actions.py::test_resume_menu_executes_existing_request_in_real_worker",
+  "interpreter": "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+  "before": {
+    "scratch_and_library_volume": "/tmp",
+    "pytest_exit": 1,
+    "passed": 0,
+    "failed": 1,
+    "seconds": 60.57,
+    "native_worker_started": false,
+    "state": "pending"
+  },
+  "admission_snapshot": {
+    "active_reservations": 0,
+    "cpu_slots": 4,
+    "memory_bytes": 3221225472,
+    "library_disk_bytes": 1073741824,
+    "scratch_disk_bytes": 536870912,
+    "min_free_disk_bytes": 268435456,
+    "required_same_volume_free_bytes": 1879048192,
+    "observed_free_bytes": 1335996416,
+    "broker_reason": "actual free disk reserve"
+  },
+  "after": {
+    "scratch_and_library_volume": "/dev/shm/resonance-docx-diagnosis-20261203",
+    "observed_volume_free_bytes_before": 4773294080,
+    "pytest_exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 1.03
+  },
+  "unchanged": [
+    "Source and assertions",
+    "60-second resource admission timeout",
+    "Native worker execution and cleanup",
+    "Saved resource policy",
+    "CPU and memory allowances",
+    "Minimum free disk reserve",
+    "Actual complete import expectation"
+  ],
+  "scope": "Single-case causal diagnosis; complete mandatory module reruns are separately owned by final integration and not claimed by this receipt.",
+  "evidence": [
+    {
+      "name": "single-direct.log",
+      "bytes": 1828,
+      "sha256": "58b48e2bcaa27797354309747013f6c81b0c3e6ee525d927d296e7f6119f06f4",
+      "blob_sha": "58e924483af7ed912bc7d650862957d05e937e7c"
+    },
+    {
+      "name": "single-shm.log",
+      "bytes": 20,
+      "sha256": "b1c7522766d0e58568afed4cae59508bee47a822589c30715e1eab0c459a63cb",
+      "blob_sha": "043364448a78324bf7881053e76e94e118347c06"
+    }
+  ]
+}
