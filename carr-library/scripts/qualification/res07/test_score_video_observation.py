@@ -220,3 +220,80 @@ def test_hypothesis_change_during_video_verification(decoded_clips, tmp_path, mo
     monkeypatch.setattr(video, 'probe_snapshot', modified)
     with pytest.raises(ValueError, match='changed between'):
         video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg if decode else None)
+
+
+@pytest.mark.parametrize('depth', [33, 1500])
+def test_probe_json_depth_rejected_before_decoder(monkeypatch, depth):
+    raw = b'{"unused":' + b'[' * (depth - 1) + b'0' + b']' * (depth - 1) + b'}'
+    def forbidden(*args, **kwargs):
+        pytest.fail('over-depth probe reached JSON decoder')
+    monkeypatch.setattr(json, 'loads', forbidden)
+    with pytest.raises(ValueError, match='nested too deeply'):
+        video._probe_json(raw)
+
+
+def test_probe_json_at_exact_depth_limit():
+    raw = b'{"unused":' + b'[' * 31 + b'0' + b']' * 31 + b'}'
+    assert 'unused' in video._probe_json(raw)
+
+
+@pytest.mark.parametrize('encoding', ['utf-16', 'utf-32', 'utf-8-sig'])
+def test_probe_json_requires_plain_utf8(encoding):
+    with pytest.raises(ValueError):
+        video._probe_json('{"streams": []}'.encode(encoding))
+
+
+@pytest.mark.parametrize('raw', [b'{"streams": [], "streams": []}', b'{"x": NaN}',
+                                b'{"x": 1e309}', b'{"x": "\\ud800"}'])
+def test_probe_json_rejects_ambiguous_values(raw):
+    with pytest.raises(ValueError):
+        video._probe_json(raw)
+
+
+def test_probe_json_preserves_multiblock_escaped_utf8():
+    prefix = b'{"metadata":"'
+    padding = b'x' * (65535 - len(prefix))
+    raw = prefix + padding + b'\\"' + b'[' * 64 + ' Україна English'.encode() + b'"}'
+    assert video._probe_json(raw)['metadata'] == padding.decode() + '"' + '[' * 64 + ' Україна English'
+
+
+def test_probe_json_cancels_during_long_quoted_input(monkeypatch):
+    checks = []
+    def cancelled():
+        checks.append(True)
+        return len(checks) >= 2
+    def forbidden(*args, **kwargs):
+        pytest.fail('cancelled probe reached JSON decoder')
+    monkeypatch.setattr(json, 'loads', forbidden)
+    with pytest.raises(InterruptedError):
+        video._probe_json(b'{"metadata":"' + b'x' * 140000 + b'"}', cancelled=cancelled)
+
+
+def test_probe_snapshot_cancels_before_json_decoder(monkeypatch):
+    stopped = False
+    def completed(*args):
+        nonlocal stopped
+        stopped = True
+        return b'{"streams": []}'
+    def forbidden(*args, **kwargs):
+        pytest.fail('cancelled FFprobe output reached JSON decoder')
+    monkeypatch.setattr(video, '_run', completed)
+    monkeypatch.setattr(json, 'loads', forbidden)
+    with pytest.raises(InterruptedError):
+        video.probe_snapshot(b'fixture', Path('ffprobe'), lambda: stopped)
+
+
+@pytest.mark.parametrize('codec,ext', [('aac', 'mp4'), ('pcm_s16le', 'mov')])
+def test_probe_json_real_video_snapshot(tmp_path, codec, ext):
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    assert ffmpeg and ffprobe
+    path = tmp_path / ('fixture.' + ext)
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-y',
+                    '-f', 'lavfi', '-i', 'color=black:s=32x32:r=25:d=1',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=1',
+                    '-c:v', 'mpeg4', '-c:a', codec, str(path)], check=True, timeout=30)
+    result = video.probe_snapshot(path.read_bytes(), ffprobe, lambda: False, ffmpeg)
+    assert result['duration_ms'] == 1000
+    assert result['declared_pcm_frames'] == 16000
+    assert result['decoded_sample_duration'] == 'MEASURED_PCM_FRAMES'
+    assert result['decoded_gapless_accuracy'] == 'NOT_CERTIFIED'

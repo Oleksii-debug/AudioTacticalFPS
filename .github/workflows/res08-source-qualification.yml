@@ -18,7 +18,7 @@ jobs:
   windows-source:
     name: Windows / pinned FFmpeg / native player controls
     runs-on: windows-2022
-    timeout-minutes: 90
+    timeout-minutes: 110
     defaults:
       run:
         shell: pwsh
@@ -110,6 +110,12 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/test_res08_mp3_count_conversion.py tests/test_res08_mp3_frame_count.py tests/audio/test_res08_vorbis_pages.py 2>&1 | Tee-Object res08-source-results/strict-mp3-vorbis.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing device identity, counter epochs and conversion admission contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | Tee-Object res08-source-results/strict-device-and-admission.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise actual native player controls and focus without an output device
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 5
@@ -128,7 +134,7 @@ jobs:
   linux-enospc:
     name: Linux / isolated kernel ENOSPC / product source runner
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -198,6 +204,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py tests/audio/test_res08_aiff_metadata.py 2>&1 | tee res08-linux-results/strict-aiff-metadata.txt
+      - name: Require existing device ABI, counter epochs and retained-file admission contracts
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_res08_queue_files.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | tee res08-linux-results/strict-device-and-admission.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
