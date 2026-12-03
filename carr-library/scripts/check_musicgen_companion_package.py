@@ -359,6 +359,20 @@ class CompanionContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "actual native interpreter"):
             package.distribution_notices(code, files, {"example": "2.0"})
 
+    def test_nested_vendor_metadata_is_preserved_but_is_not_a_top_level_distribution(self):
+        fixture = self.fixture()
+        code = self.root / "code"
+        code.mkdir()
+        for name, raw in fixture["code"].items():
+            package._write(code / name, raw)
+        nested = "runtime/Lib/site-packages/example/_vendor/vendor-2.0.dist-info/METADATA"
+        raw = b"Metadata-Version: 2.1\nName: vendor\nVersion: 2.0\n"
+        package._write(code / nested, raw)
+        files = dict(fixture["code_record"]["files"], **{nested: package._row(raw)})
+        index = package.distribution_notices(code, files, {"example": "1.0"})
+        self.assertEqual([row["name"] for row in index["distributions"]], ["example"])
+        self.assertEqual((code / nested).read_bytes(), raw)
+
     def test_pending_git_cleanup_keeps_owner_settlement_and_interrupt(self):
         repo = self.root / "repo"
         repo.mkdir()

@@ -581,7 +581,12 @@ def distribution_notices(code_root, files, installed_versions):
     base = "runtime/Lib/site-packages/"
     result = []
     for name in sorted(files):
-        if not name.startswith(base) or not name.endswith(".dist-info/METADATA"):
+        if not name.startswith(base):
+            continue
+        relative = name[len(base):].split("/")
+        # importlib.metadata.distributions() enumerates direct site-packages
+        # distributions, not metadata bundled inside pip/setuptools vendors.
+        if len(relative) != 2 or not relative[0].endswith(".dist-info") or relative[1] != "METADATA":
             continue
         prefix = name[:-len("METADATA")]
         metadata = BytesParser().parsebytes(_read(code_root / name, MIB))
