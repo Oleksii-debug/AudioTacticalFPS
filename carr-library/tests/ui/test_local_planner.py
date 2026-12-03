@@ -175,6 +175,7 @@ def _native_window(tmp_path, monkeypatch, language):
         def Raise(self): pass
         def Destroy(self): self.destroyed = True
         def IsBeingDeleted(self): return self.destroyed
+        def GetParent(self): return self.parent
     class StaticText(Control): pass
     class TextCtrl(Control): pass
     class Dialog(Control): pass
@@ -347,8 +348,9 @@ def test_translation_handoff_waits_for_frame_settlement_and_keeps_existing_owner
         return jobs.submit(title, operation, complete, failure)
     frame.run_job.side_effect = submit
     opened = []
-    def modal(selected_frame, *, initial_profile_id):
+    def modal(selected_frame, *, initial_profile_id, dialog_parent):
         assert selected_frame is frame and not frame.working and not window.session.busy
+        assert dialog_parent is window and window.GetParent() is frame
         assert window.session.owner is owner and owner.process is controller
         opened.append(initial_profile_id)
         # Returning from this unrelated modal has no planner stop authority.

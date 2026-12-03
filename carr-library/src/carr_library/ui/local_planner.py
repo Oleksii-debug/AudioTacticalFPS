@@ -420,7 +420,7 @@ def show_local_planner(frame):
                 if self.session.owner is not owner or not owner.running():
                     raise runtime.LocalPlannerUnavailable("Start the owned local planner before translation.")
                 from .translation_dialog import show_translation
-                show_translation(frame, initial_profile_id=result["profile_id"])
+                show_translation(frame, initial_profile_id=result["profile_id"], dialog_parent=self)
             self.session.begin(t("Preparing the Qwen translation connection"), work, opened)
 
         def cancel(self, event=None):

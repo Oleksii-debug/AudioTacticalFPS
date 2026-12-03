@@ -58,7 +58,8 @@ class TranslationController:
         return identity
 
 
-def show_translation(frame, *, initial_text='', title='Translation', service=None, initial_profile_id=None):
+def show_translation(frame, *, initial_text='', title='Translation', service=None, initial_profile_id=None,
+                     dialog_parent=None):
     import wx
     t = dialog_translator(frame, UK)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
@@ -76,7 +77,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     close_guard = local_controls = None
     structured_source = None
     cancel = threading.Event()
-    dialog = wx.Dialog(frame, title=t('Translation — selected text derivatives'), size=(900, 900),
+    # A modeless caller remains the native modal owner, while frame still owns
+    # the library, shared jobs and cancellation. Normal close returns to that UI.
+    dialog = wx.Dialog(frame if dialog_parent is None else dialog_parent,
+                       title=t('Translation — selected text derivatives'), size=(900, 900),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(t('Translation workspace'))
     layout = wx.BoxSizer(wx.VERTICAL)
