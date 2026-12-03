@@ -57,6 +57,7 @@ class ObservedTransport(CountedTransport):
         self.observations.append(row)
         (self.folder / ('request-' + str(index) + '.json')).write_bytes(payload)
         started = monotonic()
+        primary = None
         try:
             raw = super().post(profile, route, payload, headers, **options)
             (self.folder / ('response-' + str(index) + '.json')).write_bytes(raw)
@@ -64,9 +65,15 @@ class ObservedTransport(CountedTransport):
             return raw
         except BaseException as exc:
             row['error'] = type(exc).__name__ + ': ' + str(exc)
+            primary = exc
             raise
         finally:
-            row['seconds'] = monotonic() - started
+            try:
+                row['seconds'] = monotonic() - started
+            except BaseException as exc:
+                if primary is None:
+                    raise
+                models.retain(primary, exc, 'HTTP observation timing')
 
 
 def run_job(app, profiles, profile, transport, original, source, target, folder):

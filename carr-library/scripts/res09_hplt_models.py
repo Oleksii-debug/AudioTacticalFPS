@@ -22,7 +22,7 @@ import sys
 import zipfile
 
 FAMILY = 'hplt-v2-opus-en-uk-ct2-float32-1'
-LOCK_SHA256 = '9ff40e86f9d6f087e5e9aff480efd19667b695442fcf5322437c48ab659f1fb4'
+LOCK_SHA256 = '71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf'
 CONVERTER_BLOB = '08f4d4e93c715d84e0239b87ae51d7b0548d7b86'
 RUNTIME = {'ctranslate2': '4.9.1', 'sentencepiece': '0.2.3',
            'numpy': '2.2.6', 'PyYAML': '6.0.3'}
@@ -49,8 +49,11 @@ def unique(pairs):
 
 
 def decode(raw):
-    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique,
-        parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite JSON.')))
+    try:
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=unique,
+            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite JSON.')))
+    except RecursionError as exc:
+        raise ValueError('JSON nesting exceeds the allowance.') from exc
 
 
 def check_cancel(cancelled):
@@ -62,7 +65,10 @@ def retain(primary, later, label):
     if primary is None:
         return later
     if later is not primary:
-        primary.add_note(label + ': ' + type(later).__name__ + ': ' + str(later))
+        note = label + ': ' + type(later).__name__ + ': ' + str(later)
+        previous = getattr(primary, '__notes__', ())
+        if note not in previous and len(previous) < 32:
+            primary.add_note(note)
     return primary
 
 
@@ -202,8 +208,9 @@ def inspect_archive(path, *, cancelled=lambda: False):
 
 
 def runtime_info():
-    if sys.version_info[:2] != (3, 11) or struct.calcsize('P') != 8:
-        raise ValueError('Use the separately locked CPython 3.11 x64 runtime.')
+    if (sys.implementation.name != 'cpython' or sys.version_info[:3] != (3, 11, 18)
+            or struct.calcsize('P') != 8):
+        raise ValueError('Use the separately locked CPython 3.11.18 x64 runtime.')
     observed = {name: importlib.metadata.version(name) for name in RUNTIME}
     if observed != RUNTIME:
         raise ValueError('The explicit HPLT conversion/runtime versions changed.')
@@ -215,7 +222,11 @@ def runtime_info():
         raise ValueError('The installed Marian converter differs from the reviewed upstream bytes.')
     if inspect.signature(np.load).parameters['allow_pickle'].default is not False:
         raise ValueError('The upstream converter cannot use an unrestricted NumPy loader.')
-    return {'packages': observed, 'python': sys.version, 'executable': str(Path(sys.executable).resolve()),
+    executable = Path(sys.executable).resolve(strict=True)
+    return {'packages': observed, 'python': sys.version,
+            'python_version': '3.11.18', 'python_implementation': sys.implementation.name,
+            'executable': str(executable),
+            'executable_observation': file_row(executable, maximum=64 * 1024**2),
             'converter_git_blob': blob, 'converter_sha256': digest(raw),
             'quantization': 'float32', 'device': 'cpu', 'compute_type': 'float32'}
 

@@ -162,15 +162,20 @@ def environment(work):
 def settle_pending(error):
     from carr_library.audio.capture_process import wait_for_cleanup
     owner = error.cleanup_owner
-    while not owner.quiescent_event.is_set():
+    while True:
         try:
-            wait_for_cleanup(error)
-        except BaseException as exc:
-            models.retain(error, exc, 'Pending native cleanup')
-            # A diagnostic/interrupt must not release input files while the
-            # actual native cleanup owner still retains the process family.
+            if owner.quiescent_event.is_set():
+                return
+            try:
+                wait_for_cleanup(error)
+            except BaseException as exc:
+                models.retain(error, exc, 'Pending native cleanup')
+            # Even this fallback wait and its event observations stay inside
+            # the retaining boundary. Interrupts cannot release live inputs.
             if not owner.quiescent_event.is_set():
                 owner.quiescent_event.wait(.1)
+        except BaseException as exc:
+            models.retain(error, exc, 'Retained cleanup observation')
 
 
 @contextmanager
@@ -300,6 +305,9 @@ def run(args, *, cancelled=lambda: False):
             'source': identity, 'source_lock_sha256': models.digest(lock_raw),
             'model_license': lock['license'], 'model_notice': lock['notice']})
         env = environment(work)
+        required_space = sum(row['bytes'] for row in lock['assets'].values()) + 2 * models.MAX_CONVERTED + 64 * 1024**2 + RESERVE
+        if shutil.disk_usage(work).free < required_space:
+            raise OSError('Insufficient space for both retained originals and bounded float32 conversions.')
         assets = models.download_models(work / 'assets', lock, setup, cancelled=cancelled)
         with models.held_inventory(assets, lock['assets'], setup, cancelled=cancelled):
             converted = work / 'converted'
