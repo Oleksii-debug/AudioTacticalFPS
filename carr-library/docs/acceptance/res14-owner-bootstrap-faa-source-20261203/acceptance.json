@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "scope": "historical exact-head source-only acceptance",
+  "source_commit": "faa1d01a44f2e77c4e6494c18e790875810fc8d4",
+  "workflow": ".github/workflows/res14-owner-bootstrap.yml",
+  "run_id": 47017267111,
+  "run_status": "completed",
+  "run_conclusion": "failure",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_suite": "tests/packaging/test_owner_bootstrap.py",
+  "jobs": {
+    "ubuntu": {
+      "id": 143949766753,
+      "status": "PASS",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "strict_elapsed_seconds": 1.79,
+      "artifact_id": 15681769154,
+      "artifact_sha256": "5750fb906fa5eb3c61d1060a9359b717df1a523174cca327178d7d6f5553c515",
+      "log_blob": "dc336de7306c4400b7acac00f7bf1a5550d6f645"
+    },
+    "windows": {
+      "id": 143949767143,
+      "status": "FAIL",
+      "passed": 62,
+      "failed": 1,
+      "skipped": 0,
+      "strict_elapsed_seconds": 3.12,
+      "failed_case": "test_git_extraction_rejects_unsafe_windows_paths[cmd\\git.exe]",
+      "failure": "DID NOT RAISE ValueError; the old fixture/reader normalized the archive member",
+      "artifact_id": 15682249679,
+      "artifact_sha256": "cbf2c2bd44345afc4afbe669ab3b2e42946590b3991ab61eb641bec7ab1b03d2",
+      "log_blob": "6ed477bf6d1abc57ffe82ee2a3fbd3fe6ff1df2b"
+    }
+  },
+  "native_powershell_parser": "NOT_RUN; skipped after failed Windows source gate",
+  "declined_cmd": "NOT_RUN; skipped after failed Windows source gate",
+  "actual_owner_installation": "NOT_RUN",
+  "followup": {
+    "commit": "a4f2ac9101480a661dd546fe18414b117c7e4499",
+    "change": "Explicit orig_filename/filename rejection and literal fixture wire-name readback",
+    "native_windows_acceptance": "NOT_RUN; this historical run is not transferred"
+  },
+  "log_provenance": "Complete decoded job-log content returned by the GitHub connector, preserved without edits. No reconstructed test rows; original artifact ZIPs remain separately identified above."
+}
