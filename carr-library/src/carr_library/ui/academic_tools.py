@@ -4,7 +4,6 @@ Long reads and exports use the desktop job runner. Modal choices never authorize
 another library or topic, and exports never trust the displayed matrix cache.
 """
 from dataclasses import dataclass
-from pathlib import Path
 
 from ..research.export_file import write_export
 from .export_destination import approve_export_destination
@@ -132,7 +131,7 @@ class AcademicDialogs:
             defaultFile=f'{name}.{extension}', wildcard=tr(wildcard),
             style=wx.FD_SAVE)
         try:
-            return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
+            return dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
         finally:
             dialog.Destroy()
 
@@ -248,6 +247,7 @@ class AcademicActions:
         if approval is None:
             self.frame.report(_tr(self.frame, 'Export cancelled. No file was written.'))
             return
+        destination = approval.requested
         self._require_current(scope)
         exporter = export_outline if kind == 'outline' else export_matrix
 

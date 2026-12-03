@@ -584,3 +584,50 @@ def test_native_export_handler_retains_text_return_and_cleanup_notice(
     assert result.encode('utf-8') == destination.read_bytes()
     assert len(controller.preview(result.encode('utf-8'), 'ris').entries) == 1
     assert 'Completed; temporary cleanup needs attention.' in window.status.value
+
+
+@pytest.mark.parametrize('suffix', ['/.', '/'])
+def test_native_bibliography_picker_rejects_raw_folder_spelling_before_approval(
+        controller, native_handlers, monkeypatch, tmp_path, suffix):
+    from carr_library.ui import academic_library_dialog as ui
+
+    controller.create(form_values(draft()))
+    window = native_handlers.make('academic', controller)
+    window.controller = controller
+    window._export_options = lambda: (('ris', 'RIS bibliography', 'ris'), None, False)
+    destination = tmp_path / 'references.ris'
+    destination.write_bytes(b'Previous bibliography.')
+    picker = Mock()
+    picker.ShowModal.return_value = native_handlers.wx.ID_OK
+    picker.GetPath.return_value = str(destination) + suffix
+    native_handlers.wx.FileDialog = Mock(return_value=picker)
+    native_handlers.wx.FD_SAVE = 4
+    question = Mock(return_value=True)
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', question)
+    writer = Mock(wraps=ui.write_export)
+    monkeypatch.setattr(ui, 'write_export', writer)
+    window.on_export()
+    assert destination.read_bytes() == b'Previous bibliography.'
+    writer.assert_not_called()
+    question.assert_not_called()
+    picker.Destroy.assert_called_once()
+    assert 'not an empty path or folder' in window.status.value
+    assert any(method == 'SetFocus' for method, _ in window.status.calls)
+
+
+def test_native_bibliography_picker_keeps_valid_raw_filename_and_actual_ris_output(
+        controller, native_handlers, tmp_path):
+    controller.create(form_values(draft()))
+    window = native_handlers.make('academic', controller)
+    window.controller = controller
+    window._export_options = lambda: (('ris', 'RIS bibliography', 'ris'), None, False)
+    destination = tmp_path / 'Дослідження.ris'
+    picker = Mock()
+    picker.ShowModal.return_value = native_handlers.wx.ID_OK
+    picker.GetPath.return_value = str(destination)
+    native_handlers.wx.FileDialog = Mock(return_value=picker)
+    native_handlers.wx.FD_SAVE = 4
+    window.on_export()
+    assert len(controller.preview(destination.read_bytes(), 'ris').entries) == 1
+    picker.Destroy.assert_called_once()
+    assert 'Bibliography exported' in window.status.value

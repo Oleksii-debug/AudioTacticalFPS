@@ -38,7 +38,7 @@ class InsightsDialogs(NativeDialogs):
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return None
-            return Path(dialog.GetPath())
+            return dialog.GetPath()
         finally:
             dialog.Destroy()
 
@@ -233,11 +233,11 @@ class CatalogInsightsActions:
             if path is None:
                 self._cancel(scope)
                 return
-            path = Path(path)
             approval = approve_export_destination(self.frame, path, private_root=scope.library.root)
             if approval is None:
                 self._cancel(scope)
                 return
+            path = approval.requested
             self._idle()
             self._authorize(scope, collection)
 
