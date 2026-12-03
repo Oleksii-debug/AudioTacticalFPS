@@ -1,0 +1,524 @@
+﻿2026-12-03T07:50:14.4472396Z Current runner version: '2.338.2'
+2026-12-03T07:50:14.4500164Z ##[group]Runner Image Provisioner
+2026-12-03T07:50:14.4501103Z Hosted Compute Agent
+2026-12-03T07:50:14.4501593Z Version: 20261111.635
+2026-12-03T07:50:14.4502129Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T07:50:14.4502865Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T07:50:14.4503439Z Worker ID: {5ac198f5-f0d6-454f-b55e-95ef8895b21f}
+2026-12-03T07:50:14.4504067Z Region: northcentralus
+2026-12-03T07:50:14.4504540Z Cloud: Azure
+2026-12-03T07:50:14.4505001Z ##[endgroup]
+2026-12-03T07:50:14.4506404Z ##[group]Operating System
+2026-12-03T07:50:14.4506988Z Microsoft Windows Server 2022
+2026-12-03T07:50:14.4507538Z 10.0.20348
+2026-12-03T07:50:14.4507972Z Datacenter
+2026-12-03T07:50:14.4508457Z ##[endgroup]
+2026-12-03T07:50:14.4508957Z ##[group]Runner Image
+2026-12-03T07:50:14.4509441Z Image: windows-2022
+2026-12-03T07:50:14.4509907Z Version: 20261123.376.1
+2026-12-03T07:50:14.4511592Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T07:50:14.4513114Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T07:50:14.4514000Z ##[endgroup]
+2026-12-03T07:50:14.4515161Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T07:50:14.4517030Z Actions: read
+2026-12-03T07:50:14.4517597Z Contents: read
+2026-12-03T07:50:14.4518082Z Metadata: read
+2026-12-03T07:50:14.4518608Z ##[endgroup]
+2026-12-03T07:50:14.4520584Z Secret source: Actions
+2026-12-03T07:50:14.4521308Z Cache mode: write
+2026-12-03T07:50:14.4521968Z Prepare workflow directory
+2026-12-03T07:50:14.4935449Z Prepare all required actions
+2026-12-03T07:50:14.5001231Z Getting action download info
+2026-12-03T07:50:14.8715418Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T07:50:14.9480643Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T07:50:15.0380898Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-03T07:50:15.3621872Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T07:50:15.5414422Z Complete job name: Actual owner CMD / separately qualified application
+2026-12-03T07:50:15.6868344Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T07:50:15.6869420Z with:
+2026-12-03T07:50:15.6869731Z   ref: 16d0ca8d3f59eca0f85ec1b0a48baaad880825e0
+2026-12-03T07:50:15.6870123Z   persist-credentials: false
+2026-12-03T07:50:15.6939127Z   path: bootstrap-source
+2026-12-03T07:50:15.6939861Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:50:15.6944433Z   token: ***
+2026-12-03T07:50:15.6944913Z   ssh-strict: true
+2026-12-03T07:50:15.6945407Z   ssh-user: git
+2026-12-03T07:50:15.6945823Z   clean: true
+2026-12-03T07:50:15.6946288Z   sparse-checkout-cone-mode: true
+2026-12-03T07:50:15.6946822Z   fetch-depth: 1
+2026-12-03T07:50:15.6947238Z   fetch-tags: false
+2026-12-03T07:50:15.6947668Z   show-progress: true
+2026-12-03T07:50:15.6948107Z   lfs: false
+2026-12-03T07:50:15.6948510Z   submodules: false
+2026-12-03T07:50:15.6948944Z   set-safe-directory: true
+2026-12-03T07:50:15.6949456Z   allow-unsafe-pr-checkout: false
+2026-12-03T07:50:15.6950320Z env:
+2026-12-03T07:50:15.6950850Z   APPLICATION_SHA: a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7
+2026-12-03T07:50:15.6951545Z   QUALIFICATION_RUN: 47038165796
+2026-12-03T07:50:15.6952053Z   PYTHONUTF8: 1
+2026-12-03T07:50:15.6952438Z   PYTHONUNBUFFERED: 1
+2026-12-03T07:50:15.6952932Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:50:15.6953576Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T07:50:15.6954081Z   HF_HUB_OFFLINE: 1
+2026-12-03T07:50:15.6954497Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:15.6958100Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:15.6958554Z   DO_NOT_TRACK: 1
+2026-12-03T07:50:15.6958969Z ##[endgroup]
+2026-12-03T07:50:15.8250829Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:50:15.8252347Z ##[group]Getting Git version info
+2026-12-03T07:50:15.8252860Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source'
+2026-12-03T07:50:15.8754941Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T07:50:16.2579254Z git version 2.56.1.windows.1
+2026-12-03T07:50:16.2612647Z ##[endgroup]
+2026-12-03T07:50:16.2624774Z Temporarily overriding HOME='D:\a\_temp\cd56ecd1-c001-4626-8001-9bedd59eedda' before making global git config changes
+2026-12-03T07:50:16.2626708Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T07:50:16.2633639Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source
+2026-12-03T07:50:16.3164145Z ##[group]Determining repository object format
+2026-12-03T07:50:16.3165698Z ##[endgroup]
+2026-12-03T07:50:16.3166679Z ##[group]Initializing the repository
+2026-12-03T07:50:16.3175139Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source
+2026-12-03T07:50:16.3746929Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/
+2026-12-03T07:50:16.3784207Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:50:16.4319699Z ##[endgroup]
+2026-12-03T07:50:16.4321131Z ##[group]Disabling automatic garbage collection
+2026-12-03T07:50:16.4327127Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T07:50:16.4611347Z ##[endgroup]
+2026-12-03T07:50:16.4613240Z ##[group]Setting up auth
+2026-12-03T07:50:16.4614607Z Removing SSH command configuration
+2026-12-03T07:50:16.4622201Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T07:50:16.4919196Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T07:50:17.6933488Z Removing HTTP extra header
+2026-12-03T07:50:17.6951032Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T07:50:17.7229733Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T07:50:18.1745914Z Removing includeIf entries pointing to credentials config files
+2026-12-03T07:50:18.1758423Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T07:50:18.2048913Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T07:50:18.6437510Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T07:50:18.6743110Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path D:\a\_temp\git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:18.7039025Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path D:\a\_temp\git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:18.7369597Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/bootstrap-source/.git.path /github/runner_temp/git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:18.7665912Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path /github/runner_temp/git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:18.7972379Z ##[endgroup]
+2026-12-03T07:50:18.7972907Z ##[group]Fetching the repository
+2026-12-03T07:50:18.7984500Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 16d0ca8d3f59eca0f85ec1b0a48baaad880825e0
+2026-12-03T07:50:20.6815430Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:50:20.6816428Z  * branch            16d0ca8d3f59eca0f85ec1b0a48baaad880825e0 -> FETCH_HEAD
+2026-12-03T07:50:20.6853749Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 16d0ca8d3f59eca0f85ec1b0a48baaad880825e0^{object}
+2026-12-03T07:50:20.7142937Z 16d0ca8d3f59eca0f85ec1b0a48baaad880825e0
+2026-12-03T07:50:20.7173973Z ##[endgroup]
+2026-12-03T07:50:20.7174292Z ##[group]Determining the checkout info
+2026-12-03T07:50:20.7174750Z ##[endgroup]
+2026-12-03T07:50:20.7181349Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T07:50:20.7490390Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T07:50:20.7758549Z ##[group]Checking out the ref
+2026-12-03T07:50:20.7765982Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 16d0ca8d3f59eca0f85ec1b0a48baaad880825e0
+2026-12-03T07:50:21.2492808Z Note: switching to '16d0ca8d3f59eca0f85ec1b0a48baaad880825e0'.
+2026-12-03T07:50:21.2493404Z 
+2026-12-03T07:50:21.2493600Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T07:50:21.2494051Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T07:50:21.2494560Z state without impacting any branches by switching back to a branch.
+2026-12-03T07:50:21.2494985Z 
+2026-12-03T07:50:21.2495167Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T07:50:21.2495673Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T07:50:21.2495938Z 
+2026-12-03T07:50:21.2496063Z   git switch -c <new-branch-name>
+2026-12-03T07:50:21.2496237Z 
+2026-12-03T07:50:21.2496332Z Or undo this operation with:
+2026-12-03T07:50:21.2529655Z 
+2026-12-03T07:50:21.2532510Z   git switch -
+2026-12-03T07:50:21.2534071Z 
+2026-12-03T07:50:21.2534320Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T07:50:21.2534646Z 
+2026-12-03T07:50:21.2534872Z HEAD is now at 16d0ca8 Open synthetic consent input read-only for the owned Windows child
+2026-12-03T07:50:21.2625051Z ##[endgroup]
+2026-12-03T07:50:21.3016286Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T07:50:21.3268171Z 16d0ca8d3f59eca0f85ec1b0a48baaad880825e0
+2026-12-03T07:50:21.3305997Z ##[group]Removing auth
+2026-12-03T07:50:21.3306228Z Removing SSH command configuration
+2026-12-03T07:50:21.3313421Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T07:50:21.3592832Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T07:50:21.8060692Z Removing HTTP extra header
+2026-12-03T07:50:21.8069866Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T07:50:21.8389907Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T07:50:22.2936480Z Removing includeIf entries pointing to credentials config files
+2026-12-03T07:50:22.2943770Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T07:50:22.3189845Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path
+2026-12-03T07:50:22.3190588Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path
+2026-12-03T07:50:22.3191137Z includeif.gitdir:/github/workspace/bootstrap-source/.git.path
+2026-12-03T07:50:22.3191561Z includeif.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path
+2026-12-03T07:50:22.3232004Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path
+2026-12-03T07:50:22.3477383Z D:\a\_temp\git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:22.3519416Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path D\:\\a\\_temp\\git\-credentials\-dac1168b\-d74b\-413a\-b150\-d06d7d591683\.config
+2026-12-03T07:50:22.3822596Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path
+2026-12-03T07:50:22.4073231Z D:\a\_temp\git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:22.4112568Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-dac1168b\-d74b\-413a\-b150\-d06d7d591683\.config
+2026-12-03T07:50:22.4404239Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/bootstrap-source/.git.path
+2026-12-03T07:50:22.4647473Z /github/runner_temp/git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:22.4683027Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/bootstrap-source/.git.path \/github\/runner_temp\/git\-credentials\-dac1168b\-d74b\-413a\-b150\-d06d7d591683\.config
+2026-12-03T07:50:22.4964705Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path
+2026-12-03T07:50:22.5207932Z /github/runner_temp/git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config
+2026-12-03T07:50:22.5248366Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-dac1168b\-d74b\-413a\-b150\-d06d7d591683\.config
+2026-12-03T07:50:22.5535982Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T07:50:23.0096600Z Removing credentials config 'D:\a\_temp\git-credentials-dac1168b-d74b-413a-b150-d06d7d591683.config'
+2026-12-03T07:50:23.0106837Z ##[endgroup]
+2026-12-03T07:50:23.0457554Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T07:50:23.0457879Z with:
+2026-12-03T07:50:23.0458021Z   python-version: 3.11
+2026-12-03T07:50:23.0458189Z   architecture: x64
+2026-12-03T07:50:23.0458327Z   check-latest: false
+2026-12-03T07:50:23.0459998Z   token: ***
+2026-12-03T07:50:23.0460211Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T07:50:23.0460464Z   update-environment: true
+2026-12-03T07:50:23.0460619Z   allow-prereleases: false
+2026-12-03T07:50:23.0460785Z   freethreaded: false
+2026-12-03T07:50:23.0460934Z env:
+2026-12-03T07:50:23.0461108Z   APPLICATION_SHA: a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7
+2026-12-03T07:50:23.0461329Z   QUALIFICATION_RUN: 47038165796
+2026-12-03T07:50:23.0461484Z   PYTHONUTF8: 1
+2026-12-03T07:50:23.0461613Z   PYTHONUNBUFFERED: 1
+2026-12-03T07:50:23.0461761Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:50:23.0462116Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T07:50:23.0462319Z   HF_HUB_OFFLINE: 1
+2026-12-03T07:50:23.0462458Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:23.0462608Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:23.0462744Z   DO_NOT_TRACK: 1
+2026-12-03T07:50:23.0462870Z ##[endgroup]
+2026-12-03T07:50:23.1767969Z ##[group]Installed versions
+2026-12-03T07:50:23.1873545Z Successfully set up CPython (3.11.9)
+2026-12-03T07:50:23.1874131Z ##[endgroup]
+2026-12-03T07:50:23.2149986Z ##[group]Run New-Item -ItemType Directory -Force owner-source-results | Out-Null
+2026-12-03T07:50:23.2150899Z [36;1mNew-Item -ItemType Directory -Force owner-source-results | Out-Null[0m
+2026-12-03T07:50:23.2151471Z [36;1mpython -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0[0m
+2026-12-03T07:50:23.2152069Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T07:50:23.2152293Z [36;1m$code = @'[0m
+2026-12-03T07:50:23.2152553Z [36;1mimport hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys[0m
+2026-12-03T07:50:23.2152828Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T07:50:23.2153091Z [36;1mhead = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()[0m
+2026-12-03T07:50:23.2153375Z [36;1massert head == os.environ['GITHUB_SHA'][0m
+2026-12-03T07:50:23.2153636Z [36;1massert not list(m.distributions(name='universal-research-library'))[0m
+2026-12-03T07:50:23.2154021Z [36;1mselected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',[0m
+2026-12-03T07:50:23.2154396Z [36;1m            'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',[0m
+2026-12-03T07:50:23.2154751Z [36;1m            'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',[0m
+2026-12-03T07:50:23.2155099Z [36;1m            'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',[0m
+2026-12-03T07:50:23.2155462Z [36;1m            'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',[0m
+2026-12-03T07:50:23.2155832Z [36;1m            'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',[0m
+2026-12-03T07:50:23.2156110Z [36;1m            'scripts/ci_check.py'][0m
+2026-12-03T07:50:23.2156281Z [36;1mfiles = {}[0m
+2026-12-03T07:50:23.2156421Z [36;1mfor name in selected:[0m
+2026-12-03T07:50:23.2156612Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-03T07:50:23.2156878Z [36;1m    actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()[0m
+2026-12-03T07:50:23.2157278Z [36;1m    expected = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/' + name], text=True).strip()[0m
+2026-12-03T07:50:23.2157601Z [36;1m    assert actual == expected, name[0m
+2026-12-03T07:50:23.2157862Z [36;1m    files[name] = dict(git_blob=actual, sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-03T07:50:23.2158253Z [36;1mrecord = dict(bootstrap_commit=head, files=files, python=sys.version, pytest=m.version('pytest'),[0m
+2026-12-03T07:50:23.2158631Z [36;1m              actual_windows_bootstrap='NOT_RUN', product_installation='NOT_RUN')[0m
+2026-12-03T07:50:23.2159022Z [36;1m(root / 'owner-source-results/source.json').write_bytes((json.dumps(record, indent=2) + '\n').encode())[0m
+2026-12-03T07:50:23.2159327Z [36;1m'@[0m
+2026-12-03T07:50:23.2159458Z [36;1mpython -B -c $code[0m
+2026-12-03T07:50:23.2159652Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T07:50:23.2160064Z [36;1mpython -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py 2>&1 | Tee-Object owner-source-results/strict-source.txt[0m
+2026-12-03T07:50:23.2160446Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T07:50:23.2291630Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T07:50:23.2291911Z env:
+2026-12-03T07:50:23.2292118Z   APPLICATION_SHA: a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7
+2026-12-03T07:50:23.2293281Z   QUALIFICATION_RUN: 47038165796
+2026-12-03T07:50:23.2293438Z   PYTHONUTF8: 1
+2026-12-03T07:50:23.2293573Z   PYTHONUNBUFFERED: 1
+2026-12-03T07:50:23.2293723Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:50:23.2293888Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T07:50:23.2294103Z   HF_HUB_OFFLINE: 1
+2026-12-03T07:50:23.2294287Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:23.2294439Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:23.2294579Z   DO_NOT_TRACK: 1
+2026-12-03T07:50:23.2296540Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:23.2296960Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:50:23.2297251Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:23.2297515Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:23.2297775Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:23.2297994Z ##[endgroup]
+2026-12-03T07:50:27.3350090Z Collecting pytest==9.0.2
+2026-12-03T07:50:27.4754542Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T07:50:27.5220002Z Collecting filelock==3.29.0
+2026-12-03T07:50:27.5273609Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T07:50:27.5695450Z Collecting platformdirs==4.10.0
+2026-12-03T07:50:27.5760431Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T07:50:27.6124794Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T07:50:27.6177723Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T07:50:27.6708971Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T07:50:27.6757465Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T07:50:27.7159439Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T07:50:27.7208838Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T07:50:27.7545761Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T07:50:27.7596349Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T07:50:27.7978401Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T07:50:27.8031544Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T07:50:27.8266718Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T07:50:27.8639958Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T07:50:27.8835940Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T07:50:27.9017088Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T07:50:27.9195285Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T07:50:27.9385136Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T07:50:27.9550489Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T07:50:27.9729940Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T07:50:28.0115555Z    ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-03T07:50:28.2205113Z Installing collected packages: pygments, pluggy, platformdirs, packaging, iniconfig, filelock, colorama, pytest
+2026-12-03T07:50:30.2720814Z 
+2026-12-03T07:50:30.2731702Z Successfully installed colorama-0.4.6 filelock-3.29.0 iniconfig-2.3.1 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-03T07:50:31.0031894Z RUN: required suite: tests/packaging/test_owner_bootstrap.py
+2026-12-03T07:50:33.9143904Z ============================= test session starts =============================
+2026-12-03T07:50:33.9145219Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T07:50:33.9146224Z cachedir: .pytest_cache
+2026-12-03T07:50:33.9147670Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source\carr-library
+2026-12-03T07:50:33.9185005Z configfile: pyproject.toml
+2026-12-03T07:50:33.9187151Z collecting ... collected 63 items
+2026-12-03T07:50:33.9192269Z 
+2026-12-03T07:50:33.9193015Z tests/packaging/test_owner_bootstrap.py::test_default_is_read_only_without_loading_inputs_or_downloading PASSED [  1%]
+2026-12-03T07:50:33.9194134Z tests/packaging/test_owner_bootstrap.py::test_complete_source_only_package_and_generated_launcher_are_bound PASSED [  3%]
+2026-12-03T07:50:33.9195342Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[setup_owner.py] PASSED [  4%]
+2026-12-03T07:50:33.9198069Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[owner-bootstrap-tools.json] PASSED [  6%]
+2026-12-03T07:50:33.9200103Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[OWNER_SETUP.txt] PASSED [  7%]
+2026-12-03T07:50:33.9201403Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[core-bundle-manifest.json] PASSED [  9%]
+2026-12-03T07:50:33.9202866Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[universal_research_library-1.0-py3-none-any.whl] PASSED [ 11%]
+2026-12-03T07:50:33.9204135Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[SetupResonance.cmd] PASSED [ 12%]
+2026-12-03T07:50:33.9205106Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[missing] PASSED [ 14%]
+2026-12-03T07:50:33.9205824Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[extra] PASSED [ 15%]
+2026-12-03T07:50:33.9206640Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[boolean-schema] PASSED [ 17%]
+2026-12-03T07:50:33.9207556Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[foreign-repo] PASSED [ 19%]
+2026-12-03T07:50:33.9208442Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-core] PASSED [ 20%]
+2026-12-03T07:50:33.9209350Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-local] PASSED [ 22%]
+2026-12-03T07:50:33.9210190Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-tools] PASSED [ 23%]
+2026-12-03T07:50:33.9211056Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[bad-commit] PASSED [ 25%]
+2026-12-03T07:50:33.9211922Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[bad-bootstrap] PASSED [ 26%]
+2026-12-03T07:50:33.9212822Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[native-payload] PASSED [ 28%]
+2026-12-03T07:50:33.9213707Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[boolean-size] PASSED [ 30%]
+2026-12-03T07:50:33.9214849Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[unsafe-name] PASSED [ 31%]
+2026-12-03T07:50:33.9215780Z tests/packaging/test_owner_bootstrap.py::test_wrong_bootstrap_source_refuses_to_act_as_package_entrypoint PASSED [ 33%]
+2026-12-03T07:50:33.9216969Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[http://github.com/file] PASSED [ 34%]
+2026-12-03T07:50:33.9218296Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://foreign.invalid/file] PASSED [ 36%]
+2026-12-03T07:50:33.9219791Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://user@github.com/file] PASSED [ 38%]
+2026-12-03T07:50:33.9220928Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://github.com:444/file] PASSED [ 39%]
+2026-12-03T07:50:33.9222028Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://github.com/file#fragment] PASSED [ 41%]
+2026-12-03T07:50:33.9223370Z tests/packaging/test_owner_bootstrap.py::test_private_signed_release_asset_redirect_remains_usable PASSED [ 42%]
+2026-12-03T07:50:33.9224270Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[../outside] PASSED [ 44%]
+2026-12-03T07:50:33.9225274Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[/absolute] PASSED [ 46%]
+2026-12-03T07:50:33.9226133Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/../escape] PASSED [ 47%]
+2026-12-03T07:50:33.9226936Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd\\git.exe] PASSED [ 49%]
+2026-12-03T07:50:33.9227437Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/NUL] PASSED [ 50%]
+2026-12-03T07:50:33.9227912Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/alias. ] PASSED [ 52%]
+2026-12-03T07:50:33.9228407Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/file:stream] PASSED [ 53%]
+2026-12-03T07:50:33.9228904Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_retains_original_licenses_without_executing PASSED [ 55%]
+2026-12-03T07:50:33.9229415Z tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[case-alias] PASSED [ 57%]
+2026-12-03T07:50:33.9229938Z tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[symlink] PASSED [ 58%]
+2026-12-03T07:50:33.9230456Z tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[oversize] PASSED [ 60%]
+2026-12-03T07:50:33.9230984Z tests/packaging/test_owner_bootstrap.py::test_environment_is_child_only_and_drops_ambient_credentials_and_python PASSED [ 61%]
+2026-12-03T07:50:33.9231495Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[existing] PASSED [ 63%]
+2026-12-03T07:50:33.9231998Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[package-child] PASSED [ 65%]
+2026-12-03T07:50:33.9232504Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[work-child] PASSED [ 66%]
+2026-12-03T07:50:33.9232992Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[parent] PASSED [ 68%]
+2026-12-03T07:50:33.9233485Z tests/packaging/test_owner_bootstrap.py::test_owned_child_is_stopped_before_diagnostics_are_released[False] PASSED [ 69%]
+2026-12-03T07:50:33.9233991Z tests/packaging/test_owner_bootstrap.py::test_owned_child_is_stopped_before_diagnostics_are_released[True] PASSED [ 71%]
+2026-12-03T07:50:33.9234517Z tests/packaging/test_owner_bootstrap.py::test_launcher_uses_only_system_first_stage_and_never_weakens_policy PASSED [ 73%]
+2026-12-03T07:50:33.9235017Z tests/packaging/test_owner_bootstrap.py::test_generator_loading_staged_admission_preserves_exact_inventory PASSED [ 74%]
+2026-12-03T07:50:33.9235509Z tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library PASSED [ 76%]
+2026-12-03T07:50:33.9236037Z tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[False] PASSED [ 77%]
+2026-12-03T07:50:33.9236633Z tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[True] PASSED [ 79%]
+2026-12-03T07:50:33.9237170Z tests/packaging/test_owner_bootstrap.py::test_invalid_existing_owner_voice_is_reported_without_replacing_user_choice PASSED [ 80%]
+2026-12-03T07:50:33.9237703Z tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[False] PASSED [ 82%]
+2026-12-03T07:50:33.9238230Z tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[True] PASSED [ 84%]
+2026-12-03T07:50:33.9238837Z tests/packaging/test_owner_bootstrap.py::test_owner_voice_cannot_register_into_temporary_setup_data PASSED [ 85%]
+2026-12-03T07:50:33.9239318Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_is_complete_deterministic_and_preserves_originals PASSED [ 87%]
+2026-12-03T07:50:33.9239903Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[model] PASSED [ 88%]
+2026-12-03T07:50:33.9240455Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[dll] PASSED [ 90%]
+2026-12-03T07:50:33.9241012Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[notice] PASSED [ 92%]
+2026-12-03T07:50:33.9241562Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[extra] PASSED [ 93%]
+2026-12-03T07:50:33.9242100Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_preserves_quoted_percent_and_unicode_paths PASSED [ 95%]
+2026-12-03T07:50:33.9242664Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[different-parent] PASSED [ 96%]
+2026-12-03T07:50:33.9243239Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[quote] PASSED [ 98%]
+2026-12-03T07:50:33.9243779Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[newline] PASSED [100%]
+2026-12-03T07:50:33.9244083Z 
+2026-12-03T07:50:33.9244263Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-s6ayb29z\junit.xml -
+2026-12-03T07:50:33.9244592Z ============================= slowest 5 durations =============================
+2026-12-03T07:50:33.9244989Z 0.33s call     tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[oversize]
+2026-12-03T07:50:33.9245498Z 0.29s call     tests/packaging/test_owner_bootstrap.py::test_piper_crt_is_complete_deterministic_and_preserves_originals
+2026-12-03T07:50:33.9245987Z 0.27s setup    tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library
+2026-12-03T07:50:33.9246478Z 0.16s call     tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library
+2026-12-03T07:50:33.9246984Z 0.10s call     tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[True]
+2026-12-03T07:50:33.9247376Z ============================= 63 passed in 2.52s ==============================
+2026-12-03T07:50:33.9847743Z PASS: tests/packaging/test_owner_bootstrap.py: junit_passed=63, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.98
+2026-12-03T07:50:33.9848184Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T07:50:34.0543220Z ##[group]Run $text = Get-Content -LiteralPath packaging/SetupResonance.cmd.in -Raw -Encoding UTF8
+2026-12-03T07:50:34.0543823Z [36;1m$text = Get-Content -LiteralPath packaging/SetupResonance.cmd.in -Raw -Encoding UTF8[0m
+2026-12-03T07:50:34.0544264Z [36;1m$line = @($text -split "\r?\n" | Where-Object { $_ -like '*powershell.exe* -NoLogo -NoProfile -Command *' })[0m
+2026-12-03T07:50:34.0544763Z [36;1mif ($line.Count -ne 1 -or $line[0] -notmatch '-Command "(.*)"$') { throw 'Expected one fixed PowerShell bootstrap command.' }[0m
+2026-12-03T07:50:34.0545100Z [36;1m$tokens = $null[0m
+2026-12-03T07:50:34.0545256Z [36;1m$errors = $null[0m
+2026-12-03T07:50:34.0545588Z [36;1m[System.Management.Automation.Language.Parser]::ParseInput($Matches[1], [ref]$tokens, [ref]$errors) | Out-Null[0m
+2026-12-03T07:50:34.0546077Z [36;1mif ($errors.Count -ne 0) { $errors | Format-List; throw 'The Windows launcher is not valid PowerShell.' }[0m
+2026-12-03T07:50:34.0577745Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T07:50:34.0578851Z env:
+2026-12-03T07:50:34.0579041Z   APPLICATION_SHA: a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7
+2026-12-03T07:50:34.0579272Z   QUALIFICATION_RUN: 47038165796
+2026-12-03T07:50:34.0579430Z   PYTHONUTF8: 1
+2026-12-03T07:50:34.0579565Z   PYTHONUNBUFFERED: 1
+2026-12-03T07:50:34.0579716Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:50:34.0579887Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T07:50:34.0580045Z   HF_HUB_OFFLINE: 1
+2026-12-03T07:50:34.0580187Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:34.0580343Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:34.0580488Z   DO_NOT_TRACK: 1
+2026-12-03T07:50:34.0580668Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.0580962Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:50:34.0581256Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.0581524Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.0581787Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.0582002Z ##[endgroup]
+2026-12-03T07:50:34.3909932Z ##[group]Run $code = @'
+2026-12-03T07:50:34.3910363Z [36;1m$code = @'[0m
+2026-12-03T07:50:34.3910592Z [36;1mimport hashlib, json, os, pathlib, sys, tempfile, time[0m
+2026-12-03T07:50:34.3910827Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T07:50:34.3911068Z [36;1msys.path.insert(0, str(root/'src'))[0m
+2026-12-03T07:50:34.3911481Z [36;1mfrom carr_library.audio.capture_process import start_owned_process, stop_owned_process[0m
+2026-12-03T07:50:34.3911935Z [36;1mwith tempfile.TemporaryDirectory(prefix='owner-consent-', dir=os.environ['RUNNER_TEMP']) as temporary:[0m
+2026-12-03T07:50:34.3912284Z [36;1m    temporary = pathlib.Path(temporary)[0m
+2026-12-03T07:50:34.3912497Z [36;1m    package = temporary/'Setup 100% ! Ω'[0m
+2026-12-03T07:50:34.3912696Z [36;1m    package.mkdir()[0m
+2026-12-03T07:50:34.3912889Z [36;1m    cache = temporary/'empty-temporary'[0m
+2026-12-03T07:50:34.3913076Z [36;1m    cache.mkdir()[0m
+2026-12-03T07:50:34.3913373Z [36;1m    source = b'raise AssertionError("Declined setup must never execute Python")\n'[0m
+2026-12-03T07:50:34.3913677Z [36;1m    (package/'setup_owner.py').write_bytes(source)[0m
+2026-12-03T07:50:34.3914026Z [36;1m    recipe = dict(files={'setup_owner.py': dict(bytes=len(source), sha256=hashlib.sha256(source).hexdigest())},[0m
+2026-12-03T07:50:34.3914509Z [36;1m        python=dict(url='https://github.com/unused/synthetic-no-download.tar.gz', bytes=1, sha256='0'*64))[0m
+2026-12-03T07:50:34.3914852Z [36;1m    raw = (json.dumps(recipe)+'\n').encode()[0m
+2026-12-03T07:50:34.3915401Z [36;1m    (package/'owner-bootstrap.json').write_bytes(raw)[0m
+2026-12-03T07:50:34.3915821Z [36;1m    template = (root/'packaging/SetupResonance.cmd.in').read_bytes()[0m
+2026-12-03T07:50:34.3916712Z [36;1m    (package/'SetupResonance.cmd').write_bytes(template.replace(b'__RECIPE_SHA256__', hashlib.sha256(raw).hexdigest().encode()))[0m
+2026-12-03T07:50:34.3917197Z [36;1m    before = {p.name:p.read_bytes() for p in package.iterdir()}[0m
+2026-12-03T07:50:34.3917501Z [36;1m    environment = dict(os.environ, TEMP=str(cache), TMP=str(cache))[0m
+2026-12-03T07:50:34.3917817Z [36;1m    command = pathlib.Path(os.environ['SystemRoot'])/'System32/cmd.exe'[0m
+2026-12-03T07:50:34.3918100Z [36;1m    incoming_path = temporary/'decline-input.txt'[0m
+2026-12-03T07:50:34.3918613Z [36;1m    incoming_path.write_bytes(b'NO\r\n\r\n')[0m
+2026-12-03T07:50:34.3919015Z [36;1m    with incoming_path.open('rb') as incoming, tempfile.TemporaryFile() as output:[0m
+2026-12-03T07:50:34.3919429Z [36;1m        process = start_owned_process([str(command), '/d', '/v:on', '/c', '.\\SetupResonance.cmd', '--english'],[0m
+2026-12-03T07:50:34.3919843Z [36;1m            cwd=package, env=environment, stdin_file=incoming, stdout=output, stderr=output)[0m
+2026-12-03T07:50:34.3920333Z [36;1m        try:[0m
+2026-12-03T07:50:34.3920493Z [36;1m            deadline = time.monotonic()+30[0m
+2026-12-03T07:50:34.3920703Z [36;1m            while process.poll() is None:[0m
+2026-12-03T07:50:34.3920981Z [36;1m                if time.monotonic()>deadline or os.fstat(output.fileno()).st_size>65536:[0m
+2026-12-03T07:50:34.3921342Z [36;1m                    raise RuntimeError('Declined CMD exceeded its bounded source probe.')[0m
+2026-12-03T07:50:34.3921607Z [36;1m                time.sleep(.05)[0m
+2026-12-03T07:50:34.3921775Z [36;1m        finally:[0m
+2026-12-03T07:50:34.3921941Z [36;1m            stop_owned_process(process)[0m
+2026-12-03T07:50:34.3922126Z [36;1m        output.seek(0)[0m
+2026-12-03T07:50:34.3922332Z [36;1m        text = output.read(65537).decode('utf-8', 'replace')[0m
+2026-12-03T07:50:34.3922586Z [36;1m        assert len(text)<=65536 and process.returncode==0, text[0m
+2026-12-03T07:50:34.3922853Z [36;1m    assert 'Cancelled.' in text and '1/9.' not in text, text[0m
+2026-12-03T07:50:34.3923142Z [36;1m    assert {p.name:p.read_bytes() for p in package.iterdir()}==before[0m
+2026-12-03T07:50:34.6028600Z [36;1m    assert not list(cache.iterdir())[0m
+2026-12-03T07:50:34.6029874Z [36;1mrecord = dict(status='PASS', source_commit=os.environ['GITHUB_SHA'], native_cmd_consent='DECLINED',[0m
+2026-12-03T07:50:34.6030580Z [36;1m              payload_download='NOT_STARTED', product_installation='NOT_RUN', synthetic_inputs=True)[0m
+2026-12-03T07:50:34.6031346Z [36;1m(root/'owner-source-results/windows-consent.json').write_bytes((json.dumps(record,indent=2)+'\n').encode())[0m
+2026-12-03T07:50:34.6031874Z [36;1m'@[0m
+2026-12-03T07:50:34.6032134Z [36;1mpython -B -c $code[0m
+2026-12-03T07:50:34.6032430Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T07:50:34.6064233Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T07:50:34.6064503Z env:
+2026-12-03T07:50:34.6064706Z   APPLICATION_SHA: a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7
+2026-12-03T07:50:34.6064938Z   QUALIFICATION_RUN: 47038165796
+2026-12-03T07:50:34.6065092Z   PYTHONUTF8: 1
+2026-12-03T07:50:34.6065238Z   PYTHONUNBUFFERED: 1
+2026-12-03T07:50:34.6065395Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:50:34.6065560Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T07:50:34.6065716Z   HF_HUB_OFFLINE: 1
+2026-12-03T07:50:34.6065855Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:34.6066012Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:34.6066155Z   DO_NOT_TRACK: 1
+2026-12-03T07:50:34.6066331Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.6066617Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:50:34.6066903Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.6067165Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.6067421Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:34.6067628Z ##[endgroup]
+2026-12-03T07:50:38.4710206Z Traceback (most recent call last):
+2026-12-03T07:50:38.4715802Z   File "<string>", line 37, in <module>
+2026-12-03T07:50:38.4716286Z AssertionError: Get-FileHash : The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable 
+2026-12-03T07:50:38.4716607Z 
+2026-12-03T07:50:38.4716834Z program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+2026-12-03T07:50:38.4717098Z 
+2026-12-03T07:50:38.4717162Z At line:1 char:690
+2026-12-03T07:50:38.4717247Z 
+2026-12-03T07:50:38.4717396Z + ... 097152){throw 'Owner recipe is too large.'}; if((Get-FileHash -Litera ...
+2026-12-03T07:50:38.4717586Z 
+2026-12-03T07:50:38.4717670Z +                                                      ~~~~~~~~~~~~
+2026-12-03T07:50:38.4717804Z 
+2026-12-03T07:50:38.4718005Z     + CategoryInfo          : ObjectNotFound: (Get-FileHash:String) [], ParentContainsErrorRecordException
+2026-12-03T07:50:38.4718550Z 
+2026-12-03T07:50:38.4718646Z     + FullyQualifiedErrorId : CommandNotFoundException
+2026-12-03T07:50:38.4718795Z 
+2026-12-03T07:50:38.4718855Z  
+2026-12-03T07:50:38.4718922Z 
+2026-12-03T07:50:38.4719016Z Installation did not complete. Read the message above.
+2026-12-03T07:50:38.4719161Z 
+2026-12-03T07:50:38.4719233Z Press any key to continue . . . 
+2026-12-03T07:50:38.4719338Z 
+2026-12-03T07:50:38.4719341Z 
+2026-12-03T07:50:38.5246013Z ##[error]Process completed with exit code 1.
+2026-12-03T07:50:38.5424062Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T07:50:38.5424409Z with:
+2026-12-03T07:50:38.5424652Z   name: res14-owner-bootstrap-evidence-16d0ca8d3f59eca0f85ec1b0a48baaad880825e0-1
+2026-12-03T07:50:38.5425128Z   path: bootstrap-results/*.json
+bootstrap-results/*.txt
+bootstrap-source/carr-library/owner-source-results/*
+
+2026-12-03T07:50:38.5425461Z   if-no-files-found: warn
+2026-12-03T07:50:38.5425610Z   retention-days: 7
+2026-12-03T07:50:38.5425759Z   compression-level: 6
+2026-12-03T07:50:38.5425896Z   overwrite: false
+2026-12-03T07:50:38.5426037Z   include-hidden-files: false
+2026-12-03T07:50:38.5426188Z   archive: true
+2026-12-03T07:50:38.5426312Z env:
+2026-12-03T07:50:38.5426488Z   APPLICATION_SHA: a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7
+2026-12-03T07:50:38.5426715Z   QUALIFICATION_RUN: 47038165796
+2026-12-03T07:50:38.5426867Z   PYTHONUTF8: 1
+2026-12-03T07:50:38.5426995Z   PYTHONUNBUFFERED: 1
+2026-12-03T07:50:38.5427176Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:50:38.5427339Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T07:50:38.5427496Z   HF_HUB_OFFLINE: 1
+2026-12-03T07:50:38.5427630Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:38.5427778Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T07:50:38.5427918Z   DO_NOT_TRACK: 1
+2026-12-03T07:50:38.5428094Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:38.5428382Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:50:38.5428672Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:38.5428925Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:38.5429176Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:38.5429382Z ##[endgroup]
+2026-12-03T07:50:38.6882879Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T07:50:38.6884985Z The least common ancestor is D:\a\AudioTacticalFPS\AudioTacticalFPS. This will be the root directory of the artifact
+2026-12-03T07:50:38.6886060Z With the provided path, there will be 2 files uploaded
+2026-12-03T07:50:38.6889692Z Artifact name is valid!
+2026-12-03T07:50:38.6890819Z Root directory input is valid!
+2026-12-03T07:50:38.9308864Z Uploading artifact: res14-owner-bootstrap-evidence-16d0ca8d3f59eca0f85ec1b0a48baaad880825e0-1.zip
+2026-12-03T07:50:38.9326816Z Beginning upload of artifact content to blob storage
+2026-12-03T07:50:39.0648653Z Uploaded bytes 3624
+2026-12-03T07:50:39.1005496Z Finished uploading artifact content to blob storage!
+2026-12-03T07:50:39.1006739Z SHA256 digest of uploaded artifact is 35baa39b919508016a691a45288ab225b7ebb8d46e92e1b724fea5bde31a7827
+2026-12-03T07:50:39.1007084Z Finalizing artifact upload
+2026-12-03T07:50:39.5110504Z Artifact res14-owner-bootstrap-evidence-16d0ca8d3f59eca0f85ec1b0a48baaad880825e0-1 successfully finalized. Artifact ID 15696549031
+2026-12-03T07:50:39.5111638Z Artifact res14-owner-bootstrap-evidence-16d0ca8d3f59eca0f85ec1b0a48baaad880825e0-1 has been successfully uploaded! Final size is 3624 bytes. Artifact ID is 15696549031
+2026-12-03T07:50:39.5116785Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47042194005/artifacts/15696549031
+2026-12-03T07:50:39.5395769Z Post job cleanup.
+2026-12-03T07:50:39.6705589Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T07:50:39.6954283Z git version 2.56.1.windows.1
+2026-12-03T07:50:39.7002862Z Temporarily overriding HOME='D:\a\_temp\c45d1045-a667-427b-9ad5-d21a6a4189f5' before making global git config changes
+2026-12-03T07:50:39.7003350Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T07:50:39.7012086Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source
+2026-12-03T07:50:39.7292978Z Removing SSH command configuration
+2026-12-03T07:50:39.7304284Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T07:50:39.7599029Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T07:50:40.2238580Z Removing HTTP extra header
+2026-12-03T07:50:40.2248745Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T07:50:40.2526246Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T07:50:40.7065214Z Removing includeIf entries pointing to credentials config files
+2026-12-03T07:50:40.7075704Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T07:50:40.7368613Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T07:50:41.2299076Z Cleaning up orphan processes

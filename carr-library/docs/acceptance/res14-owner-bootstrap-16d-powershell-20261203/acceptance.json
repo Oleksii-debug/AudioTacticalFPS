@@ -1,0 +1,67 @@
+{
+  "status": "FAIL",
+  "scope": "Original exact Windows owner job; source suite and native PowerShell parser passed, real declined-CMD execution failed before application admission",
+  "commit": "16d0ca8d3f59eca0f85ec1b0a48baaad880825e0",
+  "tree": "653b8f7c143efdd67509606aa731977c02279506",
+  "run": 47042194005,
+  "job": 144033048741,
+  "source": {
+    "status": "PASS",
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 2.52,
+    "strict_gate_seconds": 2.98
+  },
+  "native_powershell_parser": "PASS",
+  "actual_declined_cmd": {
+    "status": "FAIL",
+    "exception": "Get-FileHash CommandNotFoundException in the actual Windows PowerShell child",
+    "stdout_location": "At line:1 char:690",
+    "assertion": "len(text)<=65536 and process.returncode==0",
+    "execution_reached": true,
+    "consent_reached": false
+  },
+  "application_admission": "NOT_RUN",
+  "owner_installation": "NOT_RUN",
+  "handoff": "NOT_RUN",
+  "raw_log_first_utc": "﻿2026-12-03T07:50:14.4472396Z Current runner version: '2.338.2'\r",
+  "raw_log_last_utc": "2026-12-03T07:50:41.2299076Z Cleaning up orphan processes",
+  "observed_utc": "2026-12-03 07:50:44 UTC",
+  "artifact": {
+    "id": 15696549031,
+    "bytes": 3624,
+    "sha256": "35baa39b919508016a691a45288ab225b7ebb8d46e92e1b724fea5bde31a7827",
+    "downloaded": false
+  },
+  "diagnosis": {
+    "basis": "Microsoft documents that PowerShell7 -> intermediate Python/cmd -> Windows PowerShell inherits incompatible PSModulePath, which can break Utility-module autoloading with CommandNotFoundException. This matches the observed launcher failure; the original log does not independently capture the environment variable value.",
+    "primary_source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-7.5#starting-windows-powershell-from-powershell-7",
+    "proposed_fix_cmd_blob": "d71b73ec31cb3a7ea1f9afd73b2036668c6f46c6",
+    "proposed_change": "One process-local set \"PSModulePath=\" after the existing setlocal, so Windows PowerShell constructs its own module paths at startup.",
+    "fixed_native_execution": "NOT_RUN"
+  },
+  "files": [
+    {
+      "path": "windows-job.original.log",
+      "git_blob": "92c69dab7eb2af0e4ed910b971e05781a5cd357e",
+      "utf8_bytes": 51013
+    },
+    {
+      "path": "workflow-run.original.json",
+      "git_blob": "97a3fa75ddeedca96c8ddc9b8262741c2c059e4c",
+      "utf8_bytes": 14071
+    },
+    {
+      "path": "workflow-artifacts.tool.json",
+      "git_blob": "4eb3752c06f86441e14a576c227da21b1b6e3c96",
+      "utf8_bytes": 944
+    },
+    {
+      "path": "workflow-jobs.tool.json",
+      "git_blob": "d5b8954074d67ee90b5757aff2799f1dfcf97287",
+      "utf8_bytes": 4171
+    }
+  ],
+  "provenance": "Original job log and generic-fetch run JSON preserve exact returned UTF-8 bytes. Artifact/job JSON is the complete structured response serialized without filtering. No success is inferred from source-only checks."
+}
