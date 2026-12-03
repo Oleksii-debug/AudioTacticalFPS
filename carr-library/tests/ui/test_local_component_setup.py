@@ -39,7 +39,7 @@ def installed(tmp_path, monkeypatch):
     def spawn(command, **options):
         calls.append((command, options))
         return process
-    monkeypatch.setattr(setup.subprocess, 'Popen', spawn)
+    monkeypatch.setattr(setup, 'subprocess', SimpleNamespace(Popen=spawn))
     return root, library, calls, process
 
 

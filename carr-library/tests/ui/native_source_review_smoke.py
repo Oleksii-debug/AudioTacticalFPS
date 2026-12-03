@@ -25,8 +25,8 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[2]
 PROVIDER_BLOB = "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944"
-IDENTITY_BLOB = "1dbe916f0a915bc60e405c68296e4f17c41d027b"
-EXPECTED_PYTHON_FILES = 457
+IDENTITY_BLOB = "5dc6c08d9903be0b5523982cd8291008e7acea3a"
+EXPECTED_PYTHON_FILES = 474
 CAPTIONS = {
     "en": ("Independent review instructions", "Full extracted PDF page text",
            "Independent reviewer's name or reference", "Source review status"),

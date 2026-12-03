@@ -73,7 +73,7 @@ def test_native_projection_caption_name_mnemonic_and_escape(monkeypatch, languag
     captions = [widget.options['label'] for widget in created['Button']]
     captions.append(created['StaticText'][1].options['label'])
     keys = [re.search(r'&([A-Za-z0-9])', value).group(1).lower() for value in captions]
-    assert len(set(keys)) == 10 and set(keys) == set('rskegfvcn4')
+    assert len(set(keys)) == 11 and set(keys) == set('rsklegfvcn4')
     assert dialog.buttons['sapi4'].name == (
         'Перевірити встановлений SAPI 4' if language == 'uk' else 'Review installed SAPI 4')
     for key, control in dialog.buttons.items():
