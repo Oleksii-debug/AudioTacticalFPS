@@ -13,13 +13,48 @@ from ..ingest.writer_guard import exclusive_writer
 from ..research.topic_tree import TopicTree
 from .narration_editor import open_narration_editor
 from .research_actions import NativeDialogs
+from .reading_history_labels import HISTORY_UK
+from .studio_dialog_language import dialog_translator
+
+
+_IMPORT_UK = {
+    **HISTORY_UK,
+    "Import an earlier reading history or recovery session": "Імпортувати попередню історію читання або сеанс відновлення",
+    "Reading history or recovery JSON (*.json)|*.json|All files (*.*)|*.*": "Історія читання або відновлення JSON (*.json)|*.json|Усі файли (*.*)|*.*",
+    "Review historical reading revision": "Переглянути історичну редакцію тексту для читання",
+    "The complete original history will be retained unchanged. Create a new editable copy only after reviewing this revision.": "Повна початкова історія залишиться незмінною. Створюйте нову редаговану копію лише після перегляду цієї редакції.",
+    "New reading-copy title (up to 200 characters)": "Назва нової копії для читання (до 200 символів)",
+    "New reading-copy title": "Назва нової копії для читання",
+    "Retained source positions and historical revision": "Збережені позиції в джерелі й історична редакція",
+    "Historical reading text preview": "Попередній перегляд історичного тексту для читання",
+    "Create new editable reading copy": "Створити нову редаговану копію для читання",
+    "Cancel": "Скасувати",
+    "Wait for the current operation or cancel it first.": "Дочекайтеся завершення поточної операції або спочатку скасуйте її.",
+    "Open a library before importing a reading history.": "Перед імпортом історії читання відкрийте бібліотеку.",
+    "The library or topic changed. Reopen the reading import.": "Бібліотека або тема змінилася. Відкрийте імпорт історії читання знову.",
+    "Reading-copy import cancelled.": "Імпорт копії для читання скасовано.",
+    "Reading earlier reading-copy history": "Читання попередньої історії копії для читання",
+    "There are no retained reading histories in this library.": "У цій бібліотеці немає збережених історій читання.",
+    "Open retained reading history": "Відкрити збережену історію читання",
+    "Choose the original compact history.": "Виберіть початкову компактну історію.",
+    "Choose one retained reading history.": "Виберіть одну збережену історію читання.",
+    "Loading retained reading histories": "Завантаження збережених історій читання",
+    "The imported reading copy belongs to another library.": "Імпортована копія для читання належить іншій бібліотеці.",
+    "Choose historical reading revision": "Вибрати історичну редакцію тексту для читання",
+    "Saved cursor: {revision}. All {count} edits, including redo history, remain available.": "Збережена позиція в історії: {revision}. Усі редагування ({count}), включно з історією повторного застосування, залишаються доступними.",
+    "Choose an existing historical reading revision.": "Виберіть наявну історичну редакцію тексту для читання.",
+    "Checking historical source positions": "Перевірка історичних позицій у джерелі",
+    "Historical reading copy saved; complete original history retained.": "Історичну копію для читання збережено; повна початкова історія залишилася незмінною.",
+    "Saving imported reading copy": "Збереження імпортованої копії для читання",
+}
 
 
 class ReadingImportDialogs(NativeDialogs):
     def path(self, parent):
         import wx
-        picker = wx.FileDialog(parent, 'Import an earlier reading history or recovery session',
-            wildcard='Reading history or recovery JSON (*.json)|*.json|All files (*.*)|*.*',
+        tr = dialog_translator(parent, _IMPORT_UK)
+        picker = wx.FileDialog(parent, tr('Import an earlier reading history or recovery session'),
+            wildcard=tr('Reading history or recovery JSON (*.json)|*.json|All files (*.*)|*.*'),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
@@ -28,33 +63,34 @@ class ReadingImportDialogs(NativeDialogs):
 
     def preview(self, parent, snapshot):
         import wx
-        dialog = wx.Dialog(parent, title='Review historical reading revision', size=(900, 720),
+        tr = dialog_translator(parent, _IMPORT_UK)
+        dialog = wx.Dialog(parent, title=tr('Review historical reading revision'), size=(900, 720),
                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
-            label = wx.StaticText(dialog, label=(
+            label = wx.StaticText(dialog, label=tr(
                 'The complete original history will be retained unchanged. '
                 'Create a new editable copy only after reviewing this revision.'))
             label.Wrap(850)
             layout.Add(label, 0, wx.EXPAND | wx.ALL, 8)
-            layout.Add(wx.StaticText(dialog, label='New reading-copy title (up to 200 characters)'),
+            layout.Add(wx.StaticText(dialog, label=tr('New reading-copy title (up to 200 characters)')),
                        0, wx.LEFT | wx.RIGHT, 8)
             title = wx.TextCtrl(dialog, value=snapshot.title[:200])
-            title.SetName('New reading-copy title')
+            title.SetName(tr('New reading-copy title'))
             layout.Add(title, 0, wx.EXPAND | wx.ALL, 8)
-            history = wx.TextCtrl(dialog, value=history_description(snapshot),
+            history = wx.TextCtrl(dialog, value=history_description(snapshot, translate=tr),
                                   style=wx.TE_READONLY | wx.TE_MULTILINE)
-            history.SetName('Retained source positions and historical revision')
+            history.SetName(tr('Retained source positions and historical revision'))
             history.SetMinSize((-1, 150))
             layout.Add(history, 1, wx.EXPAND | wx.ALL, 8)
             text = wx.TextCtrl(dialog, value=snapshot.text,
                                style=wx.TE_READONLY | wx.TE_MULTILINE)
-            text.SetName('Historical reading text preview')
+            text.SetName(tr('Historical reading text preview'))
             layout.Add(text, 2, wx.EXPAND | wx.ALL, 8)
             buttons = wx.StdDialogButtonSizer()
-            create = wx.Button(dialog, wx.ID_OK, 'Create new editable reading copy')
-            create.SetName('Create new editable reading copy')
-            cancel = wx.Button(dialog, wx.ID_CANCEL, 'Cancel')
+            create = wx.Button(dialog, wx.ID_OK, tr('Create new editable reading copy'))
+            create.SetName(tr('Create new editable reading copy'))
+            cancel = wx.Button(dialog, wx.ID_CANCEL, tr('Cancel'))
             buttons.AddButton(create)
             buttons.AddButton(cancel)
             buttons.Realize()
@@ -85,12 +121,15 @@ class ReadingImportActions:
         self.dialogs = dialogs or ReadingImportDialogs()
         self.editor = editor
 
+    def _text(self, message, **values):
+        return dialog_translator(self.frame, _IMPORT_UK)(message, **values)
+
     def _scope(self):
         if (self.frame.working or getattr(self.frame, 'busy', False)
                 or getattr(self.frame, '_closing', False)):
-            raise ValueError('Wait for the current operation or cancel it first.')
+            raise ValueError(self._text('Wait for the current operation or cancel it first.'))
         if self.frame.active is None:
-            raise ValueError('Open a library before importing a reading history.')
+            raise ValueError(self._text('Open a library before importing a reading history.'))
         scope = _Scope(self.frame.library, *self.frame.active)
         self._guard(scope, cancelled=False)
         return scope
@@ -98,9 +137,9 @@ class ReadingImportActions:
     def _guard(self, scope, *, cancelled=True):
         if (self.frame.library is not scope.library or self.frame.active != scope.ids
                 or getattr(self.frame, '_closing', False)):
-            raise ValueError('The library or topic changed. Reopen the reading import.')
+            raise ValueError(self._text('The library or topic changed. Reopen the reading import.'))
         if cancelled and self.frame.cancel_event.is_set():
-            raise InterruptedError('Reading-copy import cancelled.')
+            raise InterruptedError(self._text('Reading-copy import cancelled.'))
         with scope.library.read(scope.workspace) as db:
             if scope.topic is not None:
                 TopicTree(db, scope.workspace)._visible(scope.topic)
@@ -117,8 +156,8 @@ class ReadingImportActions:
                 self._guard(scope)
                 done(result)
             except Exception as exc:
-                self.frame.report(str(exc))
-        self.frame.run_job(label, operation, completed)
+                self.frame.report(self._text(str(exc)))
+        self.frame.run_job(self._text(label), operation, completed)
 
     def import_file(self, event=None):
         try:
@@ -131,7 +170,7 @@ class ReadingImportActions:
                 lambda: read_snapshot(path, cancelled=self.frame.cancel_event.is_set),
                 lambda snapshot: self._choose_revision(scope, snapshot, str(Path(path).absolute())))
         except Exception as exc:
-            self.frame.report(str(exc))
+            self.frame.report(self._text(str(exc)))
 
     def open_retained(self, event=None):
         try:
@@ -158,32 +197,33 @@ class ReadingImportActions:
                 return tuple(sorted(rows, key=lambda row: (row.title.casefold(), row.archive_sha256)))
             def choose(rows):
                 if not rows:
-                    self.frame.report('There are no retained reading histories in this library.')
+                    self.frame.report(self._text('There are no retained reading histories in this library.'))
                     return
                 labels = [row.title + ' — ' + row.archive_sha256[:12] for row in rows]
-                selected = self.dialogs.choose(self.frame, 'Open retained reading history',
-                                               'Choose the original compact history.', labels)
+                selected = self.dialogs.choose(self.frame, self._text('Open retained reading history'),
+                                               self._text('Choose the original compact history.'), labels)
                 if selected is None:
                     return
                 if type(selected) is not int or not 0 <= selected < len(rows):
-                    raise ValueError('Choose one retained reading history.')
+                    raise ValueError(self._text('Choose one retained reading history.'))
                 self._guard(scope)
                 self._choose_revision(scope, rows[selected], originals.get(rows[selected].archive_sha256))
             self._job(scope, 'Loading retained reading histories', load, choose)
         except Exception as exc:
-            self.frame.report(str(exc))
+            self.frame.report(self._text(str(exc)))
 
     def _choose_revision(self, scope, snapshot, original_path):
         self._guard(scope)
         if snapshot.source_anchor is not None and snapshot.source_anchor.workspace != scope.workspace:
-            raise ValueError('The imported reading copy belongs to another library.')
-        selected = self.dialogs.choose(self.frame, 'Choose historical reading revision',
-            f'Saved cursor: {snapshot.saved_revision}. All {len(snapshot.edits)} edits, '
-            'including redo history, remain available.', snapshot.revision_labels)
+            raise ValueError(self._text('The imported reading copy belongs to another library.'))
+        selected = self.dialogs.choose(self.frame, self._text('Choose historical reading revision'),
+            self._text('Saved cursor: {revision}. All {count} edits, including redo history, remain available.',
+                       revision=snapshot.saved_revision, count=len(snapshot.edits)),
+            (self._text('0 — Original snapshot'), *snapshot.revision_labels[1:]))
         if selected is None:
             return
         if type(selected) is not int or not 0 <= selected <= len(snapshot.edits):
-            raise ValueError('Choose an existing historical reading revision.')
+            raise ValueError(self._text('Choose an existing historical reading revision.'))
         self._guard(scope)
         def prepare():
             chosen = snapshot.at(selected, cancelled=self.frame.cancel_event.is_set)
@@ -214,7 +254,7 @@ class ReadingImportActions:
         def opened(result):
             store, saved, digest = result
             self._guard(scope)
-            self.frame.report('Historical reading copy saved; complete original history retained.')
+            self.frame.report(self._text('Historical reading copy saved; complete original history retained.'))
             self.editor(self.frame, store, saved, expected_digest=digest,
                         guard=lambda: self._guard(scope, cancelled=False), dialogs=self.dialogs)
         self._job(scope, 'Saving imported reading copy', save, opened)

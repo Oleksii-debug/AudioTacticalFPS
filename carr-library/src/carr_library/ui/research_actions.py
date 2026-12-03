@@ -36,6 +36,23 @@ _LIBRARY_EDIT_UK = {
 
 
 _RESEARCH_ACTION_UK = {
+    "Edit selected book metadata": "Редагувати метадані вибраної книжки",
+    "Book title": "Назва книжки",
+    "Authors — one author per line": "Автори — по одному автору в рядку",
+    "Language code (optional)": "Код мови (необов’язково)",
+    "Edition (optional)": "Видання (необов’язково)",
+    "Volume (optional)": "Том (необов’язково)",
+    "Title and authors describe the work, including its other editions. Previously saved quotations keep their original citations. The original file is preserved.": "Назва й автори описують твір, включно з його іншими виданнями. Раніше збережені цитати зберігають початкові бібліографічні посилання. Початковий файл залишається незмінним.",
+    "Open Books and Collections first.": "Спочатку відкрийте «Книжки й колекції».",
+    "Refresh Books and Collections before editing a book.": "Перед редагуванням книжки оновіть «Книжки й колекції».",
+    "Select an imported book in Books and Collections first.": "Спочатку виберіть імпортовану книжку в розділі «Книжки й колекції».",
+    "Book metadata changed. Refresh Books and Collections first.": "Метадані книжки змінилися. Спочатку оновіть «Книжки й колекції».",
+    "Book metadata edit cancelled.": "Редагування метаданих книжки скасовано.",
+    "The selected book or its metadata changed. Review the current book and try again.": "Вибрана книжка або її метадані змінилися. Перевірте поточну книжку й повторіть спробу.",
+    "Book metadata saved. Refresh Books and Collections before another edit.": "Метадані книжки збережено. Перед наступним редагуванням оновіть «Книжки й колекції».",
+    "Book metadata saved. Search again to use the updated citation. Saved quotations are unchanged.": "Метадані книжки збережено. Виконайте пошук знову, щоб використати оновлене бібліографічне посилання. Збережені цитати залишилися незмінними.",
+    "Book metadata saved, but the view could not be refreshed": "Метадані книжки збережено, але оновити перегляд не вдалося",
+    "Book metadata edit not completed": "Редагування метаданих книжки не завершено",
     "There are no interrupted imports in this library.": "У цій бібліотеці немає перерваних імпортів.",
     "Resume interrupted import": "Продовжити перерваний імпорт",
     "Choose an interrupted or failed import to retry. Use Cancel current operation to stop it.": "Виберіть перерваний або невдалий імпорт для повторної спроби. Щоб зупинити його, виберіть «Скасувати поточну операцію».",
@@ -282,6 +299,7 @@ class ResearchActions:
 
     def edit_book_metadata(self, event=None):
         saved = False
+        tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
         try:
             scope = self._scope()
             panel = self._catalog(scope)
@@ -296,11 +314,12 @@ class ResearchActions:
                 ('edition', 'Edition (optional)', row.edition or '', False),
                 ('volume', 'Volume (optional)', row.volume or '', False),
             )
-            values = self.dialogs.fields(self.frame, 'Edit selected book metadata', fields,
-                'Title and authors describe the work, including its other editions. '
-                'Previously saved quotations keep their original citations. The original file is preserved.')
+            values = self.dialogs.fields(self.frame, tr('Edit selected book metadata'),
+                tuple((key, tr(label), value, multiline) for key, label, value, multiline in fields),
+                tr('Title and authors describe the work, including its other editions. '
+                   'Previously saved quotations keep their original citations. The original file is preserved.'))
             if values is None:
-                self._cancelled('Book metadata edit cancelled.', panel.books, scope)
+                self._cancelled(tr('Book metadata edit cancelled.'), panel.books, scope)
                 return
             if (self._catalog(scope) is not panel or panel._selection() != selection
                     or self._edition(scope, selection) != row):
@@ -314,16 +333,16 @@ class ResearchActions:
             saved = True
             self._same_scope(scope)
             if not panel.refresh(selection=selection):
-                self.frame.report('Book metadata saved. Refresh Books and Collections before another edit.')
+                self.frame.report(tr('Book metadata saved. Refresh Books and Collections before another edit.'))
                 return
             search = self.frame.book.GetPage(0)
             search.refresh_collections()
-            self.frame.report('Book metadata saved. Search again to use the updated citation. Saved quotations are unchanged.')
+            self.frame.report(tr('Book metadata saved. Search again to use the updated citation. Saved quotations are unchanged.'))
             self._focus(panel.books, scope)
         except Exception as exc:
             prefix = ('Book metadata saved, but the view could not be refreshed' if saved else
                       'Book metadata edit not completed')
-            self.frame.report(f'{prefix}: {exc}')
+            self.frame.report(f'{tr(prefix)}: {tr(str(exc))}')
 
     def edit_library_description(self, event=None):
         self._edit_library(include_name=False)

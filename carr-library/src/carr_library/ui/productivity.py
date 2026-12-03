@@ -7,6 +7,7 @@ from ..keybindings import (Command, KeybindingStore, normalize_shortcut,
 from ..research.export_file import write_binary_export
 from .export_destination import approve_export_destination
 from .research_actions import NativeDialogs
+from .studio_dialog_language import dialog_translator
 
 
 def save_current(frame, event=None):
@@ -223,18 +224,29 @@ class KeyboardActions:
             self.frame.report(f'Keyboard preferences were not transferred: {exc}')
 
 
+_NARRATION_UK = {
+    'Wait for the current operation before opening a reading copy.':
+        'Дочекайтеся завершення поточної операції, перш ніж відкривати копію для читання.',
+    'The library changed. Open the reading copy again.':
+        'Бібліотека змінилася. Відкрийте копію для читання знову.',
+    'Reading copy was not opened: {error}': 'Не вдалося відкрити копію для читання: {error}',
+    'Reading copies were not opened: {error}': 'Не вдалося відкрити копії для читання: {error}',
+    'Text was not imported: {error}': 'Не вдалося імпортувати текст: {error}',
+}
+
+
 class NarrationActions:
     def __init__(self, frame):
         self.frame = frame
 
-    def _scope(self):
+    def _scope(self, tr):
         if self.frame.working or getattr(self.frame, 'busy', False) or getattr(self.frame, '_closing', False):
-            raise ValueError('Wait for the current operation before opening a reading copy.')
+            raise ValueError(tr('Wait for the current operation before opening a reading copy.'))
         return self.frame.library, self.frame.active
 
-    def _guard(self, library, active):
+    def _guard(self, library, active, tr):
         if self.frame.library is not library or self.frame.active != active or getattr(self.frame, '_closing', False):
-            raise ValueError('The library changed. Open the reading copy again.')
+            raise ValueError(tr('The library changed. Open the reading copy again.'))
         if active is not None:
             from ..research.topic_tree import TopicTree
             with library.read(active[0]) as db:
@@ -242,39 +254,42 @@ class NarrationActions:
                     TopicTree(db, active[0])._visible(active[1])
 
     def new(self, event=None):
+        tr = dialog_translator(self.frame, _NARRATION_UK)
         try:
             from ..reader.narration import NarrationStore, new_project
             from .narration_editor import open_narration_editor
-            library, active = self._scope()
-            self._guard(library, active)
+            library, active = self._scope(tr)
+            self._guard(library, active, tr)
             store = NarrationStore(library.root)
             project = new_project('', title='Untitled reading copy')
-            open_narration_editor(self.frame, store, project, guard=lambda: self._guard(library, active))
+            open_narration_editor(self.frame, store, project, guard=lambda: self._guard(library, active, tr))
         except Exception as exc:
-            self.frame.report(f'Reading copy was not opened: {exc}')
+            self.frame.report(tr('Reading copy was not opened: {error}', error=str(exc)))
 
     def reopen(self, event=None):
+        tr = dialog_translator(self.frame, _NARRATION_UK)
         try:
             from ..reader.narration import NarrationStore
             from .narration_editor import show_narration_projects
-            library, active = self._scope()
-            self._guard(library, active)
+            library, active = self._scope(tr)
+            self._guard(library, active, tr)
             show_narration_projects(self.frame, NarrationStore(library.root),
                                     workspace=active[0] if active is not None else None,
-                                    guard=lambda: self._guard(library, active))
+                                    guard=lambda: self._guard(library, active, tr))
         except Exception as exc:
-            self.frame.report(f'Reading copies were not opened: {exc}')
+            self.frame.report(tr('Reading copies were not opened: {error}', error=str(exc)))
 
     def import_text(self, event=None):
+        tr = dialog_translator(self.frame, _NARRATION_UK)
         try:
             from ..reader.narration import NarrationStore
             from .narration_editor import import_reading_text
-            library, active = self._scope()
-            self._guard(library, active)
+            library, active = self._scope(tr)
+            self._guard(library, active, tr)
             import_reading_text(self.frame, NarrationStore(library.root),
-                                guard=lambda: self._guard(library, active))
+                                guard=lambda: self._guard(library, active, tr))
         except Exception as exc:
-            self.frame.report(f'Text was not imported: {exc}')
+            self.frame.report(tr('Text was not imported: {error}', error=str(exc)))
 
 
 def install_productivity_actions(frame):

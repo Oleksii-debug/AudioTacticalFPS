@@ -152,7 +152,7 @@ def _completion_callback():
                                  project=SimpleNamespace(rules=(), id='project'))
     namespace = dict(state=state, controller=controller, preview=SimpleNamespace(busy=False),
                      timer=Mock(), preview_controls=Mock(), close=Mock(), say=Mock(),
-                     preview_transform=Mock())
+                     preview_transform=Mock(), tr=subject.editor_translator(None))
     module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
     exec(compile(module, '<pronunciation-completion>', 'exec'), namespace)
     return namespace

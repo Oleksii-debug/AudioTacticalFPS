@@ -252,3 +252,139 @@ def test_installation_is_idempotent_and_registers_semantic_commands_without_hotk
     assert [spec.command_id for spec in specs] == [
         'reading.import_legacy_copy', 'reading.open_legacy_history']
     assert all(spec.context == 'main' and spec.default_shortcut == '' for spec in specs)
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_historical_import_uses_interface_language_and_keeps_user_history_literal(flow, language):
+    frame, dialogs, actions, opened, path = flow
+    frame.ui_language = language
+    value = json.loads(path.read_bytes())
+    value['title'] = 'Cancel {original}'
+    value['edits'][0]['label'] = '0 — Original snapshot'
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
+    original = path.read_bytes()
+    dialogs.title = 'Question {voice}'
+    observed = []
+    choose = dialogs.choose
+
+    def record(parent, title, label, choices):
+        observed.append((title, label, tuple(choices)))
+        return choose(parent, title, label, choices)
+
+    dialogs.choose = record
+    actions.import_file()
+    jobs = []
+    while frame.jobs:
+        jobs.append(frame.jobs[0][0])
+        frame.settle()
+    assert len(opened) == 1
+    project = opened[0][0][2]
+    assert project.title == 'Question {voice}'
+    assert project.current_text == value['edits'][0]['replacement']
+    assert LegacyReadingStore(frame.library.root).load(project.legacy_origin.archive_sha256).raw == original
+    assert path.read_bytes() == original
+    assert observed[0][2][1] == '1 — 0 — Original snapshot'
+    if language == 'uk':
+        assert observed[0][0] == 'Вибрати історичну редакцію тексту для читання'
+        assert observed[0][2][0] == '0 — Початковий знімок'
+        assert jobs == ['Читання попередньої історії копії для читання',
+                        'Перевірка історичних позицій у джерелі',
+                        'Збереження імпортованої копії для читання']
+        assert frame.messages[-1] == 'Історичну копію для читання збережено; повна початкова історія залишилася незмінною.'
+    else:
+        assert observed[0][0] == 'Choose historical reading revision'
+        assert observed[0][2][0] == '0 — Original snapshot'
+        assert jobs == ['Reading earlier reading-copy history',
+                        'Checking historical source positions', 'Saving imported reading copy']
+        assert frame.messages[-1] == 'Historical reading copy saved; complete original history retained.'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_native_history_preview_inherits_locale_and_preserves_original_text(monkeypatch, flow, language):
+    from carr_library.reader.legacy_reading import decode_snapshot
+    from carr_library.ui.reading_import import ReadingImportDialogs
+
+    _, _, _, _, path = flow
+    document = json.loads(path.read_bytes())
+    document['title'] = 'Cancel {original}'
+    snapshot = decode_snapshot(json.dumps(document).encode('utf-8'), revision=1)
+    controls = []
+
+    class Control:
+        def __init__(self, kind, *args, **kwargs):
+            self.kind, self.args, self.kwargs = kind, args, kwargs
+            self.name = None
+            self.focused = self.destroyed = False
+            controls.append(self)
+
+        def Add(self, *args, **kwargs):
+            pass
+
+        def AddButton(self, button):
+            pass
+
+        def Realize(self):
+            pass
+
+        def Wrap(self, width):
+            pass
+
+        def SetMinSize(self, size):
+            pass
+
+        def SetSizer(self, layout):
+            pass
+
+        def SetEscapeId(self, identifier):
+            self.escape = identifier
+
+        def SetInsertionPoint(self, position):
+            self.position = position
+
+        def SetName(self, name):
+            self.name = name
+
+        def SetFocus(self):
+            self.focused = True
+
+        def GetValue(self):
+            return self.kwargs['value']
+
+        def ShowModal(self):
+            return 1
+
+        def Destroy(self):
+            self.destroyed = True
+
+    native = SimpleNamespace(ID_OK=1, ID_CANCEL=2, VERTICAL=4, DEFAULT_DIALOG_STYLE=8,
+        RESIZE_BORDER=16, EXPAND=32, ALL=64, LEFT=128, RIGHT=256, TE_READONLY=512,
+        TE_MULTILINE=1024, ALIGN_RIGHT=2048)
+    for kind in ('Dialog', 'BoxSizer', 'StaticText', 'TextCtrl', 'StdDialogButtonSizer', 'Button'):
+        setattr(native, kind, lambda *args, _kind=kind, **kwargs: Control(_kind, *args, **kwargs))
+    monkeypatch.setitem(sys.modules, 'wx', native)
+    owner = SimpleNamespace(ui_language=language)
+    parent = SimpleNamespace(GetParent=lambda: owner)
+    result = ReadingImportDialogs().preview(parent, snapshot)
+    assert result == snapshot.title == 'Cancel {original}'
+    texts = [item for item in controls if item.kind == 'TextCtrl']
+    assert len(texts) == 3
+    assert texts[0].kwargs['value'] == 'Cancel {original}'
+    assert texts[2].kwargs['value'] == snapshot.text == document['edits'][0]['replacement']
+    assert texts[2].focused and texts[2].position == 0
+    assert snapshot.raw == json.dumps(document).encode('utf-8')
+    dialog = next(item for item in controls if item.kind == 'Dialog')
+    assert dialog.destroyed and dialog.escape == 2
+    buttons = [item.args[2] for item in controls if item.kind == 'Button']
+    if language == 'uk':
+        assert dialog.kwargs['title'] == 'Переглянути історичну редакцію тексту для читання'
+        assert texts[0].name == 'Назва нової копії для читання'
+        assert texts[2].name == 'Попередній перегляд історичного тексту для читання'
+        assert texts[1].kwargs['value'].startswith('Cancel {original}\nІсторична редакція: 1\n')
+        assert snapshot.archive_sha256 in texts[1].kwargs['value']
+        assert buttons == ['Створити нову редаговану копію для читання', 'Скасувати']
+    else:
+        assert dialog.kwargs['title'] == 'Review historical reading revision'
+        assert texts[0].name == 'New reading-copy title'
+        assert texts[1].kwargs['value'].startswith('Cancel {original}\nHistorical revision: 1\n')
+        assert buttons == ['Create new editable reading copy', 'Cancel']

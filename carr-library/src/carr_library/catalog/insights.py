@@ -367,55 +367,86 @@ def display_value(value):
     return ''.join(result)
 
 
-def _heading(analysis, title):
-    scope = 'Library: ' + display_value(analysis.workspace_name)
+def _report_text(message, **values):
+    return message.format(**values) if values else message
+
+
+def _warning_text(warning, translate):
+    """Translate only the canonical counted warning; keep other details opaque."""
+    displayed = display_value(warning)
+    if not isinstance(warning, str):
+        return displayed
+    count, _, _rest = warning.partition(' ')
+    template = ('{count} stored evidence record(s) could not be linked to a source. '
+                'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+    if (count.isascii() and count.isdecimal() and len(count) <= 5
+            and 0 < int(count) <= MAX_EVIDENCE and str(int(count)) == count
+            and warning == template.format(count=count)):
+        return translate(template, count=count)
+    return displayed
+
+
+def _heading(analysis, title, translate):
+    scope = translate('Library: {name}', name=display_value(analysis.workspace_name))
     if analysis.collection_id is not None:
-        scope += '\nCollection: ' + display_value(analysis.collection_name)
+        scope += '\n' + translate('Collection: {name}', name=display_value(analysis.collection_name))
     else:
-        scope += '\nScope: all sources in this library.'
-    return [title, scope, NOTICE, *(display_value(warning) for warning in analysis.warnings)]
+        scope += '\n' + translate('Scope: all sources in this library.')
+    return [translate(title), scope, translate(NOTICE),
+            *(_warning_text(warning, translate) for warning in analysis.warnings)]
 
 
-def format_overview(analysis):
-    """Screen-reader-friendly inventory; all values describe the selected scope."""
+def format_overview(analysis, *, translate=None):
+    """Format fixed display text separately from catalog values; default English."""
+    t = _report_text if translate is None else translate
     rows = analysis.sources
-    parts = _heading(analysis, 'Library overview')
+    parts = _heading(analysis, 'Library overview', t)
     total = lambda field: sum(getattr(row, field) for row in rows)
     parts.extend([
-        f'Source editions: {len(rows)}.',
-        f'Active text units: {total("text_units")}; indexed text units: {total("indexed_units")}.',
-        f'Physical PDF pages: {total("physical_pages")}; unpaginated logical segments: {total("logical_segments")}.',
-        f'Physical pages with a matching active review record: {total("recorded_review_pages")}.',
-        f'Saved evidence links in visible topics: {total("evidence_count")}.',
-        f'Sources used in visible research topics: {sum(row.evidence_count > 0 for row in rows)}.',
-        f'Sources outside active collections: {sum(not row.collections for row in rows)}.',
-        f'Sources with checklist items: {sum(bool(row.issues) for row in rows)}.',
+        t('Source editions: {count}.', count=len(rows)),
+        t('Active text units: {active}; indexed text units: {indexed}.',
+          active=total('text_units'), indexed=total('indexed_units')),
+        t('Physical PDF pages: {pages}; unpaginated logical segments: {segments}.',
+          pages=total('physical_pages'), segments=total('logical_segments')),
+        t('Physical pages with a matching active review record: {count}.', count=total('recorded_review_pages')),
+        t('Saved evidence links in visible topics: {count}.', count=total('evidence_count')),
+        t('Sources used in visible research topics: {count}.', count=sum(row.evidence_count > 0 for row in rows)),
+        t('Sources outside active collections: {count}.', count=sum(not row.collections for row in rows)),
+        t('Sources with checklist items: {count}.', count=sum(bool(row.issues) for row in rows)),
     ])
     languages = Counter(row.language if row.language and row.language.strip() else
                         'Unknown language' for row in rows)
+    # A recorded value matching the fallback caption is still user metadata.
+    explicit_unknown = any(row.language == 'Unknown language' for row in rows)
     if languages:
-        parts.append('Languages:\n' + '\n'.join(f'{display_value(name)}: {count} source(s).'
-                     for name, count in sorted(languages.items())))
+        parts.append(t('Languages:') + '\n' + '\n'.join(
+            t('{name}: {count} source(s).',
+              name=t('Unknown language') if name == 'Unknown language' and not explicit_unknown else display_value(name),
+              count=count) for name, count in sorted(languages.items())))
     collections = Counter(name for row in rows for name in row.collections)
     if collections:
-        parts.append('Active collection membership (a source can belong to several):\n' + '\n'.join(
-            f'{display_value(name)}: {count} source(s).' for name, count in sorted(collections.items())))
+        parts.append(t('Active collection membership (a source can belong to several):') + '\n' + '\n'.join(
+            t('{name}: {count} source(s).', name=display_value(name), count=count)
+            for name, count in sorted(collections.items())))
     if not rows:
-        parts.append('No sources in this scope. Import a source or choose another collection.')
+        parts.append(t('No sources in this scope. Import a source or choose another collection.'))
     return '\n\n'.join(parts)
 
 
-def format_checklist(analysis):
+def format_checklist(analysis, *, translate=None):
     """Explain concrete catalog tasks without treating missing optional data as false facts."""
-    parts = _heading(analysis, 'Source metadata and indexing checklist')
-    parts.append('Missing authors or language mean no value is recorded; they do not prove an error. '
-                 'Collection membership is optional. Do not invent metadata to clear this list.')
+    t = _report_text if translate is None else translate
+    parts = _heading(analysis, 'Source metadata and indexing checklist', t)
+    parts.append(t('Missing authors or language mean no value is recorded; they do not prove an error. '
+                   'Collection membership is optional. Do not invent metadata to clear this list.'))
     for number, row in enumerate((row for row in analysis.sources if row.issues), 1):
-        actions = '\n'.join('- ' + ISSUE_LABELS[code] for code in row.issues)
-        parts.append(f'{number}. {display_value(row.title).strip() or "Untitled source"}\n'
-                     f'Source ID: {display_value(row.edition_id)}\n'
-                     f'Authors: {display_value("; ".join(row.authors)).strip() or "Not recorded"}\n{actions}')
+        actions = '\n'.join('- ' + t(ISSUE_LABELS[code]) for code in row.issues)
+        parts.append(t('{number}. {title}\nSource ID: {identity}\nAuthors: {authors}\n{actions}',
+                       number=number, title=display_value(row.title).strip() or t('Untitled source'),
+                       identity=display_value(row.edition_id),
+                       authors=display_value('; '.join(row.authors)).strip() or t('Not recorded'),
+                       actions=actions))
     if not any(row.issues for row in analysis.sources):
-        parts.append('No checklist items were found in this scope.' if analysis.sources else
-                     'No sources in this scope. Import a source or choose another collection.')
+        parts.append(t('No checklist items were found in this scope.' if analysis.sources else
+                       'No sources in this scope. Import a source or choose another collection.'))
     return '\n\n'.join(parts)

@@ -165,3 +165,95 @@ def test_dismissal_during_background_read_does_not_focus_disabled_control(action
     show.side_effect = lambda *args: setattr(frame, 'working', True)
     done(operation())
     frame.choice.SetFocus.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ('uk', 'en'))
+def test_outer_reader_captures_language_before_jobs_and_keeps_book_source_values(actions, language):
+    handler, frame, listing, reading, dialogs, show = actions
+    owner = SimpleNamespace(ui_language=language)
+    frame.GetParent = lambda: owner
+    raw_book = replace(book(), title='Original {book} & Книжка', author='Автор {name}',
+                       edition='First & {edition}')
+    listing.return_value = (raw_book,)
+    handler.read()
+    title, operation, done = frame.run_job.call_args.args
+    assert title == ('Список книжок EPUB' if language == 'uk' else 'Listing EPUB books')
+    owner.ui_language = 'en' if language == 'uk' else 'uk'
+    frame.GetParent = Mock(side_effect=AssertionError('Native parents must not be queried by a job callback.'))
+    done(operation())
+    dialogs.choose.assert_called_once_with(frame,
+        'Читати книжку EPUB' if language == 'uk' else 'Read EPUB book',
+        'Виберіть книжку для читання за розділами.' if language == 'uk' else 'Choose a book to read by section.',
+        ['1. Original {book} & Книжка — Автор {name} — First & {edition}'])
+    title, operation, done = frame.run_job.call_args.args
+    assert title == ('Відкриття книжки EPUB' if language == 'uk' else 'Opening EPUB book')
+    done(operation())
+    reading.assert_called_once_with(frame.library, 'workspace', 'edition', 'revision', 1,
+        authorized_topic='topic', cancelled=frame.cancel_event.is_set)
+    assert show.call_args.args[1] is raw_book
+    assert show.call_args.args[-1] is reading.return_value
+    assert reading.return_value.raw_text == 'Original extracted text.'
+    frame.GetParent.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ('uk', 'en'))
+def test_outer_reader_busy_and_empty_library_messages_use_selected_language(actions, language):
+    handler, frame, listing, reading, dialogs, show = actions
+    frame.ui_language = language
+    frame.working = True
+    handler.read()
+    frame.report.assert_called_once_with(
+        'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».'
+        if language == 'uk' else 'An operation is already running. Wait or choose Cancel current operation.')
+    frame.run_job.assert_not_called()
+    frame.working = False
+    frame.report.reset_mock()
+    listing.return_value = ()
+    listed(actions)
+    frame.report.assert_called_once_with(
+        'У цій бібліотеці немає імпортованих книжок EPUB. Спочатку виберіть «Бібліотека», «Імпортувати книжки».'
+        if language == 'uk' else 'This library has no imported EPUB books. Choose Library, Import books first.')
+    dialogs.choose.assert_not_called()
+    reading.assert_not_called()
+    show.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ('uk', 'en'))
+def test_outer_reader_own_errors_are_localized_without_reading_changed_source(actions, language):
+    handler, frame, _, reading, dialogs, show = actions
+    frame.ui_language = language
+    dialogs.choose.return_value = True
+    handler.read()
+    _, operation, done = frame.run_job.call_args.args
+    with pytest.raises(ValueError) as invalid:
+        done(operation())
+    assert str(invalid.value) == ('Виберіть книжку EPUB зі списку.'
+        if language == 'uk' else 'Choose an EPUB book from the list.')
+    reading.assert_not_called()
+    assert frame.run_job.call_count == 1
+
+    dialogs.choose.return_value = 0
+    listed(actions)
+    _, operation, done = frame.run_job.call_args.args
+    frame.library = object()
+    with pytest.raises(ValueError) as stale:
+        operation()
+    assert str(stale.value) == ('Активна бібліотека змінилася. Відкрийте книжку EPUB знову.'
+        if language == 'uk' else 'The active library changed. Reopen the EPUB book.')
+    done(section())
+    reading.assert_not_called()
+    show.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ('uk', 'en'))
+def test_outer_reader_error_context_preserves_raw_diagnostic(actions, language):
+    handler, frame, _, reading, dialogs, show = actions
+    frame.ui_language = language
+    diagnostic = 'Unavailable /Original {path} & розділ.epub'
+    frame._workspace = Mock(side_effect=OSError(diagnostic))
+    handler.read()
+    frame.report.assert_called_once_with(('Читалка EPUB: ' if language == 'uk' else 'EPUB reader: ') + diagnostic)
+    frame.run_job.assert_not_called()
+    dialogs.choose.assert_not_called()
+    reading.assert_not_called()
+    show.assert_not_called()
