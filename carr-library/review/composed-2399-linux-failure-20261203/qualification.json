@@ -1,0 +1,97 @@
+{
+  "schema": "resonance-composed-source-original-job/1",
+  "status": "FAIL",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control_commit": "2399c20eddfa9a70d4e0e9fd344d4441c349d65e",
+  "control_tree": "3c23ca79ac9fe5c4b0e4a8b9ae8d5e8969d0bd20",
+  "product": {
+    "commit": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781",
+    "tree": "3ea196dee5c2d439ed7116c6f57589ad133b4617",
+    "source_tree": "23b575df0168be47903cc6e0aa6f548065699806",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+  },
+  "run_id": 47115109734,
+  "attempt": 1,
+  "job_id": 144283883569,
+  "platform": "linux",
+  "runner": "ubuntu-24.04",
+  "python": "3.11.18",
+  "source": "Original decoded GitHub job log; all 191 strict module rows plus complete 16-case mixed observations read from the original output.",
+  "required_modules": 193,
+  "completed_modules": 193,
+  "observed_totals": {
+    "passed": 6662,
+    "failed": 6,
+    "skipped": 1
+  },
+  "strict_totals": {
+    "modules": 191,
+    "passed": 6647,
+    "failed": 6,
+    "skipped": 0
+  },
+  "mixed_totals": {
+    "modules": 2,
+    "passed": 15,
+    "failed": 0,
+    "skipped": 1
+  },
+  "receiver_contracts": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "included_in_product_totals": false
+  },
+  "failing_module": {
+    "status": "FAIL",
+    "suite": "tests/audio/test_omnivoice_output_signal.py",
+    "passed": 83,
+    "failed": 6,
+    "skipped": 0,
+    "pytest_exit": 1,
+    "elapsed_seconds": 4.77
+  },
+  "original_log": {
+    "path": "job-144283883569.log",
+    "chars": 1734884,
+    "bytes": 1739944,
+    "sha256": "cc37e1f3665579fbf6cb7f3c161f3c472b05f28e9a05c2c226a93d0e97454153"
+  },
+  "artifact": {
+    "id": 15726851795,
+    "name": "composed-source-ubuntu-24.04-2399c20eddfa9a70d4e0e9fd344d4441c349d65e-1",
+    "size_in_bytes": 168481,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15726851795",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15726851795/zip",
+    "expired": false,
+    "created_at": "2026-12-03T13:33:39Z",
+    "expires_at": "2026-12-17T13:33:37Z",
+    "updated_at": "2026-12-03T13:33:39Z",
+    "digest": "sha256:6e349ea91fc7531b2f57887333a4d17e1b0880eaaa8225c9a05f29ecad020fe7",
+    "workflow_run": {
+      "id": 47115109734,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res11-composed-product-source-20261203",
+      "head_sha": "2399c20eddfa9a70d4e0e9fd344d4441c349d65e"
+    },
+    "zip_downloaded": false,
+    "zip_hash_verified_locally": false
+  },
+  "diagnosis": {
+    "observed_worker_executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+    "observed_suite_executable": "/home/runner/work/_temp/composed-source-runtime/environment/bin/python",
+    "fixture_source": {
+      "path": "carr-library/tests/audio/test_omnivoice_output_signal.py",
+      "blob": "37af5d87935233a246137e7eedf6a62b14a0e709",
+      "line": "monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())"
+    },
+    "worker_stderr": "NOT_RETAINED_IN_PUBLIC_FAILURE; production deliberately exposes only bounded exit status",
+    "classification": "Actual six registered-route positive scenarios failed with child exit1; the fixture resolves the venv executable to the base interpreter. Missing child dependency is a source-backed hypothesis pending a direct paired reproduction; no production guard correction or successful rerun claimed."
+  },
+  "model_inference": "NOT_RUN",
+  "native_accessibility": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "application_build_install": "NOT_RUN"
+}

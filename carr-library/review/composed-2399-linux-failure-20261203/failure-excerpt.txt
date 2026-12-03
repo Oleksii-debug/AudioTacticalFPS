@@ -1,0 +1,655 @@
+2026-12-03T13:33:16.2192306Z =================================== FAILURES ===================================
+2026-12-03T13:33:16.2192578Z _ test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] _
+2026-12-03T13:33:16.2192581Z 
+2026-12-03T13:33:16.2192746Z tmp_path = PosixPath('/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu0')
+2026-12-03T13:33:16.2192901Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5a1759ed0>
+2026-12-03T13:33:16.2193301Z language = 'ja', text = '日本語の文章。'
+2026-12-03T13:33:16.2193431Z expression = 'np.array([.25,-.25], dtype=np.float32)', volume = 0
+2026-12-03T13:33:16.2193502Z expected = (0, 0)
+2026-12-03T13:33:16.2193506Z 
+2026-12-03T13:33:16.2193731Z     @pytest.mark.parametrize('language,text', [('ja','日本語の文章。'), ('pl','Polskie zdanie.')])
+2026-12-03T13:33:16.2193862Z     @pytest.mark.parametrize('expression,volume,expected', [
+2026-12-03T13:33:16.2193966Z         ('np.array([.25,-.25], dtype=np.float32)', 0, (0,0)),
+2026-12-03T13:33:16.2194073Z         ('np.array([.25,-.25], dtype=np.float32)', .5, (4096,-4096)),
+2026-12-03T13:33:16.2194179Z         ('np.array([.25,-.25], dtype=np.float32)', 1, (8192,-8192)),
+2026-12-03T13:33:16.2194262Z         ('np.zeros(2,dtype=np.float32)', 0, None),
+2026-12-03T13:33:16.2194349Z         ('np.zeros(2,dtype=np.float32)', 1, None),
+2026-12-03T13:33:16.2194630Z     ], ids=['intentional-mute','half-gain','unity-gain','failed-model-muted','failed-model-audible'])
+2026-12-03T13:33:16.2194839Z     def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, monkeypatch,
+2026-12-03T13:33:16.2194998Z             language, text, expression, volume, expected):
+2026-12-03T13:33:16.2195120Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T13:33:16.2195232Z         from carr_library.audio.engines import EngineUnavailable
+2026-12-03T13:33:16.2195308Z         pytest.importorskip('numpy')
+2026-12-03T13:33:16.2195396Z         root = tmp_path / 'Runtime'; root.mkdir()
+2026-12-03T13:33:16.2195456Z         hashes = {}
+2026-12-03T13:33:16.2195533Z         for component in omni._ASSETS:
+2026-12-03T13:33:16.2195609Z             path = root / component
+2026-12-03T13:33:16.2195702Z             path.parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T13:33:16.2195934Z             content = (LOADER + '\nSAMPLES = ' + expression + '\nRATE = 24000\n').encode('utf-8') if component == omni._SCRIPT else (
+2026-12-03T13:33:16.2196152Z                 b'language_id\tname\nja\tJapanese\npl\tPolish\n' if component == omni._CATALOG else b'synthetic fixture')
+2026-12-03T13:33:16.2196236Z             path.write_bytes(content)
+2026-12-03T13:33:16.2196336Z             hashes[component] = sha256(content).hexdigest()
+2026-12-03T13:33:16.2196425Z         monkeypatch.setattr(omni, '_ASSETS', hashes)
+2026-12-03T13:33:16.2196602Z         monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
+2026-12-03T13:33:16.2196678Z         ref = tmp_path / 'reference.wav'
+2026-12-03T13:33:16.2196767Z         with wave.open(str(ref), 'wb') as stream:
+2026-12-03T13:33:16.2196872Z             stream.setparams((1,2,24000,0,'NONE','not compressed'))
+2026-12-03T13:33:16.2196959Z             stream.writeframes(b'\x11\x12' * 72000)
+2026-12-03T13:33:16.2197037Z         original = ref.read_bytes()
+2026-12-03T13:33:16.2197585Z         manifest = omni.prepare_profile(ref, 'Український референс.', root, tmp_path / 'profile',
+2026-12-03T13:33:16.2197752Z             name='Synthetic profile', languages=['ja','pl'], device='CPU', authorized=True)
+2026-12-03T13:33:16.2197850Z         library = tmp_path / 'library'; library.mkdir()
+2026-12-03T13:33:16.2197936Z         store = EngineProfileStore(library)
+2026-12-03T13:33:16.2198038Z         profile = store.register(manifest)
+2026-12-03T13:33:16.2198144Z         engine = omni.OmniVoiceEngine(store, profile)
+2026-12-03T13:33:16.2198251Z         identity = engine.cache_identity(engine.voice_id)
+2026-12-03T13:33:16.2198322Z         target = tmp_path / 'take.wav'
+2026-12-03T13:33:16.2198397Z         if expected is None:
+2026-12-03T13:33:16.2198485Z             with pytest.raises(EngineUnavailable):
+2026-12-03T13:33:16.2198681Z                 engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume)
+2026-12-03T13:33:16.2198761Z             assert not target.exists()
+2026-12-03T13:33:16.2198819Z         else:
+2026-12-03T13:33:16.2199037Z >           assert engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume) == target
+2026-12-03T13:33:16.2199193Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T13:33:16.2199198Z 
+2026-12-03T13:33:16.2199303Z tests/audio/test_omnivoice_output_signal.py:162: 
+2026-12-03T13:33:16.2199406Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2199526Z src/carr_library/audio/kx47_omnivoice.py:330: in synthesize
+2026-12-03T13:33:16.2199658Z     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
+2026-12-03T13:33:16.2199754Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2199757Z 
+2026-12-03T13:33:16.2200376Z command = [PosixPath('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11'), '-I', '-B', '-c', "\nfrom hashlib import sha256\...'/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu0/Runtime/Багатомовне ядро/Runtime/unified_model.py'), ...]
+2026-12-03T13:33:16.2200383Z 
+2026-12-03T13:33:16.2200634Z     def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
+2026-12-03T13:33:16.2200723Z              return_stderr=False, output=None):
+2026-12-03T13:33:16.2200872Z         """Bound both logs and lifetime; text is stdin data, never shell source."""
+2026-12-03T13:33:16.2200946Z         timeout = _timeout(timeout)
+2026-12-03T13:33:16.2201026Z         _cancelled(cancelled)
+2026-12-03T13:33:16.2201103Z         started = time.monotonic()
+2026-12-03T13:33:16.2201168Z     
+2026-12-03T13:33:16.2201240Z         def check():
+2026-12-03T13:33:16.2201310Z             _cancelled(cancelled)
+2026-12-03T13:33:16.2201411Z             if time.monotonic() - started >= timeout:
+2026-12-03T13:33:16.2201590Z                 raise TimeoutError('The local engine exceeded its selected per-segment time budget.')
+2026-12-03T13:33:16.2201657Z     
+2026-12-03T13:33:16.2201795Z         # The native job accepts an explicitly read-only stdin handle. Keep its
+2026-12-03T13:33:16.2201951Z         # private source file and both output streams until family cleanup settles.
+2026-12-03T13:33:16.2202114Z         with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
+2026-12-03T13:33:16.2202208Z             input_path = Path(temporary) / 'stdin.bin'
+2026-12-03T13:33:16.2202301Z             with input_path.open('xb') as captured:
+2026-12-03T13:33:16.2202379Z                 captured.write(data)
+2026-12-03T13:33:16.2202632Z             with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+2026-12-03T13:33:16.2202809Z                 process = start_owned_process([str(item) for item in command], stdin_file=incoming,
+2026-12-03T13:33:16.2202931Z                                               stdout=outgoing, stderr=errors, env=env, cwd=cwd)
+2026-12-03T13:33:16.2203001Z                 try:
+2026-12-03T13:33:16.2203068Z                     while True:
+2026-12-03T13:33:16.2203144Z                         check()
+2026-12-03T13:33:16.2203227Z                         status = process.poll()
+2026-12-03T13:33:16.2203435Z                         if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
+2026-12-03T13:33:16.2203610Z                             raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+2026-12-03T13:33:16.2203690Z                         if output is not None:
+2026-12-03T13:33:16.2203765Z                             try:
+2026-12-03T13:33:16.2203856Z                                 info = Path(output).lstat()
+2026-12-03T13:33:16.2203950Z                             except FileNotFoundError:
+2026-12-03T13:33:16.2204020Z                                 info = None
+2026-12-03T13:33:16.2204146Z                             if info is not None and (not stat.S_ISREG(info.st_mode)
+2026-12-03T13:33:16.2204250Z                                     or info.st_size > MAX_PCM_BYTES + 4096):
+2026-12-03T13:33:16.2204495Z                                 raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
+2026-12-03T13:33:16.2204697Z                         if status is not None:
+2026-12-03T13:33:16.2204780Z                             break
+2026-12-03T13:33:16.2204870Z                         time.sleep(.03)
+2026-12-03T13:33:16.2204952Z                     if process.returncode:
+2026-12-03T13:33:16.2205084Z                         # Engine diagnostics can contain book text, local paths or keys.
+2026-12-03T13:33:16.2205225Z                         # The normal application error carries only a bounded exit status.
+2026-12-03T13:33:16.2205406Z >                       raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+2026-12-03T13:33:16.2205604Z E                       carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2205608Z 
+2026-12-03T13:33:16.2205727Z src/carr_library/audio/engines.py:273: EngineUnavailable
+2026-12-03T13:33:16.2205987Z _ test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-pl-Polskie zdanie.] _
+2026-12-03T13:33:16.2205991Z 
+2026-12-03T13:33:16.2206164Z tmp_path = PosixPath('/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu1')
+2026-12-03T13:33:16.2206305Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff59caf1910>
+2026-12-03T13:33:16.2206390Z language = 'pl', text = 'Polskie zdanie.'
+2026-12-03T13:33:16.2206507Z expression = 'np.array([.25,-.25], dtype=np.float32)', volume = 0
+2026-12-03T13:33:16.2206573Z expected = (0, 0)
+2026-12-03T13:33:16.2206577Z 
+2026-12-03T13:33:16.2206825Z     @pytest.mark.parametrize('language,text', [('ja','日本語の文章。'), ('pl','Polskie zdanie.')])
+2026-12-03T13:33:16.2206945Z     @pytest.mark.parametrize('expression,volume,expected', [
+2026-12-03T13:33:16.2207047Z         ('np.array([.25,-.25], dtype=np.float32)', 0, (0,0)),
+2026-12-03T13:33:16.2207150Z         ('np.array([.25,-.25], dtype=np.float32)', .5, (4096,-4096)),
+2026-12-03T13:33:16.2207263Z         ('np.array([.25,-.25], dtype=np.float32)', 1, (8192,-8192)),
+2026-12-03T13:33:16.2207358Z         ('np.zeros(2,dtype=np.float32)', 0, None),
+2026-12-03T13:33:16.2207436Z         ('np.zeros(2,dtype=np.float32)', 1, None),
+2026-12-03T13:33:16.2207631Z     ], ids=['intentional-mute','half-gain','unity-gain','failed-model-muted','failed-model-audible'])
+2026-12-03T13:33:16.2207815Z     def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, monkeypatch,
+2026-12-03T13:33:16.2207920Z             language, text, expression, volume, expected):
+2026-12-03T13:33:16.2208044Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T13:33:16.2208150Z         from carr_library.audio.engines import EngineUnavailable
+2026-12-03T13:33:16.2208227Z         pytest.importorskip('numpy')
+2026-12-03T13:33:16.2208307Z         root = tmp_path / 'Runtime'; root.mkdir()
+2026-12-03T13:33:16.2208366Z         hashes = {}
+2026-12-03T13:33:16.2208437Z         for component in omni._ASSETS:
+2026-12-03T13:33:16.2208517Z             path = root / component
+2026-12-03T13:33:16.2208615Z             path.parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T13:33:16.2208854Z             content = (LOADER + '\nSAMPLES = ' + expression + '\nRATE = 24000\n').encode('utf-8') if component == omni._SCRIPT else (
+2026-12-03T13:33:16.2209077Z                 b'language_id\tname\nja\tJapanese\npl\tPolish\n' if component == omni._CATALOG else b'synthetic fixture')
+2026-12-03T13:33:16.2209149Z             path.write_bytes(content)
+2026-12-03T13:33:16.2209252Z             hashes[component] = sha256(content).hexdigest()
+2026-12-03T13:33:16.2209341Z         monkeypatch.setattr(omni, '_ASSETS', hashes)
+2026-12-03T13:33:16.2209519Z         monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
+2026-12-03T13:33:16.2209599Z         ref = tmp_path / 'reference.wav'
+2026-12-03T13:33:16.2209722Z         with wave.open(str(ref), 'wb') as stream:
+2026-12-03T13:33:16.2209835Z             stream.setparams((1,2,24000,0,'NONE','not compressed'))
+2026-12-03T13:33:16.2209921Z             stream.writeframes(b'\x11\x12' * 72000)
+2026-12-03T13:33:16.2209994Z         original = ref.read_bytes()
+2026-12-03T13:33:16.2210219Z         manifest = omni.prepare_profile(ref, 'Український референс.', root, tmp_path / 'profile',
+2026-12-03T13:33:16.2210380Z             name='Synthetic profile', languages=['ja','pl'], device='CPU', authorized=True)
+2026-12-03T13:33:16.2210478Z         library = tmp_path / 'library'; library.mkdir()
+2026-12-03T13:33:16.2210553Z         store = EngineProfileStore(library)
+2026-12-03T13:33:16.2210636Z         profile = store.register(manifest)
+2026-12-03T13:33:16.2210726Z         engine = omni.OmniVoiceEngine(store, profile)
+2026-12-03T13:33:16.2210829Z         identity = engine.cache_identity(engine.voice_id)
+2026-12-03T13:33:16.2210905Z         target = tmp_path / 'take.wav'
+2026-12-03T13:33:16.2210978Z         if expected is None:
+2026-12-03T13:33:16.2211067Z             with pytest.raises(EngineUnavailable):
+2026-12-03T13:33:16.2211290Z                 engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume)
+2026-12-03T13:33:16.2211373Z             assert not target.exists()
+2026-12-03T13:33:16.2211428Z         else:
+2026-12-03T13:33:16.2211642Z >           assert engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume) == target
+2026-12-03T13:33:16.2211752Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T13:33:16.2211756Z 
+2026-12-03T13:33:16.2211848Z tests/audio/test_omnivoice_output_signal.py:162: 
+2026-12-03T13:33:16.2211949Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2212055Z src/carr_library/audio/kx47_omnivoice.py:330: in synthesize
+2026-12-03T13:33:16.2212185Z     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
+2026-12-03T13:33:16.2212289Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2212292Z 
+2026-12-03T13:33:16.2212995Z command = [PosixPath('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11'), '-I', '-B', '-c', "\nfrom hashlib import sha256\...'/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu1/Runtime/Багатомовне ядро/Runtime/unified_model.py'), ...]
+2026-12-03T13:33:16.2213004Z 
+2026-12-03T13:33:16.2213180Z     def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
+2026-12-03T13:33:16.2213264Z              return_stderr=False, output=None):
+2026-12-03T13:33:16.2213416Z         """Bound both logs and lifetime; text is stdin data, never shell source."""
+2026-12-03T13:33:16.2213496Z         timeout = _timeout(timeout)
+2026-12-03T13:33:16.2213565Z         _cancelled(cancelled)
+2026-12-03T13:33:16.2213646Z         started = time.monotonic()
+2026-12-03T13:33:16.2213708Z     
+2026-12-03T13:33:16.2213774Z         def check():
+2026-12-03T13:33:16.2213842Z             _cancelled(cancelled)
+2026-12-03T13:33:16.2213947Z             if time.monotonic() - started >= timeout:
+2026-12-03T13:33:16.2214134Z                 raise TimeoutError('The local engine exceeded its selected per-segment time budget.')
+2026-12-03T13:33:16.2214188Z     
+2026-12-03T13:33:16.2214335Z         # The native job accepts an explicitly read-only stdin handle. Keep its
+2026-12-03T13:33:16.2214477Z         # private source file and both output streams until family cleanup settles.
+2026-12-03T13:33:16.2214754Z         with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
+2026-12-03T13:33:16.2214858Z             input_path = Path(temporary) / 'stdin.bin'
+2026-12-03T13:33:16.2214939Z             with input_path.open('xb') as captured:
+2026-12-03T13:33:16.2215013Z                 captured.write(data)
+2026-12-03T13:33:16.2215254Z             with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+2026-12-03T13:33:16.2215481Z                 process = start_owned_process([str(item) for item in command], stdin_file=incoming,
+2026-12-03T13:33:16.2215599Z                                               stdout=outgoing, stderr=errors, env=env, cwd=cwd)
+2026-12-03T13:33:16.2215665Z                 try:
+2026-12-03T13:33:16.2215737Z                     while True:
+2026-12-03T13:33:16.2215796Z                         check()
+2026-12-03T13:33:16.2215882Z                         status = process.poll()
+2026-12-03T13:33:16.2216082Z                         if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
+2026-12-03T13:33:16.2216248Z                             raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+2026-12-03T13:33:16.2216324Z                         if output is not None:
+2026-12-03T13:33:16.2216397Z                             try:
+2026-12-03T13:33:16.2216492Z                                 info = Path(output).lstat()
+2026-12-03T13:33:16.2216578Z                             except FileNotFoundError:
+2026-12-03T13:33:16.2216697Z                                 info = None
+2026-12-03T13:33:16.2216817Z                             if info is not None and (not stat.S_ISREG(info.st_mode)
+2026-12-03T13:33:16.2216923Z                                     or info.st_size > MAX_PCM_BYTES + 4096):
+2026-12-03T13:33:16.2217144Z                                 raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
+2026-12-03T13:33:16.2217219Z                         if status is not None:
+2026-12-03T13:33:16.2217290Z                             break
+2026-12-03T13:33:16.2217360Z                         time.sleep(.03)
+2026-12-03T13:33:16.2217441Z                     if process.returncode:
+2026-12-03T13:33:16.2217576Z                         # Engine diagnostics can contain book text, local paths or keys.
+2026-12-03T13:33:16.2217721Z                         # The normal application error carries only a bounded exit status.
+2026-12-03T13:33:16.2217919Z >                       raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+2026-12-03T13:33:16.2218117Z E                       carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2218121Z 
+2026-12-03T13:33:16.2218237Z src/carr_library/audio/engines.py:273: EngineUnavailable
+2026-12-03T13:33:16.2218484Z _ test_registered_route_distinguishes_model_silence_from_user_gain[half-gain-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] _
+2026-12-03T13:33:16.2218496Z 
+2026-12-03T13:33:16.2218659Z tmp_path = PosixPath('/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu2')
+2026-12-03T13:33:16.2218808Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff59caf1810>
+2026-12-03T13:33:16.2218926Z language = 'ja', text = '日本語の文章。'
+2026-12-03T13:33:16.2219058Z expression = 'np.array([.25,-.25], dtype=np.float32)', volume = 0.5
+2026-12-03T13:33:16.2219131Z expected = (4096, -4096)
+2026-12-03T13:33:16.2219135Z 
+2026-12-03T13:33:16.2219372Z     @pytest.mark.parametrize('language,text', [('ja','日本語の文章。'), ('pl','Polskie zdanie.')])
+2026-12-03T13:33:16.2219502Z     @pytest.mark.parametrize('expression,volume,expected', [
+2026-12-03T13:33:16.2219609Z         ('np.array([.25,-.25], dtype=np.float32)', 0, (0,0)),
+2026-12-03T13:33:16.2219723Z         ('np.array([.25,-.25], dtype=np.float32)', .5, (4096,-4096)),
+2026-12-03T13:33:16.2219826Z         ('np.array([.25,-.25], dtype=np.float32)', 1, (8192,-8192)),
+2026-12-03T13:33:16.2219916Z         ('np.zeros(2,dtype=np.float32)', 0, None),
+2026-12-03T13:33:16.2219996Z         ('np.zeros(2,dtype=np.float32)', 1, None),
+2026-12-03T13:33:16.2220197Z     ], ids=['intentional-mute','half-gain','unity-gain','failed-model-muted','failed-model-audible'])
+2026-12-03T13:33:16.2220403Z     def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, monkeypatch,
+2026-12-03T13:33:16.2220541Z             language, text, expression, volume, expected):
+2026-12-03T13:33:16.2220665Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T13:33:16.2220779Z         from carr_library.audio.engines import EngineUnavailable
+2026-12-03T13:33:16.2220865Z         pytest.importorskip('numpy')
+2026-12-03T13:33:16.2220955Z         root = tmp_path / 'Runtime'; root.mkdir()
+2026-12-03T13:33:16.2221015Z         hashes = {}
+2026-12-03T13:33:16.2221096Z         for component in omni._ASSETS:
+2026-12-03T13:33:16.2221165Z             path = root / component
+2026-12-03T13:33:16.2221269Z             path.parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T13:33:16.2221523Z             content = (LOADER + '\nSAMPLES = ' + expression + '\nRATE = 24000\n').encode('utf-8') if component == omni._SCRIPT else (
+2026-12-03T13:33:16.2221765Z                 b'language_id\tname\nja\tJapanese\npl\tPolish\n' if component == omni._CATALOG else b'synthetic fixture')
+2026-12-03T13:33:16.2221846Z             path.write_bytes(content)
+2026-12-03T13:33:16.2221944Z             hashes[component] = sha256(content).hexdigest()
+2026-12-03T13:33:16.2222072Z         monkeypatch.setattr(omni, '_ASSETS', hashes)
+2026-12-03T13:33:16.2222252Z         monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
+2026-12-03T13:33:16.2222340Z         ref = tmp_path / 'reference.wav'
+2026-12-03T13:33:16.2222429Z         with wave.open(str(ref), 'wb') as stream:
+2026-12-03T13:33:16.2222540Z             stream.setparams((1,2,24000,0,'NONE','not compressed'))
+2026-12-03T13:33:16.2222630Z             stream.writeframes(b'\x11\x12' * 72000)
+2026-12-03T13:33:16.2222698Z         original = ref.read_bytes()
+2026-12-03T13:33:16.2222927Z         manifest = omni.prepare_profile(ref, 'Український референс.', root, tmp_path / 'profile',
+2026-12-03T13:33:16.2223082Z             name='Synthetic profile', languages=['ja','pl'], device='CPU', authorized=True)
+2026-12-03T13:33:16.2223183Z         library = tmp_path / 'library'; library.mkdir()
+2026-12-03T13:33:16.2223273Z         store = EngineProfileStore(library)
+2026-12-03T13:33:16.2223352Z         profile = store.register(manifest)
+2026-12-03T13:33:16.2223456Z         engine = omni.OmniVoiceEngine(store, profile)
+2026-12-03T13:33:16.2223551Z         identity = engine.cache_identity(engine.voice_id)
+2026-12-03T13:33:16.2223628Z         target = tmp_path / 'take.wav'
+2026-12-03T13:33:16.2223697Z         if expected is None:
+2026-12-03T13:33:16.2223787Z             with pytest.raises(EngineUnavailable):
+2026-12-03T13:33:16.2223993Z                 engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume)
+2026-12-03T13:33:16.2224063Z             assert not target.exists()
+2026-12-03T13:33:16.2224126Z         else:
+2026-12-03T13:33:16.2224340Z >           assert engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume) == target
+2026-12-03T13:33:16.2224452Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T13:33:16.2224459Z 
+2026-12-03T13:33:16.2224671Z tests/audio/test_omnivoice_output_signal.py:162: 
+2026-12-03T13:33:16.2224787Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2224906Z src/carr_library/audio/kx47_omnivoice.py:330: in synthesize
+2026-12-03T13:33:16.2225038Z     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
+2026-12-03T13:33:16.2225143Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2225147Z 
+2026-12-03T13:33:16.2225817Z command = [PosixPath('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11'), '-I', '-B', '-c', "\nfrom hashlib import sha256\...'/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu2/Runtime/Багатомовне ядро/Runtime/unified_model.py'), ...]
+2026-12-03T13:33:16.2225821Z 
+2026-12-03T13:33:16.2225982Z     def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
+2026-12-03T13:33:16.2226121Z              return_stderr=False, output=None):
+2026-12-03T13:33:16.2226264Z         """Bound both logs and lifetime; text is stdin data, never shell source."""
+2026-12-03T13:33:16.2226342Z         timeout = _timeout(timeout)
+2026-12-03T13:33:16.2226418Z         _cancelled(cancelled)
+2026-12-03T13:33:16.2226491Z         started = time.monotonic()
+2026-12-03T13:33:16.2226550Z     
+2026-12-03T13:33:16.2226610Z         def check():
+2026-12-03T13:33:16.2226685Z             _cancelled(cancelled)
+2026-12-03T13:33:16.2226774Z             if time.monotonic() - started >= timeout:
+2026-12-03T13:33:16.2226963Z                 raise TimeoutError('The local engine exceeded its selected per-segment time budget.')
+2026-12-03T13:33:16.2227016Z     
+2026-12-03T13:33:16.2227162Z         # The native job accepts an explicitly read-only stdin handle. Keep its
+2026-12-03T13:33:16.2227310Z         # private source file and both output streams until family cleanup settles.
+2026-12-03T13:33:16.2227490Z         with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
+2026-12-03T13:33:16.2227590Z             input_path = Path(temporary) / 'stdin.bin'
+2026-12-03T13:33:16.2227718Z             with input_path.open('xb') as captured:
+2026-12-03T13:33:16.2227798Z                 captured.write(data)
+2026-12-03T13:33:16.2228058Z             with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+2026-12-03T13:33:16.2228229Z                 process = start_owned_process([str(item) for item in command], stdin_file=incoming,
+2026-12-03T13:33:16.2228360Z                                               stdout=outgoing, stderr=errors, env=env, cwd=cwd)
+2026-12-03T13:33:16.2228418Z                 try:
+2026-12-03T13:33:16.2228493Z                     while True:
+2026-12-03T13:33:16.2228554Z                         check()
+2026-12-03T13:33:16.2228644Z                         status = process.poll()
+2026-12-03T13:33:16.2228865Z                         if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
+2026-12-03T13:33:16.2229036Z                             raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+2026-12-03T13:33:16.2229146Z                         if output is not None:
+2026-12-03T13:33:16.2229212Z                             try:
+2026-12-03T13:33:16.2229300Z                                 info = Path(output).lstat()
+2026-12-03T13:33:16.2229383Z                             except FileNotFoundError:
+2026-12-03T13:33:16.2229453Z                                 info = None
+2026-12-03T13:33:16.2229579Z                             if info is not None and (not stat.S_ISREG(info.st_mode)
+2026-12-03T13:33:16.2229676Z                                     or info.st_size > MAX_PCM_BYTES + 4096):
+2026-12-03T13:33:16.2229894Z                                 raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
+2026-12-03T13:33:16.2229972Z                         if status is not None:
+2026-12-03T13:33:16.2230045Z                             break
+2026-12-03T13:33:16.2230126Z                         time.sleep(.03)
+2026-12-03T13:33:16.2230202Z                     if process.returncode:
+2026-12-03T13:33:16.2230344Z                         # Engine diagnostics can contain book text, local paths or keys.
+2026-12-03T13:33:16.2230481Z                         # The normal application error carries only a bounded exit status.
+2026-12-03T13:33:16.2230681Z >                       raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+2026-12-03T13:33:16.2230884Z E                       carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2230888Z 
+2026-12-03T13:33:16.2230996Z src/carr_library/audio/engines.py:273: EngineUnavailable
+2026-12-03T13:33:16.2231204Z _ test_registered_route_distinguishes_model_silence_from_user_gain[half-gain-pl-Polskie zdanie.] _
+2026-12-03T13:33:16.2231244Z 
+2026-12-03T13:33:16.2231412Z tmp_path = PosixPath('/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu3')
+2026-12-03T13:33:16.2231567Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff59caf1e10>
+2026-12-03T13:33:16.2231654Z language = 'pl', text = 'Polskie zdanie.'
+2026-12-03T13:33:16.2231777Z expression = 'np.array([.25,-.25], dtype=np.float32)', volume = 0.5
+2026-12-03T13:33:16.2231852Z expected = (4096, -4096)
+2026-12-03T13:33:16.2231856Z 
+2026-12-03T13:33:16.2232096Z     @pytest.mark.parametrize('language,text', [('ja','日本語の文章。'), ('pl','Polskie zdanie.')])
+2026-12-03T13:33:16.2232225Z     @pytest.mark.parametrize('expression,volume,expected', [
+2026-12-03T13:33:16.2232324Z         ('np.array([.25,-.25], dtype=np.float32)', 0, (0,0)),
+2026-12-03T13:33:16.2232440Z         ('np.array([.25,-.25], dtype=np.float32)', .5, (4096,-4096)),
+2026-12-03T13:33:16.2232552Z         ('np.array([.25,-.25], dtype=np.float32)', 1, (8192,-8192)),
+2026-12-03T13:33:16.2232639Z         ('np.zeros(2,dtype=np.float32)', 0, None),
+2026-12-03T13:33:16.2232731Z         ('np.zeros(2,dtype=np.float32)', 1, None),
+2026-12-03T13:33:16.2232958Z     ], ids=['intentional-mute','half-gain','unity-gain','failed-model-muted','failed-model-audible'])
+2026-12-03T13:33:16.2233149Z     def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, monkeypatch,
+2026-12-03T13:33:16.2233252Z             language, text, expression, volume, expected):
+2026-12-03T13:33:16.2233369Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T13:33:16.2233490Z         from carr_library.audio.engines import EngineUnavailable
+2026-12-03T13:33:16.2233565Z         pytest.importorskip('numpy')
+2026-12-03T13:33:16.2233651Z         root = tmp_path / 'Runtime'; root.mkdir()
+2026-12-03T13:33:16.2233710Z         hashes = {}
+2026-12-03T13:33:16.2233788Z         for component in omni._ASSETS:
+2026-12-03T13:33:16.2233865Z             path = root / component
+2026-12-03T13:33:16.2233964Z             path.parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T13:33:16.2234218Z             content = (LOADER + '\nSAMPLES = ' + expression + '\nRATE = 24000\n').encode('utf-8') if component == omni._SCRIPT else (
+2026-12-03T13:33:16.2234429Z                 b'language_id\tname\nja\tJapanese\npl\tPolish\n' if component == omni._CATALOG else b'synthetic fixture')
+2026-12-03T13:33:16.2234509Z             path.write_bytes(content)
+2026-12-03T13:33:16.2234720Z             hashes[component] = sha256(content).hexdigest()
+2026-12-03T13:33:16.2234813Z         monkeypatch.setattr(omni, '_ASSETS', hashes)
+2026-12-03T13:33:16.2234996Z         monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
+2026-12-03T13:33:16.2235071Z         ref = tmp_path / 'reference.wav'
+2026-12-03T13:33:16.2235160Z         with wave.open(str(ref), 'wb') as stream:
+2026-12-03T13:33:16.2235267Z             stream.setparams((1,2,24000,0,'NONE','not compressed'))
+2026-12-03T13:33:16.2235355Z             stream.writeframes(b'\x11\x12' * 72000)
+2026-12-03T13:33:16.2235433Z         original = ref.read_bytes()
+2026-12-03T13:33:16.2235672Z         manifest = omni.prepare_profile(ref, 'Український референс.', root, tmp_path / 'profile',
+2026-12-03T13:33:16.2235839Z             name='Synthetic profile', languages=['ja','pl'], device='CPU', authorized=True)
+2026-12-03T13:33:16.2235933Z         library = tmp_path / 'library'; library.mkdir()
+2026-12-03T13:33:16.2236021Z         store = EngineProfileStore(library)
+2026-12-03T13:33:16.2236098Z         profile = store.register(manifest)
+2026-12-03T13:33:16.2236199Z         engine = omni.OmniVoiceEngine(store, profile)
+2026-12-03T13:33:16.2236303Z         identity = engine.cache_identity(engine.voice_id)
+2026-12-03T13:33:16.2236374Z         target = tmp_path / 'take.wav'
+2026-12-03T13:33:16.2236448Z         if expected is None:
+2026-12-03T13:33:16.2236535Z             with pytest.raises(EngineUnavailable):
+2026-12-03T13:33:16.2236735Z                 engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume)
+2026-12-03T13:33:16.2236861Z             assert not target.exists()
+2026-12-03T13:33:16.2236925Z         else:
+2026-12-03T13:33:16.2237151Z >           assert engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume) == target
+2026-12-03T13:33:16.2237259Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T13:33:16.2237263Z 
+2026-12-03T13:33:16.2237362Z tests/audio/test_omnivoice_output_signal.py:162: 
+2026-12-03T13:33:16.2237462Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2237582Z src/carr_library/audio/kx47_omnivoice.py:330: in synthesize
+2026-12-03T13:33:16.2237718Z     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
+2026-12-03T13:33:16.2237814Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2237818Z 
+2026-12-03T13:33:16.2238483Z command = [PosixPath('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11'), '-I', '-B', '-c', "\nfrom hashlib import sha256\...'/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu3/Runtime/Багатомовне ядро/Runtime/unified_model.py'), ...]
+2026-12-03T13:33:16.2238488Z 
+2026-12-03T13:33:16.2238653Z     def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
+2026-12-03T13:33:16.2238735Z              return_stderr=False, output=None):
+2026-12-03T13:33:16.2238881Z         """Bound both logs and lifetime; text is stdin data, never shell source."""
+2026-12-03T13:33:16.2238951Z         timeout = _timeout(timeout)
+2026-12-03T13:33:16.2239028Z         _cancelled(cancelled)
+2026-12-03T13:33:16.2239099Z         started = time.monotonic()
+2026-12-03T13:33:16.2239151Z     
+2026-12-03T13:33:16.2239210Z         def check():
+2026-12-03T13:33:16.2239272Z             _cancelled(cancelled)
+2026-12-03T13:33:16.2239360Z             if time.monotonic() - started >= timeout:
+2026-12-03T13:33:16.2239546Z                 raise TimeoutError('The local engine exceeded its selected per-segment time budget.')
+2026-12-03T13:33:16.2239607Z     
+2026-12-03T13:33:16.2239750Z         # The native job accepts an explicitly read-only stdin handle. Keep its
+2026-12-03T13:33:16.2239897Z         # private source file and both output streams until family cleanup settles.
+2026-12-03T13:33:16.2240061Z         with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
+2026-12-03T13:33:16.2240154Z             input_path = Path(temporary) / 'stdin.bin'
+2026-12-03T13:33:16.2240246Z             with input_path.open('xb') as captured:
+2026-12-03T13:33:16.2240316Z                 captured.write(data)
+2026-12-03T13:33:16.2240560Z             with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+2026-12-03T13:33:16.2240729Z                 process = start_owned_process([str(item) for item in command], stdin_file=incoming,
+2026-12-03T13:33:16.2240857Z                                               stdout=outgoing, stderr=errors, env=env, cwd=cwd)
+2026-12-03T13:33:16.2240921Z                 try:
+2026-12-03T13:33:16.2240988Z                     while True:
+2026-12-03T13:33:16.2241054Z                         check()
+2026-12-03T13:33:16.2241135Z                         status = process.poll()
+2026-12-03T13:33:16.2241336Z                         if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
+2026-12-03T13:33:16.2241500Z                             raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+2026-12-03T13:33:16.2241574Z                         if output is not None:
+2026-12-03T13:33:16.2241646Z                             try:
+2026-12-03T13:33:16.2241730Z                                 info = Path(output).lstat()
+2026-12-03T13:33:16.2241819Z                             except FileNotFoundError:
+2026-12-03T13:33:16.2241891Z                                 info = None
+2026-12-03T13:33:16.2242050Z                             if info is not None and (not stat.S_ISREG(info.st_mode)
+2026-12-03T13:33:16.2242159Z                                     or info.st_size > MAX_PCM_BYTES + 4096):
+2026-12-03T13:33:16.2242368Z                                 raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
+2026-12-03T13:33:16.2242447Z                         if status is not None:
+2026-12-03T13:33:16.2242511Z                             break
+2026-12-03T13:33:16.2242586Z                         time.sleep(.03)
+2026-12-03T13:33:16.2242660Z                     if process.returncode:
+2026-12-03T13:33:16.2242794Z                         # Engine diagnostics can contain book text, local paths or keys.
+2026-12-03T13:33:16.2242942Z                         # The normal application error carries only a bounded exit status.
+2026-12-03T13:33:16.2243131Z >                       raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+2026-12-03T13:33:16.2243337Z E                       carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2243406Z 
+2026-12-03T13:33:16.2243517Z src/carr_library/audio/engines.py:273: EngineUnavailable
+2026-12-03T13:33:16.2243773Z _ test_registered_route_distinguishes_model_silence_from_user_gain[unity-gain-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] _
+2026-12-03T13:33:16.2243777Z 
+2026-12-03T13:33:16.2243948Z tmp_path = PosixPath('/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu4')
+2026-12-03T13:33:16.2244093Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5a18076d0>
+2026-12-03T13:33:16.2244207Z language = 'ja', text = '日本語の文章。'
+2026-12-03T13:33:16.2244330Z expression = 'np.array([.25,-.25], dtype=np.float32)', volume = 1
+2026-12-03T13:33:16.2244408Z expected = (8192, -8192)
+2026-12-03T13:33:16.2244412Z 
+2026-12-03T13:33:16.2244751Z     @pytest.mark.parametrize('language,text', [('ja','日本語の文章。'), ('pl','Polskie zdanie.')])
+2026-12-03T13:33:16.2244890Z     @pytest.mark.parametrize('expression,volume,expected', [
+2026-12-03T13:33:16.2244998Z         ('np.array([.25,-.25], dtype=np.float32)', 0, (0,0)),
+2026-12-03T13:33:16.2245109Z         ('np.array([.25,-.25], dtype=np.float32)', .5, (4096,-4096)),
+2026-12-03T13:33:16.2245215Z         ('np.array([.25,-.25], dtype=np.float32)', 1, (8192,-8192)),
+2026-12-03T13:33:16.2245304Z         ('np.zeros(2,dtype=np.float32)', 0, None),
+2026-12-03T13:33:16.2245382Z         ('np.zeros(2,dtype=np.float32)', 1, None),
+2026-12-03T13:33:16.2245580Z     ], ids=['intentional-mute','half-gain','unity-gain','failed-model-muted','failed-model-audible'])
+2026-12-03T13:33:16.2245763Z     def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, monkeypatch,
+2026-12-03T13:33:16.2245867Z             language, text, expression, volume, expected):
+2026-12-03T13:33:16.2245988Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T13:33:16.2246116Z         from carr_library.audio.engines import EngineUnavailable
+2026-12-03T13:33:16.2246198Z         pytest.importorskip('numpy')
+2026-12-03T13:33:16.2246284Z         root = tmp_path / 'Runtime'; root.mkdir()
+2026-12-03T13:33:16.2246353Z         hashes = {}
+2026-12-03T13:33:16.2246425Z         for component in omni._ASSETS:
+2026-12-03T13:33:16.2246503Z             path = root / component
+2026-12-03T13:33:16.2246602Z             path.parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T13:33:16.2246850Z             content = (LOADER + '\nSAMPLES = ' + expression + '\nRATE = 24000\n').encode('utf-8') if component == omni._SCRIPT else (
+2026-12-03T13:33:16.2247089Z                 b'language_id\tname\nja\tJapanese\npl\tPolish\n' if component == omni._CATALOG else b'synthetic fixture')
+2026-12-03T13:33:16.2247159Z             path.write_bytes(content)
+2026-12-03T13:33:16.2247256Z             hashes[component] = sha256(content).hexdigest()
+2026-12-03T13:33:16.2247344Z         monkeypatch.setattr(omni, '_ASSETS', hashes)
+2026-12-03T13:33:16.2247569Z         monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
+2026-12-03T13:33:16.2247654Z         ref = tmp_path / 'reference.wav'
+2026-12-03T13:33:16.2247733Z         with wave.open(str(ref), 'wb') as stream:
+2026-12-03T13:33:16.2247847Z             stream.setparams((1,2,24000,0,'NONE','not compressed'))
+2026-12-03T13:33:16.2247926Z             stream.writeframes(b'\x11\x12' * 72000)
+2026-12-03T13:33:16.2248004Z         original = ref.read_bytes()
+2026-12-03T13:33:16.2248228Z         manifest = omni.prepare_profile(ref, 'Український референс.', root, tmp_path / 'profile',
+2026-12-03T13:33:16.2248387Z             name='Synthetic profile', languages=['ja','pl'], device='CPU', authorized=True)
+2026-12-03T13:33:16.2248485Z         library = tmp_path / 'library'; library.mkdir()
+2026-12-03T13:33:16.2248560Z         store = EngineProfileStore(library)
+2026-12-03T13:33:16.2248642Z         profile = store.register(manifest)
+2026-12-03T13:33:16.2248737Z         engine = omni.OmniVoiceEngine(store, profile)
+2026-12-03T13:33:16.2248841Z         identity = engine.cache_identity(engine.voice_id)
+2026-12-03T13:33:16.2248948Z         target = tmp_path / 'take.wav'
+2026-12-03T13:33:16.2249022Z         if expected is None:
+2026-12-03T13:33:16.2249113Z             with pytest.raises(EngineUnavailable):
+2026-12-03T13:33:16.2249293Z                 engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume)
+2026-12-03T13:33:16.2249369Z             assert not target.exists()
+2026-12-03T13:33:16.2249422Z         else:
+2026-12-03T13:33:16.2249640Z >           assert engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume) == target
+2026-12-03T13:33:16.2249751Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T13:33:16.2249755Z 
+2026-12-03T13:33:16.2249866Z tests/audio/test_omnivoice_output_signal.py:162: 
+2026-12-03T13:33:16.2249986Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2250097Z src/carr_library/audio/kx47_omnivoice.py:330: in synthesize
+2026-12-03T13:33:16.2250231Z     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
+2026-12-03T13:33:16.2250335Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2250339Z 
+2026-12-03T13:33:16.2250951Z command = [PosixPath('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11'), '-I', '-B', '-c', "\nfrom hashlib import sha256\...'/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu4/Runtime/Багатомовне ядро/Runtime/unified_model.py'), ...]
+2026-12-03T13:33:16.2250955Z 
+2026-12-03T13:33:16.2251121Z     def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
+2026-12-03T13:33:16.2251200Z              return_stderr=False, output=None):
+2026-12-03T13:33:16.2251345Z         """Bound both logs and lifetime; text is stdin data, never shell source."""
+2026-12-03T13:33:16.2251424Z         timeout = _timeout(timeout)
+2026-12-03T13:33:16.2251490Z         _cancelled(cancelled)
+2026-12-03T13:33:16.2251571Z         started = time.monotonic()
+2026-12-03T13:33:16.2251622Z     
+2026-12-03T13:33:16.2251689Z         def check():
+2026-12-03T13:33:16.2251758Z             _cancelled(cancelled)
+2026-12-03T13:33:16.2251851Z             if time.monotonic() - started >= timeout:
+2026-12-03T13:33:16.2252034Z                 raise TimeoutError('The local engine exceeded its selected per-segment time budget.')
+2026-12-03T13:33:16.2252086Z     
+2026-12-03T13:33:16.2252226Z         # The native job accepts an explicitly read-only stdin handle. Keep its
+2026-12-03T13:33:16.2252362Z         # private source file and both output streams until family cleanup settles.
+2026-12-03T13:33:16.2252523Z         with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
+2026-12-03T13:33:16.2252676Z             input_path = Path(temporary) / 'stdin.bin'
+2026-12-03T13:33:16.2252829Z             with input_path.open('xb') as captured:
+2026-12-03T13:33:16.2252906Z                 captured.write(data)
+2026-12-03T13:33:16.2253201Z             with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+2026-12-03T13:33:16.2253380Z                 process = start_owned_process([str(item) for item in command], stdin_file=incoming,
+2026-12-03T13:33:16.2253500Z                                               stdout=outgoing, stderr=errors, env=env, cwd=cwd)
+2026-12-03T13:33:16.2253593Z                 try:
+2026-12-03T13:33:16.2253680Z                     while True:
+2026-12-03T13:33:16.2253740Z                         check()
+2026-12-03T13:33:16.2253825Z                         status = process.poll()
+2026-12-03T13:33:16.2254058Z                         if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
+2026-12-03T13:33:16.2254257Z                             raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+2026-12-03T13:33:16.2254333Z                         if output is not None:
+2026-12-03T13:33:16.2254688Z                             try:
+2026-12-03T13:33:16.2254809Z                                 info = Path(output).lstat()
+2026-12-03T13:33:16.2254892Z                             except FileNotFoundError:
+2026-12-03T13:33:16.2254967Z                                 info = None
+2026-12-03T13:33:16.2255080Z                             if info is not None and (not stat.S_ISREG(info.st_mode)
+2026-12-03T13:33:16.2255184Z                                     or info.st_size > MAX_PCM_BYTES + 4096):
+2026-12-03T13:33:16.2255408Z                                 raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
+2026-12-03T13:33:16.2255491Z                         if status is not None:
+2026-12-03T13:33:16.2255586Z                             break
+2026-12-03T13:33:16.2255684Z                         time.sleep(.03)
+2026-12-03T13:33:16.2255799Z                     if process.returncode:
+2026-12-03T13:33:16.2255961Z                         # Engine diagnostics can contain book text, local paths or keys.
+2026-12-03T13:33:16.2256117Z                         # The normal application error carries only a bounded exit status.
+2026-12-03T13:33:16.2256342Z >                       raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+2026-12-03T13:33:16.2256558Z E                       carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2256562Z 
+2026-12-03T13:33:16.2256676Z src/carr_library/audio/engines.py:273: EngineUnavailable
+2026-12-03T13:33:16.2256887Z _ test_registered_route_distinguishes_model_silence_from_user_gain[unity-gain-pl-Polskie zdanie.] _
+2026-12-03T13:33:16.2256890Z 
+2026-12-03T13:33:16.2257070Z tmp_path = PosixPath('/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu5')
+2026-12-03T13:33:16.2257270Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff59cb13b90>
+2026-12-03T13:33:16.2257351Z language = 'pl', text = 'Polskie zdanie.'
+2026-12-03T13:33:16.2257503Z expression = 'np.array([.25,-.25], dtype=np.float32)', volume = 1
+2026-12-03T13:33:16.2257573Z expected = (8192, -8192)
+2026-12-03T13:33:16.2257577Z 
+2026-12-03T13:33:16.2257893Z     @pytest.mark.parametrize('language,text', [('ja','日本語の文章。'), ('pl','Polskie zdanie.')])
+2026-12-03T13:33:16.2258033Z     @pytest.mark.parametrize('expression,volume,expected', [
+2026-12-03T13:33:16.2258126Z         ('np.array([.25,-.25], dtype=np.float32)', 0, (0,0)),
+2026-12-03T13:33:16.2258253Z         ('np.array([.25,-.25], dtype=np.float32)', .5, (4096,-4096)),
+2026-12-03T13:33:16.2258355Z         ('np.array([.25,-.25], dtype=np.float32)', 1, (8192,-8192)),
+2026-12-03T13:33:16.2258445Z         ('np.zeros(2,dtype=np.float32)', 0, None),
+2026-12-03T13:33:16.2258534Z         ('np.zeros(2,dtype=np.float32)', 1, None),
+2026-12-03T13:33:16.2258772Z     ], ids=['intentional-mute','half-gain','unity-gain','failed-model-muted','failed-model-audible'])
+2026-12-03T13:33:16.2259036Z     def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, monkeypatch,
+2026-12-03T13:33:16.2259137Z             language, text, expression, volume, expected):
+2026-12-03T13:33:16.2259275Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T13:33:16.2259405Z         from carr_library.audio.engines import EngineUnavailable
+2026-12-03T13:33:16.2259490Z         pytest.importorskip('numpy')
+2026-12-03T13:33:16.2259617Z         root = tmp_path / 'Runtime'; root.mkdir()
+2026-12-03T13:33:16.2259685Z         hashes = {}
+2026-12-03T13:33:16.2259793Z         for component in omni._ASSETS:
+2026-12-03T13:33:16.2259890Z             path = root / component
+2026-12-03T13:33:16.2260022Z             path.parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T13:33:16.2260305Z             content = (LOADER + '\nSAMPLES = ' + expression + '\nRATE = 24000\n').encode('utf-8') if component == omni._SCRIPT else (
+2026-12-03T13:33:16.2260541Z                 b'language_id\tname\nja\tJapanese\npl\tPolish\n' if component == omni._CATALOG else b'synthetic fixture')
+2026-12-03T13:33:16.2260653Z             path.write_bytes(content)
+2026-12-03T13:33:16.2260752Z             hashes[component] = sha256(content).hexdigest()
+2026-12-03T13:33:16.2260848Z         monkeypatch.setattr(omni, '_ASSETS', hashes)
+2026-12-03T13:33:16.2261013Z         monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
+2026-12-03T13:33:16.2261104Z         ref = tmp_path / 'reference.wav'
+2026-12-03T13:33:16.2261183Z         with wave.open(str(ref), 'wb') as stream:
+2026-12-03T13:33:16.2261296Z             stream.setparams((1,2,24000,0,'NONE','not compressed'))
+2026-12-03T13:33:16.2261384Z             stream.writeframes(b'\x11\x12' * 72000)
+2026-12-03T13:33:16.2261453Z         original = ref.read_bytes()
+2026-12-03T13:33:16.2261709Z         manifest = omni.prepare_profile(ref, 'Український референс.', root, tmp_path / 'profile',
+2026-12-03T13:33:16.2261863Z             name='Synthetic profile', languages=['ja','pl'], device='CPU', authorized=True)
+2026-12-03T13:33:16.2261967Z         library = tmp_path / 'library'; library.mkdir()
+2026-12-03T13:33:16.2262052Z         store = EngineProfileStore(library)
+2026-12-03T13:33:16.2262127Z         profile = store.register(manifest)
+2026-12-03T13:33:16.2262225Z         engine = omni.OmniVoiceEngine(store, profile)
+2026-12-03T13:33:16.2262319Z         identity = engine.cache_identity(engine.voice_id)
+2026-12-03T13:33:16.2262397Z         target = tmp_path / 'take.wav'
+2026-12-03T13:33:16.2262463Z         if expected is None:
+2026-12-03T13:33:16.2262554Z             with pytest.raises(EngineUnavailable):
+2026-12-03T13:33:16.2262741Z                 engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume)
+2026-12-03T13:33:16.2262811Z             assert not target.exists()
+2026-12-03T13:33:16.2262875Z         else:
+2026-12-03T13:33:16.2263105Z >           assert engine.synthesize(text, target, voice=engine.voice_id, language=language, volume=volume) == target
+2026-12-03T13:33:16.2263219Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T13:33:16.2263223Z 
+2026-12-03T13:33:16.2263315Z tests/audio/test_omnivoice_output_signal.py:162: 
+2026-12-03T13:33:16.2263419Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2263537Z src/carr_library/audio/kx47_omnivoice.py:330: in synthesize
+2026-12-03T13:33:16.2263661Z     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
+2026-12-03T13:33:16.2263764Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T13:33:16.2263767Z 
+2026-12-03T13:33:16.2264411Z command = [PosixPath('/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11'), '-I', '-B', '-c', "\nfrom hashlib import sha256\...'/tmp/carr-ci-vh4cmq68/pytest/test_registered_route_distingu5/Runtime/Багатомовне ядро/Runtime/unified_model.py'), ...]
+2026-12-03T13:33:16.2264457Z 
+2026-12-03T13:33:16.2264737Z     def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
+2026-12-03T13:33:16.2264835Z              return_stderr=False, output=None):
+2026-12-03T13:33:16.2264970Z         """Bound both logs and lifetime; text is stdin data, never shell source."""
+2026-12-03T13:33:16.2265049Z         timeout = _timeout(timeout)
+2026-12-03T13:33:16.2265119Z         _cancelled(cancelled)
+2026-12-03T13:33:16.2265199Z         started = time.monotonic()
+2026-12-03T13:33:16.2265259Z     
+2026-12-03T13:33:16.2265320Z         def check():
+2026-12-03T13:33:16.2265393Z             _cancelled(cancelled)
+2026-12-03T13:33:16.2265479Z             if time.monotonic() - started >= timeout:
+2026-12-03T13:33:16.2265667Z                 raise TimeoutError('The local engine exceeded its selected per-segment time budget.')
+2026-12-03T13:33:16.2265720Z     
+2026-12-03T13:33:16.2265882Z         # The native job accepts an explicitly read-only stdin handle. Keep its
+2026-12-03T13:33:16.2266138Z         # private source file and both output streams until family cleanup settles.
+2026-12-03T13:33:16.2266295Z         with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
+2026-12-03T13:33:16.2266387Z             input_path = Path(temporary) / 'stdin.bin'
+2026-12-03T13:33:16.2266469Z             with input_path.open('xb') as captured:
+2026-12-03T13:33:16.2266546Z                 captured.write(data)
+2026-12-03T13:33:16.2266794Z             with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+2026-12-03T13:33:16.2266959Z                 process = start_owned_process([str(item) for item in command], stdin_file=incoming,
+2026-12-03T13:33:16.2267081Z                                               stdout=outgoing, stderr=errors, env=env, cwd=cwd)
+2026-12-03T13:33:16.2267138Z                 try:
+2026-12-03T13:33:16.2267210Z                     while True:
+2026-12-03T13:33:16.2267268Z                         check()
+2026-12-03T13:33:16.2267353Z                         status = process.poll()
+2026-12-03T13:33:16.2267570Z                         if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
+2026-12-03T13:33:16.2267729Z                             raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+2026-12-03T13:33:16.2267810Z                         if output is not None:
+2026-12-03T13:33:16.2267874Z                             try:
+2026-12-03T13:33:16.2267966Z                                 info = Path(output).lstat()
+2026-12-03T13:33:16.2268048Z                             except FileNotFoundError:
+2026-12-03T13:33:16.2268125Z                                 info = None
+2026-12-03T13:33:16.2268245Z                             if info is not None and (not stat.S_ISREG(info.st_mode)
+2026-12-03T13:33:16.2268343Z                                     or info.st_size > MAX_PCM_BYTES + 4096):
+2026-12-03T13:33:16.2268576Z                                 raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
+2026-12-03T13:33:16.2268648Z                         if status is not None:
+2026-12-03T13:33:16.2268716Z                             break
+2026-12-03T13:33:16.2268793Z                         time.sleep(.03)
+2026-12-03T13:33:16.2268867Z                     if process.returncode:
+2026-12-03T13:33:16.2269001Z                         # Engine diagnostics can contain book text, local paths or keys.
+2026-12-03T13:33:16.2269136Z                         # The normal application error carries only a bounded exit status.
+2026-12-03T13:33:16.2269331Z >                       raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+2026-12-03T13:33:16.2269519Z E                       carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2269567Z 
+2026-12-03T13:33:16.2269677Z src/carr_library/audio/engines.py:273: EngineUnavailable
+2026-12-03T13:33:16.2269830Z ------------- generated xml file: /tmp/carr-ci-vh4cmq68/junit.xml --------------
+2026-12-03T13:33:16.2269931Z ============================= slowest 5 durations ==============================
+2026-12-03T13:33:16.2270338Z 0.14s call     tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[failed-model-audible-pl-Polskie zdanie.]
+2026-12-03T13:33:16.2270768Z 0.14s call     tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002]
+2026-12-03T13:33:16.2270985Z 0.13s call     tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[zero-one-ja]
+2026-12-03T13:33:16.2271387Z 0.12s call     tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[failed-model-audible-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002]
+2026-12-03T13:33:16.2271804Z 0.11s call     tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[failed-model-muted-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002]
+2026-12-03T13:33:16.2271916Z =========================== short test summary info ============================
+2026-12-03T13:33:16.2272512Z FAILED tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] - carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2273056Z FAILED tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-pl-Polskie zdanie.] - carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2273619Z FAILED tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[half-gain-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] - carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2274129Z FAILED tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[half-gain-pl-Polskie zdanie.] - carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2274845Z FAILED tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[unity-gain-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] - carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2275377Z FAILED tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[unity-gain-pl-Polskie zdanie.] - carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+2026-12-03T13:33:16.2275503Z ========================= 6 failed, 83 passed in 4.52s =========================
+2026-12-03T13:33:16.2275750Z FAIL: tests/audio/test_omnivoice_output_signal.py: junit_passed=83, failed=6, skipped=0, pytest_exit=1, elapsed_seconds=4.77
+2026-12-03T13:33:16.2275891Z RUN: required suite: tests/packaging/test_res14_staged_wheel_runtime.py
+2026-12-03T13:33:16.2275993Z ============================= test session starts ==============================
