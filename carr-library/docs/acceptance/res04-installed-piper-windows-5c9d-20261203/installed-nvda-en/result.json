@@ -1,0 +1,47 @@
+{
+  "schema": "resonance-actual-nvda/1",
+  "status": "FAIL",
+  "commit": "5c9d7f6fb2e9cbddb4be672ddf9f9798d9b0782a",
+  "ui_language": "en",
+  "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.20348-SP0",
+  "nvda_version": "2026.3.1",
+  "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+  "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+  "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+  "observer_sha256": "8621a548e2c6d17435f36c3f3e8c4f44e38fc0eebcb3a73fe3fd9c764b743e45",
+  "keyboard_input": "native wx.UIActionSimulator",
+  "observation": "NVDA pre_speechQueued and gainFocus events",
+  "manual_nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "braille": "NOT_RUN",
+  "application_installation": "FAIL",
+  "checks": [],
+  "installed_binding": {
+    "bundle": "D:\\a\\_temp\\res14-owner-local-package\\owner-local-bundle",
+    "manifest_sha256": "776dabf9dc1616c01ebfb2a23473fb4e34121e5c3c24f38269b52c1a2fddfc4e",
+    "interpreter": "D:\\a\\_temp\\res14-owner-local-package\\owner-local-bundle\\.venv\\Scripts\\python.exe",
+    "package_root": "D:\\a\\_temp\\res14-owner-local-package\\owner-local-bundle\\.venv\\Lib\\site-packages\\carr_library",
+    "source_commit": "5c9d7f6fb2e9cbddb4be672ddf9f9798d9b0782a"
+  },
+  "installed_qualification_sha256": "a34da313cba81989f226dd643d388e6b654f1bd09ff80a31da43dc7f7d77e05b",
+  "nvda_startup": {
+    "sequence": 2,
+    "kind": "startup_complete",
+    "nonce": "f485be8cdf9cbd4d464a0f36f411565231affd4f3ddeb418",
+    "monotonic": 742.0006272,
+    "nvda_version": "2026.3.1",
+    "synthesizer": "oneCore",
+    "nvda_pid": 5416
+  },
+  "installed_module_record_and_source": "FAIL",
+  "module_identities": {},
+  "errors": [
+    "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 293, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: NVDA observes the initial search field: focus='Search words or phrase'; required speech=('Search words or phrase',)\n",
+    "Installed candidate verification: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 362, in run_scenario\n    hashes = checks[\"installed_modules\"](package, checkout, required=(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\installed_qualification.py\", line 111, in installed_modules\n    raise AssertionError('Required installed module was not executed: ' + name)\nAssertionError: Required installed module was not executed: carr_library.ui.reading_shortcuts\n"
+  ],
+  "foreground_input_checks": [],
+  "observations_sha256": "f29c08973de02e7c65537facd66bd3987d906dfd499ee9f1ba09c3abe084df3a",
+  "nvda_automated_speech_and_focus": "FAIL"
+}
