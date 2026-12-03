@@ -1,0 +1,257 @@
+name: Read exact owner SAPI4 artifact metadata
+on:
+  push:
+    branches: ['evidence/owner-sapi4-a184-artifacts-20261203']
+    paths: ['.github/workflows/res14-owner-sapi4-evidence.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: owner-sapi4-a184-artifacts-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  original_metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify raw artifact and exact six metadata members
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_ROOT: ${{ runner.temp }}/owner-sapi4-a184-verified-artifact
+        run: |
+          python3 -I -B -X utf8 - <<'PY'
+          import base64
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import Path, PurePosixPath, PureWindowsPath
+          import re
+          import ssl
+          import stat
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          
+          SOURCE = "a18472fb7d2625087ace215071aeb494c0f673cd"
+          TREE = "3b1d30d622569beb96d4e4c12ac7056b05e83d35"
+          RUN = 47154539914
+          JOB = 144424827641
+          ARTIFACT = 15754855641
+          ZIP_SIZE = 3480670
+          ZIP_SHA256 = "109b21a32497e61d69bed83c76aa6b49c4346c3972f12a04b3a0e2b7bd29afa9"
+          BRANCH = "qualification/owner-sapi4-final-20261203"
+          CORE_SHA = "fd086a15ae49c19aca32e964a316a08e73f7d2597168e38791edd930775b0e95"
+          LOCAL_SHA = "924744c910d326bd6edd55699e01a54af82b6b107269e02f96bdc074d29d5ff7"
+          EXPECTED = {
+              "core-bundle-manifest.json": CORE_SHA,
+              "local-bundle-manifest.json": LOCAL_SHA,
+              "core-installation-binding.json": "c3b614c6c906f891e3c1b959611eff2288199cd63ffe8e9d0faaf4b3d2052e31",
+              "windows-qualification.json": "f15418455d0e731842645f535ce03e6682b37dbf01692b4238b46f27f08fa746",
+              "installed-sapi4-setup.json": None,
+              "installed-sapi4-firewall.json": None,
+          }
+          NEW_MODULES = {
+              "carr_library.audio.sapi4": "b238a959c9fdbe8019780860e8bd5713d515552f86bedf0c239d57aa87229b1d",
+              "carr_library.audio.sapi4_worker": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889",
+              "carr_library.ui.sapi4_setup": "946bb6a1f4ca18337471022822778add559ea47dcfc2806a027c62eb27739fa2",
+          }
+          root = Path(os.environ["EVIDENCE_ROOT"])
+          root.mkdir(parents=False, exist_ok=False)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+          context.load_default_certs()
+          opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=context))
+          token = os.environ.pop("GH_TOKEN")
+          base = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/"
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28", "Accept-Encoding": "identity"}
+          def read(suffix):
+              req = urllib.request.Request(base + suffix, headers=headers)
+              with opener.open(req, timeout=30) as response:
+                  assert response.status == 200
+                  raw = response.read(512 * 1024 + 1)
+              assert len(raw) <= 512 * 1024
+              return json.loads(raw)
+          def download_binary(suffix, filename, limit, *, expected_size=None, expected_hash=None):
+              request = urllib.request.Request(base + suffix, headers=headers)
+              deadline = time.monotonic() + 120
+              response = None
+              destinations = []
+              for attempt in range(4):
+                  try:
+                      response = opener.open(request, timeout=30)
+                      break
+                  except urllib.error.HTTPError as error:
+                      if error.code not in (301, 302, 303, 307, 308):
+                          raise
+                      location = urllib.parse.urljoin(request.full_url, error.headers["Location"])
+                      parsed = urllib.parse.urlsplit(location)
+                      host = parsed.hostname or ""
+                      permitted = (host in ("pipelines.actions.githubusercontent.com", "results-receiver.actions.githubusercontent.com")
+                                   or re.fullmatch(r"productionresultssa\d+\.blob\.core\.windows\.net", host))
+                      assert parsed.scheme == "https" and permitted and parsed.port in (None, 443)
+                      assert parsed.username is None and parsed.password is None and not parsed.fragment
+                      destinations.append({"status": error.code, "host": host})
+                      request = urllib.request.Request(location, headers={"Accept-Encoding": "identity"})
+              assert response is not None, "Evidence redirect limit exceeded"
+              checksum, total = hashlib.sha256(), 0
+              with response, (root / filename).open("xb") as stream:
+                  assert response.status == 200
+                  while True:
+                      assert time.monotonic() <= deadline, "Evidence read deadline exceeded"
+                      block = response.read(1024 * 1024)
+                      if not block:
+                          break
+                      total += len(block)
+                      assert total <= limit, "Known evidence exceeds observation bound"
+                      stream.write(block)
+                      checksum.update(block)
+              assert total > 0
+              if expected_size is not None:
+                  assert total == expected_size, "Original archive byte count differs"
+              if expected_hash is not None:
+                  assert checksum.hexdigest() == expected_hash, "Original archive SHA256 differs"
+              return {"status": "DOWNLOADED", "bytes": total, "sha256": checksum.hexdigest(),
+                      "redirect_hosts": destinations}
+          
+          run = read(f"actions/runs/{RUN}")
+          assert run["id"] == RUN and run["head_sha"] == SOURCE and run["head_branch"] == BRANCH
+          assert run["status"] == "completed" and run["conclusion"] == "success"
+          assert run["event"] == "push" and run["repository"]["full_name"] == "Oleksii-debug/AudioTacticalFPS"
+          assert run["path"] == ".github/workflows/res14-owner-sapi4-final.yml"
+          commit = read(f"git/commits/{SOURCE}")
+          assert commit["sha"] == SOURCE and commit["tree"]["sha"] == TREE
+          jobs = read(f"actions/runs/{RUN}/jobs?per_page=100")
+          matches = [item for item in jobs["jobs"] if item["id"] == JOB]
+          assert len(matches) == 1
+          job = matches[0]
+          assert job["run_id"] == RUN and job["head_sha"] == SOURCE
+          assert job["status"] == "completed" and job["conclusion"] == "success"
+          assert len(job["steps"]) == 21 and all(item["status"] == "completed" and item["conclusion"] == "success" for item in job["steps"])
+          artifact = read(f"actions/artifacts/{ARTIFACT}")
+          assert artifact["id"] == ARTIFACT and not artifact["expired"]
+          assert artifact["name"] == "res14-owner-local-package-evidence-" + SOURCE
+          assert artifact["size_in_bytes"] == ZIP_SIZE and artifact["digest"] == "sha256:" + ZIP_SHA256
+          assert artifact["workflow_run"]["id"] == RUN and artifact["workflow_run"]["head_sha"] == SOURCE
+          assert artifact["workflow_run"]["head_branch"] == BRANCH
+          assert artifact["workflow_run"]["repository_id"] == 1341777614
+          assert artifact["workflow_run"]["head_repository_id"] == 1341777614
+          download = download_binary(f"actions/artifacts/{ARTIFACT}/zip", "evidence.zip", ZIP_SIZE,
+                                     expected_size=ZIP_SIZE, expected_hash=ZIP_SHA256)
+          archive_raw = (root / "evidence.zip").read_bytes()
+          assert len(archive_raw) == ZIP_SIZE and hashlib.sha256(archive_raw).hexdigest() == ZIP_SHA256
+          raw_members, values, observations = {}, {}, {}
+          def unique_object(pairs):
+              result = {}
+              for name, value in pairs:
+                  assert name not in result, "Duplicate JSON key in evidence"
+                  result[name] = value
+              return result
+          with zipfile.ZipFile(io.BytesIO(archive_raw)) as archive:
+              entries = archive.infolist()
+              assert 0 < len(entries) <= 1024
+              assert sum(item.file_size for item in entries) <= 128 * 1024 * 1024
+              seen = set()
+              for item in entries:
+                  name = item.filename
+                  assert item.orig_filename == name and "\x00" not in name
+                  assert "\\" not in name and ":" not in name and not name.startswith("/")
+                  path = PurePosixPath(name)
+                  assert name.rstrip("/") == path.as_posix()
+                  assert all(part not in ("", ".", "..") for part in path.parts)
+                  assert len(name.encode("utf-8")) <= 1024 and name.casefold() not in seen
+                  seen.add(name.casefold())
+                  assert not (item.flag_bits & 1), "Encrypted evidence member"
+                  mode = stat.S_IFMT(item.external_attr >> 16)
+                  assert mode in (0, stat.S_IFREG, stat.S_IFDIR)
+                  if item.is_dir():
+                      assert mode in (0, stat.S_IFDIR)
+                      continue
+                  assert mode in (0, stat.S_IFREG)
+                  if name not in EXPECTED:
+                      continue
+                  assert name not in raw_members and 0 < item.file_size <= 4 * 1024 * 1024
+                  raw = archive.read(item)
+                  assert len(raw) == item.file_size
+                  digest = hashlib.sha256(raw).hexdigest()
+                  expected = EXPECTED[name]
+                  assert expected is None or digest == expected, "Original selected evidence digest differs"
+                  value = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
+                  assert isinstance(value, dict)
+                  raw_members[name], values[name] = raw, value
+                  observations[name] = dict(bytes=len(raw), sha256=digest,
+                                            raw_zip_member=name, crc32=f"{item.CRC:08x}",
+                                            expected_sha256=expected)
+          assert set(values) == set(EXPECTED), "One or more exact selected metadata members is absent"
+          for name in ("core-bundle-manifest.json", "local-bundle-manifest.json"):
+              manifest = values[name]
+              assert manifest["source_commit"] == SOURCE and manifest["source_tree"] == TREE
+              assert manifest["target"] == "Windows x64 / CPython 3.11"
+              assert manifest["bundled_python"] is True and isinstance(manifest["files"], dict)
+              observations[name]["manifest_summary"] = {
+                  "source_commit": manifest["source_commit"], "source_tree": manifest["source_tree"],
+                  "target": manifest["target"], "payload_files": len(manifest["files"]),
+                  "bundled_python": manifest["bundled_python"],
+                  "bundled_native_runtime": manifest.get("bundled_native_runtime", False),
+              }
+          assert values["local-bundle-manifest.json"]["bundled_native_runtime"] is True
+          assert values["core-bundle-manifest.json"].get("bundled_native_runtime", False) is False
+          binding = values["core-installation-binding.json"]
+          assert binding["status"] == "PASS" and binding["source_commit"] == SOURCE
+          assert binding["core_manifest_sha256"] == CORE_SHA and binding["local_manifest_sha256"] == LOCAL_SHA
+          assert binding["windows_qualification_sha256"] == EXPECTED["windows-qualification.json"]
+          assert binding["transferred_native_runtime"] is False
+          qualification = values["windows-qualification.json"]
+          assert qualification["status"] == "PASS" and qualification["source_commit"] == SOURCE
+          assert qualification["manifest_sha256"] == LOCAL_SHA
+          sapi = values["installed-sapi4-setup.json"]
+          assert sapi["status"] == "PASS" and sapi["source_commit"] == SOURCE
+          assert sapi["owner_local_manifest_sha256"] == LOCAL_SHA
+          assert sapi["installed_binding"]["manifest_sha256"] == LOCAL_SHA
+          assert sapi["installed_binding"]["source_commit"] == SOURCE
+          assert len(sapi["checks"]) == 22 and sapi["worker_launches"] == 1 and sapi["discovery_attempts"] == 2
+          assert sapi["real_voice_synthesis"] == "NOT_RUN" and sapi["voice_license"] == "NOT_CLEARED"
+          assert all(sapi["source_sha256"][name] == digest for name, digest in NEW_MODULES.items())
+          firewall = values["installed-sapi4-firewall.json"]
+          assert firewall["schema"] == "res14-installed-sapi4-firewall/1"
+          assert firewall["source_commit"] == SOURCE and firewall["active_store_readback"] == "PASS"
+          assert firewall["direction"] == "Outbound" and firewall["action"] == "Block"
+          assert PureWindowsPath(firewall["program"]).is_absolute()
+          assert firewall["program"].casefold().endswith(r"\syswow64\windowspowershell\v1.0\powershell.exe")
+          for name in EXPECTED:
+              if name not in ("core-bundle-manifest.json", "local-bundle-manifest.json"):
+                  observations[name]["original_base64"] = base64.b64encode(raw_members[name]).decode("ascii")
+          report = {
+              "schema": "res14-owner-a184-original-artifact-metadata/1", "status": "PASS",
+              "source_commit": SOURCE, "source_tree": TREE, "run_id": RUN, "job_id": JOB,
+              "job_steps_success": len(job["steps"]), "artifact_id": ARTIFACT,
+              "artifact_download": download, "archive_members": len(entries),
+              "selected_original_members": observations,
+              "three_way_binding": {"source_commit": SOURCE, "root_tree": TREE,
+                                    "owner_local_manifest_sha256": LOCAL_SHA,
+                                    "transfer_core_manifest_sha256": CORE_SHA},
+              "boundaries": {
+                  "application_or_model_execution": "NOT_RUN_BY_THIS_EXTRACTOR",
+                  "selected_metadata_only": True,
+                  "unselected_members_read": False,
+                  "new_voice_synthesis_or_license": "NOT_CLAIMED",
+                  "release_delivery_archive_download": "NOT_RUN_BY_THIS_EXTRACTOR",
+                  "manifest_original_bytes": "HASH_VERIFIED_SELECTED_RAW_MEMBERS; full inventory not printed",
+                  "small_reports_original_bytes": "HASH_VERIFIED_SELECTED_RAW_MEMBERS; original_base64 preserved",
+              },
+          }
+          encoded = (json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("utf-8")
+          assert len(encoded) <= 2 * 1024 * 1024, "Bounded metadata report exceeds limit"
+          print("OWNERA184_METADATA_BYTES=" + str(len(encoded)), flush=True)
+          print("OWNERA184_METADATA_SHA256=" + hashlib.sha256(encoded).hexdigest(), flush=True)
+          data = base64.b64encode(encoded).decode("ascii")
+          for offset in range(0, len(data), 12000):
+              print("OWNERA184_METADATA_BASE64=" + data[offset:offset + 12000], flush=True)
+          print("PASS: exact completed owner artifact raw ZIP and six original metadata members verified.", flush=True)
+          PY
