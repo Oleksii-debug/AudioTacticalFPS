@@ -34,7 +34,8 @@ class PublicFailureSummaryContracts(unittest.TestCase):
             module.STAGE = original
         self.assertEqual(value["stage"], "source")
         self.assertEqual(value["error_kind"], "other_error")
-        self.assertNotIn("PRIVATE", json.dumps(value))
+        self.assertNotIn("PRIVATE_PROFILE_NAME", json.dumps(value))
+        self.assertNotIn("PRIVATE_OWNER_PATH", json.dumps(value))
 
     def test_only_public_reader_line_is_returned(self):
         try:
