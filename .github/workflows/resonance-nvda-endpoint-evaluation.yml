@@ -164,6 +164,18 @@ jobs:
         run: |
           python -I -B scripts/ci_check.py --installed tests/ui/test_nvda_observation_contracts.py 2>&1 | Tee-Object nvda-results/observation-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Evaluate the pinned signed cable only on this fresh disposable runner
+        timeout-minutes: 5
+        env:
+          EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $state = Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'
+          $snapshot = Join-Path $state 'snapshot.ps1'
+          if ((Get-FileHash -LiteralPath $snapshot -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:ENDPOINT_SNAPSHOT_SHA256) { throw 'The fixed read-only snapshot source changed.' }
+          & $snapshot -ReportPath (Join-Path $state 'before-endpoint-evaluation.json') -Phase before-endpoint-evaluation
+          $helper = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/prepare-nvda-evaluation-endpoint.ps1'
+          & $helper -ReportPath (Join-Path (Get-Location) 'nvda-results/endpoint-evaluation.json') -ProductRef $env:PRODUCT_REF -DiagnosticRef $env:DIAGNOSTIC_REF
       - name: Prepare the official pinned portable NVDA without changing machine configuration
         run: |
           $ErrorActionPreference = 'Stop'
@@ -189,18 +201,6 @@ jobs:
           foreach ($service in @('AudioEndpointBuilder', 'Audiosrv')) {
             Start-Service -Name $service -ErrorAction Stop
           }
-      - name: Evaluate the pinned signed cable only on this fresh disposable runner
-        timeout-minutes: 5
-        env:
-          EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $state = Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'
-          $snapshot = Join-Path $state 'snapshot.ps1'
-          if ((Get-FileHash -LiteralPath $snapshot -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:ENDPOINT_SNAPSHOT_SHA256) { throw 'The fixed read-only snapshot source changed.' }
-          & $snapshot -ReportPath (Join-Path $state 'before-endpoint-evaluation.json') -Phase before-endpoint-evaluation
-          $helper = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/prepare-nvda-evaluation-endpoint.ps1'
-          & $helper -ReportPath (Join-Path (Get-Location) 'nvda-results/endpoint-evaluation.json') -ProductRef $env:PRODUCT_REF -DiagnosticRef $env:DIAGNOSTIC_REF
       - name: Exercise the explicitly selected NVDA observation scope and native keyboard in both locales
         run: |
           $ErrorActionPreference = 'Stop'
