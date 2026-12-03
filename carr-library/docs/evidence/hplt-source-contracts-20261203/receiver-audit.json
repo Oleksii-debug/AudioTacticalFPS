@@ -1,14 +1,18 @@
 {
   "schema": "res09-hplt-source-receiver-audit/1",
   "scope": "Static full-workflow/trigger review; no execution qualification",
-  "observed_utc": "2026-12-03 11:59:29 UTC",
+  "observed_utc": "2026-12-03 12:31:43 UTC",
   "product": {
-    "commit": "bb24eb674b8006f7af26616f82fceb6dadd6de4f",
-    "tree": "11c492edcd8a90ef3934ffce61d8f2c02075d910",
+    "commit": "272a99082b3487ef4a8724b039acf0cc98dbda85",
+    "tree": "38c4234264cd866e89f638db5a6137bdbd88509c",
     "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724"
   },
   "branch": "verification/res09-hplt-contracts-20261203",
-  "branch_api": "404_NOT_FOUND",
+  "branch_api": {
+    "ref": "refs/heads/verification/res09-hplt-contracts-20261203",
+    "sha": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+    "required_update": "fast-forward only after review"
+  },
   "open_pull_requests": [],
   "branch_only": true,
   "inherited_workflow_count": 62,
@@ -804,8 +808,8 @@
   "matching_new_push": [
     ".github/workflows/res09-hplt-contracts.yml"
   ],
-  "new_workflow_sha256": "04f03e9244da67fc0f82219182a71cf86de18b924516a5ebc48ac8fb834aea6e",
-  "new_driver_sha256": "cfb8b41290a5f6825ac5bf467082943350ae1c00d30ef15602696d8c40dd6f2b",
+  "new_workflow_sha256": "2a0d4a8db3683002d78dba5a332819d1d804b7a9e2233b9b418fe49eb620a23d",
+  "new_driver_sha256": "aa0658ec6038c32c2430f5d2d3179870c7959659320965b04487a4933590436a",
   "source_modules": {
     "tests/packaging/test_res09_hplt_models.py": 12,
     "tests/assistant/test_res09_hplt_worker.py": 7,
@@ -829,5 +833,26 @@
     "numeric_runtime_lock_sha256": "db34089deb2556b93552564fd7ef83e5d3e01603e7d9f838b288599b256869e2",
     "application_distribution_installed": false
   },
-  "publication": "UNREFERENCED_CANDIDATE_ONLY; root must repeat branch/PR absence immediately before publication"
+  "publication": "UNREFERENCED_CONTROL_UPDATE; require expected branch e98745e9007fe4d92ebb1eb4c7d7638dab1194c7 and no open PR immediately before publication.",
+  "rebound_parent": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+  "original_attempt": {
+    "run": 47103865019,
+    "control": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+    "product": "bb24eb674b8006f7af26616f82fceb6dadd6de4f",
+    "linux": {
+      "job": 144244338457,
+      "modules": 4,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows": {
+      "job": 144244338863,
+      "status": "FAIL_BEFORE_PYTEST",
+      "error": "The installed Marian converter differs from the reviewed upstream bytes.",
+      "converter_raw_identity": "NOT_OBSERVED"
+    },
+    "proof_commit": "ad16caf52c682f48677be89b8c0ca2f9e69d3436"
+  },
+  "correction": "Only complete pinned converter source with LF or uniform CRLF is admitted; raw source identities remain recorded. No model, corpus, dependency, threshold, count or trigger change."
 }

@@ -1,8 +1,8 @@
 # HPLT source contracts before public weights
 
-The source receiver qualifies exact candidate **bb24eb674b8006f7af26616f82fceb6dadd6de4f**, full tree **11c492edcd8a90ef3934ffce61d8f2c02075d910**. Its application implementation remains **0b27803b2fce1f5b19f05d207a040ceb7c72d724** from the composed d3 source. The candidate adds an explicit HPLT qualification path and leaves saved/default providers, existing Qwen/MADLAD choices and the frozen bilingual corpus unchanged.
+The source receiver qualifies exact candidate **272a99082b3487ef4a8724b039acf0cc98dbda85**, full tree **38c4234264cd866e89f638db5a6137bdbd88509c**. Its application implementation remains **0b27803b2fce1f5b19f05d207a040ceb7c72d724** from the composed d3 source. The candidate adds an explicit HPLT qualification path and leaves saved/default providers, existing Qwen/MADLAD choices and the frozen bilingual corpus unchanged.
 
-This control contains one source-only Linux/Windows matrix on the unique push branch verification/res09-hplt-contracts-20261203. It has no pull-request, manual, create or workflow-run trigger. All 62 inherited workflow blobs were read and their actual trigger declarations checked; none matches that branch. The authenticated ref read returned404 and the exact-head open-PR query returned an empty list at the time recorded in receiver-audit.json. Those mutable observations must be repeated immediately before root publication. No ref has been created by the author of this candidate.
+This control contains one source-only Linux/Windows matrix on the unique push branch verification/res09-hplt-contracts-20261203. It has no pull-request, manual, create or workflow-run trigger. All 62 inherited workflow blobs were read and their actual trigger declarations checked; none matches that branch. The source branch was independently re-read at its original control e98745e9007fe4d92ebb1eb4c7d7638dab1194c7 and its exact-head open-PR query returned an empty list at the time recorded in receiver-audit.json. Those mutable observations must be repeated immediately before publishing this reviewed fast-forward. The receiver trigger and all62 inherited workflow blobs are unchanged.
 
 ## Exact scope and environment
 
@@ -30,4 +30,10 @@ The control requires exactly four distinct verdicts with the exact12/7/6/3 colle
 
 Only logs and receipts are uploaded. This first gate never calls the HPLT download/conversion/server entry and never binds a translation server. Actual conversion,64-corpus+16-holdout inference, resource measurements and linguistic review remain separate **NOT_RUN** work. A successful source gate does not assert HPLT compatibility with the real weights or translation quality.
 
-Current preparation is source review only: YAML/Python parsing and all28 source methods remain NOT_RUN while the executor is unavailable. No workflow was dispatched or branch published by this candidate.
+## Preserved first execution and bounded correction
+
+The original control e98745e9007fe4d92ebb1eb4c7d7638dab1194c7 selected bb24eb674b8006f7af26616f82fceb6dadd6de4f. Run47103865019 completed the four full Linux modules with28passed/0failed/0skipped. Its Windows job failed in the converter-source preflight before pytest, weights or conversion. The original Windows log does not print the converter's raw bytes or raw digest; uniform CRLF is not claimed as an observed cause. Both complete primary logs and artifact metadata are preserved in docs-only proof ad16caf52c682f48677be89b8c0ca2f9e69d3436.
+
+The corrected product admits only the complete, already-reviewed converter Git blob in LF or uniform CRLF representation. Mixed line endings, lone CR and every non-newline content edit still refuse. It records the actual raw Git blob, SHA256 and observed line-ending representation separately from the pinned reviewed identity. The existing converter/vocabulary method tests both representations and content refusals; the full required count remains28.
+
+This rebound control changes only the product commit/tree literals and the corresponding audit/documentation. The unchanged dependencies, strict runner, source identities, branch trigger, deadlines and all model-quality boundaries remain in force. The new product's parsing and28-method execution remain NOT_RUN until this exact receiver runs; the original Linux result is not transferred to it. No model weights or application distribution were acquired by either source gate.
