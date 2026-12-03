@@ -191,3 +191,12 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
 |---|---|---|---|
 | `DONE` | Напрями 3–4. Реальні три українські голоси Piper й англійська роль: Studio save/reopen, MP3/stems, повтор, вибірковий перерендер і повне відновлення | Source `24dea7cb31bfe3d91226b25d2eafd4961ec9ead0`; [первинний raw-report](acceptance/res04-piper-studio-20261203/raw-result.json); [незалежний аудит](acceptance/res04-piper-studio-20261203/independent-review.json) | Реальний Linux Piper standalone 2023.11.14-2 + Flite, kernel network-deny; 4 первинні синтези, warm 0, редагування 1, restored 0. Відновлено 98 файлів / 47 197 270 байтів після перейменування початкового audio-каталогу; результат замкнений у новому root. Усі 8 source-хешів і harness збігаються з точним commit. [Обсяг і збереження](acceptance/res04-piper-studio-20261203/README_UK.md): MP3/WAV/backup ZIP втрачені після reset, первинні вимірювання й raw-хеші збережені. Слухове/пристрої/NVDA та Windows Piper 1.8 цим сценарієм не приймаються. |
+
+
+## 3 грудня 2026 — виконаний ZIP-bootstrap і source-контракти аудіооновлення
+
+| Статус | Робота | Ревізія та приймання | Відкрита пов'язана дія |
+|---|---|---|---|
+| `DONE` | Напрями 15–16. Справжня збірка sdist/wheel із двома package markers, ізольований ZIP-bootstrap native/full-setup та source-контракти збереження власного аудіо при оновленні й відновленні. | Точний `47aa40b685f53a9f950089260b1b910a453e0793`; [run 47025023082](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47025023082), job `143975688406`, Linux/CPython 3.11.18. Усі три повні модулі: **168 PASS = 67 + 32 + 69**, 0 FAIL/SKIP. Обидва справжні дочірні процеси `-I -B -S` перевірили імпорт лише з побудованого wheel, раннє типізоване скасування й незмінність SHA-256 wheel. [Точна квитанція](acceptance/product-finish-20261203/setup-bootstrap-audio-source-47aa.json). | Прийнято source/bootstrap саме 47aa. Нативний Windows job `144028180203` на момент запису очікує; installed FFmpeg A→B→C/rollback, Unicode-ярлик і NVDA мають окремі gates. Пізніший зведений runtime цим історичним PASS не прийнято. |
+
+Два bootstrap-процеси входять до вже порахованого тесту реальної збірки wheel; їх не додано до 168 як окремі тести чи нові функції. Попередній запис про очікуване приймання виправлення ZIP-імпорту збережено як історію; цей запис закриває його виконаний source/bootstrap обсяг.

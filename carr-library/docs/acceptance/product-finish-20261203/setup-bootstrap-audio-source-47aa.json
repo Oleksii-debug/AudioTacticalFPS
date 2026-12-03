@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Three complete Linux source suites at exact 47aa, including real sdist/wheel construction and fresh admitted-wheel ZIP bootstrap processes. This is not a Windows installation or native audio lifecycle verdict.",
+  "source_commit": "47aa40b685f53a9f950089260b1b910a453e0793",
+  "source_tree": "1e4bfb8d9e0718c026b2073ad9a6a9eccfde2a78",
+  "source_blobs": {
+    "carr-library/src/carr_library/storage/__init__.py": "f8380a5f7750898a1db7db63ee46593e71f3bce7",
+    "carr-library/src/carr_library/citations/__init__.py": "a00545d13e55f1805be9088f3a5bbe2529e82985",
+    "carr-library/tests/packaging/test_source_wheel.py": "999cd5dcce2f18059f2c8d4fbe90b72d192a0a27",
+    "carr-library/tests/audio/test_local_setup_runtime.py": "e2669fb4f111e89e49fee9bbf4e9a394a22d8b96",
+    "carr-library/tests/security/test_owner_local_updates.py": "4abae228267403c4d490be1c7acfbea503cde5ce",
+    "carr-library/src/carr_library/audio/runtime.py": "7386090bc369da6e0218f6f89c23446c6575037f",
+    "carr-library/src/carr_library/security/owner_local_updates.py": "5c22c665f6941fb8310d183ea3940270b1ecdbdb",
+    "carr-library/src/carr_library/installation_lease.py": "6eafab267a7b90bc9baadb4cc452ea1eee0c21d8"
+  },
+  "run_id": 47025023082,
+  "job_id": 143975688406,
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47025023082/job/143975688406",
+  "source_job_conclusion": "success",
+  "runner_image": "ubuntu-24.04",
+  "runner_image_version": "20261129.29.1",
+  "python": "3.11.18",
+  "suites": [
+    {
+      "path": "tests/audio/test_local_setup_runtime.py",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.81,
+      "complete_summary": "2026-12-03T05:11:11.8208441Z PASS: tests/audio/test_local_setup_runtime.py: junit_passed=67, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81"
+    },
+    {
+      "path": "tests/packaging/test_source_wheel.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.68,
+      "complete_summary": "2026-12-03T05:11:11.8237793Z PASS: tests/packaging/test_source_wheel.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.68"
+    },
+    {
+      "path": "tests/security/test_owner_local_updates.py",
+      "passed": 69,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 20.75,
+      "complete_summary": "2026-12-03T05:11:24.7063948Z PASS: tests/security/test_owner_local_updates.py: junit_passed=69, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=20.75"
+    }
+  ],
+  "test_summary": {
+    "passed": 168,
+    "failed": 0,
+    "skipped": 0,
+    "complete_suites": 3,
+    "passed_suites": 3,
+    "failed_suites": 0,
+    "complete_summary": "2026-12-03T05:11:24.7074712Z Required suites complete: 3; passed=3; failed=0",
+    "counting": "168 is 67 + 32 + 69 test-case executions in three complete modules. The two embedded bootstrap children are part of an existing passing test and are not added as extra tests or distinct product features."
+  },
+  "built_wheel_bootstrap": {
+    "status": "PASS",
+    "test": "tests/packaging/test_source_wheel.py::test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads",
+    "complete_case_summary": "2026-12-03T05:11:11.8228505Z tests/packaging/test_source_wheel.py::test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads PASSED [ 81%]",
+    "helper": "_probe_setup_bootstrap_zip",
+    "build": "The real source-distribution/wheel test builds the tracked project and asserts both storage and citations package markers are present in the built wheel.",
+    "isolated_processes": [
+      {
+        "entry": "native",
+        "python_flags": [
+          "-I",
+          "-B",
+          "-S"
+        ],
+        "timeout_seconds": 30,
+        "helper_path": "packaging/setup_local_native.py::_application_path",
+        "status": "PASS"
+      },
+      {
+        "entry": "full-setup",
+        "python_flags": [
+          "-I",
+          "-B",
+          "-S"
+        ],
+        "timeout_seconds": 30,
+        "helper_path": "packaging/setup_local_install.py::_job_factory followed by packaging/setup_local_native.py::_application_path",
+        "status": "PASS"
+      }
+    ],
+    "import_boundary": "Each child begins with no carr_library module loaded; every application module imported by the tested closure must have a ZIP loader whose archive equals the exact built wheel. No installed-package or source-tree fallback is admitted. The temporary application-path context restores its previous sys.path.",
+    "required_imports": [
+      "carr_library.storage",
+      "carr_library.storage.revisions",
+      "carr_library.storage.research_schema",
+      "carr_library.storage.academic_schema",
+      "carr_library.citations",
+      "carr_library.citations.anchors",
+      "carr_library.security.updates",
+      "carr_library.native_runtime",
+      "carr_library.audio.windows_job",
+      "carr_library.audio.cleanup",
+      "carr_library.file_publication"
+    ],
+    "cancellation": "The real add_native_runtime.attach_runtime calls its supplied cancellation guard once, raises the real UpdateCancelled type before source access/publication, and leaves the selected output absent.",
+    "wheel_identity": {
+      "status": "PASS",
+      "comparison": "The parent computes SHA-256 before each isolated child and asserts byte-identical SHA-256 after it. The child also compares the real helper's wheel digest with hashlib.sha256 over the same wheel.",
+      "literal_digest_in_console": "NOT_EMITTED",
+      "limitation": "The passing assertion proves unchanged wheel bytes in this execution; this record does not invent a literal generated-wheel SHA-256 that the console did not emit."
+    }
+  },
+  "retained_audio_source_contracts": {
+    "status": "PASS",
+    "scenarios": [
+      "Immutable original setup receipt and exact runtime pins are retained across authenticated source transactions.",
+      "First rollback restores legacy A without upgrading its schema.",
+      "An interruption around terminal successor publication and ready-state writing recovers idempotently.",
+      "Only the exact health/bootstrap exception is admitted while ordinary launches remain blocked.",
+      "A second B-to-C update and rollback-to-B preserve the original A receipt and current successor binding.",
+      "Changed receipt, runtime, preparation or terminal proof is refused.",
+      "Windows path-case normalization preserves the exact selected audio receipt.",
+      "Distinct B and C target fixtures use one ephemeral signing root."
+    ],
+    "fixture_boundary": "These source tests use controlled payloads and fault injection. They do not establish execution of the installed Windows FFmpeg, native Windows protected-state backend, Unicode shortcut, or full native A-to-B-to-C product scenario."
+  },
+  "downstream_at_observation": {
+    "observed_at_utc": "2026-12-03T05:13:56Z",
+    "job_id": 144028180203,
+    "job_name": "installed-ocr-package",
+    "status": "queued",
+    "conclusion": null,
+    "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47025023082/job/144028180203"
+  },
+  "limitations": {
+    "actual_windows_owner_installation": "PENDING_SEPARATE_DOWNSTREAM_JOB",
+    "actual_windows_ffmpeg_update_rollback_and_recovery": "PENDING_SEPARATE_DOWNSTREAM_JOB",
+    "native_unicode_shortcut": "NOT_RUN_BY_THIS_SOURCE_JOB",
+    "actual_nvda": "NOT_RUN",
+    "physical_audio_or_listening_acceptance": "NOT_RUN",
+    "model_inference_and_quality": "NOT_RUN",
+    "later_composed_source_closure": "NOT_CLAIMED; later setup/runtime files differ from historical 47aa and need their own qualification."
+  },
+  "artifact": {
+    "id": 15687473010,
+    "name": "owner-audio-contracts-47aa40b685f53a9f950089260b1b910a453e0793",
+    "size_in_bytes": 5152,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15687473010",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15687473010/zip",
+    "expired": false,
+    "created_at": "2026-12-03T05:11:26Z",
+    "expires_at": "2026-12-10T05:11:24Z",
+    "updated_at": "2026-12-03T05:11:26Z",
+    "digest": "sha256:250624c9fbec4a1e5ed05f5b0d045661893aac7919666e8cc50f80a924cb1665",
+    "workflow_run": {
+      "id": 47025023082,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/fix-owner-audio-successor-20261203",
+      "head_sha": "47aa40b685f53a9f950089260b1b910a453e0793"
+    }
+  },
+  "artifact_verification": "The complete actual job console, exact source tree/test, job status and GitHub artifact metadata were read. The artifact ZIP bytes and enclosed XML were not independently downloaded and byte-audited by this record."
+}

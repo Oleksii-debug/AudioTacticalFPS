@@ -73,3 +73,16 @@
 `DONE` — [owner-setup source run 47017606407](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606407), job `143950929410`: чотири повні модулі, 110 PASS та окремо 12 subtests. [Квитанція](owner-setup-source-26e.json) виділяє справжній ізольований Windows JobProcess і не переносить його PASS на синтетичні native-composition байти, повний owner install, Unicode shortcut або пізніший source.
 
 Усі три записи прив'язані до точного 26e та прочитаних фактичних logs/metadata. ZIP bytes не пройшли окремого локального аудиту в цьому записі. Пізніший зведений пакет має власні gates.
+
+
+## Виконаний bootstrap wheel та source-контракти аудіо на 47aa
+
+`DONE` — точний [run 47025023082](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47025023082), source `47aa40b685f53a9f950089260b1b910a453e0793`, job `143975688406`: Linux Ubuntu 24.04, CPython 3.11.18; усі три повні модулі пройшли без помилок і пропусків. `test_local_setup_runtime.py` дав 67 PASS, `test_source_wheel.py` — 32, `test_owner_local_updates.py` — 69; разом **168 виконаних тестів**, без підрахунку повторів як незалежних функцій.
+
+У тесті справжньої збірки sdist/wheel виконано обидва окремі процеси `-I -B -S`: native bootstrap і full-setup job factory. Побудований wheel містив markers `storage` та `citations`; кожний завантажений application-модуль належав ZIP loader цього точного wheel, без установленої чи source-підстановки. Реальний attach guard викликав типізоване скасування до публікації. SHA-256 wheel до й після кожного процесу збігся; буквальне значення створеного wheel-хешу журнал не друкував, тому його не вигадано в записі. Два процеси входять до вже порахованого тесту збірки, а не додаються до 168.
+
+Source-сценарії збереження аудіо перевірили незмінну початкову квитанцію, перший відкат до A, ідемпотентне відновлення після переривання публікації перед/після ready, точний health/bootstrap виняток, другий перехід B→C і відкат до B, відмову після зміни доказів та нормалізацію регістру Windows-шляху. Це виконані source-транзакції з контрольованими payload і fault injection; вони не підміняють справжнє встановлене Windows-аудіоприймання.
+
+[Квитанція](setup-bootstrap-audio-source-47aa.json) містить кожний первинний підсумок, точні source blobs і metadata artifact `15687473010`: 5 152 байти, SHA-256 `250624c9fbec4a1e5ed05f5b0d045661893aac7919666e8cc50f80a924cb1665`. Прочитано повний фактичний log і metadata; окремий byte-audit ZIP не заявлено.
+
+Наступний Windows job `144028180203` на зафіксований момент `2026-12-03T05:13:56Z` стояв у черзі. Нативні owner install, FFmpeg A→B→C/rollback, Unicode shortcut і NVDA цим Linux-результатом не прийнято. Пізніший зведений source має змінені setup/runtime файли та власні gates; цей запис залишається прив'язаним до 47aa.
