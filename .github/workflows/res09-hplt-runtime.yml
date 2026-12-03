@@ -107,10 +107,13 @@ jobs:
           }
           & $basePython -I -B -X utf8 -c "import json, struct, sys; assert sys.implementation.name == 'cpython'; assert sys.version_info[:3] == (3,11,18); assert struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version, executable=sys.executable)))" | Tee-Object (Join-Path $evidence 'base-runtime.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')
+          # Use the fresh physical prefix directly. Windows venv redirectors
+          # launch another interpreter PID and cannot satisfy the strict owner check.
+          $controller = $basePython
+          & $controller -I -B -X utf8 -c "import pathlib,sys; assert sys.prefix == sys.base_prefix; assert pathlib.Path(sys.prefix).resolve() == pathlib.Path(sys.executable).resolve().parent"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }
-          $controller = Join-Path (Join-Path $stage 'environment') $relativePython
+          & $controller -I -B -X utf8 -m ensurepip --default-pip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "HPLT_SOURCE_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Install only exact third-party source and numeric-converter dependencies
         timeout-minutes: 12
@@ -141,9 +144,17 @@ jobs:
           $ErrorActionPreference = 'Stop'
           & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/ci_check.py --jobs 1 tests/packaging/test_res09_hplt_runtime_control.py 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'control-contracts.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prove actual owned interpreter PID before any model acquisition
+        id: pid_contracts
+        if: success() && steps.source_contracts.outcome == 'success' && steps.control_contracts.outcome == 'success'
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/check_res09_hplt_owned_python.py --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --work (Join-Path $env:RUNNER_TEMP 'res09-hplt-owned-python-check') --output (Join-Path $env:HPLT_SOURCE_EVIDENCE 'owned-python') 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'owned-python.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Acquire only the fixed public HPLT pair and run all80 actual translations
         id: model_runtime
-        if: success() && steps.source_contracts.outcome == 'success' && steps.control_contracts.outcome == 'success'
+        if: success() && steps.source_contracts.outcome == 'success' && steps.control_contracts.outcome == 'success' && steps.pid_contracts.outcome == 'success'
         timeout-minutes: 70
         run: |
           $ErrorActionPreference = 'Stop'

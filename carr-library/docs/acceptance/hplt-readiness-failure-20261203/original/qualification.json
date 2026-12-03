@@ -1,0 +1,150 @@
+{
+  "schema": "res09-hplt-source-qualification/1",
+  "status": "FAIL",
+  "source": {
+    "commit": "6bf52209ed942f98a3a2075b8ffe415fb5ae0d71",
+    "tree": "a89ccbec69a272915e0f4f071d798aba36b9a717",
+    "clean": true,
+    "application_installed": false,
+    "application_source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+    "base_product": "d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb"
+  },
+  "family": "hplt-v2-opus-en-uk-ct2-float32-1",
+  "conversion": "COMPLETE",
+  "application_path": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "holdout_quality": "NOT_REVIEWED",
+  "native_windows": "NOT_RUN",
+  "installed_runtime": "NOT_RUN",
+  "conversion_process": {
+    "command": [
+      "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_worker.py",
+      "convert",
+      "--assets",
+      "D:\\a\\_temp\\res09-hplt-owned-model-work\\assets",
+      "--conversion",
+      "D:\\a\\_temp\\res09-hplt-owned-model-work\\converted",
+      "--lock",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\packaging\\hplt-qualification\\source-lock.json"
+    ],
+    "pid": 6172,
+    "returncode": 0,
+    "seconds": 5.640999999999963,
+    "owned_family_settled": true,
+    "stdout": {
+      "bytes": 81,
+      "sha256": "79c2177d44a89a338b9304943736506643a4f2bbbf87545beecba5fbe23d196c"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "conversion_sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194",
+  "error": "ValueError: Readiness is not from this exact bound child.",
+  "loaded_product_origins": {
+    "carr_library.offline_policy": {
+      "path": "carr-library/src/carr_library/offline_policy.py",
+      "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+    },
+    "carr_library": {
+      "path": "carr-library/src/carr_library/__init__.py",
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+    },
+    "carr_library.assistant.models": {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+    },
+    "carr_library.assistant.planner": {
+      "path": "carr-library/src/carr_library/assistant/planner.py",
+      "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+    },
+    "carr_library.native_file_metadata": {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+    },
+    "carr_library.assistant.backup_receipt": {
+      "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+      "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+    },
+    "carr_library.assistant.local_tools": {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+    },
+    "carr_library.assistant.schedule_model": {
+      "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+      "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+    },
+    "carr_library.assistant.validation": {
+      "path": "carr-library/src/carr_library/assistant/validation.py",
+      "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+    },
+    "carr_library.ingest": {
+      "namespace": "carr-library/src/carr_library/ingest"
+    },
+    "carr_library.ingest.writer_guard": {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+    },
+    "carr_library.audio": {
+      "path": "carr-library/src/carr_library/audio/__init__.py",
+      "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+    },
+    "carr_library.audio.paths": {
+      "path": "carr-library/src/carr_library/audio/paths.py",
+      "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+    },
+    "carr_library.audio.jobs": {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha256": "c8369db261dd4cdd4ba868747e94e89e407d9e27609d6ddbf5edbde39ae3ffdb"
+    },
+    "carr_library.assistant.state": {
+      "path": "carr-library/src/carr_library/assistant/state.py",
+      "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+    },
+    "carr_library.assistant.service": {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+    },
+    "carr_library.assistant": {
+      "path": "carr-library/src/carr_library/assistant/__init__.py",
+      "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+    },
+    "carr_library.assistant.translation_qwen": {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "sha256": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce"
+    },
+    "carr_library.audio.capture_types": {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    "carr_library.audio.capture_process": {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "carr_library.audio.model_manifest": {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+    },
+    "carr_library.file_publication": {
+      "path": "carr-library/src/carr_library/file_publication.py",
+      "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+    },
+    "carr_library.installation_lease": {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+    },
+    "carr_library.audio.windows_job": {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  }
+}
