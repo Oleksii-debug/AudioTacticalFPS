@@ -136,6 +136,20 @@ write(job / 'job_status.json', status)
 if mode == 'signal_kill':
     import signal
     os.kill(os.getpid(), signal.SIGKILL)
+if mode == 'windows_terminate':
+    import ctypes
+    from ctypes import wintypes
+    assert os.name == 'nt'
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel.TerminateProcess.restype = wintypes.BOOL
+    # Deliberately stop only this synthetic child with a private DWORD code.
+    # This exercises actual native exit observation, not a guessed crash cause.
+    if not kernel.TerminateProcess(kernel.GetCurrentProcess(), 0xE0000042):
+        raise ctypes.WinError(ctypes.get_last_error())
+    raise AssertionError('The synthetic native termination unexpectedly returned.')
 if mode == 'diagnostic_limit':
     sys.stderr.write('SYNTHETIC-CHILD-OUTPUT-NOT-FOR-RETENTION\n' * 8192)
     sys.stderr.flush()

@@ -210,7 +210,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      - name: Require every platform-applicable terminal diagnostic contract
+      - name: Require all 27 terminal diagnostic contracts on Windows and Linux
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
           set -euo pipefail
@@ -228,36 +228,31 @@ jobs:
           profile_source = r'''
           import collections, json
           class RequiredTerminalProfile:
-              signal_node = ("tests/test_transcription_terminal_diagnostics.py::"
-                             "test_observed_signal_exit_survives_restart_archive")
+              abrupt_node = ("tests/test_transcription_terminal_diagnostics.py::"
+                             "test_observed_abrupt_native_exit_survives_restart_archive")
               def __init__(self):
-                  self.windows = sys.platform == "win32"
-                  self.required = 26 if self.windows else 27
+                  self.required = 27
                   self.selected, self.passed = set(), set()
                   self.deselected = []
                   self.invalid = False
               @pytest.hookimpl(trylast=True)
               def pytest_collection_modifyitems(self, config, items):
-                  signal_items = [item for item in items if item.nodeid == self.signal_node]
-                  if len(signal_items) != 1:
-                      raise pytest.UsageError("The exact POSIX signal node must be present once.")
-                  removed = signal_items if self.windows else []
-                  if self.windows:
-                      items[:] = [item for item in items if item.nodeid != self.signal_node]
+                  abrupt_items = [item for item in items if item.nodeid == self.abrupt_node]
+                  if len(abrupt_items) != 1:
+                      raise pytest.UsageError("The exact native abrupt-exit node must be present once.")
                   counts = collections.Counter(item.path.name for item in items)
                   expected = {"test_transcription_terminal_diagnostics.py": self.required}
                   if counts != expected:
-                      raise pytest.UsageError("Every declared platform-applicable terminal case is required: " + repr(counts))
+                      raise pytest.UsageError("Every declared terminal case is required on both platforms: " + repr(counts))
                   self.selected = {item.nodeid for item in items}
                   if len(self.selected) != self.required:
                       raise pytest.UsageError("Required terminal node identities must be unique.")
-                  if removed:
-                      config.hook.pytest_deselected(items=removed)
                   print("DECLARED_TERMINAL_PLATFORM_SELECTION " + json.dumps({
                       "platform": sys.platform,
-                      "excluded_nodeids": [item.nodeid for item in removed],
-                      "reason": ("POSIX SIGKILL exit observation; unchanged test remains mandatory on POSIX."
-                                 if self.windows else "The POSIX SIGKILL exit observation is mandatory."),
+                      "excluded_nodeids": [],
+                      "reason": ("Actual owned-child TerminateProcess exit observation is mandatory."
+                                 if sys.platform == "win32" else
+                                 "Actual owned-child POSIX SIGKILL exit observation is mandatory."),
                       "selected_cases": len(items), "modules": expected}, sort_keys=True), flush=True)
               def pytest_deselected(self, items):
                   self.deselected.extend(item.nodeid for item in items)
@@ -267,8 +262,7 @@ jobs:
                   if report.when == "call" and report.passed:
                       self.passed.add(report.nodeid)
               def complete(self):
-                  excluded = [self.signal_node] if self.windows else []
-                  return (not self.invalid and self.deselected == excluded
+                  return (not self.invalid and not self.deselected
                           and len(self.selected) == self.required and self.passed == self.selected)
           profile = RequiredTerminalProfile()
           '''
