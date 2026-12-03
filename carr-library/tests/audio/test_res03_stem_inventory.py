@@ -214,3 +214,36 @@ def test_current_receipt_no_stems_has_empty_map(tmp_path):
     result.pop('stem_labels')
     _write(tmp_path, result)
     assert _verify(tmp_path, plan) is None
+
+
+
+@pytest.mark.parametrize('script,labels', [x for x in IDENTITY_CASES if len(x[1]) >= 2])
+@pytest.mark.parametrize('mutation', ['valid', 'source', 'plan', 'kind', 'swap', 'missing', 'legacy'])
+def test_receipt_provenance_and_stem_identity_jointly(tmp_path, script, labels, mutation):
+    """Correct bytes and one valid identity must not bypass the other authority."""
+    from carr_library.audio.models import digest
+
+    plan = _plan(script)
+    result = _receipt(tmp_path, plan, len(labels))
+    result.update(source_sha256=plan.source_sha256, plan_sha256=digest(plan.to_dict()),
+                  input_kind=plan.input_kind,
+                  stem_labels=dict(zip(result['stem_names'], labels)))
+    names = result['stem_names']
+    if mutation == 'source':
+        result['source_sha256'] = '0' * 64
+    elif mutation == 'plan':
+        result['plan_sha256'] = '0' * 64
+    elif mutation == 'kind':
+        result['input_kind'] = 'unrelated'
+    elif mutation == 'swap':
+        result['stem_labels'][names[0]], result['stem_labels'][names[1]] = labels[1], labels[0]
+    elif mutation == 'missing':
+        result.pop('stem_labels')
+    elif mutation == 'legacy':
+        for field in ('source_sha256', 'plan_sha256', 'input_kind', 'stem_labels'):
+            result.pop(field)
+    _write(tmp_path, result)
+    before = {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+    actual = _verify(tmp_path, plan)
+    assert {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()} == before
+    assert actual == (result if mutation in ('valid', 'legacy') else None)

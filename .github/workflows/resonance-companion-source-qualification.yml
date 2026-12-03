@@ -146,6 +146,13 @@ jobs:
             tests/audio/test_res01_omnivoice_acceptance_probe.py \
             tests/audio/test_res01_omnivoice_final_admission.py \
             tests/audio/test_res01_omnivoice_reference_abi.py \
+            tests/audio/test_omnivoice_cpu_qualification.py \
+            tests/packaging/test_transcription_package_gui_probe.py \
+            tests/audio/test_publication.py \
+            tests/audio/test_res03_marker_receipt.py \
+            tests/audio/test_res03_marker_receipt_integration.py \
+            tests/audio/test_res03_receipt_provenance.py \
+            tests/audio/test_res03_stem_inventory.py \
             | tee ci-results/companion/required-source.txt
       - name: Require the existing explicitly admitted local provider transports
         run: |
@@ -176,6 +183,11 @@ jobs:
             tests/audio/test_omnivoice_cpu_profile.py \
             tests/test_local_transcription_setup.py \
             tests/ui/test_omnivoice_cpu_dialog.py \
+            tests/audio/test_publication.py \
+            tests/audio/test_res03_marker_receipt.py \
+            tests/audio/test_res03_marker_receipt_integration.py \
+            tests/audio/test_res03_receipt_provenance.py \
+            tests/audio/test_res03_stem_inventory.py \
             | tee ci-results/companion/required-installed.txt
           git diff --exit-code
       - name: Retain bounded first-party qualification text
