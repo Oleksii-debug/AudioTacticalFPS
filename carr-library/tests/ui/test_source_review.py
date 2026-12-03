@@ -471,7 +471,7 @@ def test_revocation_dialog_has_no_default_and_cancel_keeps_review(pdf_case):
     session(pdf_case).approve('Synthetic reviewer', confirmed=True)
     frame, panel = frame_for(pdf_case)
     wx = fake_wx()
-    native = SimpleNamespace(ShowModal=lambda: wx.ID_NO, Destroy=Mock())
+    native = SimpleNamespace(ShowModal=lambda: wx.ID_NO, Destroy=Mock(), SetYesNoLabels=Mock())
     wx.MessageDialog = Mock(return_value=native)
     SourceReviewActions(frame, wx).revoke()
     assert wx.MessageDialog.call_args.args[-1] & wx.NO_DEFAULT
@@ -486,7 +486,7 @@ def test_native_revocation_action_can_withdraw_after_original_disappears(pdf_cas
     pdf_case.app.assets.resolve(pdf_case.imported['asset']).unlink()
     frame, panel = frame_for(pdf_case)
     wx = fake_wx()
-    native = SimpleNamespace(ShowModal=lambda: wx.ID_YES, Destroy=Mock())
+    native = SimpleNamespace(ShowModal=lambda: wx.ID_YES, Destroy=Mock(), SetYesNoLabels=Mock())
     wx.MessageDialog = Mock(return_value=native)
     SourceReviewActions(frame, wx).revoke()
     _, operation, complete = frame.run_job.call_args.args
