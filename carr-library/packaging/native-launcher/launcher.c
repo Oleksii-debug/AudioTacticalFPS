@@ -270,6 +270,9 @@ static int run(void) {
                 !rl_join(scratch, CAP, root, L"models\\minilm-manifest.json") || !rl_arg(command, CAP, &used, scratch))
                 return fail(RL_PATH_ERROR, L"The local model paths exceed the Windows limit.");
         }
+        /* The normal Windows desktop opens in Ukrainian; diagnostic modes retain their fixed arguments. */
+        if (mode == 0 && (!rl_arg(command, CAP, &used, L"--ui-language") ||
+                          !rl_arg(command, CAP, &used, L"uk"))) return RL_PATH_ERROR;
         if (mode == 1 && !rl_arg(command, CAP, &used, L"--self-test")) return RL_PATH_ERROR;
     }
     if (!run_child(python, 0, &exit_code))
