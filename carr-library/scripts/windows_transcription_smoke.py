@@ -10,14 +10,71 @@ from copy import deepcopy
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
-from time import monotonic
+from time import monotonic, sleep
 from types import SimpleNamespace
 import traceback
 
 
-def run_native(*, source=False):
+def _read_native_provider_names(app, targets, *, timeout=10):
+    """Run the unchanged UIA/MSAA client while its target's wx loop can reply."""
+    client = Path(__file__).resolve().parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
+    with TemporaryDirectory(prefix='res07-speaker-providers-') as directory:
+        output, error = Path(directory) / 'names.json', Path(directory) / 'error.txt'
+        with output.open('w', encoding='utf-8') as out, error.open('w', encoding='utf-8') as err:
+            # Explicit UTF-8 also works with the embedded Python ._pth isolation,
+            # which may ignore PYTHONUTF8 for redirected Ukrainian output.
+            process = subprocess.Popen([sys.executable, '-I', '-X', 'utf8', '-B', str(client),
+                '--client', json.dumps(targets, ensure_ascii=True)], stdout=out, stderr=err)
+            try:
+                deadline = monotonic() + timeout
+                while process.poll() is None and monotonic() < deadline:
+                    app.Yield()
+                    sleep(.01)
+                if process.poll() is None:
+                    raise TimeoutError('Speaker native-name observation exceeded its deadline.')
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=5)
+        if process.returncode:
+            raise RuntimeError(f'Native-name client exit {process.returncode}: '
+                               + error.read_text(encoding='utf-8'))
+        response = json.loads(output.read_text(encoding='utf-8'))
+    if type(response.get('client_pid')) is not int or response['client_pid'] == os.getpid():
+        raise AssertionError('Native-name observation requires an independent Windows client.')
+    return response['rows']
+
+
+def _observe_speaker_native_names(app, view, language, records):
+    """Reuse the owned cross-process UIA/MSAA client; wx names are not evidence."""
+    captions = (('Перевірена модель мовців', 'Стан розрізнення мовців')
+                if language == 'uk' else ('Reviewed speaker model', 'Speaker detection status'))
+    targets = [dict(language=language, control=key, hwnd=int(getattr(view, key).GetHandle()),
+                    expected_name=caption)
+               for key, caption in zip(('details', 'status'), captions)]
+    if not all(target['hwnd'] for target in targets):
+        raise AssertionError('Speaker accessibility observation requires actual native HWNDs.')
+    rows = _read_native_provider_names(app, targets, timeout=10)
+    records.extend(rows)  # Retain actual returned values even if a name is wrong.
+    print('OBSERVED: speaker UIA/MSAA names ' + json.dumps(rows, ensure_ascii=True), flush=True)
+    if len(rows) != len(targets):
+        raise AssertionError('Speaker accessibility observation returned incomplete control rows.')
+    for target, row in zip(targets, rows):
+        if any(row.get(key) != target[key] for key in ('language', 'control', 'hwnd', 'expected_name')):
+            raise AssertionError('Speaker accessibility observation belongs to another control.')
+        for provider in ('uia', 'msaa'):
+            observed = row.get(provider, {})
+            if observed.get('result') != 'OBSERVED' or observed.get('name') != target['expected_name']:
+                raise AssertionError(f"{language} {target['control']} {provider} native name: "
+                                     + json.dumps(observed, ensure_ascii=False))
+    return rows
+
+
+def run_native(*, source=False, native_names=None):
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     import wx
@@ -29,6 +86,8 @@ def run_native(*, source=False):
     from carr_library.transcription_receipt import validate_settings
 
     checks, errors, timers = [], [], []
+    if native_names is None:
+        native_names = []
     settled = Event()
     def watchdog():
         if not settled.wait(75):
@@ -721,8 +780,26 @@ def run_native(*, source=False):
                     view.close()
 
             def speaker_ready(view):
+                nonlocal speaker_deadline
                 speaker_state['view'] = view
-                schedule_speaker()
+                try:
+                    # The two successful language flows also read the native
+                    # provider names. The cancellation flow stays unchanged.
+                    if not cancel:
+                        rows = _observe_speaker_native_names(app, view, language, native_names)
+                        for row in rows:
+                            for provider in ('uia', 'msaa'):
+                                check(language + ' speaker ' + row['control'] + ' exact ' + provider + ' name',
+                                      row[provider]['name'] == row['expected_name'])
+                    # Provider observation has its own ten-second bound. Keep
+                    # the original eight-second service/lifecycle deadline.
+                    speaker_deadline = monotonic() + 8
+                    schedule_speaker()
+                except Exception:
+                    errors.append(traceback.format_exc())
+                    release.set()
+                    view.session.cancel.set()
+                    view.close()
 
             speaker_service.inspect_runtime, speaker_service.diarize_project = inspect_model, detect
             try:
@@ -780,6 +857,7 @@ def run_native(*, source=False):
             app.ProcessPendingEvents()
             settled.set()
     return dict(status='PASS', checks=checks, inference='NOT_RUN', nvda='NOT_RUN',
+                native_accessibility=dict(method='cross-process UIA and MSAA', rows=native_names),
                 mode='source' if source else 'installed',
                 scope='Actual English and Ukrainian Windows transcription, timed-subtitle and local-speaker controls and lifecycle with public synthetic fixtures.')
 
@@ -793,14 +871,16 @@ def main():
     if not options.native or os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Actual Windows native mode is required.'}))
         return 77
+    native_names = []
     try:
-        result = run_native(source=options.source)
+        result = run_native(source=options.source, native_names=native_names)
     except Exception:
-        result = {'status': 'FAIL', 'error': traceback.format_exc(), 'inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}
+        result = {'status': 'FAIL', 'error': traceback.format_exc(), 'inference': 'NOT_RUN', 'nvda': 'NOT_RUN',
+                  'native_accessibility': {'method': 'cross-process UIA and MSAA', 'rows': native_names}}
     if options.output is not None:
         options.output.parent.mkdir(parents=True, exist_ok=True)
         options.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(result, ensure_ascii=False), flush=True)
+    print(json.dumps(result, ensure_ascii=True), flush=True)
     return 0 if result['status'] == 'PASS' else 1
 
 
