@@ -578,7 +578,7 @@ def qualify(args):
     require(sys.platform == 'win32' and sys.maxsize > 2**32 and sys.version_info[:3] == (3, 11, 18),
             'Use the pinned Windows x64 CPython 3.11.18 controller.')
     admitted = binding(args.product, args.control_commit)
-    check = models._budget(5400, lambda: False)
+    check = models._budget(3600, lambda: False)
     work = producer.new_directory(args.work, (admitted.product, admitted.control))
     output = producer.new_directory(args.output, (admitted.product, admitted.control, work))
     report = dict(schema=1, status='FAIL', kind='res02-fixed-cpu-inference-qualification',

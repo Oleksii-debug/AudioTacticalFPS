@@ -112,6 +112,29 @@ class SourceAndSelectionTests(TempCase):
                         probe.qualify(SimpleNamespace(accept_personal_noncommercial_public=selected))
                 admitted.assert_not_called()
 
+        # Reach the real model budget before the first filesystem side effect.
+        # The original 5400-second caller failed here against its fixed 3600 cap.
+        class FirstDirectory(RuntimeError):
+            pass
+        boundary = FirstDirectory('Reached first directory after actual budget admission.')
+        source = SimpleNamespace(product=self.root / 'product', control=self.root / 'control')
+        args = SimpleNamespace(accept_personal_noncommercial_public=True,
+            product=source.product, control_commit='a' * 40,
+            work=self.root / 'work', output=self.root / 'output')
+        with patch.object(probe.sys, 'platform', 'win32'), patch.object(
+                probe.sys, 'version_info', (3, 11, 18)), patch.object(
+                probe.sys, 'maxsize', 2**63 - 1), patch.object(
+                probe, 'binding', return_value=source), patch.object(
+                probe.models, '_budget', wraps=probe.models._budget) as budget, patch.object(
+                probe.producer, 'new_directory', side_effect=boundary) as directory:
+            with self.assertRaises(FirstDirectory) as caught:
+                probe.qualify(args)
+        self.assertIs(caught.exception, boundary)
+        self.assertEqual(budget.call_count, 1)
+        self.assertEqual(budget.call_args.args[0], 3600)
+        directory.assert_called_once_with(args.work, (source.product, source.control))
+        self.assertFalse(args.work.exists() or args.output.exists())
+
     def test_run_must_be_the_literal_successful_original_attempt(self):
         self.assertEqual(probe.validate_run(original_run())['status'], 'completed')
         for key, value in (('head_sha', '0' * 40), ('run_attempt', 2),
