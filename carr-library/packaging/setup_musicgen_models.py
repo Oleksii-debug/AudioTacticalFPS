@@ -98,7 +98,7 @@ def _windows():
 
 
 def _inventory(root, expected, cancelled):
-    actual = model_manifest._complete_inventory(root, root / ".unused-manifest-name", cancelled=cancelled)
+    actual = model_manifest._complete_inventory(root, root.parent / ".resonance-no-manifest-exclusion", cancelled=cancelled)
     if actual != set(expected):
         raise ValueError("The code companion contains missing or unlisted files.")
 

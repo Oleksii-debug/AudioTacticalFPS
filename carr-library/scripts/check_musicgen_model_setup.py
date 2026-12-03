@@ -289,6 +289,12 @@ class SmallOfflineSetupTests(unittest.TestCase):
             self.prepare()
         self.no_stage_or_final()
 
+    def test_previous_in_tree_sentinel_cannot_hide_unlisted_input(self):
+        write(self.code / ".unused-manifest-name", b"unlisted synthetic file\n")
+        with self.assertRaisesRegex(ValueError, "unlisted"):
+            self.prepare()
+        self.no_stage_or_final()
+
     def test_full_pesq_or_modified_source_profile_is_not_the_reviewed_inference_profile(self):
         for field, value in (("omitted_requirements", []), ("package_source_modified", True)):
             with self.subTest(field=field):
