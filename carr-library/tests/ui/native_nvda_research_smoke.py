@@ -181,6 +181,11 @@ def main():
         import carr_library.ui.academic_library_dialog as academic_module
         import carr_library.ui.word_citations_dialog as word_module
         import carr_library.ui.ocr_model_manager as ocr_module
+        import carr_library.ui.search_panel as search_panel_module
+        import carr_library.ui.evidence_panel as evidence_module
+        import carr_library.ui.research_actions as research_module
+        import carr_library.ui.reading_desk as reader_module
+        import carr_library.ui.audio_studio as studio_module
         from carr_library.citations.bibliography_workbench import BibliographyWorkbench, StylePreview
         from carr_library.extract.ocr_model_store import OcrModelStore
         from carr_library.application import LibraryApp
@@ -188,7 +193,8 @@ def main():
 
         checkout = Path(__file__).resolve().parents[2]
         modules = (app_module, desktop_module, federated_module, checked_module,
-                   academic_module, word_module, ocr_module)
+                   academic_module, word_module, ocr_module, search_panel_module,
+                   evidence_module, research_module, reader_module, studio_module)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
         if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
@@ -403,6 +409,29 @@ def main():
                               for row in speech_since(phase)))
                 check(key + " selection returns to its original unchecked state",
                       tuple(control.GetCheckedItems()) == ())
+                if key == "ocr_models":
+                    for attribute, caption in (
+                            ("summary", "Selected models and disk-size estimate"),
+                            ("details", "Selected model details and verified catalogue identity"),
+                            ("source", "Offline model source folder"),
+                            ("status", "OCR model installation status and errors")):
+                        field = getattr(dialog, attribute)
+                        phase = key + "_" + attribute
+                        mark(phase)
+                        for _ in range(20):
+                            if wx.Window.FindFocus() == field:
+                                break
+                            previous = wx.Window.FindFocus()
+                            press(wx.WXK_TAB)
+                            yield from wait(lambda: wx.Window.FindFocus() != previous,
+                                            phase + " native Tab delivery", 3)
+                        check(phase + " is a keyboard-reachable read-only field",
+                              wx.Window.FindFocus() == field and not field.IsEditable())
+                        yield from speech(phase, [caption], phase + " field name")
+                        check(phase + " has its exact NVDA edit-field name",
+                              any(row["focus"]["role"] == "EDITABLETEXT"
+                                  and row["focus"]["name"] == caption
+                                  for row in speech_since(phase)))
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: state[key + "_closed"], key + " native Escape")
                 check(key + " closes without an operation or approval",
@@ -496,6 +525,10 @@ def main():
                 reader = next(child for child in context.GetChildren() if isinstance(child, wx.TextCtrl))
                 yield from wait(lambda: wx.Window.FindFocus() == reader, "context reading focus")
                 yield from speech("context", [captions["context"]], "original context window")
+                check("NVDA names the actual original context reader exactly",
+                      any(row["focus"]["role"] == "EDITABLETEXT"
+                          and row["focus"]["name"] == captions["context"]
+                          for row in speech_since("context")))
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
                 mark("context_text")
                 press(ord("A"), wx.MOD_CONTROL)
@@ -537,7 +570,12 @@ def main():
                 check("source bytes and saved evidence remain exact",
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
-                yield from speech("close", [DRAFT], "original unsaved research note")
+                yield from speech("close", ["Research note (editable)", DRAFT],
+                                  "original unsaved research note")
+                check("NVDA names the actual editable research note exactly",
+                      any(row["focus"]["role"] == "EDITABLETEXT"
+                          and row["focus"]["name"] == "Research note (editable)"
+                          for row in speech_since("close")))
                 _, _, import_dialog, _, _, _ = academic_module._native_types()
                 import_preview = academic.preview(json.dumps([{
                     "type": "document", "title": "NVDA import preview source",

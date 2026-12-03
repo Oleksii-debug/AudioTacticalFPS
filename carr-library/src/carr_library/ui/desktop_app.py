@@ -74,6 +74,7 @@ def show_text(parent, title, text):
     dialog = wx.Dialog(parent, title=title, size=(800, 600))
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label=title.replace('&', '&&')), 0, wx.ALL, 8)
         reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
@@ -129,48 +130,55 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.filters = {}
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=4)
         form.AddGrowableCol(1)
+        scope_controls = []
+
+        def field(label, factory, **kwargs):
+            label = caption(label)
+            static = wx.StaticText(self, label=label)
+            form.Add(static)
+            control = factory(self, **kwargs)
+            control.SetName(label)
+            form.Add(control, 0, wx.EXPAND)
+            scope_controls.extend((static, control))
+            return control
+
         self.collection_ids = [None]
-        self.collection = wx.Choice(self, choices=[caption('All books in this library')])
+        self.collection = field('Search collection', wx.Choice,
+                                choices=[caption('All books in this library')])
         for identity, name in frame.library.collections(services.workspace):
             self.collection_ids.append(identity)
             self.collection.Append(caption('Collection: {name}', name=name))
         self.collection.SetSelection(0)
-        self.collection.SetName(caption('Search collection'))
-        form.Add(wx.StaticText(self, label=caption('Search collection')))
-        form.Add(self.collection, 0, wx.EXPAND)
         for key, label in [('author', 'Author contains'), ('title', 'Title contains'),
                            ('language', 'Language code'), ('edition', 'Edition')]:
-            control = wx.TextCtrl(self)
-            control.SetName(caption(label))
-            self.filters[key] = control
-            form.Add(wx.StaticText(self, label=caption(label)))
-            form.Add(control, 0, wx.EXPAND)
-        form.Add(wx.StaticText(self, label=caption('Selected edition for search')))
-        self.edition_scope = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.edition_scope.SetName(caption('Selected edition for search'))
+            self.filters[key] = field(label, wx.TextCtrl)
+        self.edition_scope = field('Selected edition for search', wx.TextCtrl,
+                                   style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.edition_scope.SetMinSize((-1, 62))
-        form.Add(self.edition_scope, 0, wx.EXPAND)
-        form.Add(wx.StaticText(self, label=caption('Edition search filter')))
+        clear_label = wx.StaticText(self, label=caption('Edition search filter'))
+        form.Add(clear_label)
         self.clear_edition = wx.Button(self, label=caption('Clear selected edition'))
         self.clear_edition.SetName(caption('Clear selected edition'))
         self.clear_edition.Bind(wx.EVT_BUTTON, self.clear_selected_edition)
         form.Add(self.clear_edition, 0, wx.EXPAND)
+        scope_controls.extend((clear_label, self.clear_edition))
         self._update_edition_scope()
         self.GetSizer().Insert(0, form, 0, wx.EXPAND | wx.ALL, 4)
-        self.collection.MoveBeforeInTabOrder(self.query)
-        previous = self.collection
-        for control in self.filters.values():
+        # Keep each label adjacent to its field when moving the scope form in
+        # front of the inherited search controls in native sibling/tab order.
+        query_label = self.field_labels['Search words or phrase']
+        scope_controls[0].MoveBeforeInTabOrder(query_label)
+        previous = scope_controls[0]
+        for control in (*scope_controls[1:], query_label, self.query):
             control.MoveAfterInTabOrder(previous)
             previous = control
-        self.edition_scope.MoveAfterInTabOrder(previous)
-        self.clear_edition.MoveAfterInTabOrder(self.edition_scope)
-        self.query.MoveAfterInTabOrder(self.clear_edition)
         self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))
         self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))
         self.advanced_builder.Bind(wx.EVT_BUTTON, self.on_build_query)
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
-        self.retrieval.MoveAfterInTabOrder(self.advanced_builder)
+        self.field_labels['Search mode'].MoveAfterInTabOrder(self.advanced_builder)
+        self.retrieval.MoveAfterInTabOrder(self.field_labels['Search mode'])
         save = wx.Button(self, label=caption('Save selected quotation to &topic'))
         save.SetName(search_accessible_name(caption('Save selected quotation to &topic')))
         save.Bind(wx.EVT_BUTTON, self.save_selected)

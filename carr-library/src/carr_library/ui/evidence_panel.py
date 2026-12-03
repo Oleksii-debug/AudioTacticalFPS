@@ -12,25 +12,26 @@ class EvidencePanel(wx.Panel):
         self.workspace, self.topic, self.transaction = workspace, topic, transaction
         self.rows = ()
         self.displayed = None
-        self.items = wx.ListBox(self, style=wx.LB_SINGLE)
-        self.items.SetName('Saved evidence')
-        self.page_choice = wx.Choice(self)
-        self.page_choice.SetName('Evidence source page or segment')
-        self.quote = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.citation = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.note = wx.TextCtrl(self, style=wx.TE_MULTILINE)
-        self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(self.items, 1, wx.EXPAND)
-        layout.Add(wx.StaticText(self, label='Evidence source page or segment'))
-        layout.Add(self.page_choice, 0, wx.EXPAND)
-        for label, control in [('Exact quotation (read only)', self.quote),
-                               ('Source citation (read only)', self.citation),
-                               ('Research note (editable)', self.note),
-                               ('Evidence operation status', self.status)]:
-            control.SetName(label)
+
+        def field(label, factory, *, proportion=1, **kwargs):
+            # Create each label before its field so Windows exposes the name.
             layout.Add(wx.StaticText(self, label=label))
-            layout.Add(control, 1 if control is not self.status else 0, wx.EXPAND)
+            control = factory(self, **kwargs)
+            control.SetName(label)
+            layout.Add(control, proportion, wx.EXPAND)
+            return control
+
+        self.items = field('Saved evidence', wx.ListBox, style=wx.LB_SINGLE)
+        self.page_choice = field('Evidence source page or segment', wx.Choice, proportion=0)
+        self.quote = field('Exact quotation (read only)', wx.TextCtrl,
+                           style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.citation = field('Source citation (read only)', wx.TextCtrl,
+                              style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.note = field('Research note (editable)', wx.TextCtrl, style=wx.TE_MULTILINE)
+        self.status = field('Evidence operation status', wx.TextCtrl, proportion=0,
+                            style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.status.SetMinSize((-1, 48))
         for label, handler in [('Save note', self.save_note),
                                ('Refresh evidence (discard unsaved note)', self.refresh)]:
             button = wx.Button(self, label=label)

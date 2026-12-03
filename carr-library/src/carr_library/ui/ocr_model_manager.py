@@ -368,12 +368,12 @@ def create_ocr_model_manager(parent, store=None, *, catalogue=None, executor=Non
                 layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
                 return control
 
-            self.profile = labelled('&Profile', wx.Choice, choices=[label for _, label in PROFILES])
+            self.profile = labelled('OCR model &profile', wx.Choice, choices=[label for _, label in PROFILES])
             self.profile.SetName('OCR model profile')
-            self.search = labelled('&Find models', wx.TextCtrl)
+            self.search = labelled('&Find OCR models by language, script or identifier', wx.TextCtrl)
             self.search.SetName('Find OCR models by language, script or identifier')
             self.search.SetMaxLength(200)
-            self.entries = labelled('&Models to install', wx.CheckListBox, choices=[], proportion=1)
+            self.entries = labelled('OCR &models; Space selects or clears a model', wx.CheckListBox, choices=[], proportion=1)
             self.entries.SetName('OCR models; Space selects or clears a model')
             self.entries.SetMinSize((-1, 140))
 
@@ -384,25 +384,26 @@ def create_ocr_model_manager(parent, store=None, *, catalogue=None, executor=Non
             for button in (self.select_button, self.clear_button, self.refresh_button):
                 selection_buttons.Add(button, 0, wx.ALL, 4)
             layout.Add(selection_buttons, 0, wx.LEFT, 4)
-            self.summary = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
+            self.summary = labelled('Selected models and disk-size estimate', wx.TextCtrl,
+                                    style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.summary.SetName('Selected models and disk-size estimate')
             self.summary.SetMinSize((-1, 48))
-            layout.Add(self.summary, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.details = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
+            self.details = labelled('Selected model details and verified catalogue identity', wx.TextCtrl,
+                                    style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.details.SetName('Selected model details and verified catalogue identity')
             self.details.SetMinSize((-1, 100))
-            layout.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.source = labelled('Offline source folder', wx.TextCtrl, style=wx.TE_READONLY)
+            self.source = labelled('Offline model source folder', wx.TextCtrl,
+                                  style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.source.SetName('Offline model source folder')
+            self.source.SetMinSize((-1, 48))
             self.choose_button = wx.Button(self, label='Choose &source folder…')
             layout.Add(self.choose_button, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-            self.progress = wx.Gauge(self, range=1000)
+            self.progress = labelled('Current model copy progress', wx.Gauge, range=1000)
             self.progress.SetName('Current model copy progress')
-            layout.Add(self.progress, 0, wx.EXPAND | wx.ALL, 8)
-            self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
+            self.status = labelled('OCR model installation status and errors', wx.TextCtrl,
+                                   style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.status.SetName('OCR model installation status and errors')
             self.status.SetMinSize((-1, 64))
-            layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
             self.install_button = wx.Button(self, label='&Install selected')
             self.cancel_button = wx.Button(self, label='Cancel &operation')
