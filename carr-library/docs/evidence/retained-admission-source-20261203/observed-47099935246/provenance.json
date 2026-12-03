@@ -1,0 +1,92 @@
+{
+  "schema": "res11-retained-admission-source-evidence/1",
+  "scope": "Actual completed Windows source-only paired reproduction and correction.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control_commit": "c2a285e78c8abd454fd716c3673c1cb31d5bcc26",
+  "workflow_run_id": 47099935246,
+  "job_id": 144230719269,
+  "job_conclusion": "success",
+  "completed_at": "2026-12-03T12:11:44Z",
+  "raw_job_log_path": "job-144230719269.log",
+  "raw_job_log_character_count": 136998,
+  "emitted_receipts": [
+    "baseline.json",
+    "fixed-a.json",
+    "fixed-b.json",
+    "final.json"
+  ],
+  "receipt_representation": "Each JSON file preserves exactly the emitted JSON object text from the primary decoded job log, with one final newline.",
+  "receiver_contracts": {
+    "complete_unittest_cases": 13,
+    "result": "OK"
+  },
+  "actual_baseline": {
+    "source": {
+      "commit": "025a8c04b454a5b66e383884fed3b39f4d48d74d",
+      "tree": "e00af90d7b70b21f1c005a0e5dd9d09452817330",
+      "source_tree": "d381bbcd701684cfc287d2328245109f2c7318fa"
+    },
+    "actual_pytest_exit": 1,
+    "actual_tests": 1,
+    "actual_failures": 1,
+    "status": "REPRODUCED",
+    "cause": "PermissionError at the real byte-zero EOF read of the empty runtime/resources/.admission.lock while both genuine owners remain held.",
+    "original_failure_preserved": true
+  },
+  "fixed_a": {
+    "source": {
+      "commit": "091a38bcb776c616e1f734a9064315ec19b1dd8d",
+      "tree": "dbdca6b4d9a465778f9aa43f446783ce6f3eb760",
+      "source_tree": "b4e5abbcb8ec9475c9dcfef2916989211406c3c4"
+    },
+    "totals": {
+      "modules": 2,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "fixed_b": {
+    "source": {
+      "commit": "b70834a5330a77b69118d55c3f4cf22053636179",
+      "tree": "1c3e3a9c48362dc22d3172fd629bace343385b62",
+      "source_tree": "8d62a5e54f7cded88d4e8e7de5b66570800d7a24"
+    },
+    "totals": {
+      "modules": 2,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "actual_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "application_distribution": "ABSENT",
+  "target_runtime_interpreter": "NOT_QUALIFIED",
+  "original_failed_run": 47094845597,
+  "original_failed_run_scope": "Its overall FAIL and original receipts remain unchanged in separate observed-47094845597 evidence. This new run establishes its own exact c2a result.",
+  "artifact_metadata": {
+    "id": 15716686345,
+    "node_id": "MDg6QXJ0aWZhY3QxNTcxNjY4NjM0NQ==",
+    "name": "retained-admission-source-windows-47099935246-1",
+    "size_in_bytes": 16293,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15716686345",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15716686345/zip",
+    "expired": false,
+    "digest": "sha256:b457822913c44321c8472745e81bd9ec5e3d5c12191b31cd3d95154a634ae4c2",
+    "created_at": "2026-12-03T12:11:35Z",
+    "updated_at": "2026-12-03T12:11:35Z",
+    "expires_at": "2026-12-17T12:11:34Z",
+    "workflow_run": {
+      "id": 47099935246,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res11-retained-admission-source-20261203",
+      "head_sha": "c2a285e78c8abd454fd716c3673c1cb31d5bcc26"
+    }
+  },
+  "artifact_zip_downloaded": false,
+  "artifact_digest_scope": "GitHub API/upload metadata only; no independent ZIP download/hash verification is claimed.",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "installed_schema_update": "NOT_RUN"
+}
