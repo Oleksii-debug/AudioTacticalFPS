@@ -258,15 +258,7 @@ jobs:
           if ($result.owned_operation_deadline_seconds -ne 660 -or [double]::IsNaN($elapsed) -or [double]::IsInfinity($elapsed) -or $elapsed -le 0 -or $elapsed -gt 660) { throw 'The native migration exceeded its finite owned deadline.' }
           if ($result.source_a_wheel.source_commit -ne $env:CARR_MANAGED_SOURCE_A -or $result.source_b_wheel.source_commit -ne $env:CARR_MANAGED_SOURCE_B -or $result.source_a_wheel.payload_files -le 0 -or $result.source_b_wheel.payload_files -le 0) { throw 'The actual installed A/B wheel evidence is incomplete.' }
           $parentHost = Get-Content (Join-Path $report 'external-host-identity.json') -Raw | ConvertFrom-Json
-          if ($parentHost.schema -ne 'carr-academic-parent-host/1' -or $parentHost.status -ne 'PASS' -or $parentHost.source_and_installed_unchanged -ne $true -or $parentHost.host_sha256 -cnotmatch '^[0-9a-f]{64}        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: managed-update-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
-          path: source-b/carr-library/managed-update-results/
-          if-no-files-found: error
-          retention-days: 7
-
- -or $parentHost.package_files -le 0 -or $result.external_host_proofs.Count -ne 4) { throw 'The migration parent host or exact proof count differs.' }
+          if ($parentHost.schema -ne 'carr-academic-parent-host/1' -or $parentHost.status -ne 'PASS' -or $parentHost.source_and_installed_unchanged -ne $true -or $parentHost.host_sha256 -cnotmatch '^[0-9a-f]{64}$' -or $parentHost.package_files -le 0 -or $result.external_host_proofs.Count -ne 4) { throw 'The migration parent host or exact proof count differs.' }
           foreach ($identity in $result.external_host_proofs) {
             if ($identity.schema -ne 'carr-maintenance-host-proof/1' -or $identity.source_and_installed_unchanged -ne $true -or $identity.host_sha256 -ne $parentHost.host_sha256 -or $identity.package_files -ne $parentHost.package_files) { throw 'The external migration host changed across operations.' }
           }
