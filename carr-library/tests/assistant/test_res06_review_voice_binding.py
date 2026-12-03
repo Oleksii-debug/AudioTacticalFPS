@@ -8,7 +8,7 @@ import pytest
 from carr_library.assistant.models import Plan, Scope, Step
 from carr_library.assistant.service import AssistantService
 from carr_library.assistant import production as p
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 
 
 MIB = 1024 ** 2
@@ -16,7 +16,7 @@ VOICE = 'fixture:voice'
 
 
 def voice(identity=VOICE, languages=('uk', 'en'), available=True):
-    return SimpleNamespace(id=identity, languages=languages, available=available)
+    return Voice(identity, 'Fixture voice', languages, 'fixture', available=available)
 
 
 class Catalogue:
@@ -202,3 +202,17 @@ def test_valid_dispatch_preserves_existing_renderer_and_voice_free_path(tmp_path
     result = adapter(args, output, lambda: False, lambda _: None)
     assert Path(result['output']).is_file() and calls[0]['language'] == 'uk'
     assert engine.reads == int(speech)
+
+
+@pytest.mark.parametrize('bad', [
+    SimpleNamespace(id=VOICE, languages=('uk',), available=True),
+    Voice(VOICE, 'Wrong engine', ('uk',), 'other'),
+    Voice('other:voice', 'Wrong identity', ('uk',), 'fixture'),
+])
+def test_invalid_engine_inventory_is_not_review_authority(tmp_path, monkeypatch, bad):
+    adapter, engine, registry, output, _ = setup(tmp_path, monkeypatch, [voice(), bad])
+    assert registry.voices() == ()  # Reject the entire malformed inventory, not only the bad row.
+    assert engine.reads == 1
+    with pytest.raises(ValueError, match='available, unambiguous local voice'):
+        review(adapter, output, 'audio.plan', {'text': 'Text', 'voice_ids': [VOICE]})
+    assert not list(output.iterdir())
