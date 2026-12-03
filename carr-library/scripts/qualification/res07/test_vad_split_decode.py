@@ -87,3 +87,36 @@ def test_runtime_option_drift_fails_closed(field,value):
         return iter([]), info
     with pytest.raises(ValueError, match='runtime did not apply'):
         S.decode_spans([0]*16000,[{'start':0,'end':16000}],transcribe,beam_size=5)
+
+
+@pytest.mark.parametrize('spans,frames,expected', [
+    ([], 32000, []),
+    ([{'start': 100, 'end': 1000}], 4000, [{'start': 100, 'end': 2920}]),
+    ([{'start': 100, 'end': 1000}], 1100, [{'start': 100, 'end': 1100}]),
+    ([{'start': 0, 'end': 1000}, {'start': 1400, 'end': 2000}], 4000,
+     [{'start': 0, 'end': 1400}, {'start': 1400, 'end': 3920}]),
+    ([{'start': 0, 'end': 1000}, {'start': 1000, 'end': 2000}], 2000,
+     [{'start': 0, 'end': 1000}, {'start': 1000, 'end': 2000}]),
+])
+def test_bounded_context_uses_only_original_disjoint_pcm(spans, frames, expected):
+    from copy import deepcopy
+    original = deepcopy(spans)
+    assert S.extend_span_tails(spans, frames) == expected
+    assert spans == original
+
+
+@pytest.mark.parametrize('start,end,reported_end', [(9152,104000,6.), (9664,104000,6.),
+    (133056,227392,6.)])
+def test_observed_whisper_overrun_fits_available_context(start,end,reported_end):
+    # Geometry from Windows job 144578293560; this is not a second model inference.
+    raw = [{'start':start,'end':end}]
+    actual = S.extend_span_tails(raw, end + 5000)[0]
+    assert reported_end - (end-start)/S.RATE > S.TOLERANCE
+    assert reported_end <= (actual['end']-start)/S.RATE
+
+
+def test_context_does_not_hide_unresolved_model_overrun():
+    raw = [{'start':0,'end':16000}]
+    span = S.extend_span_tails(raw, 32000)[0]
+    out = S.summarize_spans([fake_span(end=span['end'], segment_end=1.3)],32000)
+    assert out['chunk_boundary_check'] == 'FAIL' and out['segments'][0]['end'] == 1.3

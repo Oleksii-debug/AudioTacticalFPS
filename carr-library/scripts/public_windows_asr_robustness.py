@@ -142,11 +142,15 @@ def check_observations(cases, observations, *, vad_filter=False, multilingual=Fa
         duration = case['frames'] / RATE
         split = vad_split and key[1] == 'auto'
         if split:
-            summary = split_helper().summarize_spans(row.get('speech_spans'), case['frames'])
+            helper = split_helper()
+            summary = helper.summarize_spans(row.get('speech_spans'), case['frames'])
+            expected_spans = helper.extend_span_tails(row.get('raw_vad_spans'), case['frames'])
+            if expected_spans != [{'start': s['start'], 'end': s['end']} for s in row['speech_spans']]:
+                raise ValueError('Decoded spans differ from the bounded PCM context policy.')
             if any(row.get(field) != value or type(row.get(field)) is not type(value)
                    for field, value in summary.items()):
                 raise ValueError('Speech-span summary differs from its receipt.')
-        elif (row.get('inference_completed') is not True or 'speech_spans' in row
+        elif (row.get('inference_completed') is not True or 'speech_spans' in row or 'raw_vad_spans' in row
                 or (vad_split or 'decoder_calls' in row) and (type(row.get('decoder_calls')) is not int or row['decoder_calls'] != 1)):
             raise ValueError('Expected completed unsplit decoder observation.')
         if row.get('vad_split', False) is not split:
@@ -210,7 +214,8 @@ def compare_modes(cases, baseline_cases, baseline_rows, candidate_rows, quality,
                        'baseline_boundary': old['boundary_check'], prefix + '_boundary': row['boundary_check']})
         if vad_split:
             result[-1].update(decoder_calls=row['decoder_calls'], chunk_boundary_check=row.get('chunk_boundary_check'),
-                              chunk_languages=[span['language'] for span in row.get('speech_spans', [])])
+                              chunk_languages=[span['language'] for span in row.get('speech_spans', [])],
+                               max_chunk_overrun_seconds=row.get('max_chunk_overrun_seconds'))
     return result
 
 
@@ -281,8 +286,10 @@ def target(base, args):
                         raise ValueError('VAD input differs from the exact PCM duration.')
                     spans = get_speech_timestamps(decoded, VadOptions(min_silence_duration_ms=300,
                         speech_pad_ms=100), sampling_rate=RATE)
-                    receipt = helper.decode_spans(decoded, spans, model.transcribe, beam_size=BEAM)
-                    observed = {**helper.summarize_spans(receipt, len(decoded)), 'speech_spans': receipt}
+                    receipt = helper.decode_spans(decoded, helper.extend_span_tails(spans, len(decoded)),
+                                                  model.transcribe, beam_size=BEAM)
+                    observed = {**helper.summarize_spans(receipt, len(decoded)), 'speech_spans': receipt,
+                                'raw_vad_spans': spans}
                 else:
                     generated, info = model.transcribe(str(audio), language=None if selected == 'auto' else selected,
                         task='transcribe', beam_size=BEAM, vad_filter=args.vad, multilingual=per_window,
@@ -314,7 +321,7 @@ def host(base, args):
     output.mkdir()
     report = {'status': 'RUNNING', 'source_commit': args.source_commit, 'supplied_worker_execution': 'NOT_RUN',
               'full_quality_acceptance': 'NOT_CLAIMED', 'vad_filter': args.vad, 'multilingual_auto': args.multilingual, 'vad_split_auto': args.vad_split,
-              'vad_split_options': {'min_silence_duration_ms': 300, 'speech_pad_ms': 100} if args.vad_split else None, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
+              'vad_split_options': {'min_silence_duration_ms': 300, 'speech_pad_ms': 100, 'tail_context_ms': split_helper().TAIL_CONTEXT_MS} if args.vad_split else None, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
     try:
         if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() != args.source_commit:
             raise ValueError('Stress QA needs the exact source checkout.')
@@ -387,6 +394,8 @@ def host(base, args):
                       model_revision=base.MODEL_REVISION, runtime_unchanged='PASS', native_supplement_unchanged='PASS',
                       boundary_failures=sum(r['boundary_check'] == 'FAIL' for r in checked),
                       chunk_boundary_failures=sum(r.get('chunk_boundary_check') == 'FAIL' for r in checked),
+                      timing_qualification='FAIL' if any(r['boundary_check'] == 'FAIL' or
+                          r.get('chunk_boundary_check') == 'FAIL' for r in checked) else 'PASS',
                       scorer_sha256=base.sha(ROOT / 'src/carr_library/transcription_quality.py'), script_sha256=base.sha(__file__),
                       split_helper_sha256=base.sha(ROOT / 'scripts/qualification/res07/vad_split_decode.py') if args.vad_split else None)
     except BaseException as error:
@@ -400,6 +409,7 @@ def host(base, args):
          'word_error_rate': r['word_review']['word_error_rate'], 'boundary_check': r['boundary_check'],
          'max_boundary_overrun_seconds': r['max_boundary_overrun_seconds'], 'elapsed_seconds': r['elapsed_seconds'],
          'decoder_calls': r.get('decoder_calls', 1), 'chunk_boundary_check': r.get('chunk_boundary_check'),
+         'max_chunk_overrun_seconds': r.get('max_chunk_overrun_seconds'),
          'chunk_languages': [span['language'] for span in r.get('speech_spans', [])]}
         for r in checked]}, ensure_ascii=False, indent=2))
 

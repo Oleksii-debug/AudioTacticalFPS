@@ -8,6 +8,7 @@ import math
 RATE = 16000
 MAX_SPANS = 512
 TOLERANCE = 0.020000001
+TAIL_CONTEXT_MS = 120
 
 
 def _finite(value):
@@ -28,6 +29,15 @@ def validate_spans(spans, frames):
             raise ValueError('VAD spans must be ordered, disjoint, and within the original PCM.')
         end = span['end']
     return spans
+
+
+def extend_span_tails(spans, frames):
+    """Use at most 120 ms of real PCM context, never the next span or synthetic padding."""
+    validate_spans(spans, frames)
+    tail = RATE * TAIL_CONTEXT_MS // 1000
+    return [{'start': span['start'], 'end': min(span['end'] + tail,
+             spans[i + 1]['start'] if i + 1 < len(spans) else frames)}
+            for i, span in enumerate(spans)]
 
 
 def decode_spans(audio, spans, transcribe, *, beam_size):

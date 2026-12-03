@@ -247,7 +247,8 @@ def split_pair():
         if row['vad_split']:
             spans = [] if row['case'] == 'silence' else [dict(start=0, end=16000, duration=1.,
                 language='uk', language_probability=.9, segments=[dict(start=0., end=1., text=row['transcript'])])]
-            row.update(S.split_helper().summarize_spans(spans, 32000), speech_spans=spans)
+            row.update(S.split_helper().summarize_spans(spans, 32000), speech_spans=spans,
+                       raw_vad_spans=[] if not spans else [{'start':0, 'end':14080}])
         else:
             row['decoder_calls'] = 1
     return cases, baseline, candidate, quality
@@ -288,3 +289,17 @@ def test_split_reports_chunk_overrun_even_within_source_duration():
     row.update(S.split_helper().summarize_spans(row['speech_spans'], 32000))
     result = S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
     assert result[0]['split_boundary'] == 'PASS' and result[0]['chunk_boundary_check'] == 'FAIL'
+
+
+def test_split_rejects_receipt_not_bound_to_raw_vad_geometry():
+    cases, baseline, candidate, quality = split_pair()
+    candidate[0]['raw_vad_spans'][0]['end'] -= 1
+    with pytest.raises(ValueError, match='bounded PCM context'):
+        S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
+
+
+def test_manual_rows_cannot_claim_raw_vad_geometry():
+    cases, baseline, candidate, quality = split_pair()
+    next(r for r in candidate if r['selected_language'] == 'uk')['raw_vad_spans'] = []
+    with pytest.raises(ValueError, match='unsplit'):
+        S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
