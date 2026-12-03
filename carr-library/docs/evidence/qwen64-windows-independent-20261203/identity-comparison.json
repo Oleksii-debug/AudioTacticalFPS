@@ -1,0 +1,367 @@
+{
+  "schema": "res09-qwen-windows-original-output-identity/1",
+  "runtime": {
+    "run": 47070897675,
+    "controller": "ccffc7912051ba51641842c6ae692483cf539b77",
+    "product": "6fffac9488b806f1e889b31e018329f4ae497736",
+    "product_tree": "4d920dd3f5137a07e6265ed3152fcb1c846d3bf4",
+    "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378"
+  },
+  "collector": {
+    "run": 47096275850,
+    "job": 144217967934,
+    "conclusion": "success",
+    "source_log_representation": "Complete decoded GitHub job log returned by fetch_workflow_job_logs; original leading BOM, timestamps and line endings retained without rewriting.",
+    "log_sha256": "3437cab34046d0e7523a6745fc9e0a2ecad5654738efb245057f0c95a12e49e7",
+    "log_bytes": 100422,
+    "log_characters": 100420,
+    "jsonl_sha256": "5134e448309591bc8675c160e940de9cba4ea3a3e874dce249359a7c95ea99eb",
+    "jsonl_bytes": 66952
+  },
+  "projection": {
+    "file": "quality-pairs.from-collector-log.jsonl",
+    "rows": 64,
+    "derivation": "Retain each exact JSON substring after ORIGINAL_QWEN_QUALITY_PAIR, removing only the original timestamp/marker and line delimiter; join with LF. Values are original artifact outputs relayed by the read-only collector, not another model inference. No JSON field rewriting.",
+    "all_source_and_derivative_sha256_recomputed": true,
+    "unique_direction_id_pairs": 64
+  },
+  "artifact": {
+    "id": 15711788018,
+    "bytes": 215003,
+    "sha256": "0ac5d96576230a225c11904b53648f79269c00bbdd811ef66d460896ca657263",
+    "collector_downloaded_and_hashed": true,
+    "metadata": {
+      "id": 15711788018,
+      "node_id": "MDg6QXJ0aWZhY3QxNTcxMTc4ODAxOA==",
+      "name": "res09-qwen64-source-ccffc7912051ba51641842c6ae692483cf539b77",
+      "size_in_bytes": 215003,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15711788018",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15711788018/zip",
+      "expired": false,
+      "digest": "sha256:0ac5d96576230a225c11904b53648f79269c00bbdd811ef66d460896ca657263",
+      "created_at": "2026-12-03T11:14:40Z",
+      "updated_at": "2026-12-03T11:14:40Z",
+      "expires_at": "2026-12-17T11:14:39Z",
+      "workflow_run": {
+        "id": 47070897675,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-qwen64-source-20261203",
+        "head_sha": "ccffc7912051ba51641842c6ae692483cf539b77"
+      }
+    },
+    "member_hashes": [
+      {
+        "path": "runtime/corpus/en-uk/export/structured-translation.json",
+        "archive_path": "runtime/corpus/en-uk/export/structured-translation.json",
+        "bytes": 21101,
+        "sha256": "465936b75be4e0248f2a8970b8c79f4d11c57b065d1b187c1f5708c9ff9d48a8",
+        "crc_verified": true
+      },
+      {
+        "path": "runtime/corpus/en-uk/quality-review.json",
+        "archive_path": "runtime/corpus/en-uk/quality-review.json",
+        "bytes": 27766,
+        "sha256": "f446ab7153b040db4537e59f631b2fc80ab88ce9681854296ca85d63468aaea4",
+        "crc_verified": true
+      },
+      {
+        "path": "runtime/corpus/runtime-evidence.json",
+        "archive_path": "runtime/corpus/runtime-evidence.json",
+        "bytes": 29731,
+        "sha256": "92c5be4a4a879c02dd7ebbbb6db95b744c76a0eff47eb5ff00dfe86682cd788d",
+        "crc_verified": true
+      },
+      {
+        "path": "runtime/corpus/uk-en/export/structured-translation.json",
+        "archive_path": "runtime/corpus/uk-en/export/structured-translation.json",
+        "bytes": 21227,
+        "sha256": "42fea407269bc9a9b2f8964e090a8e273570e5a57033eb41be614864530c7c97",
+        "crc_verified": true
+      },
+      {
+        "path": "runtime/corpus/uk-en/quality-review.json",
+        "archive_path": "runtime/corpus/uk-en/quality-review.json",
+        "bytes": 26480,
+        "sha256": "2210b91cfdeb8e3efe44d3842560a7845fc4670bd3bc2d5bb4fa48bff3d04439",
+        "crc_verified": true
+      },
+      {
+        "path": "runtime/qualification.json",
+        "archive_path": "runtime/qualification.json",
+        "bytes": 22517,
+        "sha256": "0b79511147b81845fe3e4d404a61cf45390ae5d4ec6fb42f6d5e99642f54ba56",
+        "crc_verified": true
+      },
+      {
+        "path": "source/qualification.json",
+        "archive_path": "source/qualification.json",
+        "bytes": 824,
+        "sha256": "b13b05612b773fe73608480d4f4b992d653b0516b46451f98a05c0a49be7a26e",
+        "crc_verified": true
+      }
+    ],
+    "reviewer_direct_original_zip_download": false
+  },
+  "source_result": {
+    "status": "PASS",
+    "source_commit": "6fffac9488b806f1e889b31e018329f4ae497736",
+    "control_commit": "ccffc7912051ba51641842c6ae692483cf539b77",
+    "source": {
+      "modules": 5,
+      "passed": 465,
+      "failed": 0,
+      "skipped": 0
+    },
+    "files": {
+      "invocation.json": {
+        "bytes": 1278,
+        "sha256": "2f8848a7bd4ae48a3cce85908ff1039240bd03ed0fb3ce73b210237ba97cc8c4"
+      },
+      "receiver-contracts.log": {
+        "bytes": 2801,
+        "sha256": "bfe26defc52892775a202c73a57bd9d25ac2c540199888546b7afcd9ad5fecb0"
+      },
+      "source-contracts-0.log": {
+        "bytes": 52787,
+        "sha256": "02699ab199bf31fd3e273b0a7bfeb8b3a6527e994cfe554ec421d28ddab159e1"
+      },
+      "source-contracts-1.log": {
+        "bytes": 70315,
+        "sha256": "c8bd516198ac6d4da7a69a44556cda2bbb56fc9ffffc57cae9a88f0a185dca6c"
+      }
+    }
+  },
+  "runtime_result": {
+    "schema": "res09-qwen64-source-runtime/1",
+    "status": "APPLICATION_PATH_PASS",
+    "output": "D:\\a\\_temp\\res09-qwen64-evidence\\runtime",
+    "source_commit": "6fffac9488b806f1e889b31e018329f4ae497736",
+    "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+    "product_tree": "4d920dd3f5137a07e6265ed3152fcb1c846d3bf4",
+    "control_commit": "ccffc7912051ba51641842c6ae692483cf539b77",
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "win32",
+    "application_installed": false,
+    "application_build": "NOT_RUN",
+    "installed_desktop": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "server_egress": "NOT_OS_SANDBOXED",
+    "linguistic_quality": "NOT_REVIEWED",
+    "setup_sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+    "source_lock_sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e",
+    "public_runtime_plan": {
+      "schema": 1,
+      "action": "PLAN_ONLY",
+      "runtime": "llama.cpp b6000 / Windows x64 CPU",
+      "model": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+      "revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+      "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+      "endpoint": "http://127.0.0.1:18089",
+      "model_license": "Apache-2.0",
+      "runtime_license": "MIT; original dependency notices retained",
+      "download_bytes": 4697447657,
+      "scope": "Private optional setup; no provider registration or inference.",
+      "quality": "Machine translation requires review; setup does not certify translation quality."
+    },
+    "preparation": {
+      "status": "PREPARED",
+      "manifest": "D:\\a\\_temp\\res09-qwen64-public-runtime\\qwen-runtime.json",
+      "endpoint": "http://127.0.0.1:18089",
+      "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+      "registered": false
+    },
+    "preparation_seconds": 46.656,
+    "runtime_manifest_sha256": "477b616fd0cded897dc948906f38a7a60ec7fd3af739bc49f2d1753694a69586",
+    "owned_server": {
+      "endpoint": "http://127.0.0.1:18089",
+      "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+      "pid": 6436,
+      "source_lock_sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e",
+      "api_weight_attestation": false
+    },
+    "worker": {
+      "exit_code": 0,
+      "seconds": 1392.453,
+      "family_settled": true
+    },
+    "shutdown": {
+      "status": "STOPPED",
+      "endpoint": "http://127.0.0.1:18089",
+      "owned_family_stopped": true
+    },
+    "corpus": {
+      "status": "APPLICATION_PATH_PASS",
+      "cases": 64,
+      "directions": [
+        {
+          "direction": "en-uk",
+          "cases": 32,
+          "translation_posts": 36,
+          "seconds": 710.797,
+          "review_sha256": "f446ab7153b040db4537e59f631b2fc80ab88ce9681854296ca85d63468aaea4"
+        },
+        {
+          "direction": "uk-en",
+          "cases": 32,
+          "translation_posts": 36,
+          "seconds": 677.875,
+          "review_sha256": "2210b91cfdeb8e3efe44d3842560a7845fc4670bd3bc2d5bb4fa48bff3d04439"
+        }
+      ],
+      "linguistic_quality": "NOT_REVIEWED",
+      "semantic_review": "NOT_RUN",
+      "fluency_review": "NOT_RUN"
+    },
+    "module_origins": {
+      "carr_library.offline_policy": {
+        "path": "carr-library/src/carr_library/offline_policy.py",
+        "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+      },
+      "carr_library": {
+        "path": "carr-library/src/carr_library/__init__.py",
+        "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+      },
+      "carr_library.assistant.models": {
+        "path": "carr-library/src/carr_library/assistant/models.py",
+        "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+      },
+      "carr_library.assistant.planner": {
+        "path": "carr-library/src/carr_library/assistant/planner.py",
+        "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+      },
+      "carr_library.native_file_metadata": {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+      },
+      "carr_library.assistant.backup_receipt": {
+        "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+        "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+      },
+      "carr_library.assistant.local_tools": {
+        "path": "carr-library/src/carr_library/assistant/local_tools.py",
+        "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+      },
+      "carr_library.assistant.schedule_model": {
+        "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+        "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+      },
+      "carr_library.assistant.validation": {
+        "path": "carr-library/src/carr_library/assistant/validation.py",
+        "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+      },
+      "carr_library.ingest": {
+        "namespace": "carr-library\\src\\carr_library\\ingest"
+      },
+      "carr_library.ingest.writer_guard": {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+      },
+      "carr_library.audio": {
+        "path": "carr-library/src/carr_library/audio/__init__.py",
+        "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+      },
+      "carr_library.audio.paths": {
+        "path": "carr-library/src/carr_library/audio/paths.py",
+        "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+      },
+      "carr_library.audio.jobs": {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "sha256": "f5aef1da406f09333aa1b2f41dd1929c8fe8cc7be83f27359385e618e70dff18"
+      },
+      "carr_library.assistant.state": {
+        "path": "carr-library/src/carr_library/assistant/state.py",
+        "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+      },
+      "carr_library.assistant.service": {
+        "path": "carr-library/src/carr_library/assistant/service.py",
+        "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+      },
+      "carr_library.assistant": {
+        "path": "carr-library/src/carr_library/assistant/__init__.py",
+        "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+      },
+      "carr_library.assistant.translation_qwen": {
+        "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+        "sha256": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce"
+      },
+      "carr_library.audio.capture_types": {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+      },
+      "carr_library.audio.capture_process": {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+      },
+      "carr_library.audio.model_manifest": {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+      },
+      "carr_library.file_publication": {
+        "path": "carr-library/src/carr_library/file_publication.py",
+        "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+      },
+      "carr_library.installation_lease": {
+        "path": "carr-library/src/carr_library/installation_lease.py",
+        "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+      },
+      "carr_library.audio.windows_job": {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+      }
+    },
+    "seconds": 1446.531
+  },
+  "linux_comparison": {
+    "proof_commit": "fae89b2bf722b1456726c88c7bc08d46b968f9df",
+    "runtime_run": 47060104286,
+    "all64_source_reference_checklist_equal": true,
+    "identical_derivative_strings": 51,
+    "changed_derivative_strings": 13,
+    "source_identity_comparison": {
+      "corpus_inputs_and_references": "EXACT_ALL_64",
+      "corpus_module_old_git_blob": "d77768b0b158f978cb94d514e5902cb31966c126",
+      "corpus_module_new_git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+      "corpus_module_difference": "Only standalone identifier count boundaries; no cases, reference strings, checklist or source-input changes.",
+      "provider_git_blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+      "service_git_blob": "c1da91e5b0098f73cf45fc6b43850d7354a441e0",
+      "state_git_blob": "d97b71f5313c24bff7b9ed8718ef41615c242bd2",
+      "structure_git_blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+      "transport_providers_git_blob": "4cf123906b3f3b8d9867c65c05c482e7fbdcf4d4",
+      "probe_git_blob": "6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef",
+      "application_difference": "Within LibraryApp, the method-level difference is lookup_isbn. The application modules are not byte-identical and also differ in top-level maintenance binding code; no whole-module equivalence is claimed. Translation service, state, structure, provider, transport providers and runtime probe are byte-identical.",
+      "whole_product_equivalence_claimed": false,
+      "model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+      "model_sha256": [
+        "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+        "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+      ],
+      "linux_runtime_release": "b6000",
+      "linux_runtime_archive_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+      "windows_runtime_archive_is_different": true,
+      "protocol": "qwen2.5-translation-native-chatml/1",
+      "decoding": {
+        "temperature": 0,
+        "seed": 42,
+        "top_k": 1,
+        "top_p": 1,
+        "min_p": 0,
+        "repeat_penalty": 1,
+        "cache_prompt": false,
+        "n_predict": 1536
+      },
+      "weight_identity_not_attested_by_http_api": true
+    },
+    "note": "Linux and Windows are separate original runs and different native runtime archives. Shared fixed weight identities/protocol/prompt/corpus do not imply whole-product or binary equality. No cause is inferred for the 13 output variations."
+  },
+  "boundaries": {
+    "linguistic_acceptance": "NOT_ACCEPTED_MATERIAL_ERRORS_PRESENT",
+    "review": "AI_TEXT_REVIEW_OF_ALL64",
+    "professional_human_review": "NOT_RUN",
+    "model_inference_repeated": false,
+    "production_changed": false,
+    "corpus_prompts_thresholds_changed": false,
+    "application_build_install": "NOT_RUN",
+    "NVDA": "NOT_RUN"
+  }
+}
