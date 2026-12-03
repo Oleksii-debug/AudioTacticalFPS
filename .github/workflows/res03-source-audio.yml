@@ -84,7 +84,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -246,7 +246,7 @@ jobs:
           import xml.etree.ElementTree as ET
           suites = ET.parse('res03-source-results/chapter-metadata.xml').getroot()
           counts = [suite.attrib for suite in suites.iter('testsuite')]
-          assert sum(int(x.get('tests', '0')) for x in counts) >= 495, counts
+          assert sum(int(x.get('tests', '0')) for x in counts) >= 508, counts
           assert all(int(x.get('skipped', '0')) == 0 for x in counts), counts
           PY
       - name: Measured marker projection and retained completion
