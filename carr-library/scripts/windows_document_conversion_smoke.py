@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
+from unittest.mock import patch
 import traceback
 
 
@@ -21,7 +22,6 @@ def run_native(*, expect_installed=False):
     import wx
     from docx import Document
     from carr_library.application import LibraryApp
-    from carr_library.conversion import ConversionService
     from carr_library.reader.narration import NarrationStore
     from carr_library.ui.desktop_app import DesktopFrame
     from carr_library.ui import document_conversion as ui
@@ -77,9 +77,7 @@ def run_native(*, expect_installed=False):
         original_bytes = {source: source.read_bytes() for source in (docx, html)}
         output = root / 'Готові тексти'
         output.mkdir()
-        results = ConversionService(output, input_roots=(docx, html)).extract_many((docx, html))
-        check('two actual converted files and completion reports',
-              len(results) == 2 and all(r.path.is_file() and r.report_path.is_file() for r in results))
+        results, conversion_batches = (), []
         library = LibraryApp(root / 'library')
         workspace = library.create_workspace('Native converted reading')
         frame = DesktopFrame(library, ui_language='en')
@@ -93,7 +91,8 @@ def run_native(*, expect_installed=False):
         frame.report = observe
         frame.Show()
         store = NarrationStore(library.root)
-        state = dict(case=0, reader_done=False, complete=False, changed=None)
+        state = dict(case=0, reader_done=False, complete=False, changed=None,
+                     conversion_callbacks=0, nested_reader_jobs=0)
         deadline = monotonic() + 150
 
         def press(button):
@@ -197,6 +196,51 @@ def run_native(*, expect_installed=False):
             except Exception:
                 stop_failed()
 
+        # Initial paths are an explicit synthetic-fixture seam. Conversion,
+        # job dispatch and the new completion/reader dialogs remain real.
+        class FixturePaths:
+            def __init__(self, values):
+                self.values = values
+
+            def ShowModal(self):
+                return wx.ID_OK
+
+            def GetPaths(self):
+                return [str(value) for value in self.values]
+
+            def GetPath(self):
+                return str(self.values[0])
+
+            def Destroy(self):
+                pass
+
+        open_completed = ui.open_completed_documents
+
+        def from_conversion(parent, completed, *, library, active):
+            nonlocal results
+            check('actual conversion callback runs on the native UI thread', wx.IsMainThread())
+            check('conversion owner releases controls before its completion callback',
+                  not frame.working and not frame.busy and frame._job_control_state is None)
+            check('real conversion callback retains two complete file/report pairs',
+                  len(completed) == 2
+                  and all(result.path.is_file() and result.report_path.is_file() for result in completed))
+            results = completed
+            conversion_batches.append(tuple(completed))
+            state['conversion_callbacks'] += 1
+            future = open_completed(parent, completed, library=library, active=active,
+                                    on_ready=chooser, on_reader_ready=reader)
+            if state['case'] == 0:
+                check('keep-files action opens and saves no reading project',
+                      future is None and not projects and not store.list_projects())
+                state['case'] = 1
+                wx.CallAfter(begin)
+            else:
+                check('conversion callback starts the actual nested reading job',
+                      future is not None and frame.working and frame.busy)
+                state['nested_reader_jobs'] += 1
+                schedule()
+            return future
+
         def begin():
             try:
                 if frame.working:
@@ -208,25 +252,31 @@ def run_native(*, expect_installed=False):
                     raw = results[0].path.read_bytes()
                     state['changed'] = b'X' + raw[1:]
                     results[0].path.write_bytes(state['changed'])
-                ui.open_completed_documents(frame, results, library=library, active=frame.active,
-                                            on_ready=chooser, on_reader_ready=reader)
-                if state['case'] == 0:
-                    check('keep-files action opens and saves no reading project',
-                          not projects and not store.list_projects())
-                    state['case'] = 1
-                    wx.CallAfter(begin)
+                if state['case'] in (0, 1):
+                    destination = output / str(state['case'])
+                    destination.mkdir()
+                    with patch.object(wx, 'FileDialog', lambda *args, **kwargs: FixturePaths((docx, html))), \
+                            patch.object(wx, 'DirDialog', lambda *args, **kwargs: FixturePaths((destination,))):
+                        ui.convert_documents(frame)
+                    check('actual conversion action owns its background job', frame.working and frame.busy)
                 else:
+                    open_completed(frame, results, library=library, active=frame.active,
+                                   on_ready=chooser, on_reader_ready=reader)
                     schedule()
             except Exception:
                 stop_failed()
 
         try:
+            ui.open_completed_documents = from_conversion
             wx.CallAfter(begin)
             app.MainLoop()
             if errors:
                 raise AssertionError('\n'.join(errors))
             check('complete native document-to-reader workflow', state['complete'] and len(projects) == 2)
+            check('actual conversion completion and nested worker lifecycle completed',
+                  state['conversion_callbacks'] == 2 and state['nested_reader_jobs'] == 1)
         finally:
+            ui.open_completed_documents = open_completed
             settled.set()
             for timer in timers:
                 timer.Stop()
@@ -238,7 +288,11 @@ def run_native(*, expect_installed=False):
             except RuntimeError:
                 pass  # The ordinary desktop Close already destroyed its native window.
         return dict(status='PASS', checks=checks, native_controls='PASS',
-                    interface_languages=['en', 'uk'], actual_conversions=2,
+                    interface_languages=['en', 'uk'],
+                    actual_conversions=sum(len(batch) for batch in conversion_batches),
+                    conversion_done_callbacks=state['conversion_callbacks'],
+                    nested_reader_jobs=state['nested_reader_jobs'],
+                    initial_path_selection='fixed synthetic fixtures; native OS file picker NOT_RUN',
                     saved_and_reopened_projects=2, installed=bool(expect_installed),
                     module_origins=origins, manual_nvda='NOT_RUN', speech_playback='NOT_RUN',
                     original_sha256={path.name: sha256(raw).hexdigest()
