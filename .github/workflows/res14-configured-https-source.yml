@@ -2,6 +2,13 @@ name: RES-14 configured HTTPS source qualification
 on:
   push:
     branches: ['res14/compose-https-update-current-trust-*']
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths:
+      - 'carr-library/src/carr_library/security/update_transport.py'
+      - 'carr-library/src/carr_library/security/update_http_worker.py'
+      - 'carr-library/tests/security/test_update_https.py'
+      - '.github/workflows/res14-configured-https-source.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res14-https-results
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD | tee res14-https-results/tested-commit.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python -m pip install pytest==9.0.2
