@@ -544,6 +544,170 @@ def lossless_pcm_recipe(source, row, preset, *, cancelled, verified_source_exten
     return frames, ('-af', ','.join(graph))
 
 
+def check_mov_extent(stream, *, cancelled):
+    """Validate declared top-level ISO BMFF/QuickTime box extents.
+
+    Fast-start and fragmented files can decode a shortened complete packet
+    prefix successfully. A zero-sized box explicitly extends to EOF and
+    provides no independent evidence of completeness. Seek over payloads;
+    never load an entire mdat, moov or user-defined box into memory.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: declared MOV box is truncated or invalid.'
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        offset = 0
+        while offset < total:
+            check(cancelled)
+            stream.seek(offset)
+            head = stream.read(8)
+            if len(head) != 8:
+                raise AudioError(error)
+            size = int.from_bytes(head[:4], 'big')
+            header_size = 8
+            if size == 1:
+                extended = stream.read(8)
+                if len(extended) != 8:
+                    raise AudioError(error)
+                size = int.from_bytes(extended, 'big')
+                header_size += 8
+            elif size == 0:
+                size = total - offset
+            if head[4:] == b'uuid':
+                header_size += 16
+            if size < header_size or size > total - offset:
+                raise AudioError(error)
+            offset += size
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
+def check_adts_extent(stream, *, cancelled):
+    """Reject an incomplete declared ADTS frame, not an unknown duration.
+
+    ADTS has no total frame count. A prefix ending on a complete frame
+    remains indistinguishable from a shorter recording. Recognize ID3v2
+    tags at frame boundaries; leave other framing to the existing decoder.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: declared ADTS frame or tag is truncated or invalid.'
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        offset = 0
+        seen_frame = False
+        while offset < total:
+            check(cancelled)
+            stream.seek(offset)
+            head = stream.read(10)
+            if head[:3] == b'ID3':
+                if (len(head) != 10 or head[3] not in (2, 3, 4)
+                        or any(b & 128 for b in head[6:10])):
+                    return
+                size = 0
+                for b in head[6:10]:
+                    size = (size << 7) | b
+                size += 10 + (10 if head[3] == 4 and head[5] & 16 else 0)
+            elif head[:1] == b'\xff':
+                if len(head) == 1:
+                    if seen_frame:
+                        raise AudioError(error)
+                    return
+                if head[1] & 0xf6 != 0xf0:
+                    return
+                if len(head) < 7:
+                    raise AudioError(error)
+                if ((head[2] >> 2) & 15) >= 13:
+                    return  # Reserved frequency indexes are not qualified here.
+                header_size = 7 if head[1] & 1 else 9
+                size = ((head[3] & 3) << 11) | (head[4] << 3) | (head[5] >> 5)
+                if size < header_size:
+                    raise AudioError(error)
+                seen_frame = True
+            else:
+                return  # No trustworthy frame boundary for another framing.
+            if size > total - offset:
+                raise AudioError(error)
+            offset += size
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
+def check_asf_extent(stream, *, cancelled):
+    """Check finalized ASF extents without interpreting compressed timestamps.
+
+    File Properties and the Data Object repeat the packet count. For fixed
+    packet sizes they also supply an independent lower bound on payload bytes.
+    Broadcast metadata is explicitly provisional; it cannot establish a
+    complete recording. Seek across header objects, never read audio packets.
+    """
+    header_id = bytes.fromhex('3026b2758e66cf11a6d900aa0062ce6c')
+    properties_id = bytes.fromhex('a1dcab8c47a9cf118ee400c00c205365')
+    data_id = bytes.fromhex('3626b2758e66cf11a6d900aa0062ce6c')
+    position = stream.tell()
+    def fail():
+        raise AudioError('Local audio worker failed: inconsistent or truncated declared ASF extent.')
+    def number(data, start, length=8):
+        return int.from_bytes(data[start:start + length], 'little')
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        stream.seek(0)
+        header = stream.read(30)
+        if header[:16] != header_id:
+            return  # Unrecognized prefixes remain decoder-validated.
+        if len(header) != 30:
+            fail()
+        end = number(header, 16)
+        count = number(header, 24, 4)
+        if not 30 <= end <= total or count > (end - 30) // 24:
+            fail()
+        offset, properties = 30, None
+        for _ in range(count):
+            check(cancelled)
+            if offset + 24 > end:
+                fail()
+            stream.seek(offset)
+            obj = stream.read(24)
+            size = number(obj, 16)
+            if len(obj) != 24 or not 24 <= size <= end - offset:
+                fail()
+            if obj[:16] == properties_id:
+                if size < 104 or properties is not None:
+                    fail()
+                properties = stream.read(80)
+                if len(properties) != 80:
+                    fail()
+            offset += size
+        if offset != end or properties is None:
+            fail()
+        check(cancelled)
+        stream.seek(end)
+        data = stream.read(50)
+        if len(data) != 50 or data[:16] != data_id or data[24:40] != properties[:16]:
+            fail()
+        if number(properties, 64, 4) & 1:
+            return  # Broadcast flags make size/count fields provisional.
+        file_size = number(properties, 16)
+        data_size = number(data, 16)
+        packets = number(properties, 32)
+        data_packets = number(data, 40)
+        minimum = number(properties, 68, 4)
+        maximum = number(properties, 72, 4)
+        if (file_size > total or not 50 <= data_size <= total - end
+                or (file_size and end + data_size > file_size)
+                or packets != data_packets):
+            fail()
+        if minimum and maximum == minimum and packets * minimum > data_size - 50:
+            fail()
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -569,7 +733,13 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
             source_extent = check_declared_extent(incoming, row['container'])
-            if row['container'] == 'ogg':
+            if row['container'] == 'mov':
+                check_mov_extent(incoming, cancelled=cancelled)
+            elif row['container'] == 'aac':
+                check_adts_extent(incoming, cancelled=cancelled)
+            elif row['container'] == 'asf':
+                check_asf_extent(incoming, cancelled=cancelled)
+            elif row['container'] == 'ogg':
                 check_ogg_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'mp3':
                 check_mp3_extent(incoming, cancelled=cancelled)
@@ -606,7 +776,13 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
                 output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format])
-                if OUTPUT_CONTAINERS[preset.format] == 'ogg':
+                if OUTPUT_CONTAINERS[preset.format] == 'mov':
+                    check_mov_extent(output, cancelled=cancelled)
+                elif OUTPUT_CONTAINERS[preset.format] == 'aac':
+                    check_adts_extent(output, cancelled=cancelled)
+                elif OUTPUT_CONTAINERS[preset.format] == 'asf':
+                    check_asf_extent(output, cancelled=cancelled)
+                elif OUTPUT_CONTAINERS[preset.format] == 'ogg':
                     check_ogg_extent(output, cancelled=cancelled)
                 elif OUTPUT_CONTAINERS[preset.format] == 'mp3':
                     check_mp3_extent(output, cancelled=cancelled)
