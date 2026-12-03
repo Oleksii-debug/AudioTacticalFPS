@@ -333,20 +333,35 @@ def test_directory_case_alias(tmp_path, direction):
 
 
 @pytest.mark.parametrize('direction', CANDIDATES)
-def test_mutation_during_hash(tmp_path, monkeypatch, direction):
-    archive, root, files = package(tmp_path, direction)
-    expected = inspect_archive(archive, direction)
+def test_post_hash_mutation_cannot_publish_combined_receipt(tmp_path, monkeypatch, direction):
+    en, uk, er, ur = pair(tmp_path)
+    path = (er if direction == 'en-uk' else ur) / 'model/model.bin'
+    before = path.stat()
+    original_bytes = path.read_bytes()
+    changed = bytes([original_bytes[0] ^ 1]) + original_bytes[1:]
+    # A same-size write after the digest read may have coalesced timestamps on
+    # Windows. Exercise the public receipt boundary with that metadata blind;
+    # its final content pass must still reject the actual changed bytes.
+    blind_write_timestamps(monkeypatch)
     original = audit.file_digest
+    mutations, observed_digests = [], []
     def mutate(stream, maximum):
         result = original(stream, maximum)
-        path = root / 'model/model.bin'
         if Path(stream.name) == path:
-            value = files['model/model.bin']
-            path.write_bytes(bytes([value[0] ^ 1]) + value[1:])
+            observed_digests.append(result[0])
+            if not mutations:
+                path.write_bytes(changed)
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                mutations.append(path)
         return result
     monkeypatch.setattr(audit, 'file_digest', mutate)
     with pytest.raises(ValueError, match='digest or identity'):
-        audit.verify_tree(root, expected)
+        audit.run(en, uk, er, ur)
+    assert mutations == [path]
+    assert path.read_bytes() == changed
+    assert path.stat().st_mtime_ns == before.st_mtime_ns
+    assert hashlib.sha256(original_bytes).hexdigest() in observed_digests
+    assert hashlib.sha256(changed).hexdigest() in observed_digests
 
 
 @pytest.mark.parametrize('direction', CANDIDATES)
