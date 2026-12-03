@@ -420,7 +420,7 @@ def inspect(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             pcm = _pcm(content['pcm'])
             expected = content_review(project, timeline, manifest['source'], pcm,
                                       content['maximum_ms'], content['name_template'], check)
-            if content != expected or len(manifest['parts']) != len(content['parts']):
+            if encode(content) != encode(expected) or len(manifest['parts']) != len(content['parts']):
                 raise ValueError('Measured ranges or whole-line source mappings changed.')
             names = {'manifest.json', *_METADATA, *(part['name'] for part in content['parts'])}
             if set(by_name) != names:
@@ -429,7 +429,9 @@ def inspect(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             for part, receipt in zip(content['parts'], manifest['parts']):
                 check()
                 if (type(receipt) is not dict or set(receipt) != {'name', 'identity', 'pcm_sha256'}
-                        or receipt['name'] != part['name']):
+                        or receipt['name'] != part['name']
+                        or type(receipt['identity']) is not dict
+                        or type(receipt['identity'].get('size')) is not int):
                     raise ValueError('Invalid measured part receipt.')
                 header = _header(pcm, part['frames'])
                 expected_bytes = part['frames'] * pcm['channels'] * 2
@@ -507,13 +509,17 @@ def review(service, run_key, output, *, book, part_index, maximum_ms, name_templ
                 pass
     check()
     source_guard()
+    check()
     selected = capture_export_destination(output, private_root=service.private_root, cancelled=stopped)
+    check()
     if approval is not None and (type(approval) is not ExportDestination or approval != selected):
         raise ValueError('The selected measured publication destination changed.')
     if (not selected.require_absent or selected.target.suffix.casefold() != '.zip'
             or selected.target.is_relative_to(service.root)):
         raise ValueError('Choose a new .zip outside the source audio project.')
+    check()
     with project_lock(service.root), ExitStack() as resources:
+        check()
         if service.broker is not None:
             from ..operations import ResourceBroker, ResourceRequest
             if not isinstance(service.broker, ResourceBroker):
@@ -533,4 +539,7 @@ def review(service, run_key, output, *, book, part_index, maximum_ms, name_templ
         if capture_export_destination(selected.requested, private_root=service.private_root,
                                       cancelled=stopped) != selected:
             raise ValueError('The measured publication destination changed during review.')
-        return review_document(content, selected)
+        check()
+        result = review_document(content, selected)
+        check()
+        return result

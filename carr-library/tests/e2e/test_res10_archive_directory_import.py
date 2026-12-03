@@ -1,4 +1,4 @@
-"""Actual V5 import admission, failure replay and exact source continuity."""
+"""Actual current-schema import admission, failure replay and exact source continuity."""
 from hashlib import sha256
 from pathlib import Path
 import struct
@@ -8,6 +8,7 @@ from docx import Document
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
 from tests.e2e.test_epub_import import write_epub
 
 
@@ -43,7 +44,7 @@ def test_archive_directory_rejection_and_v5_retry(tmp_path):
 
     def count_publications(scope, expected):
         with app.read(scope) as db:
-            assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+            assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
             assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
             assert not db.execute('PRAGMA foreign_key_check').fetchall()
             assert db.execute('SELECT count(*) FROM revision WHERE workspace=?',
@@ -93,5 +94,5 @@ def test_archive_directory_rejection_and_v5_retry(tmp_path):
             digest = hashes[source.name]
             assert sha256(app.assets.resolve(digest).read_bytes()).hexdigest() == digest
         count_publications(scope, 2)
-        print(f'V5 archive scope {scope}: two rejected, two published, exact replay')
+        print(f'Current-schema archive scope {scope}: two rejected, two published, exact replay')
     assert {p.name: sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()} == hashes
