@@ -210,7 +210,7 @@ input_specs = [
 if mode == 'nvda_research':
     input_specs += [
         ('tests/ui/native_nvda_research_smoke.py',
-         '649ca044e57965024721318da300786da3506e0f', '131d034f9e5031ed60de7102ad8a303d9d5af728'),
+         '131d034f9e5031ed60de7102ad8a303d9d5af728', '649ca044e57965024721318da300786da3506e0f'),
         ('tests/ui/nvda_capture_plugin.py',
          '81461ceb09294396ce7ccbc39954719a38c2ab31', '81461ceb09294396ce7ccbc39954719a38c2ab31'),
         ('scripts/windows_installed_nvda_smoke.py',
