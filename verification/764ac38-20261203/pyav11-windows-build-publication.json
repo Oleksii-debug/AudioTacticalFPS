@@ -1,0 +1,37 @@
+{
+  "status": "QUEUED_NATIVE_NOT_RUN",
+  "source_commit": "0535674ff4c82150907ea85058972683ab4cf7ba",
+  "source_tree": "6a06aa1c7332673e36e3a61008c1d4079b9305bf",
+  "parent_commit": "cd17990dba256cd2e2b15e6b8849153cef34ad46",
+  "branch": "resonance/pyav11-windows-20261203-764ac38",
+  "run_id": 47075970758,
+  "full_local_remote_tree_match": true,
+  "exact_ref_readback": true,
+  "candidate_blobs": {
+    ".github/workflows/resonance-pyav11-windows.yml": "fa15b47b1e7e40fbc8b38852e301bc256f76ba89",
+    "carr-library/scripts/qualify_pyav11_windows.py": "e179d0a66b1fc4090b03bae594bdca89eb5bddd6",
+    "carr-library/packaging/pyav11-windows-build-lock.json": "97c05be18c18df3c3ea27f8a51e9d5e65f4a7001"
+  },
+  "independent_review": {
+    "status": "PASS_SOURCE_API_REVIEW",
+    "script_sha256": "b448e65335a606f42ab8c496aa9c72bca46da8eeceea7fea6afc6594f4624114",
+    "scope": [
+      "exact av11 sdist and Stream layout setter",
+      "native FFmpeg core library references",
+      "MSVC INCLUDE/LIB preservation",
+      "owned child cleanup",
+      "HANDLE/HMODULE module path enumeration",
+      "clean runtime wheel member bytes and DLL paths",
+      "pinned delvewheel dependency closure",
+      "WAV decode and FLAC encode/decode API"
+    ],
+    "native_execution": "NOT_RUN"
+  },
+  "build_tool_provenance": "Five pins reuse existing MusicGen qualification; delvewheel1.10.0 and pefile2024.8.26 are separately frozen using authoritative PyPI metadata. Upstream Windows workflow does not pin these tools.",
+  "sdk_provenance": "Official release asset133541911 exact39,510,453bytes; SHA256 measured locally0868cf987e736608f36ad3e3e88b115e326bafb5f2e4318d6796bd8a52c4c1dd; upstream digest null.",
+  "sdk_archive_has_standalone_license_files": false,
+  "native_binary_redistribution": "NOT_QUALIFIED",
+  "uploaded_scope": "Only workflow evidence directory; no SDK, repaired wheel, models or synthetic audio payloads.",
+  "application55_distribution_changed": false,
+  "model_downloads": false
+}
