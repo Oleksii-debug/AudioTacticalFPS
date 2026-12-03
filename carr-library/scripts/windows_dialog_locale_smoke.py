@@ -702,15 +702,22 @@ def _native_voice_checks(wx, app, frame, language, root, check, provider, observ
             primary.add_note('Native provider cleanup also failed: ' + str(cleanup_errors[0]))
 
 
-def _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations):
+def _native_voice_corpus_checks(wx, app, frame, language, root, check, provider, observations):
     """Open the production corpus modal with the existing small-PCM review format."""
     import wave
     from carr_library.audio.voiceworkshop_review import VoiceWorkshopReview
     from carr_library.ui.voice_corpus_dialog import show_voice_corpus_review
 
-    audio = Path(root) / 'native-corpus-audio'
+    expected = ({'title': 'Перевірка голосового корпусу',
+                 'position': 'Номер зразка, сесія та стан перевірки',
+                 'status': 'Стан перевірки голосового корпусу'} if language == 'uk' else
+                {'title': 'Voice corpus review',
+                 'position': 'Candidate number, session and review state',
+                 'status': 'Voice corpus review status'})
+    prefix = 'corpus.' + language + '.'
+    audio = Path(root) / ('native-corpus-audio-' + language)
     audio.mkdir()
-    source = Path(root) / 'native-corpus.json'
+    source = Path(root) / ('native-corpus-' + language + '.json')
     recording = audio / 'synthetic.wav'
     with wave.open(str(recording), 'wb') as stream:
         stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
@@ -730,7 +737,7 @@ def _native_voice_corpus_checks(wx, app, frame, root, check, provider, observati
     def owned_modals():
         return [window for window in wx.GetTopLevelWindows()
                 if isinstance(window, wx.Dialog) and window.GetParent() is frame
-                and window.GetTitle() == 'Voice corpus review']
+                and window.GetTitle() == expected['title']]
 
     def abort(error):
         errors.append(error)
@@ -755,26 +762,25 @@ def _native_voice_corpus_checks(wx, app, frame, root, check, provider, observati
             dialog = state['dialog'] = matches[0]
             if state['observer'] is None:
                 controls = []
-                for key, caption in (
-                        ('position', 'Candidate number, session and review state'),
-                        ('status', 'Voice corpus review status')):
+                for key in ('position', 'status'):
+                    caption = expected[key]
                     found = [window for window in dialog.GetChildren()
                              if isinstance(window, wx.TextCtrl) and window.GetName() == caption]
-                    check('corpus.' + key + '.readonly_control',
+                    check(prefix + key + '.readonly_control',
                           len(found) == 1 and not found[0].IsEditable())
                     controls.append((key, found[0], caption))
                 state['controls'] = controls
                 state['values'] = {key: control.GetValue() for key, control, _ in controls}
                 state['observer'] = provider['NativeControlObservation'](
                     wx, dialog, controls, observations)
-                state['observer'].record.update(scenario='voice-corpus-review', ui_language='en',
+                state['observer'].record.update(scenario='voice-corpus-review', ui_language=language,
                                                 values_before=state['values'])
             if not state['observer'].advance():
                 timers.append(wx.CallLater(20, poll))
                 return
             after = {key: control.GetValue() for key, control, _ in state['controls']}
             state['observer'].record['values_after'] = after
-            check('corpus.native_tab_preserves_readonly_identity_and_status',
+            check(prefix + 'native_tab_preserves_readonly_identity_and_status',
                   after == state['values'] and all(not control.IsEditable()
                   for _, control, _ in state['controls']))
             simulator = wx.UIActionSimulator()
@@ -805,8 +811,8 @@ def _native_voice_corpus_checks(wx, app, frame, root, check, provider, observati
             app.Yield()
     if errors:
         raise errors[0]
-    check('corpus.native_escape_closed_owned_modal', state['close_requested'] and not owned_modals())
-    check('corpus.review_and_synthetic_sources_unchanged', not review.dirty and review.output is None
+    check(prefix + 'native_escape_closed_owned_modal', state['close_requested'] and not owned_modals())
+    check(prefix + 'review_and_synthetic_sources_unchanged', not review.dirty and review.output is None
           and before == {path.name: sha256(path.read_bytes()).hexdigest() for path in (source, recording)})
 
 
@@ -1482,8 +1488,7 @@ def run(args, result):
             try:
                 if args.voice_only:
                     _native_voice_checks(wx, app, frame, language, root, check, provider, observations)
-                    if language == 'en':
-                        _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations)
+                    _native_voice_corpus_checks(wx, app, frame, language, root, check, provider, observations)
                     continue
                 citation = citation_styles_dialog.create_citation_styles_dialog(parent,
                     SimpleNamespace(library=frame.library, workspace='synthetic-library'),
@@ -1584,7 +1589,7 @@ def run(args, result):
                 frame.Destroy()
                 app.Yield()
     expected = ([('busy-voice-reference', 'en'), ('voice-corpus-review', 'en'),
-                 ('busy-voice-reference', 'uk')] if args.voice_only else
+                 ('busy-voice-reference', 'uk'), ('voice-corpus-review', 'uk')] if args.voice_only else
                 [('busy-voice-reference', 'en'), ('busy-voice-reference', 'uk')])
     check('native_provider_inventory_complete',
           [(row.get('scenario'), row.get('ui_language')) for row in observations] == expected

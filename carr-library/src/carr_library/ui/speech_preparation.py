@@ -57,7 +57,12 @@ def prepare_selection(snapshot, bounds, options, *, cancelled=lambda: False, tim
 
 
 def choose_kx47_installation(parent, wx):
-    picker = wx.DirDialog(parent, 'Choose the existing local KX-47 installation', style=wx.DD_DIR_MUST_EXIST)
+    from .studio_dialog_language import dialog_translator
+
+    t = dialog_translator(parent, {
+        'Choose the existing local KX-47 installation': 'Виберіть наявне локальне встановлення KX-47',
+    })
+    picker = wx.DirDialog(parent, t('Choose the existing local KX-47 installation'), style=wx.DD_DIR_MUST_EXIST)
     try:
         return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
     finally:
