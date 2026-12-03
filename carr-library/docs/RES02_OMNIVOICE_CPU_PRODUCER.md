@@ -72,9 +72,11 @@ receiver audit.
 6. Observe the actual x64 PE DLL, all imports and exact ABI exports. Compile a
    separate C11 header-layout observer and compare its real sizeof/alignment/
    offsetof values against independent ctypes declarations. An owned Windows
-   child resolves the complete direct/transitive dependency graph through actual
-   System32 handles, loads the DLL, checks its exact source version and guarded
-   defaults, frees zero-initialized ABI values, and rechecks all dependency bytes.
+   child resolves every eager edge and every package-owned delayed edge through
+   actual System32 handles. Delayed declarations of resolved System32 modules
+   are retained separately without forcing unused OS feature loads. It loads the
+   actual candidate DLL, checks its exact source version and guarded defaults,
+   frees zero-initialized ABI values, and rechecks all resolved dependency bytes.
    No model/context initialization occurs.
 7. Repeat the independent build and compare actual DLL length/hash. A mismatch
    fails qualification while retaining both output artifacts and full logs.
@@ -267,3 +269,14 @@ Pinned Zig's [actual linker-argument parser](https://github.com/ziglang/zig/blob
 A bounded observer now prints the original already-written PE metadata if that guard fails again. It reuses the existing stable original-file observer, preserves exact bytes/hash and the original error, and performs no observation on an accepted image. Read or print failures cannot replace the guard's first exception or turn it into success. The 39-method module retains the exact original rejected PE JSON as a regression fixture and checks the explicit linker selection, literal diagnostics, size bounds and first-error ordering.
 
 All eight recovered textual members, the collector's emitted result and full primary log are retained under `evidence/res02-omnivoice-cpu-source-20261203/fourth-pe-refusal/`. Original full producer logs remain durably retained on the collector source `ad445211`. The next corrected native build/ABI/two-output comparison is **NOT_RUN** until its own actual job completes.
+
+
+## Unpublished System32 delay-edge candidate
+
+The exact b5b producer's original native step failed in `dependency_closure` while explicitly resolving `ext-ms-win-security-chambers-l1-1-0.dll`. The permanent primary diagnostic retained all 1,609 original stderr bytes (SHA256 `d9edbcd78231d88d75550fbfa431147ffbfd5a30a95840da66258bdfcd6f8be5`). The old graph did not record the parent or declaration kind of that edge. Its two portable39 jobs passed, while native ABI and the two-build comparison did not complete.
+
+A separate static System32 probe is required to observe the missing relationship before this semantic candidate can be published. Its fresh runner must remain separately attributed; it cannot reconstruct the earlier process. This candidate is source-reviewed only and currently **NOT_RUN**.
+
+Microsoft's [delay-load contract](https://learn.microsoft.com/en-us/cpp/build/reference/linker-support-for-delay-loaded-dlls) resolves such a declaration when its function is called. The [API-set loader contract](https://learn.microsoft.com/en-us/windows/win32/apiindex/api-set-loader-operation) permits optional contracts to be unavailable on a device. The candidate therefore keeps every eager dependency and every package-owned delay dependency required, while recording System32 delay declarations without explicitly loading them. It does not convert a failed required edge to a deferred one, nor make any claim about loader-internal transitive attempts.
+
+Every required-edge failure permanently emits its actual parent path/hash/size, package-or-System32 origin, import kind, target basename and original exception. Diagnostic failure remains a note on that same original exception. The two existing graph methods exercise retained eager cycles, declared OS delay edges, strict package-delay/eager refusals, diagnostic error ordering and the combined edge cap; all39 complete methods remain selected. Actual candidate loading, exact C layout/defaults, dependency byte rechecks, both independent builds and full DLL equality remain mandatory.

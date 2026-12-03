@@ -505,20 +505,67 @@ class Boundaries(unittest.TestCase):
         edges = {'libomnivoice.dll': ['kernel32.dll'], 'kernel32.dll': ['ntdll.dll'],
                  'ntdll.dll': ['kernel32.dll']}
         def inspect(path):
-            return dict(name=path.name, imports=edges[path.name], delayed_imports=[], sha256=producer.digest(path))
+            return dict(name=path.name, imports=edges[path.name],
+                delayed_imports=['optional-os.dll'] if path.name == 'kernel32.dll' else [],
+                bytes=path.stat().st_size, sha256=producer.digest(path))
+        resolve = mock.Mock(side_effect=lambda name: paths[name])
         result = abi.dependency_closure(paths['libomnivoice.dll'],
-                resolve_system=lambda name: paths[name], inspector=inspect)
+                resolve_system=resolve, inspector=inspect)
         self.assertEqual({Path(row['path']).name for row in result['files']}, set(paths))
         self.assertEqual(len(result['edges']), 3)
+        self.assertEqual(result['system_delay_declarations'], [{
+            'source': str(paths['kernel32.dll']), 'name': 'optional-os.dll',
+            'parent_bytes': paths['kernel32.dll'].stat().st_size,
+            'parent_sha256': producer.digest(paths['kernel32.dll']), 'kind': 'delay',
+            'status': 'SYSTEM32_DELAY_DECLARED_NOT_EXPLICITLY_LOADED'}])
+        self.assertNotIn('optional-os.dll', [call.args[0] for call in resolve.call_args_list])
+        self.assertEqual(result['native_loader_transitive_attempts'], 'NOT_OBSERVED')
+        self.assertEqual({Path(row['path']).name: row['source_kind'] for row in result['files']},
+            {'libomnivoice.dll': 'package', 'kernel32.dll': 'system32', 'ntdll.dll': 'system32'})
 
     def test_unresolved_system_dependency_is_not_reclassified_as_complete(self):
-        path = self.root / 'libomnivoice.dll'
-        path.write_bytes(b'synthetic')
-        def inspect(selected):
-            return dict(imports=['unexpected.dll'], delayed_imports=[])
-        with self.assertRaisesRegex(ValueError, 'outside'):
-            abi.dependency_closure(path, inspector=inspect,
-                resolve_system=mock.Mock(side_effect=ValueError('outside System32')))
+        root, system = self.root / 'libomnivoice.dll', self.root / 'kernel32.dll'
+        root.write_bytes(b'synthetic runtime')
+        system.write_bytes(b'synthetic system')
+        for source_kind, kind in (('package', 'eager'), ('package', 'delay'), ('system32', 'eager')):
+            parent = root if source_kind == 'package' else system
+            first = ValueError('outside System32')
+            def inspect(path):
+                direct = ['kernel32.dll'] if path == root and source_kind == 'system32' else []
+                delayed = []
+                if path == parent:
+                    (direct if kind == 'eager' else delayed).append('unexpected.dll')
+                return dict(imports=direct, delayed_imports=delayed,
+                    bytes=path.stat().st_size, sha256=producer.digest(path))
+            def resolve(name):
+                if name == 'kernel32.dll':
+                    return system
+                raise first
+            with self.subTest(source_kind=source_kind, kind=kind):
+                with mock.patch('sys.stdout', io.StringIO()) as output:
+                    with self.assertRaisesRegex(ValueError, 'outside') as caught:
+                        abi.dependency_closure(root, inspector=inspect, resolve_system=resolve)
+                self.assertIs(caught.exception, first)
+                prefix = 'OMNIVOICE_DEPENDENCY_EDGE_FAILURE '
+                frame = json.loads(output.getvalue()[len(prefix):])
+                self.assertEqual(frame['source'], str(parent))
+                self.assertEqual(frame['source_kind'], source_kind)
+                self.assertEqual(frame['import_kind'], kind)
+                self.assertEqual(frame['imported'], 'unexpected.dll')
+                self.assertEqual(frame['parent_sha256'], producer.digest(parent))
+                self.assertEqual(frame['parent_bytes'], parent.stat().st_size)
+                with mock.patch('builtins.print', side_effect=OSError('observer output failed')):
+                    with self.assertRaises(ValueError) as retained:
+                        abi.dependency_closure(root, inspector=inspect, resolve_system=resolve)
+                self.assertIs(retained.exception, first)
+                self.assertIn('observer output failed', '\n'.join(first.__notes__))
+        def oversized(path):
+            return dict(imports=['kernel32.dll'] if path == root else [],
+                delayed_imports=[] if path == root else ['optional-os.dll'] * 4096,
+                bytes=path.stat().st_size, sha256=producer.digest(path))
+        with self.assertRaisesRegex(ValueError, 'edge bound'):
+            abi.dependency_closure(root, inspector=oversized,
+                                   resolve_system=lambda name: system)
 
     def test_independent_x64_layout_oracle_covers_tail_and_callbacks(self):
         value = abi.expected_layout()

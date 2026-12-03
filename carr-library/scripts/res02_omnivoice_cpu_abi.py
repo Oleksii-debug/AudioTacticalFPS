@@ -106,11 +106,34 @@ def _plain(path):
     return path.resolve(strict=True)
 
 
+def _dependency_failure(path, row, source_kind, kind, imported, error):
+    """Retain the original failing edge without replacing its exception."""
+    try:
+        value = dict(schema='res02-native-dependency-failure/1',
+            source=str(path), source_kind=source_kind,
+            parent_bytes=row.get('bytes'), parent_sha256=row.get('sha256'),
+            import_kind=kind, imported=imported,
+            error=dict(type=type(error).__name__, message=str(error)[:4096],
+                       winerror=getattr(error, 'winerror', None),
+                       errno=getattr(error, 'errno', None)))
+        print('OMNIVOICE_DEPENDENCY_EDGE_FAILURE ' +
+              json.dumps(value, ensure_ascii=True, sort_keys=True), flush=True)
+    except BaseException as diagnostic:
+        error.add_note('Retaining the original dependency edge also failed: ' + repr(diagnostic))
+
+
 def dependency_closure(dll, *, resolve_system, inspector=inspect_file):
-    """Resolve every direct/delay edge; resolver admits the actual System32 host."""
+    """Resolve eager and package-delay edges; observe unused OS delays as declarations.
+
+    Only the caller's resolver can introduce a System32 node. The actual native
+    resolver admits the loaded host's ordinary path inside native System32.
+    No missing required edge is reclassified; normal loading of the candidate
+    and its ABI calls must still succeed after this observation.
+    """
     dll = _plain(dll)
     package = {dll.name.lower(): dll}
-    pending, rows, edges = [dll], {}, []
+    package_key = os.path.normcase(str(dll))
+    pending, rows, edges, deferred = [dll], {}, [], []
     while pending:
         path = _plain(pending.pop())
         key = os.path.normcase(str(path))
@@ -119,14 +142,29 @@ def dependency_closure(dll, *, resolve_system, inspector=inspect_file):
         if len(rows) >= 256:
             raise ValueError('The native dependency graph exceeds its file bound.')
         row = inspector(path)
-        rows[key] = dict(path=str(path), **row)
-        for imported in (*row['imports'], *row['delayed_imports']):
-            target = package.get(imported) or _plain(resolve_system(imported))
-            edges.append(dict(source=str(path), name=imported, target=str(target)))
-            pending.append(target)
-        if len(edges) > 4096:
-            raise ValueError('The native dependency graph exceeds its edge bound.')
-    return dict(files=list(rows.values()), edges=edges)
+        source_kind = 'package' if key == package_key else 'system32'
+        rows[key] = dict(path=str(path), source_kind=source_kind, **row)
+        for kind, names in (('eager', row['imports']), ('delay', row['delayed_imports'])):
+            for imported in names:
+                if len(edges) + len(deferred) >= 4096:
+                    raise ValueError('The native dependency graph exceeds its edge bound.')
+                if kind == 'delay' and source_kind == 'system32':
+                    # A system module can declare optional OS features that this
+                    # runtime never calls. Do not force their initialization.
+                    deferred.append(dict(source=str(path), name=imported,
+                        parent_bytes=row.get('bytes'), parent_sha256=row.get('sha256'),
+                        kind=kind, status='SYSTEM32_DELAY_DECLARED_NOT_EXPLICITLY_LOADED'))
+                    continue
+                try:
+                    target = package.get(imported) or _plain(resolve_system(imported))
+                except BaseException as error:
+                    _dependency_failure(path, row, source_kind, kind, imported, error)
+                    raise
+                edges.append(dict(source=str(path), name=imported, target=str(target), kind=kind))
+                pending.append(target)
+    return dict(files=list(rows.values()), edges=edges,
+                system_delay_declarations=deferred,
+                native_loader_transitive_attempts='NOT_OBSERVED')
 
 
 def native_check(dll, layout, expected_version):
