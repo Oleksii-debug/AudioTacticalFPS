@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "product": {
-    "commit": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781",
-    "tree": "3ea196dee5c2d439ed7116c6f57589ad133b4617",
+    "commit": "a3a199990676400f47c30c90442118b699326100",
+    "tree": "db8eb5a01483c2c7ac5b902b8554dc9b153d5489",
     "source_tree": "23b575df0168be47903cc6e0aa6f548065699806",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
@@ -436,5 +436,19 @@
     "translation_validation": "a83319e93b7801326faf7a6fda513d666849ee68",
     "product_composition": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781"
   },
-  "source_binding": "EXACT_PRODUCT_SOURCE_READBACK_VERIFIED_EXECUTION_NOT_RUN"
+  "source_binding": "EXACT_PRODUCT_SOURCE_READBACK_VERIFIED_EXECUTION_NOT_RUN",
+  "fixture_only_rebind": {
+    "previous_product": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781",
+    "selected_product": "a3a199990676400f47c30c90442118b699326100",
+    "changed_product_path": "carr-library/tests/audio/test_omnivoice_output_signal.py",
+    "changed_product_blob": "9a795f30ab9ad08e818ad0a57a7f086a3c432211",
+    "application_source": "UNCHANGED_23b575df0168be47903cc6e0aa6f548065699806",
+    "original_failed_run": 47115109734,
+    "original_failed_linux_job": 144283883569,
+    "original_evidence_commit": "ef945d1e17325b848ffbe0d1e65c21fa4da3db26",
+    "rationale": "The registered synthetic worker must retain its actual prepared NumPy environment while preserving the production rejection of executable symlinks.",
+    "inventory": "Unchanged 199 complete offline modules plus 3 loopback; all 16 mixed node obligations and both performance regression modules preserved.",
+    "repeated_execution": "NOT_RUN",
+    "windows_original": "Must be preserved until the original running job completes; this candidate does not mutate a ref or rerun."
+  }
 }

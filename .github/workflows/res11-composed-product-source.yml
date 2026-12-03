@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PRODUCT_SHA: 'd4842a9bc8bd3c44fcd4ee7a55e527668dec9781'
+  PRODUCT_SHA: 'a3a199990676400f47c30c90442118b699326100'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -59,7 +59,7 @@ jobs:
       - name: Check out the immutable composed product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'd4842a9bc8bd3c44fcd4ee7a55e527668dec9781'
+          ref: 'a3a199990676400f47c30c90442118b699326100'
           path: product
           fetch-depth: 1
           persist-credentials: false
