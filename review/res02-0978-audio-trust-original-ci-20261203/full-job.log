@@ -1,0 +1,442 @@
+﻿2026-12-03T09:45:32.8755440Z Current runner version: '2.338.2'
+2026-12-03T09:45:32.8785201Z ##[group]Runner Image Provisioner
+2026-12-03T09:45:32.8786142Z Hosted Compute Agent
+2026-12-03T09:45:32.8786853Z Version: 20261111.635
+2026-12-03T09:45:32.8787525Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T09:45:32.8788204Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T09:45:32.8788841Z Worker ID: {1b46ddce-3853-4f25-b113-2fdbf87a8eb3}
+2026-12-03T09:45:32.8789622Z Region: eastus
+2026-12-03T09:45:32.8790185Z Cloud: Azure
+2026-12-03T09:45:32.8791081Z ##[endgroup]
+2026-12-03T09:45:32.8792692Z ##[group]Operating System
+2026-12-03T09:45:32.8793318Z Microsoft Windows Server 2022
+2026-12-03T09:45:32.8794070Z 10.0.20348
+2026-12-03T09:45:32.8794641Z Datacenter
+2026-12-03T09:45:32.8795413Z ##[endgroup]
+2026-12-03T09:45:32.8796177Z ##[group]Runner Image
+2026-12-03T09:45:32.8796784Z Image: windows-2022
+2026-12-03T09:45:32.8797304Z Version: 20261129.381.1
+2026-12-03T09:45:32.8798858Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T09:45:32.8800479Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T09:45:32.8801470Z ##[endgroup]
+2026-12-03T09:45:32.8802485Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T09:45:32.8804354Z Contents: read
+2026-12-03T09:45:32.8804931Z Metadata: read
+2026-12-03T09:45:32.8805433Z ##[endgroup]
+2026-12-03T09:45:32.8807543Z Secret source: Actions
+2026-12-03T09:45:32.8808409Z Cache mode: write
+2026-12-03T09:45:32.8809074Z Prepare workflow directory
+2026-12-03T09:45:32.9218856Z Prepare all required actions
+2026-12-03T09:45:32.9287704Z Getting action download info
+2026-12-03T09:45:33.1860876Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T09:45:33.2976333Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T09:45:33.5216459Z Complete job name: package-signatures
+2026-12-03T09:45:33.6670253Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T09:45:33.6671124Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T09:45:33.6828642Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:45:33.6829700Z ##[endgroup]
+2026-12-03T09:45:34.5164684Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T09:45:34.5165612Z with:
+2026-12-03T09:45:34.5166081Z   ref: 0978e998d002980ad8a0d956439d98dca7dbb8a2
+2026-12-03T09:45:34.5166693Z   persist-credentials: false
+2026-12-03T09:45:34.5167246Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:45:34.5171388Z   token: ***
+2026-12-03T09:45:34.5171828Z   ssh-strict: true
+2026-12-03T09:45:34.5172264Z   ssh-user: git
+2026-12-03T09:45:34.5172685Z   clean: true
+2026-12-03T09:45:34.5173125Z   sparse-checkout-cone-mode: true
+2026-12-03T09:45:34.5173650Z   fetch-depth: 1
+2026-12-03T09:45:34.5174103Z   fetch-tags: false
+2026-12-03T09:45:34.5174545Z   show-progress: true
+2026-12-03T09:45:34.5174993Z   lfs: false
+2026-12-03T09:45:34.5175406Z   submodules: false
+2026-12-03T09:45:34.5175859Z   set-safe-directory: true
+2026-12-03T09:45:34.5176370Z   allow-unsafe-pr-checkout: false
+2026-12-03T09:45:34.5176889Z ##[endgroup]
+2026-12-03T09:45:34.6570364Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:45:34.6572349Z ##[group]Getting Git version info
+2026-12-03T09:45:34.6573143Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:45:34.7475409Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:45:34.7749757Z git version 2.56.1.windows.1
+2026-12-03T09:45:34.7788257Z ##[endgroup]
+2026-12-03T09:45:34.7798040Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\fe0a0a8b-655b-4f74-babe-833660f25748\.gitconfig'
+2026-12-03T09:45:34.7818986Z Temporarily overriding HOME='D:\a\_temp\fe0a0a8b-655b-4f74-babe-833660f25748' before making global git config changes
+2026-12-03T09:45:34.7822792Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:45:34.7829138Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:45:34.8106964Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:45:34.8112055Z ##[group]Determining repository object format
+2026-12-03T09:45:34.8114132Z ##[endgroup]
+2026-12-03T09:45:34.8115299Z ##[group]Initializing the repository
+2026-12-03T09:45:34.8123419Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:45:34.8959048Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T09:45:34.8998014Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:45:34.9779826Z ##[endgroup]
+2026-12-03T09:45:34.9781131Z ##[group]Disabling automatic garbage collection
+2026-12-03T09:45:34.9787867Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T09:45:35.0082384Z ##[endgroup]
+2026-12-03T09:45:35.0083785Z ##[group]Setting up auth
+2026-12-03T09:45:35.0084738Z Removing SSH command configuration
+2026-12-03T09:45:35.0094222Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:45:35.0396979Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:45:36.3694913Z Removing HTTP extra header
+2026-12-03T09:45:36.3704653Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:45:36.4002063Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:45:36.8579778Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:45:36.8591915Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:45:36.8880195Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:45:37.3646318Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T09:45:37.3957325Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:37.4259918Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:37.4650592Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:37.4972989Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:37.5300259Z ##[endgroup]
+2026-12-03T09:45:37.5300910Z ##[group]Fetching the repository
+2026-12-03T09:45:37.5312462Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0978e998d002980ad8a0d956439d98dca7dbb8a2
+2026-12-03T09:45:39.4639759Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:45:39.4642718Z  * branch            0978e998d002980ad8a0d956439d98dca7dbb8a2 -> FETCH_HEAD
+2026-12-03T09:45:39.4684439Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 0978e998d002980ad8a0d956439d98dca7dbb8a2^{object}
+2026-12-03T09:45:39.5024396Z 0978e998d002980ad8a0d956439d98dca7dbb8a2
+2026-12-03T09:45:39.5050613Z ##[endgroup]
+2026-12-03T09:45:39.5051124Z ##[group]Determining the checkout info
+2026-12-03T09:45:39.5051768Z ##[endgroup]
+2026-12-03T09:45:39.5059433Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T09:45:39.5483048Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T09:45:39.5769309Z ##[group]Checking out the ref
+2026-12-03T09:45:39.5777721Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 0978e998d002980ad8a0d956439d98dca7dbb8a2
+2026-12-03T09:45:40.3294458Z Note: switching to '0978e998d002980ad8a0d956439d98dca7dbb8a2'.
+2026-12-03T09:45:40.3295316Z 
+2026-12-03T09:45:40.3295991Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T09:45:40.3296916Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T09:45:40.3297834Z state without impacting any branches by switching back to a branch.
+2026-12-03T09:45:40.3298394Z 
+2026-12-03T09:45:40.3298795Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T09:45:40.3299631Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T09:45:40.3300117Z 
+2026-12-03T09:45:40.3300367Z   git switch -c <new-branch-name>
+2026-12-03T09:45:40.3300703Z 
+2026-12-03T09:45:40.3300901Z Or undo this operation with:
+2026-12-03T09:45:40.3301204Z 
+2026-12-03T09:45:40.3301384Z   git switch -
+2026-12-03T09:45:40.3301615Z 
+2026-12-03T09:45:40.3302010Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T09:45:40.3302607Z 
+2026-12-03T09:45:40.3303102Z HEAD is now at 0978e99 Bound audio signature planning consistently with admitted files
+2026-12-03T09:45:40.3386595Z ##[endgroup]
+2026-12-03T09:45:40.3725974Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T09:45:40.4007796Z 0978e998d002980ad8a0d956439d98dca7dbb8a2
+2026-12-03T09:45:40.4043539Z ##[group]Removing auth
+2026-12-03T09:45:40.4044831Z Removing SSH command configuration
+2026-12-03T09:45:40.4055092Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:45:40.4418700Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:45:40.9168451Z Removing HTTP extra header
+2026-12-03T09:45:40.9177756Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:45:40.9477495Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:45:41.4005783Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:45:41.4015735Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:45:41.4280143Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:45:41.4281108Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:45:41.4281660Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:45:41.4282087Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:45:41.4317044Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:45:41.4587932Z D:\a\_temp\git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:41.4622081Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-4f477b41\-46fd\-4605\-9742\-8879c2520a45\.config
+2026-12-03T09:45:41.4933363Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:45:41.5204066Z D:\a\_temp\git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:41.5236391Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-4f477b41\-46fd\-4605\-9742\-8879c2520a45\.config
+2026-12-03T09:45:41.5529099Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:45:41.5793816Z /github/runner_temp/git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:41.5829594Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4f477b41\-46fd\-4605\-9742\-8879c2520a45\.config
+2026-12-03T09:45:41.6123752Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:45:41.6377049Z /github/runner_temp/git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config
+2026-12-03T09:45:41.6406595Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4f477b41\-46fd\-4605\-9742\-8879c2520a45\.config
+2026-12-03T09:45:41.6698538Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:45:42.1351416Z Removing credentials config 'D:\a\_temp\git-credentials-4f477b41-46fd-4605-9742-8879c2520a45.config'
+2026-12-03T09:45:42.1362220Z ##[endgroup]
+2026-12-03T09:45:42.1687600Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:45:42.1688056Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:45:42.1688482Z [36;1mpwsh -NoProfile -File tests/ui/test_audio_signature_plan.ps1[0m
+2026-12-03T09:45:42.1688902Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:45:42.1732360Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:45:42.1732705Z ##[endgroup]
+2026-12-03T09:45:42.8855102Z PASS: Original Scream standalone and explicit catalog comparisons remain exact
+2026-12-03T09:45:42.9339099Z PASS: The actual 34-file Scream and Pack46 inventory preserves all 157 checks
+2026-12-03T09:45:43.0068081Z PASS: The admitted worst-case 80-file plan is finite and complete
+2026-12-03T09:45:43.0676040Z PASS: Inventory beyond 80 files is refused before producing a plan
+2026-12-03T09:45:43.0713392Z PASS: Catalog comparisons never cross distinct package directories
+2026-12-03T09:45:43.0741448Z PASS: Downloaded executables and non-driver files never become kernel verifier inputs
+2026-12-03T09:45:43.0969972Z PASS: Compact stdout records retain literal Unicode and exact negative verifier exit
+2026-12-03T09:45:43.1093644Z PASS: Stdout bound counts actual UTF-8 bytes and emits no partial oversized record
+2026-12-03T09:45:43.1319158Z {"schema":1,"status":"PASS","source_contracts":8,"inspector_sha256":"097a95c7a87f727d807dab3ef92f17b7649dc996594e46396c627b2d0e61fe7d","downloaded_code_execution":"NOT_RUN","native_kernel_verification":"NOT_RUN","driver_installation":"NOT_RUN","nvda_execution":"NOT_RUN"}
+2026-12-03T09:45:43.2774385Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:45:43.2774824Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:45:43.2775247Z [36;1mNew-Item -ItemType Directory -Path audio-signature-results | Out-Null[0m
+2026-12-03T09:45:43.2775895Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-03T09:45:43.2776350Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }[0m
+2026-12-03T09:45:43.2776910Z [36;1m$sha | Set-Content audio-signature-results/tested-commit.txt[0m
+2026-12-03T09:45:43.2777546Z [36;1m$work = Join-Path $env:RUNNER_TEMP ('res02-audio-signatures-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-03T09:45:43.2778631Z [36;1mpwsh -NoProfile -File scripts/inspect_nvda_audio_signatures.ps1 -WorkDirectory $work -EvidenceDirectory audio-signature-results 2>&1 | Tee-Object audio-signature-results/inspection.txt[0m
+2026-12-03T09:45:43.2779532Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:45:43.2780117Z [36;1m$receipt = Get-Content -Raw -LiteralPath audio-signature-results/package-signatures.json | ConvertFrom-Json[0m
+2026-12-03T09:45:43.2780992Z [36;1mif ($receipt.status -cne 'INSPECTED' -or $receipt.source_commit -cne $env:EXPECTED_SOURCE) { throw 'Incomplete package inspection.' }[0m
+2026-12-03T09:45:43.2781737Z [36;1mgit diff --exit-code HEAD -- scripts packaging src bootstrap tests[0m
+2026-12-03T09:45:43.2782161Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:45:43.2820236Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:45:43.2820575Z env:
+2026-12-03T09:45:43.2820813Z   EXPECTED_SOURCE: 0978e998d002980ad8a0d956439d98dca7dbb8a2
+2026-12-03T09:45:43.2821115Z ##[endgroup]
+2026-12-03T09:45:46.0466484Z INSPECTION_INVENTORY {"source_commit":"0978e998d002980ad8a0d956439d98dca7dbb8a2","verification_plan":{"inventory_file_count":34,"maximum_file_count":80,"kernel_check_count":157,"maximum_check_count":1680},"downloads":[{"source":"https://raw.githubusercontent.com/duncanthrax/scream/aa11ca9127c52dbd84879547ce6609b4ba02522a/Install/driver/x64/Scream.inf","file":{"path":"scream\\Scream.inf","bytes":2467,"sha256":"fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c"},"pin":"PREVIOUSLY_REVIEWED_EXACT_BYTES"},{"source":"https://raw.githubusercontent.com/duncanthrax/scream/aa11ca9127c52dbd84879547ce6609b4ba02522a/Install/driver/x64/Scream.sys","file":{"path":"scream\\Scream.sys","bytes":37592,"sha256":"2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1"},"pin":"PREVIOUSLY_REVIEWED_EXACT_BYTES"},{"source":"https://raw.githubusercontent.com/duncanthrax/scream/aa11ca9127c52dbd84879547ce6609b4ba02522a/Install/driver/x64/scream.cat","file":{"path":"scream\\scream.cat","bytes":7270,"sha256":"7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737"},"pin":"PREVIOUSLY_REVIEWED_EXACT_BYTES"},{"source":"https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip","file":{"path":"VBCABLE_Driver_Pack46.zip","bytes":1324680,"sha256":"bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90"},"pin":"OBSERVED_FOR_REVIEW_ONLY"}],"signtool":{"file":{"path":"C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\signtool.exe","bytes":543184,"sha256":"0d0189af3356554a462c2a60d0d59f6006b68d743f5c0cc93c530b083706f075"},"signature":{"path":"C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\signtool.exe","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","issuer":"CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US","thumbprint":"0A24A6CC7DDDD7F637BCF9578B6CE274A7AF132A","not_before":"2026-03-05T19:58:24.0000000Z","not_after":"2027-03-03T19:58:24.0000000Z"},"timestamp_signer":{"subject":"CN=Microsoft Time-Stamp Service, OU=nShield TSS ESN:521A-05E0-D947, OU=Microsoft Ireland Operations Limited, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","issuer":"CN=Microsoft Time-Stamp PCA 2010, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","thumbprint":"69B28015A2ADDA169476A9077C56330337E048CB","not_before":"2025-08-14T18:48:23.0000000Z","not_after":"2026-11-13T18:48:23.0000000Z"}},"version":"4.00 (WinBuild.160101.0800)"}}
+2026-12-03T09:45:46.0484225Z INSPECTION_FILE {"path":"scream\\scream.cat","bytes":7270,"sha256":"7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737"}
+2026-12-03T09:45:46.0485661Z INSPECTION_FILE {"path":"scream\\Scream.inf","bytes":2467,"sha256":"fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c"}
+2026-12-03T09:45:46.0486769Z INSPECTION_FILE {"path":"scream\\Scream.sys","bytes":37592,"sha256":"2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1"}
+2026-12-03T09:45:46.0488414Z INSPECTION_FILE {"path":"vbcable46\\pin_in.ico","bytes":7358,"sha256":"934865449455103c1c5997d8220acd160c3891f8a870f8e745b743d12681ac42"}
+2026-12-03T09:45:46.0489869Z INSPECTION_FILE {"path":"vbcable46\\pin_out.ico","bytes":7358,"sha256":"e8728a811e1f1af7d2ba31f77e47d449d5bba091e3e89a0df325ac7a3e67652c"}
+2026-12-03T09:45:46.0491540Z INSPECTION_FILE {"path":"vbcable46\\readme.txt","bytes":3846,"sha256":"f865f3e78e37006d48e56c93f51eff4ca79acda9969854400d79bfa3db38a8d5"}
+2026-12-03T09:45:46.0493301Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_2003.cat","bytes":8868,"sha256":"23a10e3bcd6ffe0de6d3d67830be4c447724b3299e13e954dd6bd2257cf55da1"}
+2026-12-03T09:45:46.0495122Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_2003.sys","bytes":34024,"sha256":"9650e20c38429d4680a7e603ecbe6601914ec4c94f8473112f21515bf53b84cf"}
+2026-12-03T09:45:46.0497010Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_vista.cat","bytes":8872,"sha256":"810b30193a400b1559302c23f81ef8aaadf038b3caf3aff9bf200b59688a2def"}
+2026-12-03T09:45:46.0498887Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_vista.sys","bytes":34024,"sha256":"8b02c26313b75ceb8fb9bd16b6b167cf70d7f3bc977dfc1986c0859f8c72b49f"}
+2026-12-03T09:45:46.0500589Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_win7.cat","bytes":8868,"sha256":"1c38afacf115818c925bc26faf216e3563e85bbc4d6d793e5f76f2aa670d08e7"}
+2026-12-03T09:45:46.0502606Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_win7.sys","bytes":34024,"sha256":"d047e3ee66e3ee023e598232ea22aa28dbb39adeabe818adfb2a72ab738df0b9"}
+2026-12-03T09:45:46.0504350Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_xp.cat","bytes":8860,"sha256":"51434ebbda13caf3c7617ef3035126baacca3e523feaf6828b398d52503d70d2"}
+2026-12-03T09:45:46.0506088Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable_xp.sys","bytes":34024,"sha256":"9f9bc80a96cc94c761887749e51d9b4fb7ee6741ce624b8b2f9f85cd2e3fb02e"}
+2026-12-03T09:45:46.0508537Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_2003.cat","bytes":8876,"sha256":"70f88e34c857c999367eb5b0303e23f5676b15a79ed4054f374749232baa0e3a"}
+2026-12-03T09:45:46.0510372Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_2003.sys","bytes":41192,"sha256":"5a726f3f1616f587c9f118bf337fd359df3f7cb9fc967a14229d59a31f2a9720"}
+2026-12-03T09:45:46.0512860Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_vista.cat","bytes":8880,"sha256":"cc17731e91f2f071e4a108bba34a2b8dcb69ea5975f4b9c39fcbc670e5cf15fb"}
+2026-12-03T09:45:46.0515094Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_vista.sys","bytes":41192,"sha256":"703572fa9e8aa1616e6b2abd36b91a4718de77eadc02ae05ed2c8f304d058afc"}
+2026-12-03T09:45:46.0519391Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_win10.cat","bytes":12993,"sha256":"5d24c17858b49ad83bb856c66c24c5c2aecdb89cbaae2f8179c15d351124fa9f"}
+2026-12-03T09:45:46.0526737Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_win10.sys","bytes":144632,"sha256":"7ebcbbe7004d185f7b29613cd27fdc2dd71c1712224b767a74d2f66bdc33a7ef"}
+2026-12-03T09:45:46.0529647Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_win7.cat","bytes":8876,"sha256":"800b541f06bba3925ba058e7cc7ca837cfd4d845e073309eb2a9d36a2626403a"}
+2026-12-03T09:45:46.0532747Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64_win7.sys","bytes":41192,"sha256":"c7f3be383c81ab9aa642479f95872e40e19a4cfd72d4c8d7de80abc11b713e21"}
+2026-12-03T09:45:46.0534724Z INSPECTION_FILE {"path":"vbcable46\\vbaudio_cable64arm_win10.sys","bytes":152824,"sha256":"85c217af826c2e1d478b52afc7c2248889c8478030d44e8134bd4c23b8915216"}
+2026-12-03T09:45:46.0537447Z INSPECTION_FILE {"path":"vbcable46\\VBCABLE_ControlPanel.exe","bytes":930848,"sha256":"057d0965a633924acbb6bf6f74f3920e7abc65920f56976bb1d8d1e9fb8c43a1"}
+2026-12-03T09:45:46.0539523Z INSPECTION_FILE {"path":"vbcable46\\VBCABLE_Setup_x64.exe","bytes":937728,"sha256":"734c35dfa6d98f48782a451633ceb471166ec70d60482fd89a1123d0ee3c4f41"}
+2026-12-03T09:45:46.0542098Z INSPECTION_FILE {"path":"vbcable46\\VBCABLE_Setup.exe","bytes":914176,"sha256":"01ffc86b623ff3c75a883aa900c0215a89482988e1c8e55988fc0a9fb513dbed"}
+2026-12-03T09:45:46.0544191Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable_2003.inf","bytes":4586,"sha256":"64b67f80535d92a1a8625b4c9b9f7302ed959cb375947ca993b8cbaf205d3569"}
+2026-12-03T09:45:46.0546713Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable_vista.inf","bytes":4142,"sha256":"50761a7e817b3a5e96a4eb8e3d31fbc249b0601343dcb732dd3cbe0b0a70f232"}
+2026-12-03T09:45:46.0548893Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable_win7.inf","bytes":4138,"sha256":"5664f33116c1021f4280cfde1c571554fbb70b5480bd58a4fd53b281cd4f515c"}
+2026-12-03T09:45:46.0551438Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable_xp.inf","bytes":4576,"sha256":"58d9737fa732c11c8cc52839a3f61ecf2cb2a98a7dfffe423e3e591de7f56d46"}
+2026-12-03T09:45:46.0553300Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable64_2003.inf","bytes":4596,"sha256":"73aa40eef245da221c6fc6ea3299983421c9a9051df8da7414652304f01bb835"}
+2026-12-03T09:45:46.0555401Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable64_vista.inf","bytes":4150,"sha256":"340feb0ce66ffb7922595a763bf23d2fec07bed9e50b6cb6327e559174c515d4"}
+2026-12-03T09:45:46.0557850Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable64_win10.inf","bytes":11361,"sha256":"cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee"}
+2026-12-03T09:45:46.0560102Z INSPECTION_FILE {"path":"vbcable46\\vbMmeCable64_win7.inf","bytes":4146,"sha256":"da35387ccfe813f5c553bb7e0caf4e67adbb4429e742c2bd3c2014f80e6ec516"}
+2026-12-03T09:45:46.0565161Z INSPECTION_AUTHENTICODE {"path":"scream\\scream.cat","status":"UnknownError","status_message":"A required certificate is not within its validity period when verifying against the current system clock or the timestamp in the signed file.","signature_type":"Authenticode","signer":{"subject":"CN=Tom Kistner, O=Tom Kistner, STREET=Zelterweg 1, L=Nussloch, PostalCode=69226, C=DE","issuer":"CN=Sectigo RSA Code Signing CA, O=Sectigo Limited, L=Salford, S=Greater Manchester, C=GB","thumbprint":"B2353603B4837C7A86A01D12A2B34DA7B5F2D368","not_before":"2020-07-06T00:00:00.0000000Z","not_after":"2023-07-06T23:59:59.0000000Z"},"timestamp_signer":null}
+2026-12-03T09:45:46.0572675Z INSPECTION_AUTHENTICODE {"path":"scream\\Scream.sys","status":"UnknownError","status_message":"A required certificate is not within its validity period when verifying against the current system clock or the timestamp in the signed file.","signature_type":"Authenticode","signer":{"subject":"CN=Tom Kistner, O=Tom Kistner, STREET=Zelterweg 1, L=Nussloch, PostalCode=69226, C=DE","issuer":"CN=Sectigo RSA Code Signing CA, O=Sectigo Limited, L=Salford, S=Greater Manchester, C=GB","thumbprint":"B2353603B4837C7A86A01D12A2B34DA7B5F2D368","not_before":"2020-07-06T00:00:00.0000000Z","not_after":"2023-07-06T23:59:59.0000000Z"},"timestamp_signer":null}
+2026-12-03T09:45:46.0582998Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_2003.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0596123Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_2003.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0608139Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_vista.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0618558Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_vista.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0625144Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_win7.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0631933Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_win7.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0638127Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_xp.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0644279Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable_xp.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0651213Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_2003.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0657987Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_2003.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0664186Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_vista.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0670382Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_vista.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0676800Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_win10.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","issuer":"CN=Microsoft Windows Third Party Component CA 2014, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","thumbprint":"6022340C9F4CB00307DF8DB036D392ADAC766212","not_before":"2026-05-13T18:17:34.0000000Z","not_after":"2027-05-11T18:17:34.0000000Z"},"timestamp_signer":{"subject":"CN=Microsoft Time-Stamp Service, OU=nShield TSS ESN:4C1A-05E0-D947, OU=Microsoft Ireland Operations Limited, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","issuer":"CN=Microsoft Time-Stamp PCA 2010, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","thumbprint":"9D6B46AD75A2B8D13C42B29F9B80AD1ABE7BCFE9","not_before":"2025-08-14T18:48:25.0000000Z","not_after":"2026-11-13T18:48:25.0000000Z"}}
+2026-12-03T09:45:46.0684791Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_win10.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization","issuer":"CN=GlobalSign GCC R45 EV CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE","thumbprint":"762B6D6B2958E709F24C8DEA080150E2D4FB5889","not_before":"2025-05-21T07:21:26.0000000Z","not_after":"2027-07-22T14:59:01.0000000Z"},"timestamp_signer":{"subject":"CN=Globalsign R45 TSA for CodeSign 202510, O=GlobalSign nv-sa, C=BE","issuer":"CN=GlobalSign Offline R45 Timestamping CA 2025, O=GlobalSign nv-sa, C=BE","thumbprint":"8F24D5A7DE81D356D6ABEEAB438A2D1E3CE385EE","not_before":"2025-10-15T07:25:04.0000000Z","not_after":"2037-01-10T00:00:00.0000000Z"}}
+2026-12-03T09:45:46.0691099Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_win7.cat","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0697535Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64_win7.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR","issuer":"CN=VeriSign Class 3 Code Signing 2010 CA, OU=Terms of use at https://www.verisign.com/rpa (c)10, OU=VeriSign Trust Network, O=\"VeriSign, Inc.\", C=US","thumbprint":"00859AAC6A54B8C1B3C139DE67846E64E7B82DB2","not_before":"2013-11-02T00:00:00.0000000Z","not_after":"2015-01-01T23:59:59.0000000Z"},"timestamp_signer":{"subject":"CN=Symantec Time Stamping Services Signer - G4, O=Symantec Corporation, C=US","issuer":"CN=Symantec Time Stamping Services CA - G2, O=Symantec Corporation, C=US","thumbprint":"65439929B67973EB192D6FF243E6767ADF0834E4","not_before":"2012-10-18T00:00:00.0000000Z","not_after":"2020-12-29T23:59:59.0000000Z"}}
+2026-12-03T09:45:46.0703868Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\vbaudio_cable64arm_win10.sys","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization","issuer":"CN=GlobalSign GCC R45 EV CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE","thumbprint":"762B6D6B2958E709F24C8DEA080150E2D4FB5889","not_before":"2025-05-21T07:21:26.0000000Z","not_after":"2027-07-22T14:59:01.0000000Z"},"timestamp_signer":{"subject":"CN=Globalsign R45 TSA for CodeSign 202510, O=GlobalSign nv-sa, C=BE","issuer":"CN=GlobalSign Offline R45 Timestamping CA 2025, O=GlobalSign nv-sa, C=BE","thumbprint":"8F24D5A7DE81D356D6ABEEAB438A2D1E3CE385EE","not_before":"2025-10-15T07:25:04.0000000Z","not_after":"2037-01-10T00:00:00.0000000Z"}}
+2026-12-03T09:45:46.0710087Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\VBCABLE_ControlPanel.exe","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization","issuer":"CN=GlobalSign GCC R45 EV CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE","thumbprint":"762B6D6B2958E709F24C8DEA080150E2D4FB5889","not_before":"2025-05-21T07:21:26.0000000Z","not_after":"2027-07-22T14:59:01.0000000Z"},"timestamp_signer":{"subject":"CN=Globalsign R45 TSA for CodeSign 202510, O=GlobalSign nv-sa, C=BE","issuer":"CN=GlobalSign Offline R45 Timestamping CA 2025, O=GlobalSign nv-sa, C=BE","thumbprint":"8F24D5A7DE81D356D6ABEEAB438A2D1E3CE385EE","not_before":"2025-10-15T07:25:04.0000000Z","not_after":"2037-01-10T00:00:00.0000000Z"}}
+2026-12-03T09:45:46.0716197Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\VBCABLE_Setup_x64.exe","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization","issuer":"CN=GlobalSign GCC R45 EV CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE","thumbprint":"A77952D93229D0EC36E2543081EEA7D125732B9C","not_before":"2023-04-03T15:47:18.0000000Z","not_after":"2025-06-21T14:59:01.0000000Z"},"timestamp_signer":{"subject":"CN=Globalsign TSA for CodeSign1 - R6 - 202311, O=GlobalSign nv-sa, C=BE","issuer":"CN=GlobalSign Timestamping CA - SHA384 - G4, O=GlobalSign nv-sa, C=BE","thumbprint":"B39F0BD99E6437DB70F4FB7D0E3A8CE5FFF5165B","not_before":"2023-11-07T17:13:40.0000000Z","not_after":"2034-12-09T17:13:40.0000000Z"}}
+2026-12-03T09:45:46.0722265Z INSPECTION_AUTHENTICODE {"path":"vbcable46\\VBCABLE_Setup.exe","status":"Valid","status_message":"Signature verified.","signature_type":"Authenticode","signer":{"subject":"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization","issuer":"CN=GlobalSign GCC R45 EV CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE","thumbprint":"A77952D93229D0EC36E2543081EEA7D125732B9C","not_before":"2023-04-03T15:47:18.0000000Z","not_after":"2025-06-21T14:59:01.0000000Z"},"timestamp_signer":{"subject":"CN=Globalsign TSA for CodeSign1 - R6 - 202311, O=GlobalSign nv-sa, C=BE","issuer":"CN=GlobalSign Timestamping CA - SHA384 - G4, O=GlobalSign nv-sa, C=BE","thumbprint":"B39F0BD99E6437DB70F4FB7D0E3A8CE5FFF5165B","not_before":"2023-11-07T17:13:40.0000000Z","not_after":"2034-12-09T17:13:40.0000000Z"}}
+2026-12-03T09:45:46.4180569Z INSPECTION_KERNEL_RESULT {"file":"scream\\scream.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-0.txt"}
+2026-12-03T09:45:46.4396032Z INSPECTION_KERNEL_RESULT {"file":"scream\\Scream.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-1.txt"}
+2026-12-03T09:45:46.4573330Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-2.txt"}
+2026-12-03T09:45:46.4803275Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-3.txt"}
+2026-12-03T09:45:46.4990485Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-4.txt"}
+2026-12-03T09:45:46.5174298Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-5.txt"}
+2026-12-03T09:45:46.5355721Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-6.txt"}
+2026-12-03T09:45:46.5531116Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-7.txt"}
+2026-12-03T09:45:46.5713827Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-8.txt"}
+2026-12-03T09:45:46.5899024Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-9.txt"}
+2026-12-03T09:45:46.6076867Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-10.txt"}
+2026-12-03T09:45:46.6263214Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-11.txt"}
+2026-12-03T09:45:46.6464137Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-12.txt"}
+2026-12-03T09:45:46.6653544Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-13.txt"}
+2026-12-03T09:45:46.6861294Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-14.txt"}
+2026-12-03T09:45:46.7085722Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-15.txt"}
+2026-12-03T09:45:46.7295611Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.cat","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-16.txt"}
+2026-12-03T09:45:46.7474891Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-17.txt"}
+2026-12-03T09:45:46.7657890Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":null,"os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-18.txt"}
+2026-12-03T09:45:46.7863381Z INSPECTION_KERNEL_RESULT {"file":"scream\\Scream.inf","catalog":"scream\\scream.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-19.txt"}
+2026-12-03T09:45:46.8041739Z INSPECTION_KERNEL_RESULT {"file":"scream\\Scream.sys","catalog":"scream\\scream.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-20.txt"}
+2026-12-03T09:45:46.8228311Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-21.txt"}
+2026-12-03T09:45:46.8434634Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-22.txt"}
+2026-12-03T09:45:46.8666090Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-23.txt"}
+2026-12-03T09:45:46.8861086Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-24.txt"}
+2026-12-03T09:45:46.9086006Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-25.txt"}
+2026-12-03T09:45:46.9277356Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-26.txt"}
+2026-12-03T09:45:46.9475538Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-27.txt"}
+2026-12-03T09:45:46.9652349Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-28.txt"}
+2026-12-03T09:45:46.9833095Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-29.txt"}
+2026-12-03T09:45:47.0034094Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-30.txt"}
+2026-12-03T09:45:47.0238768Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-31.txt"}
+2026-12-03T09:45:47.0438479Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-32.txt"}
+2026-12-03T09:45:47.0645225Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-33.txt"}
+2026-12-03T09:45:47.0878905Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-34.txt"}
+2026-12-03T09:45:47.1062736Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-35.txt"}
+2026-12-03T09:45:47.1245968Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-36.txt"}
+2026-12-03T09:45:47.1427852Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-37.txt"}
+2026-12-03T09:45:47.1611526Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-38.txt"}
+2026-12-03T09:45:47.1785795Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-39.txt"}
+2026-12-03T09:45:47.1975746Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-40.txt"}
+2026-12-03T09:45:47.2164995Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-41.txt"}
+2026-12-03T09:45:47.2344541Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-42.txt"}
+2026-12-03T09:45:47.2534356Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-43.txt"}
+2026-12-03T09:45:47.2761066Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-44.txt"}
+2026-12-03T09:45:47.2986031Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-45.txt"}
+2026-12-03T09:45:47.3191191Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-46.txt"}
+2026-12-03T09:45:47.3400843Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-47.txt"}
+2026-12-03T09:45:47.3645457Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-48.txt"}
+2026-12-03T09:45:47.3870306Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-49.txt"}
+2026-12-03T09:45:47.4073912Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-50.txt"}
+2026-12-03T09:45:47.4301785Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-51.txt"}
+2026-12-03T09:45:47.4554088Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-52.txt"}
+2026-12-03T09:45:47.4755879Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-53.txt"}
+2026-12-03T09:45:47.4955238Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-54.txt"}
+2026-12-03T09:45:47.5174000Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-55.txt"}
+2026-12-03T09:45:47.5388416Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-56.txt"}
+2026-12-03T09:45:47.5577618Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-57.txt"}
+2026-12-03T09:45:47.5797273Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-58.txt"}
+2026-12-03T09:45:47.5989532Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-59.txt"}
+2026-12-03T09:45:47.6211165Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-60.txt"}
+2026-12-03T09:45:47.6437152Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-61.txt"}
+2026-12-03T09:45:47.6709581Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-62.txt"}
+2026-12-03T09:45:47.6985861Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-63.txt"}
+2026-12-03T09:45:47.7239961Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-64.txt"}
+2026-12-03T09:45:47.7439126Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-65.txt"}
+2026-12-03T09:45:47.7635541Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-66.txt"}
+2026-12-03T09:45:47.7852064Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-67.txt"}
+2026-12-03T09:45:47.8044935Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-68.txt"}
+2026-12-03T09:45:47.8272273Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-69.txt"}
+2026-12-03T09:45:47.8485746Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-70.txt"}
+2026-12-03T09:45:47.8705933Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-71.txt"}
+2026-12-03T09:45:47.8941886Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-72.txt"}
+2026-12-03T09:45:47.9134779Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-73.txt"}
+2026-12-03T09:45:47.9336021Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-74.txt"}
+2026-12-03T09:45:47.9554498Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-75.txt"}
+2026-12-03T09:45:47.9784243Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-76.txt"}
+2026-12-03T09:45:48.0082042Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-77.txt"}
+2026-12-03T09:45:48.0307315Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-78.txt"}
+2026-12-03T09:45:48.0511784Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-79.txt"}
+2026-12-03T09:45:48.0722867Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-80.txt"}
+2026-12-03T09:45:48.0914610Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-81.txt"}
+2026-12-03T09:45:48.1089628Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-82.txt"}
+2026-12-03T09:45:48.1272294Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-83.txt"}
+2026-12-03T09:45:48.1451050Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-84.txt"}
+2026-12-03T09:45:48.1628653Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-85.txt"}
+2026-12-03T09:45:48.1808421Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-86.txt"}
+2026-12-03T09:45:48.2008609Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-87.txt"}
+2026-12-03T09:45:48.2223969Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable_xp.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-88.txt"}
+2026-12-03T09:45:48.2456845Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-89.txt"}
+2026-12-03T09:45:48.2675704Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-90.txt"}
+2026-12-03T09:45:48.2869104Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-91.txt"}
+2026-12-03T09:45:48.3084818Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-92.txt"}
+2026-12-03T09:45:48.3290662Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-93.txt"}
+2026-12-03T09:45:48.3501821Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-94.txt"}
+2026-12-03T09:45:48.3713592Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-95.txt"}
+2026-12-03T09:45:48.3934957Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-96.txt"}
+2026-12-03T09:45:48.4129721Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-97.txt"}
+2026-12-03T09:45:48.4311593Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-98.txt"}
+2026-12-03T09:45:48.4492941Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-99.txt"}
+2026-12-03T09:45:48.4670428Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-100.txt"}
+2026-12-03T09:45:48.4868903Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-101.txt"}
+2026-12-03T09:45:48.5053047Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-102.txt"}
+2026-12-03T09:45:48.5249022Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-103.txt"}
+2026-12-03T09:45:48.5444145Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-104.txt"}
+2026-12-03T09:45:48.5623884Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable64_2003.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-105.txt"}
+2026-12-03T09:45:48.5809385Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-106.txt"}
+2026-12-03T09:45:48.5988446Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-107.txt"}
+2026-12-03T09:45:48.6170725Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-108.txt"}
+2026-12-03T09:45:48.6350970Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-109.txt"}
+2026-12-03T09:45:48.6541122Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-110.txt"}
+2026-12-03T09:45:48.6739323Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-111.txt"}
+2026-12-03T09:45:48.6924248Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-112.txt"}
+2026-12-03T09:45:48.7107964Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-113.txt"}
+2026-12-03T09:45:48.7296657Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-114.txt"}
+2026-12-03T09:45:48.7478734Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-115.txt"}
+2026-12-03T09:45:48.7664869Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-116.txt"}
+2026-12-03T09:45:48.7868286Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-117.txt"}
+2026-12-03T09:45:48.8056003Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-118.txt"}
+2026-12-03T09:45:48.8244592Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-119.txt"}
+2026-12-03T09:45:48.8429519Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-120.txt"}
+2026-12-03T09:45:48.8623410Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-121.txt"}
+2026-12-03T09:45:48.8810656Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable64_vista.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-122.txt"}
+2026-12-03T09:45:48.9006086Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-123.txt"}
+2026-12-03T09:45:48.9196246Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-124.txt"}
+2026-12-03T09:45:48.9388231Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-125.txt"}
+2026-12-03T09:45:48.9574286Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-126.txt"}
+2026-12-03T09:45:48.9758169Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-127.txt"}
+2026-12-03T09:45:48.9944890Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-128.txt"}
+2026-12-03T09:45:49.0151300Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-129.txt"}
+2026-12-03T09:45:49.0384757Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-130.txt"}
+2026-12-03T09:45:49.0758479Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-131.txt"}
+2026-12-03T09:45:49.0959686Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-132.txt"}
+2026-12-03T09:45:49.1186986Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-133.txt"}
+2026-12-03T09:45:49.1391509Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-134.txt"}
+2026-12-03T09:45:49.1618753Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-135.txt"}
+2026-12-03T09:45:49.1845882Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-136.txt"}
+2026-12-03T09:45:49.2071420Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-137.txt"}
+2026-12-03T09:45:49.2287135Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-138.txt"}
+2026-12-03T09:45:49.2480232Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable64_win10.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-139.txt"}
+2026-12-03T09:45:49.2678254Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_2003.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-140.txt"}
+2026-12-03T09:45:49.2861516Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_vista.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-141.txt"}
+2026-12-03T09:45:49.3048384Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_win7.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-142.txt"}
+2026-12-03T09:45:49.3248449Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable_xp.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-143.txt"}
+2026-12-03T09:45:49.3658233Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_2003.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-144.txt"}
+2026-12-03T09:45:49.3711229Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_vista.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-145.txt"}
+2026-12-03T09:45:49.3955531Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win10.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-146.txt"}
+2026-12-03T09:45:49.4181629Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64_win7.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-147.txt"}
+2026-12-03T09:45:49.4375436Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbaudio_cable64arm_win10.sys","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-148.txt"}
+2026-12-03T09:45:49.4568209Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_2003.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-149.txt"}
+2026-12-03T09:45:49.4758739Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_vista.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-150.txt"}
+2026-12-03T09:45:49.4949772Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_win7.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-151.txt"}
+2026-12-03T09:45:49.5137778Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable_xp.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-152.txt"}
+2026-12-03T09:45:49.5334624Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_2003.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-153.txt"}
+2026-12-03T09:45:49.5526670Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_vista.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-154.txt"}
+2026-12-03T09:45:49.5717173Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win10.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-155.txt"}
+2026-12-03T09:45:49.5908941Z INSPECTION_KERNEL_RESULT {"file":"vbcable46\\vbMmeCable64_win7.inf","catalog":"vbcable46\\vbaudio_cable64_win7.cat","os_policy":"2:10.0.20348","exit_code":1,"log":"kernel-signature-156.txt"}
+2026-12-03T09:45:49.6056748Z INSPECTION_COMPLETE {"source_commit":"0978e998d002980ad8a0d956439d98dca7dbb8a2","status":"INSPECTED","verification_plan":{"inventory_file_count":34,"maximum_file_count":80,"kernel_check_count":157,"maximum_check_count":1680},"completed_kernel_verifications":157,"successful_kernel_verifications":0,"failed_kernel_verifications":157,"driver_installation":"NOT_RUN","trust_store_changes":"NOT_RUN","signing_policy_changes":"NOT_RUN","nvda_execution":"NOT_RUN","native_audio_acceptance":"NOT_RUN"}
+2026-12-03T09:45:49.6059299Z INSPECTED: original package bytes and ordinary kernel-signing verdicts retained; no driver, NVDA, or application was installed or run.
+2026-12-03T09:45:49.8539781Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T09:45:49.8540268Z with:
+2026-12-03T09:45:49.8540586Z   name: res02-audio-signatures-0978e998d002980ad8a0d956439d98dca7dbb8a2-1
+2026-12-03T09:45:49.8541009Z   path: carr-library/audio-signature-results/
+2026-12-03T09:45:49.8541294Z   if-no-files-found: error
+2026-12-03T09:45:49.8541511Z   retention-days: 7
+2026-12-03T09:45:49.8541715Z   compression-level: 6
+2026-12-03T09:45:49.8541906Z   overwrite: false
+2026-12-03T09:45:49.8542094Z   include-hidden-files: false
+2026-12-03T09:45:49.8542315Z   archive: true
+2026-12-03T09:45:49.8542491Z ##[endgroup]
+2026-12-03T09:45:50.0864288Z With the provided path, there will be 161 files uploaded
+2026-12-03T09:45:50.0865019Z Artifact name is valid!
+2026-12-03T09:45:50.0865391Z Root directory input is valid!
+2026-12-03T09:45:50.3348693Z Uploading artifact: res02-audio-signatures-0978e998d002980ad8a0d956439d98dca7dbb8a2-1.zip
+2026-12-03T09:45:50.3388465Z Beginning upload of artifact content to blob storage
+2026-12-03T09:45:50.6037917Z Uploaded bytes 49549
+2026-12-03T09:45:50.6221956Z Finished uploading artifact content to blob storage!
+2026-12-03T09:45:50.6222960Z SHA256 digest of uploaded artifact is b924c8da2f9ad90a8cf080fbc631a7a0864e1945836abdaac8a4541b40e76f0e
+2026-12-03T09:45:50.6224238Z Finalizing artifact upload
+2026-12-03T09:45:50.9755633Z Artifact res02-audio-signatures-0978e998d002980ad8a0d956439d98dca7dbb8a2-1 successfully finalized. Artifact ID 15705446775
+2026-12-03T09:45:50.9757785Z Artifact res02-audio-signatures-0978e998d002980ad8a0d956439d98dca7dbb8a2-1 has been successfully uploaded! Final size is 49549 bytes. Artifact ID is 15705446775
+2026-12-03T09:45:50.9764572Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47059074299/artifacts/15705446775
+2026-12-03T09:45:51.0088745Z Post job cleanup.
+2026-12-03T09:45:51.2438122Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:45:51.2789593Z git version 2.56.1.windows.1
+2026-12-03T09:45:51.2848711Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\004725a8-7917-4505-95ac-8ff0c94f94c7\.gitconfig'
+2026-12-03T09:45:51.2871185Z Temporarily overriding HOME='D:\a\_temp\004725a8-7917-4505-95ac-8ff0c94f94c7' before making global git config changes
+2026-12-03T09:45:51.2872524Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:45:51.2885067Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:45:51.3221317Z Removing SSH command configuration
+2026-12-03T09:45:51.3232638Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:45:51.3583186Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:45:51.8352543Z Removing HTTP extra header
+2026-12-03T09:45:51.8363059Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:45:51.8785963Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:45:52.3990259Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:45:52.4001584Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:45:52.4305401Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:45:52.9375852Z Cleaning up orphan processes

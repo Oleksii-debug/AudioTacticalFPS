@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "source_commit": "0978e998d002980ad8a0d956439d98dca7dbb8a2",
+  "workflow_run": 47059074299,
+  "job_id": 144089700381,
+  "github_job_conclusion": "success",
+  "inspection_status": "INSPECTED",
+  "source_contracts": {
+    "passed": 8,
+    "failed": 0
+  },
+  "verification_plan": {
+    "inventory_file_count": 34,
+    "maximum_file_count": 80,
+    "kernel_check_count": 157,
+    "maximum_check_count": 1680
+  },
+  "kernel_verifications": {
+    "completed": 157,
+    "successful": 0,
+    "failed": 157
+  },
+  "vbcable_win10": [
+    {
+      "file": "vbcable46\\vbaudio_cable64_win10.cat",
+      "catalog": null,
+      "os_policy": "2:10.0.20348",
+      "exit_code": 1,
+      "log": "kernel-signature-14.txt"
+    },
+    {
+      "file": "vbcable46\\vbaudio_cable64_win10.sys",
+      "catalog": "vbcable46\\vbaudio_cable64_win10.cat",
+      "os_policy": "2:10.0.20348",
+      "exit_code": 1,
+      "log": "kernel-signature-129.txt"
+    },
+    {
+      "file": "vbcable46\\vbaudio_cable64arm_win10.sys",
+      "catalog": "vbcable46\\vbaudio_cable64_win10.cat",
+      "os_policy": "2:10.0.20348",
+      "exit_code": 1,
+      "log": "kernel-signature-131.txt"
+    },
+    {
+      "file": "vbcable46\\vbMmeCable64_win10.inf",
+      "catalog": "vbcable46\\vbaudio_cable64_win10.cat",
+      "os_policy": "2:10.0.20348",
+      "exit_code": 1,
+      "log": "kernel-signature-138.txt"
+    }
+  ],
+  "authenticode_records": 22,
+  "artifact": {
+    "id": 15705446775,
+    "name": "res02-audio-signatures-0978e998d002980ad8a0d956439d98dca7dbb8a2-1",
+    "size_in_bytes": 49549,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15705446775",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15705446775/zip",
+    "expired": false,
+    "created_at": "2026-12-03T09:45:50Z",
+    "expires_at": "2026-12-10T09:45:50Z",
+    "updated_at": "2026-12-03T09:45:50Z",
+    "digest": "sha256:b924c8da2f9ad90a8cf080fbc631a7a0864e1945836abdaac8a4541b40e76f0e",
+    "workflow_run": {
+      "id": 47059074299,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-audio-trust-20261203",
+      "head_sha": "0978e998d002980ad8a0d956439d98dca7dbb8a2"
+    }
+  },
+  "archive_download": {
+    "returned_file_reference": "file_00000000cc6481f4bab00aa58db91f6d",
+    "local_zip_hash_and_crc": "NOT_RUN",
+    "member_log_diagnosis": "NOT_YET_READ"
+  },
+  "claims": {
+    "driver_installation": "NOT_RUN",
+    "native_driver_load": "NOT_RUN",
+    "kernel_admission": "NO_SUCCESSFUL_VERIFICATION",
+    "driver_failure_cause": "UNCLASSIFIED_PENDING_ACTUAL_SIGNTOOL_MEMBER_LOGS",
+    "nvda_execution": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN"
+  }
+}
