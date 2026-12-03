@@ -617,11 +617,11 @@ def exercise_reader(private, events, nvda, native, report):
         require(simulator.Char(key, modifiers), 'Windows refused the native keyboard event.')
         report.setdefault('keyboard_events', []).append(dict(key=key, modifiers=modifiers))
 
-    def read_current_line():
-        press_nvda_key(simulator, wx.WXK_UP, insert_key=wx.WXK_INSERT,
+    def read_source():
+        press_nvda_key(simulator, wx.WXK_DOWN, insert_key=wx.WXK_INSERT,
                        verify_foreground=verify_foreground)
         report.setdefault('keyboard_events', []).append(
-            dict(key=wx.WXK_UP, nvda_modifier='extended_insert', command='report_current_line'))
+            dict(key=wx.WXK_DOWN, nvda_modifier='extended_insert', command='say_all'))
 
     def at_page(ordinal):
         return not reader.busy and reader.controller.current is not None and \
@@ -672,11 +672,11 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEDOWN, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(2)), 'Actual Ctrl+PageDown did not navigate the source.')
-                require(wx.Window.FindFocus() == reader.text,
-                        'The next source must retain its actual reading focus.')
+                require(wx.Window.FindFocus() == reader.text and reader.text.GetInsertionPoint() == 0,
+                        'The next source must retain reading focus and its actual start caret.')
                 before = mark()
-                read_current_line()
-                checkpoint('next exact source read by native NVDA current-line command', before, second,
+                read_source()
+                checkpoint('next exact source read by native NVDA say-all command', before, second,
                            'Full source page or text segment')
 
                 before = mark()
@@ -696,11 +696,11 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(1)), 'Actual Ctrl+PageUp did not restore the first source.')
-                require(wx.Window.FindFocus() == reader.text,
-                        'The previous source must restore its actual reading focus.')
+                require(wx.Window.FindFocus() == reader.text and reader.text.GetInsertionPoint() == 0,
+                        'The previous source must restore reading focus and its actual start caret.')
                 before = mark()
-                read_current_line()
-                checkpoint('previous exact source read by native NVDA current-line command', before, first,
+                read_source()
+                checkpoint('previous exact source read by native NVDA say-all command', before, first,
                            'Full source page or text segment')
 
                 before = mark()

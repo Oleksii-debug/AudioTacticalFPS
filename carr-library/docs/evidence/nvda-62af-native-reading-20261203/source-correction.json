@@ -8,7 +8,7 @@
     "evidence_commit": "acd7ef04b81215f0fdbb662afe5163c0ed5bd8b1"
   },
   "changes": [
-    "Request real desktop NVDA current-line speech after page navigation; unchanged same-focused text updates are not counted as automatic announcements.",
+    "Request real desktop NVDA say-all speech after page navigation and independently require the actual start caret; avoid any assumption that the full nonce fits one visual line. Same-focused text updates are not counted as automatic announcements.",
     "Use actual Ctrl+Home and NVDA say-all for full details/context; NVDA intentionally replaces selections of at least 512 characters with their count.",
     "Require the opening dialog title to be genuinely queued, then request the real focused query via NVDA report-current-focus without accepting generated-only text.",
     "Retain one owned wx.GUIEventLoop and address ScheduleExit on that owner even while a modal loop is active; stop owned timers after the outer loop returns.",
@@ -65,6 +65,20 @@
       "path": "src/common/evtloopcmn.cpp",
       "blob": "c197250d67c9877f7fec3f0a843e910eb7dc2c5a",
       "fact": "Run owns activation; ScheduleExit marks the selected loop and wakes it without PostQuitMessage."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/msw/window.cpp",
+      "blob": "44530f7f990b2905e59d29276db0338eed0c31e3",
+      "fact": "WXToVK(WXK_INSERT) produces VK_INSERT with extended=true."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/msw/uiaction.cpp",
+      "blob": "9860d76b33296a7264ccc73e81b90a60ccd7ade6",
+      "fact": "DoKey adds KEYEVENTF_EXTENDEDKEY when WXToVK reports the extended key, preserving bit4 ExtendedInsert."
     }
   ],
   "planned_contracts": {
