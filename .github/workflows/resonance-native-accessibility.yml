@@ -158,9 +158,9 @@ jobs:
               (application, 'tests/ui/native_nvda_research_smoke.py',
                '649ca044e57965024721318da300786da3506e0f'),
               (qualification, 'tests/ui/native_nvda_research_smoke.py',
-               '007ff016e8705dd0dd826335bf2524388ae1e474'),
+               '6ff36f7772d4b38ef5239602bfcde8496776c9eb'),
               (qualification, 'tests/ui/test_native_nvda_text_reading.py',
-               'c4989c3eb227196504fb540c06337afb779e4c5f'),
+               '752a94b0c2dbec3bcc93347e7dab6bdd6221bd96'),
           )
           for root, relative, digest in bindings:
               payload = (root / relative).read_bytes()
@@ -171,9 +171,9 @@ jobs:
           module = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(module)
           suite = unittest.defaultTestLoader.loadTestsFromModule(module)
-          assert suite.countTestCases() == 7
+          assert suite.countTestCases() == 14
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          assert result.testsRun == 7 and result.wasSuccessful() and not result.skipped
+          assert result.testsRun == 14 and result.wasSuccessful() and not result.skipped
           print(json.dumps(dict(status='PASS', tests_run=result.testsRun, skipped=0,
                                 scope='complete native caret-reading control-flow contracts; no NVDA execution claim')))
           '@

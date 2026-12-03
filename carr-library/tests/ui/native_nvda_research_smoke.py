@@ -62,7 +62,26 @@ def _stop_native_probe(wx, gui, timers):
 
 
 
-def read_native_lines(wx, control, press, rows, required, foreground, *, timeout=12, clock=monotonic):
+def native_input_names(raw):
+    """Keep only the actual complete desktop gesture records from NVDA's IO log."""
+    prefix = "Input: kb(desktop):"
+    return [line[len(prefix):].strip().casefold()
+            for line in raw.decode("utf-8", "replace").split("\n")[:-1]
+            if line.startswith(prefix)]
+
+
+def release_native_control(wx, simulator, foreground):
+    """Release our completed Control gesture after NVDA has acknowledged it."""
+    focus = wx.Window.FindFocus()
+    owner = wx.GetTopLevelParent(focus) if focus is not None else None
+    if owner is None or foreground() != owner.GetHandle():
+        raise RuntimeError("The tested window does not own native foreground input.")
+    if not simulator.KeyUp(wx.WXK_CONTROL):
+        raise RuntimeError("Windows did not accept release of the owned Control key.")
+
+
+def read_native_lines(wx, control, press, rows, required, foreground, *, release_control, input_events,
+                      timeout=12, clock=monotonic):
     """Read through the real native caret; long selections are only counted by NVDA."""
     deadline = clock() + timeout
     original = control.GetValue()
@@ -95,27 +114,38 @@ def read_native_lines(wx, control, press, rows, required, foreground, *, timeout
         text = " ".join(row["text"] for row in field_rows())
         return all(part.casefold() in text.casefold() for part in required)
 
-    def observed(start, previous, *, home=False):
+    def observed(start, input_start, previous, *, home=False):
+        expected = "control+home" if home else "downarrow"
         def ready():
             live()
+            actual = input_events()[input_start:]
+            if actual and actual != [expected]:
+                raise AssertionError("NVDA received an unexpected native reading gesture: " + repr(actual))
             position = control.GetInsertionPoint()
             moved = position == 0 if home else position > previous
-            return moved and bool(field_rows(start))
+            return actual == [expected] and moved and bool(field_rows(start))
         return ready
 
     live()
     start = len(rows())
+    input_start = len(input_events())
     press(wx.WXK_HOME, wx.MOD_CONTROL)
-    yield (observed(start, None, home=True),
+    yield (observed(start, input_start, None, home=True),
            "native source reading starts at the first line", remaining())
+    # NVDA speaks after replaying Home. Its replay can swallow the simulator's
+    # earlier Ctrl-up while ignoring injected keys, leaving a stale modifier.
+    # Release that owned modifier only after fresh input and field speech.
+    live()
+    release_control()
     for _ in range(64):
         live()
         if heard():
             return
         previous = control.GetInsertionPoint()
         start = len(rows())
+        input_start = len(input_events())
         press(wx.WXK_DOWN)
-        yield (observed(start, previous),
+        yield (observed(start, input_start, previous),
                "native Down reads the next source line", remaining())
     raise AssertionError("The exact source quotation was not read within64 native lines.")
 
@@ -290,6 +320,13 @@ def main():
             if not simulator.Char(code, modifiers):
                 raise RuntimeError("Windows did not accept the requested keyboard event.")
             actions.append({"key": code, "modifiers": modifiers})
+
+        def release_control():
+            release_native_control(wx, simulator, foreground)
+            actions.append({"release_key": wx.WXK_CONTROL})
+
+        def input_events():
+            return native_input_names(io_observer["read_log"](output / "nvda.log"))
 
         def type_query(text):
             if not simulator.Text(text.encode("ascii")):
@@ -490,7 +527,8 @@ def main():
                 # Read the unchanged native text with ordinary caret keys instead.
                 mark("excerpt")
                 yield from read_native_lines(wx, details, press,
-                    lambda: speech_since("excerpt"), [QUOTE], foreground)
+                    lambda: speech_since("excerpt"), [QUOTE], foreground,
+                    release_control=release_control, input_events=input_events)
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
