@@ -19,11 +19,10 @@ jobs:
     if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    env:
-      EVIDENCE_ROOT: ${{ runner.temp }}/audio-f830-observation
     steps:
       - name: Verify original run and artifact identities and read bounded terminal log
         env:
+          EVIDENCE_ROOT: ${{ runner.temp }}/audio-f830-observation
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -135,6 +134,8 @@ jobs:
           PY
 
       - name: Observe original JUnit, exact last-case markers and bounded cancellation context
+        env:
+          EVIDENCE_ROOT: ${{ runner.temp }}/audio-f830-observation
         shell: bash
         run: |
           python3 - <<'PY'
