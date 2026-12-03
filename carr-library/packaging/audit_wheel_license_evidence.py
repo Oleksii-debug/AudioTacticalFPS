@@ -386,6 +386,57 @@ def _validate_reviewed_embedded_license(component, metadata, digest, notices, fi
         raise ValueError("SBOM embedded license source is not bound to exact selected digest")
 
 
+
+# Exact wheels and complete license-member inventories from the existing
+# trusted-client-dependencies.json review (Git blob 64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7).
+# The complete observed METADATA fields are separately bound before admission.
+_REVIEWED_TRUSTED_CLIENT_LICENSES = {
+    ("tuf", "7.0.1",
+     "d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c"): (
+        "Apache-2.0 OR MIT", None, (
+            ("tuf-7.0.1.dist-info/licenses/LICENSE",
+             "d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9", 9694),
+            ("tuf-7.0.1.dist-info/licenses/LICENSE-MIT",
+             "ad52fe92b0d21a9b3733b484eb6f865e83855f4a6f9b9b8812b9012dc4587d27", 1086),
+        ), None),
+    ("securesystemslib", "1.6.0",
+     "1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e"): (
+        "MIT", "CC0-1.0", (
+            ("securesystemslib-1.6.0.dist-info/licenses/LICENSE",
+             "6357addf59ba70a824bc678c35e0936916e1cc38182f503372147191ed227bd3", 1082),
+            ("securesystemslib/_vendor/ed25519/LICENSE",
+             "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499", 7048),
+        ), None),
+}
+
+
+def _validate_reviewed_trusted_client_license(component, metadata, digest, notices, files, missing):
+    identity = (component.get("name"), component.get("version"), digest)
+    reviewed = _REVIEWED_TRUSTED_CLIENT_LICENSES.get(identity)
+    if reviewed is None:
+        raise ValueError("unreviewed trusted-client license identity")
+    expression, vendored, expected, expected_metadata = reviewed
+    actual_metadata = tuple(tuple(str(value) for value in metadata.get_all(name, []))
+                            for name in ("License-Expression", "License", "License-File"))
+    if expected_metadata is None or actual_metadata != expected_metadata:
+        raise ValueError("trusted-client wheel declaration differs from its exact reviewed metadata")
+    if notices or missing or files is None:
+        raise ValueError("trusted-client license notice inventory is incomplete or conflicting")
+    actual = tuple((row["path"], row["sha256"], row["bytes"]) for row in files
+                   if row.get("text_candidate") is True and row.get("nonblank") is True)
+    if len(actual) != len(files) or actual != expected:
+        raise ValueError("trusted-client license notice differs from exact reviewed inventory")
+    if component.get("licenses") != [{"expression": expression}]:
+        raise ValueError("SBOM trusted-client license expression differs from reviewed source")
+    markers = [row.get("value") for row in component.get("properties", [])
+               if row.get("name") == "carr:vendored-license-expression"]
+    if markers != ([] if vendored is None else [vendored]):
+        raise ValueError("SBOM trusted-client vendored notice expression differs from reviewed source")
+    digests = [row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"]
+    if digests != [digest]:
+        raise ValueError("SBOM trusted-client license source is not bound to exact selected digest")
+
 def _validate_wheel_license_declaration(component, metadata, digest, notices=None, files=None, missing=None):
     """Check selected-wheel declarations or exact reviewed source notices; not clearance."""
     properties = component.get("properties", [])
@@ -399,6 +450,7 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
         (_REVIEWED_LEGACY_LICENSE_ALIASES, "wheel-metadata:License-reviewed-alias"),
         (_REVIEWED_UPSTREAM_LICENSES, "reviewed-upstream:LICENSE"),
         (_REVIEWED_EMBEDDED_LICENSES, "reviewed-embedded:LICENSE"),
+        (_REVIEWED_TRUSTED_CLIENT_LICENSES, "reviewed-wheel:trusted-client-dependencies.json"),
     ) if identity in records), None)
     if required_source is not None and (len(markers) != 1
             or markers[0].get("value") != required_source):
@@ -422,6 +474,8 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
         return _validate_reviewed_upstream_license(component, metadata, digest, notices)
     if source == "reviewed-embedded:LICENSE":
         return _validate_reviewed_embedded_license(component, metadata, digest, notices, files, missing)
+    if source == "reviewed-wheel:trusted-client-dependencies.json":
+        return _validate_reviewed_trusted_client_license(component, metadata, digest, notices, files, missing)
     if source == "wheel-metadata:License-Expression":
         field = "License-Expression"
         if metadata.get_all("License", []):
