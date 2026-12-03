@@ -149,7 +149,7 @@ jobs:
       - name: Independently qualify 12-speaker DER and anonymous-label stability
         run: |
           python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0
-          python -c "import numpy, scipy; print('numpy', numpy.__version__, 'scipy', scipy.__version__)"
+          python -c "import numpy, scipy; from scipy.optimize import linear_sum_assignment; print('numpy', numpy.__version__, 'scipy', scipy.__version__)"
           python -m pip check
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_der_capacity_oracle.py
 
