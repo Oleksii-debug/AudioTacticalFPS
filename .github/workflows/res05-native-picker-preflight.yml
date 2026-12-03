@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res05-native-picker-${{ github.ref }}
+  group: res05-native-picker-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   native-common-dialogs:

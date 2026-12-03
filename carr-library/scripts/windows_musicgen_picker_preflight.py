@@ -67,6 +67,9 @@ def checked_probe():
 
 def child(mode, work, output):
     probe, before = checked_probe()
+    # Match run_ui(): COM is first imported on the GUI thread, before the MTA observer.
+    import comtypes.client
+    comtypes.client.gen_dir = None
     import wx
 
     state = {
@@ -351,6 +354,9 @@ def main():
             if record.get("exit") == 0 and document.get("status") == "PASS":
                 record["status"] = "PASS"
         report["cases"].append(record)
+        if record["status"] != "PASS":
+            report["not_run_cases"] = list(MODES[len(report["cases"]):])
+            break
     report["helper_after"] = identity(PROBE)
     report["elapsed_seconds"] = round(time.monotonic() - started, 3)
     if (len(report["cases"]) == len(MODES)
