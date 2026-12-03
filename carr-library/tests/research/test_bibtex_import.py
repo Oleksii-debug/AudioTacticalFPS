@@ -349,3 +349,74 @@ def test_real_sqlite_import_metadata_preserves_notes_and_scope_after_reopen(tmp_
         assert AcademicLibrary(reopened, 'second').list() == ()
     finally:
         reopened.close()
+
+
+@pytest.mark.parametrize('title', [
+    "{alpha}",
+    "Олена {Організація}",
+    "Nested {outer {inner}} braces",
+    "{}",
+    "{{}}",
+    "Before {C} after",
+    "A {a,b and c} B",
+    "Unicode {Україна — Prameň}",
+    "{100% & _x_ #1}",
+    "{a}{b}",
+    "A & B",
+    "_under_",
+    "plain Україна",
+    "emoji 🚂 {A}",
+    "A {x = \"q\"} B",
+    "{comma, and name}",
+    "{x}@misc{y}",
+    "A {text} % comment",
+    "{caps {AB}}",
+    "{a{b}c}{d}",
+], ids=[f'literal-title-{index}' for index in range(20)])
+def test_exported_literal_braces_remain_data_for_the_actual_parser(title):
+    from carr_library.research.evidence_export import _bibtex_text
+
+    payload = ('@misc{literal,title={' + _bibtex_text(title) + '}}\n'
+               '@misc{sentinel,title={Untouched sentinel}}\n')
+    records = bib.parse_bibtex(payload)
+    assert len(records) == 2
+    assert records[0][0]['title'] == title
+    assert records[1][0]['title'] == 'Untouched sentinel'
+
+
+@pytest.mark.parametrize(('title', 'expected'), [
+    ('{', r'{\textbraceleft}'),
+    ('}', r'{\textbraceright}'),
+    ('}{', r'{\textbraceright}{\textbraceleft}'),
+    ('{{}', r'{\textbraceleft}{\textbraceleft}{\textbraceright}'),
+    ('{}}', r'{\textbraceleft}{\textbraceright}{\textbraceright}'),
+    ('Unmatched { {paired}', r'Unmatched {\textbraceleft} {\textbraceleft}paired{\textbraceright}'),
+    ('{a} } unmatched', r'{\textbraceleft}a{\textbraceright} {\textbraceright} unmatched'),
+], ids=[f'unbalanced-title-{index}' for index in range(7)])
+def test_unbalanced_literal_braces_keep_existing_safe_encoding_and_warning(title, expected):
+    from carr_library.research.evidence_export import _bibtex_text
+
+    encoded = _bibtex_text(title)
+    assert encoded == expected
+    payload = ('@misc{literal,title={' + encoded + '}}\n'
+               '@misc{sentinel,title={Untouched sentinel}}\n')
+    records = bib.parse_bibtex(payload)
+    assert len(records) == 2
+    # Unsupported legacy macros remain visible with a warning; this branch does
+    # not claim a literal roundtrip for the existing unbalanced-field fallback.
+    assert records[0][0]['title'] == expected
+    assert any(warning.startswith('Unexpanded TeX in title remains literal:')
+               for warning in records[0][1])
+    assert records[1][0]['title'] == 'Untouched sentinel'
+
+
+@pytest.mark.parametrize('author', [
+    'Олена {Організація}', 'Research {and Development}', '{Research and Development}',
+    'Nested {author {group}}', 'Group {one, two}', 'Ім’я 🚂 {A}',
+], ids=[f'literal-author-{index}' for index in range(6)])
+def test_exported_literal_author_braces_keep_the_corporate_name(author):
+    from carr_library.research.evidence_export import _bibtex_text
+
+    values, _warnings = one('@misc{literal,title={Names},author={{'
+                             + _bibtex_text(author) + '}}}')
+    assert values['authors'] == ('{' + author + '}',)

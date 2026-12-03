@@ -25,7 +25,7 @@ from urllib.parse import urlencode
 from urllib.request import build_opener, ProxyHandler, Request
 
 VERSION = "10.0.8"
-TITLE = "Дослідження залізниць – source study"
+TITLE = "Дослідження {залізниць} – source study"
 PRIVATE = "PrivateNoteNeverInBibliography"
 MAX_RESPONSE = 8 * 1024 * 1024
 
@@ -274,7 +274,8 @@ def main():
             ["git", "-C", str(source.parent), "rev-parse", "HEAD"], text=True).strip()
         report["source_sha256"] = {}
         for relative in ("application.py", "catalog/bibliography.py", "catalog/reference_exchange.py",
-                         "catalog/bibliographic_metadata.py", "catalog/ris_preview.py"):
+                         "catalog/bibliographic_metadata.py", "catalog/ris_preview.py",
+                         "research/evidence_export.py"):
             require(digest(installed / relative) == digest(source / "src/carr_library" / relative),
                     "Installed source identity differs: " + relative)
             report["source_sha256"][relative] = digest(installed / relative)
