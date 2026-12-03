@@ -201,3 +201,66 @@ def test_completion_announces_actual_midi_companion(monkeypatch, sound, engine, 
     label = 'Оригінальна партитура MIDI: ' if language == 'uk' else 'Original MIDI score: '
     assert (label + str(midi) in message) is has_midi
     assert (('Відкрийте WAV' if language == 'uk' else 'Open the WAV in Playback') in message)
+
+
+@pytest.mark.parametrize('boundary,raw', [
+    ('target', 'output.wav/.'), ('target', 'output.wav/'),
+    ('target', 'output.wav/..'), ('target', 'output.wav\\.'),
+    ('target', 'output.wav\\'), ('target', 'CON.wav'),
+    ('target', 'out.wav:stream'),
+    ('manifest', 'manifest.json/.'), ('manifest', 'manifest.json/'),
+    ('manifest', 'manifest.json/..'), ('manifest', 'manifest.json\\.'),
+    ('manifest', 'manifest.json\\'),
+    ('target', 'PRN.wav'), ('manifest', 'aux.json'),
+    ('target', 'NUL.wav'), ('manifest', 'CONIN$.json'),
+    ('target', 'CONOUT$.wav'), ('target', 'COM1.wav'),
+    ('manifest', 'lpt9.json'), ('target', 'COM¹.wav'),
+    ('manifest', 'LPT².json'), ('target', 'LPT³.wav'),
+    ('target', 'out.wav.'), ('target', 'out.wav '),
+    ('manifest', 'manifest.json\t'), ('target', 'out?.wav'),
+    ('target', 'out*.wav'), ('target', 'out|.wav'),
+    ('target', 'out".wav'), ('target', 'out<.wav'),
+    ('target', 'out>.wav'), ('target', 'out\x00.wav'),
+    ('target', 'out\ud800.wav'),
+])
+def test_raw_generation_picker_refuses_ambiguous_terminal_name(monkeypatch, boundary, raw):
+    h = Harness(monkeypatch)
+    original = h.studio.wx.FileDialog
+    destroyed = []
+    def picker(parent, title, **kwargs):
+        dialog = original(parent, title, **kwargs)
+        key = 'target' if title.startswith('Save') else 'manifest'
+        if key == boundary:
+            dialog.GetPath = lambda: raw
+            dialog.Destroy = lambda: destroyed.append(key)
+        return dialog
+    h.studio.wx.FileDialog = picker
+    generation.show_generation(h.studio)
+    assert h.calls == FULL[:FULL.index(boundary) + 1]
+    assert not h.jobs and not h.renders and not h.broker_calls
+    assert len(h.errors) == 1 and isinstance(h.errors[0], ValueError)
+    assert destroyed == [boundary]
+    assert getattr(h.studio, '_generation_intent', None) is None
+    h.studio.wx.FileDialog = original
+    h.calls.clear()
+    generation.show_generation(h.studio)
+    assert h.calls == FULL and len(h.jobs) == 1
+
+
+@pytest.mark.parametrize('sound,engine', [(True,0), (False,0), (False,1), (False,2), (False,3)])
+def test_generation_picker_preserves_valid_unicode_destination(monkeypatch, sound, engine):
+    h = Harness(monkeypatch, sound=sound, engine=engine)
+    original = h.studio.wx.FileDialog
+    raw = 'партитура #1.wav'
+    def picker(parent, title, **kwargs):
+        dialog = original(parent, title, **kwargs)
+        if title.startswith('Save'):
+            dialog.GetPath = lambda: raw
+        return dialog
+    h.studio.wx.FileDialog = picker
+    generation.show_generation(h.studio)
+    assert not h.errors and len(h.jobs) == 1
+    work, finished = h.jobs[0]
+    finished(work())
+    assert h.renders[0][0] == Path(raw)
+    assert len(h.messages) == 1
