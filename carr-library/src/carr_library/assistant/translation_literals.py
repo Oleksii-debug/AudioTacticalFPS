@@ -15,7 +15,7 @@ MAX_IDENTIFIER_SPANS = 10_000
 # Do not capture general hyphenated words, paths or filenames.
 _IDENTIFIER = re.compile(
     r"(?<![^\s(\[{\"'«“‘])(?:[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+-[0-9]+|[A-Z]{2,6}-[0-9]{2,12})"
-    r"(?=$|[\s)\]}\"'»”’!,;?]|\.(?!\w)|:(?!/))"
+    r"(?=$|[\s)\]}\"'»”’!,;?]|[.:](?=$|[\s)\]}\"'»”’]))"
 )
 
 
