@@ -2,9 +2,16 @@ name: Resonance installed NVDA keyboard and speech acceptance
 
 on:
   push:
-    branches: ['resonance/accessibility-final-*']
+    branches: ['resonance/accessibility-final-*', 'resonance/final-product-*']
     paths: ['carr-library/**', '.github/workflows/resonance-nvda-acceptance.yml']
   workflow_dispatch:
+    inputs:
+      speech_output:
+        description: 'NVDA observation scope; eSpeak requires an existing playback endpoint'
+        type: choice
+        required: true
+        default: text
+        options: [text, espeak]
 
 permissions:
   contents: read
@@ -19,7 +26,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        speech_output: [espeak, text]
+        # A normal source push qualifies only real generated text and native
+        # accessibility state. It never reclassifies the separate audio result.
+        speech_output: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.speech_output == 'espeak' && '["espeak"]' || '["text"]') }}
     runs-on: windows-2022
     timeout-minutes: 25
     defaults:
@@ -84,6 +93,29 @@ jobs:
           foreach ($service in @('AudioEndpointBuilder', 'Audiosrv')) {
             Start-Service -Name $service -ErrorAction Stop
           }
+      - name: Require an existing playback endpoint for explicit eSpeak observation
+        if: matrix.speech_output == 'espeak'
+        run: |
+          $probe = @'
+          import ctypes
+          import json
+          from pathlib import Path
+          import sys
+          count_devices = ctypes.WinDLL("winmm").waveOutGetNumDevs
+          count_devices.argtypes = []
+          count_devices.restype = ctypes.c_uint
+          count = count_devices()
+          receipt = {"status": "AVAILABLE" if count else "UNAVAILABLE",
+                     "wave_output_devices": count, "probe": "Windows waveOutGetNumDevs",
+                     "synthesis_qualified": False, "physical_audio": "NOT_RUN",
+                     "manual_listening": "NOT_RUN", "drivers_or_security_policy_changed": False}
+          Path(sys.argv[1]).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(receipt))
+          if not count:
+              raise SystemExit("eSpeak requires an existing output endpoint; no audio result is substituted.")
+          '@
+          $probe | python -I -B - nvda-results/audio-endpoint.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise the explicitly selected NVDA observation scope and native keyboard in both locales
         run: |
           $ErrorActionPreference = 'Stop'
