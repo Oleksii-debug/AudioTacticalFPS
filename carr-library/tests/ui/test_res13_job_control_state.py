@@ -10,10 +10,14 @@ import pytest
 
 
 class Control:
-    def __init__(self, enabled):
+    def __init__(self, enabled, parent=None):
         self.enabled = enabled
+        self.parent = parent
 
     def IsEnabled(self):
+        return self.enabled and (self.parent is None or self.parent.IsEnabled())
+
+    def IsThisEnabled(self):
         return self.enabled
 
     def Enable(self):
@@ -154,3 +158,54 @@ def test_submit_error_restores_disabled_controls_and_menu(frame):
     assert value.menu_bar.enabled == dict(zip(menus, enabled))
     assert not value.choice.enabled and not value.book.enabled and not value.cancel_button.enabled
     assert failed == [error] and not done
+
+
+@pytest.mark.parametrize('mask', [0, 1, 4, 5])
+@pytest.mark.parametrize('outcome', ['success', 'failure', 'submit_error'])
+def test_modal_parent_does_not_latch_intrinsically_enabled_controls(frame, mask, outcome):
+    value, queued, future, _, done, failed = frame
+    menus, enabled = setup(value, mask, True)
+    modal_owner = Control(False)
+    controls = (value.choice, value.book, value.cancel_button)
+    for control in controls:
+        control.parent = modal_owner
+    note = Control(True, parent=value.book)
+    original = (enabled[0], enabled[2], False)
+    assert tuple(control.IsThisEnabled() for control in controls) == original
+    assert not any(control.IsEnabled() for control in controls)
+    assert note.IsThisEnabled() and not note.IsEnabled()
+
+    error = OSError('synthetic modal job failure')
+    if outcome == 'submit_error':
+        def reject(operation):
+            raise error
+        value.executor.submit = reject
+    value.run_job('Modal job', lambda: 'result', done.append, failed.append)
+    if outcome == 'submit_error':
+        assert not queued
+    else:
+        assert value.working and value.busy
+        assert not value.choice.IsThisEnabled() and not value.book.IsThisEnabled()
+        assert value.cancel_button.IsThisEnabled()
+        if outcome == 'success':
+            future.set_result('result')
+        else:
+            future.set_exception(error)
+        queued.pop()()
+
+    # Finishing the job must restore each own flag while the modal ancestor
+    # remains disabled. A previously disabled control must stay disabled.
+    assert not value.working and not value.busy
+    assert not modal_owner.IsThisEnabled()
+    assert tuple(control.IsThisEnabled() for control in controls) == original
+    assert not any(control.IsEnabled() for control in controls)
+    assert value.menu_bar.enabled == dict(zip(menus, enabled))
+    assert done == (['result'] if outcome == 'success' else [])
+    assert failed == ([] if outcome == 'success' else [error])
+
+    # Modal exit re-enables the parent; the notebook's unchanged own flag
+    # determines whether its still-enabled editor can receive focus again.
+    modal_owner.Enable()
+    assert tuple(control.IsEnabled() for control in controls) == original
+    assert note.IsThisEnabled()
+    assert note.IsEnabled() == enabled[2]

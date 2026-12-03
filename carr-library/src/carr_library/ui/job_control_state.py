@@ -8,7 +8,9 @@ class JobControlState:
         self.bar = owner.menu_bar
         self.menus = tuple((self.bar.GetMenu(i), bool(self.bar.IsEnabledTop(i)))
                            for i in range(self.bar.GetMenuCount()))
-        self.controls = tuple((name, control, bool(control.IsEnabled()))
+        # A modal owner can disable ancestors without changing a control's
+        # own flag. Restore that intrinsic flag when this job finishes.
+        self.controls = tuple((name, control, bool(control.IsThisEnabled()))
                               for name in ('choice', 'book', 'cancel_button')
                               if (control := getattr(owner, name, None)) is not None)
         help_menus = [menu for menu, label, _ in getattr(owner, '_canonical_menu_labels', ())
