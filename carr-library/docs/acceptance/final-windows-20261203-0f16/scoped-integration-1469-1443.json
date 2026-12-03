@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "kind": "independent-scoped-integration-verification",
+  "verified_at_utc": "2026-12-03T03:01:33Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "status": "PASS",
+  "scope": "Exact source integration of PR1469 and PR1443; not installed Windows or NVDA acceptance.",
+  "receiver_before": "e1f38a5800056a10611550916cf3e7f9574ab270",
+  "integrations": [
+    {
+      "pr": 1469,
+      "state": "closed",
+      "merged": true,
+      "head": "9d3919f40a473e35c3a52f97dfb82e84dc847401",
+      "merge": "97e9d4ea9d55ca195e0158507f6784bdc1ae6033",
+      "tree": "0c187d2c55d8f4adea6fe8c8d1441b09c7e0aa0e",
+      "parents": [
+        "e1f38a5800056a10611550916cf3e7f9574ab270",
+        "9d3919f40a473e35c3a52f97dfb82e84dc847401"
+      ],
+      "changed_files": 7,
+      "release_patch_identity": "All seven patches byte-identical to approved 239f2f8-to-34b68a1 release delta."
+    },
+    {
+      "pr": 1443,
+      "state": "closed",
+      "merged": true,
+      "head": "d0456561588f839a7b3af49146ac7914ed449d0f",
+      "merge": "31e572d241528230686ec168227dfc62e9811e01",
+      "tree": "3aab339a9991fc35e739056d5fcf52602f1699df",
+      "parents": [
+        "97e9d4ea9d55ca195e0158507f6784bdc1ae6033",
+        "d0456561588f839a7b3af49146ac7914ed449d0f"
+      ],
+      "changed_files": 1,
+      "additions": 1,
+      "deletions": 1,
+      "delta": "GetLabel() -> GetLabelText() only in native Restore display-label assertion."
+    }
+  ],
+  "combined": {
+    "commit": "31e572d241528230686ec168227dfc62e9811e01",
+    "tree": "3aab339a9991fc35e739056d5fcf52602f1699df",
+    "changed_files": 8,
+    "unexpected_files": [],
+    "unexpected_blob_changes": [],
+    "verified_file_blobs": {
+      "carr-library/scripts/windows_academic_smoke.py": "65d583a8fb6ca60b5e089080c73551b4014db6f6",
+      "carr-library/src/carr_library/ui/desktop_app.py": "871833a3d4fe34cd1e38711f4d34b02875e56a11",
+      "carr-library/src/carr_library/ui/federated_search.py": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+      "carr-library/src/carr_library/ui/search_panel.py": "5c1279b2b7e5f1df2acc9ec0517c82376a311237",
+      "carr-library/tests/ui/native_nvda_research_smoke.py": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+      "carr-library/tests/ui/nvda_capture_plugin.py": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+      "carr-library/tests/ui/test_federated_labels.py": "46f449769a1e98ae4e574de2cfbd969701c27ec3",
+      "carr-library/tests/ui/test_search_panel_accessibility.py": "2ad3eb210c76887bce5bb116b61f40de542f9c79"
+    }
+  },
+  "readiness_basis": {
+    "reviewed_parent": "c269b634b08ece7a694fd7bdb24edad7e3ef2d6d",
+    "receiver_advance_commits": 72,
+    "receiver_advance_changed_files": 120,
+    "overlapping_paths": [],
+    "branch_protected": false,
+    "required_status_checks": [],
+    "normalization_caveat": "The normalized PR tool reported mergeable=false. Direct GitHub REST reported mergeable=true and rebaseable=true for both; immutable merge objects and resulting blobs now independently confirm actual integration.",
+    "source_status": "DONE",
+    "original_native_failure_preserved": true,
+    "probe_and_observer": "Unchanged existing QA files; no assertion was removed or shortened."
+  },
+  "frozen_release": {
+    "source": "34b68a1ea01348eaab619537da1308158777699b",
+    "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+    "workflow_blob": "a33140c8fad386f72cff5452e98c67b173e0cffc",
+    "delivery_branch_head_readback": "b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7",
+    "unchanged": true,
+    "run_id": 47019807588,
+    "installed_windows_and_en_uk_nvda": "PENDING",
+    "source_merge_does_not_satisfy_artifact_publication_gate": true
+  },
+  "method": "Read actual GitHub pull requests, immutable merge commits, three complete compare responses and final delivery branch ref. Verified all eight blob SHAs against the independently approved file map. No local executable or model process started."
+}
