@@ -117,6 +117,21 @@ def multilingual_for(selected, enabled):
     return enabled and selected == 'auto'
 
 
+def verify_unsplit_runtime(info, *, selected, vad_filter, multilingual):
+    """Check applied engine options, not merely the requested receipt fields."""
+    options = info.transcription_options
+    if (type(options.beam_size) is not int or options.beam_size != BEAM
+            or options.condition_on_previous_text is not False
+            or options.multilingual is not multilingual
+            or (info.vad_options is not None) is not vad_filter
+            or not finite_number(info.duration) or info.duration <= 0
+            or not finite_number(info.duration_after_vad)
+            or not 0 <= info.duration_after_vad <= info.duration + 0.020000001
+            or (not vad_filter and info.duration_after_vad != info.duration)
+            or (selected != 'auto' and info.language != selected)):
+        raise ValueError('The runtime did not apply the requested unsplit decoding options.')
+
+
 def split_helper():
     return load('vad_split_decode', ROOT / 'scripts/qualification/res07/vad_split_decode.py')
 
@@ -166,6 +181,8 @@ def check_observations(cases, observations, *, vad_filter=False, multilingual=Fa
                 or not finite_number(row.get('language_probability')) or not 0 <= row['language_probability'] <= 1
                 or type(row.get('detected_language')) is not str or not row['detected_language']):
             raise ValueError('Invalid stress inference metadata.')
+        if key[1] != 'auto' and row['detected_language'] != key[1]:
+            raise ValueError('The detected language differs from the manual language selection.')
         segments = row.get('segments')
         if type(segments) is not list:
             raise ValueError('Invalid stress inference segments.')
@@ -295,8 +312,7 @@ def target(base, args):
                         task='transcribe', beam_size=BEAM, vad_filter=args.vad, multilingual=per_window,
                         condition_on_previous_text=False)
                     segments = [{'start': s.start, 'end': s.end, 'text': s.text} for s in generated]
-                    if info.transcription_options.multilingual is not per_window:
-                        raise ValueError('Runtime did not apply the requested multilingual option.')
+                    verify_unsplit_runtime(info, selected=selected, vad_filter=args.vad, multilingual=per_window)
                     observed = {'segments': segments, 'duration': info.duration, 'detected_language': info.language,
                         'language_probability': info.language_probability, 'inference_completed': True, 'decoder_calls': 1}
                 report['observations'].append({'case': name, 'selected_language': selected, 'beam_size': BEAM,
