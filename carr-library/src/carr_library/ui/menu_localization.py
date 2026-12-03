@@ -79,6 +79,7 @@ _ACTION_UK = {
     'Document formats': 'Формати документів',
     'Check this installation': 'Перевірити встановлену програму',
     'License and signed updates': 'Ліцензія й підписані оновлення',
+    'PDF renderer credits': 'Авторство компонентів PDF',
     'Current operation progress': 'Перебіг поточної операції',
     'Progress feedback settings...': 'Налаштування повідомлень про перебіг...',
     'Review selected PDF page...': 'Перевірити вибрану сторінку PDF...',
