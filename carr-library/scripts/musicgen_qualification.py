@@ -19,9 +19,7 @@ import json
 import math
 import os
 from pathlib import Path
-import resource
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -106,7 +104,28 @@ def digest(path):
 
 
 def runtime_python(root):
-    return root / "runtime" / "bin" / "python3.11"
+    return root / runtime_python_relative()
+
+
+def runtime_python_relative():
+    return "runtime/python.exe" if sys.platform == "win32" else "runtime/bin/python3.11"
+
+
+def runtime_site_packages(root):
+    prefix = root / "runtime"
+    if sys.platform == "win32":
+        return prefix / "Lib" / "site-packages"
+    return prefix / "lib" / "python3.11" / "site-packages"
+
+
+def child_memory_measurement():
+    # Windows has no resource module. Do not report a fabricated RSS or confuse
+    # a runner/job commit limit with the inference process's measured peak RSS.
+    if sys.platform == "win32":
+        return {"child_peak_rss_kib": None,
+                "child_peak_rss_status": "NOT_MEASURED_ON_WINDOWS"}
+    import resource
+    return {"child_peak_rss_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}
 
 
 def manifest_payload(files):
@@ -114,7 +133,7 @@ def manifest_payload(files):
             "revision": MODEL_REVISION, "license": "CC-BY-NC-4.0", "files": files,
             "license_accepted": True, "trusted_weights": True, "personal_noncommercial": True,
             "settings": {"source_revision": AUDIOCRAFT_REVISION, "device": "cpu",
-                         "python": "runtime/bin/python3.11", "timeout_seconds": 600}}
+                         "python": runtime_python_relative(), "timeout_seconds": 600}}
 
 
 def measure_inventory(root, manifest_module):
@@ -147,7 +166,7 @@ def measure_inventory(root, manifest_module):
 def distribution_record_counts(root):
     """Report public package counts, never individual installed machine paths."""
     prefix = root / "runtime"
-    site = prefix / "lib" / "python3.11" / "site-packages"
+    site = runtime_site_packages(root)
     counts = {}
     total_rows = 0
     csv.field_size_limit(8192)
@@ -208,43 +227,48 @@ def environment(root, manifest_module):
     env.update(HF_HOME=str(root / "hf-cache"),
                HUGGINGFACE_HUB_CACHE=str(root / "hf-cache" / "hub"),
                AUDIOCRAFT_CACHE_DIR=str(root), TORCH_HOME=str(root / "torch-cache"),
-               OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1",
-               LD_LIBRARY_PATH=str(root / "runtime" / "lib"))
+               OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1")
+    if sys.platform != "win32":
+        env["LD_LIBRARY_PATH"] = str(root / "runtime" / "lib")
     return env
 
 
 def capture_worker(python, code, request, *, root, env, timeout):
     """Capture bounded public qualification diagnostics without changing CARR."""
-    with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-        incoming.write(json.dumps(request).encode("utf-8"))
-        incoming.seek(0)
-        process = subprocess.Popen([str(python), "-I", "-B", "-u", "-c", code],
-                                   stdin=incoming, stdout=output, stderr=errors,
-                                   cwd=root, env=env, start_new_session=True)
-        started = time.monotonic()
-        try:
-            while process.poll() is None:
-                if time.monotonic() - started > timeout:
-                    raise TimeoutError("Qualification worker exceeded its time budget.")
-                if max(os.fstat(output.fileno()).st_size, os.fstat(errors.fileno()).st_size) > 128 * 1024:
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    # The existing Windows JobProcess requires a read-only input handle. Keep
+    # all files owned until its complete process family has confirmed shutdown.
+    with tempfile.TemporaryDirectory(prefix="carr-musicgen-qualification-") as temporary:
+        input_path = Path(temporary) / "request.json"
+        input_path.write_bytes(json.dumps(request).encode("utf-8"))
+        with input_path.open("rb") as incoming, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+            process = start_owned_process([str(python), "-I", "-B", "-u", "-X", "utf8", "-c", code],
+                                          stdin_file=incoming, stdout=output, stderr=errors,
+                                          cwd=root, env=env)
+            started = time.monotonic()
+            try:
+                while process.poll() is None:
+                    if time.monotonic() - started > timeout:
+                        raise TimeoutError("Qualification worker exceeded its time budget.")
+                    if max(os.fstat(output.fileno()).st_size, os.fstat(errors.fileno()).st_size) > 128 * 1024:
+                        raise ValueError("Qualification diagnostics exceeded their byte budget.")
+                    time.sleep(.1)
+                returncode = process.returncode
+                stop_owned_process(process)
+                output.seek(0)
+                errors.seek(0)
+                stdout, stderr = output.read(128 * 1024 + 1), errors.read(128 * 1024 + 1)
+                if max(len(stdout), len(stderr)) > 128 * 1024:
                     raise ValueError("Qualification diagnostics exceeded their byte budget.")
-                time.sleep(.1)
-            output.seek(0)
-            errors.seek(0)
-            stdout, stderr = output.read(128 * 1024 + 1), errors.read(128 * 1024 + 1)
-            if max(len(stdout), len(stderr)) > 128 * 1024:
-                raise ValueError("Qualification diagnostics exceeded their byte budget.")
-            if process.returncode:
-                # Only fixed synthetic inputs and a disposable public runtime
-                # are used here. Do not use this diagnostic tool with books.
-                emit({"worker_exit": process.returncode,
-                      "diagnostics": stderr.decode("utf-8", "replace")[-16384:]})
-                raise RuntimeError("The existing CARR worker failed qualification.")
-            return stdout.decode("utf-8")
-        finally:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait(timeout=5)
+                if returncode:
+                    # Only fixed synthetic inputs and a disposable public runtime
+                    # are used here. Do not use this diagnostic tool with books.
+                    emit({"worker_exit": returncode,
+                          "diagnostics": stderr.decode("utf-8", "replace")[-16384:]})
+                    raise RuntimeError("The existing CARR worker failed qualification.")
+                return stdout.decode("utf-8")
+            finally:
+                stop_owned_process(process)
 
 
 def prepare_runtime(args):
@@ -507,7 +531,7 @@ def render(args):
         raise ValueError("The adapter did not return genuine nonzero neural output provenance.")
     inventory = manifest.verify(require_complete=True)
     render_elapsed = time.monotonic() - started
-    child_peak_rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    child_memory = child_memory_measurement()
     measurement_started = time.monotonic()
     measurement = measure_generated_pcm(result["path"], ffmpeg=ffmpeg,
                                         expected_sha=result["provenance"]["sha256"])
@@ -518,13 +542,14 @@ def render(args):
           "frames": 96000, "sample_rate": 48000, **measurement,
           "audio_sha256": digest(result["path"]), "elapsed_seconds": round(render_elapsed, 3),
           "measurement_elapsed_seconds": round(time.monotonic() - measurement_started, 3),
-          "child_peak_rss_kib": child_peak_rss,
+          **child_memory,
           "device": "cpu", "cpu_count": os.cpu_count(), "inventory": inventory,
           "code_sha256": {p: digest(args.source_root / "src" / "carr_library" / p) for p in source_paths},
           "source_revision": AUDIOCRAFT_REVISION, "model_revision": MODEL_REVISION,
           "text_encoder_revision": T5_REVISION,
           "installed_versions": {p.metadata["Name"]: p.version for p in importlib.metadata.distributions()},
-          "windows_inference": "NOT_RUN", "listening": "NOT_RUN",
+          "windows_inference": "PASS" if sys.platform == "win32" else "NOT_RUN",
+          "listening": "NOT_RUN",
           "multi_hour_neural_generation": "NOT_RUN", "asset_uploads": "NONE"})
 
 
@@ -540,7 +565,10 @@ def main():
     if args.output is not None:
         args.output = args.output.absolute()
     if args.command == "describe":
-        emit({"status": "INFERENCE_NOT_RUN", "runtime": "Linux CPython3.11 / Torch2.1.0+cpu",
+        emit({"status": "INFERENCE_NOT_RUN",
+              "runtime": ("Windows" if sys.platform == "win32" else "Linux") + " CPython3.11 / Torch2.1.0+cpu",
+              "runtime_preparation": ("prepare_musicgen_windows_runtime.py" if sys.platform == "win32"
+                                      else "musicgen_qualification.py prepare-runtime"),
               "exact_model_and_tokenizer_bytes": sum(x[4] for x in ASSETS),
               "initial_free_disk_requirement_bytes": 10 * GIB,
               "source_revision": AUDIOCRAFT_REVISION, "model_revision": MODEL_REVISION,

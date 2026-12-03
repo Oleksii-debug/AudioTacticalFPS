@@ -260,3 +260,101 @@ def test_processing_budget_counts_repeated_inputs(tmp_path,cases,monkeypatch):
     monkeypatch.setattr(batch,'score_pcm',lambda *a,**kw:pytest.fail('Oversize repeated workload reached scorer'))
     with pytest.raises(ValueError,match='processing byte budget'):
         run(manifest(tmp_path,[cases[0],repeated]))
+
+
+# Shared JSON admission: all three qualification inputs use the same depth gate.
+@pytest.mark.parametrize('kind', ['annotation', 'supplied', 'batch'])
+@pytest.mark.parametrize('depth', [33, 1500])
+def test_qualification_json_depth_rejected_before_decode(tmp_path, monkeypatch, kind, depth):
+    from score_observation import annotation
+    from supplied_json_observation import _read_json
+    path = tmp_path / 'deep.json'
+    path.write_bytes(b'[' * depth + b'0' + b']' * depth)
+    def forbidden(*args, **kwargs):
+        pytest.fail('over-depth JSON reached decoder')
+    monkeypatch.setattr(json, 'loads', forbidden)
+    with pytest.raises(ValueError, match='nested too deeply'):
+        if kind == 'annotation':
+            annotation(path, 'reference', 'a' * 64, lambda: False)
+        elif kind == 'supplied':
+            _read_json(path, lambda: False)
+        else:
+            batch._load(path, digest(path), lambda: False)
+
+
+@pytest.mark.parametrize('kind', ['annotation', 'supplied', 'batch'])
+def test_qualification_json_quoted_brackets_do_not_count_as_depth(tmp_path, kind):
+    from score_observation import annotation
+    from supplied_json_observation import _read_json
+    text = 'Україна " \\ [ {' * 64 + '\\"' + ']' * 64 + ' English'
+    path = tmp_path / 'quoted.json'
+    if kind == 'annotation':
+        row = dict(schema=SCHEMA, role='reference', origin='synthetic_control',
+                   media_sha256='a' * 64, duration_ms=1000, text=text,
+                   cues=None, speakers=None)
+        path.write_text(json.dumps(row, ensure_ascii=False), encoding='utf-8')
+        assert annotation(path, 'reference', 'a' * 64, lambda: False)[1] == row
+    elif kind == 'supplied':
+        row = {'text': text, 'segments': []}
+        path.write_text(json.dumps(row, ensure_ascii=False), encoding='utf-8')
+        assert _read_json(path, lambda: False)[1] == row
+    else:
+        path.write_text(json.dumps(dict(schema=batch.SCHEMA, cases=[{'text': text}]),
+                                   ensure_ascii=False), encoding='utf-8')
+        assert batch._load(path, digest(path), lambda: False)[1] == [{'text': text}]
+
+
+def test_qualification_json_accepts_exact_depth_limit(tmp_path):
+    from supplied_json_observation import _read_json
+    path = tmp_path / 'boundary.json'
+    path.write_bytes(b'[' * 32 + b'0' + b']' * 32)
+    value = _read_json(path, lambda: False)[1]
+    for _ in range(32):
+        assert type(value) is list and len(value) == 1
+        value = value[0]
+    assert value == 0
+
+
+@pytest.mark.parametrize('literal', [b'1e999', b'NaN', b'"\\ud800"', b'{"x":0,"x":1}'])
+def test_qualification_batch_rejects_nonfinite_unicode_or_duplicate(tmp_path, literal):
+    path = tmp_path / 'invalid.json'
+    path.write_bytes(b'{"schema":"res07-observation-batch-v1","cases":[' + literal + b']}')
+    with pytest.raises(ValueError):
+        batch._load(path, digest(path), lambda: False)
+
+
+def test_qualification_json_cancellation_inside_preflight(monkeypatch):
+    import score_observation as scoring
+    # The quoted string spans several scan blocks; no JSON decoder invocation is allowed.
+    raw = b'"' + b'x' * (3 * 65536) + b'"'
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 3
+    def forbidden(*args, **kwargs):
+        pytest.fail('cancelled JSON reached decoder')
+    monkeypatch.setattr(json, 'loads', forbidden)
+    with pytest.raises(InterruptedError):
+        scoring.decode_qualification_json(raw, object_pairs_hook=dict,
+                                          parse_constant=lambda value: None, cancelled=cancelled)
+    assert calls == 3
+
+
+def test_qualification_json_escape_across_scan_block():
+    from score_observation import decode_qualification_json
+    # Opening quote + payload place an escaping backslash at byte 65535.
+    raw = b'"' + b'x' * 65534 + b'\\"' + b'[' * 64 + b'"'
+    expected = 'x' * 65534 + '"' + '[' * 64
+    assert decode_qualification_json(raw, object_pairs_hook=dict,
+                                     parse_constant=lambda value: None, cancelled=lambda: False) == expected
+
+
+def test_qualification_json_normalizes_decoder_recursion_failure(monkeypatch):
+    from score_observation import decode_qualification_json
+    def fail(*args, **kwargs):
+        raise RecursionError('decoder recursion')
+    monkeypatch.setattr(json, 'loads', fail)
+    with pytest.raises(ValueError, match='nested too deeply'):
+        decode_qualification_json(b'[]', object_pairs_hook=dict,
+                                  parse_constant=lambda value: None, cancelled=lambda: False)

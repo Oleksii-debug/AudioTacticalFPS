@@ -9,7 +9,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
-from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, read_bound
+from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, read_bound, decode_qualification_json
 from score_pcm_observation import score_pcm
 from score_video_observation import MAX_FIXTURE, score_video
 
@@ -66,7 +66,8 @@ def _load(manifest, expected_sha, cancelled):
     digest, raw = read_bound(manifest, MAX_MANIFEST, cancelled, retain=True)
     if digest != expected_sha:
         raise ValueError('Batch manifest digest mismatch.')
-    data = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique, parse_constant=_reject)
+    data = decode_qualification_json(raw, object_pairs_hook=_unique,
+                                     parse_constant=_reject, cancelled=cancelled)
     if (type(data) is not dict or set(data) != {'schema', 'cases'} or data['schema'] != SCHEMA
             or type(data['cases']) is not list or not 1 <= len(data['cases']) <= MAX_CASES):
         raise ValueError('Expected one bounded observation batch (1–64 cases).')

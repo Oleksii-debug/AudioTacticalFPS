@@ -87,6 +87,44 @@ def require_bound_digests(records, cancelled):
     check(cancelled)
 
 
+def decode_qualification_json(raw, *, object_pairs_hook, parse_constant, cancelled):
+    """Bound JSON containers before decoding; braces inside strings are data."""
+    # Match the existing timed-subtitle admission limit. Scan bounded chunks so
+    # cancellation remains observable even in a long quoted transcript.
+    depth, quoted, escaped = 0, False, False
+    for offset in range(0, len(raw), 65536):
+        check(cancelled)
+        for byte in raw[offset:offset + 65536]:
+            if quoted:
+                if escaped:
+                    escaped = False
+                elif byte == 92:
+                    escaped = True
+                elif byte == 34:
+                    quoted = False
+            elif byte == 34:
+                quoted = True
+            elif byte in (91, 123):
+                depth += 1
+                if depth > 32:
+                    raise ValueError('Qualification JSON is nested too deeply.')
+            elif byte in (93, 125):
+                depth -= 1
+                if depth < 0:
+                    raise ValueError('Invalid qualification JSON structure.')
+    check(cancelled)
+    try:
+        row = json.loads(raw.decode('utf-8'), object_pairs_hook=object_pairs_hook,
+                         parse_constant=parse_constant)
+        # Reject invalid Unicode and non-finite numbers, including overflow in
+        # an ordinary exponent, even in fields not used by the scorer.
+        json.dumps(row, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    except RecursionError:
+        raise ValueError('Qualification JSON is nested too deeply.') from None
+    check(cancelled)
+    return row
+
+
 def annotation(path, role, media_hash, cancelled):
     digest, data = read_bound(path, MAX_ANNOTATION, cancelled, retain=True)
 
@@ -101,10 +139,8 @@ def annotation(path, role, media_hash, cancelled):
     def reject_constant(value):
         raise ValueError('Non-finite annotation number.')
 
-    row = json.loads(data.decode('utf-8'), object_pairs_hook=unique,
-                     parse_constant=reject_constant)
-    # Reject invalid Unicode and non-finite values even in unscored fields.
-    json.dumps(row, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    row = decode_qualification_json(data, object_pairs_hook=unique,
+                                    parse_constant=reject_constant, cancelled=cancelled)
     origins = {'reference': ('independent_review', 'synthetic_control'),
                'hypothesis': ('observed_output', 'synthetic_control')}
     if (type(row) is not dict or set(row) != FIELDS or row['schema'] != SCHEMA
