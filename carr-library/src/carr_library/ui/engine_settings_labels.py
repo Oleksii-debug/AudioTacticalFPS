@@ -2,6 +2,10 @@
 from .studio_dialog_language import dialog_translator
 
 _UK = {
+    'Local audio setup is not installed with this copy. Install the Windows desktop package to use this command.': 'Налаштування локального аудіо не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.',
+    'Local audio setup could not be verified. Repair this installation and try again.': 'Не вдалося перевірити налаштування локального аудіо. Відновіть установлену програму й повторіть спробу.',
+    'Windows could not open local audio setup. Check this installation and try again.': 'Windows не вдалося відкрити налаштування локального аудіо. Перевірте встановлену програму й повторіть спробу.',
+    'Opening local audio setup. Review the licenses and confirm the download in its window. After preparation, choose ffmpeg.exe in Audio Studio > Production.': 'Відкриваємо налаштування локального аудіо. Перегляньте ліцензії та підтвердьте завантаження в тому вікні. Після підготовки виберіть ffmpeg.exe у розділі «Аудіостудія» > «Виробництво».',
     'Local model tools are not installed with this copy. Install the Windows desktop package to use this command.': 'Інструменти локальної моделі не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.',
     'Local model tools could not be verified. Repair this installation and try again.': 'Не вдалося перевірити інструменти локальної моделі. Відновіть установлену програму й повторіть спробу.',
     'Windows could not open the local model command. Check this installation and try again.': 'Windows не вдалося відкрити команду локальної моделі. Перевірте встановлену програму й повторіть спробу.',

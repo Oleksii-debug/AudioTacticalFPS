@@ -42,6 +42,17 @@ MODEL_NOT_VERIFIED = ('Local model tools could not be verified. '
                       'Repair this installation and try again.')
 MODEL_NOT_OPENED = 'Windows could not open the local model command. Check this installation and try again.'
 
+AUDIO_LAUNCHER = 'SetupLocalAudio.cmd'
+AUDIO_DIRECTORY = 'tools/audio-setup'
+AUDIO_REQUIRED = frozenset((AUDIO_LAUNCHER,
+    AUDIO_DIRECTORY + '/setup_local_audio.py', AUDIO_DIRECTORY + '/prepare_ffmpeg_runtime.py',
+    AUDIO_DIRECTORY + '/audio-runtime/source-lock.json'))
+AUDIO_NOT_INSTALLED = ('Local audio setup is not installed with this copy. '
+                       'Install the Windows desktop package to use this command.')
+AUDIO_NOT_VERIFIED = ('Local audio setup could not be verified. '
+                      'Repair this installation and try again.')
+AUDIO_NOT_OPENED = 'Windows could not open local audio setup. Check this installation and try again.'
+
 
 class SetupUnavailable(RuntimeError):
     """A missing or changed shipped setup must never become executable input."""
@@ -148,3 +159,10 @@ def open_local_model_start(opener):
     return _open_setup(opener, launcher=MODEL_START_LAUNCHER, setup_directory=MODEL_DIRECTORY,
         launchers=(MODEL_SETUP_LAUNCHER, MODEL_START_LAUNCHER), required=MODEL_REQUIRED,
         not_installed=MODEL_NOT_INSTALLED, not_verified=MODEL_NOT_VERIFIED, not_opened=MODEL_NOT_OPENED)
+
+
+def open_local_audio_setup(opener):
+    """Open the fixed FFmpeg setup; download consent and selection stay explicit."""
+    return _open_setup(opener, launcher=AUDIO_LAUNCHER, setup_directory=AUDIO_DIRECTORY,
+        launchers=(AUDIO_LAUNCHER,), required=AUDIO_REQUIRED, not_installed=AUDIO_NOT_INSTALLED,
+        not_verified=AUDIO_NOT_VERIFIED, not_opened=AUDIO_NOT_OPENED)

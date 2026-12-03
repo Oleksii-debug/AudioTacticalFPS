@@ -192,6 +192,48 @@ def local_model_menu(frame, wx, bundle, report):
         'localized local model command search'])
 
 
+def local_audio_menu(frame, wx, bundle, report):
+    """Observe fixed audio setup routing without accepting an external download."""
+    from carr_library.ui.keyboard_labels import command_label
+    command = 'engines.local_audio_setup'
+    manager = frame.keyboard_commands
+    spec, item = manager.registry.get(command), manager.bindings[command].item
+    launch, requests = wx.LaunchDefaultApplication, []
+
+    def observe_launch(path):
+        require(Path(path) == bundle / 'SetupLocalAudio.cmd',
+                'The audio command attempted to open a different setup.')
+        requests.append(path)
+        return True
+
+    wx.LaunchDefaultApplication = observe_launch
+    try:
+        for language, caption, status in (
+                ('en', 'Set up local audio', 'Opening local audio setup.'),
+                ('uk', 'Налаштувати локальне аудіо', 'Відкриваємо налаштування локального аудіо.')):
+            frame.set_interface_language(language)
+            require(item.IsEnabled() and caption in item.GetItemLabelText(),
+                    'The native audio setup command is missing its language or availability.')
+            require(command_label(language, spec) == caption,
+                    'The audio setup command is missing from localized command search.')
+            before = len(requests)
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            require(frame.GetEventHandler().ProcessEvent(event), 'The native audio menu event was not handled.')
+            require(len(requests) == before + 1 and status in frame.status.GetValue(),
+                    'The audio handler did not verify and dispatch the fixed shipped setup.')
+    finally:
+        wx.LaunchDefaultApplication = launch
+        frame.set_interface_language('uk')
+    report['local_audio_setup'] = dict(status='PASS', native_menu_languages=['en', 'uk'],
+        verified_launcher=str(bundle / 'SetupLocalAudio.cmd'), native_menu_invocations=len(requests),
+        external_window='NOT_RUN', interactive_consent='NOT_RUN', downloads='NOT_RUN',
+        runtime_selection='NOT_RUN', native_audio='NOT_RUN',
+        observation='Only the final OS file opener was captured; actual installed admission and native menu routing ran.')
+    report['checks'].extend(['EN/UK native local audio setup command',
+        'complete shipped audio setup inventory verified before dispatch',
+        'localized local audio command search'])
+
+
 def child(args, report):
     import ctypes
     from ctypes import wintypes
@@ -248,6 +290,7 @@ def child(args, report):
                     'The visible desktop must own a live native window in this child process.')
             voice_setup_menu(frame, wx, args.bundle.resolve(strict=True), report)
             local_model_menu(frame, wx, args.bundle.resolve(strict=True), report)
+            local_audio_menu(frame, wx, args.bundle.resolve(strict=True), report)
             installed_origins(root, report)
             state['shown'] = True
             report['checks'].extend(['real installed main entrypoint', 'actual wxMSW event loop',
