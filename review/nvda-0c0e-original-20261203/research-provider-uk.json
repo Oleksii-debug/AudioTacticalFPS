@@ -1,0 +1,367 @@
+{
+  "status": "PASS",
+  "source_commit": "0c0e5ebf2a70faf0254b756aa561231cb4d89f09",
+  "language": "uk",
+  "checks": [
+    "initial query focus: exact independent UIA and MSAA controls and values",
+    "empty native Enter focuses the actual query error",
+    "query error focus: exact independent UIA and MSAA controls and values",
+    "native Tab and Shift+Tab preserve results details status and close order",
+    "native Escape releases the real modal owner",
+    "original source and host library remain exact"
+  ],
+  "keyboard_events": [
+    {
+      "key": 13,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 4
+    },
+    {
+      "key": 9,
+      "modifiers": 4
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 27,
+      "modifiers": 0
+    }
+  ],
+  "native_providers": [
+    {
+      "state": "initial query focus",
+      "targets": [
+        {
+          "control": "query",
+          "hwnd": 131876,
+          "expected_name": "Пошуковий запит (Enter запускає пошук)",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": true,
+          "value_pattern": "value",
+          "expected_value": "",
+          "expected_readonly": false
+        },
+        {
+          "control": "results",
+          "hwnd": 131832,
+          "expected_name": "Результати пошуку з бібліотекою та станом перевірки",
+          "expected_uia_role": 50008,
+          "expected_msaa_role": 33,
+          "expected_focus": false
+        },
+        {
+          "control": "status",
+          "hwnd": 131814,
+          "expected_name": "Стан центру пошуку",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "expected_value": "Спочатку позначено лише поточну бібліотеку. Виберіть бібліотеки й введіть запит.",
+          "expected_readonly": true
+        }
+      ],
+      "rows": [
+        {
+          "control": "query",
+          "hwnd": 131876,
+          "expected_name": "Пошуковий запит (Enter запускає пошук)",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": true,
+          "value_pattern": "value",
+          "expected_value": "",
+          "expected_readonly": false,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Пошуковий запит (Enter запускає пошук)",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": true,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "",
+              "complete": true,
+              "utf16_units": 0,
+              "limit": 16384
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Пошуковий запит (Enter запускає пошук)",
+            "role": 42,
+            "state": 1048580,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "",
+              "complete": true,
+              "utf16_units": 0,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "results",
+          "hwnd": 131832,
+          "expected_name": "Результати пошуку з бібліотекою та станом перевірки",
+          "expected_uia_role": 50008,
+          "expected_msaa_role": 33,
+          "expected_focus": false,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Результати пошуку з бібліотекою та станом перевірки",
+            "role": 50008,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Результати пошуку з бібліотекою та станом перевірки",
+            "role": 33,
+            "state": 1048576
+          }
+        },
+        {
+          "control": "status",
+          "hwnd": 131814,
+          "expected_name": "Стан центру пошуку",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "expected_value": "Спочатку позначено лише поточну бібліотеку. Виберіть бібліотеки й введіть запит.",
+          "expected_readonly": true,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Стан центру пошуку",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Спочатку позначено лише поточну бібліотеку. Виберіть бібліотеки й введіть запит.",
+              "complete": true,
+              "utf16_units": 80,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Спочатку позначено лише поточну бібліотеку. Виберіть бібліотеки й введіть запит.",
+                  "complete": true,
+                  "utf16_units": 80,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Стан центру пошуку",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Спочатку позначено лише поточну бібліотеку. Виберіть бібліотеки й введіть запит.",
+              "complete": true,
+              "utf16_units": 80,
+              "limit": 16384
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "state": "query error focus",
+      "targets": [
+        {
+          "control": "query",
+          "hwnd": 131876,
+          "expected_name": "Пошуковий запит (Enter запускає пошук)",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": false,
+          "value_pattern": "value",
+          "expected_value": "",
+          "expected_readonly": false
+        },
+        {
+          "control": "results",
+          "hwnd": 131832,
+          "expected_name": "Результати пошуку з бібліотекою та станом перевірки",
+          "expected_uia_role": 50008,
+          "expected_msaa_role": 33,
+          "expected_focus": false
+        },
+        {
+          "control": "status",
+          "hwnd": 131814,
+          "expected_name": "Стан центру пошуку",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": true,
+          "value_pattern": "multiline",
+          "expected_value": "Введіть пошуковий запит.",
+          "expected_readonly": true
+        }
+      ],
+      "rows": [
+        {
+          "control": "query",
+          "hwnd": 131876,
+          "expected_name": "Пошуковий запит (Enter запускає пошук)",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": false,
+          "value_pattern": "value",
+          "expected_value": "",
+          "expected_readonly": false,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Пошуковий запит (Enter запускає пошук)",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "",
+              "complete": true,
+              "utf16_units": 0,
+              "limit": 16384
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Пошуковий запит (Enter запускає пошук)",
+            "role": 42,
+            "state": 1048576,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "",
+              "complete": true,
+              "utf16_units": 0,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "results",
+          "hwnd": 131832,
+          "expected_name": "Результати пошуку з бібліотекою та станом перевірки",
+          "expected_uia_role": 50008,
+          "expected_msaa_role": 33,
+          "expected_focus": false,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Результати пошуку з бібліотекою та станом перевірки",
+            "role": 50008,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Результати пошуку з бібліотекою та станом перевірки",
+            "role": 33,
+            "state": 1048576
+          }
+        },
+        {
+          "control": "status",
+          "hwnd": 131814,
+          "expected_name": "Стан центру пошуку",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "expected_focus": true,
+          "value_pattern": "multiline",
+          "expected_value": "Введіть пошуковий запит.",
+          "expected_readonly": true,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Стан центру пошуку",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": true,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Введіть пошуковий запит.",
+              "complete": true,
+              "utf16_units": 24,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Введіть пошуковий запит.",
+                  "complete": true,
+                  "utf16_units": 24,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Стан центру пошуку",
+            "role": 42,
+            "state": 1048644,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Введіть пошуковий запит.",
+              "complete": true,
+              "utf16_units": 24,
+              "limit": 16384
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "nvda": "NOT_RUN",
+  "manual_keyboard": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "original_source_sha256": "7a77de8965b92609bd7b841856c238a3949f092f1e3cb5a6824bfbb3627db0b1",
+  "source_module_sha256": {
+    "carr_library.ui.desktop_app": "0a64fc0a62fa2af0d4f5184aa4b2098b121e3ee8fd8cd214d58e5338262db224",
+    "carr_library.ui.federated_search": "0b49a9753405b8773b2c09629078f4f6146ddd4d5085b8e267cdec4432d661e8"
+  }
+}

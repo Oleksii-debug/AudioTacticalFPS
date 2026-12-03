@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "control": "0c0e5ebf2a70faf0254b756aa561231cb4d89f09",
+  "run": 47095624146,
+  "attempt": 1,
+  "job": 144215690479,
+  "kind": "Original guarded source NVDA qualification; actual prerequisite failure",
+  "source_contracts": {
+    "python": {
+      "tests": 135,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "powershell": {
+      "tests": 16,
+      "failures": 0
+    },
+    "product": {
+      "modules": 7,
+      "passed": 332,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "actual_native_provider_observations": {
+    "reader": {
+      "status": "PASS",
+      "checks": 92,
+      "provider_stages": 3
+    },
+    "research": {
+      "en": "PASS",
+      "uk": "PASS",
+      "checks_per_locale": 6,
+      "native_escape": "PASS"
+    }
+  },
+  "prerequisite": {
+    "stage": "Current-run ordinary kernel-policy verification",
+    "failure_source": "scripts/vbcable_audio.ps1:585",
+    "catalog": {
+      "file": "vbaudio_cable64_win10.cat",
+      "exit_code": 0,
+      "arguments": [
+        "verify",
+        "/kp",
+        "/v",
+        "D:\\a\\_temp\\res02-nvda-source-47095624146-1\\audio\\package\\vbaudio_cable64_win10.cat"
+      ]
+    },
+    "inf_member": {
+      "file": "vbMmeCable64_win10.inf",
+      "exit_code": 1,
+      "arguments": [
+        "verify",
+        "/kp",
+        "/v",
+        "/o",
+        "2:10.0.20348",
+        "/c",
+        "D:\\a\\_temp\\res02-nvda-source-47095624146-1\\audio\\package\\vbaudio_cable64_win10.cat",
+        "D:\\a\\_temp\\res02-nvda-source-47095624146-1\\audio\\package\\vbMmeCable64_win10.inf"
+      ],
+      "stderr": {
+        "path": "D:\\a\\_temp\\res02-nvda-source-47095624146-1\\vbcable-kernel-1.log.stderr",
+        "bytes": 69,
+        "sha256": "28969f1298272f62afac01f1f1d371f626eb533b82d2238b6cd01d3786fa552e"
+      }
+    },
+    "remaining_members": "NOT_RUN_AFTER_FAIL_CLOSED",
+    "diagnostic_cause": "UNKNOWN_UNTIL_ORIGINAL_69_BYTE_STDERR_IS_READ",
+    "driver_install": "NOT_RUN",
+    "endpoint_inventory": "NOT_RUN",
+    "cleanup_step": "SUCCESS; no new driver was installed"
+  },
+  "native_nvda": "NOT_RUN",
+  "actual_render_audio": "NOT_RUN",
+  "manual_acceptance": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "evidence": {
+    "original_decoded_log_characters": 236295,
+    "original_log": "original-job.log",
+    "artifact_id": 15715524282,
+    "artifact_metadata_only": true,
+    "artifact_zip_download": "NOT_RUN",
+    "artifact_zip_hash_crc_validation": "NOT_RUN"
+  },
+  "claims_transfer": "NONE; bounded native/source outcomes apply only to this exact source. Overall workflow remains FAIL."
+}
