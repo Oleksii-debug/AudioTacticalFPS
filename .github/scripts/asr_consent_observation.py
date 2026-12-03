@@ -3,8 +3,8 @@
 This diagnostic calls the unchanged TranscriptionDialog._package_consent on
 native wx parents, using the same production translation helpers. It never
 installs/selects a package, creates a transcription session, or invokes a model.
-The only permitted input is Enter while the actual focused, owned IDNO control
-is visible/enabled. That must return False from the original production method.
+The only permitted input is Enter while the actual focused, owned default No
+button is visible/enabled. That must return False from the original production method.
 """
 from __future__ import annotations
 
@@ -55,18 +55,31 @@ def loaded_snapshot(path, expected):
 
 
 def default_no(snapshot, expected_pid):
-    """No input authority comes from text, a guessed class or a foreign window."""
+    """Admit only the actual focused default No in the owned production dialog."""
     if (snapshot.get("pid") != expected_pid or snapshot.get("class_name") != "#32770"
             or snapshot.get("foreground") != snapshot.get("hwnd")
             or snapshot.get("visible") is not True or snapshot.get("enabled") is not True
             or snapshot.get("observation_errors")
             or any(row.get("foreign_process") for row in snapshot.get("descendants", []))):
         return None
-    matches = [row for row in snapshot.get("descendants", [])
-               if row.get("control_id") == 7 and row.get("pid") == expected_pid
+    buttons = [row for row in snapshot.get("descendants", [])
+               if row.get("class_name") == "Button"
+               and row.get("pid") == expected_pid
                and row.get("root") == snapshot.get("hwnd")
                and row.get("visible") is True and row.get("enabled") is True]
-    if len(matches) != 1 or matches[0].get("hwnd") != snapshot.get("focus"):
+    # The actual wx TaskDialog observed on Windows2022 has nested native
+    # Buttons with control ID zero: outer GetDlgItem(IDYES/IDNO) returns zero.
+    # Keep the ordinary IDNO path, and admit that observed shape only when
+    # its two exact original Yes/No captions and native default style agree.
+    matches = [row for row in buttons if row.get("control_id") == 7]
+    if not matches and len(buttons) == 2 and all(row.get("control_id") == 0 for row in buttons):
+        yes = [row for row in buttons if row.get("title") in ("&Yes", "Yes")]
+        no = [row for row in buttons if row.get("title") in ("&No", "No")]
+        if len(yes) == len(no) == 1 and yes[0]["hwnd"] != no[0]["hwnd"]:
+            matches = no
+    if (len(matches) != 1 or matches[0].get("hwnd") != snapshot.get("focus")
+            or type(matches[0].get("style")) is not int
+            or matches[0]["style"] & 0xF != 1):  # BS_DEFPUSHBUTTON
         return None
     return matches[0]["hwnd"]
 
@@ -223,7 +236,7 @@ def run(arguments, report, persist):
                             raise RuntimeError("Windows refused the actual default-No Enter key.")
                         state["input_sent"] = True
                         row["keys"].append({"key": "ENTER", "hwnd": int(handle),
-                                            "focus": int(no), "action": "default_IDNO_only"})
+                                            "focus": int(no), "action": "actual_default_No_only"})
                         persist()
                 if time.monotonic() >= deadline and not state["timed_out"]:
                     state["timed_out"] = True
@@ -302,6 +315,7 @@ class ConsentObservationContracts(unittest.TestCase):
         return {"pid": 123, "class_name": "#32770", "foreground": 10, "hwnd": 10,
                 "visible": True, "enabled": True, "focus": 17,
                 "descendants": [{"hwnd": 17, "pid": 123, "control_id": 7,
+                                 "class_name": "Button", "title": "&No", "style": 1342177281,
                                  "root": 10, "parent": 12, "visible": True, "enabled": True}]}
 
     def test_nested_default_no_is_observed_without_rewriting_original_readiness(self):
@@ -345,6 +359,57 @@ class ConsentObservationContracts(unittest.TestCase):
         row["class_name"] = "Other"
         self.assertIsNone(default_no(row, 123))
 
+    def task_dialog(self):
+        row = self.snapshot()
+        row["direct_yes"], row["direct_no"] = 0, 0
+        row["descendants"][0]["control_id"] = 0
+        row["descendants"].append(dict(row["descendants"][0],
+                                      hwnd=16, title="&Yes", style=1342177280))
+        return row
+
+    def test_actual_nested_zero_id_taskdialog_default_no_is_identified(self):
+        row = self.task_dialog()
+        self.assertEqual(default_no(row, 123), 17)
+        self.assertEqual(row["direct_no"], 0)
+        self.assertEqual([item["control_id"] for item in row["descendants"]], [0, 0])
+
+    def test_taskdialog_requires_the_original_yes_and_no_pair(self):
+        row = self.task_dialog()
+        row["descendants"].pop()
+        self.assertIsNone(default_no(row, 123))
+
+    def test_taskdialog_duplicate_caption_is_refused(self):
+        row = self.task_dialog()
+        row["descendants"][1]["title"] = "&No"
+        self.assertIsNone(default_no(row, 123))
+
+    def test_taskdialog_unknown_caption_is_not_guessed_from_position(self):
+        row = self.task_dialog()
+        row["descendants"][0]["title"] = "&Continue"
+        self.assertIsNone(default_no(row, 123))
+
+    def test_taskdialog_never_activates_focused_yes(self):
+        row = self.task_dialog()
+        row["focus"] = 16
+        self.assertIsNone(default_no(row, 123))
+
+    def test_no_caption_and_focus_without_native_default_style_are_insufficient(self):
+        row = self.task_dialog()
+        row["descendants"][0]["style"] = 1342177280
+        self.assertIsNone(default_no(row, 123))
+
+    def test_native_button_class_is_required_even_with_correct_no_id(self):
+        row = self.snapshot()
+        row["descendants"][0]["class_name"] = "Static"
+        self.assertIsNone(default_no(row, 123))
+
+    def test_taskdialog_foreign_or_wrong_root_yes_cannot_complete_the_pair(self):
+        for key, value in (("pid", 999), ("root", 999)):
+            with self.subTest(key=key):
+                row = self.task_dialog()
+                row["descendants"][1][key] = value
+                self.assertIsNone(default_no(row, 123))
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -357,7 +422,7 @@ def main():
     if arguments.selftest:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(ConsentObservationContracts)
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-        if result.testsRun != 8 or not result.wasSuccessful() or result.skipped:
+        if result.testsRun != 16 or not result.wasSuccessful() or result.skipped:
             raise SystemExit(1)
         return
     if any(value is None for value in (arguments.product, arguments.utility, arguments.asr_helper, arguments.output)):

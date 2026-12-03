@@ -54,7 +54,7 @@ jobs:
           python-version: '3.11.9'
           architecture: x64
 
-      - name: Verify exact source and eight observation contracts before dependency acquisition
+      - name: Verify exact source and sixteen observation contracts before dependency acquisition
         env:
           ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
@@ -71,7 +71,7 @@ jobs:
           python -I -B -X utf8 -c "import pathlib,struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; p=pathlib.Path('diagnostic/.github/scripts/asr_consent_observation.py'); compile(p.read_bytes(),str(p),'exec')"
           if ($LASTEXITCODE -ne 0) { throw 'Control host or diagnostic syntax failed.' }
           python -I -B -X utf8 diagnostic/.github/scripts/asr_consent_observation.py --selftest
-          if ($LASTEXITCODE -ne 0) { throw 'All eight strict observation contracts are required.' }
+          if ($LASTEXITCODE -ne 0) { throw 'All sixteen strict observation contracts are required.' }
           $work = Join-Path $env:RUNNER_TEMP 'resonance-asr-consent-observation'
           if (Test-Path -LiteralPath $work) { throw 'Use a fresh diagnostic workspace.' }
           New-Item -ItemType Directory -Path $work | Out-Null
