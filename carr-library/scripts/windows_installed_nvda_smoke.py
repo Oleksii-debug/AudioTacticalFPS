@@ -41,34 +41,36 @@ NVDA = {
 MAX_LOG = 4 * 1024 * 1024
 PREPARE_SECONDS = 150
 RUN_SECONDS = 150
+# NVDA rewrites its profile at startup even with save-on-exit disabled.
+# Use pinned ConfigObj's canonical indentation/newlines to retain exact bytes.
 PROFILE = """schemaVersion = 25
 [general]
-language = uk
-saveConfigurationOnExit = False
-askToExit = False
-playStartAndExitSounds = False
-showWelcomeDialogAtStartup = False
-preventDisplayTurningOff = False
+	language = uk
+	saveConfigurationOnExit = False
+	askToExit = False
+	playStartAndExitSounds = False
+	showWelcomeDialogAtStartup = False
+	preventDisplayTurningOff = False
 [speech]
-synth = silence
+	synth = silence
 [keyboard]
-keyboardLayout = desktop
-NVDAModifierKeys = 6
-handleInjectedKeys = True
+	keyboardLayout = desktop
+	NVDAModifierKeys = 6
+	handleInjectedKeys = True
 [update]
-autoCheck = False
-startupNotification = False
-allowUsageStats = False
-askedAllowUsageStats = True
+	autoCheck = False
+	startupNotification = False
+	allowUsageStats = False
+	askedAllowUsageStats = True
 [addonStore]
-automaticUpdates = disabled
+	automaticUpdates = disabled
 [remote]
-enabled = False
-    [[controlServer]]
-    autoconnect = False
+	enabled = False
+	[[controlServer]]
+		autoconnect = False
 [development]
-enableScratchpadDir = False
-"""
+	enableScratchpadDir = False
+""".replace('\n', '\r\n')
 EXPECTED = (
     ('library', 'Бібліотека й тема дослідження', 'initial focus'),
     ('open', 'Відкрити вибрану бібліотеку або тему', 'Tab'),
