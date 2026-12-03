@@ -68,7 +68,7 @@ def qualify(base, installed, evidence, commit, online_delivery):
             "The workflow did not freeze and record this exact checkout before building.")
     shortcut = record("installed-shortcut.json")
     require(shortcut.get("status") == "PASS" and shortcut.get("source_commit") == commit
-            and shortcut.get("wscript_readback") == "PASS" and shortcut.get("new_link_file") is True
+            and shortcut.get("ishelllinkw_readback") == "PASS" and shortcut.get("new_link_file") is True
             and shortcut.get("setup_report_sha256") == hashlib.sha256(read("owner-local-setup.json")).hexdigest()
             and Path(shortcut.get("installed_root", "")).resolve() == installed.resolve()
             and Path(shortcut.get("target", "")).resolve() == (installed / "ResearchLibrary.exe").resolve()
