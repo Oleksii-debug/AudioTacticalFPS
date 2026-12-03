@@ -1,0 +1,204 @@
+name: RES-01 Windows native admission and worker Unicode contracts
+
+on:
+  push:
+    branches: [qualification/windows-portability-source-20261203]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-windows-portability-source-20261203
+  cancel-in-progress: false
+
+jobs:
+  source-contracts:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_COMMIT: 5448c53f614e914f9fdc823474e485779d8d7713
+      PRODUCT_TREE: 9ff0a291d0df75856be1cf24cbb3e822745bf624
+      BASELINE_COMMIT: cc117db34ba23d0a64855fee85eb59e9a42890c4
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+    steps:
+      - name: Keep the exact committed source bytes
+        run: git config --global core.autocrlf false
+      - name: Check out the exact public qualification authority
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - name: Check out the exact reviewed candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 5448c53f614e914f9fdc823474e485779d8d7713
+          path: candidate
+          persist-credentials: false
+      - name: Check out the unchanged production baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: cc117db34ba23d0a64855fee85eb59e9a42890c4
+          path: baseline
+          persist-credentials: false
+      - name: Select native Windows CPython 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install the declared base package and exact pytest
+        timeout-minutes: 5
+        run: |
+          python -I -B -m pip install ./candidate/carr-library pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Bind the exact source and actual isolated stream settings
+        run: |
+          $program = @'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+          evidence = root / "portability-results"
+          evidence.mkdir()
+          report = dict(schema=1, scope="WINDOWS_SOURCE_AND_SYNTHETIC_PROCESS_CONTRACTS_ONLY",
+                        workflow_commit=os.environ["GITHUB_SHA"],
+                        source_commit=os.environ["PRODUCT_COMMIT"],
+                        run_id=int(os.environ["GITHUB_RUN_ID"]),
+                        run_attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+                        actual_models="NOT_RUN", actual_whisper_diagnosis="SEPARATE_ORIGINAL_RUN",
+                        manual_nvda="NOT_RUN", sources={})
+          for folder, variable in (("qualification","GITHUB_SHA"), ("candidate","PRODUCT_COMMIT"),
+                                   ("baseline","BASELINE_COMMIT")):
+              path = root / folder
+              head = subprocess.check_output(["git","-C",str(path),"rev-parse","HEAD"], text=True).strip()
+              tree = subprocess.check_output(["git","-C",str(path),"rev-parse","HEAD^{tree}"], text=True).strip()
+              assert head == os.environ[variable]
+              assert not subprocess.check_output(["git","-C",str(path),"status","--porcelain","--untracked-files=no"])
+              report["sources"][folder] = dict(commit=head, tree=tree)
+          assert report["sources"]["candidate"]["tree"] == os.environ["PRODUCT_TREE"]
+          probe = "import json,sys; print(json.dumps(dict(utf8_mode=sys.flags.utf8_mode,stdout=sys.stdout.encoding,stderr=sys.stderr.encoding)))"
+          report["original_isolated_streams"] = json.loads(subprocess.check_output([sys.executable,"-B","-I","-c",probe]))
+          report["explicit_utf8_streams"] = json.loads(subprocess.check_output([sys.executable,"-B","-I","-X","utf8","-c",probe]))
+          assert report["explicit_utf8_streams"] == dict(utf8_mode=1, stdout="utf-8", stderr="utf-8")
+          test = "carr-library/tests/test_transcription_service.py"
+          raw = (root / "candidate" / test).read_bytes()
+          (root / "baseline" / test).write_bytes(raw)
+          report["baseline_test_overlay"] = dict(path=test, source_commit=os.environ["PRODUCT_COMMIT"],
+                                                 sha256=hashlib.sha256(raw).hexdigest())
+          changed = subprocess.check_output(["git","-C",str(root/"baseline"),"diff","--name-only"],text=True).splitlines()
+          assert changed == [test]
+          (evidence / "source-identity.json").write_bytes((json.dumps(report,sort_keys=True,indent=2)+"\n").encode("utf-8"))
+          print(json.dumps(report,sort_keys=True))
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require the new Unicode-stream contract to expose the unchanged baseline
+        working-directory: baseline/carr-library
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prior = $env:PYTHONPATH
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          try {
+            python -B -m pytest tests/test_transcription_service.py::test_supplied_python_uses_utf8_for_actual_redirected_streams -q --junitxml="$env:GITHUB_WORKSPACE/portability-results/baseline.xml" *> "$env:GITHUB_WORKSPACE/portability-results/baseline.log"
+            $baselineExit = $LASTEXITCODE
+          } finally {
+            if ($null -eq $prior) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
+            else { $env:PYTHONPATH = $prior }
+          }
+          if ($baselineExit -ne 1) { throw 'The unchanged baseline must fail the new behavior contract, without a setup or collection error.' }
+          $program = @'
+          import os, pathlib, xml.etree.ElementTree as ET
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / "portability-results"
+          cases = list(ET.parse(root/"baseline.xml").iter("testcase"))
+          assert len(cases) == 1 and cases[0].find("failure") is not None
+          assert cases[0].find("error") is None and cases[0].find("skipped") is None
+          (root/"baseline-exit-code.txt").write_bytes(b"1\n")
+          print("EXPECTED_UNCHANGED_BASELINE_FAILURE", cases[0].attrib["name"])
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all 79 Dordiai native-child and 51 transcription service contracts
+        working-directory: candidate/carr-library
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prior = $env:PYTHONPATH
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          try {
+            python -B -m pytest tests/audio/test_dordiai_discovery.py tests/audio/test_dordiai_process.py tests/audio/test_engines.py -k dordiai -q --junitxml="$env:GITHUB_WORKSPACE/portability-results/dordiai.xml" *> "$env:GITHUB_WORKSPACE/portability-results/dordiai.log"
+            if ($LASTEXITCODE -ne 0) { throw 'The actual Windows native-child source contract failed.' }
+            python -B -m pytest tests/test_transcription_service.py -q --junitxml="$env:GITHUB_WORKSPACE/portability-results/transcription.xml" *> "$env:GITHUB_WORKSPACE/portability-results/transcription.log"
+            if ($LASTEXITCODE -ne 0) { throw 'The actual supplied-worker source contract failed.' }
+          } finally {
+            if ($null -eq $prior) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
+            else { $env:PYTHONPATH = $prior }
+          }
+          $program = @'
+          import json, os, pathlib, platform, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / "portability-results"
+          groups = {}
+          for name, expected in (("dordiai",79), ("transcription",51)):
+              cases = list(ET.parse(root/(name+".xml")).iter("testcase"))
+              assert len(cases) == expected, (name,len(cases),expected)
+              assert all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)
+              groups[name] = dict(passed=len(cases), failed=0, errors=0, skipped=0,
+                                 cases=[dict(c.attrib) for c in cases])
+          report = dict(schema=1, status="PASS", scope="WINDOWS_SOURCE_AND_SYNTHETIC_PROCESS_CONTRACTS_ONLY",
+                        source_commit=os.environ["PRODUCT_COMMIT"], source_tree=os.environ["PRODUCT_TREE"],
+                        workflow_commit=os.environ["GITHUB_SHA"], run_id=int(os.environ["GITHUB_RUN_ID"]),
+                        run_attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), python=sys.version,
+                        platform=platform.platform(), groups=groups, tests=130,
+                        actual_private_voices="NOT_RUN", actual_whisper_model="NOT_RUN",
+                        manual_nvda="NOT_RUN", physical_listening="NOT_RUN")
+          (root/"summary.json").write_bytes((json.dumps(report,sort_keys=True,indent=2)+"\n").encode("utf-8"))
+          print(json.dumps({k:v for k,v in report.items() if k!="groups"},sort_keys=True))
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain bounded public source evidence in this completed job
+        if: always()
+        env:
+          PRIMARY_JOB_STATUS: ${{ job.status }}
+        run: |
+          $program = @'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / "portability-results"
+          allowed = {"source-identity.json","baseline.xml","baseline.log","baseline-exit-code.txt",
+                     "dordiai.xml","dordiai.log","transcription.xml","transcription.log","summary.json"}
+          index = dict(schema=1, scope="WINDOWS_PUBLIC_SOURCE_EVIDENCE_ONLY",
+                       source_commit=os.environ["PRODUCT_COMMIT"],
+                       workflow_commit=os.environ["GITHUB_SHA"],
+                       run_id=int(os.environ["GITHUB_RUN_ID"]), run_attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+                       primary_job_status=os.environ["PRIMARY_JOB_STATUS"], actual_models="NOT_RUN", files={})
+          payloads = {}
+          if root.exists():
+              assert root.is_dir() and not root.is_symlink()
+              assert {p.name for p in root.iterdir()} <= allowed
+              for path in sorted(root.iterdir()):
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and not path.is_symlink() and before.st_nlink == 1
+                  assert before.st_size <= 1024**2
+                  raw = path.read_bytes()
+                  after = path.lstat()
+                  assert len(raw) == before.st_size and b"\0" not in raw
+                  assert (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns) == (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns)
+                  payloads[path.name] = raw.decode("utf-8-sig")
+                  index["files"][path.name] = dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+          print("WINDOWS_PORTABILITY_SOURCE_INDEX "+json.dumps(index,sort_keys=True))
+          for name,text in payloads.items():
+              for offset in range(0,len(text),12000):
+                  print("WINDOWS_PORTABILITY_SOURCE_TEXT "+json.dumps(dict(name=name,offset=offset,text=text[offset:offset+12000]),ensure_ascii=True,sort_keys=True))
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
