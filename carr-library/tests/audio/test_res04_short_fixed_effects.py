@@ -7,8 +7,8 @@ import pytest
 
 from carr_library.audio import ffmpeg as audio, production
 from carr_library.audio.models import Effect
-from test_res04_short_voice_resample import binary, read, write
-from test_res04_dsp_cache_convergence import SpeechFixture, observe_processing, identity
+from tests.audio.test_res04_short_voice_resample import binary, read, write
+from tests.audio.test_res04_dsp_cache_convergence import SpeechFixture, observe_processing, identity
 
 
 FIXED = (
