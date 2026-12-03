@@ -2,7 +2,7 @@ name: RES-01 CI-only public GGUF byte qualification
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
-    paths: ['.github/workflows/res01-ci-only-public-gguf.yml']
+    paths: ['.github/workflows/res01-ci-only-public-gguf.yml', 'carr-library/docs/reference/kx47/omnivoice_languages.tsv']
 permissions:
   contents: read
   actions: read
@@ -108,6 +108,8 @@ jobs:
           toolkit = root / 'toolkit'
           sys.path.insert(0, str(pathlib.Path.cwd() / 'src'))
           from carr_library.audio import kx47_omnivoice as omni
+          # Exact non-personal language catalog from owner-authorized KX-47 handoff, diagnostic only.
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/docs/reference/kx47/omnivoice_languages.tsv'], text=True).strip() == '08c21639a6fba927c7116e6fdd9af4570adb1bd7'
           for name, rel in [('unified_model.py', omni._SCRIPT), ('omnivoice_languages.tsv', omni._CATALOG)]:
               target = toolkit / rel
               target.parent.mkdir(parents=True, exist_ok=True)
