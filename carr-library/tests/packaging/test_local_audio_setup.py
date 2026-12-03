@@ -345,7 +345,7 @@ def test_repeated_owner_activation_reuses_only_verified_existing_inventory(
     assert setup.runtime.resolve_ffmpeg() == owner_audio[1] / 'ffmpeg.exe'
 
 
-@pytest.mark.parametrize('damage', ['missing-file', 'changed-file', 'extra-file', 'incomplete'])
+@pytest.mark.parametrize('damage', ['missing-file', 'changed-file', 'forged-manifest', 'extra-file', 'incomplete'])
 def test_invalid_fixed_owner_runtime_never_reuses_downloads_or_falls_back_to_path(
         prepared, owner_audio, monkeypatch, damage):
     setup._activate(setup.inputs())
@@ -354,6 +354,14 @@ def test_invalid_fixed_owner_runtime_never_reuses_downloads_or_falls_back_to_pat
         (target / 'FFmpeg-LICENSE.txt').unlink()
     elif damage == 'changed-file':
         (target / 'ffmpeg.exe').write_bytes(b'changed executable')
+    elif damage == 'forged-manifest':
+        replacement = b'Replacement executable with a matching forged inventory.'
+        (target / 'ffmpeg.exe').write_bytes(replacement)
+        manifest_path = target / 'ffmpeg-runtime.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['files']['ffmpeg.exe'] = {
+            'bytes': len(replacement), 'sha256': hashlib.sha256(replacement).hexdigest()}
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
     elif damage == 'extra-file':
         (target / 'unexpected.exe').write_bytes(b'unknown executable')
     else:
