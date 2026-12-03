@@ -122,6 +122,8 @@ def test_where_and_status_handlers_keep_literal_values_and_focus_targets(reader_
     done(current)
     assert reader.location.GetValue() == reading_desk.location_text(current)
     reader.location.SetInsertionPoint.assert_called_once_with(0)
+    assert reader.status.GetValue() == 'Current source location checked.'
+    reader.status.SetInsertionPoint.assert_called_once_with(0)
     assert reader_widgets.focus[-1] is reader.location
     for method, value in ((reader._message, 'Saved {literal} & source'),
                           (reader._error, ValueError('Failure & {literal}'))):

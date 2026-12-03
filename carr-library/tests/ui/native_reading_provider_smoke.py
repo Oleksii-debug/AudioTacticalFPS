@@ -226,7 +226,7 @@ def run(report, source_commit, timeout):
                   state.resume(workspace, book['edition']).index == 2)
             press(ord('L'), wx.MOD_CONTROL | wx.MOD_SHIFT)
             pump(lambda: not reader.busy and wx.Window.FindFocus() == reader.location)
-            observe('where-second-source', 'location', 'Checking current source location…')
+            observe('where-second-source', 'location', 'Current source location checked.')
             check('source metadata retains ampersands and literal braces',
                   'Reader {literal} & AT&T — Джерело' in reader.location.GetValue()
                   and 'Author & literal' in reader.location.GetValue())
