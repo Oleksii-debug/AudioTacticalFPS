@@ -129,6 +129,9 @@ def inert_host(host, tmp_path, monkeypatch):
     # The file itself remains the actual interpreter; resolve a POSIX launcher
     # alias so this portable binder test does not stand in for Windows execution.
     monkeypatch.setattr(host.sys, 'executable', str(Path(sys.executable).resolve()))
+    monkeypatch.setattr(host.sys, '_base_executable',
+                       str(Path(getattr(sys, '_base_executable', sys.executable)).resolve()),
+                       raising=False)
     monkeypatch.setattr(host.importlib.util, 'find_spec', lambda name:
         SimpleNamespace(origin=str(installed / '__init__.py'),
                         submodule_search_locations=[str(installed)]))
@@ -260,6 +263,8 @@ def test_actual_wrapper_refuses_mutable_cache_inside_reviewed_host_before_helper
     monkeypatch.setattr(host, 'sys', SimpleNamespace(
         argv=[], flags=SimpleNamespace(isolated=True),
         executable=str(Path(sys.executable).resolve()), prefix=sys.prefix,
+        base_prefix=sys.base_prefix,
+        _base_executable=str(Path(getattr(sys, '_base_executable', sys.executable)).resolve()),
         modules=sys.modules))
     monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
     args = ['apply', '--program', str(owners[0]), '--data', str(owners[1]),
@@ -270,3 +275,40 @@ def test_actual_wrapper_refuses_mutable_cache_inside_reviewed_host_before_helper
     assert host._inventory(source) == source_before
     assert host._inventory(installed) == installed_before
     assert all(not list(owner.iterdir()) for owner in owners)
+
+
+@pytest.mark.parametrize('borrowed', ['base-prefix', 'base-executable'])
+def test_external_venv_cannot_borrow_a_runtime_from_the_changed_program(
+        inert_host, monkeypatch, borrowed):
+    host, source, installed, here, owners = inert_host
+    environment = installed.parent
+    launcher = environment / 'python.exe'
+    launcher.write_bytes(b'Inert external launcher identity.\n')
+    runtime = owners[0] / 'app/runtime'
+    runtime.mkdir(parents=True)
+    embedded = runtime / 'python.exe'
+    embedded.write_bytes(b'Inert embedded base runtime identity.\n')
+    before_source, before_installed = host._inventory(source), host._inventory(installed)
+    before_owners = {
+        str(path.relative_to(owner)): path.read_bytes()
+        for owner in owners for path in owner.rglob('*') if path.is_file()
+    }
+    loads = []
+    def forbidden(*args, **kwargs):
+        loads.append(args)
+        pytest.fail('A borrowed program runtime cannot reach package or helper admission.')
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(
+        executable=str(launcher), prefix=str(environment),
+        base_prefix=str(runtime if borrowed == 'base-prefix' else environment),
+        _base_executable=str(embedded if borrowed == 'base-executable' else launcher)))
+    monkeypatch.setattr(host.importlib.util, 'find_spec', forbidden)
+    monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
+    with pytest.raises(RuntimeError, match='disjoint'):
+        host._host(owners)
+    assert not loads
+    assert host._inventory(source) == before_source
+    assert host._inventory(installed) == before_installed
+    assert {
+        str(path.relative_to(owner)): path.read_bytes()
+        for owner in owners for path in owner.rglob('*') if path.is_file()
+    } == before_owners

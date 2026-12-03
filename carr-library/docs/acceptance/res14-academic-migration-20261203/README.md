@@ -79,3 +79,24 @@ unchanged external-host proofs.
 
 No native Windows migration, physical audio, manual NVDA, Braille or complete
 product acceptance is claimed by this review candidate.
+
+## Review follow-ups and observed execution history
+
+The initial 35c7a8ddfe391a97cdd510bf0ee3801a98f882aa candidate produced an
+actual GitHub workflow parse failure (run 47034578162; no jobs executed).
+JavaScript replacement-string expansion had duplicated a PowerShell workflow
+tail. The d6632ef9bf758287701e366bf2754e33af73494c follow-up uses literal-safe
+replacement and changes only that workflow. Complete remote readback confirmed
+one artifact block, the intact digest pattern and a byte-identical ordinary
+A-to-B block compared with 804. This failure supplies no source or native
+execution result.
+
+Independent review then found that an external virtual environment could still
+borrow its base Python runtime from the changed installation. The wrapper now
+requires both the actual base runtime directory and the reported base executable
+to be ordinary paths disjoint from every changed owner before package/helper
+admission. The inert-host regression keeps the launcher and environment outside
+the installation, places each borrowed base component inside it in turn, and
+requires refusal without helper loading or source, installed-package or owner
+file mutation. This review fix is an API follow-up; it is not asserted to exist
+in the inaccessible local worktree.
