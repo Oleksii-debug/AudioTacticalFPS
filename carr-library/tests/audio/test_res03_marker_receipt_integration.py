@@ -80,3 +80,26 @@ def test_stop_during_marker_geometry_propagates(tmp_path, monkeypatch):
     monkeypatch.setattr(production, 'retained_markers_match', stop)
     with pytest.raises(RenderCancelled):
         _verified_output(tmp_path, 'key', lambda: False, plan=plan)
+
+
+@pytest.mark.parametrize('fault', ['valid', 'rebalanced', 'title', 'long-pcm', 'short-pcm', 'legacy'])
+def test_unmarked_complete_receipt_binds_declared_chapters(tmp_path, fault):
+    plan, result = _fixture(tmp_path, marked=False)
+    if fault == 'rebalanced':
+        result['chapters'][0]['end_frame'] += 1
+        result['chapters'][1]['start_frame'] += 1
+    elif fault == 'title':
+        result['chapters'][0]['title'] = 'Forged'
+    elif fault in ('long-pcm', 'short-pcm'):
+        name = 'chapter-000001.wav'
+        path = tmp_path / name
+        _wav(path, 801 if fault == 'long-pcm' else 799)
+        record = next(row for row in result['files'] if row['name'] == name)
+        record.update(size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    elif fault == 'legacy':
+        result.pop('chapters')
+    _write(tmp_path, result)
+    before = {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+    actual = _verified_output(tmp_path, 'key', lambda: False, plan=plan)
+    assert actual == (result if fault in ('valid', 'legacy') else None)
+    assert before == {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
