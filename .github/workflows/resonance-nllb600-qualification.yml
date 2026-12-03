@@ -1,0 +1,48 @@
+name: Resonance official NLLB immutable metadata
+run-name: Official NLLB600 metadata only / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/nllb600-qualification-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-nllb600-qualification.yml
+      - carr-library/scripts/qualification/res09/recover_nllb600_metadata.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-nllb600-metadata-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  immutable-metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Recover official pinned metadata without model or wheel payloads
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -I -B -X utf8 - <<'PY'
+          import ast, pathlib, sys
+          path = pathlib.Path("carr-library/scripts/qualification/res09/recover_nllb600_metadata.py")
+          raw = path.read_bytes()
+          assert sys.version_info[:3] == (3, 12, 16)
+          ast.parse(raw, filename=str(path), feature_version=(3, 12))
+          compile(raw, str(path), "exec")
+          PY
+          python -I -B -X utf8 carr-library/scripts/qualification/res09/recover_nllb600_metadata.py --output ci-nllb-metadata
+      - name: Retain only the original small files and exact input identities
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-nllb600-immutable-metadata
+          path: ci-nllb-metadata/
+          if-no-files-found: error
+          retention-days: 7
