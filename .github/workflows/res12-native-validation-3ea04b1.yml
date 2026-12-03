@@ -1,0 +1,60 @@
+name: RES12 native descriptor validation qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-native-validation-3ea04b1.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3ea04b1226b66e7807aa4f88933a6bc780f175ce
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 3ea04b1226b66e7807aa4f88933a6bc780f175ce
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = 7db0208259f6292dca7a60314ffc4a290b036812
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_native_validation_cleanup.py)" = 0bca1a87216c1bcb1110b2dad3b7ef11b60a3767
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Actual native validation and adjacent broker regressions
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/test_res12_native_validation_cleanup.py
+          python -m pytest -ra -q tests/test_res12_broker_io_cleanup.py tests/test_res12_resource_boundaries.py tests/test_res12_persistent_admission_gate.py
+      - name: POSIX acquisition regressions
+        if: runner.os == 'Linux'
+        run: python -m pytest -ra -q tests/test_res12_native_lock_nontruncating.py
+      - name: Original implementation negative control
+        run: |
+          set -euo pipefail
+          git show 72a686e47a7791d1a7b088eedbc5cccadc862749:carr-library/src/carr_library/operations/_locks.py > src/carr_library/operations/_locks.py
+          status=0
+          python -m pytest -ra -q tests/test_res12_native_validation_cleanup.py --junitxml=negative.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('negative.xml').getroot().findall('.//testcase')
+          assert len(cases) == 8, len(cases)
+          failed = [c.attrib['name'] for c in cases if c.find('failure') is not None]
+          assert len(failed) == 7, failed
+          assert all('test_native_contention_keeps_original_owner' not in n for n in failed)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline: seven expected failures and unchanged contention positive control.')
+          PY
