@@ -233,6 +233,10 @@ class ApiTests(TempCase):
 
 
 class ZipTests(TempCase):
+    def setUp(self):
+        super().setUp()
+        self.admitted = SimpleNamespace(setup=setup)
+
     def archive(self, entries):
         path = self.root / ('archive-' + str(len(list(self.root.iterdir()))) + '.zip')
         with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_STORED) as output:
@@ -249,12 +253,14 @@ class ZipTests(TempCase):
             (probe.PREFIX + 'build-a/abi-layout.exe', b'never execute this archived fixture'),
             ('omnivoice-cpu-controller-evidence/controller.json', b'{"fixture":true}')])
         destination = self.root / 'selected'
-        receipt = probe.extract_artifact(path, destination, row)
+        receipt = probe.extract_artifact(path, destination, row, admitted=self.admitted)
         self.assertEqual(set(receipt['selected']), set(probe.SELECTED))
         self.assertEqual(len(receipt['members']), len(probe.SELECTED) + 2)
         self.assertTrue(all(x['crc_verified'] for x in receipt['members'].values()))
         self.assertFalse((destination / 'build-a/abi-layout.exe').exists())
         self.assertFalse(receipt['extracted_layout_executable'])
+        self.assertEqual(receipt['archive_use'], dict(status='VERIFIED',
+            before={'original-zip': row}, after={'original-zip': row}))
 
     def test_flat_or_missing_member_layout_is_not_guessed(self):
         for index, entries in enumerate((
@@ -262,7 +268,7 @@ class ZipTests(TempCase):
                 self.expected()[:-1])):
             path, row = self.archive(entries)
             with self.subTest(index=index), self.assertRaisesRegex(ValueError, 'inventory is missing'):
-                probe.extract_artifact(path, self.root / ('selected-' + str(index)), row)
+                probe.extract_artifact(path, self.root / ('selected-' + str(index)), row, admitted=self.admitted)
 
     def test_unsafe_names_links_and_case_collisions_fail_closed(self):
         linked = zipfile.ZipInfo('link')
@@ -275,21 +281,77 @@ class ZipTests(TempCase):
         for index, extra in enumerate(variants):
             path, row = self.archive(self.expected() + extra)
             with self.subTest(index=index), self.assertRaises(ValueError):
-                probe.extract_artifact(path, self.root / ('selected-' + str(index)), row)
+                probe.extract_artifact(path, self.root / ('selected-' + str(index)), row, admitted=self.admitted)
         self.assertFalse((self.root / 'escape').exists())
 
     def test_authenticated_archive_hash_and_original_crc_are_both_mandatory(self):
         path, row = self.archive(self.expected())
         wrong = dict(row, sha256='0' * 64)
-        with self.assertRaisesRegex(ValueError, 'authenticated original'):
-            probe.extract_artifact(path, self.root / 'wrong-digest', wrong)
+        with self.assertRaisesRegex(ValueError, 'pinned upstream bytes'):
+            probe.extract_artifact(path, self.root / 'wrong-digest', wrong, admitted=self.admitted)
         raw = path.read_bytes()
         payload = b'synthetic qualification.json'
         self.assertIn(payload, raw)
         changed = raw.replace(payload, b'Synthetic qualification.json', 1)
         path.write_bytes(changed)
         with self.assertRaises(zipfile.BadZipFile):
-            probe.extract_artifact(path, self.root / 'wrong-crc', probe.file_row(path, probe.MAX_ZIP))
+            probe.extract_artifact(path, self.root / 'wrong-crc', probe.file_row(path, probe.MAX_ZIP),
+                                   admitted=self.admitted)
+
+
+    def test_original_snapshot_survives_the_hash_to_zip_open_boundary(self):
+        # This is an actual same-length replacement/overwrite attempt at the
+        # former reopen gap. Windows refuses the writer while POSIX may admit
+        # it; neither route may return authenticated extraction evidence.
+        for index, mode in enumerate(('replace', 'overwrite')):
+            path, row = self.archive(self.expected())
+            replacement, replacement_row = self.archive([
+                (name, data.replace(b'synthetic', b'Synthetic', 1))
+                for name, data in self.expected()])
+            self.assertEqual(row['bytes'], replacement_row['bytes'])
+            self.assertNotEqual(row['sha256'], replacement_row['sha256'])
+            actual_zip = zipfile.ZipFile
+            observed = []
+            def at_zip_open(stream):
+                self.assertTrue(hasattr(stream, 'fileno'))
+                self.assertFalse(stream.closed)
+                self.assertEqual(stream.tell(), 0)
+                observed.append(stream)
+                if mode == 'replace':
+                    os.replace(replacement, path)
+                else:
+                    path.write_bytes(replacement.read_bytes())
+                return actual_zip(stream)
+            downstream = Mock(side_effect=AssertionError('must not admit changed archive'))
+            with self.subTest(mode=mode), patch.object(probe.zipfile, 'ZipFile', side_effect=at_zip_open):
+                with self.assertRaises((OSError, ValueError, RuntimeError)):
+                    probe.extract_artifact(path, self.root / ('changed-' + str(index)), row,
+                                           admitted=self.admitted)
+                    downstream()
+            downstream.assert_not_called()
+            self.assertEqual(len(observed), 1)
+            self.assertTrue(observed[0].closed)
+
+    def test_archive_error_stays_primary_when_post_authentication_also_fails(self):
+        path, row = self.archive(self.expected())
+        failure = zipfile.BadZipFile('original archive parse failure')
+        calls, streams = [], []
+        actual_hold = setup._hold
+        def hold(held, selected, expected, check):
+            calls.append(selected)
+            if len(calls) == 2:
+                raise OSError('post-authentication failure')
+            stream = actual_hold(held, selected, expected, check)
+            streams.append(stream)
+            return stream
+        admitted = SimpleNamespace(setup=SimpleNamespace(_hold=hold))
+        with patch.object(probe.zipfile, 'ZipFile', side_effect=failure):
+            with self.assertRaises(zipfile.BadZipFile) as caught:
+                probe.extract_artifact(path, self.root / 'invalid', row, admitted=admitted)
+        self.assertIs(caught.exception, failure)
+        self.assertIn('post-authentication failure', '\n'.join(failure.__notes__))
+        self.assertEqual(calls, [path, path])
+        self.assertTrue(streams and all(stream.closed for stream in streams))
 
 
 class ProducerReceiptTests(TempCase):

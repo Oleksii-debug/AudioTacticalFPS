@@ -66,7 +66,7 @@ CONTRACTS = (
     ('tests/packaging/test_res02_omnivoice_models.py', 22),
     ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 27),
     ('tests/reader/test_res02_omnivoice_reader_probe.py', 25),
-    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 26),
+    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 28),
 )
 
 
@@ -264,13 +264,27 @@ def acquire_artifact(client, output):
                     branch=PRODUCER_BRANCH, artifact=actual, archive=receipt)
 
 
-def extract_artifact(path, destination, archive_row, *, check=lambda: False):
-    require(file_row(path, MAX_ZIP) == {key: archive_row[key] for key in ('bytes', 'sha256')},
+def extract_artifact(path, destination, archive_row, *, admitted, check=lambda: False):
+    expected = {key: archive_row[key] for key in ('bytes', 'sha256')}
+    require(type(expected['bytes']) is int and 0 < expected['bytes'] <= MAX_ZIP
+            and type(expected['sha256']) is str
+            and re.fullmatch('[0-9a-f]{64}', expected['sha256']) is not None,
             'Only the authenticated original ZIP may be extracted.')
+    streams = {}
+    # Hash, read and revalidate one retained original snapshot. In particular,
+    # ZipFile must not reopen an unheld pathname after authentication.
+    with held_files(admitted, {'original-zip': (path, expected)}, check,
+                    readers=streams) as archive_use:
+        result = _extract_members(streams['original-zip'], destination, check)
+    result['archive_use'] = archive_use
+    return result
+
+
+def _extract_members(stream, destination, check):
     destination.mkdir(exist_ok=False)
     expected = {PREFIX + name: name for name in SELECTED}
     seen, inventory, selected, declared = set(), {}, {}, 0
-    with producer.closing_primary(zipfile.ZipFile(path)) as archive:
+    with producer.closing_primary(zipfile.ZipFile(stream)) as archive:
         entries = archive.infolist()
         require(1 <= len(entries) <= 4096, 'The original artifact has too many entries.')
         for item in entries:
@@ -380,13 +394,15 @@ def validate_producer(directory):
 
 
 @contextmanager
-def held_files(admitted, rows, check, *, verify=lambda: None):
+def held_files(admitted, rows, check, *, verify=lambda: None, readers=None):
     """Retain original native readers through the caller and final source checks."""
     held, first, entered = ExitStack(), None, False
     record = dict(status='HOLDING', before={}, after={})
     try:
         for name, (path, row) in rows.items():
-            admitted.setup._hold(held, path, row, check)
+            stream = admitted.setup._hold(held, path, row, check)
+            if readers is not None:
+                readers[name] = stream
             record['before'][name] = dict(row)
         entered = True
         yield record
@@ -565,7 +581,7 @@ def qualify(args):
         del client, token
         directory = output / 'original-producer'
         report['archive_inventory'] = extract_artifact(
-            archive, directory, report['producer_api']['archive'], check=check)
+            archive, directory, report['producer_api']['archive'], admitted=admitted, check=check)
         report['producer_observation'] = validate_producer(directory)
         model_directory = work / 'public-models'
         report['model_preparation'] = models.prepare(model_directory, product=admitted.product,

@@ -49,7 +49,11 @@ GitHub Actions/Azure blob host allowlist; the API token is never forwarded.
 The final original-run observation must still identify attempt 1.
 
 The complete ZIP is downloaded to a new external owned file, bounded to 512 MiB,
-and hashed against the authenticated metadata. Up to 4,096 plain non-aliased
+and hashed against the authenticated metadata. The existing product snapshot
+reader retains that authenticated file through ZIP parsing; parsing uses the
+already verified stream, and identity plus the authenticated hash are checked
+again before extraction can return. Mutation/replacement or post-verification
+failure cannot admit the extracted native package. Up to 4,096 plain non-aliased
 entries and 512 MiB expanded bytes are permitted. Every file is read to EOF with
 its ZIP CRC checked. Only eleven fixed qualification/build/DLL/PE/layout/native
 receipt members are extracted. The two producer upload paths have the documented
@@ -107,8 +111,8 @@ Each complete module is loaded without test selection or skips:
 | tests/packaging/test_res02_omnivoice_models.py |22|
 | tests/packaging/test_res02_omnivoice_cpu_inference_worker.py |27|
 | tests/reader/test_res02_omnivoice_reader_probe.py |25|
-| tests/packaging/test_res02_omnivoice_cpu_inference.py |26|
-| Total |139|
+| tests/packaging/test_res02_omnivoice_cpu_inference.py |28|
+| Total |141|
 
 These are synthetic source boundary cases, including real file/ZIP/hash
 operations and injected native/API boundaries. They do not count as model
