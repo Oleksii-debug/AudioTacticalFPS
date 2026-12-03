@@ -390,3 +390,12 @@ DONE: [0aa028892fb4e517fec0bef2540b0e7e42f07396](https://github.com/Oleksii-debu
 DONE: [прив’язки приймача](../acceptance/whole-product-20261203-0f16/final-0aa-receiver-review.json) узгоджено з фактичною гілкою, source/root/product, усіма15 source і4 workflow pins та чотирма новими run IDs. Зміна branch literal не змінює assertions. ARTIFACT_BINDING і PRIVATE_JOIN_APPROVAL залишаються None до відповідних фактичних результатів.
 
 IN_PROGRESS: [CARR47177344094](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47177344094), [NVDA47177344058](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47177344058), [voices47177344083](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47177344083), [editions47177344085](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47177344085). Кожен push/branch/headSHA/attempt1 звірено з API; первинна реєстрація QUEUED не є виконанням чи PASS. Новий native job144506724441 та integrated144506724435 приймають власну ревізію. Verified final CORE M, private77/15 й owner17 ZIP досі не отримані й не підставлені.
+
+## 3 грудня 2026 — NVDA й бібліографія на exact0aa завершені
+
+| Статус | Завершений обсяг | Фактичні докази |
+|---|---|---|
+| DONE | Українська й англійська доступність | [NVDA47177344058](../acceptance/whole-product-20261203-0f16/nvda-0aa-actual.json) SUCCESS на0aa:144 actual NVDA observations і68 LiveReader/SAPI checks у source та installed. Повторний EN/UK source набір має390 унікальних cases у14 цілих модулях. [Original EN](../acceptance/whole-product-20261203-0f16/nvda-0aa-original-en.log) та [Original UK](../acceptance/whole-product-20261203-0f16/nvda-0aa-original-uk.log) збережено повністю. |
+| DONE | Бібліографічні видання | [Editions47177344085](../acceptance/whole-product-20261203-0f16/editions-0aa-actual.json) SUCCESS на0aa:74 source cases у4 цілих модулях та31 EN +31 UK native checks. [Original raw](../acceptance/whole-product-20261203-0f16/editions-0aa-original.log) збережено повністю. |
+
+Обидва результати звірено з exact0aa/rootf5e158/productb424d3, фактичною complete-integrated гілкою, attempt1 та відповідними workflow blobs. Старі результати633 не перенесені. IN_PROGRESS: voices, чотири CARR jobs, verified CORE M та фінальний owner комплект. Новий integrated Windows уже фактично виконується; попередній633 залишається окремим прогоном. Manual NVDA, фізичне прослуховування й Брайль цими automated scopes не прийняті.
