@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "source_commit": "a32151baa0ca9911267369e787b915b496e8ac31",
+  "source_tree": "463d410732642c5abf564a1df014f5decae9f1ac",
+  "started_utc": "2026-12-03T01:39:24.489144+00:00",
+  "commands": {
+    "prepare": [
+      "<QUALIFICATION_PYTHON>",
+      "<SOURCE_PROJECT>/scripts/prepare_piper_studio_runtime.py",
+      "--destination",
+      "<QUALIFICATION_ROOT>/runtime"
+    ],
+    "qualification": [
+      "<QUALIFICATION_PYTHON>",
+      "<SOURCE_PROJECT>/scripts/qualify_piper_studio.py",
+      "--manifest",
+      "<QUALIFICATION_ROOT>/runtime/manifest.json",
+      "--ffmpeg",
+      "/usr/bin/ffmpeg",
+      "--output",
+      "<QUALIFICATION_ROOT>/run",
+      "--kernel-offline"
+    ]
+  },
+  "steps": [
+    {
+      "name": "prepare",
+      "exit_code": 0,
+      "wall_seconds": 42.86990869700003
+    },
+    {
+      "name": "qualification",
+      "exit_code": 0,
+      "wall_seconds": 16.56419956799982
+    }
+  ],
+  "status": "PASS",
+  "ended_utc": "2026-12-03T01:40:23.931929+00:00",
+  "total_wall_seconds": 59.44278170800044,
+  "files": {
+    "result.json": {
+      "bytes": 51283,
+      "sha256": "8ab1f9a9ab0efb8ee9411bf380092ca6644d7b27df55ede3f55b0c9091e08c11"
+    },
+    "qualification.log": {
+      "bytes": 1707,
+      "sha256": "2af5320ad351105717b94c0da3647d2754e6ff65a97bf3b147458cc6e4566064"
+    },
+    "prepare.log": {
+      "bytes": 1755,
+      "sha256": "32f444e0ec440be66d3d439d2e00904319f1c789afd973694e35dd48887931a3"
+    },
+    "runtime-manifest.json": {
+      "bytes": 38488,
+      "sha256": "75a2a2dc1c610771cec7a2ab0e4ed1295433cfacc86a509dd034826386481493"
+    }
+  }
+}
