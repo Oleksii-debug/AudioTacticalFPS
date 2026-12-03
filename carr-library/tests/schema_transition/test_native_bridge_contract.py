@@ -48,23 +48,62 @@ def write_json(path, value):
 def qualification(role, platform):
     expected = {key: contract.SOURCES[role][key]
                 for key in ("commit", "tree", "source_tree")}
-    count = 48 if role == "a5" else (161 if platform == "windows" else 155)
-    result = dict(status="PASS", source_only=True,
-                  totals=dict(modules=count, passed=count, failed=0, skipped=0))
     if role == "a5":
-        result.update(lane="A5", source_before=expected, source_after=expected,
+        return dict(status="PASS", source_only=True,
+            totals=dict(modules=49, passed=846, failed=0, skipped=0),
+            lane="A5", source_before=expected, source_after=deepcopy(expected),
             exit_code=0, runtime=dict(schema=5, schema_fingerprint=contract.FINGERPRINTS[5],
                 python=("3.11.9" if platform == "windows" else "3.11.18") + " SYNTHETIC"),
-            module_results=[dict(status="PASS", suite=suite, passed=1,
+            module_results=[dict(status="PASS", suite=suite,
+                                 passed=contract.A_CASE_COUNTS[suite],
                                  failed=0, skipped=0, pytest_exit=0)
                             for suite in contract.A_SUITES])
-    else:
-        result.update(phase="final", identity_before=dict(product=expected),
-                      identity_after=dict(product=expected),
-                      groups=dict(identity="PASS", common="PASS", platform="PASS",
-                                  media="PASS" if platform == "windows" else "NOT_SCHEDULED",
-                                  loopback="PASS"))
-    return result
+    manifest = contract.b_source_manifest()
+    reports = {phase: dict(phase=phase, status="PASS", source_only=True,
+        python="3.11.18 SYNTHETIC", application_build="NOT_RUN", application_install="NOT_RUN",
+        identity_before=deepcopy(contract.B_PROOF_IDENTITY),
+        identity_after=deepcopy(contract.B_PROOF_IDENTITY)) for phase in contract.B_SOURCE_PHASES}
+    reports["identity"]["runtime"] = dict(schema=6, application_distribution="ABSENT",
+                                         isolated=1, dont_write_bytecode=True, utf8_mode=1)
+    groups = manifest["groups"]
+    selected = dict(common=groups["common"], platform=groups[platform],
+                    media=groups["windows_media"] if platform == "windows" else [],
+                    loopback=groups["loopback"], mixed=groups["mixed"])
+    obligation = manifest["mixed_platform"][platform]
+    for phase, suites in selected.items():
+        report = reports[phase]
+        rows = []
+        for suite in suites:
+            row = dict(status="PASS", suite=suite, passed=1, failed=0, skipped=0, pytest_exit=0)
+            if phase == "mixed":
+                nodes = [node for node in manifest["mixed_platform"]["node_ids"]
+                         if node.startswith(suite + "::")]
+                skips = set(obligation["expected_skip_ids"]) & set(nodes)
+                row.update(passed=len(nodes) - len(skips), skipped=len(skips),
+                    node_results=[dict(nodeid=node,
+                        status="SKIPPED" if node in skips else "PASSED",
+                        skip_reason="Synthetic platform witness" if node in skips else None)
+                        for node in nodes])
+            rows.append(row)
+        report.update(required_suites=suites, module_results=rows, exit_code=0,
+            modules=len(rows), passed=sum(row["passed"] for row in rows),
+            failed=0, skipped=sum(row["skipped"] for row in rows))
+        if phase == "media":
+            if platform == "linux":
+                report["status"] = "NOT_SCHEDULED"
+            else:
+                report["media_runtime_before"] = dict(native_validation=dict(status="PASS"),
+                                                       fixture="SYNTHETIC ONLY")
+                report["media_runtime_after"] = deepcopy(report["media_runtime_before"])
+    reports["mixed"]["expected_skip_ids"] = obligation["expected_skip_ids"]
+    total_modules = 200 if platform == "windows" else 193
+    reports["final"].update(groups={phase: reports[phase]["status"]
+                                    for phase in contract.B_SOURCE_PHASES if phase != "final"},
+        totals=dict(modules=total_modules, offline_modules=total_modules - 3, loopback_modules=3,
+                    passed=sum(reports[phase]["passed"] for phase in selected),
+                    failed=0, skipped=obligation["expected_skipped"]),
+        platform_skip_obligations=deepcopy(obligation), strict_groups_skipped=0)
+    return reports
 
 
 class Inputs:
@@ -139,9 +178,18 @@ class Inputs:
             self.value["qualification"][role] = {}
             for platform in ("linux", "windows"):
                 value = qualification(role, platform)
-                path = root / (role + "-" + platform + "-SYNTHETIC-source-proof.json")
-                self.value["qualification"][role][platform] = write_json(path, value)
-                self.documents[(role, platform)] = value
+                if role == "a5":
+                    path = root / (role + "-" + platform + "-SYNTHETIC-source-proof.json")
+                    self.value["qualification"][role][platform] = write_json(path, value)
+                    self.documents[(role, platform)] = value
+                else:
+                    self.value["qualification"][role][platform] = {}
+                    for phase, report in value.items():
+                        path = root / (role + "-" + platform + "-" + phase +
+                                       "-SYNTHETIC-source-proof.json")
+                        self.value["qualification"][role][platform][phase] = write_json(path, report)
+                        self.documents[(role, platform, phase)] = report
+                    self.documents[(role, platform)] = value["final"]
 
     def target(self, role, embedded=None):
         build = self.value["builds"][role]
@@ -166,6 +214,9 @@ class Inputs:
 
     def replace(self, role, key, value):
         if key in ("linux", "windows"):
+            if role == "b6":
+                self.replace_phase(key, "final", value)
+                return
             slot = self.value["qualification"][role]
         elif key == "host":
             path = Path(self.value["hosts"][role]["path"])
@@ -176,6 +227,13 @@ class Inputs:
             slot = self.value["builds"][role]
         slot[key] = write_json(Path(slot[key]["path"]), value)
         self.documents[(role, key)] = value
+
+    def replace_phase(self, platform, phase, value):
+        slot = self.value["qualification"]["b6"][platform]
+        slot[phase] = write_json(Path(slot[phase]["path"]), value)
+        self.documents[("b6", platform, phase)] = value
+        if phase == "final":
+            self.documents[("b6", platform)] = value
 
     def raw(self):
         return contract.json_bytes(self.value)
@@ -300,6 +358,70 @@ class NativeInputContracts(unittest.TestCase):
                 else:
                     value["totals"]["modules"] -= 1
                 fixture.replace(role, "windows", value)
+                with self.assertRaises(ValueError):
+                    contract.admit_inputs(fixture.raw())
+
+    def test_current_b_requires_all_original_phases_and_every_strict_suite(self):
+        for mutation in ("missing-phase", "foreign-control", "missing-suite", "strict-skip"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                if mutation == "missing-phase":
+                    del fixture.value["qualification"]["b6"]["windows"]["platform"]
+                else:
+                    phase = "identity" if mutation == "foreign-control" else "common"
+                    report = deepcopy(fixture.documents[("b6", "windows", phase)])
+                    if mutation == "foreign-control":
+                        report["identity_before"]["control_commit"] = "a" * 40
+                    elif mutation == "missing-suite":
+                        row = report["module_results"].pop()
+                        report["modules"] -= 1
+                        report["passed"] -= row["passed"]
+                    else:
+                        report["module_results"][0]["skipped"] = 1
+                        report["skipped"] = 1
+                    fixture.replace_phase("windows", phase, report)
+                with self.assertRaises(ValueError):
+                    contract.admit_inputs(fixture.raw())
+
+    def test_mixed_platform_admission_uses_actual_nodes_not_only_skip_totals(self):
+        for platform in ("linux", "windows"):
+            for mutation in ("missing-node", "duplicate-node", "wrong-skip", "unexpected-skip"):
+                with self.subTest(platform=platform, mutation=mutation), TemporaryDirectory() as temporary:
+                    fixture = Inputs(Path(temporary))
+                    report = deepcopy(fixture.documents[("b6", platform, "mixed")])
+                    nodes = report["module_results"][0]["node_results"]
+                    if mutation == "missing-node":
+                        nodes.pop()
+                    elif mutation == "duplicate-node":
+                        nodes[0] = deepcopy(nodes[1])
+                    elif mutation == "wrong-skip":
+                        skip = next(node for node in nodes if node["status"] == "SKIPPED")
+                        passed = next(node for node in nodes if node["status"] == "PASSED")
+                        # Keep exactly the same aggregate skip count.
+                        skip["status"], skip["skip_reason"] = "PASSED", None
+                        passed["status"], passed["skip_reason"] = "SKIPPED", "unaccepted"
+                    else:
+                        node = next(node for node in nodes if node["status"] == "PASSED")
+                        node["status"], node["skip_reason"] = "SKIPPED", "unaccepted"
+                    fixture.replace_phase(platform, "mixed", report)
+                    with self.assertRaises(ValueError):
+                        contract.admit_inputs(fixture.raw())
+
+    def test_b_final_totals_and_native_media_must_match_all_original_group_results(self):
+        for mutation in ("passed-total", "boolean-failure", "platform-omission", "media-change"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                phase = "media" if mutation == "media-change" else "final"
+                report = deepcopy(fixture.documents[("b6", "windows", phase)])
+                if mutation == "passed-total":
+                    report["totals"]["passed"] += 1
+                elif mutation == "boolean-failure":
+                    report["totals"]["failed"] = False
+                elif mutation == "platform-omission":
+                    report["platform_skip_obligations"]["expected_skip_ids"].pop()
+                else:
+                    report["media_runtime_after"]["fixture"] = "CHANGED"
+                fixture.replace_phase("windows", phase, report)
                 with self.assertRaises(ValueError):
                     contract.admit_inputs(fixture.raw())
 

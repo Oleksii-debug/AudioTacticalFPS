@@ -6,29 +6,27 @@ already produced, independently admitted artifacts and already prepared
 operator environments. No native installation or product outcome has been
 executed or established by this candidate.
 
-## Current development identities and the required final rebind
+## Explicit source rebind and still-required runtime inputs
 
 | Role | Exact source | Meaning |
 | --- | --- | --- |
-| A0 | `665acf2c1fdb5a30a05ef31c482eb02dcaf1e141` | Genuine schema-5 **source baseline**. The commit alone does not establish release, installer signing or publication provenance. |
-| A5 | `86444b62b6fcbece9c836be0f68c2a75dcf7d96f` | Genuine schema-5 bridge, including the minimal owned-process startup correction. |
-| B6 | `4110ff9924e3d284cbf14f6486b7c50567a43a19` | The exact composed schema-6 source used to implement this receiver. |
+| A0 | `665acf2c1fdb5a30a05ef31c482eb02dcaf1e141` | Genuine schema-5 source baseline; its commit is not signed-release provenance. |
+| A5 | `091a38bcb776c616e1f734a9064315ec19b1dd8d` | Genuine schema-5 bridge with the retained admission-mutex correction and actual 49-module source qualification. |
+| B6 | `d4842a9bc8bd3c44fcd4ee7a55e527668dec9781` | The current composed schema-6 source, including concurrent canonical changes and the translation validation correction. |
 
-These implementation pins intentionally remain separate from later candidate
-source and qualification results. The retained ResourceBroker admission-mutex
-issue was found while connecting this actual native path. Its source
-corrections are genuine A
-`091a38bcb776c616e1f734a9064315ec19b1dd8d` and current B
-`b70834a5330a77b69118d55c3f4cf22053636179`; their real Windows
-paired receiver is a separate qualification. The old A48 and composed source
-runs are unchanged.
+A5 source run 47101031670 actually completed all 49 full modules / 846 passing
+cases on both Linux and Windows. The Windows source runner was CPython 3.11.9;
+that evidence is distinct from the exact CPython 3.11.18 native controller.
 
-**Do not admit an installation run from this draft's old development pins.**
-After the exact source fixes have their actual platform evidence, the native
-receiver, artifact identities and source-proof input contract need one explicit,
-reviewed rebind. Old results must keep their original source attribution.
-The current code cannot turn a source-only result into installed-update proof,
-and no preexisting built artifact is assumed to exist.
+B6 is bound to the exact source receiver
+`2399c20eddfa9a70d4e0e9fd344d4441c349d65e`. Its complete platform gates
+are pending. Native admission requires their actual original per-phase records;
+a planned manifest, an older B source result or an aggregate-only report cannot
+satisfy this boundary. No B build, installer, prepared operator host or installed
+update result is asserted by this rebind.
+
+The earlier a8d614 development source and its actual 13 portable contract passes
+keep their original attribution. No old native outcome exists to transfer.
 
 ## Supplied input contract
 
@@ -41,12 +39,12 @@ The top-level JSON has exactly these fields:
 
 | Field | Exact meaning |
 | --- | --- |
-| `schema` | `carr-native-schema-bridge-input/1` |
+| `schema` | `carr-native-schema-bridge-input/2` |
 | `authority` | `ISOLATED_SYNTHETIC_TEST_ONLY` |
 | `repositories` | Separate ordinary absolute local checkouts for `a0`, `a5`, `b6`. |
 | `builds` | The exact already-produced artifacts below for each of those roles. |
 | `hosts` | Two separate already-prepared external operator-host receipts, `a0` and `a5`. |
-| `qualification` | The independently retained full Linux and Windows source qualification documents for `a5` and `b6`, with exact source identities. |
+| `qualification` | The original A49 Linux/Windows reports and all seven original B phase reports per OS, with exact source/control identities. |
 
 Every artifact reference has exactly `path`, positive `bytes` and a complete
 lowercase `sha256`. Inputs are ordinary unlinked local files; redirected
@@ -106,16 +104,36 @@ successful host receipt.
 
 ### Source qualification documents
 
-The draft requires the exact complete A48 source records and exact complete B
-composed source records. A requires all 48 named full modules, zero failures,
-zero skips and a successful runner exit on each OS. B requires all common,
-platform, loopback and Windows-media groups from its exact composed source
-qualification. Full tree and application-source tree identities must match.
+A5 requires the exact original 49 named complete modules and each actually
+observed positive case count, totaling 846 passes, zero failures/skips and exit0
+on both platforms. Its genuine schema5 and fingerprint, complete source tree,
+actual source-test runtime and source-before/after identity must match.
 
-A Windows source-test CPython 3.11.9 observation remains explicitly distinct
-from the actual installed/native controller CPython 3.11.18 required here.
-A later production rebind must also deliberately update this source-proof
-contract; it cannot silently rename an earlier source record.
+For each OS, B6 qualification contains exact file references named
+`identity`, `common`, `platform`, `media`, `loopback`, `mixed`, `final`.
+The frozen full-module manifest is copied byte-for-byte into
+`scripts/schema_bridge_native_suites.json`; its SHA256 and the original
+receiver's commit, full control tree and driver SHA256 are fixed. Every supplied
+phase must match that source/control identity before and after execution.
+
+All strict groups retain positive complete-module results and zero failures,
+skips and nonzero exits. The full mixed modules retain their 16 actual node
+identities. Linux permits only the one named Windows-only skip and requires the
+other 15 cases to pass. Windows permits only the seven named POSIX-only skips
+and requires the other nine to pass. Missing, duplicate, substituted or
+unexpectedly skipped nodes fail admission even when aggregate counts match.
+The original Windows media receipt must be unchanged before and after its real
+complete media modules.
+
+Final counts are 193 modules on Linux and 200 on Windows, including the three
+complete loopback modules. Aggregated case counts must equal every supplied
+module row, and the final skip count must be the explicit native-platform
+obligation. This receiver does not call those overall results zero-skip.
+
+The input schema is now version2 because B source qualification contains the
+seven original phase records instead of one aggregate record. This does not
+change the production updater's v1 schema-equality admission, the signed
+transition plan or protected commit semantics.
 
 ## Actual native sequence
 
@@ -219,7 +237,7 @@ review rather than being removed with a broad recursive cleanup.
 
 ## Portable source contracts and current limits
 
-`tests/schema_transition/test_native_bridge_contract.py` has 14 portable
+`tests/schema_transition/test_native_bridge_contract.py` has 17 portable
 unittest methods with multiple boundary cases. It uses small actual synthetic
 files for artifact/receipt validation and explicit doubles for the controller's
 ownership/error boundary. It never runs a setup, Python product process or
@@ -233,7 +251,10 @@ actually passed the independent source-only run `47099262648`, job `144228374772
 on CPython 3.11.18. That run executed no application, setup or native updater.
 This later role-specific wheel-receipt correction adds one method with seven
 rejection variants and updates the synthetic B fixture to the actual seven-field
-oracle shape. Its 14-method gate is **NOT_RUN**; no old result is transferred.
+oracle shape. That correction's 14-method gate is **NOT_RUN**. This explicit source-proof
+rebind adds three more methods for missing phases/modules, exact mixed-node
+obligations and aggregate/media consistency, for 17 planned methods. Their
+execution is **NOT_RUN**; no old result is transferred.
 
 The actual native sequence remains **NOT_RUN**. This correction creates no
 workflow or ref. Actual release provenance, production publisher authorization,

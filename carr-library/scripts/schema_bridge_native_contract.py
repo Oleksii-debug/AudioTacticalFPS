@@ -18,14 +18,14 @@ import stat
 from zipfile import ZIP_STORED, ZipFile
 
 A0 = "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141"
-A5 = "86444b62b6fcbece9c836be0f68c2a75dcf7d96f"
-B6 = "4110ff9924e3d284cbf14f6486b7c50567a43a19"
+A5 = "091a38bcb776c616e1f734a9064315ec19b1dd8d"
+B6 = "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781"
 SOURCES = {
     "a0": dict(commit=A0, tree="7113483d1d6287ed60c5115704232d66f7dde501", schema=5),
-    "a5": dict(commit=A5, tree="e756486cf7c81db38cf0375faff328a426d312f0",
-               source_tree="d381bbcd701684cfc287d2328245109f2c7318fa", schema=5),
-    "b6": dict(commit=B6, tree="e36f71eb9f269250485bd62a26c628c11b1ecb92",
-               source_tree="1d49e8f81d45da9d141fbaf6d762c5451a766009", schema=6),
+    "a5": dict(commit=A5, tree="dbdca6b4d9a465778f9aa43f446783ce6f3eb760",
+               source_tree="b4e5abbcb8ec9475c9dcfef2916989211406c3c4", schema=5),
+    "b6": dict(commit=B6, tree="3ea196dee5c2d439ed7116c6f57589ad133b4617",
+               source_tree="23b575df0168be47903cc6e0aa6f548065699806", schema=6),
 }
 FINGERPRINTS = {
     5: "c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220",
@@ -79,10 +79,77 @@ A_SUITES = [
     "tests/audio/test_capture_startup_ownership.py",
     "tests/audio/test_capture_ownership.py",
     "tests/audio/test_owned_audio_processes.py",
-    "tests/audio/test_subprocess_environment.py"
+    "tests/audio/test_subprocess_environment.py",
+    "tests/security/test_schema_transition_admission_snapshot.py"
 ]
+A_CASE_COUNTS = {
+    "tests/audio/test_capture_ownership.py": 31,
+    "tests/audio/test_capture_startup_ownership.py": 6,
+    "tests/audio/test_owned_audio_processes.py": 26,
+    "tests/audio/test_subprocess_environment.py": 3,
+    "tests/ingest/test_asset_copy.py": 9,
+    "tests/ingest/test_catalog_asset_copy.py": 8,
+    "tests/ingest/test_writer_guard.py": 12,
+    "tests/ingest/test_writer_lease.py": 10,
+    "tests/operations/test_policy.py": 19,
+    "tests/operations/test_portable_policy_location.py": 10,
+    "tests/operations/test_resources.py": 19,
+    "tests/operations/test_schema_maintenance_gate.py": 5,
+    "tests/packaging/test_schema_bridge_host.py": 35,
+    "tests/security/test_installation.py": 21,
+    "tests/security/test_managed_installation.py": 33,
+    "tests/security/test_schema_transition_admission_snapshot.py": 8,
+    "tests/security/test_schema_transition_command.py": 28,
+    "tests/security/test_schema_transition_data.py": 8,
+    "tests/security/test_schema_transition_database_copy.py": 1,
+    "tests/security/test_schema_transition_managed.py": 38,
+    "tests/security/test_schema_transition_package.py": 14,
+    "tests/security/test_schema_transition_publication.py": 17,
+    "tests/security/test_schema_transition_review.py": 37,
+    "tests/security/test_schema_transition_snapshot_mutex.py": 11,
+    "tests/security/test_schema5_capacity_review.py": 2,
+    "tests/security/test_updates.py": 23,
+    "tests/storage/test_backup_assistant_state.py": 28,
+    "tests/storage/test_backup_boundary.py": 6,
+    "tests/storage/test_backup_content_revalidation.py": 3,
+    "tests/storage/test_backup_pending_integration.py": 16,
+    "tests/storage/test_backup_productivity_state.py": 6,
+    "tests/storage/test_backup_reading_state.py": 40,
+    "tests/storage/test_backup_recovery_and_verify.py": 13,
+    "tests/storage/test_backup_schema_identity.py": 27,
+    "tests/storage/test_backup_source_binding_review.py": 3,
+    "tests/storage/test_backup_unified_audio.py": 18,
+    "tests/storage/test_backup_v3_compatibility.py": 9,
+    "tests/storage/test_canonical_common_backup.py": 37,
+    "tests/storage/test_complete_pending_backup.py": 2,
+    "tests/storage/test_crash_backup.py": 5,
+    "tests/storage/test_legacy_reading_backup.py": 16,
+    "tests/storage/test_library_backup_reading_state.py": 54,
+    "tests/storage/test_library_backup.py": 38,
+    "tests/storage/test_owned_v5_backup.py": 3,
+    "tests/storage/test_owned_v5_constructor.py": 4,
+    "tests/storage/test_pending_backup.py": 37,
+    "tests/storage/test_recording_backup.py": 13,
+    "tests/storage/test_schema5_capacity_backup.py": 7,
+    "tests/storage/test_transcription_backup.py": 27
+}
+B_PROOF_IDENTITY = {
+    "product": {
+        "commit": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781",
+        "tree": "3ea196dee5c2d439ed7116c6f57589ad133b4617",
+        "source_tree": "23b575df0168be47903cc6e0aa6f548065699806",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+    },
+    "control_commit": "2399c20eddfa9a70d4e0e9fd344d4441c349d65e",
+    "control_tree": "3c23ca79ac9fe5c4b0e4a8b9ae8d5e8969d0bd20",
+    "manifest_sha256": "73fbabe884ad56db1491dcc8236dec99b10cd8532a2288ba44d1799317a84d45",
+    "driver_sha256": "c619bde37422d51ac66dd6c3459504119bb9af3eb20d5c2b680d6f974e552777"
+}
+B_SOURCE_PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
+
 HOST_SCHEMA = "carr-native-schema-host-input/1"
-INPUT_SCHEMA = "carr-native-schema-bridge-input/1"
+INPUT_SCHEMA = "carr-native-schema-bridge-input/2"
 RESULT_SCHEMA = "carr-native-schema-bridge/1"
 FAULT = "Installed B did not complete the fixed staged-data health helper."
 HELPERS = {
@@ -511,49 +578,168 @@ class NativeInputs:
         return next(item for item in self.hosts if item.role == role)
 
 
-def _qualification(role, operating_system, value):
-    file = admit_file(value, 4 * 1024**2)
+def _source_report(file):
     report = decode(read_file(file.path, 4 * 1024**2), 4 * 1024**2)
-    require(report.get("status") == "PASS" and report.get("source_only") is True,
-            "The selected source qualification did not finish successfully.")
+    require(type(report) is dict and report.get("source_only") is True
+            and not any(key in report for key in ("error", "identity_after_error")),
+            "The selected source qualification did not finish without an error.")
+    return report
+
+
+def _qualification(role, operating_system, value):
+    """Retain every original admitted proof; this grants no package authority."""
+    require(role == "a5" and operating_system in ("linux", "windows"),
+            "Use the complete per-phase current B source proof.")
+    file = admit_file(value, 4 * 1024**2)
+    report = _source_report(file)
     expected = {k: SOURCES[role][k] for k in ("commit", "tree", "source_tree")}
-    if role == "a5":
-        require(report.get("lane") == "A5" and report.get("source_before") == expected
-                and report.get("source_after") == expected
-                and report.get("runtime", {}).get("schema") == 5
-                and report.get("runtime", {}).get("schema_fingerprint") == FINGERPRINTS[5],
-                "The genuine A source proof belongs to another lineage.")
-        rows = report.get("module_results")
-        require(type(rows) is list and len(rows) == 48
-                and sorted(row.get("suite") for row in rows) == sorted(A_SUITES)
-                and all(row.get("status") == "PASS" and type(row.get("passed")) is int
-                        and row["passed"] > 0
-                        and all(type(row.get(key)) is int and row[key] == 0
-                                for key in ("failed", "skipped", "pytest_exit")) for row in rows)
-                and type(report.get("exit_code")) is int and report["exit_code"] == 0,
-                "The genuine A proof omits a complete successful module.")
-        runtime = report.get("runtime", {})
-        wanted = "3.11.9" if operating_system == "windows" else "3.11.18"
-        require(str(runtime.get("python", "")).split()[0:1] == [wanted],
-                "A source proof names another runtime.")
-    else:
-        require(report.get("phase") == "final"
-                and all(all(report.get(key, {}).get("product", {}).get(field) == wanted
-                            for field, wanted in expected.items())
-                        for key in ("identity_before", "identity_after")),
-                "The B source proof belongs to another lineage.")
-        require(report.get("groups") == {
-            "identity": "PASS", "common": "PASS", "platform": "PASS",
-            "media": "PASS" if operating_system == "windows" else "NOT_SCHEDULED",
-            "loopback": "PASS"}, "The B proof omits a required source group.")
-    totals = report.get("totals", {})
-    wanted_modules = 48 if role == "a5" else (161 if operating_system == "windows" else 155)
-    require(type(totals.get("modules")) is int and totals["modules"] == wanted_modules
-            and type(totals.get("passed")) is int and totals["passed"] > 0
-            and all(type(totals.get(key)) is int and totals[key] == 0
-                    for key in ("failed", "skipped")),
-            "The complete source qualification totals are missing.")
+    require(report.get("status") == "PASS" and report.get("lane") == "A5"
+            and report.get("source_before") == expected and report.get("source_after") == expected
+            and report.get("runtime", {}).get("schema") == 5
+            and report.get("runtime", {}).get("schema_fingerprint") == FINGERPRINTS[5],
+            "The genuine A source proof belongs to another lineage.")
+    rows = report.get("module_results")
+    require(type(rows) is list and len(rows) == 49 and all(type(row) is dict for row in rows),
+            "The genuine A proof omits its exact complete 49-module inventory.")
+    require(sorted(row.get("suite", "") for row in rows) == sorted(A_SUITES)
+            and all(row.get("status") == "PASS" and type(row.get("passed")) is int
+                    and row["passed"] == A_CASE_COUNTS[row["suite"]]
+                    and all(type(row.get(key)) is int and row[key] == 0
+                            for key in ("failed", "skipped", "pytest_exit")) for row in rows)
+            and type(report.get("exit_code")) is int and report["exit_code"] == 0,
+            "The genuine A proof omits a complete successful module.")
+    require(type(report.get("totals")) is dict
+            and all(type(report["totals"].get(key)) is int
+                    for key in ("modules", "passed", "failed", "skipped"))
+            and report["totals"] == dict(modules=49, passed=846, failed=0, skipped=0),
+            "The genuine A source proof differs from its actual complete verdict.")
+    runtime = report.get("runtime", {})
+    wanted = "3.11.9" if operating_system == "windows" else "3.11.18"
+    require(str(runtime.get("python", "")).split()[0:1] == [wanted],
+            "A source proof names another runtime.")
     return file
+
+
+def b_source_manifest():
+    path = Path(__file__).with_name("schema_bridge_native_suites.json")
+    raw = read_file(path, 256 * 1024, expected=B_PROOF_IDENTITY["manifest_sha256"])
+    manifest = decode(raw, 256 * 1024)
+    require(manifest.get("product") == B_PROOF_IDENTITY["product"],
+            "The native receiver's complete B inventory changed.")
+    return manifest
+
+
+def _b_source_qualification(operating_system, value):
+    object_fields(value, B_SOURCE_PHASES, "complete current B source proof")
+    manifest = b_source_manifest()
+    files = tuple(admit_file(value[phase], 4 * 1024**2) for phase in B_SOURCE_PHASES)
+    reports = {phase: _source_report(file) for phase, file in zip(B_SOURCE_PHASES, files)}
+    statuses = {phase: ("NOT_SCHEDULED" if phase == "media" and operating_system == "linux"
+                        else "PASS") for phase in B_SOURCE_PHASES}
+    for phase, report in reports.items():
+        require(report.get("phase") == phase and report.get("status") == statuses[phase]
+                and report.get("identity_before") == B_PROOF_IDENTITY
+                and report.get("identity_after") == B_PROOF_IDENTITY
+                and str(report.get("python", "")).split()[0:1] == ["3.11.18"]
+                and report.get("application_build") == report.get("application_install") == "NOT_RUN",
+                "The complete B source proof belongs to another source, control or outcome.")
+    runtime = reports["identity"].get("runtime", {})
+    require(runtime.get("schema") == 6 and runtime.get("application_distribution") == "ABSENT"
+            and runtime.get("isolated") == 1 and runtime.get("dont_write_bytecode") is True
+            and runtime.get("utf8_mode") == 1,
+            "The actual B source runtime prerequisite is missing.")
+    groups = manifest["groups"]
+    expected_groups = dict(common=groups["common"], platform=groups[operating_system],
+                           media=groups["windows_media"] if operating_system == "windows" else [],
+                           loopback=groups["loopback"], mixed=groups["mixed"])
+    all_rows = []
+    for phase, suites in expected_groups.items():
+        report = reports[phase]
+        rows = report.get("module_results", [])
+        require(report.get("required_suites") == suites and type(rows) is list
+                and len(rows) == len(suites) and all(type(row) is dict for row in rows)
+                and sorted(row.get("suite", "") for row in rows) == sorted(suites),
+                "A B source group omits or duplicates a complete module.")
+        if suites and phase != "mixed":
+            require(type(report.get("exit_code")) is int and report["exit_code"] == 0,
+                    "A complete B source group did not exit successfully.")
+        for row in rows:
+            require(row.get("status") == "PASS" and type(row.get("passed")) is int
+                    and row["passed"] > 0 and type(row.get("failed")) is int and row["failed"] == 0
+                    and type(row.get("pytest_exit")) is int and row["pytest_exit"] == 0
+                    and type(row.get("skipped")) is int and row["skipped"] >= 0,
+                    "A B module contains an unaccepted result.")
+            if phase != "mixed":
+                require(row["skipped"] == 0, "A strict B source module was skipped.")
+        require(type(report.get("modules")) is int and report["modules"] == len(rows)
+                and all(type(report.get(key)) is int and report[key] ==
+                        sum(row[key] for row in rows) for key in ("passed", "failed", "skipped")),
+                "A B source group's totals differ from its complete module rows.")
+        all_rows.extend(rows)
+    obligation = manifest["mixed_platform"][operating_system]
+    expected_nodes = manifest["mixed_platform"]["node_ids"]
+    actual_nodes = []
+    for row in reports["mixed"]["module_results"]:
+        nodes = row.get("node_results")
+        wanted = [node for node in expected_nodes if node.startswith(row["suite"] + "::")]
+        require(type(nodes) is list and len(nodes) == len(wanted)
+                and all(type(node) is dict for node in nodes)
+                and sorted(node.get("nodeid", "") for node in nodes) == sorted(wanted),
+                "A complete mixed B module omitted, duplicated or added a case.")
+        skipped = []
+        for node in nodes:
+            object_fields(node, ("nodeid", "status", "skip_reason"), "actual platform case")
+            if node["nodeid"] in obligation["expected_skip_ids"]:
+                require(node["status"] == "SKIPPED" and type(node["skip_reason"]) is str,
+                        "The required native-platform skip observation changed.")
+                skipped.append(node["nodeid"])
+            else:
+                require(node["status"] == "PASSED" and node["skip_reason"] is None,
+                        "A required mixed-platform case did not actually pass.")
+        require(row["skipped"] == len(skipped) and row["passed"] == len(nodes) - len(skipped),
+                "Mixed B module counts differ from the actual case outcomes.")
+        actual_nodes.extend(nodes)
+    mixed = reports["mixed"]
+    require(mixed.get("expected_skip_ids") == obligation["expected_skip_ids"]
+            and mixed["passed"] == obligation["expected_passed"]
+            and mixed["skipped"] == obligation["expected_skipped"]
+            and len(actual_nodes) == 16,
+            "The complete platform obligations differ from their reviewed exact set.")
+    final = reports["final"]
+    expected_statuses = {phase: status for phase, status in statuses.items() if phase != "final"}
+    total_modules = 200 if operating_system == "windows" else 193
+    expected_totals = dict(modules=total_modules, offline_modules=total_modules - 3,
+                           loopback_modules=3, passed=sum(row["passed"] for row in all_rows),
+                           failed=0, skipped=obligation["expected_skipped"])
+    require(len(all_rows) == total_modules and len({row["suite"] for row in all_rows}) == total_modules
+            and final.get("groups") == expected_statuses
+            and type(final.get("totals")) is dict
+            and all(type(final["totals"].get(key)) is int for key in expected_totals)
+            and final["totals"] == expected_totals
+            and final.get("platform_skip_obligations") == obligation
+            and type(final.get("strict_groups_skipped")) is int and final["strict_groups_skipped"] == 0,
+            "The final B source proof is incomplete or hides a failure or skip.")
+    if operating_system == "windows":
+        media = reports["media"]
+        before = media.get("media_runtime_before")
+        require(type(before) is dict and before.get("native_validation", {}).get("status") == "PASS"
+                and media.get("media_runtime_after") == before,
+                "The exact native media source prerequisite changed or is missing.")
+    return files
+
+
+def admit_qualifications(value):
+    """Admit the exact A49 and complete B source records, without executing code."""
+    object_fields(value, ("a5", "b6"), "source qualification")
+    result = []
+    for role in ("a5", "b6"):
+        object_fields(value[role], ("linux", "windows"), "platform source proofs")
+        for platform in ("linux", "windows"):
+            if role == "a5":
+                result.append(_qualification(role, platform, value[role][platform]))
+            else:
+                result.extend(_b_source_qualification(platform, value[role][platform]))
+    return tuple(result)
 
 
 def admit_inputs(raw):
@@ -575,12 +761,8 @@ def admit_inputs(raw):
             "The baseline, bridge and B artifacts must be distinct.")
     hosts = tuple(admit_host(role, value["hosts"][role], lookup[role]) for role in ("a0", "a5"))
     require(hosts[0].prefix != hosts[1].prefix, "Old and bridge operator environments must be separate.")
-    qualifications = []
-    for role in ("a5", "b6"):
-        object_fields(value["qualification"][role], ("linux", "windows"), "platform source proofs")
-        qualifications.extend(_qualification(role, platform, value["qualification"][role][platform])
-                              for platform in ("linux", "windows"))
-    return NativeInputs(builds, hosts, tuple(qualifications), sha256(raw).hexdigest())
+    qualifications = admit_qualifications(value["qualification"])
+    return NativeInputs(builds, hosts, qualifications, sha256(raw).hexdigest())
 
 
 def command_records(raw):
