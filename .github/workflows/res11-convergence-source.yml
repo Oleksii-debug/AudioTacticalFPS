@@ -163,6 +163,17 @@ jobs:
             tests/security/test_managed_maintenance_entry.py \
             tests/security/test_managed_installation.py \
             tests/ui/test_federated_labels.py \
+            tests/search/test_res11_diagnostic_execution_identity.py \
+            tests/search/test_res11_prominence_score_bounds.py \
+            tests/search/test_res11_receipt_metric_bounds.py \
+            tests/test_excerpt_cleanup.py \
+            tests/test_res11_literal_cleanup.py \
+            tests/search/test_res11_projection_admission.py \
+            tests/search/test_res11_lexical_cross_language_control.py \
+            tests/search/test_res11_receipt_identity_types.py \
+            tests/search/test_res11_rank_receipt.py \
+            tests/search/test_res11_dual_intent_projection.py \
+            tests/search/test_res11_gold_metadata_binding.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
