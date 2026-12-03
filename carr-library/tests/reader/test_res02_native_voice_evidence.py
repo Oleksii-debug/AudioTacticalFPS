@@ -9,6 +9,7 @@ import pytest
 SMOKE = runpy.run_path(str(Path(__file__).resolve().parents[2] / 'scripts' / 'windows_live_reading_smoke.py'))
 select = SMOKE['_english_sapi_selection']
 identity = SMOKE['_qualified_voice_identity']
+prepared = SMOKE['_prepared_sapi_excerpt']
 
 
 def voice(**changes):
@@ -57,3 +58,42 @@ def test_never_attests_mismatched_runtime_identity(changes, language, actual_voi
     with pytest.raises(AssertionError, match='does not match'):
         identity(voice(**changes), language, SimpleNamespace(voice=actual_voice, language=actual_language),
                  SimpleNamespace(language=rendered_language))
+
+
+def test_prepared_pcm_keeps_the_exact_native_result_without_reading_error_status():
+    excerpt = object()
+    window = SimpleNamespace(session=SimpleNamespace(current=excerpt),
+        status=SimpleNamespace(GetValue=lambda: pytest.fail('A ready PCM is not a failure.')))
+    assert prepared(window) is excerpt
+
+
+@pytest.mark.parametrize('session', [None, SimpleNamespace(current=None)])
+def test_missing_pcm_reports_the_actual_gui_refusal_without_claiming_success(session):
+    refusal = 'Configure the reviewed local FFmpeg runtime before preparing playback controls.'
+    window = SimpleNamespace(session=session, status=SimpleNamespace(GetValue=lambda: refusal))
+    with pytest.raises(AssertionError, match='actual SAPI utterance became prepared PCM') as error:
+        prepared(window)
+    assert str(error.value).endswith(refusal)
+    assert window.session is session
+
+
+@pytest.mark.parametrize('status', ['Україна 🦉' * 1000, chr(0xD800) * 3000])
+def test_native_preparation_diagnostic_is_bounded_valid_utf8(status):
+    window = SimpleNamespace(session=None, status=SimpleNamespace(GetValue=lambda: status))
+    with pytest.raises(AssertionError) as error:
+        prepared(window)
+    prefix = 'actual SAPI utterance became prepared PCM; reader status: '
+    message = str(error.value)
+    assert message.startswith(prefix)
+    detail = message[len(prefix):]
+    assert detail and len(detail.encode('utf-8', errors='strict')) <= 2048
+    assert detail.encode('utf-8').decode('utf-8') == detail
+
+
+def test_unavailable_native_status_does_not_hide_the_original_pcm_failure():
+    def unavailable():
+        raise RuntimeError('The native status window is no longer available.')
+    window = SimpleNamespace(session=None, status=SimpleNamespace(GetValue=unavailable))
+    with pytest.raises(AssertionError, match='actual SAPI utterance became prepared PCM') as error:
+        prepared(window)
+    assert str(error.value).endswith('<native reader status unavailable>')

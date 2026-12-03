@@ -76,8 +76,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require desktop persistence, reader and audio activation contracts
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_desktop_preferences.py tests/ui/test_res13_interface_language_dialog.py tests/ui/test_live_reading_locale.py tests/ui/test_live_reading.py tests/audio/test_publication_alias.py tests/packaging/test_local_audio_setup.py tests/audio/test_audio_runtime.py tests/ui/test_reader_command_dispatch.py tests/ui/test_reading_desk_actions.py tests/reader/test_reading_desk.py tests/ui/test_nvda_observation_contract.py tests/reader/test_live_speech.py tests/reader/test_res02_long_language_route.py tests/packaging/test_windows_bundle.py 2>&1 | Tee-Object res02-nvda-results/desktop-reader-contracts.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_desktop_preferences.py tests/ui/test_res13_interface_language_dialog.py tests/ui/test_live_reading_locale.py tests/ui/test_live_reading.py tests/audio/test_publication_alias.py tests/packaging/test_local_audio_setup.py tests/audio/test_audio_runtime.py tests/ui/test_reader_command_dispatch.py tests/ui/test_reading_desk_actions.py tests/reader/test_reading_desk.py tests/ui/test_nvda_observation_contract.py tests/reader/test_live_speech.py tests/reader/test_res02_long_language_route.py tests/reader/test_res02_native_voice_evidence.py tests/packaging/test_windows_bundle.py 2>&1 | Tee-Object res02-nvda-results/desktop-reader-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the existing pinned FFmpeg runtime for controlled reader PCM
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res02-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object res02-nvda-results/audio-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Exercise actual native live reader and SAPI in the selected interface language
         run: |
           python -B scripts/windows_live_reading_smoke.py --native --ui-language '${{ matrix.language }}' 2>&1 | Tee-Object res02-nvda-results/native-live-reading.txt

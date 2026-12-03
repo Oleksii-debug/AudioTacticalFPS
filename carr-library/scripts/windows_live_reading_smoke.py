@@ -37,6 +37,19 @@ def _qualified_voice_identity(voice, language, settings, excerpt):
             'language': language, 'advertised_languages': list(voice.languages)}
 
 
+def _prepared_sapi_excerpt(window):
+    """Keep the actual preparation refusal visible without unbounded GUI text."""
+    session = window.session
+    if session is not None and session.current is not None:
+        return session.current
+    try:
+        status = window.status.GetValue()
+        detail = status.encode('utf-8', errors='replace')[:2048].decode('utf-8', errors='ignore')
+    except Exception:
+        detail = '<native reader status unavailable>'
+    raise AssertionError('actual SAPI utterance became prepared PCM; reader status: ' + detail)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
@@ -186,9 +199,8 @@ def main():
                     if window.future is not None:
                         schedule()
                         return
-                    check('actual SAPI utterance became prepared PCM', window.session is not None
-                          and window.session.current is not None)
-                    excerpt = window.session.current
+                    excerpt = _prepared_sapi_excerpt(window)
+                    check('actual SAPI utterance became prepared PCM', excerpt is not None)
                     metrics['voice'] = _qualified_voice_identity(
                         state['selected_voice'], state['selected_language'], window.session.settings, excerpt)
                     check('actual prepared SAPI voice and requested English locale agree', True)
