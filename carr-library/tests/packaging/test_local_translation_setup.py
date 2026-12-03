@@ -226,8 +226,11 @@ def test_existing_output_is_retained_without_prompt(owner, monkeypatch):
 
 
 def test_missing_models_refuse_before_host_download(owner, tmp_path, monkeypatch):
-    monkeypatch.setattr(setup.sys, 'platform', 'win32')
-    monkeypatch.setattr(setup.sys, 'version_info', (3, 11, 0, 'final', 0))
+    # Only the helper's platform gate is doubled; filesystem admission keeps
+    # the actual host platform and its real local-file checks.
+    monkeypatch.setattr(setup, 'sys', SimpleNamespace(platform='win32',
+        version_info=(3, 11, 0, 'final', 0), executable=setup.sys.executable,
+        stderr=setup.sys.stderr))
     monkeypatch.setattr(setup, '_support', lambda *a: pytest.fail('missing models reached host preparation'))
     with pytest.raises((FileNotFoundError, ValueError)):
         setup.prepare(owner.output, models=tmp_path / 'missing', evidence=tmp_path / 'missing-evidence')
@@ -235,11 +238,17 @@ def test_missing_models_refuse_before_host_download(owner, tmp_path, monkeypatch
 
 
 def test_preparation_removes_ambient_hip_dll_search_before_private_import(owner, inputs, monkeypatch):
-    monkeypatch.setattr(setup.sys, 'platform', 'win32')
-    monkeypatch.setattr(setup.sys, 'version_info', (3, 11, 0, 'final', 0))
+    from carr_library.audio import jobs
+    native_platform = jobs.sys.platform
+    # Only the helper's platform gate is doubled; filesystem admission keeps
+    # the actual host platform and its real local-file checks.
+    monkeypatch.setattr(setup, 'sys', SimpleNamespace(platform='win32',
+        version_info=(3, 11, 0, 'final', 0), executable=setup.sys.executable,
+        stderr=setup.sys.stderr))
     monkeypatch.setenv('HIP_PATH', 'C:\\ambient-rocm')
     monkeypatch.setattr(setup.shutil, 'disk_usage', lambda *a: SimpleNamespace(free=8 * 1024**3))
     def admitted_host(scratch, environment, *, native_snapshot):
+        assert jobs.sys.platform == native_platform
         assert native_snapshot is None
         assert not any(key.upper() == 'HIP_PATH' for key in environment)
         raise RuntimeError('observed private host boundary')
