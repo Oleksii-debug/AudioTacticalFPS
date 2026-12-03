@@ -622,3 +622,66 @@ def test_daisy_v2_content_graph_cancellation(rendered, tmp_path, monkeypatch):
     assert sha256(target.read_bytes()).hexdigest() == before
     assert daisy.inspect_daisy(target) == accepted
     assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('fault', [
+    'title-nested', 'title-class', 'notice-nested', 'notice-mismatch',
+    'notice-empty', 'notice-class', 'notice-provenance-missing',
+    'notice-provenance-blank', 'notice-provenance-wrong-type',
+])
+def test_daisy_v2_header_binding(rendered, tmp_path, fault):
+    """The visible disclaimer must match retained metadata, with exact leaf markup."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'header-original.zip'
+    export_test_book(service, result, original, kind='daisy')
+    accepted = daisy.inspect_daisy(original)
+    assert accepted['schema'] == 'resonance-daisy-2.02/2'
+    original_hash = sha256(original.read_bytes()).hexdigest()
+    ns = '{' + daisy.XHTML + '}'
+    target = tmp_path / (fault + '.zip')
+    with ZipFile(original) as source, ZipFile(target, 'x') as output:
+        for info in source.infolist():
+            raw = source.read(info.filename)
+            if info.filename == 'content.html':
+                root = ET.fromstring(raw.replace(daisy.HTML_DTD, b'', 1))
+                title, notice = root.find(ns + 'body')[:2]
+                assert notice.text == accepted['timing_notice']
+                if fault == 'title-nested':
+                    ET.SubElement(title, ns + 'span').text = title.text
+                    title.text = None
+                    assert ''.join(title.itertext()) == accepted['title']
+                elif fault == 'title-class':
+                    title.set('class', 'role')
+                elif fault == 'notice-nested':
+                    ET.SubElement(notice, ns + 'span').text = notice.text
+                    notice.text = None
+                elif fault == 'notice-mismatch':
+                    notice.text = 'Unsupported word-alignment claim'
+                elif fault in ('notice-empty', 'notice-provenance-missing'):
+                    notice.text = None
+                elif fault == 'notice-class':
+                    notice.set('class', 'role')
+                elif fault == 'notice-provenance-blank':
+                    notice.text = ' \n'
+                raw = daisy._serialize(root, daisy.HTML_DTD)
+            elif info.filename == 'provenance.json' and fault.startswith('notice-provenance-'):
+                value = json.loads(raw)
+                if fault == 'notice-provenance-missing':
+                    del value['timing_notice']
+                elif fault == 'notice-provenance-blank':
+                    value['timing_notice'] = ' \n'
+                else:
+                    value['timing_notice'] = 7
+                raw = daisy.encode(value)
+            output.writestr(info, raw)
+    mutated_hash = sha256(target.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match='DAISY chapter structure'):
+        daisy.inspect_daisy(target)
+    assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(original) == accepted
+    assert len(tone.calls) == 2
