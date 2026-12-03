@@ -1,8 +1,8 @@
 {
   "schema": "resonance-development-evidence-index/1",
-  "recorded_at": "2026-12-03 06:17:39 UTC",
-  "application_candidate": "efe1414193825cff772ded4461925205cf1f0fb6",
-  "application_tree": "d1c52dae41da75c7f1aafb4be3f91e42cefc6ff5",
+  "recorded_at": "2026-12-03 06:32:57 UTC",
+  "application_candidate": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+  "application_tree": "40c7a70388b84befe33796f92f46a80323baf5b7",
   "purpose": "Make preserved Git blob evidence reachable from an independent branch. This branch is not the application build candidate and does not alter its source.",
   "whole_product_status": "IN_PROGRESS",
   "files": [
@@ -509,6 +509,42 @@
       "blob": "e907b9dd8cae3dd612e9b95c408e257c992c314b",
       "scope": "cdadb8e",
       "description": "Prior complete PR body and its exact source scopes"
+    },
+    {
+      "file": "windows-managed-ocr-1ae9.json",
+      "blob": "bd7ba18854e4bcf69873ba5541d8f7900cb59b56",
+      "scope": "1ae9cb1",
+      "description": "Actual completed managed update and private installed OCR, separately scoped"
+    },
+    {
+      "file": "windows-managed-1ae9.log",
+      "blob": "ad22695d7c7a849752b2575e50eca2c2fbadf6ad",
+      "scope": "1ae9cb1",
+      "description": "Complete actual managed A-to-B raw log"
+    },
+    {
+      "file": "windows-private-ocr-1ae9.log",
+      "blob": "c2800945da3c7b33a1e7f83915375242d3be47d3",
+      "scope": "1ae9cb1",
+      "description": "Complete actual private installed OCR raw log"
+    },
+    {
+      "file": "windows-audio-1ae9-collection-failure.log",
+      "blob": "86922297768eba5a76c7c2500b54f529efaaf1f3",
+      "scope": "1ae9cb1",
+      "description": "Original strict importlib collection failure, no test execution claimed"
+    },
+    {
+      "file": "dordiai-importlib-fix-review.json",
+      "blob": "734f9ace9b2f6e919cbc3c1a1412e89a8cc90d92",
+      "scope": "8c95a7d",
+      "description": "Exact current faulty-source binding, one-line fix and bounded peer review"
+    },
+    {
+      "file": "windows-audio-1ae9-partial-stages.json",
+      "blob": "f7ca475002863b9bd52f3ce31a200168fe562545",
+      "scope": "1ae9cb1",
+      "description": "2,618 strict earlier passes and18 native reports before overall collection failure; source/installed/quality limits retained"
     }
   ],
   "boundaries": [
@@ -517,14 +553,16 @@
     "Actual ASR execution and export do not qualify acoustic accuracy.",
     "No supplied private worker, model weights or native runtime binaries are added. Authored synthetic output evidence is included.",
     "The actual640 Windows Argos failure is retained. The fix is integrated; the corrected native case has not yet run. Prior Windows Piper acceptance is bound to321e686, not the new installed candidate.",
-    "Current efe retains cdad and adds reviewed first-use/engine captions plus two byte-exact PowerShell extractions. All3,111 leaves/modes and parent verified before expected-cdad fast-forward. New execution remains pending."
+    "Current8c retains all efe product bytes and adds only the qualified Dordiai fixture import. Full3,111 leaves/modes and parent were checked before expected-efe fast-forward. Corrected execution remains pending.",
+    "Actual1ae9 managed/privateOCR completed successfully with their recorded native/signing/quality limits. Their results are not executions of current8c.",
+    "The1ae9 audio job is overallFAIL despite its earlier2,618 strict passes and18 native reports; its final collection error is preserved and corrected only in current source."
   ],
-  "previous_checkpoint": "a2268d47904a53e647e84276938af38a3bef4a78",
+  "previous_checkpoint": "a8737212197ec3b4a6ce1879c7428fb529f3a02e",
   "current_runs": {
-    "main": 47048697398,
-    "managed_update": 47048697518,
-    "private_ocr": 47048697508,
-    "audio": 47048697417,
+    "main": 47050315710,
+    "managed_update": 47050315730,
+    "private_ocr": 47050315976,
+    "audio": 47050315697,
     "initial_status": "QUEUED"
   }
 }
