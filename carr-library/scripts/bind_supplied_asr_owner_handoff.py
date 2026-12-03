@@ -20,6 +20,17 @@ MAX_JSON = 16 * 1024**2
 MAX_DIAGNOSTICS = 256 * 1024**2
 MAX_FILES = 8192
 MAX_ASSET = 1_900_000_000
+NATURAL_ARTIFACT = {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "artifact_id": 15683647247,
+    "artifact_name": "res07-public-windows-runtime-b4fbcca9cd4ce9db6a9f7cf1588afe5316d18a6a",
+    "run_id": 47018967680,
+    "source_commit": "b4fbcca9cd4ce9db6a9f7cf1588afe5316d18a6a",
+    "repository_id": 1341777614,
+    "bytes": 1753330,
+    "sha256": "1695f6c757f7af854b8886a4db65d8adcf56a90f07aed2970a83e391c8379a9d",
+    "source_inspection_receipt": "37b3329ee7e9d0d6b64e827e3abc1c69b061f373"
+}
 
 
 def require(value, code):
@@ -90,6 +101,7 @@ def source(args):
     require(own.is_relative_to(root) and own.read_bytes() == git("show",
         args.qualification_commit + ":" + own.relative_to(root).as_posix()), "binder_source")
     for relative in ("carr-library/scripts/prepare_supplied_asr_owner_pack.py",
+                     "carr-library/scripts/materialize_original_asr_fixture.py",
                      "carr-library/scripts/qualify_supplied_asr_owner_pack.py",
                      "carr-library/scripts/qualify_supplied_asr_owner_pack.ps1",
                      "carr-library/packaging/SUPPLIED_ASR_OWNER_SETUP_UK.txt",
@@ -116,12 +128,29 @@ def ready(args, root):
     before, before_sha = read(args.core_evidence / "source-wheel-before.json")
     after, after_sha = read(args.core_evidence / "source-wheel-after.json")
     inputs, inputs_sha = read(args.control / "input-receipt.json")
+    fixture, fixture_sha = read(args.control / "natural-artifact-receipt.json")
     require(qualification["status"] == owner["status"] == consumer["status"] == "PASS", "consumer_verdict")
     require(qualification["application_commit"] == APP and qualification["application_tree"] == TREE
             and prepared["application_commit"] == APP and prepared["application_tree"] == TREE
             and prepared["qualification_commit"] == args.qualification_commit, "application_binding")
     require(inputs["status"] == "PASS" and inputs["application_commit"] == INPUT_APPLICATION
             and inputs["qualification_commit"] == args.qualification_commit, "private_input_binding")
+    require(fixture["status"] == "PASS" and fixture["application_commit"] == APP
+            and fixture["application_tree"] == TREE
+            and fixture["qualification_commit"] == args.qualification_commit
+            and fixture["artifact"] == NATURAL_ARTIFACT
+            and fixture["helper_sha256"] == digest(root / "carr-library/scripts/materialize_original_asr_fixture.py")
+            and fixture["archive_members"] == 30 and fixture["all_member_bytes_rechecked"] is True
+            and fixture["private_checkpoint_replaced"] is False
+            and fixture["archive_code_executed"] is False, "natural_artifact_binding")
+    natural = prepared["natural_fixture"]
+    require(natural["status"] == "EXACT_PREVIOUSLY_INSPECTED_NATURAL_INPUTS"
+            and natural["checkpoint_sha256"] == natural["original_artifact_sha256"] == NATURAL_ARTIFACT["sha256"]
+            and natural["checkpoint_bytes"] == NATURAL_ARTIFACT["bytes"]
+            and natural["source_inspection_receipt"] == NATURAL_ARTIFACT["source_inspection_receipt"]
+            and natural["files"] == fixture["files"] and len(natural["files"]) == 6
+            and natural["rows"] == [0, 1, 2] and natural["case_count"] == 3
+            and natural["reference_words"] == 43, "consumed_natural_artifact")
     require(owner["returncode"] == 0 and owner["consumer_sha256"] == consumer_sha
             and qualification["owner_receipt_sha256"] == owner_sha, "accepted_owner_receipt")
     require(before == after and before_sha == after_sha == qualification["source_proof_after_sha256"]
@@ -207,6 +236,8 @@ def ready(args, root):
               "input_provenance": {"application_commit": inputs["application_commit"],
                   "repository": inputs["repository"], "release": inputs["release"],
                   "input_contract_sha256": inputs["input_contract_sha256"]},
+              "natural_fixture_receipt_sha256": fixture_sha,
+              "natural_fixture_provenance": fixture,
               "receipt_sha256": {"qualification": qualification_sha, "owner": owner_sha,
                   "consumer": consumer_sha, "prepared": prepared_sha, "source_wheel": after_sha},
               "private_owner_delivery": True, "human_listening": "NOT_RUN",

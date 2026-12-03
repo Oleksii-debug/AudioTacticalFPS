@@ -10,6 +10,7 @@ on:
       - carr-library/scripts/qualify_supplied_asr_owner_pack.py
       - carr-library/scripts/qualify_supplied_asr_owner_pack.ps1
       - carr-library/scripts/materialize_supplied_asr_inputs.py
+      - carr-library/scripts/materialize_original_asr_fixture.py
       - carr-library/scripts/bind_supplied_asr_owner_handoff.py
       - carr-library/scripts/prepare_owner_engine_core.ps1
       - carr-library/scripts/qualify_musicgen_owner_kit.py
@@ -33,6 +34,7 @@ jobs:
     timeout-minutes: 220
     permissions:
       contents: write
+      actions: read
     env:
       PYTHONUTF8: "1"
       PYTHONDONTWRITEBYTECODE: "1"
@@ -101,7 +103,8 @@ jobs:
           subprocess.check_call([str(git), '--no-replace-objects', '-C', str(root), 'diff', '--exit-code', 'HEAD', '--'])
           files = (
               'scripts/prepare_supplied_asr_owner_pack.py', 'scripts/qualify_supplied_asr_owner_pack.py',
-              'scripts/materialize_supplied_asr_inputs.py', 'scripts/bind_supplied_asr_owner_handoff.py',
+              'scripts/materialize_supplied_asr_inputs.py', 'scripts/materialize_original_asr_fixture.py',
+              'scripts/bind_supplied_asr_owner_handoff.py',
               'scripts/qualify_musicgen_owner_kit.py', 'scripts/publish_owner_draft.py',
               'scripts/prepare_owner_engine_core.ps1', 'scripts/qualify_supplied_asr_owner_pack.ps1',
               'packaging/supplied-asr-owner-inputs.json', 'packaging/SUPPLIED_ASR_OWNER_SETUP_UK.txt',
@@ -159,6 +162,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The private inputs were not admitted; no worker was executed.' }
           Write-Output 'PASS: two exact private inputs materialized; worker execution remains pending.'
 
+      - name: Acquire the exact previously inspected public natural fixture
+        timeout-minutes: 5
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          $inputs = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-inputs'
+          & python -I -B -X utf8 "$root/carr-library/scripts/materialize_original_asr_fixture.py" --qualification-root $root --qualification-commit $env:GITHUB_SHA --output "$inputs/natural-original-artifact.zip" --receipt "$control/natural-artifact-receipt.json" *> "$control/natural-artifact-reader.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact original natural fixture was not admitted.' }
+          Write-Output 'PASS: original30-member artifact and six natural input files rechecked.'
+
       - name: Build and install the exact sealed CORE18 through its ordinary offline route
         timeout-minutes: 30
         shell: pwsh
@@ -178,7 +195,7 @@ jobs:
           $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
           $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
           $inputs = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-inputs'
-          & python -I -B -X utf8 "$root/carr-library/scripts/prepare_supplied_asr_owner_pack.py" --source-root "$env:GITHUB_WORKSPACE/application/carr-library" --qualification-root $root --qualification-commit $env:GITHUB_SHA --worker "$inputs/private-asr-current-host-checkpoint-2026-11-27.zip" --natural-checkpoint "$inputs/res07-small-natural-fleurs-checkpoint-292ae64.zip" --work "$env:RUNNER_TEMP/resonance-asr-owner-work" --evidence "$env:RUNNER_TEMP/resonance-asr-owner-evidence" *> "$control/private-preparation-controller.log"
+          & python -I -B -X utf8 "$root/carr-library/scripts/prepare_supplied_asr_owner_pack.py" --source-root "$env:GITHUB_WORKSPACE/application/carr-library" --qualification-root $root --qualification-commit $env:GITHUB_SHA --worker "$inputs/private-asr-current-host-checkpoint-2026-11-27.zip" --natural-checkpoint "$inputs/natural-original-artifact.zip" --work "$env:RUNNER_TEMP/resonance-asr-owner-work" --evidence "$env:RUNNER_TEMP/resonance-asr-owner-evidence" *> "$control/private-preparation-controller.log"
           if ($LASTEXITCODE -ne 0) { throw 'The complete supplied companion assembly failed; its diagnostics remain private.' }
           Write-Output 'PASS: exact supplied companion ZIP independently extracted and moved before selection.'
 
