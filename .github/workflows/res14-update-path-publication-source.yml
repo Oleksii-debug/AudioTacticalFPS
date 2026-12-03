@@ -19,12 +19,19 @@ on:
       - 'carr-library/packaging/windows_installer/maintenance.py'
       - 'carr-library/tests/storage/test_res12_nested_pending_schema.py'
       - 'carr-library/tests/storage/test_res12_pending_cancel_admission.py'
+      - 'carr-library/packaging/build_windows_bundle.py'
+      - 'carr-library/src/carr_library/security/academic_migration.py'
+      - 'carr-library/tests/security/test_academic_managed_migration.py'
+      - 'carr-library/tests/packaging/test_res14_staged_wheel_runtime.py'
+      - 'carr-library/tests/packaging/test_res14_sbom_authority.py'
+      - 'carr-library/tests/packaging/test_res14_bundle_publication.py'
+      - 'carr-library/tests/packaging/test_res14_final_bundle_admission.py'
 permissions:
   contents: read
 jobs:
   source:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -84,6 +91,16 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -ra -q tests/security/test_updates.py tests/security/test_installation.py tests/security/test_res14_populated_update_recovery.py tests/security/test_res14_real_tuf_roles.py --junitxml=res14-update-results/recovery.xml 2>&1 | tee res14-update-results/recovery.txt
+      - name: Academic migration native identity and rollback source regression
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_academic_managed_migration.py --junitxml=res14-update-results/academic.xml 2>&1 | tee res14-update-results/academic.txt
+      - name: Synthetic bundle admission and sealed setup source regression
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-24.04' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_sbom_authority.py tests/packaging/test_res14_bundle_publication.py tests/packaging/test_res14_final_bundle_admission.py --junitxml=res14-update-results/bundle-fixtures.xml 2>&1 | tee res14-update-results/bundle-fixtures.txt
       - name: Combined receiver delivery and pending recovery regression
         if: ${{ !cancelled() }}
         run: |
