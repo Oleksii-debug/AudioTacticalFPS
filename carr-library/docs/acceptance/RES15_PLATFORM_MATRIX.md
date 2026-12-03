@@ -1,5 +1,24 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 03.12.2026 — фактичне приймання інтегрованого f233e51
+
+**DONE — source acceptance exact merged SHA**, не новий реліз. Прочитано два первинні журнали [run 47151111731](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151111731), обидва SUCCESS; checkout і rev-parse підтвердили `f233e5107d1205534effe1d013cd5bfe91b17a0b`. В обох журналах незалежно перевірено кожну квитанцію `junit_passed, failed, skipped, pytest_exit`, унікальність шляхів і суми. Не переносити на новіший SHA.
+
+| Exact merged source job | Unique strict suites | PASS | FAIL | SKIP | Subtests (separate) |
+|---|---:|---:|---:|---:|---:|
+| [Windows](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151111731/job/144412519125) | 213 | 11251 | 0 | 0 | 27 |
+| [Linux](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151111731/job/144412518286) | 19 | 769 | 0 | 0 | 0 |
+
+232 distinct-per-job strict receipts, all exit=0; pytest summaries independently agree with totals (213/19). Do not add overlapping Windows/Linux counts, or treat subtests as distinct cases. Windows count differs from donor (11190), actual merged result supersedes donor for this exact source. Commands: `python -B scripts/ci_check.py --jobs 2 <selected suites>`, exact selectors and runtime setup in linked logs. No new application build/install in this review.
+
+Bounded exact merged evidence, updating the 18-row canonical matrix below without changing criteria:
+
+- Rows 3/4/6/15: actual source production through local synthetic HTTP + real Flite/FFmpeg 16 PASS, role render replay 2, completion receipt 27. Scenario→voices→scene→export/reopen has fixture evidence; authorized neural clone, separate acoustic takes, complete crash/device recovery and listening NOT_RUN for this run.
+- Rows 10/11/12/13/15: mixed corpus 1, same-edition revision citation 6, retained assets recovery 51 and archive streaming 352 PASS on Windows (archive and retained assets also Linux). Document→library→search→citation source route PASS; actual OCR accuracy, native Word/Zotero, large mixed real corpus NOT_RUN here.
+- Rows 1/2/5/7/8/9/14/16/17/18: source regression scope only, no new independent model, hearing, physical keyboard/NVDA speech, signer or language-quality claim. Language dimensions remain separate and exact-engine bounded.
+- Current receiver at audit `410919050c8b029c0e9d6f45940c34a89d527316` is ten commits ahead of tested f233e51; compare reports 12 changed paths (including native UI menu localization, PDFium credits/trust UI, associated packaging/UI tests, RES-10 process-death harness/workflow, documentation). New source/runtime acceptance remains separate; no carry-forward of the f233e51 verdict. #99 merged to canonical, #152/#173/#199–202 open; preserve independent candidates. #1673 and #1695 merged; historical RES-15 donors not to be reimplemented.
+- Final product gates: all 18 OPEN. Exact current HEAD source acceptance, focused recovery/schema suites on the integrated revision, actual model quality and native/installed Windows signing/rollback remain separate. No final build/install by owner instruction.
+
 ## 03.12.2026 — #1673 прийнято і фактично інтегровано у cloud-handoff
 
 **DONE (source/integration scope only).** [PR #1673](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1673) merged by GitHub at `f233e5107d1205534effe1d013cd5bfe91b17a0b`; receiver `e0da4d2d26d92a2c8b9c861e03fd24260f3ae587`, exact tested donor `ed6e7b50f81bb47b4b39d3daa9e23306c6daa305`, ancestor `555a5a7fbb7e449f1cb56745e6758da709a3cfe3`. All four recursive trees verified (3529 / 3536 / 3536 / 3543 non-tree entries, no truncation). 3490 unchanged, 29 receiver-only, 24 donor-only, zero divergent paths; **all 3543 merged leaf records exactly match the three-way expectation including mode/type/SHA**. No direct writes to main/canonical carr-library. #99 merged to canonical, #152/#173/#199–202 open at audit. Previous RES-15 receiver PR chain superseded for the integrated scope; no new production implementation.
