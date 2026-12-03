@@ -242,6 +242,18 @@ def system_voice(setup, installation, monkeypatch):
     state.host_checks = []
     monkeypatch.setattr(native_runtime, '_check_host', lambda root: state.host_checks.append(root))
     module = load('prepare_piper_voice')
+    # The preparer executes the admitted installer bytes in a fresh namespace.
+    # Keep the existing Win32 double local to that namespace, as installation does.
+    verifier_builtins = state.mod.__dict__['__builtins__']
+    state.ctypes_api = verifier_builtins['__import__']('ctypes')
+
+    def execute_verifier(code, namespace):
+        assert namespace['__name__'] == 'carr_ukrainian_voice_system_prerequisites'
+        assert namespace['__file__'] == str(state.root / 'install_windows.py')
+        namespace['__builtins__'] = verifier_builtins
+        exec(code, namespace)
+
+    monkeypatch.setattr(module, 'exec', execute_verifier, raising=False)
     monkeypatch.setattr(module, 'sys', SimpleNamespace(**{**vars(module.sys), 'platform': 'win32'}))
     monkeypatch.setattr(setup, '_installation_root', lambda: state.root)
     monkeypatch.setattr(setup, '_preparer', lambda: module)
@@ -327,9 +339,8 @@ def test_declared_missing_private_runtime_cannot_fall_back_to_system32(system_vo
 
 
 def test_installed_verifier_change_during_system_probe_refuses_admission(system_voice, monkeypatch):
-    import ctypes
     state = system_voice
-    original = ctypes.WinDLL
+    original = state.ctypes_api.WinDLL
     def changed(*args, **kwargs):
         kernel = original(*args, **kwargs)
         actual_release = kernel.FreeLibrary
@@ -339,7 +350,56 @@ def test_installed_verifier_change_during_system_probe_refuses_admission(system_
             return actual_release(handle)
         kernel.FreeLibrary = release
         return kernel
-    monkeypatch.setattr(ctypes, 'WinDLL', changed)
+    monkeypatch.setattr(state.ctypes_api, 'WinDLL', changed)
     with pytest.raises(ValueError, match='authority changed'):
         state.preparer.check_native_dependencies(state.root)
     assert len(state.freed) == 4
+
+
+_PINNED_UK_ONNX = (
+    'https://huggingface.co/rhasspy/piper-voices/resolve/'
+    '0f820d155f56c1eff931a0089e248431b2194181/'
+    'uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx'
+)
+# Exact CDN target recorded by donor ad3d113; no signed query is retained.
+_UK_ONNX_CDN = (
+    'https://us.aws.cdn.hf.co/xet-bridge-us/64949e47c841c90374a1fb82/'
+    'f05c77acf726e7aa408f10a8e96b9ef7860128a31e74cf704838ffce45133991'
+)
+
+
+def test_pinned_ukrainian_model_redirect_accepts_exact_reviewed_cdn(setup):
+    request = setup.urllib.request.Request(_PINNED_UK_ONNX)
+    redirected = setup._Redirects().redirect_request(
+        request, None, 302, 'Found', {}, _UK_ONNX_CDN)
+    assert redirected.full_url == _UK_ONNX_CDN
+    assert redirected.get_method() == 'GET'
+
+
+@pytest.mark.parametrize('corrupt', [False, True], ids=['exact-bytes', 'same-size-corruption'])
+def test_cdn_response_still_requires_exact_pinned_content(setup, tmp_path, monkeypatch, corrupt):
+    raw = b'synthetic fixed public voice input'
+    record = {'name': 'synthetic.onnx', 'bytes': len(raw),
+              'sha256': hashlib.sha256(raw).hexdigest(), 'url': _PINNED_UK_ONNX}
+    response = BytesIO(b'x' * len(raw) if corrupt else raw)
+    response.geturl = lambda: _UK_ONNX_CDN
+    response.status = 200
+    monkeypatch.setattr(setup, '_preparer',
+                        lambda: SimpleNamespace(inputs=lambda: {'downloads': [record]}))
+    monkeypatch.setattr(setup, '_opener', lambda: SimpleNamespace(open=lambda *a, **k: response))
+    if corrupt:
+        with pytest.raises(ValueError, match='SHA-256'):
+            setup._download(record, tmp_path)
+        assert not list(tmp_path.iterdir())
+    else:
+        assert setup._download(record, tmp_path).read_bytes() == raw
+        assert sorted(path.name for path in tmp_path.iterdir()) == [record['name']]
+
+
+@pytest.mark.parametrize('url', [
+    'https://us.aws.cdn.hf.co.unreviewed.example/model.onnx',
+    'https://unreviewed.us.aws.cdn.hf.co/model.onnx',
+], ids=['suffix-lookalike', 'unreviewed-subdomain'])
+def test_cdn_admission_does_not_admit_host_patterns(setup, url):
+    with pytest.raises(ValueError, match='reviewed HTTPS'):
+        setup._remote_url(url)
