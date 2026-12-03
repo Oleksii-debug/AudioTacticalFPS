@@ -96,7 +96,11 @@ commands = [[binary, 'serve-pipe', '--config', configuration, '--profiles', voic
 working_directories = spellings(model)
 
 def identity(info):
-    return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+    # Windows path stat adds synthetic 0111 for executable suffixes;
+    # fstat of the same file has no filename and does not add those bits.
+    # Preserve file type, read/write bits and every other identity field.
+    mode = info.st_mode & ~0o111 if os.name == 'nt' else info.st_mode
+    return (info.st_dev, info.st_ino, mode, info.st_size,
             info.st_mtime_ns, info.st_ctime_ns, info.st_nlink)
 
 def ordinary(path, directory=False):

@@ -1,11 +1,14 @@
 """Real owned synthetic children; no supplied models or private voice assets."""
+import ast
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -286,3 +289,79 @@ subprocess.run(command, cwd=model, check=True, timeout=5)
     asset.write_bytes(b'changed after metadata and manifest admission')
     with pytest.raises(EngineUnavailable):
         launch(root, policy)
+
+
+def _native_hash_namespace(platform):
+    """Exercise the shipped admission functions without executing a worker."""
+    functions = [
+        node for node in ast.parse(OFFLINE_BOOTSTRAP).body
+        if isinstance(node, ast.FunctionDef)
+        and node.name in {'identity', 'ordinary', 'checked_hash'}
+    ]
+    assert {node.name for node in functions} == {'identity', 'ordinary', 'checked_hash'}
+    native_os = SimpleNamespace(
+        name=platform, O_RDONLY=os.O_RDONLY,
+        O_BINARY=getattr(os, 'O_BINARY', 0),
+        O_NOFOLLOW=getattr(os, 'O_NOFOLLOW', 0),
+        open=os.open, fdopen=os.fdopen, fstat=os.fstat,
+    )
+    namespace = {'os': native_os, 'stat': stat, 'hashlib': hashlib}
+    exec(compile(ast.Module(body=functions, type_ignores=[]),
+                 '<shipped native hash admission>', 'exec'), namespace)
+    return namespace
+
+
+def test_windows_native_hash_admits_filename_only_execute_bits(tmp_path):
+    """Real file reads with the documented Windows path/fstat mode difference."""
+    executable = tmp_path / 'inert-fixture.exe'
+    raw = b'original inert executable bytes; this fixture is never executed'
+    executable.write_bytes(raw)
+    executable.chmod(stat.S_IMODE(executable.stat().st_mode) | 0o111)
+    namespace = _native_hash_namespace('nt')
+    reads = []
+
+    def without_filename_execute_bits(descriptor):
+        info = os.fstat(descriptor)
+        values = {name: getattr(info, name) for name in
+                  ('st_dev', 'st_ino', 'st_mode', 'st_size',
+                   'st_mtime_ns', 'st_ctime_ns', 'st_nlink')}
+        values['st_mode'] &= ~0o111
+        reads.append(info.st_ino)
+        return SimpleNamespace(**values)
+
+    namespace['os'].fstat = without_filename_execute_bits
+    namespace['checked_hash'](executable, hashlib.sha256(raw).hexdigest(), 1024)
+    assert len(reads) == 2
+    with pytest.raises(PermissionError, match='checksum or identity changed'):
+        namespace['checked_hash'](executable, '0' * 64, 1024)
+
+
+def test_native_identity_keeps_all_other_metadata_and_posix_execute_bits():
+    values = dict(st_dev=7, st_ino=41, st_mode=stat.S_IFREG | 0o666, st_size=11,
+                  st_mtime_ns=123456789, st_ctime_ns=987654321, st_nlink=1)
+    descriptor = SimpleNamespace(**values)
+    pathname = SimpleNamespace(**dict(values, st_mode=values['st_mode'] | 0o111))
+    windows = _native_hash_namespace('nt')['identity']
+    assert windows(descriptor) == windows(pathname)
+    for field, changed in (
+        ('st_dev', 8), ('st_ino', 42), ('st_size', 12),
+        ('st_mtime_ns', 123456788), ('st_ctime_ns', 987654320),
+        ('st_nlink', 2), ('st_mode', stat.S_IFREG | 0o444),
+        ('st_mode', stat.S_IFDIR | 0o777),
+    ):
+        assert windows(descriptor) != windows(
+            SimpleNamespace(**dict(values, **{field: changed})))
+    posix = _native_hash_namespace('posix')['identity']
+    assert posix(descriptor) != posix(pathname)
+
+
+def test_native_hash_still_refuses_a_different_opened_file(tmp_path):
+    selected = tmp_path / 'selected.exe'
+    different = tmp_path / 'different.exe'
+    raw = b'identical content does not grant another file identity'
+    selected.write_bytes(raw)
+    different.write_bytes(raw)
+    namespace = _native_hash_namespace('nt')
+    namespace['os'].open = lambda path, flags: os.open(different, flags)
+    with pytest.raises(PermissionError, match='changed before reading'):
+        namespace['checked_hash'](selected, hashlib.sha256(raw).hexdigest(), 1024)
