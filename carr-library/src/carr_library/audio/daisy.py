@@ -189,14 +189,18 @@ def _daisy_v2_structure(content, provenance, intervals, check):
         raise ValueError('DAISY chapter structure requires one content body.')
     body = bodies[0]
     if (len(body) != len(chapters) + 2 or body[0].tag != ns + 'h1'
-            or body[0].get('id') != 'publication-title' or body[1].tag != ns + 'p'):
+            or body[0].get('id') != 'publication-title' or body[1].tag != ns + 'p'
+            or (body.text or '').strip() or (body[0].tail or '').strip()
+            or (body[1].tail or '').strip()):
         raise ValueError('DAISY chapter structure has unexpected content body members.')
     for section, chapter in zip(list(body)[2:], chapters):
         check()
         rows = groups[chapter['id']]
         if (section.tag != ns + 'div' or section.get('id') != chapter['id']
                 or len(section) != len(rows) + 1 or section[0].tag != ns + 'h2'
-                or len(section[0]) or section[0].text != chapter['title']):
+                or len(section[0]) or section[0].text != chapter['title']
+                or (section.text or '').strip() or (section.tail or '').strip()
+                or (section[0].tail or '').strip()):
             raise ValueError('DAISY chapter structure differs from its declared heading or intervals.')
         for paragraph, row in zip(list(section)[1:], rows):
             check()
@@ -206,15 +210,18 @@ def _daisy_v2_structure(content, provenance, intervals, check):
                     or (row['kind'] == 'line') != isinstance(role, str)
                     or (row['kind'] == 'audio-interval' and role is not None)
                     or paragraph.tag != ns + 'p' or paragraph.get('class') != expected_class
-                    or len(paragraph) != (2 if role is not None else 1)):
+                    or len(paragraph) != (2 if role is not None else 1)
+                    or (paragraph.text or '').strip() or (paragraph.tail or '').strip()):
                 raise ValueError('DAISY chapter structure differs from its measured paragraph.')
             if role is not None:
                 label = paragraph[0]
                 if (label.tag != ns + 'span' or label.attrib != {'class': 'role'}
-                        or len(label) or label.text != role + ': '):
+                        or len(label) or label.text != role + ': '
+                        or (label.tail or '').strip()):
                     raise ValueError('DAISY chapter structure differs from its declared role.')
             span = paragraph[-1]
-            if span.tag != ns + 'span' or span.attrib != {'id': row['id']} or len(span):
+            if (span.tag != ns + 'span' or span.attrib != {'id': row['id']} or len(span)
+                    or (span.tail or '').strip()):
                 raise ValueError('DAISY chapter structure differs from its ordered text intervals.')
     check()
 
