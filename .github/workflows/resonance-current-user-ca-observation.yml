@@ -1,0 +1,181 @@
+name: Resonance owned CurrentUser CA consent observation
+
+on:
+  push:
+    branches: ['resonance/current-user-ca-observation-7c61-20261203']
+    paths:
+      - .github/scripts/current_user_ca_observation.py
+      - .github/scripts/owned_current_user_ca.ps1
+      - .github/workflows/resonance-current-user-ca-observation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-owned-ca-consent-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    env:
+      PRODUCT_SHA: 7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6
+      PRODUCT_TREE: 9876c1e935cbf3e73c760da64a07b7027de41523
+      HELPER_BLOB: fb810e1b4eb4b53756aff4451548dd6c7e3c41fe
+      CHILD_BLOB: 5c9e2312b5e622ff7532ecd09cfaacb1a3c019ce
+      FIXTURE_BLOB: ce885b4e18b40af051f1f2b21642021f1e31ac47
+      UTILITY_BLOB: 2791de9b993ce9ac3f583e5312af509939dabfb9
+      OWNER_BLOB: 5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27
+      TRUSTED_LOCK_BLOB: 4fce5cfaf49662e94c9394a748f3c9eb818375da
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve immutable source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Verify exact sources and run sixteen early admission contracts
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference='Stop'
+          $product=Join-Path $env:GITHUB_WORKSPACE 'product'
+          $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling'
+          if ((git -C $product rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected fixed product.' }
+          if ((git -C $product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Unexpected complete product tree.' }
+          if ((git -C $tooling rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected diagnostic source.' }
+          foreach ($root in @($product,$tooling)) {
+            if (@(git -C $root status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Use clean exact checkouts.' }
+          }
+          $pins=@{
+            (Join-Path $tooling '.github/scripts/current_user_ca_observation.py')=$env:HELPER_BLOB
+            (Join-Path $tooling '.github/scripts/owned_current_user_ca.ps1')=$env:CHILD_BLOB
+            (Join-Path $tooling 'carr-library/scripts/signed_update_native_fixture.py')=$env:FIXTURE_BLOB
+            (Join-Path $product 'carr-library/scripts/windows_local_companion_gui_smoke.py')=$env:UTILITY_BLOB
+            (Join-Path $product 'carr-library/src/carr_library/audio/capture_process.py')=$env:OWNER_BLOB
+            (Join-Path $product 'carr-library/packaging/windows-trusted-client-cp311.lock')=$env:TRUSTED_LOCK_BLOB
+          }
+          foreach ($name in $pins.Keys) {
+            if ((git hash-object $name).Trim() -cne $pins[$name] -or $LASTEXITCODE -ne 0) { throw ('A reviewed source changed: '+$name) }
+          }
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $tooling '.github/scripts/owned_current_user_ca.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+          python -I -B -X utf8 -c "import pathlib,struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; p=pathlib.Path(sys.argv[1]); compile(p.read_bytes(),str(p),'exec')" (Join-Path $tooling '.github/scripts/current_user_ca_observation.py')
+          if ($LASTEXITCODE -ne 0) { throw 'Actual diagnostic syntax or hosted identity failed.' }
+          $work=Join-Path $env:RUNNER_TEMP 'resonance-owned-current-user-ca'
+          if (Test-Path -LiteralPath $work) { throw 'Use a new owned CA observation workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          "CA_OBSERVATION_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -I -B -X utf8 (Join-Path $tooling '.github/scripts/current_user_ca_observation.py') --self-test 2>&1 | Tee-Object (Join-Path $work 'contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact sixteen no-skip admission contracts failed.' }
+
+      - name: Prepare only the existing local synthetic CA fixture
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference='Stop'
+          $work=$env:CA_OBSERVATION_WORK
+          $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling'
+          python -m pip --isolated install --only-binary=:all: --no-deps --require-hashes -r packaging/windows-trusted-client-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned twenty-one source/native dependencies failed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'The source/native dependency closure is inconsistent.' }
+          $fixture=Join-Path $tooling 'carr-library/scripts/signed_update_native_fixture.py'
+          python -I -B -X utf8 $fixture prepare --work (Join-Path $work 'fixture') --source-commit $env:PRODUCT_SHA --source-tree $env:PRODUCT_TREE --checkout (Get-Location).Path --port 18443 2>&1 | Tee-Object (Join-Path $work 'preparation.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual disposable synthetic fixture could not be prepared.' }
+
+      - name: Observe exact owned native consent and restore the original CurrentUser roots
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference='Stop'
+          $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling'
+          $helper=Join-Path $tooling '.github/scripts/current_user_ca_observation.py'
+          $hostPowerShell=Join-Path $PSHOME 'pwsh.exe'
+          if ((Get-AuthenticodeSignature -LiteralPath $hostPowerShell).Status -ne 'Valid') { throw 'The existing PowerShell host is not authentically signed.' }
+          python -I -B -X utf8 $helper --checkout (Get-Location).Path --tooling $tooling --fixture (Join-Path $env:CA_OBSERVATION_WORK 'fixture') --powershell $hostPowerShell --output (Join-Path $env:CA_OBSERVATION_WORK 'evidence') 2>&1 | Tee-Object (Join-Path $env:CA_OBSERVATION_WORK 'native.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Actual owned CA consent/restoration remains unqualified.' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Fixed product source changed.' }
+          git -C $tooling diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Fixed diagnostic source changed.' }
+
+      - name: Independently recheck exact scoped cleanup even after a failed observation
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference='Stop'
+          $work=$env:CA_OBSERVATION_WORK
+          if (-not $work) { Write-Output 'No owned fixture was prepared.'; exit 0 }
+          $baseline=Join-Path $work 'evidence/baseline.json'
+          if (-not (Test-Path -LiteralPath $baseline)) { Write-Output 'The initial store baseline was never admitted; no add was started.'; exit 0 }
+          $report=Get-Content -LiteralPath (Join-Path $work 'evidence/qualification.json') -Raw | ConvertFrom-Json
+          $state=Get-Content -LiteralPath (Join-Path $work 'fixture/fixture.json') -Raw | ConvertFrom-Json
+          if ($report.source_commit -cne $env:PRODUCT_SHA -or $report.source_tree -cne $env:PRODUCT_TREE -or
+              $report.scope -cne 'CurrentUser/Root' -or $state.source_commit -cne $env:PRODUCT_SHA -or
+              $state.source_tree -cne $env:PRODUCT_TREE -or $report.thumbprint -cne $state.tls_thumbprint -or
+              $report.der_sha256 -cne $state.tls_der_sha256 -or
+              (Get-FileHash -LiteralPath $baseline -Algorithm SHA256).Hash.ToLowerInvariant() -cne $report.baseline_sha256) {
+            throw 'Refuse restoration without the exact originally admitted synthetic scope.'
+          }
+          $child=Join-Path $env:GITHUB_WORKSPACE 'tooling/.github/scripts/owned_current_user_ca.ps1'
+          if ((git hash-object $child).Trim() -cne $env:CHILD_BLOB -or $LASTEXITCODE -ne 0) { throw 'The exact scoped restoration source changed.' }
+          & $child -Mode remove -Certificate (Join-Path $work 'fixture/tls.der') -DerSha256 $state.tls_der_sha256 -Thumbprint $state.tls_thumbprint -Baseline $baseline -BaselineSha256 $report.baseline_sha256 -Result (Join-Path $work 'evidence/independent-cleanup.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Independent complete Root restoration failed.' }
+
+      - name: Retain bounded public-certificate and native-window receipts without private keys
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $retain=@'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ.get('CA_OBSERVATION_WORK','__absent__'))
+          names=['contracts.txt','preparation.txt','native.txt','fixture/fixture.json',
+                 'evidence/qualification.json','evidence/baseline.json','evidence/independent-cleanup.json']
+          for i,mode in enumerate(('inventory','add','remove','inventory')):
+              names += [f'evidence/{i}-{mode}.json',f'evidence/{i}-{mode}.json.started.json',
+                        f'evidence/{i}.out.txt',f'evidence/{i}.err.txt']
+          used=display=0
+          for name in names:
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'}));continue
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or getattr(before,'st_file_attributes',0)&1024 or before.st_size>2*1024**2:
+                  raise ValueError('Refuse nonordinary or excessive evidence.')
+              raw=path.read_bytes();after=path.lstat()
+              if (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns) or len(raw)!=before.st_size:
+                  raise ValueError('Evidence changed while reading.')
+              used+=len(raw)
+              if used>8*1024**2:raise ValueError('Evidence read bound exceeded.')
+              if name.endswith('.json'):
+                  if len(raw)>1024**2:raise ValueError('Keep complete bounded JSON.')
+                  json.loads(raw);text=raw.decode('utf-8')
+              else:text=raw[-32768:].decode('utf-8','replace')
+              display+=len(text.encode('utf-8'))
+              if display>6*1024**2:raise ValueError('Evidence display bound exceeded.')
+              print(json.dumps({'source_commit':os.environ['PRODUCT_SHA'],'workflow_commit':os.environ['GITHUB_SHA'],
+                  'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'text':text}))
+          '@
+          $retain | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded diagnostic evidence retention failed.' }
