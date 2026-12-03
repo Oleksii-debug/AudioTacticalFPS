@@ -56,7 +56,8 @@ def _configure_method(store):
     configure = next(node for node in dialog.body if isinstance(node, ast.FunctionDef) and node.name == 'configure')
     # Use the real module's imports; the extracted native callback retains its
     # actual globals when a new adapter is registered.
-    namespace = dict(vars(api_connections), controller=SimpleNamespace(store=store))
+    namespace = dict(vars(api_connections), controller=SimpleNamespace(store=store),
+                     t=api_connections.dialog_translator(None, api_connections.UK))
     exec(compile(ast.fix_missing_locations(ast.Module(body=[configure], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['configure']
 

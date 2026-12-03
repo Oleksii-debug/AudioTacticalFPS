@@ -74,6 +74,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --no-deps .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip check
@@ -539,6 +541,7 @@ jobs:
             'tests/reader/test_narration_text.py',
             'tests/ui/test_audio_studio.py',
             'tests/ui/test_api_connections.py',
+            'tests/ui/test_api_connections_locale.py',
             'tests/e2e/test_provider_gateway.py',
             'tests/e2e/test_provider_transport_boundaries.py',
             'tests/e2e/test_audio_cli.py',
@@ -595,6 +598,10 @@ jobs:
             'tests/storage/test_backup_schema_identity.py',
             'tests/storage/test_academic_migration.py',
             'tests/research/test_academic_library.py',
+            'tests/research/test_academic_editions.py',
+            'tests/storage/test_academic_edition_backup.py',
+            'tests/storage/test_res11_bibliographic_edition_compat.py',
+            'tests/ui/test_res11_academic_edition.py',
             'tests/research/test_csl_author_boundaries.py',
             'tests/citations/test_csl.py',
             'tests/citations/test_custom_csl.py',
@@ -1324,6 +1331,10 @@ jobs:
                             'tests/citations/test_custom_csl.py',
                             'tests/citations/test_documents.py',
                             'tests/citations/test_bibliography_workbench.py',
+                            'tests/research/test_academic_editions.py',
+                            'tests/storage/test_academic_edition_backup.py',
+                            'tests/storage/test_res11_bibliographic_edition_compat.py',
+                            'tests/ui/test_res11_academic_edition.py',
                             'tests/citations/test_custom_workbench.py',
                             'tests/citations/test_csl_contexts.py',
                             'tests/ui/test_citation_styles_jobs.py',
@@ -1378,6 +1389,7 @@ jobs:
                             'tests/audio/test_book_batch.py',
                             'tests/e2e/test_google_translation_gateway.py',
                             'tests/ui/test_translation_dialog.py',
+                            'tests/ui/test_api_connections_locale.py',
                             'tests/test_delivery_contract.py',
                             'tests/ui/test_export_destination_approval.py',
                             'tests/citations/test_regeneration.py',
@@ -1685,6 +1697,7 @@ jobs:
           mkdir -p portable-shared-results
           git rev-parse HEAD > portable-shared-results/tested-commit.txt
           python -m pip install '.[test,sync]'
+          python -m pip install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt
           python -m pip check
           python -m pip list --format=json > portable-shared-results/installed-packages.json
           python -m compileall -q src tests scripts
@@ -1820,6 +1833,10 @@ jobs:
             tests/reader/test_export_reconciliation.py \
             tests/reader/test_export_publication_boundary.py \
             tests/ui/test_academic_actions.py \
+            tests/research/test_academic_editions.py \
+            tests/storage/test_academic_edition_backup.py \
+            tests/storage/test_res11_bibliographic_edition_compat.py \
+            tests/ui/test_res11_academic_edition.py \
             tests/ui/test_academic_library_dialog.py \
             tests/ui/test_catalog_tools_dialog.py \
             tests/ui/test_reading_desk_actions.py \
@@ -1889,6 +1906,7 @@ jobs:
             tests/e2e/test_google_translation_gateway.py \
             tests/assistant/test_translation.py \
             tests/ui/test_translation_dialog.py \
+            tests/ui/test_api_connections_locale.py \
             tests/packaging/test_ci_check.py \
             tests/packaging/test_local_audio_setup.py \
             tests/packaging/test_local_piper_setup.py \
