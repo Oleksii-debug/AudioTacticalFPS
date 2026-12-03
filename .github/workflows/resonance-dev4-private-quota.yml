@@ -1,0 +1,109 @@
+name: Diagnose anonymous dev4 API refusal
+on:
+  push:
+    branches: [resonance/dev4-private-quota-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-dev4-private-quota.yml
+permissions:
+  contents: read
+concurrency:
+  group: resonance-dev4-private-quota-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  observe-anonymous-status:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Exact data-only reader and existing complete private-boundary contracts
+        shell: bash
+        run: |
+          python -I -B - <<'PY'
+          import ast,importlib.util,os,pathlib,subprocess,sys,unittest
+          root = pathlib.Path.cwd().resolve(strict=True)
+          commit = os.environ['GITHUB_SHA']
+          assert subprocess.check_output(['git','--no-replace-objects','rev-parse','HEAD'],text=True).strip() == commit
+          subprocess.check_call(['git','--no-replace-objects','diff','--exit-code','HEAD','--'])
+          for name in ('scripts/inspect_dev4_native_failure.py','scripts/materialize_supplied_asr_inputs.py',
+                       'scripts/publish_owner_draft.py','scripts/inspect_dev4_owner_metadata.py',
+                       'tests/packaging/test_owner_draft_delivery.py','tests/packaging/test_supplied_asr_owner_inputs.py',
+                       'tests/packaging/test_dev4_metadata_inspection.py','tests/packaging/test_dev4_failure_reader.py'):
+              path = root/'carr-library'/name
+              raw = path.read_bytes()
+              assert raw == subprocess.check_output(['git','--no-replace-objects','show',commit+':carr-library/'+name])
+              ast.parse(raw,filename=name,feature_version=(3,11))
+              compile(raw,name,'exec',dont_inherit=True)
+          for index,(name,count) in enumerate((
+                  ('test_owner_draft_delivery.py',13),('test_supplied_asr_owner_inputs.py',8),
+                  ('test_dev4_metadata_inspection.py',8),('test_dev4_failure_reader.py',5))):
+              path = root/'carr-library/tests/packaging'/name
+              spec = importlib.util.spec_from_file_location('dev4_failure_boundary_'+str(index),path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases() == count
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and not result.skipped and result.testsRun == count
+          print('PASS: exact reader and all34 private-boundary contracts before access.')
+          PY
+      - name: Observe only fixed anonymous response status and numeric rate headers
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          python -I -B - <<'PY'
+          import http.client, json, re, ssl, sys, time
+          FIELDS = {
+              "rate_limit": "X-RateLimit-Limit",
+              "rate_remaining": "X-RateLimit-Remaining",
+              "rate_reset_epoch": "X-RateLimit-Reset",
+              "retry_after_seconds": "Retry-After",
+          }
+          def bounded_integer(value):
+              return int(value) if type(value) is str and re.fullmatch(r"[0-9]{1,12}", value) else None
+          def observed(status, headers):
+              if type(status) is not int or not 100 <= status <= 599:
+                  raise ValueError("invalid_status")
+              return {"schema": 1, "status": "ANONYMOUS_RESPONSE_OBSERVED", "http_status": status,
+                      **{key: bounded_integer(headers.get(name)) for key, name in FIELDS.items()}}
+          assert bounded_integer("0") == 0 and bounded_integer("12345") == 12345
+          for value in ("private-canary", "-1", "1.2", " 1", "1\n", "9"*13, None, True):
+              assert bounded_integer(value) is None
+          example = observed(403, {"X-RateLimit-Remaining": "0", "Authorization": "private-canary",
+                                  "Set-Cookie": "private-canary", "Location": "https://private.invalid/?sig=private-canary"})
+          assert "private-canary" not in json.dumps(example) and example["rate_remaining"] == 0
+          context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+          context.load_default_certs()
+          connection = http.client.HTTPSConnection("api.github.com", timeout=30, context=context)
+          try:
+              # No token, response body, redirect, download or asset execution is used.
+              connection.request("GET", "/repos/Oleksii-debug/AudioTacticalFPS/releases/468405417",
+                                 headers={"Accept":"application/vnd.github+json",
+                                          "User-Agent":"Resonance-private-guard-diagnostic",
+                                          "X-GitHub-Api-Version":"2022-11-28"})
+              response = connection.getresponse()
+              report = observed(response.status, response.headers)
+              report["observed_epoch"] = int(time.time())
+              report["private_body_read"] = False
+              report["payload_execution"] = "NOT_RUN"
+              print(json.dumps(report, sort_keys=True))
+          except Exception as error:
+              kind = type(error).__name__
+              print(json.dumps({"status":"ANONYMOUS_OBSERVATION_FAILED",
+                                "error_type":kind if kind in {"OSError","TimeoutError","HTTPException","SSLError"} else "Exception"},
+                               sort_keys=True), file=sys.stderr)
+              raise SystemExit(1) from None
+          finally:
+              connection.close()
+          PY
