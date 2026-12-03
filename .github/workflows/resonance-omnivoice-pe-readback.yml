@@ -1,0 +1,38 @@
+name: RES-02 read exact original OmniVoice PE failure
+
+on:
+  push:
+    branches: ['resonance/omnivoice-pe-readback-20261203']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-omnivoice-pe-readback-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  read-original:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Read the fixed original failed PE archive without executing it
+        timeout-minutes: 4
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 carr-library/scripts/collect_original_omnivoice_pe.py
+      - name: Preserve exact original PE JSON observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: original-omnivoice-pe-${{ github.run_id }}
+          path: ${{ runner.temp }}/original-omnivoice-pe-diagnostics
+          if-no-files-found: error
+          retention-days: 14
