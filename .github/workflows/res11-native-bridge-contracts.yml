@@ -1,0 +1,86 @@
+name: RES-11 native bridge portable input and ownership contracts
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - verification/res11-native-bridge-contracts-20261203
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PIP_NO_INDEX: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  portable:
+    name: Ubuntu / all 13 portable native bridge contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve exact source bytes before checkout
+        run: git config --global core.autocrlf false
+      - name: Check out the verification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: verification
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the exact native receiver contracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a8d6142c24745eeebd299548ad8d0e859efd3d61
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Create a fresh standard-library-only interpreter
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+          import venv
+          if sys.version_info[:3] != (3, 11, 18):
+              raise SystemExit('The portable interpreter differs from its explicit pin.')
+          root = Path(os.environ['RUNNER_TEMP']) / 'native-bridge-portable-runtime'
+          if root.exists():
+              raise SystemExit('The portable runtime directory must be fresh.')
+          venv.EnvBuilder(with_pip=False, system_site_packages=False).create(root)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('NATIVE_BRIDGE_PORTABLE_PYTHON=' + str(root / 'bin/python') + '\n')
+          PY
+      - name: Require the complete thirteen-method portable gate
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$NATIVE_BRIDGE_PORTABLE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_native_bridge_contracts.py \
+            --source "$GITHUB_WORKSPACE/source" \
+            --evidence "$RUNNER_TEMP/native-bridge-portable-evidence" \
+            --control-commit "$GITHUB_SHA"
+      - name: Preserve the original portable log and exact source verdict
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-bridge-portable-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-bridge-portable-evidence
+          if-no-files-found: error
+          retention-days: 14
