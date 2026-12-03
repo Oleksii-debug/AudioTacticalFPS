@@ -96,7 +96,7 @@ class InitializerContracts(unittest.TestCase):
             streams.extend((options["stdin_file"], options["stdout"], options["stderr"]))
             argv_rows.append(tuple(argv))
             return process
-        binary = self.engines._binary(Path(sys.executable))
+        binary = self.engines._binary(Path(sys.executable).resolve(strict=True))
         self.assertIsInstance(binary, Path)
         command = [binary, "-I", "-S", "-B", "-u", "-c", code]
         error, output = None, None
