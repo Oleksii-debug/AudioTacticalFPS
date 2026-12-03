@@ -49,6 +49,19 @@ When asked to read or quote exact text, copy the user-selected passage character
 for character. Preserve Unicode code points, case, punctuation, spaces (including
 repeated spaces) and newlines; never translate or transliterate it. Cyrillic Т is
 not Latin T. JSON escaping is permitted only when decoded text is identical.
+For user-supplied literal narration, select the original passage instead of
+typing it again. In audio.plan with input_kind="narration", use text_source
+instead of text: {"after":"exact unique prefix","before":"exact unique suffix"}.
+The application copies the original substring between those two anchors.
+Each anchor must occur exactly once in the instruction. Copy the anchors
+exactly, including any boundary spaces or newlines that are outside the passage.
+For an instruction containing [passage] followed by a newline, the passage,
+then a newline and [/passage], use this reference (example markers only):
+Complete literal source reference example: {"schema":"carr-assistant-plan/1","summary":"Editable narration","steps":[{"tool":"audio.plan","arguments":{"text_source":{"after":"[passage]\\n","before":"\\n[/passage]"},"input_kind":"narration"}}]}
+Use the actual instruction's unique boundaries, never the example markers.
+Do not include text or script alongside text_source. No trimming or Unicode
+normalization occurs. Use ordinary text for newly composed narration, or when
+the requested passage has no two unambiguous nonempty boundary anchors.
 If the passage is ambiguous, ask for clarification. The arguments.script
 alternative is a typed production project object, not script text; omit
 input_kind when using that object. For audio.effects only, script is script text.
@@ -119,7 +132,9 @@ If the requested operation is only an editable draft and no voice is selected,
 return audio.plan now; a later Studio voice choice is not missing input.
 The user must review the returned plan separately before execution.
 Before returning literal narration, check input_kind is exactly "narration"
-(not "text") and decoded arguments.text equals the selected passage exactly.
+(not "text"). Prefer text_source with exact unique anchors for supplied text.
+The substring between those anchors must be precisely the selected passage.
+If ordinary text is necessary, its decoded value must equal that passage exactly.
 Return only the JSON object with all three keys: schema, summary, steps.
 USER INSTRUCTION JSON:
 """
@@ -227,7 +242,55 @@ def _proposal_text(output, *, expected_model=None):
     return value
 
 
-def parse_local_proposal(value, scope):
+def _resolve_narration_sources(document, instruction, scope):
+    """Resolve explicit local source references without rewriting model prose."""
+    steps = document['steps']
+    if type(steps) is not list or not 1 <= len(steps) <= scope.max_steps:
+        raise ValueError('The plan is empty or exceeds the selected step budget.')
+    expanded_characters = 0
+    for step in steps:
+        if type(step) is not dict or type(step.get('arguments')) is not dict:
+            continue  # The unchanged Plan validator rejects malformed steps.
+        arguments = step['arguments']
+        if 'text_source' not in arguments:
+            continue
+        if (step.get('tool') != 'audio.plan'
+                or arguments.get('input_kind') != 'narration'
+                or 'text' in arguments or 'script' in arguments):
+            raise ValueError('A source reference requires only editable literal narration.')
+        if instruction is None:
+            raise ValueError('A source reference requires the caller\'s original instruction.')
+        text(instruction, 'local model instruction', maximum=64 * 1024)
+        reference = arguments['text_source']
+        if type(reference) is not dict or set(reference) != {'after', 'before'}:
+            raise ValueError('A narration source requires exactly two boundary anchors.')
+        anchors = []
+        for name in ('after', 'before'):
+            anchor = text(reference[name], 'narration boundary anchor', maximum=4096)
+            start = instruction.find(anchor)
+            if start < 0 or start != instruction.rfind(anchor):
+                raise ValueError('A narration boundary must identify one exact source position.')
+            anchors.append((start, len(anchor)))
+        first = anchors[0][0] + anchors[0][1]
+        last = anchors[1][0]
+        if first >= last:
+            raise ValueError('Narration boundaries must enclose a nonempty ordered passage.')
+        expanded_characters += last - first
+        if expanded_characters > MAX_LOCAL_PROPOSAL_CHARS:
+            raise ValueError('The expanded local plan exceeds its resource budget.')
+        literal = text(instruction[first:last], 'literal narration', maximum=64 * 1024)
+        step['arguments'] = {key: value for key, value in arguments.items()
+                             if key != 'text_source'}
+        step['arguments']['text'] = literal
+    if expanded_characters:
+        # A compact reference is not permission to expand the existing JSON budget.
+        serialized = json.dumps(document, ensure_ascii=False, allow_nan=False)
+        if len(serialized) > MAX_LOCAL_PROPOSAL_CHARS:
+            raise ValueError('The expanded local plan exceeds its resource budget.')
+    return document
+
+
+def parse_local_proposal(value, scope, *, instruction=None):
     if not isinstance(scope, Scope):
         raise TypeError('A caller-selected assistant scope is required.')
     text(value, 'local model proposal', maximum=MAX_LOCAL_PROPOSAL_CHARS)
@@ -243,6 +306,7 @@ def parse_local_proposal(value, scope):
     if document['steps'] == []:
         summary = text(document['summary'], 'clarification', maximum=16384)
         raise PlanNeedsInput('Review the local model clarification: ' + summary)
+    document = _resolve_narration_sources(document, instruction, scope)
     return Plan.from_dict(document, scope=scope)
 
 
@@ -317,7 +381,7 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     before_review()
     value = _proposal_text(output, expected_model=profile.model)
     before_review()
-    plan = parse_local_proposal(value, scope)
+    plan = parse_local_proposal(value, scope, instruction=instruction)
     before_review()
     plan = service.review(plan, cancelled=cancelled)
     before_review()
