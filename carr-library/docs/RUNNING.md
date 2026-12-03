@@ -34,13 +34,15 @@ whether Python is included.
 
 After installation, open `ResearchLibrary.cmd`.
 For Ukrainian narration, first open or create your library in the application,
-then open **SetupUkrainianVoices.cmd** in the program folder. It shows the saved
+then choose **Tools → Set up Ukrainian voices**. You can also open
+**SetupUkrainianVoices.cmd** in the program folder. It shows the saved
 library and local-use terms before asking for **YES** or **ТАК**. After the
 roughly 95 MiB download, it registers Lada, Mykyta and Tetiana automatically.
 Refresh the reading window's voices or reopen the application, then choose a
 Ukrainian voice. Existing voice selections remain unchanged. See
 **UKRAINIAN_VOICES.txt** for the precise model limitations and license notices.
- The terminal stays visible if
+
+The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
