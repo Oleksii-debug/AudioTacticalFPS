@@ -4,11 +4,14 @@ This namespace is separate from assistant tool plans. Archived approvals retain
 their original library/profile/ledger bindings; loading a backup never rebinds
 remote permission. Pure validators are shared with complete backup/restore.
 """
+from collections import OrderedDict
 from contextlib import ExitStack, contextmanager
 from datetime import datetime
 from hashlib import sha256
 import os
 from pathlib import Path, PureWindowsPath
+from threading import Lock
+from types import BuiltinFunctionType, FunctionType
 from ..backup_files import optional_present
 import re
 
@@ -118,6 +121,153 @@ def profile_splitter(provider):
 
 
 
+# Cache only immutable Qwen derivations, never jobs, receipts or validation verdicts.
+# The byte weight conservatively includes Unicode storage and per-part overhead.
+_QWEN_PLAN_ENTRIES = 4
+_QWEN_PLAN_BYTES = 8 * 1024 * 1024
+_QWEN_PLANS = OrderedDict()
+_QWEN_PLANS_BYTES = 0
+_QWEN_PLANS_LOCK = Lock()
+
+
+def _plain_plan_value(value):
+    if type(value) in (str, int, bool, type(None)):
+        return True
+    if type(value) in (list, tuple):
+        return all(_plain_plan_value(item) for item in value)
+    if type(value) is dict:
+        return all(type(key) is str and _plain_plan_value(item)
+                   for key, item in value.items())
+    return False
+
+
+def _plan_default_identity(value):
+    if value is dict:
+        return 'builtin-type', dict  # dataclasses.asdict(dict_factory=dict)
+    if type(value) in (str, int, bool, type(None)):
+        return type(value), value
+    if type(value) is tuple:
+        items = tuple(_plan_default_identity(item) for item in value)
+        if all(item is not None for item in items):
+            return tuple, items
+    return None
+
+
+def _plan_function_identity(function):
+    # Replaced functions invalidate the derivation. Mutable closures/defaults
+    # take the uncached path instead of becoming hidden cache dependencies.
+    if not isinstance(function, (FunctionType, BuiltinFunctionType, type)):
+        return None
+    closure = getattr(function, '__closure__', None)
+    # Frozen dataclass __init__ captures only the built-in object type.
+    if closure and any(cell.cell_contents is not object for cell in closure):
+        return None
+    positional = getattr(function, '__defaults__', None) or ()
+    keywords = getattr(function, '__kwdefaults__', None) or {}
+    if type(positional) is not tuple or type(keywords) is not dict:
+        return None
+    defaults = tuple(_plan_default_identity(item) for item in positional)
+    if (any(item is None for item in defaults)
+            or any(type(name) is not str or _plan_default_identity(item) is None
+                   for name, item in keywords.items())):
+        return None
+    named = tuple((name, _plan_default_identity(item))
+                  for name, item in sorted(keywords.items()))
+    return function, getattr(function, '__code__', None), defaults, named
+
+
+def _qwen_plan_key(value, profile, glossary):
+    from .. import providers
+    from . import translation_structure as structure
+    if profile.provider == QWEN3_TRANSLATION_PROVIDER:
+        from . import translation_qwen3 as adapter
+        request_type = providers.Qwen3TranslationRequest
+        request_wire = providers._qwen3_translation_wire
+    elif profile.provider == QWEN_TRANSLATION_PROVIDER:
+        from . import translation_qwen as adapter
+        request_type = providers.QwenTranslationRequest
+        request_wire = providers._qwen_translation_wire
+    else:
+        return None
+    inputs = {name: value[name] for name in (
+        'source_text', 'structure', 'profile', 'source_language', 'target_language')}
+    inputs['glossary'] = glossary
+    settings = {name: getattr(adapter, name) for name in (
+        'ADAPTER', 'MODEL', 'PROTOCOL', 'MAX_PROMPT_TOKENS',
+        'MAX_OUTPUT_TOKENS', 'CONTEXT_TOKENS', 'MAX_RESPONSE',
+        '_SYSTEM', '_NAMES', '_RESPONSE_FIELDS')}
+    if type(adapter._CONTROL) is not type(_HEX):
+        return None
+    settings['control_pattern'] = (adapter._CONTROL.pattern, adapter._CONTROL.flags)
+    settings['provider_ids'] = (providers.QWEN_TRANSLATION_PROVIDER,
+                               providers.QWEN3_TRANSLATION_PROVIDER)
+    if not _plain_plan_value(inputs) or not _plain_plan_value(settings):
+        return None
+    functions = (
+        adapter.messages, adapter.rendered_prompt, adapter.wire, adapter.split_text,
+        adapter._json, translation_request, providers.translation_request,
+        ProviderProfile, providers.ProviderProfile,
+        request_type, request_type.__init__, request_type.__post_init__,
+        request_type.fingerprint, request_wire, providers._digest, providers._json,
+        providers.asdict, providers.sha256, providers.json.dumps,
+        ProviderProfile.fingerprint.fget, ProviderProfile.from_dict.__func__,
+        job_parts, profile_splitter, split_text, structure.parts_and_mask,
+        structure.section_parts, canonical)
+    identities = tuple(_plan_function_identity(function) for function in functions)
+    if any(identity is None for identity in identities):
+        return None
+    key = canonical(inputs), canonical(settings), identities
+    return key if 4 * (len(key[0]) + len(key[1])) <= _QWEN_PLAN_BYTES else None
+
+
+def _build_qwen_plan(value, profile, glossary):
+    parts, mask = job_parts(value)
+    hashes = tuple(
+        translation_request(profile, part, value['source_language'],
+                            value['target_language'], glossary=glossary).fingerprint(profile)
+        if remote else None for part, remote in zip(parts, mask))
+    return tuple(parts), tuple(mask), hashes
+
+
+def _qwen_plan(value, profile, glossary):
+    global _QWEN_PLANS_BYTES
+    key = _qwen_plan_key(value, profile, glossary)
+    if key is not None:
+        with _QWEN_PLANS_LOCK:
+            cached = _QWEN_PLANS.get(key)
+            if cached is not None:
+                _QWEN_PLANS.move_to_end(key)
+                return cached[0]
+        # Derive from this immutable key's private copy, not a caller-owned
+        # structure/profile dictionary that could change during construction.
+        snapshot = decode_state_json(key[0].encode('utf-8'))
+        result = _build_qwen_plan(snapshot, ProviderProfile.from_dict(snapshot['profile']), glossary)
+        if (not len(result[0]) == len(result[1]) == len(result[2])
+                or any(type(part) is not str for part in result[0])
+                or any(type(remote) is not bool for remote in result[1])
+                or any(item is not None and (type(item) is not str or not _HEX.fullmatch(item))
+                       for item in result[2])):
+            return result
+        weight = (4096 + 4 * (len(key[0]) + len(key[1]) + sum(map(len, result[0])))
+                  + 256 * len(result[0]) + 64 * sum(result[1]))
+        # A concurrent protocol replacement cannot populate an older key.
+        if weight <= _QWEN_PLAN_BYTES and _qwen_plan_key(value, profile, glossary) == key:
+            with _QWEN_PLANS_LOCK:
+                previous = _QWEN_PLANS.pop(key, None)
+                if previous is not None:
+                    _QWEN_PLANS_BYTES -= previous[1]
+                while _QWEN_PLANS and (
+                        len(_QWEN_PLANS) >= _QWEN_PLAN_ENTRIES
+                        or _QWEN_PLANS_BYTES + weight > _QWEN_PLAN_BYTES):
+                    _, old = _QWEN_PLANS.popitem(last=False)
+                    _QWEN_PLANS_BYTES -= old[1]
+                if _QWEN_PLAN_ENTRIES > 0:
+                    _QWEN_PLANS[key] = result, weight
+                    _QWEN_PLANS_BYTES += weight
+        return result
+    return _build_qwen_plan(value, profile, glossary)
+
+
 def _hash(value):
     if not isinstance(value, str) or not _HEX.fullmatch(value):
         raise ValueError('Invalid translation content hash.')
@@ -177,7 +327,9 @@ def validate_translation_job(value, *, identity=None):
     if structured:
         from .translation_structure import validate_structure
         validate_structure(value['structure'], value['source_text'])
-    parts, mask = job_parts(value)
+    qwen = value['schema'] in (QWEN_SCHEMA, QWEN3_SCHEMA)
+    if not qwen:
+        parts, mask = job_parts(value)
     if value['source_sha256'] != text_hash(value['source_text']):
         raise ValueError('The immutable translation source failed its hash check.')
     _hash(value['language_catalog_sha256'])
@@ -194,12 +346,17 @@ def validate_translation_job(value, *, identity=None):
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
         raise ValueError('Basic v2 does not support an Advanced glossary.')
-    requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)
-                for part, remote in zip(parts, mask) if remote]
+    if qwen:
+        parts, mask, part_hashes = _qwen_plan(value, profile, glossary)
+        request_hashes = tuple(item for item in part_hashes if item is not None)
+    else:
+        requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)
+                    for part, remote in zip(parts, mask) if remote]
+        request_hashes = tuple(request.fingerprint(profile) for request in requests)
     approval = approval_from_dict(value['approval'])
     if (approval.job_id != value['id'] or approval.profile_fingerprint != profile.fingerprint
-            or approval.request_hashes != tuple(request.fingerprint(profile) for request in requests)
-            or approval.max_calls != len(requests) or approval.currency != 'USD'
+            or approval.request_hashes != request_hashes
+            or approval.max_calls != len(request_hashes) or approval.currency != 'USD'
             or approval.mode != ('LOCAL_ONLY' if local else 'APPROVED_REMOTE')
             or approval.allow_loopback is not local or local and approval.budget_micros != 0):
         raise ValueError('Translation approval does not match the exact profile, source, languages and call count.')
@@ -226,10 +383,11 @@ def validate_translation_job(value, *, identity=None):
         if output_size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
         if mask[index]:
-            expected = translation_request(profile, parts[index], value['source_language'],
-                                           value['target_language'], glossary=glossary)
+            expected_hash = (part_hashes[index] if qwen else translation_request(
+                profile, parts[index], value['source_language'],
+                value['target_language'], glossary=glossary).fingerprint(profile))
             if (not translated.strip() or row['operation_id'] != value['id'] + '_' + str(index)
-                    or row['request_hash'] != expected.fingerprint(profile)):
+                    or row['request_hash'] != expected_hash):
                 raise ValueError('A translation receipt does not match its approved request.')
             _hash(row['response_sha256'])
             language_pattern = _ADVANCED_LANGUAGE if advanced or local else _LANGUAGE

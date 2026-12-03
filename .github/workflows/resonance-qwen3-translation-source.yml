@@ -56,7 +56,7 @@ jobs:
           tree = "1480979e6d5319e521cb95226ae1b3bfe5e9ee73"
           expected = {
               "carr-library/src/carr_library/providers.py": "7cfb937e936f6d1273c9ebc04a45fc95f6f7def2",
-              "carr-library/src/carr_library/assistant/translation_state.py": "60e04d407e306ad4884cbc80c068574a6cd999c8",
+              "carr-library/src/carr_library/assistant/translation_state.py": "2a99052305002e91bb831bc14b3eb39bb32f9395",
               "carr-library/src/carr_library/assistant/translation.py": "9b422bb28e2ebece69ba916fba2727f3897f2353",
               "carr-library/src/carr_library/ui/api_connections.py": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
               "carr-library/src/carr_library/ui/api_connection_labels.py": "7967860e9ce44ba47ff0da56763bf253c2c938f7",
@@ -67,7 +67,8 @@ jobs:
               "carr-library/tests/packaging/test_ci_check.py": "74937cbfc9faa011810ce6a2ef55b49c2e488032",
               "carr-library/src/carr_library/assistant/translation_qwen3.py": "d8d6ae195d47445b8fa03823c036d9d475e7a06e",
               "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "2e0690db32491274b269568db541aa9e4e9df528",
-              "carr-library/tests/assistant/test_res09_local_header_budget.py": "297fd09bf01c84b4bf16160970dfb52d1d5044ba"
+              "carr-library/tests/assistant/test_res09_local_header_budget.py": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+              "carr-library/tests/assistant/test_translation_plan_cache.py": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70"
           }
           frozen = {
               "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
@@ -119,7 +120,7 @@ jobs:
       - name: Require all complete offline provider, translation and UI modules
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_provider_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_llm_response_admission.py tests/assistant/test_local_llm.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_translation_structure.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py tests/test_translation_cli.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_dialog.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_setup.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_ci_check.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object qwen3-source-results/offline-contracts.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_llm_response_admission.py tests/assistant/test_local_llm.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_translation_structure.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py tests/test_translation_cli.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_dialog.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_setup.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_ci_check.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object qwen3-source-results/offline-contracts.txt
           if ($LASTEXITCODE -ne 0) { throw 'Complete offline translation contracts failed.' }
       - name: Require both exact Qwen adapters and existing local translation routes
         timeout-minutes: 8
@@ -141,6 +142,7 @@ jobs:
           assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == before["qualification_commit"]
           required_counts = {
               "tests/assistant/test_res09_local_header_budget.py": 27,
+              "tests/assistant/test_translation_plan_cache.py": 89,
               "tests/e2e/test_res06_local_llm_wait.py": 31,
               "tests/e2e/test_provider_gateway.py": 18,
               "tests/e2e/test_provider_transport_boundaries.py": 12,
