@@ -46,7 +46,7 @@ PINS = {
 CHECKED = ("src", "bootstrap", "packaging", "scripts", "tests", "pyproject.toml")
 VERDICT = re.compile(
     r"^(PASS|FAIL): (tests/[^\s:]+\.py): junit_passed=(\d+), failed=(\d+), "
-    r"skipped=(\d+), pytest_exit=(-?\d+)\r?$", re.MULTILINE)
+    r"skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=\d+\.\d{2}\r?$", re.MULTILINE)
 MAX_LOG = 16 * 1024**2
 
 

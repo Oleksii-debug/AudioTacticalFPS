@@ -76,7 +76,7 @@ The actual strict suite runner retains its own unchanged invocation policy.
 The baseline child is bounded at 180 seconds; each complete fixed phase is
 bounded at 600 seconds. The workflow admits all three results independently
 even if an earlier phase fails, then fails overall unless every required phase
-and all 11 portable receiver rejection contracts succeed. The job's 45-minute
+and all 13 portable receiver rejection contracts succeed. The job's 45-minute
 outer limit leaves room beyond the sum of its bounded source/dependency steps
 for original evidence collection.
 
@@ -96,7 +96,24 @@ not transferred to these new source identities. The portable contract fixtures
 only test receiver rejection and result parsing; their synthetic documents
 cannot establish an actual native product outcome.
 
-At preparation time, parsing, the 11 portable receiver contracts, the actual
-Windows baseline, and both fixed Windows module runs are all **NOT_RUN**.
+The original run [47094845597](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47094845597)
+remains **FAIL**. Its eleven original portable contracts passed; the actual
+Windows negative case reproduced the exact locked-byte PermissionError with
+both native owners held and the original exception preserved. Both fixed source
+processes exited zero and printed complete 8+11 passing cases. The receiver
+incorrectly rejected their existing `elapsed_seconds=0.97`-style suffix.
+
+The verification-only correction retains that exact suffix, including its
+two-decimal format and LF/CRLF line endings. It changes no source pin, product
+file, native lock, module count or failure/skip condition. Two new contract
+methods replay the four actual recorded verdict lines and reject missing or
+malformed timing fields. The original synthetic valid-line fixture is corrected
+to match the independently read A and B `ci_check.py` formatters.
+
+The corrected thirteen-method receiver, its repeated Windows sequence and
+local Python/YAML parsing remain **NOT_RUN** when this follow-up is prepared.
+The original raw job log and unmodified FAIL phase receipts are durably retained
+in evidence commit `36b0a28987f9061d91ba383ff1a87c99d674d7f1`; no old result is
+relabeled as successful.
 An installed schema update, signed publisher, program rollback, NVDA and
 application packaging remain outside this source comparison.

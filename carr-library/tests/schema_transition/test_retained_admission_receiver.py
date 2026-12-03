@@ -50,7 +50,7 @@ def baseline_xml(*, extra="", failure="failure", name=None):
 def fixed_log(*, newline="\n", passed=(8, 11), skip=(0, 0), suites=None):
     return "".join(
         "PASS: " + suite + ": junit_passed=" + str(count) +
-        ", failed=0, skipped=" + str(skipped) + ", pytest_exit=0" + newline
+        ", failed=0, skipped=" + str(skipped) + ", pytest_exit=0, elapsed_seconds=0.25" + newline
         for suite, count, skipped in zip(suites or receiver.SUITES, passed, skip)
     ).encode("ascii")
 
@@ -153,6 +153,37 @@ class ReceiverContracts(unittest.TestCase):
         for newline in ("\n", "\r\n"):
             result = receiver.validate_fixed(0, fixed_log(newline=newline))
             self.assertEqual(result["totals"], dict(modules=2, passed=19, failed=0, skipped=0))
+
+    def test_recorded_actual_windows_a_and_b_verdict_rows_are_accepted(self):
+        # Copied from job144212968251/run47094845597; these are log-parser
+        # fixtures, not a rerun or a replacement of that workflow's FAIL.
+        observed = (
+            (
+                "PASS: tests/security/test_schema_transition_admission_snapshot.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.97",
+                "PASS: tests/security/test_schema_transition_snapshot_mutex.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38",
+            ),
+            (
+                "PASS: tests/security/test_schema_transition_admission_snapshot.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.12",
+                "PASS: tests/security/test_schema_transition_snapshot_mutex.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42",
+            ),
+        )
+        for rows in observed:
+            for newline in ("\n", "\r\n"):
+                with self.subTest(rows=rows, newline=repr(newline)):
+                    result = receiver.validate_fixed(0, (newline.join(rows) + newline).encode("ascii"))
+                    self.assertEqual(result["status"], "PASS")
+                    self.assertEqual(result["totals"],
+                                     dict(modules=2, passed=19, failed=0, skipped=0))
+                    self.assertEqual([row["passed"] for row in result["module_results"]], [8, 11])
+
+    def test_missing_or_malformed_actual_elapsed_field_is_not_a_complete_verdict(self):
+        raw = fixed_log()
+        for replacement in (b"", b", elapsed_seconds=nan", b", elapsed_seconds=inf",
+                            b", elapsed_seconds=-1.00", b", elapsed_seconds=0.2",
+                            b", elapsed_seconds=0.25 trailing"):
+            changed = raw.replace(b", elapsed_seconds=0.25", replacement)
+            with self.subTest(replacement=replacement), self.assertRaises(AssertionError):
+                receiver.validate_fixed(0, changed)
 
     def test_partial_skipped_duplicate_or_nonzero_fixed_result_is_rejected(self):
         variants = (

@@ -681,5 +681,33 @@
     "application_build": "NOT_RUN",
     "application_install": "NOT_RUN",
     "installed_update": "NOT_RUN"
+  },
+  "followup": {
+    "original_control": "67db5d1dc4b79de5c62ffab5eb2d3d230d7244b0",
+    "original_run": 47094845597,
+    "original_job": 144212968251,
+    "original_overall": "FAIL",
+    "evidence_commit": "36b0a28987f9061d91ba383ff1a87c99d674d7f1",
+    "observed_baseline": "REPRODUCED",
+    "observed_fixed_processes": "Each exact unchanged source executed8+11 PASS and exit0; original receiver receipts remain FAIL.",
+    "defect": "The verifier omitted the existing ci_check elapsed_seconds suffix.",
+    "corrected_parser": "Require the exact current two-decimal elapsed_seconds suffix; preserve all module/count/exit/failure/skip requirements and Windows CRLF.",
+    "independent_formatter_blobs": {
+      "a": "10e8f3fe4e13550bbcfb3625ab55e83437fe9a54",
+      "b": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+    },
+    "unchanged": [
+      "product source",
+      "A/B source pins",
+      "native negative observation",
+      "workflow",
+      "all existing trigger filters",
+      "dependencies",
+      "19-case full-module acceptance"
+    ],
+    "portable_methods": 13,
+    "parsing": "NOT_RUN",
+    "corrected_execution": "NOT_RUN",
+    "publication": "NOT_RUN"
   }
 }
