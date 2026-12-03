@@ -172,6 +172,16 @@ class ClipEditor:
                     return index
         raise ValueError('The clip directive no longer matches its parsed chapter.')
 
+    def _duration_line(self, scene_index):
+        start, end = self.ranges[scene_index]
+        for row in range(start, end):
+            line = self.lines[row].strip()
+            if line.startswith('[') and line.endswith(']'):
+                parts = shlex.split(line[1:-1], posix=True)
+                if len(parts) == 2 and parts[0] == 'duration':
+                    return row
+        return None
+
     def _replace(self, edits):
         # Index edits are computed from one captured parse, never a refreshed UI
         # list index. Preserve every unrelated source line and its line ending.
@@ -391,9 +401,7 @@ class ClipEditor:
                         ending = _line_ending(self.lines[line])
                         edits.append((line, line + 1, [clip_directive(changed) + ending]))
                     if scene.minimum_duration < extent:
-                        start, end = self.ranges[index]
-                        line = next((row for row in range(start, end)
-                                     if self.lines[row].strip().startswith('[duration ')), None)
+                        line = self._duration_line(index)
                         directive = '[duration ' + str(extent) + ']'
                         edits.append((line, line + 1, [directive + _line_ending(self.lines[line])])
                                      if line is not None else self._append(index, directive))
@@ -430,9 +438,7 @@ class ClipEditor:
                 index, scene = self._scene(request['scene_id'])
                 seconds = number(request.get('minimum_duration'), 0.000001,
                                  MAX_CLIP_SECONDS, 'Chapter minimum duration')
-                start, end = self.ranges[index]
-                line = next((row for row in range(start, end)
-                             if self.lines[row].strip().startswith('[duration ')), None)
+                line = self._duration_line(index)
                 directive = '[duration ' + str(seconds) + ']'
                 edit = (line, line + 1, [directive + _line_ending(self.lines[line])]) if line is not None else self._append(index, directive)
                 updated, selected = self._replace([edit]), None
