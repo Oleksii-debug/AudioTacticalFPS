@@ -119,18 +119,30 @@ def _observation(raw, project, recording_id, *, cancelled):
     """Admit exact standard RTTM, including a successful empty speech result."""
     if len(raw) > MAX_RTTM_BYTES:
         raise ValueError('The native speaker output exceeds 16 MiB.')
-    try:
-        text = raw.decode('utf-8')
-    except UnicodeError as error:
-        raise ValueError('The native speaker output is not UTF-8.') from error
     rows, speakers = [], set()
-    for line in text.split('\n'):
+    offset = 0
+    while offset < len(raw):
         check_cancelled(cancelled)
-        line = line.rstrip('\r')
-        if not line.strip(' \t'):
-            continue
+        # Four UTF-8 bytes per character, plus an optional CRLF. Search a
+        # bounded row instead of decoding and splitting the entire output.
+        end = raw.find(b'\n', offset, offset + 4098)
+        terminated = end != -1
+        if not terminated:
+            end = len(raw)
+            if end - offset > 4096:
+                raise ValueError('Invalid bounded native RTTM row.')
+        chunk = raw[offset:end]
+        offset = end + 1
+        if terminated and chunk.endswith(b'\r'):
+            chunk = chunk[:-1]
+        try:
+            line = chunk.decode('utf-8')
+        except UnicodeError as error:
+            raise ValueError('The native speaker output is not UTF-8.') from error
         if len(line) > 1024 or any(c not in ' \t' and not c.isprintable() for c in line):
             raise ValueError('Invalid bounded native RTTM row.')
+        if not line.strip(' \t'):
+            continue
         fields = re.split(r'[ \t]+', line.strip(' \t'))
         if (len(fields) != 10 or fields[:3] != ['SPEAKER', recording_id, '1']
                 or fields[5:7] != ['<NA>', '<NA>'] or fields[8:] != ['<NA>', '<NA>']):
