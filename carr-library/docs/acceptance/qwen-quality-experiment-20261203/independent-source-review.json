@@ -1,0 +1,87 @@
+{
+  "schema": "res09-qwen-fixed-corpus-diagnostic-independent-review/1",
+  "result": "READ_ONLY_SOURCE_REVIEW_PASS",
+  "reviewer": "native_voice_verify",
+  "candidate_commit": "3a69a52cedea0b49f0d6e4c4ddefc44e909f8964",
+  "candidate_tree": "2c35fd08e2d5e19b3e61eb7f5f201d841e3cefa8",
+  "parent_checkpoint": "59615d462b4ae5e9868ac9ab6af54e26657a5267",
+  "diagnostic_original_parent": "33c37e5f616f68550333f452ea51e7f672fa4af9",
+  "files": [
+    {
+      "path": "carr-library/scripts/res09_qwen_quality_experiment.py",
+      "blob": "b954d471d3ca9a52427ee31b97a61611729dad3b",
+      "bytes": 28427,
+      "sha256": "5be9bc5ed03af0894bd982bf7034d3423882f568a43c4715e5eedb2179aaa279"
+    },
+    {
+      "path": "carr-library/scripts/check_res09_qwen_quality_experiment.py",
+      "blob": "3df5d6dd3652e3759b5ea7f0378d7cbca62cfca6",
+      "bytes": 9322,
+      "sha256": "444b254855fa913685e3b7f6f181792bd0a7eef538e609375b50d4cdbc8a4b7a"
+    },
+    {
+      "path": ".github/workflows/res09-qwen-quality-experiment.yml",
+      "blob": "09ee86f629dfcbccf2e71feab67e082ffc41ed4a",
+      "bytes": 5509,
+      "sha256": "76906ccadf578b64f23e15675db4350f9162dc3f30071ab4e23ca70ab802d873"
+    },
+    {
+      "path": "carr-library/docs/acceptance/qwen-quality-experiment-20261203/README.md",
+      "blob": "be571338d26e1e8b60fc8c07d696de188ced3159",
+      "bytes": 3986,
+      "sha256": "0cba492bcd02dcfa35e2ebd3c526c9383f09e00819078bbbd678903a57aca16f"
+    }
+  ],
+  "product_commit": "9a3829501a6dfa1d56daaabd8598fb49fe120f52",
+  "product_tree": "3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce",
+  "owner_sha256": "24efdd1a89ad4ed96a4956c5b233dbae713fb1e9ebc663f72c619df99e04cfbf",
+  "reviewed_source_boundaries": [
+    "Actual DirectTransport GET/POST signatures and numeric-loopback translation routes match the diagnostic calls",
+    "Current adapter and original owner hashes exactly match their diagnostic pins",
+    "The diagnostic preserves the real current splitter and source-data framing",
+    "All 26 selected pairs and three arms are fixed before model acquisition; controls are previously observed",
+    "Arm A keeps the exact original request; B changes exactly four numeric settings; C changes only the system prompt",
+    "Every response retains exact prompt, complete EOS, bounded token counts, effective numeric sampler settings and exact source-identifier checks",
+    "Failed response contracts retain original request/response bytes and cannot yield an accepted derivative; no automatic retry or repair",
+    "Native assets retain original byte/hash pins and native files are inventoried before and after; both source checkouts are rechecked",
+    "Exact child startup log proves the selected numeric-loopback port bind before model discovery; child liveness remains required",
+    "Existing server process-session owner and cleanup are reused; no OS egress-sandbox claim"
+  ],
+  "primary_native_source": {
+    "repository": "ggml-org/llama.cpp",
+    "tag": "b6000",
+    "resolved_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "paths": [
+      "tools/server/server.cpp",
+      "common/common.h",
+      "common/sampling.cpp",
+      "CMakeLists.txt"
+    ],
+    "confirmed": [
+      "Effective generation setting JSON keys",
+      "Default sampler order and canonical string names",
+      "Inactive defaults and repeat_last_n=64",
+      "Successful bind/listen-before-marker lifecycle"
+    ]
+  },
+  "finding_closed": {
+    "kind": "SOURCE_REVIEW_LAUNCH_PARITY",
+    "before_controller": "02d850fb77b0a8581901b4ce00a04b6908b1d19e",
+    "detail": "The experiment had omitted the original owner launch's LD_LIBRARY_PATH=binary.parent assignment for relocated native shared libraries.",
+    "correction": "The child environment wrapper preserves source_environment and that exact native-library path. Four assertions/setup lines added to the existing real-source test.",
+    "exact_reversal_to_before": true,
+    "observed_native_failure": false
+  },
+  "execution": {
+    "source_contracts": "NOT_RUN_BY_REVIEWER",
+    "authored_source_cases": 15,
+    "native_diagnostic": "NOT_RUN_BY_REVIEWER",
+    "models": "NOT_RUN_BY_REVIEWER",
+    "workflow_trigger": "NONE_BY_REVIEWER"
+  },
+  "limits": [
+    "This is a source review, not native execution acceptance.",
+    "A complete 78-observation run remains NOT_QUALITY_REVIEWED until independent row-level assessment.",
+    "The source-host diagnostic does not qualify an installed Windows app, a TranslationService job, or a final delivery."
+  ]
+}
