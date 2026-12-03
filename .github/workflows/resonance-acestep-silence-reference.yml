@@ -1,0 +1,128 @@
+name: ACE passive original silence reference
+on:
+  push:
+    branches: ['resonance/acestep-silence-reference-170266-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-acestep-silence-reference-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  passive-reference:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HELPER_BLOB: 93b374510fe07c2ed0e2da9f3c5d57e7149db49b
+      REFERENCE_BLOB: 3ca860615f7bda8ad03981450c59ee7572510065
+    steps:
+      - name: Preserve exact checked-out bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Bind the exact original failed observation and passive-only source
+        timeout-minutes: 1
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,platform,struct,subprocess,sys
+          root=pathlib.Path.cwd().resolve(strict=True)
+          base='17026623a190cbe0f4fb8dcda0f34974343f0b83'
+          helper='.github/scripts/inspect_acestep_silence_latent.py'
+          reference='.github/scripts/acestep-latent-observed-reference.json'
+          workflow='.github/workflows/resonance-acestep-silence-reference.yml'
+          if sys.platform!='linux' or sys.version_info[:3]!=(3,11,18) or struct.calcsize('P')!=8:
+              raise SystemExit('Use the declared ordinary Linux x64 control interpreter.')
+          def git(*arguments):
+              return subprocess.check_output(['git','-C',str(root),*arguments],timeout=10,text=True).strip()
+          if git('rev-parse','HEAD')!=os.environ['GITHUB_SHA'] or git('status','--porcelain','--untracked-files=all'):
+              raise SystemExit('The complete diagnostic source must be exact and clean.')
+          subprocess.run(['git','-C',str(root),'merge-base','--is-ancestor',base,'HEAD'],check=True,timeout=10)
+          if set(git('diff','--name-only',base,'HEAD','--').splitlines())!={helper,reference,workflow}:
+              raise SystemExit('Only the three reviewed passive diagnostic additions are admitted.')
+          for path,expected in ((helper,os.environ['HELPER_BLOB']),(reference,os.environ['REFERENCE_BLOB']),
+                 ('carr-library/packaging/acestep-cpu-inputs.json','a8f2676d9368fabef8f0d921cc4f8ea2815104a7'),
+                 ('carr-library/src/carr_library/audio/music.py','496b1c9e248684cccdb6005349bb46be7578bdb7')):
+              raw=(root/path).read_bytes()
+              actual=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+              if actual!=expected or git('ls-tree','HEAD','--',path).split()[0]!='100644':
+                  raise SystemExit('An original or diagnostic source identity changed: '+path)
+          raw=(root/reference).read_bytes()
+          if len(raw)!=64466 or hashlib.sha256(raw).hexdigest()!='09467ed8f3a13ac6e17d59f47520082f8d312893f216204f0337eff2ae1f3e88':
+              raise SystemExit('The complete actual five-stage receipt changed.')
+          compile((root/helper).read_bytes(),str(root/helper),'exec',dont_inherit=True,optimize=sys.flags.optimize)
+          work=pathlib.Path(os.environ['RUNNER_TEMP'])/'resonance-acestep-silence-reference'
+          if work.exists() or work.is_symlink():
+              raise SystemExit('Use a new owned text observation directory.')
+          work.mkdir()
+          report={'status':'SOURCE_BOUND','diagnostic_commit':os.environ['GITHUB_SHA'],
+                  'diagnostic_tree':git('rev-parse','HEAD^{tree}'),'base':base,
+                  'original_native_status':'FAIL','new_inference':'NOT_RUN',
+                  'interpreter':platform.python_version(),'third_party_packages':'NONE_REQUIRED'}
+          (work/'source-binding.json').write_bytes((json.dumps(report,sort_keys=True,indent=2)+'\n').encode('ascii'))
+          with pathlib.Path(os.environ['GITHUB_ENV']).open('a',encoding='utf-8') as stream:
+              stream.write('ACE_SILENCE_WORK='+str(work)+'\n')
+          print(json.dumps(report,sort_keys=True))
+          PY
+      - name: Require all twenty-two passive parser and real-byte contracts before acquisition
+        timeout-minutes: 1
+        run: |
+          python -I -B -X utf8 .github/scripts/inspect_acestep_silence_latent.py \
+            --checkout "$GITHUB_WORKSPACE" --output "$ACE_SILENCE_WORK" --self-test
+          git diff --exit-code --quiet HEAD --
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Read only the original pinned 3.84 MB silence storage and compare recorded statistics
+        timeout-minutes: 3
+        run: |
+          python -I -B -X utf8 .github/scripts/inspect_acestep_silence_latent.py \
+            --checkout "$GITHUB_WORKSPACE" --output "$ACE_SILENCE_WORK"
+          git diff --exit-code --quiet HEAD --
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Retain bounded complete text without publishing model bytes
+        if: always()
+        timeout-minutes: 1
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,stat
+          name=os.environ.get('ACE_SILENCE_WORK')
+          if not name:
+              print('No admitted passive work directory exists; no observation is claimed.')
+              raise SystemExit(0)
+          root=pathlib.Path(name)
+          total=0
+          def identity(row):
+              return (row.st_dev,row.st_ino,row.st_size,row.st_mtime_ns,row.st_ctime_ns)
+          for name in ('source-binding.json','source-contracts.json','silence-reference.json'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'file':name,'status':'ABSENT'},sort_keys=True))
+                  continue
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or before.st_size>512*1024:
+                  raise SystemExit('Refuse a nonordinary or oversized passive text receipt.')
+              fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+              with os.fdopen(fd,'rb') as stream:
+                  opened=os.fstat(stream.fileno())
+                  raw=stream.read(512*1024+1)
+                  after=os.fstat(stream.fileno())
+              if not (identity(before)==identity(opened)==identity(after)==identity(path.lstat())) or len(raw)!=before.st_size:
+                  raise SystemExit('A passive text receipt changed while held.')
+              total+=len(raw)
+              if total>1024**2:
+                  raise SystemExit('Complete passive text exceeds its cumulative bound.')
+              text=raw.decode('ascii')
+              json.loads(text)
+              print(json.dumps({'file':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                                'content':text},ensure_ascii=True,sort_keys=True))
+          PY
