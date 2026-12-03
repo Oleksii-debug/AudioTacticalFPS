@@ -1,16 +1,20 @@
 {
   "schema": "res09-hplt-runtime-receiver-audit/1",
   "scope": "Static immutable source/trigger and runtime-evidence review; no model qualification",
-  "observed_utc": "2026-12-03 12:31:43 UTC",
-  "control_parent": "3845d6c3426b76c2aca92e54f23b6e3ac7ae145f",
+  "observed_utc": "2026-12-03 13:40:21 UTC",
+  "control_parent": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
   "product": {
-    "commit": "272a99082b3487ef4a8724b039acf0cc98dbda85",
-    "tree": "38c4234264cd866e89f638db5a6137bdbd88509c",
+    "commit": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+    "tree": "e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76",
     "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
   "branch": "verification/res09-hplt-runtime-20261203",
-  "branch_api": "404_NOT_FOUND",
+  "branch_api": {
+    "ref": "refs/heads/verification/res09-hplt-runtime-20261203",
+    "sha": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+    "required_update": "expected-head fast-forward only after review"
+  },
   "open_pull_requests": [],
   "branch_only": true,
   "inherited_workflow_count": 63,
@@ -817,7 +821,7 @@
   "matching_new_push": [
     ".github/workflows/res09-hplt-runtime.yml"
   ],
-  "new_workflow_sha256": "a3f217518c206b1671987dd4afeeb9270fd02b0969bd4f37f549076d04140c9d",
+  "new_workflow_sha256": "67a7fd9996c00a49f9d79c8487fe7b50180ae3862599a90b9da6b8fe5fb5f323",
   "new_driver_sha256": "639ede7c8d2b270276de80508bfdba870619046f569267a638bb28077897ec5a",
   "new_contracts_sha256": "dcc255a6ed3782d300f4d57b917d41f0cb585dcc95d139aad406a6587cffb937",
   "step_order": [
@@ -844,7 +848,7 @@
       "revalidates_same_job_source_receipt": true
     }
   ],
-  "source_gate_driver_blob": "f61e2e26f0e23bdd32d2cbc681a5741e7e38bd17",
+  "source_gate_driver_blob": "48b45f153f68d6184c6a252cec829c6d5b80ddbf",
   "strict_runner_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a",
   "runtime": {
     "python": "CPython3.11.18 x64",
@@ -912,5 +916,34 @@
     "inference80": "NOT_RUN",
     "language_quality": "NOT_REVIEWED"
   },
-  "publication": "UNREFERENCED_CANDIDATE_ONLY; root must re-read absent branch/no PR and review exact control before first publication."
+  "publication": "UNREFERENCED_CONTROL_UPDATE; require expected branch dd4ec4e9dde3db27dff61e92b9b18077c776206f and no open PR immediately before publication.",
+  "source_gate_control": "04d16f669ef4beb424e9a0b96000ef10a22e1445",
+  "source_gate_driver_sha256": "4a0ff411840696a899d6fa6c5b32183bf722d57499785b1a5636fc8444d23679",
+  "prior_runtime": {
+    "control": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+    "product": "272a99082b3487ef4a8724b039acf0cc98dbda85",
+    "run": 47107993903,
+    "job": 144258805246,
+    "source_contracts": "28_PASS_0_FAIL_0_SKIP",
+    "control_contracts": "6_PASS_0_FAIL_0_SKIP",
+    "runtime": "FAIL_BEFORE_CONVERSION",
+    "error": "Only fixed numeric tensors and raw config bytes are allowed.",
+    "original_stderr_sha256": "ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4",
+    "evidence_commit": "c43b1a1e69f7e9d49b3192d3e6ccd260029be9cd"
+  },
+  "observed_format": {
+    "run": 47116681761,
+    "job": 144289428868,
+    "source": "63b315094cc91e81aecfcb0ecbd723c27f6fecfc",
+    "evidence_commit": "8822fe1299db5272e3a4fbf9e8120de50ce951b3",
+    "each_archive_members": 255,
+    "float32_tensors": 254,
+    "config_descr": "<i1",
+    "config_bytes": 1298,
+    "config_sha256": "bc5585b2e35df4df3db6dce53dcde1bdb66c2ea468fbabc6c4d254403b336ab6",
+    "terminal_nul_count": 1,
+    "array_load": "NOT_RUN",
+    "conversion": "NOT_RUN"
+  },
+  "correction": "Exact config <i1 spelling only; compare loaded NumPy |i1 while retaining raw header. Single NUL/tensor/finite/source/lock/corpus/budget/trigger rules unchanged."
 }

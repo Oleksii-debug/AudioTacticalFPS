@@ -1,6 +1,6 @@
 # Actual HPLT public corpus and independent holdout
 
-This receiver runs the fixed public HPLT directional pair through the real source application's translation path. Its exact product is **272a99082b3487ef4a8724b039acf0cc98dbda85**, full tree **38c4234264cd866e89f638db5a6137bdbd88509c**, application source tree **0b27803b2fce1f5b19f05d207a040ceb7c72d724**. The source-only control parent is3845d6c3426b76c2aca92e54f23b6e3ac7ae145f. Saved/default providers, Qwen and MADLAD identities and the frozen64 corpus remain unchanged.
+This receiver runs the fixed public HPLT directional pair through the real source application's translation path. Its exact product is **e132e4c99a66b2941668d6d960fcfe0a83be4fb6**, full tree **e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76**, application source tree **0b27803b2fce1f5b19f05d207a040ceb7c72d724**. The same-job source gate uses exact blob48b45f153f68d6184c6a252cec829c6d5b80ddbf from the observed-format source control04d16f669ef4beb424e9a0b96000ef10a22e1445. Saved/default providers, Qwen and MADLAD identities and the frozen64 corpus remain unchanged.
 
 ## Admission before any public model bytes
 
@@ -32,6 +32,27 @@ The six portable contracts exercise all80 raw-line retention and hashes, missing
 
 A successful mechanical result is SOURCE_RUNTIME_PATH_PASS only. Both linguistic_quality and holdout_quality stay NOT_REVIEWED. It establishes neither installed-runtime admission nor a ready translation product. Independent review must assess all80 actual outputs for meaning, Ukrainian language, preserved numbers/identifiers, omissions/additions and technical terminology before any profile can be called qualified.
 
-The only new receiver is a push to verification/res09-hplt-runtime-20261203. It has no PR, manual, create or workflow-run trigger. All63 inherited workflow blobs, including the source-only HPLT receiver, were checked against that exact branch; none matches. The branch API returned404 and the exact-head open-PR query was empty at the recorded audit time. Root must repeat those observations before publication. No ref was created by the candidate author.
+The only new receiver is a push to verification/res09-hplt-runtime-20261203. It has no PR, manual, create or workflow-run trigger. All63 inherited workflow blobs, including the source-only HPLT receiver, were checked against that exact branch; none matches. The existing branch was observed at dd4ec4e9dde3db27dff61e92b9b18077c776206f and the exact-head open-PR query was empty at the rebind audit time. Root must repeat those observations before publishing the reviewed fast-forward. No ref was created by the candidate author.
 
 At preparation, corrected-source28, controller6, actual weights, conversion and80-pair execution remain NOT_RUN/NOT_DOWNLOADED. No linguistic result is inferred from static review or from the original Linux28 source result.
+
+## Preserve the original conversion failure
+
+Actual dd4 run 47107993903 / job 144258805246 passed its own complete 28 source
+contracts and six controller contracts, then failed while inspecting the
+original NPZ config dtype. No conversion or translation completed. The
+original stderr, receipts and full primary log remain immutable evidence.
+
+Metadata-only run 47116681761 independently authenticated both whole NPZs and
+observed each config's `<i1` descriptor, 1298-byte payload and one terminal NUL.
+Evidence 8822fe1299db5272e3a4fbf9e8120de50ce951b3 preserves the original 510 member
+frames and full observation. This child selects the narrow e132 config-only
+signed-byte correction. It does not infer padding, alter a tensor type,
+change any model/tokenizer/runtime pin, edit a corpus item or transfer prior
+results.
+
+The executable runtime controller and its six contracts are byte-identical
+to dd4. Only the literal product/tree pins and shared source-gate pins change;
+the same 28+6 success conditions must precede acquisition again in this job.
+All 80 actual original pairs and independent quality decisions remain required.
+This candidate's source, conversion and inference results are NOT_RUN.
