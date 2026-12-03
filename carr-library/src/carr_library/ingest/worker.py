@@ -301,6 +301,11 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
         raise ValueError('Import request changed after this worker launch.')
     candidate = record.get('publication_candidate')
     if candidate is None:
+        # Staging can spill a catalog transaction before its candidate exists.
+        # The child is stopped; use the existing guarded writer open to recover
+        # its rollback journal before subsequent read-only catalog operations.
+        from ..application import LibraryApp
+        LibraryApp(root)
         return None
     if (record.get('attempt') != attempt or not isinstance(candidate, dict)
             or set(candidate) != {'attempt', 'revision', 'sha256', 'completed', 'manifest'}
