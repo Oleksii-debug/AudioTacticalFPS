@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   owner-audio-contracts:
-    name: Owner audio update and recovery source contracts
+    name: Owner setup, audio update and recovery source contracts
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Require complete retained-audio and owner transaction suites
+      - name: Require complete setup bootstrap, retained-audio and owner transaction suites
         run: |
           set -euo pipefail
           mkdir -p owner-audio-results
@@ -49,7 +49,7 @@ jobs:
           python -m pip install setuptools==84.2.1 wheel==0.48.0
           python -m pip install --no-build-isolation '.[test,trusted-client]'
           python -B -c "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text(encoding='utf-8'), filename=p) for p in ('scripts/windows_owner_local_update_smoke.py', 'scripts/windows_managed_update_smoke.py')]"
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_local_setup_runtime.py tests/security/test_owner_local_updates.py 2>&1 | tee owner-audio-results/contracts.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_local_setup_runtime.py tests/security/test_owner_local_updates.py tests/packaging/test_source_wheel.py 2>&1 | tee owner-audio-results/contracts.txt
       - name: Retain exact source-contract execution evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

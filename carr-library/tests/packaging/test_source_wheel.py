@@ -324,6 +324,93 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
                 assert archive.read(destination) == (project / source_name.removeprefix('carr-library/')).read_bytes()
             assert not excluded.intersection(archive.namelist())
 
+            # Both packages are explicitly declared in pyproject.toml. Their
+            # markers must survive the real wheel build: setup imports this
+            # admitted ZIP before there is an installed site-packages tree.
+            assert {'carr_library/storage/__init__.py',
+                    'carr_library/citations/__init__.py'} <= runtime_names
+
+        for entry in ('native', 'full-setup'):
+            _probe_setup_bootstrap_zip(project, wheels[0], entry)
+
+
+def _probe_setup_bootstrap_zip(project, wheel, entry):
+    """Exercise the real helper closure without source or installed fallback."""
+    original = sha256(wheel.read_bytes()).hexdigest()
+    probe = r'''
+import hashlib
+import importlib.util
+from pathlib import Path
+import sys
+
+project, wheel = (Path(value) for value in sys.argv[1:3])
+entry = sys.argv[3]
+assert sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode
+assert not any(name == 'carr_library' or name.startswith('carr_library.')
+               for name in sys.modules)
+
+def helper(name):
+    spec = importlib.util.spec_from_file_location(
+        '_bootstrap_' + name, project / 'packaging' / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+setup = helper('setup_local_native')
+if entry == 'full-setup':
+    process_type = helper('setup_local_install')._job_factory(wheel)
+    assert process_type.__module__ == 'carr_library.audio.windows_job'
+previous = list(sys.path)
+with setup._application_path(wheel):
+    attach = helper('add_native_runtime')
+    attach._check(lambda: False)
+    from carr_library.security.updates import UpdateCancelled
+    from carr_library.audio.windows_job import JobProcess
+    from carr_library.audio.capture_types import AudioCleanupPending
+    from carr_library.audio.cleanup import pending_cleanup
+    from carr_library.file_publication import publish_directory_no_replace
+
+    attempts = []
+    def cancelled():
+        attempts.append(True)
+        return True
+
+    output = project / 'must-not-publish'
+    try:
+        attach.attach_runtime(project / 'absent-bundle',
+                              project / 'absent-native-runtime', output,
+                              cancelled=cancelled)
+    except UpdateCancelled:
+        pass
+    else:
+        raise AssertionError('The real typed cancellation guard did not run.')
+    assert attempts == [True] and not output.exists()
+    assert attach.digest(wheel) == hashlib.sha256(wheel.read_bytes()).hexdigest()
+    required = {
+        'carr_library.storage', 'carr_library.storage.revisions',
+        'carr_library.storage.research_schema', 'carr_library.storage.academic_schema',
+        'carr_library.citations', 'carr_library.citations.anchors',
+        'carr_library.security.updates', 'carr_library.native_runtime',
+        'carr_library.audio.windows_job', 'carr_library.audio.cleanup',
+        'carr_library.file_publication',
+    }
+    imported = {name: module for name, module in sys.modules.items()
+                if name == 'carr_library' or name.startswith('carr_library.')}
+    assert required <= imported.keys()
+    assert all(getattr(module.__loader__, 'archive', None) == str(wheel)
+               for module in imported.values()), sorted(imported)
+assert sys.path == previous
+print('PASS: isolated admitted-wheel bootstrap, cancellation and ownership imports')
+'''
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-S', '-c', probe,
+         str(project), str(wheel), entry],
+        cwd=project, capture_output=True, text=True, encoding='utf-8',
+        timeout=30, check=False,
+    )
+    assert result.returncode == 0, (entry, result.stdout, result.stderr)
+    assert sha256(wheel.read_bytes()).hexdigest() == original
+
 
 def _git_blob_identity(raw):
     return sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
