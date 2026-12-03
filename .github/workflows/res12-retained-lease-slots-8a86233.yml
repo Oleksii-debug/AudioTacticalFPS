@@ -1,0 +1,57 @@
+name: RES12 bounded native lease slot qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-retained-lease-slots-8a86233.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8a8623366c44b1e65b653ee57f1e899067a5e459
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 8a8623366c44b1e65b653ee57f1e899067a5e459
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = 275f9c1ce3664e991970af50f067668b39069917
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_retained_lease_slots.py)" = e149eaeb0b3396e7da8949d92f3439f76f976c26
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_per_lease_release_race.py)" = 1806157bec613b6c1656f606d8fd29aebf0a404b
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Actual per-lease late replacement and bounded slot lifecycle
+        run: python -m pytest -ra -q tests/test_res12_per_lease_release_race.py tests/test_res12_retained_lease_slots.py
+      - name: Existing native resource, recovery and cancellation contracts
+        run: python -m pytest -ra -q tests/test_res12_broker_io_cleanup.py tests/test_res12_resource_boundaries.py tests/test_res12_persistent_admission_gate.py tests/test_res12_native_validation_cleanup.py
+      - name: Original V1 implementation late replacement negative control
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          git show 7df5f0b69d4d19f53dab67070d44e2bd42eaffcd:carr-library/src/carr_library/operations/broker.py > src/carr_library/operations/broker.py
+          status=0
+          python -m pytest -ra -q tests/test_res12_per_lease_release_race.py --junitxml=negative.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('negative.xml').getroot().findall('.//testcase')
+          assert len(cases) == 4, len(cases)
+          failed = [c for c in cases if c.find('failure') is not None]
+          assert len(failed) == 3, [c.attrib for c in failed]
+          assert all('late replacement was deleted by lease release' in c.find('failure').attrib.get('message','') for c in failed)
+          print('Baseline: three real per-lease pathname deletions; bounded sequential control remains passing.')
+          PY
