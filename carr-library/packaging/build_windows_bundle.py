@@ -845,7 +845,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd"):
+                     "SetupLocalAudio.cmd", "SetupOnThisPC.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -857,6 +857,18 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # Only first-party setup source and reviewed pins travel here. The owner
+        # acquires the helper wheel and C++ supplement directly on this PC.
+        install_setup = staged / "tools" / "install-setup"
+        (install_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_install.py", "local-install-helper.lock.json",
+                     "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py"):
+            shutil.copyfile(regular(HERE / name), install_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            install_setup / "native-runtime" / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_INSTALL_SETUP_UK.md"),
+                        staged / "LOCAL_INSTALL_SETUP_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
