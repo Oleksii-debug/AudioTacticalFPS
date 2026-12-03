@@ -21,8 +21,8 @@ from threading import Event
 from time import monotonic
 from types import SimpleNamespace
 
-PRODUCT_COMMIT = '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
-PRODUCT_TREE = '8c323afbca5249e9065c9db45b605db93c450c3b'
+PRODUCT_COMMIT = '6fffac9488b806f1e889b31e018329f4ae497736'
+PRODUCT_TREE = '4d920dd3f5137a07e6265ed3152fcb1c846d3bf4'
 PRODUCT_SOURCE = '40a55a68e9c79778dbc0ba639e64a004b87e3378'
 DIRECTIONS = ('en-uk', 'uk-en')
 MAX_INFERENCE_SECONDS = 7200

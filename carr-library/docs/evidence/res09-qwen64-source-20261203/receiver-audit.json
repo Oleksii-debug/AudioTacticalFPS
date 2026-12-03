@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "reviewed_utc": "2026-12-03T08:03:34.261Z",
+  "reviewed_utc": "2026-12-03T08:43:03.136Z",
   "repository": "Oleksii-debug/AudioTacticalFPS",
-  "source_commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
-  "source_tree": "8c323afbca5249e9065c9db45b605db93c450c3b",
+  "source_commit": "6fffac9488b806f1e889b31e018329f4ae497736",
+  "source_tree": "4d920dd3f5137a07e6265ed3152fcb1c846d3bf4",
   "proposed_branch": "verification/res09-qwen64-source-20261203",
-  "proposed_ref_observation": "404 NOT_FOUND",
+  "proposed_ref_observation": "Existing refs/heads/verification/res09-qwen64-source-20261203 at 37f403b3db1e51fbe186f643ebcc53228f43e776; reviewed fast-forward update only",
   "proposed_open_pull_requests": [],
   "inherited_workflows": [
     {
@@ -806,9 +806,9 @@
   "expected_automatic_workflows": [
     "RES-09 full public Qwen64 source runtime"
   ],
-  "boundary": "Only a fresh branch push is reviewed. Do not open a PR; inherited PR workflows are outside this source-only admission. No workflow/ref is published by this artifact.",
+  "boundary": "Only a push updating the existing reviewed source-only branch is admitted. Do not open a PR; inherited PR workflows are outside this admission. This candidate does not move a ref or start a run.",
   "reuse": {
-    "product_commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+    "product_commit": "6fffac9488b806f1e889b31e018329f4ae497736",
     "runtime_setup": "packaging/setup_local_model.py",
     "model": "Qwen/Qwen2.5-7B-Instruct-GGUF",
     "revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
@@ -817,7 +817,7 @@
     "corpus": "scripts/res09_quality_cases.py: unchanged32 cases per direction"
   },
   "validation": {
-    "static_review": "62 exact inherited workflow blobs and branch rules reused from the independent151 source audit; only verification/res02-nvda-source-* has a verification receiver, which does not match this fresh ref.",
+    "static_review": "The 62 exact inherited workflow blobs are unchanged from the independently reviewed151/37f audit. The existing receiver's event/branch rules are unchanged; only its selected product commit/tree changes. The product child changes one test decorator only.",
     "runtime": "NOT_RUN",
     "source_contracts": "NOT_RUN",
     "application_build_install": "NOT_RUN; prohibited in this lane",
@@ -874,5 +874,35 @@
       "blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
       "equal_to_live_38d14c5": true
     }
-  ]
+  ],
+  "application_source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+  "fixture_correction": {
+    "product_parent": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+    "product_commit": "6fffac9488b806f1e889b31e018329f4ae497736",
+    "product_tree": "4d920dd3f5137a07e6265ed3152fcb1c846d3bf4",
+    "application_source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+    "path": "carr-library/tests/packaging/test_local_model_setup.py",
+    "before_blob": "17d2af9adab7836ba7fefe932f2da089e5d8a012",
+    "after_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277",
+    "change": "Three short explicit pytest parameter IDs only; original health payloads, expected refusals and assertions unchanged.",
+    "prior_windows_failure": {
+      "run_id": 47045105402,
+      "job_id": 144042811815,
+      "source_commit": "aa0bd37b620d221e12865e6e549de98dba2e94d1",
+      "receipt_blob": "221c0e050211b0365fbd0488995a6aba9a17746f",
+      "receipt_file": "prior-windows-fixture-failure.json"
+    },
+    "source_contracts_after_correction": "NOT_RUN",
+    "model_inference_after_correction": "NOT_RUN"
+  },
+  "prior_full64_attempt": {
+    "run_id": 47065778926,
+    "control_commit": "37f403b3db1e51fbe186f643ebcc53228f43e776",
+    "product_commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+    "product_tree": "8c323afbca5249e9065c9db45b605db93c450c3b",
+    "observed_utc": "2026-12-03T08:43:03.136Z",
+    "status": "queued",
+    "conclusion": null,
+    "attribution": "This original run remains bound to37f and151; no result is relabeled as the corrected product."
+  }
 }

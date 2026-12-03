@@ -1,8 +1,8 @@
 # Full public Qwen64 source qualification
 
 This receiver uses the immutable composed product
-151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1, tree
-8c323afbca5249e9065c9db45b605db93c450c3b. Its setup, pinned model/runtime
+6fffac9488b806f1e889b31e018329f4ae497736, tree
+4d920dd3f5137a07e6265ed3152fcb1c846d3bf4. Its setup, pinned model/runtime
 inputs, provider, TranslationService, probe and unchanged corpus are byte-identical
 to live 38d14c5. No production module is modified here.
 
@@ -12,6 +12,32 @@ receiver invokes the already shipped full probe without --case: all 32 frozen
 cases in English→Ukrainian and all 32 in Ukrainian→English. It uses the real
 configured local provider, exact response parser, persisted receipts, interruption/
 reopen and structured export checks already implemented by that probe.
+
+## Windows fixture correction and retained first attempt
+
+The selected product is a direct child of 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1.
+Its only changed file is tests/packaging/test_local_model_setup.py: the three
+existing invalid-health payloads now have short explicit parameter IDs
+(loading-status, duplicate-status, oversize-health). The oversized response body,
+duplicate-key refusal and all original assertions remain unchanged. Application
+source tree 40a55a68e9c79778dbc0ba639e64a004b87e3378, setup/runtime/provider and
+the complete 64-case corpus are byte-identical to the original 151 selection.
+
+The actual earlier Windows setup run 47045105402, job 144042811815, on
+aa0bd37b620d221e12865e6e549de98dba2e94d1 reported 59 passed tests and 8 passed
+subtests, then one setup and one teardown error because the automatic oversized
+parameter ID made PYTEST_CURRENT_TEST exceed Windows' 32767-character limit.
+The [original failure receipt](prior-windows-fixture-failure.json) retains that
+exact source and artifact identity; it establishes a test-fixture failure and no
+native model result. The short IDs are adopted unchanged from blob
+9545eb4e94160ad83ca00bcc597aed4f50c7b277.
+
+The original full64 receiver control 37f403b3db1e51fbe186f643ebcc53228f43e776 selected 151 and created
+[run 47065778926](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47065778926).
+That run was still queued when this correction was prepared. Its identity and
+eventual results remain attributed to that original control/product pair.
+Corrected source contracts, model execution and linguistic review remain
+NOT_RUN/NOT_REVIEWED until an actual corrected run completes.
 
 ## Execution boundary
 
@@ -57,5 +83,6 @@ contracts run offline. There are no skip exemptions or selection filters.
 Source execution, real model execution and linguistic review are NOT_RUN at
 candidate creation while the executor is unavailable. Static review is not a
 substitute for a later actual run. The receiver-audit.json records the exact 62
-inherited workflow blobs and the fresh unique branch-only trigger. No ref or PR
-is created by this candidate.
+inherited workflow blobs and the unchanged branch-only trigger. The existing
+published 37f attempt is retained above; this correction candidate moves no ref
+and creates no PR.
