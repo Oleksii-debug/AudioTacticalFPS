@@ -6,6 +6,7 @@ After initial focus every application action uses native keyboard injection;
 application handlers, NVDA objects and speech functions are never substituted.
 Automated software input/output does not claim human listening, physical input,
 Braille, neural-model quality, or complete installed-platform acceptance.
+Optional --bundle binds the same scenario to the exact installed candidate.
 """
 from __future__ import annotations
 
@@ -50,9 +51,35 @@ def records(path, nonce):
 
 
 def run(args):
+    if args.bundle is None:
+        return run_scenario(args)
+    # Isolated Python deliberately cannot import checkout helper modules by
+    # name. Load the shared acceptance helper without changing sys.path.
+    import runpy
+    checkout = Path(__file__).resolve().parents[1]
+    helper_path = checkout / "scripts/installed_qualification.py"
+    checks = runpy.run_path(str(helper_path))
+    package, binding = checks["admit_installed"](args.bundle, args.expected_commit, checkout)
+    checks["installed_modules"](package, checkout)
+    from carr_library.native_runtime import activate_bundled_runtime
+    handle = activate_bundled_runtime()
+    if handle is None:
+        raise AssertionError("The installed NVDA probe requires its verified native runtime.")
+    try:
+        # Keep this owned DLL directory handle alive before importing wx and
+        # through all native UI work, teardown and final origin verification.
+        return run_scenario(args, installed=(checks, package, binding, checkout, helper_path))
+    finally:
+        handle.close()
+
+
+def run_scenario(args, *, installed=None):
     import wx
     from carr_library.application import LibraryApp
     from carr_library.ui.desktop_app import DesktopFrame
+    if installed is not None:
+        checks, package, binding, checkout, helper_path = installed
+        checks["installed_modules"](package, checkout)
 
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -74,6 +101,9 @@ def run(args):
                   observation="NVDA pre_speechQueued and gainFocus events",
                   manual_nvda="NOT_RUN", physical_keyboard="NOT_RUN", physical_audio="NOT_RUN",
                   braille="NOT_RUN", application_installation="NOT_RUN", checks=[])
+    if installed is not None:
+        report["installed_binding"] = binding
+        report["installed_qualification_sha256"] = sha256(helper_path)
     errors = []
     frame = None
     process = None
@@ -309,22 +339,47 @@ def run(args):
             except Exception:
                 errors.append('Desktop cleanup: ' + traceback.format_exc())
         imported = {}
-        source_root = Path(__file__).resolve().parents[1] / "src"
-        for name, module in tuple(sys.modules.items()):
-            path = getattr(module, "__file__", None)
-            if name.startswith("carr_library") and path and Path(path).suffix == ".py":
-                real = Path(path).resolve(strict=True)
-                if not real.is_relative_to(source_root):
-                    errors.append("A product import escaped the exact source checkout: " + name)
-                    relative = str(real)
-                else:
-                    relative = str(real.relative_to(source_root))
-                imported[name] = dict(path=relative, sha256=sha256(real))
+        if installed is None:
+            source_root = Path(__file__).resolve().parents[1] / "src"
+            for name, module in tuple(sys.modules.items()):
+                path = getattr(module, "__file__", None)
+                if name.startswith("carr_library") and path and Path(path).suffix == ".py":
+                    real = Path(path).resolve(strict=True)
+                    if not real.is_relative_to(source_root):
+                        errors.append("A product import escaped the exact source checkout: " + name)
+                        relative = str(real)
+                    else:
+                        relative = str(real.relative_to(source_root))
+                    imported[name] = dict(path=relative, sha256=sha256(real))
+        else:
+            try:
+                package_after, binding_after = checks["admit_installed"](
+                    args.bundle, args.expected_commit, checkout)
+                if package_after != package or binding_after != binding:
+                    raise AssertionError("The installed candidate changed during NVDA acceptance.")
+                if sha256(helper_path) != report["installed_qualification_sha256"]:
+                    raise AssertionError("The installed acceptance helper changed during the scenario.")
+                hashes = checks["installed_modules"](package, checkout, required=(
+                    "carr_library.application", "carr_library.native_runtime",
+                    "carr_library.ui.desktop_app", "carr_library.ui.workspace_shell",
+                    "carr_library.ui.reading_desk", "carr_library.ui.reading_shortcuts",
+                    "carr_library.reader.reading_desk", "carr_library.reader.reading_state"))
+                imported = {
+                    name: dict(path=str(Path(sys.modules[name].__file__).resolve(strict=True)
+                                        .relative_to(package.parent)), sha256=digest)
+                    for name, digest in hashes.items()
+                }
+                report["installed_module_record_and_source"] = "PASS"
+            except Exception:
+                errors.append("Installed candidate verification: " + traceback.format_exc())
+                report["installed_module_record_and_source"] = "FAIL"
         report["module_identities"] = imported
         report["errors"] = errors
         report["foreground_input_checks"] = input_checks
         report["observations_sha256"] = sha256(observation_path) if observation_path.exists() else None
         report["status"] = "PASS" if app_finished and not errors else "FAIL"
+        if installed is not None:
+            report["application_installation"] = report["status"]
         if report["status"] != "PASS":
             report["nvda_automated_speech_and_focus"] = "FAIL"
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -340,8 +395,12 @@ def main():
     parser.add_argument("--nvda-installer", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ui-language", choices=("en", "uk"), default="en")
-    parser.add_argument("--expected-commit")
+    parser.add_argument("--expected-commit", "--source-commit", dest="expected_commit")
+    parser.add_argument("--bundle", type=Path,
+                        help="Bind this scenario to the selected installed Windows bundle.")
     args = parser.parse_args()
+    if args.bundle is not None and not args.expected_commit:
+        parser.error("--bundle requires --expected-commit (or --source-commit).")
     if sys.platform != "win32":
         parser.exit(2, "NOT_RUN: actual Windows, native wx and portable NVDA are required.\n")
     return run(args)
