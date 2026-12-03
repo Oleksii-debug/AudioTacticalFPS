@@ -1,9 +1,15 @@
-"""Assemble the existing OCR desktop bundle and reproduce qualified private bytes.
+"""Assemble the OCR desktop bundle for local Windows installation.
 
-This orchestrates the existing builders. It publishes no runtime binaries.
-Use ``assemble`` on Windows for qualification, then use the uploaded first-party
-wheel with ``assemble --wheel`` locally. ``deliver`` requires the successful
-Windows receipt and compares every delivered file before calling create_delivery.
+Use ``assemble`` for Windows qualification, then ``assemble --wheel`` with its
+exact first-party wheel to recreate the package on the receiving computer.
+Install that local package with its ``Install.cmd``.
+
+This profile contains a local native supplement with no transfer clearance.
+``deliver`` verifies the qualified bytes and applies the shared transfer gate,
+which refuses archives containing that supplement. Use the existing core/full
+Windows delivery workflow for transferable packages; their native prerequisites
+are prepared on the receiving computer.
+
 The profile includes no semantic model, audio runtime or native EXE launcher.
 """
 import argparse
@@ -214,7 +220,7 @@ def main():
     build.add_argument("--work", required=True, type=Path)
     build.add_argument("--source-commit", required=True)
     build.add_argument("--wheel", type=Path, help="Exact first-party wheel from Windows qualification")
-    delivery = commands.add_parser("deliver")
+    delivery = commands.add_parser("deliver", help="Apply the transfer gate; native supplement archives are refused")
     delivery.add_argument("--bundle", required=True, type=Path)
     delivery.add_argument("--evidence", required=True, type=Path)
     delivery.add_argument("--source-commit", required=True)
