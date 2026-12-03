@@ -262,10 +262,8 @@ def read_json(path, *, limit=65536):
 def _sync_directory(path):
     if os.name == 'posix':
         descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
-        try:
+        with _close_stage_resource(descriptor, label='Audio directory descriptor', close=os.close):
             os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
 
 
 def _json_bytes(value):
@@ -800,7 +798,7 @@ def project_lock(root, *, lock_name='.render.lock'):
     if path.is_symlink():
         raise ValueError('Unsafe render lock.')
     descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
-    try:
+    with _close_stage_resource(descriptor, label='Project lock descriptor', close=os.close):
         info = os.fstat(descriptor)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or getattr(info, 'st_file_attributes', 0) & 0x400:
             raise ValueError('Render lock must be a regular, unlinked local file.')
@@ -817,8 +815,6 @@ def project_lock(root, *, lock_name='.render.lock'):
         except OSError as exc:
             raise RuntimeError('Another render is already using this project. Try again when it finishes.') from exc
         yield root
-    finally:
-        os.close(descriptor)
 
 
 class ChunkCache:
