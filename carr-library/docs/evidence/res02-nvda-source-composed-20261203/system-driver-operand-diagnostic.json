@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "status": "DIAGNOSTIC_ONLY_EXECUTION_PENDING",
+  "parent_commit": "7e8f5db3482782a8aa417d6541c8133639e155ba",
+  "original": {
+    "run": 47113473929,
+    "job": 144278105881,
+    "evidence_commit": "2e0bcf6dca6082bbe2cd614c673c24c6e700c10d",
+    "log_blob": "fcb2154a47161edb9489eae8ca2a53d4b84a83ee",
+    "failure": "The actual system-driver image differs from its owned service.",
+    "unobserved_operands": "Original Win32_SystemDriver count and PathName/state records were not printed; no cause is inferred.",
+    "current_host_kernel_checks": "4 actual zero exits with settled owners; explicit target OS remains NOT_QUALIFIED"
+  },
+  "correction": {
+    "scope": "Only separate and observe the existing row-count and exact resolved-image refusal guards.",
+    "comparison": "UNCHANGED case-sensitive -cne; no normalization, retry, alternate device, default route, trust change or acceptance relaxation.",
+    "order": "The count guard still precedes Resolve-VbCableImage; resolution happens once only when there is exactly one row.",
+    "diagnostic": {
+      "stream": "Write-Host information/host stream; never an ownership return value.",
+      "prefix": "VBCABLE_SYSTEM_DRIVER_OBSERVATION",
+      "maximum_rows": 4,
+      "maximum_utf16_units_per_string": 1024,
+      "maximum_complete_utf8_line_bytes_including_newline": 65536,
+      "fields": [
+        "original_row_count",
+        "reported_rows[].raw_path_name",
+        "reported_rows[].native_state",
+        "omitted_rows",
+        "expected_service_image",
+        "resolved_system_driver_image"
+      ],
+      "overflow": "Explicit omission marker and exact original length; no truncated value is treated as an identity.",
+      "first_error": "Original ownership-refusal exception survives formatting/output errors; secondary error is attached in Data."
+    },
+    "staging_signing": "All full staging and four /kp checks unchanged.",
+    "cleanup": "All ownership and refusal rules unchanged.",
+    "source_contracts": "Existing 135 Python and18 PowerShell contract files/workflow remain byte-identical."
+  },
+  "qualification": {
+    "source_parse": "NOT_RUN",
+    "source_contracts": "NOT_RUN",
+    "native_observation": "NOT_RUN",
+    "driver_ownership": "NOT_QUALIFIED",
+    "wasapi": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  }
+}

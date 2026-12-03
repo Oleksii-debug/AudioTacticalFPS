@@ -436,6 +436,43 @@ function Get-VbCablePackageEvidence([string]$PublishedInf) {
         version = [string]$packages[0].Version; original_inf = $original
         published_file = $published; files = $files }
 }
+function New-VbCableSystemDriverMismatch([object[]]$Rows, [string]$Expected, $Observed, [string]$Stage) {
+    $failure = [Management.Automation.RuntimeException]::new('The actual system-driver image differs from its owned service.')
+    try {
+        $bounded = {
+            param($Value)
+            if ($null -eq $Value) { return $null }
+            $text = [string]$Value
+            if ($text.Length -gt 1024) {
+                return [ordered]@{ status = 'NOT_PRINTED_OVER_DIAGNOSTIC_BOUND'; utf16_units = $text.Length }
+            }
+            $text
+        }
+        $reported = @()
+        foreach ($row in @($Rows | Select-Object -First 4)) {
+            $reported += [ordered]@{ raw_path_name = (& $bounded $row.PathName)
+                native_state = (& $bounded $row.State) }
+        }
+        $observation = [ordered]@{
+            schema = 1; status = 'OBSERVED_BEFORE_REFUSAL'; comparison = $Stage
+            original_row_count = $Rows.Count; reported_rows = $reported
+            omitted_rows = [Math]::Max(0, $Rows.Count - $reported.Count)
+            expected_service_image = (& $bounded $Expected)
+            resolved_system_driver_image = (& $bounded $Observed)
+        }
+        $json = ConvertTo-Json -InputObject $observation -Depth 6 -Compress
+        $line = 'VBCABLE_SYSTEM_DRIVER_OBSERVATION ' + $json
+        if ([Text.Encoding]::UTF8.GetByteCount($line + [Environment]::NewLine) -gt 65536) {
+            throw 'The native mismatch diagnostic exceeds its output bound.'
+        }
+        # Information/host output cannot become a returned ownership record.
+        Write-Host $line
+    } catch {
+        # A diagnostic problem must not replace the original ownership refusal.
+        $failure.Data['VBCABLE_DIAGNOSTIC_ERROR'] = $_.Exception.ToString()
+    }
+    $failure
+}
 function Get-VbCableOwnership([string]$DeviceId, [switch]$AllowUnhealthy) {
     if ($DeviceId -cnotmatch '^ROOT\\[A-Z0-9_-]{1,128}\\[A-Z0-9_-]{1,128}$') {
         throw 'An exact native root-enumerated device identity is required.'
@@ -466,9 +503,12 @@ function Get-VbCableOwnership([string]$DeviceId, [switch]$AllowUnhealthy) {
         throw 'The service image and INF do not belong to the same actual DriverStore directory.'
     }
     $systemDriver = @(Get-CimInstance Win32_SystemDriver -Filter "Name = 'VBAudioVACMME'")
-    if ($systemDriver.Count -ne 1 -or
-        (Resolve-VbCableImage ([string]$systemDriver[0].PathName) $env:SystemRoot) -cne $image) {
-        throw 'The actual system-driver image differs from its owned service.'
+    if ($systemDriver.Count -ne 1) {
+        throw (New-VbCableSystemDriverMismatch -Rows $systemDriver -Expected $image -Observed $null -Stage 'ROW_COUNT')
+    }
+    $systemDriverImage = Resolve-VbCableImage ([string]$systemDriver[0].PathName) $env:SystemRoot
+    if ($systemDriverImage -cne $image) {
+        throw (New-VbCableSystemDriverMismatch -Rows $systemDriver -Expected $image -Observed $systemDriverImage -Stage 'RESOLVED_IMAGE')
     }
     if ($null -eq $native[0].ConfigManagerErrorCode) { throw 'The native device health code is missing.' }
     $errorCode = [int]$native[0].ConfigManagerErrorCode
