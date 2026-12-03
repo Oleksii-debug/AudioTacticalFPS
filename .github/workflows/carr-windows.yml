@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-windows.yml
   push:
-    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/final-product-20261203']
     paths:
       - carr-library/**
       - .github/workflows/carr-windows.yml
@@ -133,6 +133,7 @@ jobs:
             'tests/ui/test_audio_effect_editing.py',
             'tests/ui/test_audio_clips.py',
             'tests/reader/test_live_speech.py',
+            'tests/reader/test_res02_long_language_route.py',
             'tests/ui/test_live_reading.py',
             'tests/ui/test_media_overlay.py',
             'tests/reader/test_publication_state.py',
@@ -195,6 +196,7 @@ jobs:
             'tests/assistant/test_translation_structure.py',
             'tests/ui/test_translation_structure.py',
             'tests/test_translation_cli.py',
+            'tests/test_child_package_origin.py',
             'tests/storage/test_translation_structure_backup.py',
             'tests/test_open_existing_library.py',
             'tests/assistant/test_workflow_templates.py',
@@ -1186,6 +1188,7 @@ jobs:
                             'tests/audio/test_clips.py',
                             'tests/ui/test_audio_clips.py',
                             'tests/reader/test_live_speech.py',
+                            'tests/reader/test_res02_long_language_route.py',
                             'tests/ui/test_live_reading.py',
                             'tests/ui/test_media_overlay.py',
                             'tests/reader/test_publication_state.py',
@@ -1253,6 +1256,7 @@ jobs:
                             'tests/assistant/test_translation_structure.py',
                             'tests/ui/test_translation_structure.py',
                             'tests/test_translation_cli.py',
+                            'tests/test_child_package_origin.py',
                             'tests/storage/test_translation_structure_backup.py',
                             'tests/test_open_existing_library.py',
                             'tests/assistant/test_workflow_templates.py',
@@ -1655,6 +1659,7 @@ jobs:
             tests/audio/test_clip_render.py \
             tests/ui/test_audio_clips.py \
             tests/reader/test_live_speech.py \
+            tests/reader/test_res02_long_language_route.py \
             tests/ui/test_live_reading.py \
             tests/ui/test_media_overlay.py \
             tests/reader/test_publication_state.py \
@@ -1748,6 +1753,7 @@ jobs:
             tests/assistant/test_translation_structure.py \
             tests/ui/test_translation_structure.py \
             tests/test_translation_cli.py \
+            tests/test_child_package_origin.py \
             tests/storage/test_translation_structure_backup.py \
             tests/test_open_existing_library.py \
             tests/assistant/test_workflow_templates.py \
