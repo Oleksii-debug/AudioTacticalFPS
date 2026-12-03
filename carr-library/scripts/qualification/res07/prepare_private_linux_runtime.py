@@ -12,6 +12,8 @@ from packaging.utils import canonicalize_name, parse_wheel_filename
 from packaging.version import Version
 from carr_library.audio.capture_process import run_process
 from carr_library.audio.capture_types import AudioBudget
+from carr_library.audio.jobs import verified_reader, regular_file, file_identity
+from carr_library.audio.model_manifest import local_path, _digest_snapshot
 
 SOURCE = "da31db140372d516362a42b0d638c6a2b9514fd3"
 LIMIT = 1_400_000_000
@@ -307,10 +309,171 @@ def run_checked(arguments, environment, log=None):
         raise RuntimeError("Private staging command failed; inspect its retained log.")
     return result.stdout
 
+
+# This opt-in recovery is bound to the actual failed, privately owned checkpoint.
+# The ordinary fresh-root path and its original acquisition/peak checks stay intact.
+RESUME_WORK_MARKER_SHA256 = "9d663b7e7b9b8e551b059e48522d8f3f3b1ec6199fe55441d7ae782c5f100b4d"
+RESUME_RELEASE_ROWS_SHA256 = "958c71addbe04ca6b02277f71a05f325d11beb2c5086b6c5628391701e2a0346"
+
+def private_inventory(root):
+    root = local_path(root)
+    root_info = root.lstat()
+    if (not stat.S_ISDIR(root_info.st_mode) or root_info.st_uid != os.geteuid()
+            or stat.S_IMODE(root_info.st_mode) != 0o700):
+        raise ValueError("Resume requires the ordinary owned0700 private root.")
+    names, directories, total = set(), set(), 0
+    for directory, children, files in os.walk(root, followlinks=False):
+        current = Path(directory)
+        if current != root:
+            directories.add(current.relative_to(root).as_posix())
+        for name in children:
+            info = (current / name).lstat()
+            if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid()
+                    or info.st_dev != root_info.st_dev):
+                raise ValueError("Private recovery contains a linked, foreign or mounted directory.")
+        for name in files:
+            path = current / name
+            info = path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or info.st_uid != os.geteuid() or info.st_dev != root_info.st_dev):
+                raise ValueError("Private recovery contains a linked, foreign or special file.")
+            total += info.st_size
+            if total > LIMIT:
+                raise ValueError("Actual private recovery exceeds its1.4GB allowance.")
+            names.add(path.relative_to(root).as_posix())
+    return names, directories, total
+
+def admitted_bytes(path, maximum, expected=None):
+    path = local_path(path)
+    before = regular_file(path)
+    if (before.st_uid != os.geteuid() or before.st_nlink != 1
+            or before.st_size > maximum):
+        raise ValueError("Expected a bounded independent owned recovery input.")
+    with verified_reader(path, expected_identity=file_identity(before)) as stream:
+        raw = stream.read(maximum + 1)
+    if (len(raw) != before.st_size or len(raw) > maximum
+            or (expected is not None and hashlib.sha256(raw).hexdigest() != expected)):
+        raise ValueError("Private recovery input differs from its recorded identity.")
+    return raw
+
+def admit_prepared_resume(work, base, probe, shared, pins, ranks, version, constants):
+    names, directories, total = private_inventory(work)
+    expected_directories = {"acquisition", "wheels", "tmp", "companion",
+        "companion/provenance", "companion/models", "companion/models/small"}
+    if directories != expected_directories:
+        raise ValueError("Resume requires only the acquisition and prepared-model directories; no runtime yet.")
+    marker = json.loads(admitted_bytes(work / "OWNED-WORK.json", 65536,
+                                      RESUME_WORK_MARKER_SHA256))
+    if marker != dict(schema="private-linux-asr-work-v1", source_commit=SOURCE,
+            platform=sys.platform, python=version, base_prefix=str(base),
+            native_windows_execution="NOT_RUN"):
+        raise ValueError("Original work marker differs from this frozen source and actual host.")
+    failure_raw = admitted_bytes(work / "preparation-failure-inspection.json", 256 * 1024)
+    failure = json.loads(failure_raw)
+    if (failure.get("status") != "PREPARATION_FAILED_BEFORE_RUNTIME_COPY"
+            or failure.get("helper_commit") != "20f08956d87849850f798b58bfa9fffa25245281"
+            or failure.get("helper_sha256") != "de2b94d80f35c2ede480155d5d82d5f5b51897f055252adf729ad66518b4e3c9"
+            or failure.get("wheel_count") != 35
+            or failure.get("limit_bytes") != LIMIT or failure.get("reserve_bytes") != RESERVE
+            or failure.get("model_bytes") != MODEL_BYTES
+            or failure.get("model_zip_bytes") != MODEL_ZIP_BYTES):
+        raise ValueError("The original preserved failed acquisition differs.")
+    staged_raw = admitted_bytes(work / "model-staging-receipt.json", 65536)
+    staged = json.loads(staged_raw)
+    if (staged.get("schema") != "private-asr-model-staging-v1"
+            or staged.get("status") != "VERIFIED_MODEL_READY_ARCHIVE_RETIRED"
+            or staged.get("source_commit") != SOURCE
+            or staged.get("model_repository") != constants["MODEL_REPOSITORY"]
+            or staged.get("model_revision") != constants["MODEL_REVISION"]
+            or staged.get("model_files") != {name:list(row) for name,row in constants["MODEL_FILES"].items()}
+            or staged.get("model_bytes") != MODEL_BYTES
+            or staged.get("archive_owned_relative_path") != "model-input.zip"
+            or staged.get("archive_bytes") != MODEL_ZIP_BYTES
+            or staged.get("archive_sha256") != "a10a8baa1012f1aaa5bf96362f8e6f2072f4919aa975e88cbd77337ba15159c1"
+            or staged.get("archive_retired") is not True
+            or staged.get("reserve_bytes") != RESERVE or staged.get("limit_bytes") != LIMIT
+            or type(staged.get("measured_model_phase_peak_with_reserve")) is not int
+            or staged["measured_model_phase_peak_with_reserve"] > LIMIT):
+        raise ValueError("Expected the independently verified model-first phase and retired owned ZIP.")
+    before_model = total - MODEL_BYTES - len(staged_raw)
+    external = staged.get("external_input_metadata_bytes")
+    if (type(external) is not int or not 0 <= external <= 1024**2
+            or staged.get("work_bytes_before_model") != before_model
+            or staged["measured_model_phase_peak_with_reserve"] !=
+                before_model + MODEL_ZIP_BYTES + MODEL_BYTES + external + RESERVE):
+        raise ValueError("Model-first phase accounting differs from the actual retained inventory.")
+    expected_names = {"OWNED-WORK.json", "preparation-failure-inspection.json",
+        "model-staging-receipt.json", "companion/provenance/public_windows_asr_probe.py",
+        "companion/provenance/windows-semantic-cp311.lock"}
+    for relative, raw in (("public_windows_asr_probe.py",probe),
+                          ("windows-semantic-cp311.lock",shared)):
+        if admitted_bytes(work / "companion/provenance" / relative, 2 * 1024**2,
+                          hashlib.sha256(raw).hexdigest()) != raw:
+            raise ValueError("Frozen recovery provenance differs.")
+    retained = failure.get("wheels")
+    if not isinstance(retained,list) or len(retained) != 35:
+        raise ValueError("Expected the complete retained35-wheel acquisition.")
+    normalized = json.dumps(sorted(retained,key=lambda row:row["name"]),
+                            sort_keys=True,separators=(",",":")).encode()
+    if hashlib.sha256(normalized).hexdigest() != RESUME_RELEASE_ROWS_SHA256:
+        raise ValueError("The exact normalized retained35-release admission differs.")
+    # Revalidate authority through the unchanged official selector, without downloading wheels again.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        official = list(pool.map(select_wheel, [(n,v,ranks,version) for n,v in sorted(pins.items())]))
+    selected_by_name = {row["name"]:(row,raw) for row,raw in official}
+    rows, seen, metadata_bytes = [], set(), 0
+    for recorded in retained:
+        name = recorded.get("name")
+        if name not in pins or name in seen or recorded.get("version") != pins[name]:
+            raise ValueError("Retained recovery distribution identity differs.")
+        seen.add(name)
+        metadata_path = work / "acquisition" / (name + ".json")
+        raw = admitted_bytes(metadata_path, 4 * 1024**2, recorded["metadata_sha256"])
+        if len(raw) != recorded["metadata_bytes"]:
+            raise ValueError("Retained official metadata size differs.")
+        selected, current_metadata = selected_by_name[name]
+        if (raw != current_metadata
+                or set(recorded) != set(selected) | {"metadata_bytes","expanded_bytes"}
+                or any(recorded.get(key) != value for key,value in selected.items())):
+            raise ValueError("The retained wheel is not the original official compatible selection.")
+        wheel = work / "wheels" / selected["filename"]
+        checksum, size = _digest_snapshot(wheel, require_unlinked=True)
+        if checksum != selected["sha256"] or size != selected["bytes"]:
+            raise ValueError("Retained wheel bytes differ from the official admission.")
+        _header, expanded = wheel_metadata(wheel, selected)
+        if expanded != recorded["expanded_bytes"]:
+            raise ValueError("A retained wheel's measured expansion differs.")
+        expected_names.update({metadata_path.relative_to(work).as_posix(),
+                               wheel.relative_to(work).as_posix()})
+        metadata_bytes += len(raw)
+        rows.append(selected)
+    if seen != set(pins):
+        raise ValueError("The retained private closure is incomplete.")
+    for name,(size,expected) in constants["MODEL_FILES"].items():
+        relative = "companion/models/small/" + name
+        checksum, measured = _digest_snapshot(work / relative, require_unlinked=True)
+        if checksum != expected or measured != size:
+            raise ValueError("Prepared recovery model differs from an unchanged frozen pin.")
+        expected_names.add(relative)
+    if names != expected_names:
+        raise ValueError("Recovery contains additional/missing files or an unretired model archive.")
+    if (metadata_bytes != failure["metadata_bytes"]
+            or sum(row["bytes"] for row in rows) != failure["downloaded_wheel_bytes"]):
+        raise ValueError("Retained acquisition totals differ.")
+    return dict(rows=rows, metadata_bytes=metadata_bytes, initial_workspace_bytes=total,
+        expected_expanded_bytes=failure["expanded_wheel_bytes"],
+        model_phase_peak=staged["measured_model_phase_peak_with_reserve"],
+        original_failure_sha256=hashlib.sha256(failure_raw).hexdigest(),
+        model_staging_receipt_sha256=hashlib.sha256(staged_raw).hexdigest(),
+        normalized_release_rows_sha256=RESUME_RELEASE_ROWS_SHA256,
+        fresh_official_metadata_revalidated=True)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--work", required=True, type=Path, help="New private direct child of /home/agent or /tmp")
+    parser.add_argument("--resume-with-prepared-model", action="store_true",
+        help="Resume only the recorded owned acquisition after verified model staging and ZIP retirement")
     args = parser.parse_args()
     if (sys.platform != "linux" or sys.implementation.name != "cpython"
             or sys.version_info[:3] != (3,12,16) or platform.machine() != "x86_64"):
@@ -322,8 +485,11 @@ def main():
     work = args.work.absolute()
     parent = work.parent.resolve(strict=True)
     allowed_parents = {Path("/home/agent").resolve(strict=True), Path("/tmp").resolve(strict=True)}
-    if work.exists() or work.parent != parent or parent not in allowed_parents:
+    if (work.parent != parent or parent not in allowed_parents
+            or (work.exists() and not args.resume_with_prepared_model)):
         raise ValueError("Use a new private ordinary direct child of /home/agent or /tmp.")
+    if args.resume_with_prepared_model:
+        private_inventory(work)
     probe, shared = git_bytes(args.repo, PROBE), git_bytes(args.repo, SHARED)
     constants = literals(probe)
     if (constants["MODEL_REVISION"] != "536b0662742c02347bc0e980a01041f333bce120"
@@ -349,32 +515,47 @@ def main():
         raise ValueError("Private output volume lacks the reserved peak allowance.")
     ranks = {tag:index for index,tag in enumerate(sys_tags())}
     version = platform.python_version()
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        selected = list(pool.map(select_wheel, [(n,v,ranks,version) for n,v in sorted(pins.items())]))
-    rows = [row for row, _raw in selected]
-    metadata_bytes = sum(len(raw) for _row, raw in selected)
+    resume = None
+    if args.resume_with_prepared_model:
+        resume = admit_prepared_resume(work, base, probe, shared, pins, ranks, version, constants)
+        rows, metadata_bytes = resume["rows"], resume["metadata_bytes"]
+        companion, acquisition, wheels = work / "companion", work / "acquisition", work / "wheels"
+    else:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            selected = list(pool.map(select_wheel, [(n,v,ranks,version) for n,v in sorted(pins.items())]))
+        rows = [row for row, _raw in selected]
+        metadata_bytes = sum(len(raw) for _row, raw in selected)
+        if sum(row["bytes"] for row in rows) > MAX_WHEELS:
+            raise ValueError("Approved wheel download allowance exceeded.")
+        work.mkdir(mode=0o700)
+        companion, acquisition, wheels = work / "companion", work / "acquisition", work / "wheels"
+        for path in (companion, acquisition, wheels, work / "tmp", companion / "provenance"):
+            path.mkdir(mode=0o700)
+        (companion / "provenance/public_windows_asr_probe.py").write_bytes(probe)
+        (companion / "provenance/windows-semantic-cp311.lock").write_bytes(shared)
+        write_json(work / "OWNED-WORK.json", dict(schema="private-linux-asr-work-v1", source_commit=SOURCE,
+            platform=sys.platform, python=version, base_prefix=str(base), native_windows_execution="NOT_RUN"))
+        for row, raw in selected:
+            (acquisition / (row["name"] + ".json")).write_bytes(raw)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(acquire, [(row,wheels) for row in rows]))
     if sum(row["bytes"] for row in rows) > MAX_WHEELS:
         raise ValueError("Approved wheel download allowance exceeded.")
-    work.mkdir(mode=0o700)
-    companion, acquisition, wheels = work / "companion", work / "acquisition", work / "wheels"
-    for path in (companion, acquisition, wheels, work / "tmp", companion / "provenance"):
-        path.mkdir(mode=0o700)
-    (companion / "provenance/public_windows_asr_probe.py").write_bytes(probe)
-    (companion / "provenance/windows-semantic-cp311.lock").write_bytes(shared)
-    write_json(work / "OWNED-WORK.json", dict(schema="private-linux-asr-work-v1", source_commit=SOURCE,
-        platform=sys.platform, python=version, base_prefix=str(base), native_windows_execution="NOT_RUN"))
-    for row, raw in selected:
-        (acquisition / (row["name"] + ".json")).write_bytes(raw)
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(acquire, [(row,wheels) for row in rows]))
     records, metadata, expanded = {}, {}, 0
     for row in rows:
         header, size = wheel_metadata(wheels / row["filename"], row)
         records[row["name"]], metadata[row["name"]] = row, header
         expanded += size
     edges = check_closure(records, metadata, version)
-    peak = clone_bytes + expanded + MODEL_BYTES + MODEL_ZIP_BYTES + metadata_bytes + RESERVE
-    install_peak = clone_bytes + expanded + sum(row["bytes"] for row in rows) + metadata_bytes + RESERVE
+    if resume is None:
+        peak = clone_bytes + expanded + MODEL_BYTES + MODEL_ZIP_BYTES + metadata_bytes + RESERVE
+        install_peak = clone_bytes + expanded + sum(row["bytes"] for row in rows) + metadata_bytes + RESERVE
+    else:
+        if expanded != resume["expected_expanded_bytes"]:
+            raise ValueError("Retained wheel expansion differs from the original acquisition.")
+        _names, _directories, actual_bytes = private_inventory(work)
+        install_peak = actual_bytes + clone_bytes + expanded + RESERVE
+        peak = max(resume["model_phase_peak"], install_peak)
     if max(peak, install_peak) > LIMIT:
         raise ValueError("Measured wheel expansion exceeds the1.4GB private peak allowance.")
     provenance = companion / "provenance"
@@ -386,6 +567,15 @@ def main():
     with lock.open("x", encoding="ascii") as stream:
         for row in sorted(rows,key=lambda r:r["name"]):
             stream.write(row["name"] + "==" + row["version"] + " --hash=sha256:" + row["sha256"] + "\n")
+    if resume is not None:
+        # Include every retained/new receipt, lock and provenance byte immediately before copying.
+        _names, _directories, actual_bytes = private_inventory(work)
+        install_peak = actual_bytes + clone_bytes + expanded + RESERVE
+        if install_peak > LIMIT:
+            raise ValueError("Measured complete model-first installation exceeds the1.4GB allowance.")
+        resume.update(preclone_workspace_bytes=actual_bytes, clone_bytes=clone_bytes,
+                      expanded_wheel_bytes=expanded, preclone_peak_reserved_bytes=install_peak)
+        peak = max(resume["model_phase_peak"], install_peak)
     runtime = companion / "runtime"
     runtime.mkdir(mode=0o700)
     host_files = copy_runtime(plan, runtime)
@@ -420,11 +610,14 @@ def main():
         raise ValueError("Installed private SDK differs from the exact35-version closure.")
     imports = json.loads(run_checked([str(python),"-I","-B","-c",IMPORT_CHECK,str(runtime)], environment,
                                     provenance / "native-imports.log"))
-    write_json(provenance / "linux-runtime-preparation.json", dict(source_commit=SOURCE,
+    preparation = dict(source_commit=SOURCE,
         status="DEPENDENCIES_IMPORTED", interpreter=python.relative_to(companion).as_posix(),
         origin=origin, imports=imports, supplied_worker_execution="NOT_RUN", acoustic_acceptance="NOT_RUN",
         windows_runtime_execution="NOT_RUN", selected_model=constants["MODEL_REPOSITORY"],
-        selected_revision=constants["MODEL_REVISION"], model_files=constants["MODEL_FILES"]))
+        selected_revision=constants["MODEL_REVISION"], model_files=constants["MODEL_FILES"])
+    if resume is not None:
+        preparation["model_first_resume"] = {key:value for key,value in resume.items() if key != "rows"}
+    write_json(provenance / "linux-runtime-preparation.json", preparation)
     for row in rows:
         path = wheels / row["filename"]
         if path.is_symlink() or path.stat().st_nlink != 1 or digest(path) != row["sha256"]:
