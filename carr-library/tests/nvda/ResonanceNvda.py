@@ -31,6 +31,7 @@ class ResonanceNvda:
         self.output = Path(os.environ["RESONANCE_NVDA_RESULTS"]).resolve()
         self.source = os.environ["RESONANCE_NVDA_SOURCE_SHA"]
         self.app_python = Path(os.environ["RESONANCE_NVDA_APP_PYTHON"]).resolve()
+        self.app_base_python = Path(os.environ["RESONANCE_NVDA_APP_BASE_PYTHON"]).resolve()
         self.pins = json.loads((self.project / "tests/nvda/pins.json").read_text(encoding="utf-8"))
         self.report = {
             "schema": "resonance-nvda-announcements/1", "status": "FAIL",
@@ -65,6 +66,78 @@ class ResonanceNvda:
             function.restype = wintypes.BOOL
         self.user32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
         self.user32.SendMessageW.restype = ctypes.c_ssize_t
+        self._runtime_preflight()
+
+    def _fixture_environment(self):
+        # CPython 3.11's multiprocessing uses this launcher identity when
+        # directly starting the base interpreter of a Windows venv:
+        # https://github.com/python/cpython/blob/v3.11.9/Lib/multiprocessing/popen_spawn_win32.py
+        environment = {key: value for key, value in os.environ.items()
+                       if key.upper() not in ("__PYVENV_LAUNCHER__", "PYTHONEXECUTABLE")}
+        environment["__PYVENV_LAUNCHER__"] = str(self.app_python)
+        return environment
+
+    def _fixture_command(self, *arguments):
+        return [str(self.app_base_python), "-I", "-B", "-X", "utf8",
+                str(self.project / "tests/nvda/fixture_host.py"),
+                "--project", str(self.project), *map(str, arguments)]
+
+    def _check_runtime_identity(self, value, *, pid):
+        if type(value.get("pid")) is not int or value["pid"] != pid:
+            raise AssertionError("Runtime preflight does not belong to the directly owned process")
+        expected = {
+            "executable": self.app_python, "base_executable": self.app_base_python,
+            "prefix": self.app_python.parent.parent, "base_prefix": self.app_base_python.parent,
+        }
+        if self.app_python == self.app_base_python:
+            raise AssertionError("The application must use its selected installed venv")
+        for key, path in expected.items():
+            observed = value.get(key)
+            if type(observed) is not str or not observed or Path(observed).resolve() != path:
+                raise AssertionError("The native fixture uses another Python " + key)
+        if (value.get("isolated") is not True or value.get("version") != [3, 11]
+                or value.get("pointer_bits") != 64 or value.get("implementation") != "cpython"):
+            raise AssertionError("The fixture is not isolated native x64 CPython 3.11")
+        origins = value.get("installed_origins")
+        names = {"carr_library.ui.literature_matrix", "carr_library.ui.studio_dialog_language"}
+        if type(origins) is not dict or set(origins) != names:
+            raise AssertionError("The runtime preflight has no exact installed module origins")
+        site_packages = self.app_python.parent.parent / "Lib/site-packages"
+        for origin in origins.values():
+            if (type(origin) is not dict or not all(origin.get(key) is True for key in
+                    ("matched_checkout", "outside_checkout", "inside_selected_environment"))
+                    or type(origin.get("origin")) is not str
+                    or not Path(origin["origin"]).resolve().is_relative_to(site_packages)):
+                raise AssertionError("Application code is outside the selected installed venv")
+
+    def _runtime_preflight(self):
+        state = self.output / "app-python-preflight.json"
+        arguments = self._fixture_command(
+            "--state", state, "--stop", self.output / "app-python-preflight.stop",
+            "--language", "en", "--nonce", uuid4().hex, "--runtime-preflight")
+        try:
+            with (self.output / "app-python-preflight.stdout.txt").open("w", encoding="utf-8") as stdout, \
+                 (self.output / "app-python-preflight.stderr.txt").open("w", encoding="utf-8") as stderr:
+                child = subprocess.Popen(arguments, env=self._fixture_environment(),
+                                         stdout=stdout, stderr=stderr)
+                try:
+                    code = child.wait(timeout=20)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait(timeout=5)
+                    raise AssertionError("Owned runtime preflight exceeded its deadline")
+            if code != 0:
+                raise AssertionError("Owned runtime preflight exited with code " + str(code))
+            value = json.loads(state.read_text(encoding="utf-8"))
+            if value.get("schema") != "resonance-nvda-runtime/1" or value.get("phase") != "runtime_preflight":
+                raise AssertionError("The owned runtime preflight did not produce its exact receipt")
+            self._check_runtime_identity(value, pid=child.pid)
+            self.report["interpreter_preflight"] = value
+        except Exception as error:
+            self.report["interpreter_preflight_error"] = str(error)
+            raise
+        finally:
+            self._save()
 
     def _save(self):
         destination = self.output / "nvda-announcements.json"
@@ -201,11 +274,11 @@ try {
                      "nvda_server": self._server_identity()}
         self.report["cases"].append(self.case)
         self.host = subprocess.Popen(
-            [str(self.app_python), "-I", "-B", str(self.project / "tests/nvda/fixture_host.py"),
-             "--project", str(self.project), "--state", str(self.state_path),
-             "--stop", str(self.stop_path), "--language", language, "--nonce", uuid4().hex],
-            stdout=self.streams[0], stderr=self.streams[1])
+            self._fixture_command("--state", self.state_path, "--stop", self.stop_path,
+                                  "--language", language, "--nonce", uuid4().hex),
+            env=self._fixture_environment(), stdout=self.streams[0], stderr=self.streams[1])
         state = self._wait_state("ready")
+        self._check_runtime_identity(state, pid=self.host.pid)
         self.case["identity"] = {key: state[key] for key in
             ("pid", "dialog_hwnd", "frame_hwnd", "owner_hwnd", "check_hwnd", "choice_hwnd", "owner_name")}
         self.case["installed_origins"] = state["installed_origins"]

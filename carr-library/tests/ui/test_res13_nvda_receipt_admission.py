@@ -3,6 +3,8 @@ import copy
 import importlib.util
 import json
 import sys
+import tempfile
+from types import SimpleNamespace
 from pathlib import Path
 import unittest
 from unittest import mock
@@ -195,6 +197,187 @@ class NvdaIdentityEnvironment(unittest.TestCase):
                 self.harness.ResonanceNvda._server_identity()
         self.assertEqual(invoke.call_args.kwargs["env"], {})
 
+
+
+class NvdaDirectFixtureRuntime(unittest.TestCase):
+    """Synthetic launch/identity regressions; the Windows job proves real PIDs."""
+
+    @classmethod
+    def setUpClass(cls):
+        path = PATH.with_name("ResonanceNvda.py")
+        spec = importlib.util.spec_from_file_location("nvda_direct_fixture", path)
+        cls.harness = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"receipt": receipt}):
+            spec.loader.exec_module(cls.harness)
+        spec = importlib.util.spec_from_file_location("nvda_fixture_runtime", PATH.with_name("fixture_host.py"))
+        cls.fixture = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.fixture)
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.adapter = object.__new__(self.harness.ResonanceNvda)
+        self.adapter.project = self.root / "checkout"
+        self.adapter.output = self.root / "results"
+        self.adapter.output.mkdir()
+        self.adapter.app_python = self.root / "selected venv/Scripts/python.exe"
+        self.adapter.app_base_python = self.root / "selected base/python.exe"
+        for path in (self.adapter.app_python, self.adapter.app_base_python):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        self.adapter.report = {"status": "FAIL", "cases": []}
+        self.adapter._save = mock.Mock()
+        self.names = ("carr_library.ui.literature_matrix", "carr_library.ui.studio_dialog_language")
+
+    def runtime(self):
+        site = self.adapter.app_python.parent.parent / "Lib/site-packages"
+        return {
+            "schema": "resonance-nvda-runtime/1", "phase": "runtime_preflight", "pid": 9012,
+            "executable": str(self.adapter.app_python), "base_executable": str(self.adapter.app_base_python),
+            "prefix": str(self.adapter.app_python.parent.parent),
+            "base_prefix": str(self.adapter.app_base_python.parent),
+            "isolated": True, "version": [3, 11], "pointer_bits": 64, "implementation": "cpython",
+            "installed_origins": {name: {
+                "origin": str(site / Path(*name.split(".")).with_suffix(".py")),
+                "matched_checkout": True, "outside_checkout": True, "inside_selected_environment": True,
+            } for name in self.names},
+        }
+
+    def write_runtime(self, value):
+        (self.adapter.output / "app-python-preflight.json").write_text(json.dumps(value), encoding="utf-8")
+
+    def test_owned_fixture_starts_base_with_selected_venv_and_preserves_parent_environment(self):
+        self.write_runtime(self.runtime())
+        parent = {"Path": "unchanged search path", "PSModulePath": "unchanged shell modules",
+                  "__PyVeNv_LaUnChEr__": "wrong venv", "pythonexecutable": "wrong interpreter",
+                  "RESONANCE_NVDA_APP_PYTHON": str(self.adapter.app_python),
+                  "RESONANCE_NVDA_APP_BASE_PYTHON": str(self.adapter.app_base_python)}
+        original = dict(parent)
+        child = mock.Mock(pid=9012)
+        child.wait.return_value = 0
+        with mock.patch.object(self.harness.os, "environ", parent), \
+             mock.patch.object(self.harness.subprocess, "Popen", return_value=child) as start:
+            self.adapter._runtime_preflight()
+        self.assertEqual(parent, original)
+        command = start.call_args.args[0]
+        self.assertEqual(command[:5], [str(self.adapter.app_base_python), "-I", "-B", "-X", "utf8"])
+        self.assertEqual(command[5], str(self.adapter.project / "tests/nvda/fixture_host.py"))
+        self.assertIn("--runtime-preflight", command)
+        expected = {key: value for key, value in original.items()
+                    if key.upper() not in ("__PYVENV_LAUNCHER__", "PYTHONEXECUTABLE")}
+        expected["__PYVENV_LAUNCHER__"] = str(self.adapter.app_python)
+        self.assertEqual(start.call_args.kwargs["env"], expected)
+        child.wait.assert_called_once_with(timeout=20)
+        child.kill.assert_not_called()
+        self.assertEqual(self.adapter.report["interpreter_preflight"]["pid"], child.pid)
+        self.assertEqual(self.adapter.report["status"], "FAIL")
+        self.assertEqual(self.adapter.report["cases"], [])
+
+    def test_runtime_preflight_requires_exact_owned_pid_and_selected_runtime(self):
+        for key, wrong in (
+                ("pid", 9013), ("pid", True), ("executable", str(self.root / "other.exe")),
+                ("base_executable", str(self.root / "other.exe")), ("prefix", str(self.root / "other")),
+                ("base_prefix", str(self.root / "other")), ("isolated", False),
+                ("version", [3, 13]), ("pointer_bits", 32), ("implementation", "other")):
+            with self.subTest(field=key, value=wrong):
+                value = self.runtime()
+                value[key] = wrong
+                self.write_runtime(value)
+                child = mock.Mock(pid=9012)
+                child.wait.return_value = 0
+                with mock.patch.object(self.harness.subprocess, "Popen", return_value=child):
+                    with self.assertRaises(AssertionError):
+                        self.adapter._runtime_preflight()
+                self.assertNotIn("interpreter_preflight", self.adapter.report)
+                self.assertEqual(self.adapter.report["status"], "FAIL")
+
+    def test_runtime_preflight_rejects_unselected_installed_module_origins(self):
+        for field, wrong in (("origin", str(self.root / "global/site-packages/module.py")),
+                             ("outside_checkout", False), ("matched_checkout", False),
+                             ("inside_selected_environment", False)):
+            with self.subTest(field=field):
+                value = self.runtime()
+                value["installed_origins"][self.names[0]][field] = wrong
+                with self.assertRaisesRegex(AssertionError, "selected installed venv"):
+                    self.adapter._check_runtime_identity(value, pid=9012)
+
+    def test_runtime_preflight_rejects_failed_child_even_with_a_valid_receipt(self):
+        self.write_runtime(self.runtime())
+        child = mock.Mock(pid=9012)
+        child.wait.return_value = 3
+        with mock.patch.object(self.harness.subprocess, "Popen", return_value=child):
+            with self.assertRaisesRegex(AssertionError, "exited with code 3"):
+                self.adapter._runtime_preflight()
+        self.assertNotIn("interpreter_preflight", self.adapter.report)
+        self.assertEqual(self.adapter.report["status"], "FAIL")
+
+    def test_runtime_preflight_settles_only_its_owned_timed_out_child(self):
+        child = mock.Mock(pid=9012)
+        child.wait.side_effect = [self.harness.subprocess.TimeoutExpired(["owned"], 20), 0]
+        with mock.patch.object(self.harness.subprocess, "Popen", return_value=child):
+            with self.assertRaisesRegex(AssertionError, "exceeded its deadline"):
+                self.adapter._runtime_preflight()
+        child.kill.assert_called_once_with()
+        self.assertEqual(child.wait.call_args_list, [mock.call(timeout=20), mock.call(timeout=5)])
+        self.assertNotIn("interpreter_preflight", self.adapter.report)
+
+    def test_live_fixture_still_rejects_an_unrelated_state_pid(self):
+        self.adapter.host = mock.Mock(pid=9012)
+        self.adapter.host.poll.return_value = None
+        self.adapter.state_path = self.root / "state.json"
+        self.adapter.state_path.write_text(json.dumps({"phase": "ready", "pid": 9013}), encoding="utf-8")
+        with self.assertRaisesRegex(AssertionError, "belongs to another process"):
+            self.adapter._wait_state("ready")
+
+    def test_fixture_runtime_checks_selected_venv_and_base_before_loading_application(self):
+        environment = {"RESONANCE_NVDA_APP_PYTHON": str(self.adapter.app_python),
+                       "RESONANCE_NVDA_APP_BASE_PYTHON": str(self.adapter.app_base_python)}
+        attributes = {
+            "platform": "win32", "flags": SimpleNamespace(isolated=1), "version_info": (3, 11, 9),
+            "implementation": SimpleNamespace(name="cpython"), "executable": str(self.adapter.app_python),
+            "_base_executable": str(self.adapter.app_base_python),
+            "prefix": str(self.adapter.app_python.parent.parent),
+            "base_prefix": str(self.adapter.app_base_python.parent),
+        }
+        with mock.patch.object(self.fixture.os, "environ", environment), \
+             mock.patch.multiple(self.fixture.sys, **attributes):
+            observed = self.fixture.runtime_identity()
+        self.assertEqual(observed["executable"], str(self.adapter.app_python))
+        self.assertEqual(observed["base_executable"], str(self.adapter.app_base_python))
+        self.assertTrue(observed["isolated"])
+        for key in ("executable", "_base_executable", "prefix", "base_prefix"):
+            wrong = dict(attributes, **{key: str(self.root / "unselected")})
+            with self.subTest(field=key), mock.patch.object(self.fixture.os, "environ", environment), \
+                 mock.patch.multiple(self.fixture.sys, **wrong):
+                with self.assertRaisesRegex(AssertionError, "selected application venv"):
+                    self.fixture.runtime_identity()
+
+    def test_matching_global_package_bytes_are_not_selected_venv_acceptance(self):
+        project = self.adapter.project
+        site = self.adapter.app_python.parent.parent / "Lib/site-packages"
+        modules = {}
+        for name in self.names:
+            suffix = Path(*name.split(".")).with_suffix(".py")
+            source, installed = project / "src" / suffix, site / suffix
+            for path in (source, installed):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"# exact synthetic module bytes\n")
+            modules[name] = SimpleNamespace(__file__=str(installed))
+        with mock.patch.object(self.fixture.importlib, "import_module", side_effect=modules.__getitem__):
+            observed = self.fixture.installed_origins(project, site)
+            self.assertTrue(all(row["inside_selected_environment"] for row in observed.values()))
+            original = modules[self.names[0]].__file__
+            global_module = self.root / "global/site-packages/module.py"
+            global_module.parent.mkdir(parents=True)
+            global_module.write_bytes(Path(original).read_bytes())
+            modules[self.names[0]].__file__ = str(global_module)
+            with self.assertRaisesRegex(AssertionError, "selected venv and exact checkout"):
+                self.fixture.installed_origins(project, site)
+            modules[self.names[0]].__file__ = original
+            Path(original).write_bytes(b"# changed module bytes\n")
+            with self.assertRaisesRegex(AssertionError, "selected venv and exact checkout"):
+                self.fixture.installed_origins(project, site)
 
 if __name__ == "__main__":
     unittest.main()
