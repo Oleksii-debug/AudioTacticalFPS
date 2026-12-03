@@ -34,3 +34,25 @@ def test_duplicate_does_not_hide_an_available_distinct_box():
 def test_repeated_baseline_geometry_cannot_be_justified_by_duplicate_geometry():
     baseline = words((10, 10, 20, 10), (10, 10, 20, 10))
     assert coverage.page_coverage_status(baseline, baseline, lambda: None) == INCOMPLETE
+
+
+# A duplicate baseline coordinate cannot be justified even by distinct shifted
+# candidate coordinates; this must remain true under all candidate orders.
+from itertools import permutations
+
+
+@pytest.mark.parametrize('candidate', list(permutations([
+    (10, 10, 20, 10), (11, 10, 20, 10), (70, 70, 10, 10)])))
+@pytest.mark.parametrize('source', [
+    [(10, 10, 20, 10), (10, 10, 20, 10), (70, 70, 10, 10)],
+    [[10, 10, 20, 10], (70, 70, 10, 10), (10, 10, 20, 10)],
+])
+def test_ambiguous_baseline_cannot_be_authorized_by_shifted_boxes(candidate, source):
+    assert coverage.page_coverage_status(words(*source), words(*candidate), lambda: None) == INCOMPLETE
+
+
+@pytest.mark.parametrize('candidate', list(permutations([
+    (10, 10, 20, 10), (40, 10, 20, 10), (70, 70, 10, 10)])))
+def test_distinct_baseline_remains_eligible(candidate):
+    baseline = words((10, 10, 20, 10), (40, 10, 20, 10), (70, 70, 10, 10))
+    assert coverage.page_coverage_status(baseline, words(*candidate), lambda: None) == OK
