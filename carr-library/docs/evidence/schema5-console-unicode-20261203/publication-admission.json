@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-03 07:48:25 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "decision": "ADMITTED_FOR_ROOT_REVIEW_ONLY",
+  "proposed_update": {
+    "repository_full_name": "Oleksii-debug/AudioTacticalFPS",
+    "branch_name": "resonance/res11-schema5-bridge-source-20261203",
+    "expected_sha": "31fe4695dd15c9a979ae2c2ce120f716a653df63",
+    "sha": "b49f26d7f88cc89ac78c2630270aab0ebbaa8239",
+    "force": false
+  },
+  "ancestry": {
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "production_change": "One JSON console serialization parameter; canonical V5 storage and ordinary updater equality unchanged.",
+    "changed_paths": [
+      {
+        "path": "carr-library/src/carr_library/security/schema_transition_command.py",
+        "sha": "d69cec13bc767819478ffb3610bb67a871eb31d1"
+      },
+      {
+        "path": "carr-library/tests/security/test_schema_transition_command.py",
+        "sha": "407d034fb764207f062960367c4190ea61b4e2f8"
+      }
+    ]
+  },
+  "workflow_audit": {
+    "candidate_workflow_count": 7,
+    "all_workflows_unchanged_from_current_source_head": true,
+    "files": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "sha": "4d01028122a5c3f2739fc41833c9af9d84d75d53",
+        "events": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml\n  workflow_dispatch:",
+        "source_ref_push_match": false
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "events": "on:\n  pull_request:\n    branches: [carr-library]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml\n  push:\n    branches: [carr-library, 'carr/v3-academic-interchange-*', carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml\n  workflow_dispatch:",
+        "source_ref_push_match": false
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "323a36f3a80f04327cce65ac7ca2cc24a5ce574d",
+        "events": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml\n  workflow_dispatch:",
+        "source_ref_push_match": false
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "sha": "1ec4af5d4d29af5db82e92fdab552c89ea7e6ecf",
+        "events": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']\n  workflow_dispatch:",
+        "source_ref_push_match": false
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "ecf84c530e3c81731384e72c26c8bf66f9d2eefb",
+        "events": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]\n  workflow_dispatch:",
+        "source_ref_push_match": false
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "events": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml\n  workflow_dispatch:",
+        "source_ref_push_match": false
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "f5c2a6cd38e30884b4d7a1195cd63153b90de3fc",
+        "events": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml\n  push:\n    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml\n  workflow_dispatch:",
+        "source_ref_push_match": false
+      }
+    ],
+    "automatic_push_receivers": [],
+    "workflow_run_receivers": [],
+    "open_pull_requests_from_source_ref": [],
+    "new_pull_request": false,
+    "new_workflow_dispatch": false,
+    "new_ci_run_requested": false
+  },
+  "control_boundary": {
+    "branch": "resonance/res11-schema-bridge-source-20261203",
+    "head": "4c25b7d29b8bb6ff38b06b4f456a4713f9c29acb",
+    "workflow_blob": "a034bddb04f69b847e6e2c1b4c58de28359483b0",
+    "case_manifest_blob": "6a06424aa872600c74867d6b0aa66c73ebf139b4",
+    "A5_source": "31fe4695dd15c9a979ae2c2ce120f716a653df63",
+    "B6_source": "2544479576ae11e5041d0ff38a6ad36252f7a0d2",
+    "source_matrix_and_large_handoff_use_full_commit_literals": true,
+    "manifest_matches_source_commit_and_tree": true,
+    "source_ref_name_not_used_for_checkout": true,
+    "concurrency_group": "github.workflow + github.ref on the distinct unchanged control branch",
+    "pending_run": 47050077113,
+    "pending_run_head": "4c25b7d29b8bb6ff38b06b4f456a4713f9c29acb",
+    "pending_run_status_at_read": "queued",
+    "source_ref_update_does_not_change_or_cancel_control_run": true,
+    "existing_A31_evidence_must_not_be_relabeled_as_b49": true
+  },
+  "validation": {
+    "baseline": "Six actual strict ASCII/cp1252 UnicodeEncodeError cases on 36e6; zero skips.",
+    "fixed": "Complete command module on b49: 28 passed, zero failures/skips; source inventories clean.",
+    "collected_verdict_commit": "90983eccdcc39c9390770e647af7bb3bfea1192b",
+    "raw_logs_retrieval": "PENDING_HOST_RECOVERY",
+    "native_windows": "NOT_RUN",
+    "full_new_candidate_gate": "NOT_RUN"
+  },
+  "publication_performed": false,
+  "rejected_lease_rule": "If expected_sha no longer matches, inspect the new head; do not force or retry blindly."
+}

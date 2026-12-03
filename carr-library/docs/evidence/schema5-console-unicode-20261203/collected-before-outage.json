@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "qualification": "genuine schema5 bridge console Unicode",
+  "baseline": {
+    "commit": "36e6f22574dc98f4fe0dedd2e81f68e8981d2efe",
+    "tree": "100b590eb6f7ec9912b2bdb0f7000265ef587baa",
+    "source_tree": "8dd7bc4214dddd9cea9441ec31ff3e9940dcbb70",
+    "started": "2026-12-03T07:36:12.719325+00:00",
+    "finished": "2026-12-03T07:36:14.056951+00:00",
+    "status": "REPRODUCED",
+    "pytest_exit": 1,
+    "passed": 0,
+    "failed": 6,
+    "skipped": 0,
+    "failure_kind": "Exactly six UnicodeEncodeError results, review/apply/recover each on strict ASCII and cp1252.",
+    "log_sha256": "bec048627f70035dc5c73dd0914774df8745ee69e0e29fbf59d988b0950d757d",
+    "log_bytes": 27516,
+    "junit_sha256": "0b3457d440214542dcc0f38448254e8f6bbb21182eddf784cb5259065066a895",
+    "tracked_and_executable_source_before": "CLEAN",
+    "tracked_and_executable_source_after": "CLEAN"
+  },
+  "fixed": {
+    "commit": "b49f26d7f88cc89ac78c2630270aab0ebbaa8239",
+    "tree": "b75b6c11999a6377a3f08f27948512d2d899f088",
+    "source_tree": "c5f7c8d6e46d4f3924cb3468e7081ecc3707341e",
+    "started": "2026-12-03T07:36:14.195628+00:00",
+    "finished": "2026-12-03T07:36:17.893766+00:00",
+    "status": "PASS",
+    "ci_check_exit": 0,
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "complete_modules": [
+      "tests/security/test_schema_transition_command.py"
+    ],
+    "log_sha256": "1d48269ab8b2f330516e7d8a85d9c56279907c4c0fe683eeddf16e9011716023",
+    "log_bytes": 5402,
+    "tracked_and_executable_source_before": "CLEAN",
+    "tracked_and_executable_source_after": "CLEAN"
+  },
+  "collector": {
+    "command": "/tmp/res11-generic-handoff-venv-20261203/bin/python -I -B -X utf8 /tmp/res11-bridge-console-unicode-20261203-run.py",
+    "exit": 0,
+    "stdout_and_both_result_files": "Fully collected before the executor disconnected.",
+    "python": "3.12.16",
+    "platform": "Linux",
+    "shared_environment_mutated": false,
+    "application_installed": false
+  },
+  "scope": {
+    "console_service": "Six new main/parser/TextIOWrapper cases use an explicitly synthetic completed service.",
+    "existing_module": "The complete module also exercises real TUF, genuine V5 data, resource/writer ownership and paired coordinator through synthetic Windows setup/vault/health boundaries.",
+    "native_windows": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "full_43_module_new_candidate_gate": "NOT_RUN",
+    "remote_refs_changed": false,
+    "pending_A31_gate_changed": false
+  },
+  "raw_evidence": {
+    "status": "NOT_RETRIEVED_AFTER_OUTAGE",
+    "directory": "/workspace/scratch/4ef7c988a7b5/runtime-evidence/bridge-console-unicode-20261203",
+    "files": "Both raw logs, baseline JUnit XML, invocation/result JSON and runtime metadata were closed on disk before the outage. Their hashes above were printed by the completed collector. Byte retrieval to Git remains pending; no raw log is reconstructed here.",
+    "next_action": "Retrieve and hash-check the existing files when the host returns; do not rerun the paired test."
+  }
+}

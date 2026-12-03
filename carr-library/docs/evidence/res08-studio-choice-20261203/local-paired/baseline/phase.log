@@ -1,0 +1,68 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res08-choice-baseline-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-play_selected] FAILED [ 50%]
+tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-selected_segment] FAILED [100%]
+
+=================================== FAILURES ===================================
+__ test_original_explicit_choice_survives_later_highlight[True-play_selected] __
+
+scenario = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0>, progress=<carr_library.ui.o..., issue=<function scenario.<locals>.issue at 0x7f728b51f600>, fire=<function scenario.<locals>.fire at 0x7f728b51f6a0>)
+command = 'play_selected', move_highlight = True
+
+    @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])
+    @pytest.mark.parametrize('move_highlight', [False, True])
+    def test_original_explicit_choice_survives_later_highlight(scenario, command, move_highlight):
+        s = scenario
+        s.prepare(command)
+        before = len(s.devices)
+        request = s.issue(command)
+        if move_highlight:
+            s.owner.playlist_choice.index = s.owner.segment_choice.index = 1
+            s.owner.playback_device.index = 0
+        s.fire(request)
+        current = wait(s.owner.playback.native, lambda state: state.state == 'playing')
+>       assert s.owner.playback.path == s.paths[0]
+E       AssertionError: assert PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') == PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav')
+E        +  where PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') = <carr_library.audio.player.WavePlayer object at 0x7f728bb88b90>.path
+E        +    where <carr_library.audio.player.WavePlayer object at 0x7f728bb88b90> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0>.playback
+E        +      where <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0> = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0>, progress=<carr_library.ui.operation_progress.OperationProgress object at 0x7f728bdd94f0>, paths=(PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav'), PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav')), devices=[<tests.audio.test_playback.SyntheticDevice object at 0x7f728bb733e0>], requested_devices=[42], errors=[], messages=[], make_player=<function scenario.<locals>.make_player at 0x7f728b51ede0>, make_native=<function scenario.<locals>.make_native at 0x7f728b51ed40>, prepare=<function scenario.<locals>.prepare at 0x7f728b51f560>, issue=<function scenario.<locals>.issue at 0x7f728b51f600>, fire=<function scenario.<locals>.fire at 0x7f728b51f6a0>).owner
+
+tests/ui/test_res08_selected_command.py:124: AssertionError
+_ test_original_explicit_choice_survives_later_highlight[True-selected_segment] _
+
+scenario = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728bb99310>, progress=<carr_library.ui.o..., issue=<function scenario.<locals>.issue at 0x7f728bde9120>, fire=<function scenario.<locals>.fire at 0x7f728bde96c0>)
+command = 'selected_segment', move_highlight = True
+
+    @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])
+    @pytest.mark.parametrize('move_highlight', [False, True])
+    def test_original_explicit_choice_survives_later_highlight(scenario, command, move_highlight):
+        s = scenario
+        s.prepare(command)
+        before = len(s.devices)
+        request = s.issue(command)
+        if move_highlight:
+            s.owner.playlist_choice.index = s.owner.segment_choice.index = 1
+            s.owner.playback_device.index = 0
+        s.fire(request)
+        current = wait(s.owner.playback.native, lambda state: state.state == 'playing')
+        assert s.owner.playback.path == s.paths[0]
+>       assert current.position_frames == (1600 if command == 'selected_segment' else 0)
+E       AssertionError: assert 5600 == 1600
+E        +  where 5600 = PlaybackStatus(state='playing', path='/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_1/requested-A.wav', position_frames=5600, total_frames=8000, sample_rate=8000, channels=2, device_id=0, device_name='Synthetic device boundary', buffered_bytes=9600, position_accuracy='driver_reported', error=None).position_frames
+
+tests/ui/test_res08_selected_command.py:125: AssertionError
+- generated xml file: /workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline.xml -
+=========================== short test summary info ============================
+FAILED tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-play_selected] - AssertionError: assert PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') == PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav')
+ +  where PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') = <carr_library.audio.player.WavePlayer object at 0x7f728bb88b90>.path
+ +    where <carr_library.audio.player.WavePlayer object at 0x7f728bb88b90> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0>.playback
+ +      where <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0> = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0>, progress=<carr_library.ui.operation_progress.OperationProgress object at 0x7f728bdd94f0>, paths=(PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav'), PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav')), devices=[<tests.audio.test_playback.SyntheticDevice object at 0x7f728bb733e0>], requested_devices=[42], errors=[], messages=[], make_player=<function scenario.<locals>.make_player at 0x7f728b51ede0>, make_native=<function scenario.<locals>.make_native at 0x7f728b51ed40>, prepare=<function scenario.<locals>.prepare at 0x7f728b51f560>, issue=<function scenario.<locals>.issue at 0x7f728b51f600>, fire=<function scenario.<locals>.fire at 0x7f728b51f6a0>).owner
+FAILED tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-selected_segment] - AssertionError: assert 5600 == 1600
+ +  where 5600 = PlaybackStatus(state='playing', path='/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_1/requested-A.wav', position_frames=5600, total_frames=8000, sample_rate=8000, channels=2, device_id=0, device_name='Synthetic device boundary', buffered_bytes=9600, position_accuracy='driver_reported', error=None).position_frames
+============================== 2 failed in 0.39s ===============================
+{"after": {"application_installed": false, "clean": true, "commit": "36e79f4dcb85f42d1cb47403865206146844b31b", "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a", "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0", "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4", "tree": "37e127ba8684579fb230a89a6648addf70a827f5"}, "before": {"application_installed": false, "clean": true, "commit": "36e79f4dcb85f42d1cb47403865206146844b31b", "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a", "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0", "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4", "tree": "37e127ba8684579fb230a89a6648addf70a827f5"}, "executable": "/tmp/res11-generic-handoff-venv-20261203/bin/python", "finished_utc": "2026-12-03T07:34:27.144685+00:00", "phase": "baseline", "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]", "qualification": {"failed": 2, "passed": 0, "pytest_exit": 1, "report_sha256": "61d6ece16c9bcd0eb139720d6d54f2247447569f060fe18bcb3c016b06769c81", "skipped": 0, "status": "REPRODUCED"}, "scope": "source-only; real PCM worker with synthetic output, no hardware acceptance", "started_utc": "2026-12-03T07:34:26.248271+00:00", "status": "REPRODUCED"}

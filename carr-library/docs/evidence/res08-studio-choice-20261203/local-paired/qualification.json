@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Linux source qualification with real Studio/_MediaRequest/PCM worker and synthetic output; no native playback or application build/install",
+  "production_donor": "835305e0807979c1b6092d7b20437580cfaabb3c",
+  "baseline_commit": "36e79f4dcb85f42d1cb47403865206146844b31b",
+  "baseline": {
+    "pytest_exit": 1,
+    "intentional_defect_failures": 2,
+    "errors": 0,
+    "skips": 0
+  },
+  "fixed_commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+  "fixed": {
+    "modules": 9,
+    "passed": 252,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "executed_control": "7731664fd7adc24e12c7a1bbc4a0acc01ba38923",
+  "final_ci_control": "231eea844da56e7be38753b9ac85619b6ecad019",
+  "control_followup": "Only explicit -X utf8 flags in workflow phase drivers/baseline child; exact AST/YAML parse passed, no redundant full test rerun.",
+  "source_unchanged_before_after": true,
+  "windows_source": "NOT_RUN at evidence creation",
+  "native_audio": "NOT_RUN",
+  "files": {
+    "baseline/phase.log": {
+      "bytes": 9660,
+      "sha256": "8e6385d75981e8c925f6b49eb1b21a6cfe990569dbfff3e8fa95d4329507205d"
+    },
+    "baseline/result.json": {
+      "bytes": 1467,
+      "sha256": "861e9b92f6193c4ab6bd544d266924134e85c991b57757e887edf61e1919573d"
+    },
+    "baseline/baseline.xml": {
+      "bytes": 7831,
+      "sha256": "61d6ece16c9bcd0eb139720d6d54f2247447569f060fe18bcb3c016b06769c81"
+    },
+    "baseline/process.json": {
+      "bytes": 181,
+      "sha256": "4850120b2ae5e28c8406973a6713f19f4fc766104f41800531f3f56a27ada470"
+    },
+    "baseline/invocation.json": {
+      "bytes": 982,
+      "sha256": "a9a0aebcf5832cc29975cb6acc1edb9c69310f6f3e21f555791812bb8bfcb65f"
+    },
+    "baseline/baseline-invocation.json": {
+      "bytes": 6862,
+      "sha256": "46bab7a19978e2484b1fd6f4f6c6c18592f158aa03e136c66af270e03a0ef71e"
+    },
+    "fixed/phase.log": {
+      "bytes": 46256,
+      "sha256": "372514cde331719a64695d49d4f111495f13d7001629914fb213d07d5ee38602"
+    },
+    "fixed/result.json": {
+      "bytes": 3409,
+      "sha256": "c57817adb9eca86258e753cf8092e0f8313ec4f01ca47aecc6bf671a658f85d1"
+    },
+    "fixed/process.json": {
+      "bytes": 182,
+      "sha256": "a6a3237abb5c2d0404cd47ecb060f0f3f7bb0eb0ceb8bc57a4c0355bd5d44e1a"
+    },
+    "fixed/invocation.json": {
+      "bytes": 970,
+      "sha256": "6201b7bca66450eb6f6cf15f8f4bbf90910739fb1f2210887a99727aeb19051b"
+    },
+    "runtime.json": {
+      "bytes": 518,
+      "sha256": "479b35b3eb5a4c08dea4ad5a231ee1174d765afc00ae976c81c273a6f2a0a6fb"
+    }
+  },
+  "recorded_utc": "2026-12-03T07:38:11.023492+00:00"
+}

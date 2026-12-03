@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.387" timestamp="2026-12-03T07:34:26.666419+00:00" hostname="10e91d98536f"><testcase classname="tests.ui.test_res08_selected_command" name="test_original_explicit_choice_survives_later_highlight[True-play_selected]" time="0.014"><failure message="AssertionError: assert PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') == PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav')&#10; +  where PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') = &lt;carr_library.audio.player.WavePlayer object at 0x7f728bb88b90&gt;.path&#10; +    where &lt;carr_library.audio.player.WavePlayer object at 0x7f728bb88b90&gt; = &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0&gt;.playback&#10; +      where &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0&gt; = namespace(owner=&lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0&gt;, progress=&lt;carr_library.ui.operation_progress.OperationProgress object at 0x7f728bdd94f0&gt;, paths=(PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav'), PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav')), devices=[&lt;tests.audio.test_playback.SyntheticDevice object at 0x7f728bb733e0&gt;], requested_devices=[42], errors=[], messages=[], make_player=&lt;function scenario.&lt;locals&gt;.make_player at 0x7f728b51ede0&gt;, make_native=&lt;function scenario.&lt;locals&gt;.make_native at 0x7f728b51ed40&gt;, prepare=&lt;function scenario.&lt;locals&gt;.prepare at 0x7f728b51f560&gt;, issue=&lt;function scenario.&lt;locals&gt;.issue at 0x7f728b51f600&gt;, fire=&lt;function scenario.&lt;locals&gt;.fire at 0x7f728b51f6a0&gt;).owner">scenario = namespace(owner=&lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0&gt;, progress=&lt;carr_library.ui.o..., issue=&lt;function scenario.&lt;locals&gt;.issue at 0x7f728b51f600&gt;, fire=&lt;function scenario.&lt;locals&gt;.fire at 0x7f728b51f6a0&gt;)
+command = 'play_selected', move_highlight = True
+
+    @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])
+    @pytest.mark.parametrize('move_highlight', [False, True])
+    def test_original_explicit_choice_survives_later_highlight(scenario, command, move_highlight):
+        s = scenario
+        s.prepare(command)
+        before = len(s.devices)
+        request = s.issue(command)
+        if move_highlight:
+            s.owner.playlist_choice.index = s.owner.segment_choice.index = 1
+            s.owner.playback_device.index = 0
+        s.fire(request)
+        current = wait(s.owner.playback.native, lambda state: state.state == 'playing')
+&gt;       assert s.owner.playback.path == s.paths[0]
+E       AssertionError: assert PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') == PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav')
+E        +  where PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') = &lt;carr_library.audio.player.WavePlayer object at 0x7f728bb88b90&gt;.path
+E        +    where &lt;carr_library.audio.player.WavePlayer object at 0x7f728bb88b90&gt; = &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0&gt;.playback
+E        +      where &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0&gt; = namespace(owner=&lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728c418dd0&gt;, progress=&lt;carr_library.ui.operation_progress.OperationProgress object at 0x7f728bdd94f0&gt;, paths=(PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav'), PosixPath('/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav')), devices=[&lt;tests.audio.test_playback.SyntheticDevice object at 0x7f728bb733e0&gt;], requested_devices=[42], errors=[], messages=[], make_player=&lt;function scenario.&lt;locals&gt;.make_player at 0x7f728b51ede0&gt;, make_native=&lt;function scenario.&lt;locals&gt;.make_native at 0x7f728b51ed40&gt;, prepare=&lt;function scenario.&lt;locals&gt;.prepare at 0x7f728b51f560&gt;, issue=&lt;function scenario.&lt;locals&gt;.issue at 0x7f728b51f600&gt;, fire=&lt;function scenario.&lt;locals&gt;.fire at 0x7f728b51f6a0&gt;).owner
+
+tests/ui/test_res08_selected_command.py:124: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_selected_command" name="test_original_explicit_choice_survives_later_highlight[True-selected_segment]" time="0.019"><failure message="AssertionError: assert 5600 == 1600&#10; +  where 5600 = PlaybackStatus(state='playing', path='/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_1/requested-A.wav', position_frames=5600, total_frames=8000, sample_rate=8000, channels=2, device_id=0, device_name='Synthetic device boundary', buffered_bytes=9600, position_accuracy='driver_reported', error=None).position_frames">scenario = namespace(owner=&lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f728bb99310&gt;, progress=&lt;carr_library.ui.o..., issue=&lt;function scenario.&lt;locals&gt;.issue at 0x7f728bde9120&gt;, fire=&lt;function scenario.&lt;locals&gt;.fire at 0x7f728bde96c0&gt;)
+command = 'selected_segment', move_highlight = True
+
+    @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])
+    @pytest.mark.parametrize('move_highlight', [False, True])
+    def test_original_explicit_choice_survives_later_highlight(scenario, command, move_highlight):
+        s = scenario
+        s.prepare(command)
+        before = len(s.devices)
+        request = s.issue(command)
+        if move_highlight:
+            s.owner.playlist_choice.index = s.owner.segment_choice.index = 1
+            s.owner.playback_device.index = 0
+        s.fire(request)
+        current = wait(s.owner.playback.native, lambda state: state.state == 'playing')
+        assert s.owner.playback.path == s.paths[0]
+&gt;       assert current.position_frames == (1600 if command == 'selected_segment' else 0)
+E       AssertionError: assert 5600 == 1600
+E        +  where 5600 = PlaybackStatus(state='playing', path='/workspace/scratch/4ef7c988a7b5/runtime-evidence/res08-selected-command-20261203/composed/baseline/baseline-temp/test_original_explicit_choice_1/requested-A.wav', position_frames=5600, total_frames=8000, sample_rate=8000, channels=2, device_id=0, device_name='Synthetic device boundary', buffered_bytes=9600, position_accuracy='driver_reported', error=None).position_frames
+
+tests/ui/test_res08_selected_command.py:125: AssertionError</failure></testcase></testsuite></testsuites>
