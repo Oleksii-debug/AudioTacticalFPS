@@ -36,6 +36,12 @@ NVDA_INSTALLER_SHA256 = "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821
 NVDA_UPSTREAM_COMMIT = "08788e99cd9db570966063b549d2cd1f7496493a"
 
 
+def spoken_nonce():
+    """Keep all 192 random bits without NVDA word-to-digit boundaries."""
+    return secrets.token_hex(24).translate(str.maketrans(
+        "0123456789abcdef", "abcdefghijklmnop"))
+
+
 def sha256(path):
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -233,7 +239,7 @@ def run(args):
     if args.expected_commit and commit != args.expected_commit:
         raise ValueError("The tested source is not the requested commit.")
     observation_path = output / "nvda-observations.jsonl"
-    nonce = secrets.token_hex(24)
+    nonce = spoken_nonce()
     report = dict(schema="resonance-actual-nvda/1", status="FAIL", commit=commit,
                   ui_language=args.ui_language, mode=args.mode, python=sys.version, platform=platform.platform(),
                   product_version=importlib.metadata.version("universal-research-library"),

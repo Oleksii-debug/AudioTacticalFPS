@@ -6,6 +6,7 @@ separate Windows probe must observe the original official screen reader.
 from copy import deepcopy
 import importlib.util
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -16,6 +17,74 @@ SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_nvda_smoke.py'
 spec = importlib.util.spec_from_file_location('nvda_observation_contract', SCRIPT)
 probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
+
+
+class SpokenNonceTests(unittest.TestCase):
+    def test_encoding_preserves_all_192_bits_and_every_nibble(self):
+        entropy = bytes.fromhex('0123456789abcdef' * 3)
+        with patch.object(probe.secrets, 'token_hex', return_value=entropy.hex()) as random_hex:
+            nonce = probe.spoken_nonce()
+        random_hex.assert_called_once_with(24)
+        self.assertEqual(len(nonce), 48)
+        self.assertRegex(nonce, r'^[a-p]{48}$')
+        self.assertEqual(len(set(nonce)), 16)
+        recovered = bytes.fromhex(''.join(format(ord(letter) - ord('a'), 'x')
+                                         for letter in nonce))
+        self.assertEqual(recovered, entropy)
+
+    def test_each_marker_uses_fresh_randomness(self):
+        with patch.object(probe.secrets, 'token_hex',
+                          side_effect=['0' * 48, 'f' * 48]) as random_hex:
+            first = probe.spoken_nonce()
+            second = probe.spoken_nonce()
+        self.assertEqual(random_hex.call_count, 2)
+        self.assertEqual([call.args for call in random_hex.call_args_list], [(24,), (24,)])
+        self.assertEqual(first, 'a' * 48)
+        self.assertEqual(second, 'p' * 48)
+        self.assertNotEqual(first, second)
+
+    def test_pinned_nvda_dictionary_splits_hex_but_preserves_the_encoded_marker(self):
+        # Official NVDA source/builtin.dic at the probe's pinned commit.
+        # Git blob: 78e30608dd1e81e3ae91509f12eb177d0f3d138c.
+        self.assertEqual(probe.NVDA_UPSTREAM_COMMIT,
+                         '08788e99cd9db570966063b549d2cd1f7496493a')
+        word_to_digit = re.compile(r'(?=\d)(?<=[^\W\d])')
+        observed_id = '42ef56309d414d519403834d1533571b'
+        self.assertEqual(word_to_digit.sub(' ', observed_id),
+                         '42ef 56309d 414d 519403834d 1533571b')
+        original_nonce = '533df3df88385fee7fe20243a2217503579fd84e52caa5a8'
+        self.assertNotIn(original_nonce, word_to_digit.sub(' ', original_nonce))
+        with patch.object(probe.secrets, 'token_hex', return_value=original_nonce):
+            nonce = probe.spoken_nonce()
+        source = 'Resonance fixture text ' + nonce + '. Україна.'
+        self.assertEqual(word_to_digit.sub(' ', source), source)
+        self.assertIn(nonce, word_to_digit.sub(' ', source))
+
+    def test_letter_marker_keeps_exact_session_source_and_fresh_speech_checks(self):
+        with patch.object(probe.secrets, 'token_hex', return_value='0' * 48):
+            nonce = probe.spoken_nonce()
+        altered = 'b' + nonce[1:]
+        source = 'Resonance fixture text ' + nonce + '. Україна.\nExact next line.'
+        row = dict(sequence=1, nonce=nonce, kind='speech_queued',
+                   text='Full source ' + source,
+                   focus=dict(process_id=17, name='Full source', text_info=source))
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'observations.jsonl'
+            path.write_text(json.dumps(row) + '\n', encoding='utf-8')
+            self.assertEqual(probe.records(path, nonce, complete=True), [row])
+            with self.assertRaises(ValueError):
+                probe.records(path, altered, complete=True)
+        self.assertTrue(probe.observed_native_text([row], 0, 17, 'Full source', source))
+        changed_source = deepcopy(row)
+        changed_source['focus']['text_info'] = source.replace(nonce, altered)
+        self.assertFalse(probe.observed_native_text(
+            [changed_source], 0, 17, 'Full source', source))
+        self.assertIn(nonce, '\n'.join(item['text'] for item in probe.fresh_speech([row], 0, 17)))
+        self.assertEqual(probe.fresh_speech([row], 1, 17), [])
+        self.assertEqual(probe.fresh_speech([row], 0, 18), [])
+        changed_speech = {**row, 'text': row['text'].replace(nonce, altered)}
+        self.assertNotIn(nonce, '\n'.join(
+            item['text'] for item in probe.fresh_speech([changed_speech], 0, 17)))
 
 
 class ObservationTests(unittest.TestCase):
