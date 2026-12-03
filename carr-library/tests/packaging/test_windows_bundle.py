@@ -433,6 +433,7 @@ class OfflineInstallerInventoryTests(unittest.TestCase):
                 self.assertEqual(len(graph), len(bom["dependencies"]))
                 self.assertLessEqual(set(graph), refs | {root})
                 self.assertTrue(all(targets <= refs for targets in graph.values()))
+                self.assertIn(components["comtypes"]["bom-ref"], graph[root])
                 crypto, cffi, parser = (components[name]["bom-ref"] for name in ("cryptography", "cffi", "pycparser"))
                 self.assertIn(crypto, graph[root])
                 self.assertIn(cffi, graph[crypto])
