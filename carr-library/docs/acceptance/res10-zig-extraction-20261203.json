@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "scope": "Historical native Windows failure and bounded owner-toolchain extraction correction",
+  "observed": {
+    "historical_source_commit": "5ed318b712e13f46206d1cf14988a1927f174564",
+    "run_id": 47036075242,
+    "job_id": 144012476502,
+    "log": {
+      "sha256": "d52f9779e71b4dc43838b99bee78073b1d035275fb2d9f9cd9273a16e120b5d4",
+      "bytes": 283557
+    },
+    "raw_utf8_bom_preserved": true,
+    "crlf_count": 2111,
+    "source_suites_passed": 18,
+    "source_cases_passed": 970,
+    "passes": [
+      {
+        "module": "tests/packaging/test_install_system_runtime.py",
+        "passed": 22
+      },
+      {
+        "module": "tests/packaging/test_res10_private_package.py",
+        "passed": 22
+      },
+      {
+        "module": "tests/packaging/test_res10_core_delivery.py",
+        "passed": 67
+      },
+      {
+        "module": "tests/packaging/test_setup_authenticode.py",
+        "passed": 76
+      },
+      {
+        "module": "tests/packaging/test_assemble_owner_delivery.py",
+        "passed": 58
+      },
+      {
+        "module": "tests/packaging/test_native_launcher_signing.py",
+        "passed": 44
+      },
+      {
+        "module": "tests/packaging/test_res14_native_receipt_admission.py",
+        "passed": 65
+      },
+      {
+        "module": "tests/packaging/test_res14_pe_admission.py",
+        "passed": 205
+      },
+      {
+        "module": "tests/packaging/test_local_native_setup.py",
+        "passed": 30
+      },
+      {
+        "module": "tests/packaging/test_official_prerequisite_setup.py",
+        "passed": 38
+      },
+      {
+        "module": "tests/packaging/test_delivery_archive.py",
+        "passed": 75
+      },
+      {
+        "module": "tests/packaging/test_res14_wheel_admission.py",
+        "passed": 32
+      },
+      {
+        "module": "tests/packaging/test_local_audio_setup.py",
+        "passed": 34
+      },
+      {
+        "module": "tests/packaging/test_standard_installer.py",
+        "passed": 117
+      },
+      {
+        "module": "tests/packaging/test_native_launcher_bundle.py",
+        "passed": 18
+      },
+      {
+        "module": "tests/packaging/test_installed_desktop_probe.py",
+        "passed": 21
+      },
+      {
+        "module": "tests/test_child_package_origin.py",
+        "passed": 4
+      },
+      {
+        "module": "tests/security/test_managed_installation.py",
+        "passed": 42
+      }
+    ],
+    "first_failure": "WindowsPowerShell5.1 Expand-Archive timed out after180s while extracting pinned Zig SDK",
+    "failure_source": "packaging/assemble_owner_delivery.py:197",
+    "final_candidate_same_code": true,
+    "installed_lifecycle": "NOT_RUN",
+    "signing": "NOT_RUN",
+    "artifact": {
+      "id": 15694931266,
+      "bytes": 17936,
+      "sha256": "f2fdb524bed86acf499f604a24f036007958fadc55873946284868b31747c6bd"
+    }
+  },
+  "classification": "Build-tool extraction deadline; no installed application/standard installer/signing execution reached",
+  "source_baseline": "ac8212b140c1b2c8632e778bf416ff195cd11065",
+  "correction": {
+    "component": "packaging/assemble_owner_delivery.py",
+    "archive_pin_unchanged": {
+      "bytes": 82229343,
+      "sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c"
+    },
+    "method": "Isolated Python stdlib ZIP extraction from the installer's exact ordinary-file/hash snapshot; native Job ownership reuses authenticode.run_owned",
+    "parent_deadline_seconds": 180,
+    "parent_capture_bytes": 16384,
+    "admission": [
+      "Fresh target under the same owned work directory",
+      "Pinned immutable ZIP bytes before parsing",
+      "Bounded central directory, member count and expanded size",
+      "Existing Windows relative-path, case/NFC prefix and link admission",
+      "Ordinary exclusive output files and CRC-checked streaming",
+      "Incomplete target retained; fresh work required after failure",
+      "Unchanged downstream verified_compiler, native launcher probe and installation gates"
+    ],
+    "product_scope": "Build helper only; no sealed core edits or compiler/signing policy changes"
+  },
+  "validation": {
+    "source_review": "APPROVED",
+    "tested_source_commit": "9234306773c1973ec27409a3a4a8e27d80450eef",
+    "portable_tests": {
+      "status": "PASS",
+      "module": "tests/packaging/test_assemble_owner_delivery.py",
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0,
+      "strict_runner_exit_code": 0,
+      "strict_runner_elapsed_seconds": 7.1,
+      "full_log_sha256": "7510b65e6f9b990bd053f9173f27ce671972b36c5767ed1b8465c441b292389f"
+    },
+    "actual_pinned_windows_zip_extraction": {
+      "status": "PASS",
+      "host": "linux",
+      "scope": "Actual pinned Windows SDK bytes extracted by the exact isolated child; no Windows executable invoked",
+      "archive_bytes": 82229343,
+      "archive_sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+      "entries": 15628,
+      "regular_files": 14673,
+      "expanded_bytes": 314596145,
+      "child_owned_tree": true,
+      "child_timeout_seconds": 180,
+      "child_elapsed_seconds": 3.8216663720013457,
+      "independent_all_file_archive_and_disk_hashes": true,
+      "receipt_sha256": "9a5fd2c674d59553b705dbb4e6bcd4e601bed974d600cc8658f3856293cf5670",
+      "inventory_sha256": "6b614e4e398259a8383f829650676caf69d98d0c60d3e3b047e46545fe654406"
+    },
+    "native_windows_job_owner": "NOT_RUN",
+    "native_windows_rerun": "NOT_RUN"
+  },
+  "raw_log_authority": "Exact decoded GitHub job log UTF-8 bytes, including original BOM and CRLF, identified by the recorded SHA256"
+}

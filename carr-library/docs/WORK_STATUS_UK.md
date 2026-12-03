@@ -11,6 +11,17 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — виправлення фактичних Windows-відмов фінального кандидата
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрями 14 і 16. Актуальний unsigned receipt у тесті підготовки оновлення | [10ddae9d](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/10ddae9dbb3c9c131edfae7bf19977aa8f7d1fcf) | Повний строгий модуль: 9 PASS, 0 FAIL/SKIP; незалежний огляд. Додано два чинні поля фікстури й точні assertions їх передавання. Виробнича перевірка receipt, довіри та підпису незмінна. Усі чотири первинні невдалі job і artifact ZIP збережені. |
+| `DONE` | Напрями 2 і 16. Короткі pytest IDs для Windows Unicode boundary-тесту | [00fab638](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/00fab638483ea9e6426a6b3543c403398ec807aa) | Повний модуль: 22 PASS, 0 FAIL/SKIP; два незалежні source-огляди. Змінено тільки IDs; початкові довгі рядки, surrogate та межа UTF-8 незмінні. Первинні Windows RES02/RES15 FAIL збережені. Фактичне Windows/NVDA виконання виправлення має окремий результат. |
+| `DONE` | Напрям 16. Чинна zstandard-залежність до її першого споживача та в offline installed test-середовищі | [76f8c6f0](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/76f8c6f04703d122908926cdb5a9a431525a97be) | Три точні доповнення команд уже обраною `zstandard==0.25.0`; незалежно звірено порядок source/install/download. Зворотне вилучення трьох токенів відтворює початковий workflow побайтово. Production locks, offline policy та gates незмінні. Первинний CARR collection FAIL збережено; новий Windows-прогін ще не прийнято. |
+| `DONE` | Напрям 16. Обмежене розпакування точного Windows Zig SDK окремим керованим процесом | [92343067](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9234306773c1973ec27409a3a4a8e27d80450eef), [докази](acceptance/res10-zig-extraction-20261203.json) | Повний модуль: 103 PASS, 0 FAIL/SKIP. Справжній pinned ZIP 82 229 343 bytes розпаковано на Linux за 3,82 с; усі 14 673 файли побайтово звірено з архівом. Незалежний source/evidence огляд PASS. Початкові 180 с, process ownership, компілятор і підпис збережено. Windows native Job/compiler/lifecycle ще не виконано на виправленні. |
+
+[Спільний склад і прив’язка первинних відмов](acceptance/final-windows-corrections-20261203.json) фіксують усі точні donor blobs, 134 різні source-випадки у трьох повних модулях та незмінність application payload. Це завершені виправлення конкретних відмов; повна перевірка встановленого застосунку, свіжого комплекту й Windows/NVDA нової спільної ревізії залишається `IN_PROGRESS`. Перервані executor-прогони й результати попередніх ревізій не зараховуються як нові PASS.
+
 ## 3 грудня 2026 — завершення українських робочих діалогів і фактичного ASR-керування
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |

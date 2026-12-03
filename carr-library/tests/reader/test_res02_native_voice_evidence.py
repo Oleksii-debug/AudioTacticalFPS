@@ -77,7 +77,8 @@ def test_missing_pcm_reports_the_actual_gui_refusal_without_claiming_success(ses
     assert window.session is session
 
 
-@pytest.mark.parametrize('status', ['Україна 🦉' * 1000, chr(0xD800) * 3000])
+@pytest.mark.parametrize('status', ['Україна 🦉' * 1000, chr(0xD800) * 3000],
+                         ids=('long-unicode', 'unpaired-surrogate'))
 def test_native_preparation_diagnostic_is_bounded_valid_utf8(status):
     window = SimpleNamespace(session=None, status=SimpleNamespace(GetValue=lambda: status))
     with pytest.raises(AssertionError) as error:

@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "scope": "Observed Windows qualification failures: independent source corrections and exact composition",
+  "source_baseline": "ac8212b140c1b2c8632e778bf416ff195cd11065",
+  "integration_pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1410",
+  "donor_commits": [
+    "10ddae9dbb3c9c131edfae7bf19977aa8f7d1fcf",
+    "00fab638483ea9e6426a6b3543c403398ec807aa",
+    "76f8c6f04703d122908926cdb5a9a431525a97be",
+    "9234306773c1973ec27409a3a4a8e27d80450eef"
+  ],
+  "exact_donor_files": [
+    {
+      "path": "carr-library/tests/packaging/test_res14_update_target_admission.py",
+      "sha": "9906740b216ca2d9fc9353a665a68e1de044c8ee",
+      "donor": "10ddae9dbb3c9c131edfae7bf19977aa8f7d1fcf"
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_native_voice_evidence.py",
+      "sha": "2edcef69b318a34d958bfe1e00bcebde329557d2",
+      "donor": "00fab638483ea9e6426a6b3543c403398ec807aa"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "sha": "67bb6197d74f2fa2012e822dcd8b89bb78d26f78",
+      "donor": "76f8c6f04703d122908926cdb5a9a431525a97be"
+    },
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "sha": "de010a4bd1999e602c8ae062d0d4354d0b09c4f2",
+      "donor": "9234306773c1973ec27409a3a4a8e27d80450eef"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_assemble_owner_delivery.py",
+      "sha": "d4189a817e63b52ef7a4ba98ca85e4b30ae88baa",
+      "donor": "9234306773c1973ec27409a3a4a8e27d80450eef"
+    }
+  ],
+  "documentation_amendment": {
+    "path": "carr-library/docs/acceptance/res10-zig-extraction-20261203.json",
+    "donor": "9234306773c1973ec27409a3a4a8e27d80450eef",
+    "scope": "Only validation updated to actual complete103-case and complete pinned Windows ZIP on Linux evidence; original Windows FAIL and native NOT_RUN preserved."
+  },
+  "corrections": [
+    {
+      "scope": "RES14 unsigned update target test fixture",
+      "status": "DONE",
+      "commit": "10ddae9dbb3c9c131edfae7bf19977aa8f7d1fcf",
+      "production_change": false,
+      "change": "Restore both canonical unsigned source receipt fields; assert the exact release status and signature boolean in the successful target.",
+      "source_review": "APPROVED",
+      "source_tests": {
+        "module": "tests/packaging/test_res14_update_target_admission.py",
+        "host": "linux",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "receipt_sha256": "a2837e03680a2602a9e18259a463c6f15ccc488c305ad3afead042da62692671",
+        "full_log_sha256": "fcdb789e7e0b949a1e866ee4acce2af1809a4f9c0d2b216e433c9bd4a1dbfd2e"
+      },
+      "preserved_failed_runs": [
+        47036082850,
+        47036082940
+      ],
+      "original_jobs": [
+        144012501404,
+        144012501726,
+        144012502277,
+        144012502689
+      ],
+      "original_per_job": {
+        "passed": 93,
+        "failed": 4,
+        "cause": "KeyError release_status in stale fixture"
+      },
+      "preserved_scope_index_sha256": "5b1cf4fdfd13d4fae8a74af9bc03f59dea6c7874df9abe9e49c246dd13ed8203",
+      "new_windows_run": "NOT_RUN"
+    },
+    {
+      "scope": "RES02 and RES15 Windows pytest environment limit",
+      "status": "DONE",
+      "commit": "00fab638483ea9e6426a6b3543c403398ec807aa",
+      "production_change": false,
+      "change": "Add deterministic short IDs for the two unchanged pathological Unicode inputs; keep all original UTF-8 and2048-byte assertions.",
+      "source_review": "APPROVED",
+      "source_tests": {
+        "module": "tests/reader/test_res02_native_voice_evidence.py",
+        "host": "linux",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "full_log_sha256": "4d2718334dead0537afe0579c52d087604a90caf014c0ac194a013cd27815512"
+      },
+      "preserved_failed_runs": [
+        47036075266,
+        47036075162
+      ],
+      "original_failure": "Windows PYTEST_CURRENT_TEST environment value exceeded32767 characters; one test incurred setup and teardown errors before its body.",
+      "res15_original_log": {
+        "characters": 3025117,
+        "utf8_bytes": 3025121,
+        "sha256": "70c6a53197ddd4dba80ce6c614f02dd2123ccf8442b311997e16c6c33d6d5896",
+        "has_initial_bom": true,
+        "crlf_count": 17107
+      },
+      "res15_observed_module_executions": 225,
+      "res15_distinct_module_paths": 221,
+      "res15_other_module_executions": "PASS",
+      "new_windows_nvda": "NOT_RUN"
+    },
+    {
+      "scope": "CARR Windows missing test dependency",
+      "status": "DONE",
+      "commit": "76f8c6f04703d122908926cdb5a9a431525a97be",
+      "production_change": false,
+      "change": "Use the already selected zstandard==0.25.0 in the initial source test environment and in the existing offline test-wheel download/install path.",
+      "source_review": "APPROVED_ROOT_AND_INDEPENDENT",
+      "exact_changed_commands": 3,
+      "reverse_all_three_tokens_reproduces_baseline": true,
+      "production_hash_locks": "UNCHANGED",
+      "offline_install_policy": "UNCHANGED",
+      "preserved_failed_run": 47036075158,
+      "preserved_failed_job": 144012476567,
+      "original_failure": "test_local_native_setup collection raised ModuleNotFoundError: zstandard.",
+      "original_log": {
+        "characters": 1032105,
+        "utf8_bytes": 1032107,
+        "sha256": "fee8115f409c8623a9ebd24f76e497bf39c174eb607deab3e0aaa7c6eb5dc1f6",
+        "has_initial_bom": true,
+        "crlf_count": 7433
+      },
+      "same_run_linux": "PASS",
+      "same_run_native_keyboard": "PASS",
+      "main_installed_steps": "NOT_RUN_AFTER_SOURCE_FAILURE",
+      "new_windows_run": "NOT_RUN"
+    },
+    {
+      "scope": "RES10 bounded pinned Windows compiler extraction",
+      "status": "DONE",
+      "commit": "9234306773c1973ec27409a3a4a8e27d80450eef",
+      "production_scope": "Build helper only",
+      "source_review": "APPROVED_ROOT_AND_INDEPENDENT",
+      "source_tests": {
+        "module": "tests/packaging/test_assemble_owner_delivery.py",
+        "host": "linux",
+        "passed": 103,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      "actual_archive_extraction": "PASS_ON_LINUX",
+      "archive_pin_sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+      "retained_deadline_seconds": 180,
+      "retained_capture_bytes": 16384,
+      "actual_all_regular_files_hashed": 14673,
+      "receipt": "res10-zig-extraction-20261203.json",
+      "preserved_failed_run": 47036075242,
+      "native_windows_job_and_compiler": "NOT_RUN"
+    }
+  ],
+  "completed_distinct_source_cases": 134,
+  "count_scope": "Three disjoint complete source modules on their exact donor commits; not a combined final-head execution.",
+  "application_payload": {
+    "baseline_wheel_sha256": "5e891ba16fbca8fc8eb9801f7605758922c6711dd880e2b8b5ae6ee80996262c",
+    "bytes": 2638415,
+    "change": "No application package, resource, build configuration or wheel metadata input changed by these corrections.",
+    "canonical_final_commit_wheel_proof": "PENDING_ACTUAL_EXECUTION",
+    "new_installed_gate": "NOT_RUN"
+  },
+  "unchanged_policies": [
+    "Source and installed module inventories",
+    "No skip/xfail acceptance",
+    "Native Windows and NVDA gates",
+    "Actual standard setup lifecycle",
+    "Selected publisher signature authority",
+    "Original archive/compiler pins",
+    "Process ownership and deadlines",
+    "Private runtime transfer restrictions"
+  ],
+  "pending": [
+    "Canonical exact source/wheel verification on composed commit",
+    "Complete final installed module union",
+    "Final native ASR and Piper verification",
+    "Fresh canonical transfer-core build and delivery verification",
+    "Exact final Windows/NVDA qualification",
+    "Publisher signature selection and native verification"
+  ],
+  "original_failures_retained": true
+}
