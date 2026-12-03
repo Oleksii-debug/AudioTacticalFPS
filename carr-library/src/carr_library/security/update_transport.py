@@ -33,7 +33,9 @@ class HttpsRepositoryClient(LocalRepositoryClient):
             if type(ca_pem) is not str or not 1 <= len(ca_pem) <= 16384:
                 raise TrustError('Invalid configured TLS certificate authority.')
             import ssl
-            ssl.create_default_context(cadata=ca_pem)
+            # Parsing configured trust must not open an ambient SSLKEYLOGFILE.
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            context.load_verify_locations(cadata=ca_pem)
         super().__init__(cache, policy)
         self.endpoint, self.timeout, self.ca_pem = endpoint, float(timeout), ca_pem
         self.partials = directory(self.downloads / 'partial', create=True)

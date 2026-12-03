@@ -135,6 +135,33 @@ def site(tmp_path, repository, *, behavior='ordinary'):
         assert not thread.is_alive()
 
 
+@pytest.mark.parametrize('existing', [False, True], ids=['absent', 'empty-existing'])
+def test_configured_ca_validation_does_not_create_or_modify_ambient_keylog(tmp_path, monkeypatch, existing):
+    repository = Repository(tmp_path / 'repo')
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'Synthetic no-network CA')])
+    now = datetime.now(timezone.utc)
+    certificate = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+        .public_key(key.public_key()).serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=1)).not_valid_after(now + timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .sign(key, hashes.SHA256()))
+    ca = certificate.public_bytes(serialization.Encoding.PEM).decode('ascii')
+    ambient = tmp_path / 'outside-cache-keylog.txt'
+    if existing:
+        ambient.write_bytes(b'')
+    monkeypatch.setenv('SSLKEYLOGFILE', str(ambient))
+
+    client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+        endpoint='https://configured.example/updates/', ca_pem=ca)
+
+    assert client.ca_pem == ca
+    if existing:
+        assert ambient.read_bytes() == b''
+    else:
+        assert not ambient.exists()
+
+
 def test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache(tmp_path):
     repository = Repository(tmp_path / 'repo')
     package = b'Synthetic signed update bytes' * 3000
