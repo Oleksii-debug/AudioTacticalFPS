@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   readback:
-    runs-on: ubuntu-24.04
+    runs-on: windows-2022
     timeout-minutes: 5
     steps:
       - name: Verify and read only the exact existing public evidence
@@ -27,7 +27,7 @@ jobs:
           PYTHONUNBUFFERED: '1'
           PYTHONUTF8: '1'
         run: |
-          python3 - <<'PY'
+          python -I -B -X utf8 - <<'PY'
           from hashlib import sha256
           from io import BytesIO
           import json, os, re, stat
