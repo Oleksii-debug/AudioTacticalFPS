@@ -1,0 +1,257 @@
+name: Original supplied dev4 ready owner pack and installed native qualification
+run-name: Original dev4 complete installed consumer / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/original-dev4-owner-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-original-dev4-owner.yml
+      - carr-library/scripts/prepare_dev4_owner_pack.py
+      - carr-library/scripts/qualify_dev4_owner_pack.py
+      - carr-library/scripts/qualify_dev4_owner_pack.ps1
+      - carr-library/scripts/bind_dev4_owner_handoff.py
+      - carr-library/tests/packaging/test_dev4_owner_pack.py
+      - carr-library/tests/packaging/test_dev4_owner_handoff.py
+      - carr-library/packaging/START_VOICES_UK.txt
+      - carr-library/packaging/START_VOICES_EN.txt
+permissions:
+  contents: read
+concurrency:
+  group: resonance-original-dev4-owner-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  original-dev4-installed-owner:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      DO_NOT_TRACK: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    steps:
+      - name: Preserve exact source bytes
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Exact checkout byte configuration failed.' }
+      - name: Exact qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - name: Separate immutable current CORE source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
+          path: application
+          persist-credentials: false
+      - name: Original unchanged ten-case observer and contracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension
+          ref: 99f6912092d55d31381a2c7fca9b6b6b4e27c008
+          path: observer
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dordiai-voices/AGENTS.md
+            /dordiai-voices/tools/research/source13_integration.py
+            /dordiai-voices/tools/research/resonance_adapter_qualification.py
+            /dordiai-voices/tools/research/test_resonance_adapter_qualification.py
+      - name: Select preparation host only
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Verify complete source and all private boundaries before accessing inputs
+        id: source
+        timeout-minutes: 6
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $project = Join-Path $root 'carr-library'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-evidence'
+          if ((Test-Path -LiteralPath $control) -or (Test-Path -LiteralPath $evidence)) { throw 'New owner control and evidence directories are required.' }
+          New-Item -ItemType Directory $control,$evidence | Out-Null
+          foreach ($relative in @('scripts/prepare_owner_engine_core.ps1','scripts/qualify_dev4_owner_pack.ps1')) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $project $relative),[ref]$tokens,[ref]$parseErrors) | Out-Null
+            if (@($parseErrors).Count -ne 0) { throw 'An owner PowerShell source did not parse.' }
+          }
+          $check = @'
+          import ast,hashlib,importlib.util,os,pathlib,shutil,subprocess,sys,unittest
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          observer = pathlib.Path(sys.argv[2]).resolve(strict=True)
+          git = pathlib.Path(shutil.which('git')).resolve(strict=True)
+          commit = os.environ['GITHUB_SHA']
+          assert sys.version_info[:3] == (3,11,9) and sys.flags.isolated and sys.dont_write_bytecode
+          def checked(repository,*values):
+              return subprocess.check_output([str(git),'--no-replace-objects','-C',str(repository),*values],timeout=20)
+          assert checked(root,'rev-parse','HEAD').decode().strip() == commit
+          checked(root,'diff','--exit-code','HEAD','--')
+          names = ('scripts/prepare_dev4_owner_pack.py','scripts/qualify_dev4_owner_pack.py',
+              'scripts/qualify_dev4_owner_pack.ps1','scripts/bind_dev4_owner_handoff.py',
+              'scripts/inspect_dev4_owner_runtime.py','scripts/inspect_dev4_owner_metadata.py',
+              'scripts/materialize_supplied_asr_inputs.py','scripts/publish_owner_draft.py',
+              'scripts/prepare_owner_engine_core.ps1','scripts/qualify_musicgen_owner_kit.py',
+              'packaging/supplied-asr-owner-inputs.json',
+              'packaging/START_VOICES_UK.txt','packaging/START_VOICES_EN.txt',
+              'tests/packaging/test_owner_draft_delivery.py','tests/packaging/test_supplied_asr_owner_inputs.py',
+              'tests/packaging/test_dev4_metadata_inspection.py','tests/packaging/test_dev4_runtime_metadata.py',
+              'tests/packaging/test_dev4_owner_pack.py','tests/packaging/test_dev4_owner_handoff.py')
+          before = {}
+          for name in names:
+              path = root/'carr-library'/name
+              raw = path.read_bytes()
+              assert raw == checked(root,'show',commit+':carr-library/'+name)
+              before[name] = hashlib.sha256(raw).hexdigest()
+              if name.endswith('.py'):
+                  ast.parse(raw,filename=name,feature_version=(3,11))
+                  compile(raw,name,'exec',dont_inherit=True)
+          for name,marker in (('scripts/prepare_owner_engine_core.ps1','$checkSourceWheel'),
+                              ('scripts/qualify_dev4_owner_pack.ps1','$checkTools'),
+                              ('scripts/qualify_dev4_owner_pack.ps1','$baseline')):
+              text = (root/'carr-library'/name).read_text(encoding='utf-8')
+              prefix = marker + " = @'\n"
+              assert text.count(prefix) == 1
+              raw = text.split(prefix,1)[1].split("\n'@",1)[0]
+              ast.parse(raw,filename=marker,feature_version=(3,11))
+              compile(raw,marker,'exec',dont_inherit=True)
+          modules = (
+              ('test_owner_draft_delivery.py',13),('test_supplied_asr_owner_inputs.py',8),
+              ('test_dev4_metadata_inspection.py',8),('test_dev4_runtime_metadata.py',12),
+              ('test_dev4_owner_pack.py',14),('test_dev4_owner_handoff.py',9))
+          for index,(name,count) in enumerate(modules):
+              spec = importlib.util.spec_from_file_location('dev4_source_contract_'+str(index),
+                  root/'carr-library/tests/packaging'/name)
+              module = importlib.util.module_from_spec(spec)
+              sys.modules[spec.name] = module
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases() == count
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and not result.skipped and result.testsRun == count
+          assert checked(observer,'rev-parse','HEAD').decode().strip() == '99f6912092d55d31381a2c7fca9b6b6b4e27c008'
+          assert checked(observer,'rev-parse','HEAD^{tree}').decode().strip() == '239d4fea02d62f610cc6f990435626900c96e893'
+          checked(observer,'diff','--exit-code','HEAD','--')
+          for name,pin in (('resonance_adapter_qualification.py','6406deaf7ad1bc60be9cc5f9a17fbbb3cdf57744'),
+                           ('test_resonance_adapter_qualification.py','66eeee3e652e4d44fbdccaa0a5f669f1b818da88')):
+              path = observer/'dordiai-voices/tools/research'/name
+              assert checked(observer,'hash-object',str(path)).decode().strip() == pin
+              ast.parse(path.read_bytes(),filename=name,feature_version=(3,11))
+          path = observer/'dordiai-voices/tools/research/test_resonance_adapter_qualification.py'
+          spec = importlib.util.spec_from_file_location('dev4_original_observer_contract',path)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases() == 35
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.wasSuccessful() and not result.skipped and result.testsRun == 35
+          for name,digest in before.items():
+              assert hashlib.sha256((root/'carr-library'/name).read_bytes()).hexdigest() == digest
+          checked(root,'diff','--exit-code','HEAD','--')
+          checked(observer,'diff','--exit-code','HEAD','--')
+          print('PASS: exact source, all64 current private/pack contracts and35 unchanged observer contracts; payload not run.')
+          '@
+          $check | & python -I -B -X utf8 - $root "$env:GITHUB_WORKSPACE/observer"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete private original-dev4 source gate failed.' }
+      - name: Prepare the original complete dev4 ZIP and its independently moved copy
+        timeout-minutes: 40
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          & python -I -B -X utf8 "$root/carr-library/scripts/prepare_dev4_owner_pack.py" --qualification-root $root --qualification-commit $env:GITHUB_SHA --output "$env:RUNNER_TEMP/resonance-dev4-owner-work" *> "$control/private-original-preparation.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Original dev4 assembly failed before installed qualification; preserve private diagnostics.' }
+          Write-Output 'PASS: original10220 files, metadata-only native admission, sealed ZIP independently extracted and moved. Payload not run.'
+      - name: Build and install exact current CORE18 through its ordinary offline route
+        timeout-minutes: 30
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          & "$root/carr-library/scripts/prepare_owner_engine_core.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/application/carr-library" -Work "$env:RUNNER_TEMP/resonance-dev4-owner-core" -Evidence "$env:RUNNER_TEMP/resonance-dev4-owner-core-evidence" -Stage Prepare *> "$control/private-core-preparation.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact current CORE18 preparation failed.' }
+          Write-Output 'PASS: exact current CORE installed; complete source and wheel bytes verified.'
+      - name: Exercise original three-profile language matrix with real cancel and recovery
+        timeout-minutes: 50
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          & "$root/carr-library/scripts/qualify_dev4_owner_pack.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/application/carr-library" -QualificationRoot $root -QualificationCommit $env:GITHUB_SHA -ObserverRoot "$env:GITHUB_WORKSPACE/observer" -CoreWork "$env:RUNNER_TEMP/resonance-dev4-owner-core" -CoreEvidence "$env:RUNNER_TEMP/resonance-dev4-owner-core-evidence" -Work "$env:RUNNER_TEMP/resonance-dev4-owner-work" -Evidence "$env:RUNNER_TEMP/resonance-dev4-owner-evidence" *> "$control/private-native-consumer.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Original dev4 installed native qualification failed; complete diagnostics remain private.' }
+          Write-Output 'PASS: complete10 native cases, post-PCM cancellation, recovery and all original-file identities.'
+      - name: Bind complete ready package and same-run qualification
+        id: ready
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          & python -I -B -X utf8 "$root/carr-library/scripts/bind_dev4_owner_handoff.py" --stage ready --qualification-root $root --qualification-commit $env:GITHUB_SHA --work "$env:RUNNER_TEMP/resonance-dev4-owner-work" --evidence "$env:RUNNER_TEMP/resonance-dev4-owner-evidence" --core-evidence "$env:RUNNER_TEMP/resonance-dev4-owner-core-evidence" --control $control --handoff "$env:RUNNER_TEMP/resonance-dev4-owner-ready" *> "$control/private-ready-binder.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete original dev4 ready handoff was not admitted.' }
+          Write-Output 'PASS: ready original ZIP, two guides and exact same-run qualification bound.'
+      - name: Deliver verified original package only to a private owner draft
+        timeout-minutes: 18
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          $publisher = Join-Path $root 'carr-library/scripts/publish_owner_draft.py'
+          $actual = (git --no-replace-objects -C $root hash-object $publisher).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne '7abbd74f15771e593894add35c5b6873ea5d23b0') { throw 'The exact draft-only publisher changed.' }
+          & python -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 52d8e377992ac68c86cf598cdc3f69d15e66c726 --artifact-dir "$env:RUNNER_TEMP/resonance-dev4-owner-ready" --manifest "$control/ready-draft-manifest.json" --receipt "$control/private-ready-publisher.json" *> "$control/private-ready-publisher.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The private original dev4 delivery did not complete.' }
+          $receipt = Get-Content -LiteralPath "$control/private-ready-publisher.json" -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.assets.Count -ne 4) { throw 'The exact four-asset original dev4 delivery differs.' }
+          @{ status='PRIVATE_ORIGINAL_DEV4_DELIVERED'; release_id=$receipt.id; files=4; completed_native_cases=10; original_files=10220; model_overlay='NONE' } | ConvertTo-Json -Compress
+      - name: Preserve complete diagnostics and outputs privately
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        id: diagnostics
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          & python -I -B -X utf8 "$root/carr-library/scripts/bind_dev4_owner_handoff.py" --stage diagnostics --qualification-root $root --qualification-commit $env:GITHUB_SHA --work "$env:RUNNER_TEMP/resonance-dev4-owner-work" --evidence "$env:RUNNER_TEMP/resonance-dev4-owner-evidence" --core-evidence "$env:RUNNER_TEMP/resonance-dev4-owner-core-evidence" --control $control --handoff "$env:RUNNER_TEMP/resonance-dev4-owner-diagnostics" *> "$env:RUNNER_TEMP/resonance-dev4-diagnostic-binder.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Private original dev4 diagnostics could not be sealed.' }
+          Write-Output 'PASS: private original-run diagnostics sealed; workload verdict unchanged.'
+      - name: Retain diagnostics only in a separately hidden owner draft
+        if: ${{ !cancelled() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 12
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-dev4-owner-control'
+          $publisher = Join-Path $root 'carr-library/scripts/publish_owner_draft.py'
+          $actual = (git --no-replace-objects -C $root hash-object $publisher).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne '7abbd74f15771e593894add35c5b6873ea5d23b0') { throw 'The exact diagnostic draft publisher changed.' }
+          & python -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 52d8e377992ac68c86cf598cdc3f69d15e66c726 --artifact-dir "$env:RUNNER_TEMP/resonance-dev4-owner-diagnostics" --manifest "$control/diagnostic-draft-manifest.json" --receipt "$control/private-diagnostic-publisher.json" *> "$control/private-diagnostic-publisher.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Private original dev4 diagnostic retention did not complete.' }
+          $receipt = Get-Content -LiteralPath "$control/private-diagnostic-publisher.json" -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.assets.Count -ne 1) { throw 'The private diagnostic delivery differs.' }
+          @{ status='PRIVATE_DEV4_DIAGNOSTICS_RETAINED'; release_id=$receipt.id; product_acceptance='NOT_INFERRED' } | ConvertTo-Json -Compress
