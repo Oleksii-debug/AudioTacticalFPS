@@ -229,6 +229,7 @@ class _Native:
             flow = HRESULT()
             _hr(self.call(endpoint, 3, [C.POINTER(HRESULT)], C.byref(flow)), "IMMEndpoint.GetDataFlow")
             require(flow.value in (0, 1) and (self.data_flow == 2 or flow.value == self.data_flow),
+                    "An enumerated endpoint is not eRender." if self.data_flow == 0 else
                     "An enumerated endpoint has a different native data flow.")
         with self.pointer("IMMDevice.Activate(IDeviceTopology)",
                 lambda out: self.call(device, 3, [C.POINTER(_GUID), DWORD, PVOID, C.POINTER(PVOID)],

@@ -1,0 +1,402 @@
+name: RES-02 short owned NVDA paired audio observation
+
+on:
+  push:
+    branches: ['verification/res02-nvda-paired-audio-20261203']
+    paths: ['carr-library/**', '.github/workflows/res02-nvda-paired-audio.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-nvda-paired-audio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  observe-owned-pair:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PRODUCT_SOURCE_COMMIT: '7ad3227cb131ff15440d8d95d865aaefac8d9da4'
+      PRODUCT_SOURCE_TREE: '9207fb96499aad93f979c244e86d41a4e3c56dd0'
+      PRODUCT_BOOTSTRAP_TREE: 'f0122ae5349f55ccf39137ca85961e230bfc2212'
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Identify exact source and absent owned directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-paired-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content nvda-paired-results/tested-commit.txt
+          $sourceTree = (git rev-parse HEAD:carr-library/src).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sourceTree -cne $env:PRODUCT_SOURCE_TREE) {
+            throw 'The complete application source tree differs from the reviewed product.'
+          }
+          $bootstrapTree = (git rev-parse HEAD:carr-library/bootstrap).Trim()
+          if ($LASTEXITCODE -ne 0 -or $bootstrapTree -cne $env:PRODUCT_BOOTSTRAP_TREE) {
+            throw 'The complete bootstrap tree differs from the reviewed product.'
+          }
+          $sourceTree | Set-Content nvda-paired-results/source-tree.txt
+          [ordered]@{
+            control_commit = $sha
+            product_basis_commit = $env:PRODUCT_SOURCE_COMMIT
+            application_source_tree = $sourceTree
+            bootstrap_tree = $bootstrapTree
+            application_build = 'NOT_RUN'
+            application_install = 'NOT_RUN'
+          } | ConvertTo-Json -Depth 4 | Set-Content nvda-paired-results/product-source-binding.json
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('res02-nvda-paired-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('res02-paired-python-' + $suffix)
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) {
+            throw 'Both owned runtime directories must be absent.'
+          }
+          "NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare pinned third party dependencies without building or installing the application
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Exact declared PDF-fixture dependency; Pillow is in the runtime lock.
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object nvda-paired-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import platform
+          import sys
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          # -I ignores PYTHONUTF8; the command-line mode must survive isolation.
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
+          assert metadata.version('reportlab') == '4.4.9'
+          assert metadata.version('charset-normalizer') == '3.5.3'
+          from reportlab.pdfgen.canvas import Canvas
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          import wx
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
+                                application_build="NOT_RUN", application_installed=False,
+                                source=str(root), manual_nvda="NOT_RUN")))
+          '@ | & $python -I -B -X utf8 - | Tee-Object nvda-paired-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content nvda-paired-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require complete receipt source origin and owned command refusal tests
+        id: contracts
+        timeout-minutes: 4
+        run: |
+          @'
+          import json
+          from pathlib import Path
+          import unittest
+          suite = unittest.TestSuite()
+          loader = unittest.TestLoader()
+          modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
+                     "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
+                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
+                     "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py",
+                     "test_nvda_paired_audio.py")
+          for pattern in modules:
+              suite.addTests(loader.discover("tests/ui", pattern=pattern))
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          verdict = dict(modules=list(modules), tests=result.testsRun,
+                         failures=len(result.failures), errors=len(result.errors),
+                         skipped=len(result.skipped), expected_failures=len(result.expectedFailures),
+                         unexpected_successes=len(result.unexpectedSuccesses),
+                         native_nvda_acceptance="NOT_RUN")
+          Path("nvda-paired-results/source-contracts.json").write_text(
+              json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(verdict), flush=True)
+          assert result.testsRun == 184 and result.wasSuccessful()
+          assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-paired-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require guarded driver producer extraction ownership and cleanup contracts
+        id: driver_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -NonInteractive -File tests/ui/test_vbcable_audio.ps1 2>&1 | Tee-Object nvda-paired-results/vbcable-source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -NonInteractive -File tests/ui/test_owned_render_selection.ps1 2>&1 | Tee-Object nvda-paired-results/speaker-selection-source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Qualify the actual installed signed WDK tool and held copy
+        id: native_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.driver_contracts.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-paired-results 2>&1 | Tee-Object nvda-paired-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare guarded ordinary signed VBCABLE and official portable NVDA
+        id: prepare
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.driver_contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'nvda-paired-results/source-inventory-before-prepare.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+          if ($sourceInventory.Count -ne 0) {
+            $sourceInventory | Write-Output
+            throw 'Executable source must contain no tracked changes or untracked or ignored additions.'
+          }
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-paired-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -AudioDriver vbcable-pack46-x64 2>&1 | Tee-Object nvda-paired-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe simultaneous owned render loopback and paired capture during real NVDA speech
+        id: paired
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_nvda_paired_audio.py --nvda-receipt nvda-paired-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --report nvda-paired-results/paired/report.json 2>&1 | Tee-Object nvda-paired-results/paired-probe.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only the temporary audio endpoint owned by this runner attempt
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-paired-results -CleanupAudio 2>&1 | Tee-Object nvda-paired-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) {
+                Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-paired-results' $leaf)
+              }
+            }
+            $retained = Join-Path 'nvda-paired-results' 'vbcable-prerequisites'
+            New-Item -ItemType Directory -Force -Path $retained | Out-Null
+            $commands = @('vbcable-kernel-0', 'vbcable-kernel-1', 'vbcable-kernel-2', 'vbcable-kernel-3',
+                          'vbcable-install', 'vbcable-remove-device', 'vbcable-delete-package')
+            foreach ($command in $commands) {
+              foreach ($suffix in @('.log', '.log.stderr', '.log.request.json', '.log.process.json')) {
+                $leaf = $command + $suffix
+                $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+                if (Test-Path -LiteralPath $path -PathType Leaf) {
+                  Copy-Item -LiteralPath $path -Destination (Join-Path $retained $leaf)
+                }
+              }
+            }
+            $original = Join-Path $env:NVDA_SOURCE_WORK 'audio/VBCABLE_Driver_Pack46.zip'
+            if (Test-Path -LiteralPath $original -PathType Leaf) {
+              Copy-Item -LiteralPath $original -Destination (Join-Path $retained 'VBCABLE_Driver_Pack46.zip')
+            }
+            $pending = Join-Path $env:NVDA_SOURCE_WORK 'vbcable-cleanup-pending.json'
+            if (Test-Path -LiteralPath $pending -PathType Leaf) {
+              Copy-Item -LiteralPath $pending -Destination (Join-Path $retained 'vbcable-cleanup-pending.json')
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Preserve exact outcomes and require completed observation with owned cleanup
+        if: always()
+        env:
+          IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          DRIVER_CONTRACTS_OUTCOME: ${{ steps.driver_contracts.outcome }}
+          NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
+          PREPARATION_OUTCOME: ${{ steps.prepare.outcome }}
+          PAIRED_OUTCOME: ${{ steps.paired.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-paired-results | Out-Null
+          $outcomes = [ordered]@{
+            source_commit = $env:EXPECTED_SOURCE
+            product_basis_commit = $env:PRODUCT_SOURCE_COMMIT
+            application_source_tree = $env:PRODUCT_SOURCE_TREE
+            bootstrap_tree = $env:PRODUCT_BOOTSTRAP_TREE
+            source_identity = $env:IDENTITY_OUTCOME
+            dependency_runtime = $env:DEPENDENCIES_OUTCOME
+            source_contracts = $env:CONTRACTS_OUTCOME
+            driver_contracts = $env:DRIVER_CONTRACTS_OUTCOME
+            native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME
+            signed_prerequisites = $env:PREPARATION_OUTCOME
+            paired_observation = $env:PAIRED_OUTCOME
+            owned_audio_cleanup = $env:CLEANUP_OUTCOME
+            application_build = 'NOT_RUN'
+            application_install = 'NOT_RUN'
+            product_nvda_acceptance = 'NOT_RUN'
+            audio_acceptance = 'NOT_QUALIFIED_BY_DIAGNOSTIC'
+            physical_hearing = 'NOT_RUN'
+          }
+          $outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-paired-results/outcomes.json
+          $sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'nvda-paired-results/source-inventory-final.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+          if ($sourceInventory.Count -ne 0) { throw 'Executable source inventory changed during the diagnostic.' }
+          git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:DRIVER_CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:PREPARATION_OUTCOME, $env:PAIRED_OUTCOME, $env:CLEANUP_OUTCOME)) {
+            if ($gate -cne 'success') { throw 'A required diagnostic or owned cleanup step did not complete.' }
+          }
+          @'
+          from hashlib import sha256
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          root = Path(".").resolve(strict=True)
+          results = root / "nvda-paired-results"
+          expected = os.environ["EXPECTED_SOURCE"]
+          assert not list(metadata.distributions(name="universal-research-library"))
+          spec = importlib.util.spec_from_file_location("final_paired_observer", root / "scripts/windows_nvda_paired_audio.py")
+          probe = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = probe
+          spec.loader.exec_module(probe)
+          admission = probe.load_source("windows_nvda_reader_smoke")
+          endpoints = probe.load_source("windows_render_endpoints")
+          binding = probe.load_source("nvda_render_capture")
+          prepared = json.loads((results / "nvda-runtime.json").read_text(encoding="utf-8-sig"))
+          admission.validate_runtime_receipt(prepared)
+          assert prepared["run_id"] == os.environ["GITHUB_RUN_ID"]
+          assert prepared["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+          cable = admission.vbcable_support()
+          original = results / "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip"
+          assert original.stat().st_size == cable.ARCHIVE_BYTES
+          assert sha256(original.read_bytes()).hexdigest() == cable.ARCHIVE_SHA256
+          audio = json.loads((results / "nvda-audio.json").read_text(encoding="utf-8-sig"))
+          assert audio["source_commit"] == expected
+          assert audio["run_id"] == prepared["run_id"] and audio["run_attempt"] == prepared["run_attempt"]
+          assert audio["status"] == audio["cleanup"] == audio["kernel_policy_status"] == "PASS"
+          assert audio["preparation"] == "ordinary_signed_vbcable_pack46_x64_driver"
+          assert audio["capture_backend"] == "wasapi-loopback"
+          assert audio["trust_store_changes"] == audio["default_audio_route_changes"] == "NOT_RUN"
+          assert len(audio["kernel_verifications"]) == 4
+          for command in [row["result"] for row in audio["kernel_verifications"]] + [
+                  audio["installation"], audio["device_removal"], audio["package_removal"]]:
+              assert command["exit_code"] == 0 and command["owner"]["owned_family_cleanup"] == "SETTLED"
+              assert command["owner"]["source_commit"] == expected
+              for file in (command["stdout"], command["stderr"], command["owner"]["request"], command["owner"]["receipt"]):
+                  retained = results / "vbcable-prerequisites" / Path(file["path"]).name
+                  assert retained.stat().st_size == file["bytes"]
+                  assert sha256(retained.read_bytes()).hexdigest() == file["sha256"]
+          contracts = json.loads((results / "source-contracts.json").read_text(encoding="utf-8"))
+          expected_modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
+                              "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
+                              "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
+                              "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py",
+                              "test_nvda_paired_audio.py")
+          assert contracts["modules"] == list(expected_modules) and contracts["tests"] == 184
+          assert all(contracts[key] == 0 for key in (
+              "failures", "errors", "skipped", "expected_failures", "unexpected_successes"))
+          directory = results / "paired"
+          report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
+          assert report["status"] == "DIAGNOSTIC_COMPLETED" and report["source_commit"] == expected
+          assert report["runtime_receipt"] == prepared
+          assert report["application_installed"] is False and report["source_uninstalled_required"] is True
+          assert report["product_nvda_acceptance"] == "NOT_RUN"
+          assert report["audio_acceptance"] == "NOT_QUALIFIED_BY_DIAGNOSTIC"
+          assert report["physical_hearing"] == "NOT_RUN"
+          assert report["default_route_changes"] == "NONE" and report["application_build"] == "NOT_RUN"
+          endpoint = binding.receipt_endpoint(prepared)
+          assert binding.receipt_selection_policy(prepared) == endpoints.OWNED_SPEAKERS_POLICY
+          assert report["pair_before"] == report["pair_after"]
+          pair = report["pair_before"]
+          assert endpoints._capture_pair(dict(rows=pair["endpoints"],
+              property_observations=pair["property_observations"]), endpoint) == pair
+          probe.validate_overlap(report)
+          for name, flow, key in (("render_loopback", 0, "render_endpoint"),
+                                  ("paired_capture", 1, "capture_endpoint")):
+              row = report["streams"][name]
+              result = probe.stream_observation(row["capture"],
+                  endpoint_id=pair[key]["endpoint_id"], data_flow=flow, path=directory / (name + ".wav"))
+              assert all(row[field] == value for field, value in result.items())
+          shutdown = report["nvda_shutdown"]
+          assert shutdown["status"] == "PASS" and shutdown["forced_termination"] is False
+          assert shutdown["owned_pid"] == report["owned_nvda_pid"] and shutdown["exit_code"] == 0
+          rows = admission.read_events(directory / "nvda-events.ndjson", complete=True)
+          assert rows[-1]["kind"] == "stopped"
+          assert rows[-1]["configured_output_device"] == endpoint["endpoint_id"]
+          assert report["nvda_startup"]["configured_output_device"] == endpoint["endpoint_id"]
+          assert report["nvda_startup"]["nvda_pid"] == shutdown["owned_pid"]
+          assert report["nvda_startup"]["synthesizer"] == "espeak"
+          assert report["transcript_records"] == len(rows)
+          assert report["transcript"] == probe.file_record(directory / "nvda-events.ndjson", admission.MAX_TRANSCRIPT_BYTES)
+          assert report["queued_speech"] in rows
+          assert report["source_sha256"] == sha256(report["source_text"].encode("utf-8")).hexdigest()
+          assert report["spoken_marker"] == admission.spoken_source_marker(report["nonce"])
+          original_speech = report["queued_speech"]
+          assert probe.queued_nonce(admission, rows, after=original_speech["sequence"] - 1,
+              pid=original_speech["target_pid"], hwnd=original_speech["focus"]["hwnd"],
+              marker=report["spoken_marker"], source=report["source_text"]) == original_speech
+          assert report["helper_origins_before"] == report["helper_origins_after"] == probe.helper_hashes()
+          assert report["module_origins_before"] == report["module_origins_after"]
+          assert set(report["module_origins_before"]) == {"bootstrap", "carr_library", "carr_library.offline_policy"}
+          for name, digest in report["module_origins_before"].items():
+              relative = {"bootstrap": "bootstrap/__init__.py",
+                          "carr_library": "src/carr_library/__init__.py",
+                          "carr_library.offline_policy": "src/carr_library/offline_policy.py"}[name]
+              path = root / relative
+              assert sha256(path.read_bytes()).hexdigest() == digest
+          print(json.dumps(dict(status="DIAGNOSTIC_COMPLETED",
+              streams={name: value["signal_observation"] for name, value in report["streams"].items()},
+              audio_acceptance="NOT_QUALIFIED_BY_DIAGNOSTIC", product_nvda_acceptance="NOT_RUN")))
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Expose bounded original diagnostic tails
+        if: always()
+        run: |
+          foreach ($relative in @('paired/nvda-events.ndjson', 'paired/nvda.log', 'paired-probe.txt')) {
+            $path = Join-Path 'nvda-paired-results' $relative
+            if (Test-Path -LiteralPath $path -PathType Leaf) {
+              [ordered]@{ original = $relative; tail = @(Get-Content -LiteralPath $path -Tail 60) } | ConvertTo-Json -Depth 4 -EscapeHandling EscapeNonAscii
+            }
+          }
+      - name: Retain original paired native observations and ordinary prerequisite evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-nvda-paired-audio-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/nvda-paired-results/
+          if-no-files-found: error
+          retention-days: 7

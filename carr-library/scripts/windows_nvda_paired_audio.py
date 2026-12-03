@@ -176,7 +176,10 @@ class PairedStreams:
             row["thread"].start()
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            if any(row["done"].is_set() for row in self.rows.values()):
+            ended = [row for row in self.rows.values() if row["done"].is_set()]
+            if ended:
+                if ended[0]["error"] is not None:
+                    raise ended[0]["error"]
                 raise RuntimeError("A paired native stream ended before both real captures became ready.")
             if all(row["ready"].is_set() for row in self.rows.values()):
                 return
@@ -216,7 +219,13 @@ class PairedStreams:
                 result.update(stream_observation(row["core"], endpoint_id=row["endpoint_id"],
                     data_flow=row["data_flow"], path=row["path"]))
             except BaseException as error:
-                record_problem(errors, name, error)
+                original = row["error"]
+                if original is not None and original is not error:
+                    try:
+                        original.add_note("Stream completion evidence also refused: " + str(error))
+                    except BaseException:
+                        pass
+                record_problem(errors, name, original if original is not None else error)
         if errors:
             raise errors[0]
 
@@ -326,6 +335,20 @@ def exercise_nonce(reader, native, nvda, events, report, deadline):
                 raise errors[0]
 
 
+def validate_overlap(report):
+    require(set(report.get("streams", {})) == {"render_loopback", "paired_capture"},
+            "Both actual streams must retain independent results.")
+    start, queued = report.get("gesture_started_at"), report.get("queued_speech_observed_at")
+    require(type(start) in (int, float) and type(queued) in (int, float)
+            and 0 <= start <= queued, "The actual speech interval is absent or reversed.")
+    for row in report["streams"].values():
+        require(row.get("observation") == "COMPLETE" and row.get("native_worker_settled") is True
+                and type(row.get("ready_at")) in (int, float)
+                and type(row.get("finished_at")) in (int, float)
+                and row["ready_at"] <= start <= queued < row["finished_at"],
+                "The actual nonce was not observed while both captures were active.")
+
+
 def run(args, report):
     reader = load_source("windows_nvda_reader_smoke")
     receipt, runner_temp, executable = reader.admit_owned_runtime(args.nvda_receipt, args.source_commit)
@@ -418,12 +441,7 @@ def run(args, report):
                     record_problem(errors, "original transcript/profile", error)
         if errors:
             raise errors[0]
-    require(set(report.get("streams", {})) == {"render_loopback", "paired_capture"},
-            "Both actual streams must retain independent results.")
-    for row in report["streams"].values():
-        require(row["ready_at"] <= report["gesture_started_at"]
-                <= report["queued_speech_observed_at"] < row["finished_at"],
-                "The actual nonce was not observed while both captures were active.")
+    validate_overlap(report)
     report["module_origins_after"] = reader.module_origins("source",
         required_modules=("bootstrap", "carr_library"))
     report["helper_origins_after"] = helper_hashes()
