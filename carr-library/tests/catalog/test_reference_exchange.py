@@ -5,6 +5,7 @@ import json
 import pytest
 
 from carr_library.catalog import reference_exchange as m
+from carr_library.catalog.bibliographic_metadata import encode_metadata
 
 
 def csl(*records):
@@ -161,3 +162,59 @@ def test_ris_bounds_and_parser_rejection_remain_in_force():
 def test_invalid_api_arguments(data, format):
     with pytest.raises(ValueError):
         m.preview_references(data, format=format)
+
+
+def test_csl_note_metadata_keeps_distinct_editions_and_explicit_conflicts_reviewable():
+    first = reference(title='Same title', edition='Direct value',
+                      note=encode_metadata('First', 'II'))
+    second = reference(title='Same title', note=encode_metadata('Second', 'II'))
+    a, b = m.preview_references(csl(first, second), format='csl-json')
+    assert a.titles == b.titles == ('Same title',)
+    assert a.editions == ('Direct value', 'First') and b.editions == ('Second',)
+    assert a.volumes == b.volumes == ('II',)
+    assert not a.metadata_verified and not b.metadata_verified
+    assert a.record_number != b.record_number
+    assert 'note' in a.unsupported_fields
+    assert any('versioned metadata note' in warning for warning in a.warnings)
+    assert 'CARR-Metadata-v1' not in repr(a)
+    assert all(field not in a.__dict__ for field in ('source_id', 'edition_id', 'revision'))
+
+
+@pytest.mark.parametrize('note', ['Private notes; edition: First; volume: II',
+    'Before CARR-Metadata-v1: {"edition":"First"}',
+    '<p>CARR-Metadata-v1: {"edition":"First"}</p>',
+    {'edition': 'First'}, ['First'], None])
+def test_csl_other_notes_are_not_imported_as_metadata(note):
+    hint, = m.preview_references(csl(reference(note=note)), format='csl-json')
+    assert hint.editions == hint.volumes == ()
+    assert 'note' in hint.unsupported_fields
+    assert not any('versioned metadata note' in warning for warning in hint.warnings)
+    assert 'First' not in repr(hint)
+
+
+@pytest.mark.parametrize('body', ['{"edition":"First","edition":"Second"}',
+    '{"edition":"First","source_id":"invented"}', '{"edition":1}',
+    '{"volume":"bad\\nline"}', '{"edition":"x"} trailing'])
+def test_csl_recognized_invalid_note_fails_the_whole_preview(body):
+    with pytest.raises(ValueError):
+        m.preview_references(csl(reference(title='Good'),
+            reference(note='CARR-Metadata-v1: ' + body)), format='csl-json')
+
+
+def test_csl_matching_direct_and_note_values_do_not_create_duplicate_candidates():
+    hint, = m.preview_references(csl(reference(edition='First', volume='II',
+        note=encode_metadata('First', 'II'))), format='csl-json')
+    assert hint.editions == ('First',) and hint.volumes == ('II',)
+
+
+def test_ris_note_metadata_is_disclosed_and_ordinary_notes_stay_private():
+    note = encode_metadata('Second', 'II')
+    raw = ('TY  - GEN\nTI  - Same title\nET  - First\n'
+           'N1  - Private researcher note\nM2  - ' + note + '\nER  -\n').encode()
+    hint, = m.preview_references(raw, format='ris')
+    assert hint.editions == ('First', 'Second') and hint.volumes == ('II',)
+    assert hint.unsupported_fields == ('M2', 'N1', 'TY')
+    assert any('versioned metadata note' in warning for warning in hint.warnings)
+    assert 'Private researcher' not in repr(hint)
+    assert 'CARR-Metadata-v1' not in repr(hint)
+    assert not hint.metadata_verified

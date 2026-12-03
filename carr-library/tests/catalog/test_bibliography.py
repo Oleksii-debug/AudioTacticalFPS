@@ -9,6 +9,8 @@ import pytest
 
 from carr_library.catalog import bibliography
 from carr_library.catalog.bibliography import export_bibliography, export_inventory
+from carr_library.catalog.bibliographic_metadata import decode_metadata
+from carr_library.catalog.reference_exchange import preview_references
 from carr_library.catalog.membership import Catalog
 from carr_library.catalog.ris_preview import preview_ris
 from carr_library.catalog._rispy_parser import loads as parse_ris
@@ -84,6 +86,7 @@ def test_csl_metadata_types_literal_authors_and_duplicate_titles(library):
     assert rows[0] == {
         'id': rows[0]['id'], 'type': 'document', 'title': TITLE,
         'language': 'uk', 'edition': '1', 'volume': 'iv',
+        'note': 'CARR-Metadata-v1: {"edition":"1","volume":"iv"}',
         'author': [{'literal': name} for name in AUTHORS],
     }
     assert rows[1]['edition'] == '2' and rows[1]['language'] == 'en'
@@ -347,3 +350,48 @@ def test_ris_rejects_multiline_or_control_metadata_but_csl_preserves_it(library,
     rows = list(csv.DictReader(io.StringIO(export_inventory(db, 'a'))))
     assert json.loads(rows[0]['title_json']) == title
     assert db.in_transaction and db.total_changes == 0
+
+
+def test_generic_csl_return_retains_two_real_editions_without_claiming_a_book_type(library):
+    _, db = library
+    rows = json.loads(export_bibliography(db, 'a'))
+    assert [row['type'] for row in rows] == ['document'] * 4
+    assert decode_metadata(rows[0]['note']) == {'edition': '1', 'volume': 'iv'}
+    assert decode_metadata(rows[1]['note']) == {'edition': '2', 'volume': 'v'}
+    assert 'note' not in rows[2] and 'note' not in rows[3]
+    # Zotero's generic document type retains Extra, but has no native fields
+    # for edition/volume. The actual translator gate exercises that runtime.
+    for row in rows:
+        row.pop('edition', None)
+        row.pop('volume', None)
+    hints = preview_references(json.dumps(rows, ensure_ascii=False).encode(), format='csl-json')
+    assert [h.editions for h in hints] == [('1',), ('2',), (), ()]
+    assert [h.volumes for h in hints] == [('iv',), ('v',), (), ()]
+    assert hints[0].titles == hints[1].titles == (TITLE,)
+    assert all(not h.metadata_verified for h in hints)
+    assert db.total_changes == 0
+
+
+def test_ris_metadata_carrier_survives_generic_type_field_loss(library):
+    _, db = library
+    exported = export_bibliography(db, 'a', format='ris')
+    assert exported.count('M2  - CARR-Metadata-v1: ') == 2
+    assert 'PRIVATE ORIGINAL SOURCE TEXT' not in exported
+    returned = '\n'.join(line for line in exported.split('\n')
+                         if not line.startswith(('ET  -', 'VL  -')))
+    hints = preview_references(returned.encode(), format='ris')
+    assert [h.editions for h in hints] == [('1',), ('2',), (), ()]
+    assert [h.volumes for h in hints] == [('iv',), ('v',), (), ()]
+    assert all(not h.metadata_verified for h in hints)
+    assert all('M2' in h.unsupported_fields for h in hints[:2])
+    assert db.total_changes == 0
+
+
+def test_bibtex_uses_a_metadata_note_without_fabricated_publication_identifiers(library):
+    _, db = library
+    exported = export_bibliography(db, 'a', format='bibtex')
+    assert exported.count('  note = {CARR-Metadata-v1: ') == 2
+    assert exported.count('@misc{') == 4
+    assert all(token not in exported for token in ('@book{', 'PMID:', 'PMCID:', 'MR:', 'LCCN:', 'Zbl:'))
+    assert 'PRIVATE ORIGINAL SOURCE TEXT' not in exported
+    assert db.total_changes == 0

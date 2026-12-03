@@ -60,7 +60,8 @@ def probe(server_root, source_root, output):
     require(git_head(server_root) == ZOTERO_COMMIT, "Unexpected Zotero server revision.")
     require(git_head(server_root / "modules/translators") == TRANSLATORS_COMMIT,
             "Unexpected actual translator revision.")
-    for relative in ("application.py", "catalog/bibliography.py", "catalog/reference_exchange.py"):
+    for relative in ("application.py", "catalog/bibliography.py", "catalog/reference_exchange.py",
+                     "catalog/bibliographic_metadata.py", "catalog/ris_preview.py"):
         require(sha(installed / relative) == sha(source_root / "src/carr_library" / relative),
                 "Installed application differs from selected source: " + relative)
 
@@ -144,6 +145,8 @@ def probe(server_root, source_root, output):
                         require(excluded_text not in payload, "Private or unselected data leaked.")
                     (output / ("export." + format)).write_text(payload, encoding="utf-8")
                     imported_text, headers = post("/import", payload)
+                    (output / ("zotero-import-" + format + ".json")).write_text(
+                        imported_text, encoding="utf-8")
                     items = json.loads(imported_text)
                     require(type(items) is list and len(items) == 2,
                             "Zotero must import both distinct selected editions: " + format)
@@ -156,34 +159,38 @@ def probe(server_root, source_root, output):
                     require(all(any(c.get("lastName") == "Олена" or c.get("name") == "Олена"
                                     for c in item.get("creators", [])) for item in items),
                             "Zotero lost the Cyrillic author.")
-                    (output / ("zotero-import-" + format + ".json")).write_text(
-                        imported_text, encoding="utf-8")
-                    # Re-export using the real Zotero CSL translator, then feed the
-                    # public preview service. No imported metadata is auto-approved.
+                    # BibTeX metadata notes become genuine Zotero child notes.
+                    # Its normal RIS export includes those notes; CSL exports
+                    # Extra for the other two formats. No metadata is auto-approved.
+                    return_format = "ris" if format == "bibtex" else "csl-json"
+                    translator = "ris" if return_format == "ris" else "csljson"
                     returned, returned_headers = post(
-                        "/export?format=csljson", json.dumps(items, ensure_ascii=False),
+                        "/export?format=" + translator, json.dumps(items, ensure_ascii=False),
                         "application/json")
-                    hints = preview_references(returned.encode("utf-8"), format="csl-json")
-                    require(len(hints) == 2, "Returned CSL did not reopen as two preview records.")
+                    (output / ("zotero-returned-" + format + "." + return_format)).write_text(
+                        returned, encoding="utf-8")
+                    hints = preview_references(returned.encode("utf-8"), format=return_format)
+                    require(len(hints) == 2, "Returned bibliography did not reopen as two preview records.")
                     require(all(h.titles == ("Дослідження залізниць – source study",) for h in hints),
-                            "Returned CSL did not preserve the exact source title.")
+                            "Returned bibliography did not preserve the exact source title.")
                     require({h.editions for h in hints} == {("First",), ("Second",)},
                             "Zotero lost the distinct source editions during interchange: " + format)
                     require(all(h.volumes == ("II",) and h.languages == ("uk",) for h in hints),
                             "Zotero lost the source volume or language during interchange.")
+                    require(all("Олена" in h.authors for h in hints),
+                            "Returned bibliography lost the Cyrillic author.")
                     require(all(not h.metadata_verified for h in hints),
                             "External metadata cannot approve a source quotation.")
-                    (output / ("zotero-returned-" + format + ".json")).write_text(
-                        returned, encoding="utf-8")
                     report["formats"][format] = {
                         "status": "PASS", "records": len(items),
                         "import_translator": headers.get("Zotero-Translator-ID"),
-                        "returned_preview": "PASS", "source_approval": "UNCHANGED",
+                        "returned_preview": "PASS", "return_format": return_format,
+                        "source_approval": "UNCHANGED",
                         "zotero_item_types": [item.get("itemType") for item in items],
                         "edition_fields": [item.get("edition") for item in items],
                         "extra_fields": [item.get("extra") for item in items],
                     }
-                    report["checks"].append(format + " actual import and CSL return")
+                    report["checks"].append(format + " actual import and " + return_format + " return")
                 require(app.export_outline(workspace, topic) == before,
                         "External interchange changed the saved research outline.")
                 require(app.evidence(workspace, topic) == evidence_before,
