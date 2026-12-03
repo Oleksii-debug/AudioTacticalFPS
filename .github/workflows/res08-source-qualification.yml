@@ -116,6 +116,22 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | Tee-Object res08-source-results/strict-device-and-admission.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require retained PCM source, immutable selections, portable names and queue activation
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/ui/test_res08_queue_activation.py 2>&1 | Tee-Object res08-source-results/strict-source-and-selection.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact AAC presentation and chapters, long streaming and cache upgrade
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 25
+        run: |
+          $probe = Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'
+          if (!(Test-Path -LiteralPath $probe -PathType Leaf)) { throw 'Pinned FFprobe is missing.' }
+          & $probe -version | Set-Content res08-source-results/ffprobe-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_aac_mov_timescale.py tests/audio/test_res08_aac_cache_upgrade.py 2>&1 | Tee-Object res08-source-results/strict-aac-presentation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise actual native player controls and focus without an output device
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 5
@@ -210,6 +226,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_res08_queue_files.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | tee res08-linux-results/strict-device-and-admission.txt
+      - name: Require POSIX source mutation, immutable selections, portable names and queue activation
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
