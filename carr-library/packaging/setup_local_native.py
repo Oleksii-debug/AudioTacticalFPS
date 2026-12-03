@@ -713,6 +713,38 @@ def _native_launcher(target, root, raw, value, verifier, args):
                            env=_child_environment(target))
 
 
+def _existing_report(root, raw, value, target, verifier, args):
+    """Report a verified reuse explicitly, without claiming another install."""
+    if args.output is not None and Path(args.output).absolute() != target:
+        raise ValueError('This source already has a verified installation at ' + str(target) +
+                         '. A different requested output was not created or substituted.')
+    if args.report is None:
+        return
+    report = Path(args.report).absolute()
+    _directory(report.parent)
+    if (os.path.lexists(report) or report.is_relative_to(root)
+            or report.is_relative_to(target)):
+        raise ValueError('Use a new report file outside both sealed program directories.')
+    verifier.verify(root, manifest_bytes=raw)
+    derived_raw = verifier._read_metadata(target, target / 'bundle-manifest.json',
+                                         verifier.MAX_MANIFEST)
+    verifier.verify(target, manifest_bytes=derived_raw)
+    if target != root and _installed(root, raw, value, verifier) != target:
+        raise ValueError('The verified local installation changed before reporting reuse.')
+    if not _completion(target, verifier):
+        raise ValueError('The existing local installation is incomplete.')
+    _write_json(report, dict(
+        schema=1, status='PASS', source_commit=value['source_commit'],
+        base_manifest_sha256=hashlib.sha256(raw).hexdigest(),
+        derived_manifest_sha256=hashlib.sha256(derived_raw).hexdigest(),
+        installed_root=str(target), already_installed=True,
+        original_bundle_unchanged=True, sealed_payload_integrity='PASS',
+        completion_marker='PASS', native_preparation='NOT_RUN_EXISTING_INSTALL',
+        offline_install='NOT_RUN_EXISTING_INSTALL', launch_probe='NOT_RUN',
+        nvda='NOT_RUN', authenticode='NOT_CLAIMED',
+        scope='Verified existing complete installation; no installation or native execution was repeated'))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', required=True, type=Path)
@@ -741,6 +773,7 @@ def main(argv=None):
             return _forward(target, args.forward, args.arguments)
         if target is not None:
             if _completion(target, verifier):
+                _existing_report(root, raw, value, target, verifier, args)
                 print('Вже встановлено / Already installed: ' + str(target))
                 return 0
             if target != root:

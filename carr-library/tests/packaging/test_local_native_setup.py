@@ -475,3 +475,33 @@ def test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instru
                             input='', capture_output=True, text=True, timeout=30)
     assert result.returncode != 0, (result.stdout, result.stderr)
     assert not witness.exists()
+
+
+def test_verified_reuse_writes_a_new_report_without_claiming_reinstallation(synthetic_native):
+    fixture, core = synthetic_native, synthetic_native.core
+    target = core.tmp / 'existing complete program'
+    assert setup.main(install_arguments(fixture, target)) == 0
+    report = core.tmp / 'verified-reuse.json'
+    assert setup.main(['--bundle', str(core.root), '--download', '--output', str(target),
+                       '--report', str(report)]) == 0
+    result = json.loads(report.read_bytes())
+    assert result['status'] == 'PASS' and result['already_installed'] is True
+    assert result['installed_root'] == str(target)
+    assert result['base_manifest_sha256'] == sha(core.raw)
+    assert result['derived_manifest_sha256'] == sha((target / 'bundle-manifest.json').read_bytes())
+    assert result['native_preparation'] == result['offline_install'] == 'NOT_RUN_EXISTING_INSTALL'
+    assert result['launch_probe'] == result['nvda'] == 'NOT_RUN'
+    assert len(fixture.commands) == 2
+    assert (core.root / 'bundle-manifest.json').read_bytes() == core.raw
+
+
+def test_reuse_never_substitutes_an_existing_program_for_a_different_explicit_output(synthetic_native):
+    fixture, core = synthetic_native, synthetic_native.core
+    target, requested = core.tmp / 'existing program', core.tmp / 'explicit different program'
+    assert setup.main(install_arguments(fixture, target)) == 0
+    original_receipt = setup._state_path(core.raw).read_bytes()
+    report = core.tmp / 'must-not-claim-fresh-install.json'
+    assert setup.main(install_arguments(fixture, requested, report)) == 1
+    assert not requested.exists() and not report.exists()
+    assert setup._state_path(core.raw).read_bytes() == original_receipt
+    assert len(fixture.commands) == 2
