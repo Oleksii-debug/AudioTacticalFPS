@@ -69,12 +69,12 @@ def test_refresh_retains_the_current_explicit_voice_and_requested_locale(tmp_pat
     value, messages, discoveries = window(tmp_path)
     value.voice_rows, value.voice.selection = inventory(), 1
     value.language.value = 'uk-UA'
-    value.language_voices = (('sapi5:english', 'en-GB'),)
+    value.language_voices = (('sapi5:english', 'en-US'),)
     value.reload()
     assert discoveries and discoveries[0]['refresh'] is True
     assert value.voice.GetSelection() == 1
     assert value.language.GetValue() == 'uk-UA'
-    assert value.language_voices == (('sapi5:english', 'en-GB'),)
+    assert value.language_voices == (('sapi5:english', 'en-US'),)
     assert value.session is None and value.future is None
     assert 'Reading has not started' in messages[-1]
 
