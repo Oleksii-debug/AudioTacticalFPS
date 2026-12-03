@@ -35,9 +35,21 @@ English speech; they explicitly reject another language or unsupported native
 prosody. The studio's separate audio effects can change rendered audio, which
 does not constitute native pronunciation or expressive speech synthesis.
 
-Legacy SAPI 4 is explicitly unavailable pending a tested compatible helper.
-The Balabolka command-line utility supports SAPI 4. Its publisher requires
-permission for commercial use or distribution. [Vendor manual and license](https://www.cross-plus-a.com/bconsole.htm)
+Legacy SAPI 4 has an explicit local setup route: **Tools → Local engine profiles →
+Review installed SAPI 4…**. Select the installed voice folder, acknowledge permission
+for direct synthesis and WAV export, choose an exact voice and language, then enter
+a short test text in that language. An optional license document is bound to the
+bytes reviewed by the owner. Registration requires an initial non-silent PCM16
+probe followed by a fresh render while the selected voice and observed runtime
+files remain held against replacement. SAPI 4 does not become available through
+automatic discovery or a fallback to SAPI 5.
+
+The fixed worker runs in the installed 32-bit Windows PowerShell host. It pins the
+selected ModeID, both effective COM runtime registrations, voice files and loaded
+runtime modules; changes require a new local review. No legacy voice or runtime
+installer is bundled. Actual x86 ABI checks and source contracts have their own
+recorded acceptance; they do not qualify an untested third-party voice. See the
+[owner setup guide and compatibility limits](SAPI4_COMPATIBILITY_UK.md).
 Native SAPI 5 has a Windows-only real-speech regression. Linux tests of its fixed
 command/data boundary are not Windows speech or NVDA acceptance.
 

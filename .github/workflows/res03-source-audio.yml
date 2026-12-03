@@ -169,7 +169,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/receipt-provenance.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 130
+          assert sum(int(x.get('tests', '0')) for x in suites) == 141
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
           PY
       - name: Combined stem routing and completion receipt contracts
