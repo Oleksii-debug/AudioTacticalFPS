@@ -214,6 +214,29 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
             retain(primary, error, 'Secondary native diagnostic retrieval')
         raise primary
 
+    def returned(phase, check_result):
+        # RETURN means the native function returned, not that its result passed.
+        # Determine any native failure before a secondary journal write can fail.
+        primary = None
+        try:
+            check_result()
+        except BaseException as error:
+            primary = error
+        try:
+            observe(phase, 'RETURN')
+        except BaseException as error:
+            primary = retain(primary, error, 'Native return phase observation')
+        if primary is not None:
+            raise primary
+
+    def synthesis_result(code):
+        if callback_errors:
+            raise callback_errors[0]
+        if code:
+            if code == -5 and stopped():
+                check()
+            failed('Native synthesis', code)
+
     bind(library)
     context, reference, audio = None, Reference(), Audio()
     first, output, observation = None, None, None
@@ -232,18 +255,16 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
         init.value.device = b'CPU'
         observe('model-initialization', 'ENTER')
         context = library.ov_init(C.byref(init.value))
-        observe('model-initialization', 'RETURN')
-        if not context:
-            failed('Native model initialization', 'NULL')
+        returned('model-initialization',
+                 lambda: failed('Native model initialization', 'NULL') if not context else None)
         check()
         codebooks = library.ov_num_codebooks(context)
         require(type(codebooks) is int and 1 <= codebooks <= 256,
                 'The native model returned an invalid codebook count.')
         observe('reference-extraction', 'ENTER')
         code = library.ov_extract_voice_ref(context, native_input, len(floats), C.byref(reference))
-        observe('reference-extraction', 'RETURN')
-        if code:
-            failed('Native reference extraction', code)
+        returned('reference-extraction',
+                 lambda: failed('Native reference extraction', code) if code else None)
         dimensions = reference_dimensions(reference, codebooks, len(floats))
         check()
         request.value.text, request.value.lang = text.encode('utf-8'), language.encode('ascii')
@@ -254,13 +275,7 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
         request.value.cancel = C.cast(cancel, C.c_void_p)
         observe('synthesis', 'ENTER')
         code = library.ov_synthesize(context, C.byref(request.value), C.byref(audio))
-        observe('synthesis', 'RETURN')
-        if callback_errors:
-            raise callback_errors[0]
-        if code:
-            if code == -5 and stopped():
-                check()
-            failed('Native synthesis', code)
+        returned('synthesis', lambda: synthesis_result(code))
         check()
         output = pcm16_bytes(audio)
         observation = dict(reference=dimensions, frames=len(output) // 2, sample_rate=RATE,

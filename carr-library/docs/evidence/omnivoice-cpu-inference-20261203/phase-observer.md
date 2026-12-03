@@ -11,3 +11,15 @@ The original owner and600-second timeout are unchanged. The parent reads and has
 All original142 cases remain. Five worker boundary cases cover flushed real-file observations, incomplete records and aliases/bounds, native allocation cleanup under observer failure, and primary-error preservation; one parent case covers actual retained phase bytes and observation only after the owning call returns or raises, including secondary observation/record failure. The same five complete modules now contain148 cases.
 
 Producer run/head/artifact/DLL identities, exact public models, public Piper reference, one-CPU/no-AVX baseline, eight synthesis steps, seed19, all native memory guards and raw producer two-build equality remain unchanged. This source does not increase any deadline, regenerate a DLL, register a product runtime, or claim a successful native utterance. Corrected source/native execution is NOT_RUN until its own actual run.
+
+## Native-result and journal-error ordering
+
+The native return value and any callback failure are now checked before the
+RETURN journal write. RETURN records that the C function returned; it does not
+admit its result. A failed native result stays the primary exception if the
+subsequent RETURN write also fails, and the outer worker records failure.
+The existing focused method now covers NULL initialization, nonzero extraction,
+nonzero synthesis and the actual ctypes callback-error path together with a
+RETURN write fault. Every allocated native owner is released exactly once.
+All 148 source cases and the 600-second native deadline remain unchanged.
+This follow-up is source-reviewed only until its own gate executes.

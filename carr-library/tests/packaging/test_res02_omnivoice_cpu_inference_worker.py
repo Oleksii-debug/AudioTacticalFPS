@@ -379,6 +379,56 @@ class DurablePhaseContracts(unittest.TestCase):
         boundary.library.ov_voice_ref_free.assert_called_once()
         boundary.library.ov_free.assert_not_called()
 
+        for kind, phase, expected in (
+                ('null-init', 'model-initialization', 'Native model initialization failed (NULL)'),
+                ('extract-code', 'reference-extraction', 'Native reference extraction failed (-2)'),
+                ('synthesis-code', 'synthesis', 'Native synthesis failed (-3)'),
+                ('callback', 'synthesis', 'original callback clock failure')):
+            with self.subTest(native_result=kind):
+                boundary = Boundary()
+                callback_failure = RuntimeError('original callback clock failure')
+                state, rows = {'callback': False}, []
+                def clock():
+                    if state['callback']:
+                        raise callback_failure
+                    return 0
+                def start_callback(*arguments):
+                    state['callback'] = True
+                    return boundary.synthesize(*arguments)
+                if kind == 'null-init':
+                    boundary.library.ov_init.side_effect = None
+                    boundary.library.ov_init.return_value = None
+                elif kind == 'extract-code':
+                    boundary.library.ov_extract_voice_ref.side_effect = lambda *arguments: -2
+                elif kind == 'synthesis-code':
+                    boundary.library.ov_synthesize.side_effect = lambda *arguments: -3
+                else:
+                    boundary.library.ov_synthesize.side_effect = start_callback
+                def record_return_fault(observed, value):
+                    rows.append((observed, value))
+                    if (observed, value) == (phase, 'RETURN'):
+                        raise OSError('phase RETURN write fault after native failure')
+                with self.assertRaises(RuntimeError) as caught:
+                    boundary.run(observe=record_return_fault, clock=clock)
+                self.assertIn(expected, str(caught.exception))
+                if kind == 'callback':
+                    self.assertIs(caught.exception, callback_failure)
+                    boundary.library.ov_last_error.assert_not_called()
+                else:
+                    boundary.library.ov_last_error.assert_called_once()
+                self.assertEqual(rows.count((phase, 'RETURN')), 1)
+                self.assertTrue(any('phase RETURN write fault' in note
+                                    for note in caught.exception.__notes__))
+                boundary.library.ov_audio_free.assert_called_once()
+                boundary.library.ov_voice_ref_free.assert_called_once()
+                if kind == 'null-init':
+                    boundary.library.ov_free.assert_not_called()
+                    boundary.library.ov_extract_voice_ref.assert_not_called()
+                else:
+                    boundary.library.ov_free.assert_called_once_with(7)
+                if kind in ('null-init', 'extract-code'):
+                    boundary.library.ov_synthesize.assert_not_called()
+
     def test_phase_close_failure_preserves_a_native_error_and_attempts_close_once(self):
         with tempfile.TemporaryDirectory() as folder:
             journal = worker.phases.PhaseJournal(Path(folder).resolve() / 'omnivoice-phase.log', clock=lambda: 1)
