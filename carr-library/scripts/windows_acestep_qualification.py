@@ -23,7 +23,7 @@ import time
 import traceback
 import wave
 
-PRODUCT_SHA = "0eb9fa05721885e83b79dd007ed70ddc49909e71"
+PRODUCT_SHA = "763b4589646bb92a1cfdcfecb939874535f32a58"
 INPUT_SHA256 = "c65d79a7591d2e216557c51c5604acad057af303f41f005e29f2d6d137caac15"
 MAX_TAIL = 64 * 1024
 

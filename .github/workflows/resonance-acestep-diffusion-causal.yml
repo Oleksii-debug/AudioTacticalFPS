@@ -1,11 +1,11 @@
-name: Resonance original conditioning and eight diffusion steps
+name: Resonance ACE turbo shift3 native comparison
 on:
   push:
-    branches: ['resonance/acestep-diffusion-causal-0eb9-20261203']
+    branches: ['resonance/acestep-turbo-shift3-comparison-20261203']
 permissions:
   contents: read
 concurrency:
-  group: resonance-diffusion-causal-${{ github.sha }}
+  group: resonance-turbo-shift3-comparison-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   original-diffusion:
@@ -16,8 +16,8 @@ jobs:
       run:
         shell: pwsh
     env:
-      PRODUCT_REF: 0eb9fa05721885e83b79dd007ed70ddc49909e71
-      PRODUCT_TREE: a6251f000dc59b0acb5873bf5fdfd40048a9c731
+      PRODUCT_REF: 763b4589646bb92a1cfdcfecb939874535f32a58
+      PRODUCT_TREE: 4cd8b84137fd054684780d70d4d48ef72e5e97f2
       PYTHONDONTWRITEBYTECODE: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       PYTHONUNBUFFERED: '1'
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Oleksii-debug/AudioTacticalFPS
-          ref: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+          ref: 763b4589646bb92a1cfdcfecb939874535f32a58
           path: product
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -74,16 +74,18 @@ jobs:
           assert sys.platform=='win32' and sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
           root=pathlib.Path(sys.argv[1])
           pins={
-            '.github/scripts/observe_acestep_diffusion.py':'9556f9c6097d3af329aea512e491814a7bc6d4d5',
+            '.github/scripts/observe_acestep_diffusion.py':'83c6a4f1026af0a5f19c179af7259d196a2971b8',
             '.github/scripts/test_acestep_diffusion_observation.py':'914af3552e0c46fab4363ff07219d7bd912d295d',
-            '.github/scripts/test_acestep_observer_execution.py':'154c4b346429e3e60b11c2e5bed5f38fdd6a2291',
-            '.github/scripts/invoke-acestep-diffusion-offline.ps1':'8c3f89a1268ab9c5addec47579c26cf3e4477d04',
+            '.github/scripts/test_acestep_observer_execution.py':'d5661c0d5ac52a9c19b90b17a08d2f9514c78a76',
+            '.github/scripts/invoke-acestep-diffusion-offline.ps1':'99f0aa3f5b6466aa99a1c0059c52d05b62b4e929',
             '.github/scripts/observe_acestep_latents.py':'b80b3bc82d6251706878b839600bc9bfbf9ed1f8',
             '.github/scripts/observe_acestep_signal.py':'45f3f7c6043d7ac88ed953a4b46f71740b1b1af6',
             '.github/scripts/inspect_acestep_silence_latent.py':'93b374510fe07c2ed0e2da9f3c5d57e7149db49b',
+            'carr-library/src/carr_library/audio/music.py':'345515381aa159d3d9c5ba74c7ac9a555742aa77',
+            'carr-library/tests/audio/test_res05_acestep_turbo_shift.py':'fc093ad0bf90a22604d18fa701211c66c692f99f',
             'carr-library/packaging/build_acestep_companion.py':'d583eb7821f675d7aa4782621b9f2a8cface2aca',
             'carr-library/packaging/acestep-cpu-inputs.json':'a8f2676d9368fabef8f0d921cc4f8ea2815104a7',
-            'carr-library/scripts/windows_acestep_qualification.py':'003752b33de575d855e14c5f7cf5626338a5f418',
+            'carr-library/scripts/windows_acestep_qualification.py':'48e08e8cdda3d813630c2d4674c6de08b9920768',
           }
           for name,expected in pins.items():
               raw=(root/name).read_bytes()
@@ -185,7 +187,7 @@ jobs:
           & $env:ACE_HOST_PYTHON -I -B -X utf8 $builder complete --work $env:ACE_WORK --output $env:ACE_COMPANION --preparation-sha256 $prepared.preparation_sha256 --accept-reviewed-inputs --report (Join-Path $env:ACE_EVIDENCE 'prepare-complete.json') 2>&1 |
             Tee-Object (Join-Path $env:ACE_EVIDENCE 'prepare-complete.txt')
           if ($LASTEXITCODE -ne 0) { throw 'The exact original checkpoints or retained full inventory failed.' }
-      - name: Observe original loading conditioning and eight diffusion steps in the unchanged worker
+      - name: Observe the reviewed shift3 worker with the same one-inference audio and ownership checks
         timeout-minutes: 45
         run: |
           $ErrorActionPreference = 'Stop'
@@ -202,8 +204,12 @@ jobs:
           }
           if ($observed.status -cne 'OBSERVED' -or $observed.product_sha -cne $env:PRODUCT_REF -or
               $observed.owned_workers.Count -ne 1 -or $observed.owned_workers[0].errors.Count -ne 0 -or
-              $observed.original_five_stage_run.status -cne 'FAIL' -or $observed.quality -cne 'NOT_ATTESTED' -or
+              $observed.scope -cne 'ONE_INFERENCE_SHIFT_COMPARISON' -or $observed.product_qualification -cne 'NOT_RUN' -or
+              $observed.quality -cne 'NOT_ATTESTED' -or $observed.nonquiet_audio -cne 'NOT_ATTESTED' -or
               $child.status -cne 'OBSERVED' -or $child.steps.Count -ne 8 -or $child.conditions.Count -ne 2 -or
+              $child.generation.shift -ne 3 -or $child.generation.infer_steps -ne 8 -or
+              $child.generation.seed.Count -ne 1 -or $child.generation.seed[0] -ne 42 -or
+              $child.generation.diffusion_guidance_scale -ne 1 -or
               $child.original_worker_returned -ne $true -or $child.gain_or_normalization_modified -ne $false -or
               @($child.loading.PSObject.Properties).Count -ne 2 -or $child.authored_wave.Count -ne 1 -or
               $native.status -cne 'PASS' -or $native.product_sha -cne $env:PRODUCT_REF -or $native.actual_inferences -ne 1 -or
@@ -247,7 +253,7 @@ jobs:
                   raise RuntimeError('Fixed causal receipt inventory exceeds2MiB.')
               print(raw,flush=True)
               remaining-=len(raw)+1
-          emit({'scope':'ORIGINAL_EIGHT_STEP_DIFFUSION_CAUSAL_TEXT','prior_full_music_run':47171021658,'prior_terminal_result':'FAIL',
+          emit({'scope':'ACE_TURBO_SHIFT3_ONE_INFERENCE_COMPARISON','prior_full_music_run':47171021658,'prior_terminal_result':'FAIL',
                 'distribution':'NOT_CLEARED','model_assets_published':False,'audio':'AUTHORED_DIAGNOSTIC_ONLY'})
           for name in names:
               path=root/name
@@ -297,7 +303,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
         with:
-          name: ace-original-diffusion-${{ github.sha }}-${{ github.run_attempt }}
+          name: ace-turbo-shift3-comparison-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/ace-diffusion-evidence/*.json
             ${{ runner.temp }}/ace-diffusion-evidence/*.txt

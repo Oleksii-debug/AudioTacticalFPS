@@ -22,15 +22,15 @@ import threading
 import time
 import types
 
-PRODUCT = "0eb9fa05721885e83b79dd007ed70ddc49909e71"
-WORKER_SHA = "5864d427eb048914ef46386c2e5b9ce6214326d566c2f56a394f0b2be1fd5d75"
+PRODUCT = "763b4589646bb92a1cfdcfecb939874535f32a58"
+WORKER_SHA = "000a4f8e5b870cb802fbfb153eeeac9688cdec691f0717d09bb64418cd09e212"
 UPSTREAM = "ca1e85fe9430179831e6bc6be790c332190a3866"
 SILENCE_SHA = "d3dc2f3fe57f01917624cab1da7f44b4017032eea9981a95342d0c5ac633d5cf"
 SUPPORT = {
     "observe_acestep_latents.py": "b80b3bc82d6251706878b839600bc9bfbf9ed1f8",
     "observe_acestep_signal.py": "45f3f7c6043d7ac88ed953a4b46f71740b1b1af6",
 }
-QUALIFIER = "003752b33de575d855e14c5f7cf5626338a5f418"
+QUALIFIER = "48e08e8cdda3d813630c2d4674c6de08b9920768"
 MODEL_PATH = "acestep/models/turbo/modeling_acestep_v15_turbo.py"
 SOURCE_PINS = {
     "acestep/core/generation/handler/generate_music_request.py": "673fa22f1888389d678c764c51912cb90b6cc66b",
@@ -850,7 +850,17 @@ def observe(args):
     destination.mkdir()
     report = {"schema": "resonance-acestep-diffusion-native/1", "status": "FAIL", "product_sha": PRODUCT,
               "worker_sha256": WORKER_SHA, "upstream_revision": UPSTREAM, "owned_workers": [],
-              "original_five_stage_run": {"run_id": 47171021658, "job_id": 144484092936, "status": "FAIL"},
+              "scope": "ONE_INFERENCE_SHIFT_COMPARISON", "product_qualification": "NOT_RUN",
+              "historical_five_stage_run": {"run_id": 47171021658, "job_id": 144484092936, "status": "FAIL"},
+              "baseline_diffusion_run": {
+                  "run_id": 47212496426, "job_id": 144633300384, "shift": 1.0,
+                  "source_commit": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+                  "worker_sha256": "5864d427eb048914ef46386c2e5b9ce6214326d566c2f56a394f0b2be1fd5d75",
+                  "child_bytes": 552712,
+                  "child_sha256": "7343ecdbaf230c48f33920366ebf74641fd6f2e2a3a6d82acab5636f675a896e",
+                  "observed_peak_pcm16": 9, "music_quality": "NOT_ATTESTED"},
+              "candidate_turbo_shift": 3.0, "nonquiet_audio": "NOT_ATTESTED",
+              "production_cancel_resume_export_acceptance": "NOT_RUN",
               "original_vae_causal_run": {"run_id": 47194786552, "job_id": 144569762302, "status": "SUCCESS"},
               "quality": "NOT_ATTESTED", "listening": "NOT_RUN", "gain_or_normalization_modified": False,
               "retained_values_scope": "ONLY_FIXED_PUBLIC_CAPTION_ACTIVATIONS_AND_ORIGINAL_AUTHORED_WAV"}

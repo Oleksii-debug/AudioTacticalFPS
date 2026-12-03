@@ -27,11 +27,11 @@ C = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = C
 spec.loader.exec_module(C)
 
-PRODUCT = "0eb9fa05721885e83b79dd007ed70ddc49909e71"
+PRODUCT = "763b4589646bb92a1cfdcfecb939874535f32a58"
 THREAD_BLOB = "574a94c1e9882d9490409a3e7ac43c4228b48585"
 THREAD_BYTES = 7628
 PRODUCT_FILES = {
-    "audio/music.py": "496b1c9e248684cccdb6005349bb46be7578bdb7",
+    "audio/music.py": "345515381aa159d3d9c5ba74c7ac9a555742aa77",
     "audio/engines.py": "a38d198d7ff10a3e634f375eab0cac2473bcb174",
     "audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
     "audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",

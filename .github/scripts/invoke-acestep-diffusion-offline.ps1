@@ -143,7 +143,7 @@ finally:
         $cleanupErrors.Add('Profile verification: ' + $_.Exception.Message)
     }
     @{schema='resonance-diffusion-observation-egress/1'; phase=$Phase;
-        product_sha='0eb9fa05721885e83b79dd007ed70ddc49909e71';
+        product_sha='763b4589646bb92a1cfdcfecb939874535f32a58';
         status=$(if ($null -eq $primary -and $cleanupErrors.Count -eq 0) { 'ENFORCED_BEFORE_AND_AFTER' } else { 'FAIL' });
         before=$before; after=$after; external_sockets=$sockets;
         primary_error=$(if ($null -eq $primary) {$null} else {[string]$primary});
