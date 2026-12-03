@@ -1,0 +1,34 @@
+{
+  "parent_commit": "46def4097562f8004662f04001fec26e809b79bf",
+  "changes_sha256": {
+    "src/carr_library/ui/search_panel.py": "158e6e0ec04f56cb63f74922a852aa908a242347078f55cdd88f95ddd1da8d88",
+    "src/carr_library/ui/desktop_app.py": "3fe1a8dc0881e0cefd9d1b52ace99c073e9fb34fe183dedf4487456773f0fc86",
+    "tests/ui/test_search_panel_accessibility.py": "b36308757549f468a80ce705549d73352cf16ff2de237723c8f8a10229a14095"
+  },
+  "command": [
+    "/workspace/scratch/cf45c4b417be/qualification-venv/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "/tmp/resonance-e28fef40c29c-main-search-tests/after",
+    "--junitxml=/workspace/scratch/e28fef40c29c/ci-applicability-review-20261203/main-search-after.xml",
+    "-q",
+    "-ra",
+    "tests/ui/test_search_panel_accessibility.py",
+    "tests/ui/test_res13_desktop_search_locale.py",
+    "tests/ui/test_res11_exact_edition_search.py",
+    "tests/ui/test_desktop_query_jobs.py",
+    "tests/ui/test_desktop_result_modes.py",
+    "tests/ui/test_search_paging.py"
+  ],
+  "exit": 0,
+  "wall_seconds": 17.457200331000422,
+  "cases": 148,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "log_sha256": "dd0baca3ec95fa26fa06ab7945598934c45adf310f00466db56869024bb68772"
+}

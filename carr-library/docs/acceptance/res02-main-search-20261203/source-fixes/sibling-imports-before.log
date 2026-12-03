@@ -1,0 +1,77 @@
+
+==================================== ERRORS ====================================
+_____ ERROR collecting tests/assistant/test_res09_archive_pair_content.py ______
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/assistant/test_res09_archive_pair_content.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/assistant/test_res09_archive_pair_content.py:7: in <module>
+    from test_res09_archive_pair_cli import audit, args_for, pair
+E   ModuleNotFoundError: No module named 'test_res09_archive_pair_cli'
+____ ERROR collecting tests/assistant/test_res09_archive_pair_freshness.py _____
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/assistant/test_res09_archive_pair_freshness.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/assistant/test_res09_archive_pair_freshness.py:7: in <module>
+    from test_res09_archive_pair_cli import audit, args_for, pair
+E   ModuleNotFoundError: No module named 'test_res09_archive_pair_cli'
+____ ERROR collecting tests/assistant/test_res09_quality_literal_slices.py _____
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/assistant/test_res09_quality_literal_slices.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/assistant/test_res09_quality_literal_slices.py:3: in <module>
+    from test_res09_quality_cases import quality, sections
+E   ModuleNotFoundError: No module named 'test_res09_quality_cases'
+______ ERROR collecting tests/audio/test_res01_direct_stage_authority.py _______
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/audio/test_res01_direct_stage_authority.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/audio/test_res01_direct_stage_authority.py:9: in <module>
+    from test_openvoice_direct_semantics import toolkit, profile
+E   ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'
+_____ ERROR collecting tests/audio/test_res04_book_provenance_inventory.py _____
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/audio/test_res04_book_provenance_inventory.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/audio/test_res04_book_provenance_inventory.py:9: in <module>
+    from test_res04_completed_output_set import make_output, change, ARTIFACTS
+E   ModuleNotFoundError: No module named 'test_res04_completed_output_set'
+_________ ERROR collecting tests/audio/test_res04_output_inventory.py __________
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/audio/test_res04_output_inventory.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/audio/test_res04_output_inventory.py:9: in <module>
+    from test_res04_completed_output_set import make_output, ARTIFACTS
+E   ModuleNotFoundError: No module named 'test_res04_completed_output_set'
+_______ ERROR collecting tests/audio/test_res04_recording_publication.py _______
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/audio/test_res04_recording_publication.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/audio/test_res04_recording_publication.py:10: in <module>
+    from test_res04_recording_reopen import mutate, RATES, VERSIONS, CHANNELS, IDENTITY
+E   ModuleNotFoundError: No module named 'test_res04_recording_reopen'
+________ ERROR collecting tests/audio/test_res04_short_fixed_effects.py ________
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/audio/test_res04_short_fixed_effects.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/audio/test_res04_short_fixed_effects.py:10: in <module>
+    from test_res04_short_voice_resample import binary, read, write
+E   ModuleNotFoundError: No module named 'test_res04_short_voice_resample'
+____ ERROR collecting tests/audio/test_res04_stem_publication_authority.py _____
+ImportError while importing test module '/tmp/resonance-e28fef40c29c-main-search-fix/carr-library/tests/audio/test_res04_stem_publication_authority.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/audio/test_res04_stem_publication_authority.py:8: in <module>
+    from test_res03_stem_inventory import _plan, _receipt, _write, _verify
+E   ModuleNotFoundError: No module named 'test_res03_stem_inventory'
+=========================== short test summary info ============================
+ERROR tests/assistant/test_res09_archive_pair_content.py
+ERROR tests/assistant/test_res09_archive_pair_freshness.py
+ERROR tests/assistant/test_res09_quality_literal_slices.py
+ERROR tests/audio/test_res01_direct_stage_authority.py
+ERROR tests/audio/test_res04_book_provenance_inventory.py
+ERROR tests/audio/test_res04_output_inventory.py
+ERROR tests/audio/test_res04_recording_publication.py
+ERROR tests/audio/test_res04_short_fixed_effects.py
+ERROR tests/audio/test_res04_stem_publication_authority.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 9 errors during collection !!!!!!!!!!!!!!!!!!!!
+no tests collected, 9 errors in 0.76s

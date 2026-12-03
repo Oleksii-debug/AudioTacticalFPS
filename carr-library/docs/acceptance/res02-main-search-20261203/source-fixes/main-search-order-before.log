@@ -1,0 +1,320 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_desktop_constructor_passes_frame_locale_to_grid_model[en] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7faf4f094b30>
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+                self.children = []
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.kind = kind
+            widget.label = kwargs.get('label', '')
+            widget.GetLabel.side_effect = lambda: widget.label
+            widget.SetLabel.side_effect = lambda value: setattr(widget, 'label', value)
+            if args and isinstance(args[0], Panel):
+                parent = args[0]
+                parent.children.append(widget)
+    
+                def move(other, after):
+                    parent.children.remove(widget)
+                    parent.children.insert(parent.children.index(other) + int(after), widget)
+    
+                widget.MoveBeforeInTabOrder.side_effect = lambda other: move(other, False)
+                widget.MoveAfterInTabOrder.side_effect = lambda other: move(other, True)
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, _kind=name, **kwargs: control(_kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda parent, *args, **kwargs: Mock(control=control('Grid', parent)))
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        # MSAA derives native edit/choice names from their preceding static sibling.
+        # Model the real creation/reordering calls, including non-tab-stop labels.
+        for widget in (p.query, p.retrieval, p.result_mode, p.details, p.status,
+                       p.collection, *p.filters.values(), p.edition_scope):
+            position = p.children.index(widget)
+            label = p.children[position - 1] if position else None
+            expected_name = widget.SetName.call_args.args[0]
+>           assert label is not None and label.kind == 'StaticText', expected_name
+E           AssertionError: Search words or phrase
+E           assert (<Mock id='140390921808656'> is not None and 'Button' == 'StaticText'
+E             
+E             - StaticText
+E             + Button)
+
+tests/ui/test_search_panel_accessibility.py:139: AssertionError
+________ test_desktop_constructor_passes_frame_locale_to_grid_model[uk] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7faf4f05d3a0>
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+                self.children = []
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.kind = kind
+            widget.label = kwargs.get('label', '')
+            widget.GetLabel.side_effect = lambda: widget.label
+            widget.SetLabel.side_effect = lambda value: setattr(widget, 'label', value)
+            if args and isinstance(args[0], Panel):
+                parent = args[0]
+                parent.children.append(widget)
+    
+                def move(other, after):
+                    parent.children.remove(widget)
+                    parent.children.insert(parent.children.index(other) + int(after), widget)
+    
+                widget.MoveBeforeInTabOrder.side_effect = lambda other: move(other, False)
+                widget.MoveAfterInTabOrder.side_effect = lambda other: move(other, True)
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, _kind=name, **kwargs: control(_kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda parent, *args, **kwargs: Mock(control=control('Grid', parent)))
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        # MSAA derives native edit/choice names from their preceding static sibling.
+        # Model the real creation/reordering calls, including non-tab-stop labels.
+        for widget in (p.query, p.retrieval, p.result_mode, p.details, p.status,
+                       p.collection, *p.filters.values(), p.edition_scope):
+            position = p.children.index(widget)
+            label = p.children[position - 1] if position else None
+            expected_name = widget.SetName.call_args.args[0]
+>           assert label is not None and label.kind == 'StaticText', expected_name
+E           AssertionError: Пошукові слова або фраза
+E           assert (<Mock id='140390921299024'> is not None and 'Button' == 'StaticText'
+E             
+E             - StaticText
+E             + Button)
+
+tests/ui/test_search_panel_accessibility.py:139: AssertionError
+_____ test_desktop_constructor_passes_frame_locale_to_grid_model[unknown] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7faf4f17eb40>
+language = 'unknown'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+                self.children = []
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.kind = kind
+            widget.label = kwargs.get('label', '')
+            widget.GetLabel.side_effect = lambda: widget.label
+            widget.SetLabel.side_effect = lambda value: setattr(widget, 'label', value)
+            if args and isinstance(args[0], Panel):
+                parent = args[0]
+                parent.children.append(widget)
+    
+                def move(other, after):
+                    parent.children.remove(widget)
+                    parent.children.insert(parent.children.index(other) + int(after), widget)
+    
+                widget.MoveBeforeInTabOrder.side_effect = lambda other: move(other, False)
+                widget.MoveAfterInTabOrder.side_effect = lambda other: move(other, True)
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, _kind=name, **kwargs: control(_kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda parent, *args, **kwargs: Mock(control=control('Grid', parent)))
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        # MSAA derives native edit/choice names from their preceding static sibling.
+        # Model the real creation/reordering calls, including non-tab-stop labels.
+        for widget in (p.query, p.retrieval, p.result_mode, p.details, p.status,
+                       p.collection, *p.filters.values(), p.edition_scope):
+            position = p.children.index(widget)
+            label = p.children[position - 1] if position else None
+            expected_name = widget.SetName.call_args.args[0]
+>           assert label is not None and label.kind == 'StaticText', expected_name
+E           AssertionError: Search words or phrase
+E           assert (<Mock id='140390921249824'> is not None and 'Button' == 'StaticText'
+E             
+E             - StaticText
+E             + Button)
+
+tests/ui/test_search_panel_accessibility.py:139: AssertionError
+_______ test_desktop_constructor_passes_frame_locale_to_grid_model[None] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7faf4f03e270>
+language = None
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+                self.children = []
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.kind = kind
+            widget.label = kwargs.get('label', '')
+            widget.GetLabel.side_effect = lambda: widget.label
+            widget.SetLabel.side_effect = lambda value: setattr(widget, 'label', value)
+            if args and isinstance(args[0], Panel):
+                parent = args[0]
+                parent.children.append(widget)
+    
+                def move(other, after):
+                    parent.children.remove(widget)
+                    parent.children.insert(parent.children.index(other) + int(after), widget)
+    
+                widget.MoveBeforeInTabOrder.side_effect = lambda other: move(other, False)
+                widget.MoveAfterInTabOrder.side_effect = lambda other: move(other, True)
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, _kind=name, **kwargs: control(_kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda parent, *args, **kwargs: Mock(control=control('Grid', parent)))
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        # MSAA derives native edit/choice names from their preceding static sibling.
+        # Model the real creation/reordering calls, including non-tab-stop labels.
+        for widget in (p.query, p.retrieval, p.result_mode, p.details, p.status,
+                       p.collection, *p.filters.values(), p.edition_scope):
+            position = p.children.index(widget)
+            label = p.children[position - 1] if position else None
+            expected_name = widget.SetName.call_args.args[0]
+>           assert label is not None and label.kind == 'StaticText', expected_name
+E           AssertionError: Search words or phrase
+E           assert (<Mock id='140390921806928'> is not None and 'Button' == 'StaticText'
+E             
+E             - StaticText
+E             + Button)
+
+tests/ui/test_search_panel_accessibility.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None]
+4 failed, 54 deselected in 0.39s

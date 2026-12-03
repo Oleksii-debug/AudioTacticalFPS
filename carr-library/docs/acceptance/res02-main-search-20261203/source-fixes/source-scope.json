@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Source-level main Search native label ordering and test package import repairs",
+  "archive_kind": "Original workspace bytes; historical failures retained unchanged",
+  "application_commit": "a3979875c662f7ce0392317e066ef2e064a2858f",
+  "application_tree": "3c33928fa83d0cb058e27e888b843d82f89b95e0",
+  "accepted_fix_commits": {
+    "main_search": "2f4bf1d67ea6b88d1b270b41d3e130ba4fe73208",
+    "package_imports": "dab02ce56e80eedab8e79478c5592f6b5acf59b1"
+  },
+  "executed_source_identity": "Original per-run JSON records identify each parent and the modified source SHA256 values; these historical runs are not represented as a replay of the complete final application tree.",
+  "observations": [
+    {
+      "record": "main-search-baseline.json",
+      "status": "FAIL",
+      "passed": 87,
+      "failed": 4
+    },
+    {
+      "record": "main-search-order-before.json",
+      "status": "FAIL",
+      "failed": 4,
+      "deselected": 54,
+      "production_unchanged": true
+    },
+    {
+      "record": "main-search-after.json",
+      "status": "PASS",
+      "passed": 148,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "whole_modules": 6
+    },
+    {
+      "record": "sibling-imports-before.json",
+      "status": "FAIL",
+      "collection_errors": 9
+    },
+    {
+      "record": "sibling-imports-after.json",
+      "status": "FAIL",
+      "passed": 446,
+      "failed": 18,
+      "errors": 0,
+      "skipped": 0,
+      "remaining_defect": "Nested helper import remained unqualified"
+    },
+    {
+      "record": "sibling-imports-final.json",
+      "status": "PASS",
+      "passed": 464,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "whole_modules": 9
+    }
+  ],
+  "final_source_file_binding": {
+    "all_equal": true,
+    "files": [
+      {
+        "path": "src/carr_library/ui/search_panel.py",
+        "sha256": "158e6e0ec04f56cb63f74922a852aa908a242347078f55cdd88f95ddd1da8d88",
+        "git_blob": "ee1b47180a921c63bb6d242fd9b88d91e7a07214",
+        "original_record": "main-search-after.json"
+      },
+      {
+        "path": "src/carr_library/ui/desktop_app.py",
+        "sha256": "3fe1a8dc0881e0cefd9d1b52ace99c073e9fb34fe183dedf4487456773f0fc86",
+        "git_blob": "553c60ab733664e4f3a516181e6b6b89f94512b3",
+        "original_record": "main-search-after.json"
+      },
+      {
+        "path": "tests/ui/test_search_panel_accessibility.py",
+        "sha256": "b36308757549f468a80ce705549d73352cf16ff2de237723c8f8a10229a14095",
+        "git_blob": "23118849ea63b5a5cc0ff8cd28eb52cd16c1a5e3",
+        "original_record": "main-search-after.json"
+      },
+      {
+        "path": "tests/assistant/test_res09_archive_pair_content.py",
+        "sha256": "d500ab62c91ab5d4e66750faed38ce39bb6f90d341cf01394eaa04388bd5c043",
+        "git_blob": "69c8832474c0fa6b8d8eca6d7982e64ef6b911b9",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/assistant/test_res09_archive_pair_freshness.py",
+        "sha256": "bbc76568ee5180b5f0c4c35c6986f02c97ee2d9c12c40cd1d2a50e1b62fb91fc",
+        "git_blob": "6c7c279e652b1b27d2129667ef020906431ceb35",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/assistant/test_res09_quality_literal_slices.py",
+        "sha256": "4aea69f06bbb7be8657b521a2b8c1f5fa6a870d7532b7c2cdbb7ac42f3eea789",
+        "git_blob": "3e12e9ee9407ec09bb90493ab6c16f963007f8fb",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/audio/test_res01_direct_stage_authority.py",
+        "sha256": "0188f33c35e6fc970de5dee729a1ce76174cfdc5b9b419fd92b86e3975965ef6",
+        "git_blob": "764f50332ab1410b3f351e0d56801ddd83cb6ed4",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/audio/test_res04_book_provenance_inventory.py",
+        "sha256": "47e723fe465eb3dcb022ebfcc8fae02ae067ae9bc8562d0027813783511db4ff",
+        "git_blob": "325b29c2ad60a44d761bf1d03286047b63bb036c",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/audio/test_res04_output_inventory.py",
+        "sha256": "37d9902157d81396c6d6862c9597237dd7961fd1d25ae82ae9dd7b9951732bd8",
+        "git_blob": "d6b17322703f3d1052a8ef3ff358532fb9c54c33",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/audio/test_res04_recording_publication.py",
+        "sha256": "3cad8a1ec9a5eac6f91fd9d3226874212b2f206a6fc2464da43e73ba03201e32",
+        "git_blob": "74f18ab70f3da32cbc19aaf5b28d8e71f2b09138",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/audio/test_res04_short_fixed_effects.py",
+        "sha256": "175c0e8aff0df3c49aaddd1fc805cf1970bc63de06dbd75e0859e112881b4b97",
+        "git_blob": "4851052e26b4916b181598c26ef62e957f31bae5",
+        "original_record": "sibling-imports-final.json"
+      },
+      {
+        "path": "tests/audio/test_res04_stem_publication_authority.py",
+        "sha256": "622b27079e04df9e1afc2dd05a99c4c59d248c73f0b795ec0a6c58a16b999bea",
+        "git_blob": "0d073dd1f602932a08b10b4e91dea0b748a42e66",
+        "original_record": "sibling-imports-final.json"
+      }
+    ]
+  },
+  "final_application_17_module_replay": "NOT_RUN at this archival checkpoint",
+  "actual_final_windows_acceptance": "NOT_RUN at this archival checkpoint",
+  "files": [
+    {
+      "name": "main-search-after.json",
+      "bytes": 1268,
+      "sha256": "78ca430e1c5f68d5b95805e5331b31e38891b8cac066d61e923db53e3a67d1d7",
+      "git_blob": "1a1b78aff8c54479eb27626f36a14a67901f2e76"
+    },
+    {
+      "name": "main-search-after.log",
+      "bytes": 261,
+      "sha256": "dd0baca3ec95fa26fa06ab7945598934c45adf310f00466db56869024bb68772",
+      "git_blob": "8900bd53181f5fc4a95af8a6d8f1970022dae640"
+    },
+    {
+      "name": "main-search-after.xml",
+      "bytes": 22875,
+      "sha256": "8fc1d9eb66c368af2fd32a4e9541d69bcec46467ff69d96882a542929cacc4cc",
+      "git_blob": "c74759f428478a12ed8670086d12e10fca7abf97"
+    },
+    {
+      "name": "main-search-baseline.json",
+      "bytes": 554,
+      "sha256": "fc0f5b21bc5472ccb489125e2f0ce161c552cd2f2f0e421420b7446fe80c6a2a",
+      "git_blob": "f9c4d0c2315c9041eff6c64549fd514b60f78248"
+    },
+    {
+      "name": "main-search-baseline.log",
+      "bytes": 21070,
+      "sha256": "7ed3c8b1aab51a399906d5ecbe43f75202670996f1bfecd679f353045e15bd4c",
+      "git_blob": "58aee6e536d792bb0e00ede9f82fd5ca4c923e1b"
+    },
+    {
+      "name": "main-search-compile.json",
+      "bytes": 818,
+      "sha256": "495abdfef21aa55680164ea27557bd3e407016d756307fd245cae703cbdebdfe",
+      "git_blob": "fbf96dc355cdc22e9a912d040dd6001d0abab5fa"
+    },
+    {
+      "name": "main-search-order-before.json",
+      "bytes": 639,
+      "sha256": "b782a0911f8034292a8ac6b727cdc335f1254e5fa42f257e7b29efdcdb155a30",
+      "git_blob": "1a025143e41273c99a47d346eeb4d165361abd5c"
+    },
+    {
+      "name": "main-search-order-before.log",
+      "bytes": 18286,
+      "sha256": "e6b795629a8f9825beb9b26b47011b08ca0a892692ebf2abd2a6d34b807eb278",
+      "git_blob": "1f0ac9e28ac740a4ae91f8614a3f07fa6575cff6"
+    },
+    {
+      "name": "sibling-imports-after.json",
+      "bytes": 2341,
+      "sha256": "ba147319651b296e86390ef905dbe78e67c2b324c32443dba2814dc0be3c3e04",
+      "git_blob": "761ef2fc5dc4d954aa391d328da89f666ba7d8fa"
+    },
+    {
+      "name": "sibling-imports-after.log",
+      "bytes": 9364,
+      "sha256": "8fe2d81f9f1c549065cc60b0e8c80df28ca55d48abfb308f62003c29ef4d5aef",
+      "git_blob": "4c6c8fde45b647a68ddf254c88e5b795dcd458a9"
+    },
+    {
+      "name": "sibling-imports-before.json",
+      "bytes": 2181,
+      "sha256": "1b04d7e36587dbc178d464d1921a5ab2f757ee061e159392dc6a8f8209209a5b",
+      "git_blob": "f049217d75ea487e1e3226627539059827dcf782"
+    },
+    {
+      "name": "sibling-imports-before.log",
+      "bytes": 5444,
+      "sha256": "6ac9d39cf48cba637a02f1713981e08c62b3bb9d5d8a2e2e04a4b1c3427b8309",
+      "git_blob": "af0fa9d48d17321742359cadc89b03b8f6ae5cc7"
+    },
+    {
+      "name": "sibling-imports-final.json",
+      "bytes": 2340,
+      "sha256": "708b899f125d5e62ecc094543d227eb36936b83d4cb97690433f2a122da82a01",
+      "git_blob": "cf4ef11287d089d029c2d72a8a9f09c3c0c3b64e"
+    },
+    {
+      "name": "sibling-imports-final.log",
+      "bytes": 581,
+      "sha256": "6d72044c9093bbd5370977fea245002800e9ad7b649cc7bf4ca30edc868c6e5e",
+      "git_blob": "a93dccf4b4dafcf6bd7115fabb756bf26a4385f0"
+    },
+    {
+      "name": "sibling-imports-static.json",
+      "bytes": 1216,
+      "sha256": "6264e3936ce15ff30109efc6e9e7ebddd911bf9435dcb502bd4f66b38bd08814",
+      "git_blob": "c866378b5d6abbc201369548388636b34f64d9c6"
+    },
+    {
+      "name": "sibling-imports-after.xml",
+      "bytes": 82072,
+      "sha256": "a197e3701da117f501b93e829a8b07d6e2576c272c706449afe83c088a3792d8",
+      "git_blob": "cc83bcd152b5f501a8ea444b33a7764c3d407dcb"
+    },
+    {
+      "name": "sibling-imports-final.xml",
+      "bytes": 75771,
+      "sha256": "f86ef2587d2b100835c7226a706ee98a5ad166bc0708ab18de1321e25a5504af",
+      "git_blob": "469aaafc6ec782b647c167eb67d52a4d63506af7"
+    }
+  ]
+}
