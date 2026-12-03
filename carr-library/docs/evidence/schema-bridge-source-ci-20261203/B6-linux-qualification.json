@@ -1,0 +1,352 @@
+{
+  "status": "PASS",
+  "lane": "B6",
+  "started_at_utc": "2026-12-03T09:17:21.090289+00:00",
+  "source_only": true,
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "installed_b_admission": "NOT_RUN",
+  "windows_native_update": "NOT_RUN",
+  "real_publisher_acceptance": "NOT_RUN",
+  "source_before": {
+    "commit": "2544479576ae11e5041d0ff38a6ad36252f7a0d2",
+    "tree": "110d4b46c7e04e62e6ebb7379594f70479b0ec5a",
+    "source_tree": "c6319512804627bcfe6b5974d866615752f84e49"
+  },
+  "runtime": {
+    "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+    "executable": "/home/runner/work/_temp/schema-source-dependencies/bin/python",
+    "prefix": "/home/runner/work/_temp/schema-source-dependencies",
+    "schema": 6,
+    "schema_fingerprint": "0b51b7397dd908ac4123065a7bf6046d659a5cf93cd5e4d511313d248d545fcf",
+    "revisions_origin": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/source/carr-library/src/carr_library/storage/revisions.py",
+    "revisions_sha256": "803fc8fe3c535db0b8790d76395fcad0308cfa9a3a80d7742c319ac8208f0b9e",
+    "application_distribution": "ABSENT",
+    "dependencies": [
+      {
+        "name": "bibtexparser",
+        "version": "2.1.0"
+      },
+      {
+        "name": "cffi",
+        "version": "2.1.1"
+      },
+      {
+        "name": "charset-normalizer",
+        "version": "3.5.3"
+      },
+      {
+        "name": "colorama",
+        "version": "0.4.6"
+      },
+      {
+        "name": "cryptography",
+        "version": "50.0.2"
+      },
+      {
+        "name": "defusedxml",
+        "version": "0.7.1"
+      },
+      {
+        "name": "filelock",
+        "version": "3.29.0"
+      },
+      {
+        "name": "iniconfig",
+        "version": "2.3.1"
+      },
+      {
+        "name": "lxml",
+        "version": "6.1.3"
+      },
+      {
+        "name": "packaging",
+        "version": "26.4"
+      },
+      {
+        "name": "pillow",
+        "version": "13.0.0"
+      },
+      {
+        "name": "pip",
+        "version": "24.0"
+      },
+      {
+        "name": "platformdirs",
+        "version": "4.10.0"
+      },
+      {
+        "name": "pluggy",
+        "version": "1.7.0"
+      },
+      {
+        "name": "pycparser",
+        "version": "3.12"
+      },
+      {
+        "name": "Pygments",
+        "version": "2.21.0"
+      },
+      {
+        "name": "pylatexenc",
+        "version": "2.11"
+      },
+      {
+        "name": "pypdf",
+        "version": "7.1.1"
+      },
+      {
+        "name": "pypdfium2",
+        "version": "5.13.0"
+      },
+      {
+        "name": "pytest",
+        "version": "9.0.2"
+      },
+      {
+        "name": "python-docx",
+        "version": "1.2.0"
+      },
+      {
+        "name": "quickjs-ng",
+        "version": "0.18.0.2"
+      },
+      {
+        "name": "reportlab",
+        "version": "4.4.9"
+      },
+      {
+        "name": "securesystemslib",
+        "version": "1.6.0"
+      },
+      {
+        "name": "setuptools",
+        "version": "84.2.1"
+      },
+      {
+        "name": "tuf",
+        "version": "7.0.1"
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0"
+      },
+      {
+        "name": "urllib3",
+        "version": "2.8.0"
+      },
+      {
+        "name": "wheel",
+        "version": "0.48.0"
+      }
+    ],
+    "requirements": [
+      {
+        "path": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/source/carr-library/packaging/trusted-client.lock",
+        "sha256": "51117188b2dbce9dac63c45ffdf0e913b19778eb8e44f1dcfb6a2a723d5ff856"
+      },
+      {
+        "path": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/source/carr-library/packaging/windows-sync-test-cp311.lock",
+        "sha256": "ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc"
+      },
+      {
+        "path": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/carr-library/packaging/schema-source-test-requirements.txt",
+        "sha256": "862b1e50b96376e216287811184e61910d35340db4c9ba6b329ce273ba2f70ba"
+      }
+    ]
+  },
+  "required_suites": [
+    "tests/security/test_schema_transition_health.py",
+    "tests/storage/test_publication_migration.py",
+    "tests/storage/test_res11_bibliographic_edition_compat.py",
+    "tests/storage/test_academic_edition_backup.py",
+    "tests/storage/test_academic_migration.py",
+    "tests/storage/test_backup_schema_identity.py",
+    "tests/storage/test_backup_content_revalidation.py",
+    "tests/storage/test_backup_pending_integration.py",
+    "tests/storage/test_library_backup.py",
+    "tests/storage/test_complete_pending_backup.py",
+    "tests/storage/test_library_backup_reading_state.py",
+    "tests/ingest/test_writer_guard.py",
+    "tests/storage/test_pending_backup.py",
+    "tests/packaging/test_res14_maintenance_admission.py",
+    "tests/packaging/test_managed_launch_boundary.py",
+    "tests/packaging/test_standard_installer.py",
+    "tests/security/test_updates.py",
+    "tests/security/test_managed_installation.py",
+    "tests/storage/test_large_source_backup.py"
+  ],
+  "manifest_sha256": "6b819a2a72bedd7bf55c6d5d6a8112e48b11122d5808038286896fd24650956b",
+  "driver_sha256": "afeecc319074968d334d987595956ff44e283e18b4b0cd211588546958a515c4",
+  "exit_code": 0,
+  "module_results": [
+    {
+      "status": "PASS",
+      "suite": "tests/security/test_schema_transition_health.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_publication_migration.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_res11_bibliographic_edition_compat.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_academic_edition_backup.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_backup_content_revalidation.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_backup_schema_identity.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_backup_pending_integration.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_academic_migration.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_complete_pending_backup.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/ingest/test_writer_guard.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_library_backup.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_res14_maintenance_admission.py",
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_managed_launch_boundary.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_standard_installer.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/security/test_updates.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_library_backup_reading_state.py",
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_pending_backup.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/security/test_managed_installation.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "totals": {
+    "modules": 19,
+    "passed": 576,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source_after": {
+    "commit": "2544479576ae11e5041d0ff38a6ad36252f7a0d2",
+    "tree": "110d4b46c7e04e62e6ebb7379594f70479b0ec5a",
+    "source_tree": "c6319512804627bcfe6b5974d866615752f84e49"
+  },
+  "source_log": {
+    "bytes": 127629,
+    "sha256": "916d05d9ab63159051a97eef1d820028e09857ab61baa93144ca69b3eb5c2104"
+  },
+  "finished_at_utc": "2026-12-03T09:18:01.279544+00:00"
+}

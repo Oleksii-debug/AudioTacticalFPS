@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "kind": "schema-bridge-source-completed-job-observation",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "workflow_run_id": 47050077113,
+  "workflow_job_id": 144059519115,
+  "control_commit": "4c25b7d29b8bb6ff38b06b4f456a4713f9c29acb",
+  "observed_at_utc": "2026-12-03T09:24:00Z",
+  "status": "FAIL",
+  "actual_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "totals": {
+    "modules": 43,
+    "passed": 713,
+    "failed": 42,
+    "skipped": 0
+  },
+  "source_before": {
+    "commit": "31fe4695dd15c9a979ae2c2ce120f716a653df63",
+    "tree": "dbd8d87d77d8ceb1398f04dba4a6db964221178b",
+    "source_tree": "8dd7bc4214dddd9cea9441ec31ff3e9940dcbb70"
+  },
+  "source_after": "NOT_REPORTED_AFTER_FAILED_GATE",
+  "log": {
+    "file": "job-144059519115.decoded.log",
+    "origin": "GitHub completed job logs API; complete decoded text retained without line filtering",
+    "receipt_extraction": "qualification JSON emitted by the frozen source driver"
+  },
+  "artifact": {
+    "id": 15702647670,
+    "node_id": "MDg6QXJ0aWZhY3QxNTcwMjY0NzY3MA==",
+    "name": "schema-bridge-source-A5-windows-2022-47050077113-1",
+    "size_in_bytes": 34022,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15702647670",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15702647670/zip",
+    "expired": false,
+    "digest": "sha256:3058cf3f932001aa764b375a0a147dd70231956668a1b33f64f27b68735516d0",
+    "created_at": "2026-12-03T09:21:19Z",
+    "updated_at": "2026-12-03T09:21:19Z",
+    "expires_at": "2026-12-17T09:21:19Z",
+    "workflow_run": {
+      "id": 47050077113,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res11-schema-bridge-source-20261203",
+      "head_sha": "4c25b7d29b8bb6ff38b06b4f456a4713f9c29acb"
+    }
+  },
+  "artifact_verification": "Artifact identity/size/digest are reported by GitHub API and upload step; the ZIP was not independently downloaded or hashed.",
+  "application_build_install": "NOT_RUN",
+  "installed_b_admission": "NOT_RUN",
+  "windows_native_update": "NOT_RUN",
+  "real_publisher_acceptance": "NOT_RUN",
+  "concrete_failures": [
+    {
+      "modules": [
+        "tests/security/test_schema_transition_managed.py",
+        "tests/security/test_schema_transition_command.py"
+      ],
+      "cases": 39,
+      "finding": "Production payload_snapshot hashes the retained empty .carr-ingest-writer.lock before its empty-mutex exclusion; Windows denies the final stream.read(1)."
+    },
+    {
+      "modules": [
+        "tests/security/test_schema_transition_data.py"
+      ],
+      "cases": 2,
+      "finding": "Fixture tree_bytes attempts to read the same held lock before filtering."
+    },
+    {
+      "modules": [
+        "tests/operations/test_resources.py"
+      ],
+      "cases": 1,
+      "finding": "Fixture min_free=current_free+1MiB becomes satisfied on a changing concurrent runner volume. Deterministic observation correction pending; no policy relaxation."
+    }
+  ],
+  "attribution": "Literal A31 failed. Genuine-A b49 source branch is a later console-only child and is not the executed source."
+}
