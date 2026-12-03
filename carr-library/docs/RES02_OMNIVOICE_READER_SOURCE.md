@@ -1,0 +1,127 @@
+# Source qualification of OmniVoice through the book reader
+
+This optional source probe exercises the real imported-book reader with the
+existing registered KX-47 OmniVoice adapter. It selects immutable product commit
+151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1, full tree
+8c323afbca5249e9065c9db45b605db93c450c3b, implementation tree
+40a55a68e9c79778dbc0ba639e64a004b87e3378. The control checkout contains this probe;
+the separate product checkout contains the unchanged application.
+
+The script does not accept an input recording or saved voice profile. After
+checking the existing exact KX-47 assets, it uses the unchanged public
+setup_local_piper.prepare helper in a new owned temporary directory. The
+registered public Ukrainian Piper voice generates this exact authored sentence:
+
+> Українська мова звучить у нашій бібліотеці. Сьогодні ми читаємо нову книжку.
+
+The source text and its SHA256 remain exact. An explicitly selected, hash-bound
+FFmpeg converts the generated mono PCM16 from 22050 to 24000 Hz with the existing
+fixed resampling filters and an exact frame allowance. No tone, silence padding
+to satisfy the minimum duration, person's recording, or alternative voice can
+supply the actual reference. The public Piper original and converted reference
+are retained separately. The current KX-47 profile preparation/registration
+helper binds the exact reference, transcript, interpreter and seven runtime
+assets before selecting its one Ukrainian voice.
+
+## Concrete asset availability
+
+The repository pins the required assets but does not contain the DLLs or GGUFs.
+The approved owner source snapshot
+[00010261552b7868d61de503fd56a00a26b69d3b](https://github.com/Oleksii-debug/kx-47/tree/00010261552b7868d61de503fd56a00a26b69d3b/handoff/resonance)
+contains source, documentation and a source inventory. Its README explicitly
+leaves binary/model archives and existing private recordings/profiles in local
+storage. Its multilingual documentation identifies the C++ runtime as local
+OmniVoiceCpp/OmniVoiceVulkan. No versioned download source for the exact three
+DLLs and two GGUFs was found in these admitted sources.
+
+The exact current adapter and the source snapshot share the loader/catalog
+identities. They do not establish a public native package download. This probe
+therefore requires an already available exact toolkit, checks it before Piper
+preparation, and never guesses a mirror or substitutes a newer model.
+
+| Required component | Existing SHA256 |
+| --- | --- |
+| unified_model.py | cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc |
+| omnivoice_languages.tsv | 0dd1fe85553a32c7b303740065186e64941ea7571ad49c2708ca8c0aaa603a27 |
+| libomnivoice.dll | 2af9aac5a9047904ca2917724133917e75739dfcfdea5cb7d6a908f8b338abc9 |
+| libc++.dll | a0f7544c848fd671657423163220de50c2cd3ade55344a30846679759a795d0e |
+| libunwind.dll | 609c7eec28fb7e53c49b6d9affd5c0332c2997824a1eb8ba064dbaf2013140c4 |
+| omnivoice-base-Q4_K_M.gguf | 4836ba5affcb83c04d08b3e96b6e48ac839947ee3864188739807b68e0e159c6 |
+| omnivoice-tokenizer-Q4_K_M.gguf | 988fc32bc699bce361c44e9af8383be9811960441f293eb5ab4ec6bf6386378d |
+
+The existing public reference setup uses Piper 1.8.0 and the unchanged Ukrainian
+model revision 0f820d155f56c1eff931a0089e248431b2194181, whose exact model card
+declares CC0. The setup retains its own engine/dependency notices. This receiver
+does not change those terms or establish redistribution clearance.
+
+## Reader behavior covered
+
+The fixed two-sentence Ukrainian book includes explicit stress marks and CRLF.
+The ordinary LibraryApp imports and retains its original bytes. The probe then:
+
+1. Registers the exact generated-reference OmniVoice profile and selects only
+   that engine; another installed/system voice cannot substitute.
+2. Rejects a missing voice and unsupported profile language before PCM or cursor
+   movement.
+3. Renders the first sentence, pins its actual PCM, and acknowledges a stop
+   without advancing. It renders that same original sentence again.
+4. Acknowledges completion for testing, stores the exact speech cursor and a
+   bookmark, removes the external intake file, and reopens LibraryApp and the
+   configured voice registry.
+5. Verifies the same voice identity, reading location, bookmark and saved cursor.
+   Changed text cannot reuse that cursor or the original immutable source
+   location.
+6. Renders the second original sentence, reaches the exact final cursor and
+   settles the session directories. It rechecks the generated profile, original
+   source, public reference and native runtime.
+
+These are real inference and durable reader-state assertions when the native
+probe runs. Completion is an explicit test acknowledgement; no physical audio
+device is opened. Linguistic accuracy, stress quality, reference intelligibility
+by listening, voice similarity, native keyboard, NVDA and installed-product
+acceptance remain separate.
+
+## Invocation
+
+Use a source-only Windows x64 CPython 3.11 controller with the product's third-party
+dependencies. The application distribution must remain absent. Both checkouts
+must be clean, including ignored executable files, and bytecode must be disabled.
+
+Run the script from its control checkout using the exact control commit. The
+product checkout must be the fixed 151 commit above. Select the existing toolkit
+and a known FFmpeg explicitly; the FFmpeg digest must match the executable before
+and after its owned conversion. The output must be new and separate from both
+checkouts and runtime inputs.
+
+    python -I -B -X utf8 control/carr-library/scripts/res02_omnivoice_reader_probe.py --product product --control-commit CONTROL_FULL_SHA --toolkit EXISTING_KX47_ROOT --ffmpeg EXISTING_FFMPEG_EXE --ffmpeg-sha256 ACTUAL_FFMPEG_SHA256 --work-parent OWNED_LOCAL_WORK_PARENT --output NEW_EVIDENCE_DIRECTORY --device CPU --allow-public-reference --personal-noncommercial
+
+The default cooperative deadline is 3600 seconds; an explicitly chosen 120–7200
+second limit is accepted. Existing Piper preparation keeps its own bounded
+download/setup subprocesses; each OmniVoice inference retains its existing 600
+second worker bound. FFmpeg conversion has 60 seconds and an owned process family.
+A future automated receiver must also impose an outer wall-clock limit and
+retain cleanup time; this source candidate creates no heavy workflow or run.
+
+The new owned temporary directory contains only the newly prepared public Piper
+runtime, synthetic book library and generated profile. It is removed after its
+children and reader sessions settle. Evidence contains the authored text, five
+actual public WAVs, model/profile/runtime/module hashes and phase receipts, never
+weights or an existing private profile. Failure evidence preserves the original
+exception, partial public results and secondary cleanup errors; a partial
+scenario cannot report APPLICATION_PATH_PASS.
+
+## Source tests and acceptance status
+
+tests/reader/test_res02_omnivoice_reader_probe.py contains 25 portable methods.
+They use unmistakably synthetic PCM and a synthetic engine while exercising the
+actual LibraryApp, ReadingDesk, ReadingState and SpeechSession. They cover the
+complete stop/retry/reopen scenario, wrong voice/rate/runtime identity, missing
+utterance, silent/truncated/excessive PCM, exact original ranges and hashes,
+create-only evidence, pending native-child ownership and first-error preservation.
+They do not execute the neural models or qualify a voice.
+
+At candidate creation the executor was unavailable. Python parsing, these source
+tests, native Windows reader inference, listening and installed-product acceptance
+are NOT_RUN. The historical OmniVoice Studio evidence and PR1544's Piper reader
+evidence remain attributed to their original sources; neither is relabeled as
+this reader result.
