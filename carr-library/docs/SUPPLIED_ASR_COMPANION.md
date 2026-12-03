@@ -1,0 +1,122 @@
+# Private supplied-ASR companion for Windows
+
+`packaging/build_supplied_asr_companion.py` assembles an offline Windows x64 / CPython 3.11 runtime for the existing supplied V4.3 transcription worker. The original owner-supplied source stays private. The builder applies the existing exact-source preparation, copies the current bridge, installs the reviewed Windows wheel closure, and seals the interpreter, code, dependencies, model and provenance in the existing complete local runtime manifest.
+
+Recognition and transcript formats remain in the supplied worker. The preparation result is `PREPARED`; Windows execution and acoustic acceptance are recorded as `NOT_RUN`. A successful build alone does not establish installer, transcription, speaker attribution, accessibility or release acceptance.
+
+## Reviewed local inputs
+
+Keep every private input and the resulting companion outside the public checkout. The output must be a new local directory separate from the input directories. Existing installations are never replaced.
+
+| Input | Admission |
+|---|---|
+| Original worker | Exact original bytes and SHA-256 accepted by `scripts/prepare_supplied_asr.py`; the current deterministic transformation is reused. |
+| Windows Python archive | Exact Windows x64 CPython 3.11.18 archive declared by `packaging/windows-python.json`. |
+| Windows wheels | One compatible wheel per exact named requirement, all hashes admitted by the reviewed lock. |
+| Dependency lock | Exact reviewed SHA-256 supplied explicitly; root pins are faster-whisper 1.2.1, ctranslate2 4.8.0 and av 17.1.0. Shared packages retain the product's Windows lock versions. |
+| Local model | Existing `LocalModelManifest` schema with a complete ordinary-file inventory, exact model revision, explicit review flags and exact manifest SHA-256. |
+| Optional acquisition receipts | Bounded local records copied into the final provenance inventory. They do not replace the input hash checks. |
+
+The builder has no downloader, model search, remote fallback or identity-override option. It rejects links, hard links, unknown files in a reviewed model tree, changed input bytes, unsupported wheel platforms, missing Windows dependencies, and unsafe archive paths. Private source ownership or redistribution rights are not inferred by packaging.
+
+## Resolve and review the Windows wheel closure
+
+Obtain wheels through the ordinary approved package acquisition process. Independently compare every filename, size and SHA-256 with its official release metadata before writing the filename-to-SHA approval manifest. A hash computed only from an unreviewed download is not independent approval.
+
+Use the existing pinned Windows resolver, documented in [WINDOWS_WHEELHOUSE.md](../packaging/WINDOWS_WHEELHOUSE.md), to produce the hash lock from the reviewed local wheelhouse. Its root requirement file is:
+
+```text
+faster-whisper==1.2.1
+ctranslate2==4.8.0
+av==17.1.0
+```
+
+Resolve for Windows x64 and Python 3.11, even when building on Linux. For example, colorama is activated by a Windows dependency marker and can be missed by host-only resolution. The companion builder independently checks active Windows markers, transitive extras and `Requires-Python` before installation.
+
+Keep the resolver log, approved wheel inventory and official acquisition receipt outside the checkout. Supply the receipt with `--provenance` when assembling the companion.
+
+## Review the local model
+
+Place `model-review.json` beside the actual model files. Use the existing schema, not a second model format:
+
+```json
+{
+  "schema_version": 1,
+  "engine": "supplied-whisper",
+  "model_id": "Systran/faster-whisper-small",
+  "revision": "<exact reviewed 40- or 64-character revision>",
+  "license": "MIT",
+  "license_accepted": false,
+  "trusted_weights": false,
+  "files": {
+    "model.bin": "<reviewed SHA-256>",
+    "config.json": "<reviewed SHA-256>",
+    "tokenizer.json": "<reviewed SHA-256>",
+    "vocabulary.txt": "<reviewed SHA-256>",
+    "README.md": "<reviewed SHA-256>"
+  },
+  "settings": {"model": "small", "languages": ["en", "uk"]}
+}
+```
+
+Replace all placeholders with independently reviewed source values. List every file in that model directory except the review manifest itself. The three required inference files are `model.bin`, `config.json` and `tokenizer.json`; include all other files actually supplied. Declare reviewed explicit language codes; automatic detection is implicit in the existing protocol.
+
+Set the license and trust flags only after the actual model/license review. The builder refuses either unset flag and carries the accepted decision into the final runtime manifest. Compute the exact SHA-256 of that completed review document for `--reviewed-model-sha256`.
+
+## Build without executing the private worker
+
+Run from `carr-library` using a supported build Python and the pinned build tools:
+
+```text
+python -m pip install -r packaging/supplied-asr-build-requirements.txt
+python -B packaging/build_supplied_asr_companion.py --worker "<private-input>/worker.py" --python-archive "<private-input>/windows-python.tar.gz" --wheelhouse "<private-input>/wheelhouse" --lock "<private-input>/windows-asr-cp311.lock" --reviewed-lock-sha256 "<reviewed lock SHA-256>" --model-manifest "<private-model>/model-review.json" --reviewed-model-sha256 "<reviewed model-review SHA-256>" --provenance "<private-input>/model-acquisition.json" --provenance "<private-input>/wheel-acquisition.json" --output "<new private companion directory>"
+```
+
+Build-tool installation is a separate provisioning step. Companion assembly reads only local inputs and does not execute the downloaded Windows binaries or the supplied private worker.
+
+The builder uses the existing lock/wheel validators and [PyPA installer](https://installer.pypa.io/en/stable/) for wheel installation. An explicit Windows scheme and `win-amd64` launchers prevent host POSIX entrypoints from entering a Windows companion. Launcher interpreter references use the bundled launcher's relative-path convention. Host bytecode is not generated. The extracted runtime's bootstrap site-packages and Scripts directories are replaced inside the owned stage by the exact locked inference closure.
+
+The published directory contains:
+
+- `runtime/python.exe`, its standard library and the installed Windows dependencies;
+- `supplied_v43.py` prepared by the existing exact-source transformation;
+- `supplied_asr_v43_bridge.py` copied from the current product source;
+- `models/<selected model>/` with the reviewed model bytes;
+- the original private source, review records, dependency lock, wheel inventory and build receipt in `provenance/`;
+- Python notices and the license files preserved by wheel installation;
+- `runtime-manifest.json`, which covers every other file in the complete directory.
+
+The complete manifest is verified with independent-file and complete-inventory checks before atomic publication. Every subsequent runtime admission uses that same product verifier. Keep logs, transcriptions, caches and new packages outside the sealed directory. To change it, build and review a new companion.
+
+## Inspect and register in Resonance
+
+Use the application Python and the existing [transcription CLI](TRANSCRIPTION_CLI.md). On the target Windows installation, select the private companion's complete runtime manifest:
+
+```text
+python -B -m carr_library.transcription_cli --data-dir "<private library>" inspect-runtime --manifest "<companion>/runtime-manifest.json"
+python -B -m carr_library.transcription_cli --data-dir "<private library>" register-runtime --manifest "<companion>/runtime-manifest.json" --reviewed-sha256 "<SHA-256 returned after inspection>" --name "Private Whisper Small"
+python -B -m carr_library.transcription_cli --data-dir "<private library>" runtimes
+```
+
+Inspection does not register or execute the runtime. Registration requires the exact inspected SHA-256 and preserves the existing explicit review boundary. The initial companion declares CPU, int8 and transcription, with the model and languages from the reviewed model document.
+
+The upstream [CTranslate2 installation requirements](https://opennmt.net/CTranslate2/installation) include the Visual C++ runtime on Windows. Verify the exact native DLL closure on a clean target before claiming a self-contained native runtime. A complete file inventory does not establish that an external Windows prerequisite is installed. Provision additional runtime files through the reviewed installer process and applicable permissions, then include app-local additions in a newly sealed companion. This builder does not invoke a Visual C++ installer.
+
+Run actual target-Windows imports and a real transcription through the registered profile, then verify every requested output through the existing completion receipt. Cancellation/restart, long and batch inputs, automatic language detection and requested subtitle/export formats retain their own acceptance gates. Record their actual results against the complete runtime manifest SHA-256; do not promote `PREPARED` to an execution or release claim.
+
+## Public regression tests
+
+```text
+python -m pip install pytest==9.0.2 -r packaging/supplied-asr-build-requirements.txt
+python -B -m pytest -q tests/packaging/test_supplied_asr_companion.py
+```
+
+Use the repository's ordinary source/installed test runner environment. The test module contains independent synthetic worker/model/Python/wheel fixtures and exercises the real PyPA installation code. It covers Windows dependency selection, transitive extras, relocation, reproducible sealing, changed or untrusted inputs, unsafe archives, and publication ownership. It contains no private worker or real model assets and does not count as real recognition or Windows runtime execution.
+
+## Optional public Windows runtime probe
+
+The separate `RES-07 public Windows ASR runtime probe` workflow acquires only public pinned Python, the exact approved Windows wheel closure and the pinned public Small model. It first executes real dependency imports in the acquired interpreter and records the actually loaded native DLLs, including any external Visual C++/OpenMP prerequisites. The field `loaded_vc_or_openmp_all_bundled` describes only the observed loaded modules, not general native portability; fixed prerequisite locations and partial loaded-module evidence are retained even when imports fail. It then generates a harmless English SAPI recording and runs actual CPU/int8 inference with network requests blocked during execution.
+
+The artifact contains source/input identities, native-module observations, import/inference logs, generated audio and the actual transcript. Runtime binaries and model weights are excluded. This is component compatibility QA on the provisioned Windows runner. It does not execute the private supplied worker, create a product completion receipt, establish a self-contained offline installation, or establish whole-product acceptance. No Microsoft runtime installer or license-acceptance action is invoked.
+
+For bounded natural Ukrainian observations, `scripts/public_windows_asr_uk_quality.py` adds the first three physical rows of the public, exact-revision Google FLEURS Ukrainian test Parquet, with its fixed size/SHA-256 and CC-BY-4.0 attribution. It runs each row with manual `uk` and automatic language selection, then uses the existing `transcription_quality.review_recognized_words` minimum-edit scorer for S/D/I and WER. The QA-only PyArrow reader is separately pinned and installed outside the ASR runtime. Use `--reuse-prepared` only after the English probe completed successfully on the same exact checkout and runner; the helper rechecks runtime/model identities. Six completed inferences establish observations on three inputs, with no arbitrary accuracy threshold or full-corpus acceptance claim. The final validation workflow runs this bounded helper after successful English inference when the same inference flag is enabled; it reuses that job's acquired runtime/model. Imports-only runs do not download or transcribe the Ukrainian corpus.
