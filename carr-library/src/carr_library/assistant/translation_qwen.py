@@ -132,9 +132,20 @@ def _decode(raw):
 def response(raw, *, operation, text='', source='auto', target='en'):
     value = _decode(raw)
     if operation == 'languages':
-        if (type(value) is not dict or set(value) != {'object', 'data'} or value['object'] != 'list'
-                or type(value['data']) is not list or len(value['data']) != 1):
+        # b6000 returns both its Ollama-compatible ``models`` declaration and
+        # its OpenAI-compatible ``data`` declaration from this same endpoint.
+        if (type(value) is not dict or set(value) != {'models', 'object', 'data'}
+                or value['object'] != 'list' or type(value['data']) is not list
+                or len(value['data']) != 1 or type(value['models']) is not list
+                or len(value['models']) != 1):
             raise ValueError('The local server did not declare the selected Qwen model.')
+        summary = value['models'][0]
+        if (type(summary) is not dict or summary.get('name') != MODEL
+                or summary.get('model') != MODEL or summary.get('type') != 'model'
+                or summary.get('capabilities') != ['completion']
+                or type(summary.get('details')) is not dict
+                or summary['details'].get('format') != 'gguf'):
+            raise ValueError('The local model declarations disagree with the selected Qwen runtime.')
         model = value['data'][0]
         if (type(model) is not dict or model.get('id') != MODEL or model.get('object') != 'model'
                 or model.get('owned_by') != 'llamacpp' or type(model.get('meta')) is not dict

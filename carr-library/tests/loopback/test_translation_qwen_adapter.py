@@ -23,6 +23,20 @@ def profile(**changes):
         capabilities=('translation',), local=True) | changes))
 
 
+def discovery():
+    # Shape captured from the actual pinned b6000 /v1/models endpoint. Its
+    # empty digest does not attest GGUF bytes; those are verified separately.
+    return {'models': [{'name': qwen.MODEL, 'model': qwen.MODEL,
+        'modified_at': '', 'size': '', 'digest': '', 'type': 'model',
+        'description': '', 'tags': [''], 'capabilities': ['completion'], 'parameters': '',
+        'details': {'parent_model': '', 'format': 'gguf', 'family': '',
+            'families': [''], 'parameter_size': '', 'quantization_level': ''}}],
+        'object': 'list', 'data': [{'id': qwen.MODEL, 'object': 'model',
+            'created': 1796265091, 'owned_by': 'llamacpp',
+            'meta': {'vocab_type': 2, 'n_vocab': 152064, 'n_ctx_train': 131072,
+                'n_embd': 3584, 'n_params': 7615616512, 'size': 4677120000}}]}
+
+
 def reply(body):
     # This echo is deliberately synthetic. It checks retention and protocol only.
     source_json = body['prompt'].split('<|im_start|>user\n', 1)[1].split('<|im_end|>\n', 1)[0]
@@ -56,8 +70,7 @@ def local(tmp_path):
         def do_GET(self):
             state.calls.append(('GET', self.path, None))
             assert self.path == '/v1/models'
-            self.send({'object': 'list', 'data': [{'id': qwen.MODEL, 'object': 'model',
-                'created': 1, 'owned_by': 'llamacpp', 'meta': {'vocab_type': 2, 'n_ctx_train': 32768}}]})
+            self.send(discovery())
         def do_POST(self):
             assert self.path == '/completion'
             assert not self.headers.get('Authorization')
@@ -245,6 +258,23 @@ def test_context_chunking_preserves_unicode_and_control_whitespace(text):
 def test_malformed_model_discovery_is_refused(raw):
     with pytest.raises((ValueError, UnicodeError)):
         qwen.response(raw, operation='languages')
+
+
+@pytest.mark.parametrize('damage', [
+    lambda r: r.pop('models'),
+    lambda r: r['models'].append(deepcopy(r['models'][0])),
+    lambda r: r['models'][0].update(model='another-model'),
+    lambda r: r['models'][0].update(name='another-model'),
+    lambda r: r['models'][0].update(capabilities=['embedding']),
+    lambda r: r['data'][0].update(id='another-model'),
+    lambda r: r['data'][0].update(meta=None),
+    lambda r: r['data'][0]['meta'].update(n_ctx_train=2048),
+])
+def test_native_model_declarations_must_agree_before_languages_are_cached(damage):
+    value = discovery()
+    damage(value)
+    with pytest.raises(ValueError):
+        qwen.response(json.dumps(value).encode(), operation='languages')
 
 
 @pytest.mark.parametrize('change', ['metadata', 'workspace'])
