@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "review_kind": "scoped publication and independent diff verification",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "alias_ci": {
+    "branch": "resonance/res11-publication-alias-ci-20261203-0f16",
+    "previous_head": "04f739d55f35bd5f59c524e1b66320a0d998a345",
+    "published_head": "646322609d2186ac8b7de39fc7bb4a7e7bd914c0",
+    "tree": "e4bf97308d7368eb113c63a34155c5d1d7ac42e7",
+    "blob": "76cd133ad2f0a10c8e592918518b8b2f2a9075f7",
+    "path": ".github/workflows/res11-publication-alias-qualification.yml",
+    "publication": {
+      "expected_sha_enforced": true,
+      "force": false,
+      "actual_ref_readback_matches": true
+    },
+    "compare": {
+      "merge_base": "04f739d55f35bd5f59c524e1b66320a0d998a345",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "changed_files": 1,
+      "additions": 3,
+      "deletions": 2,
+      "exact_expected_replacement": true
+    },
+    "correction": "Only Windows appends the downloaded FFmpeg directory to GITHUB_PATH. Linux preserves setup-python precedence and keeps the existing exact CARR_FFMPEG binding.",
+    "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+    "source_product_tree": "0df9fd14380c0683968f7ebe3668a531397d9aeb",
+    "complete_module_selection": 8,
+    "cases": 165,
+    "accepted_platform_policy": "Linux:165 passed,0 skipped. Windows:162 passed plus only the three named existing mutation-denial skips; alias11 all pass.",
+    "runtime_validation": {
+      "run_id": 47014402201,
+      "head_sha": "646322609d2186ac8b7de39fc7bb4a7e7bd914c0",
+      "event": "push",
+      "status": "QUEUED",
+      "conclusion": null,
+      "jobs": {
+        "windows": 143940127573,
+        "linux": 143940128221
+      }
+    },
+    "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/04f739d55f35bd5f59c524e1b66320a0d998a345...646322609d2186ac8b7de39fc7bb4a7e7bd914c0"
+  },
+  "native_fixture": {
+    "pr": 1443,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1443",
+    "draft": true,
+    "merged": false,
+    "target_branch": "resonance/cloud-handoff",
+    "head_branch": "resonance/res11-native-restore-label-20261203-0f16",
+    "head_sha": "d0456561588f839a7b3af49146ac7914ed449d0f",
+    "parent_sha": "c269b634b08ece7a694fd7bdb24edad7e3ef2d6d",
+    "tree": "15e82e2805f5a18a8a3de2c02c6836cacde6fe00",
+    "blob": "65d583a8fb6ca60b5e089080c73551b4014db6f6",
+    "path": "carr-library/scripts/windows_academic_smoke.py",
+    "previous_blob": "5c15a13059193578a785ab977918a90626d1b5e0",
+    "receiver_observed": "fb25c2f7dea9d7cde1d8f326174d08b5bee63207",
+    "receiver_file_matches_previous_blob": true,
+    "compare": {
+      "changed_files": 1,
+      "additions": 1,
+      "deletions": 1,
+      "exact_expected_replacement": true,
+      "post_pr_filenames_and_patch_readback": true
+    },
+    "correction": "Read GetLabelText() rather than GetLabel() for the existing Restore substring assertion, stripping the mnemonic marker from Res&tore reference.",
+    "application_code_changed": false,
+    "selection_and_restore_assertions_changed": false,
+    "native_final_runtime": "PENDING; no successful final runtime result claimed",
+    "final_runtime_run": 47013086522,
+    "merge_authority": "parent integrator after actual native proof",
+    "wx_primary_source": "https://docs.wxpython.org/wx.Control.html#wx.Control.GetLabelText"
+  },
+  "frozen_release_mutations": [],
+  "limitations": [
+    "This receipt verifies exact publication and diff scope. Queued CI is not a test pass."
+  ]
+}
