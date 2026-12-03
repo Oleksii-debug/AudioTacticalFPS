@@ -1,0 +1,166 @@
+"""The timer may repeat an active range, but never start saved settings by itself."""
+from dataclasses import replace
+from types import SimpleNamespace
+import wave
+
+import pytest
+from carr_library.audio import player as module, playback
+from carr_library.audio.ffmpeg import wav_info
+from carr_library.audio.playback import PlaybackStatus
+
+
+def recording(path, rate=8000):
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\0\0' * rate)
+    return path
+
+
+@pytest.fixture
+def facade(monkeypatch):
+    pcm = playback.PCMPlayer
+
+    class NativeDouble:
+        _bounds = pcm._bounds
+        _frame = staticmethod(pcm._frame)
+
+        def __init__(self):
+            self.snapshot = PlaybackStatus()
+            self.calls = []
+            self.fail_play = False
+
+        def play(self, selected, *, start_seconds=0, end_seconds=None,
+                 device_id=None, start_paused=False):
+            if self.fail_play:
+                raise RuntimeError('output device disconnected')
+            info = wav_info(selected)
+            self.calls.append(('play', start_seconds, end_seconds, device_id, start_paused))
+            self.snapshot = PlaybackStatus(state='paused' if start_paused else 'playing',
+                path=str(selected), position_frames=round(start_seconds * info.rate),
+                total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
+                device_id=device_id)
+
+        def status(self):
+            return self.snapshot
+
+        def complete(self, seconds):
+            self.snapshot = replace(self.snapshot, state='completed',
+                                    position_frames=round(seconds * self.snapshot.sample_rate))
+
+        def pause(self):
+            self.calls.append(('pause',))
+            self.snapshot = replace(self.snapshot, state='paused')
+
+        def resume(self):
+            self.calls.append(('resume',))
+            self.snapshot = replace(self.snapshot, state='playing')
+
+        def stop(self):
+            self.calls.append(('stop',))
+            self.snapshot = replace(self.snapshot, state='stopped', position_frames=0)
+
+        def close(self):
+            self.calls.append(('close',))
+            self.snapshot = replace(self.snapshot, state='closed')
+
+    monkeypatch.setattr(module, 'os', SimpleNamespace(name='nt'))
+    monkeypatch.setattr(playback, 'PCMPlayer', NativeDouble)
+    clock = [0.0]
+    player = module.WavePlayer(clock=lambda: clock[0])
+    return player, player.native, clock
+
+
+@pytest.mark.parametrize('state', ['completed', 'stopped'])
+@pytest.mark.parametrize('with_next', [False, True])
+@pytest.mark.parametrize('end', [.7, 1.0])
+def test_configured_idle_range_does_not_autoplay(tmp_path, facade, state, with_next, end):
+    player, native, _ = facade
+    player.play(recording(tmp_path / 'first.wav'), device_id=7)
+    if with_next:
+        player.enqueue([recording(tmp_path / 'second.wav')])
+    if state == 'completed':
+        native.complete(1)
+    else:
+        player.stop()
+    player.set_ab_loop(.2, end)
+    calls = list(native.calls)
+    for _ in range(3):
+        assert player.poll() is None
+    assert native.calls == calls and player.playlist_index == 0
+    assert player.ab_loop == (.2, end)
+    # A deliberate Play arms the saved range and retains the selected device.
+    player.play_index(0)
+    assert native.calls[-1] == ('play', .2, end, 7, False)
+    native.complete(end)
+    assert player.poll() == 'repeat'
+    assert native.calls[-1] == ('play', .2, end, 7, False)
+
+
+@pytest.mark.parametrize('action', ['stop', 'close', 'sleep'])
+def test_late_completion_cannot_restart_a_stopped_loop(tmp_path, facade, action):
+    player, native, clock = facade
+    player.play(recording(tmp_path / 'range.wav'))
+    player.set_ab_loop(.2, .7)
+    if action == 'sleep':
+        player.set_sleep_timer(1)
+        clock[0] = 1
+        assert player.poll() == 'sleep'
+    else:
+        getattr(player, action)()
+    calls = list(native.calls)
+    native.complete(.7)  # Delayed completion from the retired backend.
+    assert player.poll() is None and native.calls == calls
+
+
+@pytest.mark.parametrize('fault', ['missing', 'changed', 'device'])
+def test_failed_repeat_is_not_retried_each_timer_tick(tmp_path, facade, fault):
+    player, native, _ = facade
+    source = recording(tmp_path / 'range.wav')
+    player.play(source)
+    player.enqueue([recording(tmp_path / 'next.wav')])
+    player.set_ab_loop(.2, .7)
+    native.complete(.7)
+    if fault == 'missing':
+        source.unlink()
+    elif fault == 'changed':
+        with source.open('ab') as stream:
+            stream.write(b'changed')
+    else:
+        native.fail_play = True
+    with pytest.raises((ValueError, OSError, RuntimeError)):
+        player.poll()
+    calls = list(native.calls)
+    assert player.poll() is None and player.poll() is None
+    assert native.calls == calls and player.playlist_index == 0
+
+
+@pytest.mark.parametrize('rate', [8000, 22050, 44100, 48000, 96000])
+def test_paused_range_changes_are_atomic_and_explicit_seek_arms(tmp_path, facade, rate):
+    player, native, _ = facade
+    player.play(recording(tmp_path / 'range.wav', rate), device_id=3)
+    assert player.pause()
+    player.set_ab_loop(.2, .7)
+    assert player.state == 'paused' and native.calls[-1] == ('play', .2, .7, 3, True)
+    player.seek(.4)
+    assert player.state == 'paused' and native.calls[-1] == ('play', .4, .7, 3, True)
+    player.clear_ab_loop()
+    assert player.state == 'paused' and native.calls[-1] == ('play', .4, None, 3, True)
+    assert player.resume()
+    player.stop()
+    player.set_ab_loop(.2, .7)
+    player.seek(.4)
+    native.complete(.7)
+    assert player.poll() == 'repeat'
+    assert native.calls[-1] == ('play', .2, .7, 3, False)
+
+
+def test_clear_active_loop_restores_natural_queue_advance(tmp_path, facade):
+    player, native, _ = facade
+    player.play(recording(tmp_path / 'first.wav'))
+    second = recording(tmp_path / 'second.wav')
+    player.enqueue([second])
+    player.set_ab_loop(.2, .7)
+    player.clear_ab_loop()
+    native.complete(1)
+    assert player.poll() == 'next' and player.path == second
+    assert player.ab_loop is None
