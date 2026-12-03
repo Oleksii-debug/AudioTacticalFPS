@@ -12,7 +12,7 @@ from pathlib import Path
 from .model_manifest import ModelManifestError
 
 
-def native_russian_policy(manifest, runtime, language):
+def native_russian_policy(manifest, runtime, language, *, profile_asset=None):
     """Permit only the supplied worker's fixed PocketTTS pipe command."""
     if language not in {'en', 'ru'}:
         return None
@@ -28,8 +28,20 @@ def native_russian_policy(manifest, runtime, language):
         return None
     for name in names:
         manifest.asset(name)
+    result = {'executable_sha256': inventory[names[0]], 'config_sha256': inventory[names[1]]}
+    if profile_asset is not None:
+        from .dordiai_discovery import NATIVE_PROFILE_PROTOCOL, parse_native_profile
+        import json
+        # Use the same path grammar as the separately executed metadata helper.
+        parse_native_profile(json.dumps({'protocol': NATIVE_PROFILE_PROTOCOL,
+            'profile': 'path-validation', 'asset': profile_asset}).encode('utf-8'))
+        selected = runtime.joinpath(*profile_asset.split('/'))
+        name = selected.relative_to(manifest.root).as_posix()
+        manifest.asset(name)
+        profiles = selected.parent
+        result.update(profile_asset=profile_asset, profile_sha256=inventory[name])
     manifest.directory(profiles.relative_to(manifest.root).as_posix())
-    return {'executable_sha256': inventory[names[0]], 'config_sha256': inventory[names[1]]}
+    return result
 
 
 # The installed dordiai interpreter does not import the host application. Pass
@@ -42,11 +54,22 @@ native = None
 if len(sys.argv) > 1 and sys.argv[1] == '--carr-native-russian':
     native = json.loads(sys.argv[2])
     del sys.argv[1:3]
-    if (type(native) is not dict
-            or set(native) != {'executable_sha256', 'config_sha256'}
-            or any(type(value) is not str or re.fullmatch('[0-9a-f]{64}', value) is None
-                   for value in native.values())):
+    required = {'executable_sha256', 'config_sha256'}
+    managed = {'profile_asset', 'profile_sha256'}
+    if (type(native) is not dict or set(native) not in (required, required | managed)
+            or any(type(native[key]) is not str or re.fullmatch('[0-9a-f]{64}', native[key]) is None
+                   for key in required | ({'profile_sha256'} if managed <= set(native) else set()))):
         raise PermissionError('Invalid native voice admission.')
+    if 'profile_asset' in native:
+        asset = native['profile_asset']
+        if type(asset) is not str or not asset or len(asset) > 4096:
+            raise PermissionError('Invalid selected native voice resource.')
+        relative = pathlib.PurePosixPath(asset)
+        if (relative.is_absolute() or len(relative.parts) < 3
+                or relative.parts[:2] != ('models', 'voices')
+                or '..' in relative.parts or '\\' in asset or ':' in asset
+                or relative.as_posix() != asset or any(ord(char) < 32 for char in asset)):
+            raise PermissionError('Invalid selected native voice resource.')
 worker = pathlib.Path(sys.argv[1])
 if not worker.is_absolute() or worker.resolve(strict=True) != worker:
     raise PermissionError('Choose an ordinary absolute local worker.')
@@ -54,7 +77,9 @@ runtime = worker.parent
 model = runtime / 'models/PocketTTS/ru'
 executable = model / 'pocket-ru.exe'
 config = model / 'config.yaml'
-profiles = runtime / 'models/voices/native_profiles'
+profile_asset = (runtime.joinpath(*native['profile_asset'].split('/'))
+                 if native is not None and 'profile_asset' in native else None)
+profiles = profile_asset.parent if profile_asset is not None else runtime / 'models/voices/native_profiles'
 command = [str(executable), 'serve-pipe', '--config', str(config), '--profiles', str(profiles)]
 
 def identity(info):
@@ -114,6 +139,8 @@ def allow_native(args):
     ordinary(profiles, directory=True)
     checked_hash(executable, native['executable_sha256'], 512 * 1024 * 1024)
     checked_hash(config, native['config_sha256'], 4 * 1024 * 1024)
+    if profile_asset is not None:
+        checked_hash(profile_asset, native['profile_sha256'], 256 * 1024 * 1024)
     return True
 
 def offline_audit(event, args):

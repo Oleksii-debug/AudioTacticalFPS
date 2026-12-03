@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import importlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import sys
 
 
 DISCOVERY_PROTOCOL = 'carr.dordiai-installed-voices.v1'
+NATIVE_PROFILE_PROTOCOL = 'carr.dordiai-native-profile.v1'
 MAX_VOICES = 4096
 MAX_LANGUAGES = 512
 MAX_RESPONSE_BYTES = 1024 * 1024
@@ -178,15 +179,62 @@ def installed_inventory(runtime, models, references):
         for identity, codes in allowed.items() if codes]}
 
 
+def parse_native_profile(raw):
+    """Admit only a bounded installed-helper reply, never a command line."""
+    if not isinstance(raw, bytes) or len(raw) > 8192:
+        raise ValueError('Installed native profile response exceeds its byte budget.')
+    document = _decode(raw.decode('utf-8'))
+    if (type(document) is not dict or set(document) != {'protocol', 'profile', 'asset'}
+            or document['protocol'] != NATIVE_PROFILE_PROTOCOL):
+        raise ValueError('Unsupported installed native profile response.')
+    profile = _profile(document['profile'])
+    asset = document['asset']
+    if asset is not None:
+        _text(asset, 'native profile asset', maximum=4096)
+        relative = PurePosixPath(asset)
+        if (relative.is_absolute() or len(relative.parts) < 3
+                or relative.parts[:2] != ('models', 'voices')
+                or '..' in relative.parts or '\\' in asset or ':' in asset
+                or relative.as_posix() != asset):
+            raise ValueError('The native profile asset leaves the installed voice directory.')
+    return profile, asset
+
+
+def installed_native_profile(runtime, models, references, profile):
+    """Reuse the exact package API that the installed native worker uses."""
+    profile = _profile(profile)
+    inventory = installed_inventory(runtime, models, references)
+    if not any(row['id'] == profile and 'ru' in row['languages'] for row in inventory['voices']):
+        raise ValueError('The selected profile has no admitted native Russian resources.')
+    runtime, references = Path(runtime).resolve(strict=True), Path(references).resolve(strict=True)
+    package_api = sys.modules['voice_assets']
+    selected = package_api.asset_path(references, profile, 'pocket_russian_prompt', required=True)
+    asset = None
+    if selected is not None:
+        selected = Path(selected)
+        if (not selected.is_absolute() or selected.resolve(strict=True) != selected
+                or not selected.is_file() or not selected.is_relative_to(references)):
+            raise ValueError('The selected native profile resource leaves the reviewed installation.')
+        asset = selected.relative_to(runtime).as_posix()
+    document = {'protocol': NATIVE_PROFILE_PROTOCOL, 'profile': profile, 'asset': asset}
+    parse_native_profile(json.dumps(document).encode('utf-8'))
+    return document
+
+
 def main():
     sys.addaudithook(_offline_audit)
-    if len(sys.argv) != 4:
+    if len(sys.argv) == 4:
+        document = installed_inventory(*sys.argv[1:])
+        validator = parse_discovery
+    elif len(sys.argv) == 6 and sys.argv[4] == '--native-profile':
+        document = installed_native_profile(*sys.argv[1:4], sys.argv[5])
+        validator = parse_native_profile
+    else:
         raise ValueError('Installed discovery requires one reviewed runtime and its model directories.')
-    document = installed_inventory(*sys.argv[1:])
     encoded = json.dumps(document, ensure_ascii=True, separators=(',', ':')).encode('ascii')
     if len(encoded) > MAX_RESPONSE_BYTES:
         raise ValueError('Installed voice discovery exceeded its response budget.')
-    parse_discovery(encoded)
+    validator(encoded)
     sys.stdout.buffer.write(encoded)
 
 

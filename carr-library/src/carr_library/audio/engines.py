@@ -31,7 +31,8 @@ import wave
 
 from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file,
                              local_path, offline_environment, read_json, _read_json_snapshot)
-from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
+from .dordiai_discovery import (DISCOVERY_PROTOCOL, REQUIRED_HELPERS,
+                                parse_discovery, parse_native_profile)
 from .dordiai_process import (OFFLINE_BOOTSTRAP as _DORDIAI_OFFLINE_BOOTSTRAP,
                               native_russian_policy)
 from .capture_process import start_owned_process, stop_owned_process
@@ -887,8 +888,28 @@ class DordiaiVoicesEngine:
             raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')
         self.manifest.verify(require_complete=True, cancelled=cancelled)
         return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION,
-                'dordiai_adapter_revision': 2, 'native_process_revision': 1, 'voice': voice,
+                'dordiai_adapter_revision': 2, 'native_process_revision': 2, 'voice': voice,
                 'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL}
+
+    def _native_policy(self, voice, language, cancelled):
+        if language not in {'en', 'ru'} or 'ru' not in self._voice_languages[voice]:
+            return None
+        bridge = Path(__file__).with_name('dordiai_discovery.py')
+        selected = self._profiles[voice]
+        raw = _run([self.binary, '-I', '-B', '-u', bridge,
+                    self.runtime_root, self.models, self.references, '--native-profile', selected],
+                   cancelled=cancelled, timeout=min(self.timeout, 30),
+                   env=offline_environment(), cwd=self.runtime_root)
+        try:
+            profile, asset = parse_native_profile(raw)
+        except (ValueError, UnicodeError) as exc:
+            raise ModelManifestError('Invalid installed native profile response.') from exc
+        if profile != selected:
+            raise ModelManifestError('The installed native resource belongs to a different selected profile.')
+        # The metadata helper is trusted selected software, but may not change
+        # any admitted runtime/resource byte before the synthesis worker starts.
+        self.manifest.verify(require_complete=True, cancelled=cancelled)
+        return native_russian_policy(self.manifest, self.runtime_root, language, profile_asset=asset)
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
@@ -902,7 +923,7 @@ class DordiaiVoicesEngine:
         # Arguments are the versioned installed worker's fixed interface, not a
         # command supplied by a script, book, scene or model response.
         command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP]
-        native = native_russian_policy(self.manifest, self.runtime_root, code)
+        native = self._native_policy(voice, code, cancelled)
         if native is not None:
             command.extend(['--carr-native-russian', json.dumps(native, sort_keys=True)])
         command.extend([str(self.worker), str(self.models),
