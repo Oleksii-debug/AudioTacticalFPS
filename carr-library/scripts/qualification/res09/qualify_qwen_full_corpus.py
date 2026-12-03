@@ -192,7 +192,7 @@ class Boundary:
         save(self.config, self.record)
         self.checksum = digest(self.config)
         self.calls = []
-        self.powershell = local(Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe")
+        self.powershell = local(Path(os.environ["ProgramFiles"]) / "PowerShell/7/pwsh.exe")
 
     def call(self, action):
         require(digest(self.config) == self.checksum, "Owned firewall configuration changed.")

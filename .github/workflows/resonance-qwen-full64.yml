@@ -97,6 +97,37 @@ jobs:
           $ps = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'
           [System.Management.Automation.Language.Parser]::ParseFile($ps,[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw 'PowerShell parser rejected the exact boundary helper.' }
+          $boundaryHost = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'
+          if ((Resolve-Path -LiteralPath $boundaryHost).Path -ine (Join-Path $PSHOME 'pwsh.exe')) {
+            throw 'Use the same absolute PowerShell7 host as this qualification job.'
+          }
+          $boundaryCommands = @'
+          $ErrorActionPreference = 'Stop'
+          $processPath = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+          $expectedPath = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'
+          if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -ne 7 -or
+              [System.IO.Path]::GetFullPath($processPath) -ine [System.IO.Path]::GetFullPath($expectedPath)) {
+            throw 'The isolated boundary child did not use the admitted PowerShell7 host.'
+          }
+          $names = @('Get-FileHash', 'Get-NetFirewallProfile', 'Set-NetFirewallProfile',
+            'Get-NetFirewallRule', 'New-NetFirewallRule', 'Remove-NetFirewallRule',
+            'Get-NetFirewallApplicationFilter', 'Get-NetFirewallAddressFilter')
+          $commands = @(
+            foreach ($name in $names) {
+              $found = @(Get-Command -Name $name -CommandType Cmdlet,Function -ErrorAction Stop)
+              if ($found.Count -ne 1) { throw 'A required native boundary command is absent or ambiguous.' }
+              @{ name=$name; source=$found[0].Source; command_type=[string]$found[0].CommandType }
+            }
+          )
+          @{ status='PASS'; executable=$processPath; edition=$PSVersionTable.PSEdition;
+            powershell_version=$PSVersionTable.PSVersion.ToString();
+            executable_sha256=(Get-FileHash -LiteralPath $processPath -Algorithm SHA256).Hash.ToLowerInvariant();
+            commands=$commands; firewall_mutation='NOT_RUN'; model_execution='NOT_RUN' } |
+            ConvertTo-Json -Depth 6 -Compress
+          '@
+          & $boundaryHost -NoProfile -NonInteractive -Command $boundaryCommands 2>&1 |
+            Tee-Object "$evidence/boundary-powershell-preflight.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact native PowerShell boundary commands are unavailable.' }
       - name: Reuse the exact shipped CPython and locked source dependencies
         timeout-minutes: 15
         run: |
