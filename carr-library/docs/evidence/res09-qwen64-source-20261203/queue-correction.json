@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "reason": "The corrected full64 receiver is pending behind its earlier source selection with the demonstrated Windows oversized pytest-ID defect.",
+  "scope": "Only the existing dedicated res09-qwen64-source branch concurrency group",
+  "observed_utc": "2026-12-03T08:52:06Z",
+  "original": {
+    "run_id": 47065778926,
+    "control_commit": "37f403b3db1e51fbe186f643ebcc53228f43e776",
+    "product_commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+    "job_id": 144112278531,
+    "status": "queued",
+    "steps": null
+  },
+  "corrected_pending": {
+    "run_id": 47069394077,
+    "control_commit": "91fdf6be63ac7df4c4138b2c395a5efd3ba18e32",
+    "product_commit": "6fffac9488b806f1e889b31e018329f4ae497736",
+    "status": "pending",
+    "jobs": []
+  },
+  "change": "Coalesce obsolete attempts within this one dedicated qualification branch. Source/runtime contracts, immutable product, corpus, pinned dependencies and artifact retention remain unchanged.",
+  "validation": "Workflow trigger and one bool change reviewed; no new runtime result."
+}

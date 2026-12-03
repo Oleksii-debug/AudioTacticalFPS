@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: res09-qwen64-source-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   native:
     runs-on: windows-2022
