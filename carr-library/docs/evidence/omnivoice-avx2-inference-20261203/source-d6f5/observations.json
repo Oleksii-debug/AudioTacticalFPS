@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "scope": "Original optimized consumer source failure; no native run",
+  "control": {
+    "commit": "d6f5e8c536afd594f417fa6165fc05297278a7b5",
+    "tree": "ea68aef6e233f04514788447bb1baa9f2398995b"
+  },
+  "run": 47226023070,
+  "attempt": 1,
+  "source_job": 144680427795,
+  "native_job": 144681583562,
+  "run_conclusion": "failure",
+  "source_job_conclusion": "failure",
+  "native_job_conclusion": "skipped",
+  "source": {
+    "run": 217,
+    "passed": 214,
+    "errors": 3,
+    "failures": 0,
+    "skips": 0,
+    "elapsed_seconds": 35.323
+  },
+  "concrete_errors": [
+    "test_actual_kernel_compiler_flags_are_revalidated_from_original_bytes: fixture rewrites existing compile_commands.json using exclusive-create writer",
+    "test_both_original_optimized_builds_require_real_file_pe_and_guard_receipts: fixture rewrites existing source-derivative.json using exclusive-create writer",
+    "test_resealed_or_missing_native_guard_and_changed_second_binary_refuse: fixture rewrites existing source-derivative.json using exclusive-create writer"
+  ],
+  "primary": {
+    "path": "primary.log",
+    "bytes": 126109,
+    "sha256": "794d37a74a82c68fa223e1686444181555d8df1855a984899c73bb9e30f1242a"
+  },
+  "historical_resource_result": "NOT_INDEPENDENTLY_RETRIEVED_FROM_ARTIFACT",
+  "artifact": {
+    "id": 15784246822,
+    "bytes": 20475,
+    "sha256": "a05dd1c337a927d046293731c6f00280b55de2ca7bdc4e2d48615fc56c91f3cd",
+    "metadata_and_primary_upload_observed": true,
+    "zip_downloaded": false
+  },
+  "source_report_original": "RETAINED_IN_UPLOADED_ARTIFACT; NOT_RETRIEVED_HERE",
+  "native_inference": "NOT_RUN",
+  "production_writer_change": "NONE",
+  "old_result_relabelled": false
+}
