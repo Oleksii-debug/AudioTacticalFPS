@@ -685,3 +685,89 @@ def test_daisy_v2_header_binding(rendered, tmp_path, fault):
     assert sha256(original.read_bytes()).hexdigest() == original_hash
     assert daisy.inspect_daisy(original) == accepted
     assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('fault', [
+    'wrong-creator', 'missing-creator', 'depth', 'multimedia', 'generator',
+    'extra-meta', 'wrong-doc-title', 'wrong-xml-lang', 'duplicate-head', 'body-text',
+    'heading-text', 'heading-tail', 'link-tail', 'nested-link-label',
+    'wrong-heading-class', 'link-in-head', 'head-text',
+])
+def test_daisy_v2_ncc_exact_navigation(rendered, tmp_path, monkeypatch, fault):
+    """Keep all measured audio intact while corrupting the visible navigation."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'ncc-original.zip'
+    export_test_book(service, result, original, kind='daisy')
+    accepted = daisy.inspect_daisy(original)
+    assert accepted['schema'] == 'resonance-daisy-2.02/2'
+    original_hash = sha256(original.read_bytes()).hexdigest()
+    ns = '{' + daisy.XHTML + '}'
+    target = tmp_path / (fault + '.zip')
+    with ZipFile(original) as source, ZipFile(target, 'x') as output:
+        for info in source.infolist():
+            raw = source.read(info.filename)
+            if info.filename == 'ncc.html':
+                root = ET.fromstring(raw.replace(daisy.HTML_DTD, b'', 1))
+                head, body = root
+                def meta(name):
+                    return head.find(ns + 'meta[@name="' + name + '"]')
+                if fault == 'wrong-creator':
+                    meta('dc:creator').set('content', 'Wrong author')
+                elif fault == 'missing-creator':
+                    head.remove(meta('dc:creator'))
+                elif fault in ('depth', 'multimedia', 'generator'):
+                    name = {'depth': 'ncc:depth', 'multimedia': 'ncc:multimediaType',
+                            'generator': 'ncc:generator'}[fault]
+                    meta(name).set('content', 'wrong')
+                elif fault == 'extra-meta':
+                    ET.SubElement(head, ns + 'meta', name='ncc:unexpected', content='false')
+                elif fault == 'wrong-doc-title':
+                    head[0].text = 'Wrong title'
+                elif fault == 'wrong-xml-lang':
+                    root.set('{http://www.w3.org/XML/1998/namespace}lang', 'en')
+                elif fault == 'duplicate-head':
+                    ET.SubElement(root, ns + 'head')
+                elif fault == 'body-text':
+                    body.text = 'Extra'
+                elif fault == 'heading-text':
+                    body[0].text = 'Extra'
+                elif fault == 'heading-tail':
+                    body[0].tail = 'Extra'
+                elif fault == 'link-tail':
+                    body[0][0].tail = 'Extra'
+                elif fault == 'nested-link-label':
+                    link = body[0][0]
+                    ET.SubElement(link, ns + 'span').text = link.text
+                    link.text = None
+                elif fault == 'wrong-heading-class':
+                    body[1].set('class', 'title')
+                elif fault == 'link-in-head':
+                    ET.SubElement(head, ns + 'link', href='master.mp3', rel='related', type='audio/mpeg')
+                else:
+                    head.text = 'Extra'
+                raw = daisy._serialize(root, daisy.HTML_DTD)
+            output.writestr(info, raw)
+    mutated_hash = sha256(target.read_bytes()).hexdigest()
+    # The exact prior checks are still present; bypass only the new guard.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(daisy, '_daisy_v2_ncc', lambda *args: None)
+        assert daisy.inspect_daisy(target) == accepted
+    with pytest.raises(ValueError, match='DAISY v2 navigation'):
+        daisy.inspect_daisy(target)
+    assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_daisy_v2_ncc_empty_creator(rendered, tmp_path):
+    from carr_library.audio import daisy
+    _, _, tone, service, result = rendered
+    target = tmp_path / 'ncc-no-creator.zip'
+    export_test_book(service, result, target, kind='daisy', creator='')
+    assert daisy.inspect_daisy(target)['creator'] == ''
+    assert len(tone.calls) == 2
