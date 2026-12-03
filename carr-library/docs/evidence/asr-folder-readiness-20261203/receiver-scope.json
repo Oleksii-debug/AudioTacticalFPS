@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "kind": "asr-native-folder-readiness-source-receiver",
+  "branch": "verification/res07-asr-folder-readiness-20261203",
+  "parent": "3611115cda76b9add2868c964eb334d88a772676",
+  "source_tree": "e8fead8d484fd9d17fdc8207e13600061536d992",
+  "correction": {
+    "base": "b93d5693da068ffa50bf5fd20ff2560386eba64f",
+    "helper": "1805f1d2897eaa390379d15b8515b12fdc04b1e7",
+    "tests": "dc97cc89fc2a67fcf63cfb15918d34fbd4cec779",
+    "old_cases_retained": 59,
+    "new_cases": 16,
+    "total_cases": 75,
+    "product_source_changed": false,
+    "consent_destination_manifest_background_stop_close": "BYTE_IDENTICAL"
+  },
+  "original_observation": {
+    "repository": "Oleksii-debug/kx-47",
+    "run_id": 47141814886,
+    "job_id": 144379074950,
+    "tooling": "b93d5693da068ffa50bf5fd20ff2560386eba64f",
+    "installed_source": "f38e47e22c8c466191b6c65fb9b31af1aa31425d",
+    "overall": "FAIL",
+    "en_checks_passed": 21,
+    "installed": 1,
+    "declined_select": 1,
+    "selected": 0,
+    "uk": "NOT_RUN",
+    "owned_cleanup": "PASS",
+    "boundary": "Timed out: native directory navigation finished",
+    "raw_primary_bytes": 184367,
+    "raw_primary_sha256": "627d3fc40607d3dde36bde5dcde77f7831309cc2cf84719e2f50bc48cb9212ca",
+    "raw_report_bytes": 17307,
+    "raw_report_sha256": "cd968593d73a9aacb7ae2dd5938aaa74f69d821e3360ac101215cfce7370ca15",
+    "privacy": "Original full private primary/report remain in the private run; no private binary, profile or recording is copied here."
+  },
+  "scope": {
+    "complete_modules": [
+      "tests/packaging/test_transcription_package_gui_probe.py"
+    ],
+    "source_cases": 75,
+    "passed_required": 75,
+    "failed_required": 0,
+    "skipped_required": 0,
+    "runner": "unchanged ci_check23cb8be8; REQUIRE_ALL_COLLECTED; native child-family ownership and 600-second module budget unchanged",
+    "application_build_install": "NOT_RUN",
+    "native_gui": "NOT_RUN",
+    "model_download": "NOT_RUN",
+    "private_package_access": "NOT_RUN",
+    "dependencies": "Only unchanged exact hash-locked windows-sync-test-cp311.lock e3f6eda5; no application/model/runtime package"
+  },
+  "runtime": {
+    "implementation": "CPython",
+    "version": "3.11.18",
+    "bits": 64,
+    "linux": "actions/setup-python exact3.11.18, fresh venv",
+    "windows": "bootstrap3.11.9 then existing hash-pinned windows-python.json3945fc76 archivef31751f4; fresh3.11.18 venv",
+    "all_invocations": "-I -B -X utf8"
+  },
+  "review": {
+    "source": "research_delivery + semantic_quality CLEAR",
+    "controller": "PENDING",
+    "parse": "NOT_RUN",
+    "execution": "NOT_RUN",
+    "native_corrected": "NOT_RUN"
+  },
+  "triggers": {
+    "inherited_count": 54,
+    "inherited_push_matches": [],
+    "inherited_workflows": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "sha": "c48c297e5040203dfd632a6b7376eda3e22cc531",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml"
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "push": "  push:\n    branches: [carr-library, 'carr/v3-academic-interchange-*', carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml"
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "sha": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/scripts/benchmark_library_corpus.py\n      - carr-library/pyproject.toml\n      - carr-library/src/carr_library/__init__.py\n      - carr-library/docs/acceptance/canonical-e3cf-*.json\n      - carr-library/docs/CANONICAL_CONVERGENCE_FINAL_20261127.md\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/src/carr_library/search/pagination.py\n      - carr-library/src/carr_library/ingest/source_profiles.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/tests/storage/test_scoped_locator_capacity.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/tests/packaging/test_library_corpus_benchmark.py\n      - .github/workflows/carr-capacity.yml"
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "sha": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/src/carr_library/ingest/**\n      - carr-library/src/carr_library/extract/page_ocr.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/scripts/large_source_acceptance.py\n      - carr-library/src/carr_library/audio/legacy_playlist.py\n      - carr-library/src/carr_library/audio/legacy_playlist_state.py\n      - carr-library/src/carr_library/audio/playlist.py\n      - carr-library/src/carr_library/audio/backup.py\n      - carr-library/src/carr_library/backup_historical.py\n      - carr-library/src/carr_library/backup_legacy_state.py\n      - carr-library/tests/storage/test_legacy_playlist*\n      - carr-library/tests/audio/test_legacy_playlist.py\n      - carr-library/scripts/legacy_playlist_acceptance.py\n      - .github/workflows/carr-large-sources.yml"
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "f60d577a66a942940155a82c8b4f1d1d12a9c7b9",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml"
+      },
+      {
+        "path": ".github/workflows/carr-musicgen-qualification.yml",
+        "sha": "29b91362a73a0a6e770dbce845d9c0e131699ee8",
+        "push": "  push:\n    branches: [resonance/res05-real-musicgen-cpu-20261203]\n    paths:\n      - carr-library/scripts/musicgen_qualification.py\n      - carr-library/src/carr_library/audio/model_manifest.py\n      - .github/workflows/carr-musicgen-qualification.yml"
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "sha": "2522282ecb7d21d2599a9343ac6ab568a1fcbefc",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']"
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]"
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml"
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "sha": "0a0aa34e32940c818967a479b389422510107f2b",
+        "push": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml]"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "29f59c0f099ca17506ca79054d328929f3514fc2",
+        "push": "  push:\n    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml"
+      },
+      {
+        "path": ".github/workflows/res01-omnivoice-receiver-source.yml",
+        "sha": "3fc16d7de1e901814d7f88ef9806847477478ae3",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res01-openvoice-pcm-source.yml",
+        "sha": "f8155f37c0b3b16ab6d979070ddbf21d3fca5b5f",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res01-voiceworkshop-pcm-source.yml",
+        "sha": "71592d8103a829a0282b3c5054fbf3ee24a54bb3",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res02-real-piper-runtime.yml",
+        "sha": "26d44e12af8be97c5106838ca575fcbf9844519e",
+        "push": "  push:\n    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203, 'carr/v3-acceptance-composed-fe13151-20261203']"
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "sha": "61a4c48448564768e42905d9fae70b8448833aad",
+        "push": "  push:\n    branches:\n      - 'resonance/res02-source-*'"
+      },
+      {
+        "path": ".github/workflows/res03-budget-recovery.yml",
+        "sha": "b3063c3f49c709778c1f893889929d76e000b4ae",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res03-crash-recovery.yml",
+        "sha": "e09f11fb5ba939a8721990b36de493da0813daea",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res03-guard-reconcile.yml",
+        "sha": "f79c22bc6714286a433acd87ae38faf8e1f707b6",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res03-rf64-boundary.yml",
+        "sha": "818b19fd352f77cb6a7a74241052e6f8d910afe8",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res03-source-audio.yml",
+        "sha": "d53bc44c845e22a5b65287accf531dbe09c4cd46",
+        "push": "  push:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/src/carr_library/audio/**'\n      - 'carr-library/src/carr_library/ui/audio_studio*.py'\n      - 'carr-library/src/carr_library/reader/speech_normalization.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'\n      - 'carr-library/tests/audio/test_res03_global_event_identity.py'\n      - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_stem_inventory.py'\n      - 'carr-library/tests/audio/test_res03_stem_geometry.py'\n      - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'\n      - 'carr-library/tests/audio/test_res03_plan_save_limit.py'\n      - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'\n      - 'carr-library/tests/audio/test_res03_narration_planner_compat.py'\n      - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_speech_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_render_stop.py'\n      - 'carr-library/tests/audio/test_res03_chapter_metadata.py'\n      - 'carr-library/tests/audio/test_res03_marker_receipt.py'\n      - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'\n      - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'\n      - 'carr-library/pyproject.toml'\n      - '.github/workflows/res03-source-audio.yml'"
+      },
+      {
+        "path": ".github/workflows/res03-two-hour-pcm.yml",
+        "sha": "0226579233b229644b5ff5b31b4e2c0cde650a33",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "sha": "030ab1dc92783eb6b20657043d964595649afc2f",
+        "push": "  push:\n    branches:\n      - 'resonance/res04-product-*'"
+      },
+      {
+        "path": ".github/workflows/res05-exact-source.yml",
+        "sha": "6e806a28042d379e0a4c7ecb3c66e62af469d68d",
+        "push": "  push:\n    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3', 'resonance/res05-midi-absolute-wire-06a88e2', 'resonance/res05-wire-period-0772eb8', 'resonance/res05-wire-matrix-3cf38d7', 'resonance/res05-ace-receipt-revision-20261202', 'resonance/res05-ace-receipt-reconcile-e2ab9c6', 'resonance/res05-receive-1357-75e9ac5']"
+      },
+      {
+        "path": ".github/workflows/res07-native-diarization.yml",
+        "sha": "4e8e284af6fac238a2aa653d7f8d69afc4a27369",
+        "push": "  push:\n    branches: ['resonance/res07-product-final-20261203']\n    paths:\n      - '.github/workflows/res07-native-diarization.yml'\n      - 'carr-library/scripts/qualification/res07/native_diarization_probe.py'\n      - 'carr-library/scripts/qualification/res07/test_native_diarization_probe.py'\n"
+      },
+      {
+        "path": ".github/workflows/res07-public-windows-runtime.yml",
+        "sha": "174b80f06db5538133ef978b59b1abb053af5b0b",
+        "push": "  push:\n    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203']\n    paths:\n      - '.github/workflows/res07-public-windows-runtime.yml'\n      - 'carr-library/scripts/public_windows_asr_probe.py'\n      - 'carr-library/scripts/public_windows_asr_uk_quality.py'\n      - 'carr-library/packaging/build_supplied_asr_companion.py'\n      - 'carr-library/packaging/build_windows_bundle.py'\n      - 'carr-library/packaging/windows-semantic-cp311.lock'\n      - 'carr-library/packaging/supplied-asr-build-requirements.txt'\n      - 'carr-library/packaging/windows-python.json'\n      - 'carr-library/packaging/prepare_native_runtime.py'\n      - 'carr-library/packaging/native-runtime/**'\n      - 'carr-library/src/carr_library/native_runtime.py'\n"
+      },
+      {
+        "path": ".github/workflows/res07-source-qualification.yml",
+        "sha": "054af1580349cad833fefdaae1f5086cc2602db8",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "sha": "fa71f3c17adc1824892726e68fba88ace725237b",
+        "push": "  push:\n    branches:\n      - 'resonance/res08-qualification-*'\n      - 'resonance/res08-studio-resume-*'\n"
+      },
+      {
+        "path": ".github/workflows/res09-madlad-diagnostic.yml",
+        "sha": "08d809e6f35b13cfa7b9d66a12cd23205a33706d",
+        "push": "  push:\n    branches: [res09/madlad-finalization-20261203]"
+      },
+      {
+        "path": ".github/workflows/res09-quality-receiver.yml",
+        "sha": "9cd2c7bd43e968bacbd73d5d4f96e14bb1c1bd25",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res09-wire-literals-receiver.yml",
+        "sha": "11f13acb7619e9dec4d41f970d984945f20e1851",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res10-private-package-qualification.yml",
+        "sha": "dec26c69888befd6533ca5802e745e3df6e2ee57",
+        "push": "  push:\n    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/res10-private-package-qualification.yml"
+      },
+      {
+        "path": ".github/workflows/res10-product-qualification.yml",
+        "sha": "ae22f4f17cb779e76011cf79893ccf117f318ec8",
+        "push": "  push:\n    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/res10-product-qualification.yml"
+      },
+      {
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "sha": "3c58a8abd46aebbfe116fd0027c8041ff73fdf02",
+        "push": "  push:\n    branches: ['resonance/res11-convergence-bibliographic-edition-*']\n    paths: ['carr-library/**', '.github/workflows/res11-bibliographic-edition-runtime.yml']"
+      },
+      {
+        "path": ".github/workflows/res11-convergence-source.yml",
+        "sha": "a5606415ba47f0f43c11f2145a42fd4f20aae849",
+        "push": "  push:\n    branches: ['resonance/res11-convergence-*']\n    paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']"
+      },
+      {
+        "path": ".github/workflows/res11-selected-edition-runtime.yml",
+        "sha": "a459c1e7fb97c36299e59865662d94533c4c3791",
+        "push": "  push:\n    branches: ['resonance/res11-convergence-finish-*', 'resonance/res11-convergence-bibliographic-edition-*']\n    paths: ['carr-library/**', '.github/workflows/res11-selected-edition-runtime.yml']"
+      },
+      {
+        "path": ".github/workflows/res14-bootstrap-maintenance-source.yml",
+        "sha": "9e1b8fe5e2bdcb351cc5b65493a8ac38230577dd",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res14-current-receiver-source.yml",
+        "sha": "8e8750ba1dc19e63be2675ceae83476425802282",
+        "push": "  push:\n    branches:\n      - resonance/res14-vault-sbom-receiver-dffcd1a"
+      },
+      {
+        "path": ".github/workflows/res14-delivery-admission-source.yml",
+        "sha": "43bcfead3bf836e549c63b2a6eb7ed650a56258e",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res14-license-receiver-source.yml",
+        "sha": "621aa4df0ad6c868daf3c4639ef8fed08a0c5505",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res14-native-bootstrap-qualification.yml",
+        "sha": "f83b7d7eb8f5c87b317140d8949aa9655f7be26d",
+        "push": "  push:\n    branches: ['resonance/res14-native-bootstrap-*', 'carr/v3-acceptance-composed-fe13151-20261203']\n"
+      },
+      {
+        "path": ".github/workflows/res14-native-pdfium-provenance.yml",
+        "sha": "9e8f7ee91482474ab5cd1aec2bccf30cc9ad743f",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res14-native-receipt-source.yml",
+        "sha": "74b29f7c59285e045bf80c0f05f0c5a6c1902581",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res14-provider-receiver-source.yml",
+        "sha": "4df610910791cfe506f196a742d974e5a3f2c2f8",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "sha": "3dd1344d7f73bbda319f914b04d5d8ac8e9171c7",
+        "push": "  push:\n    branches:\n      - resonance/res14-compose-633-650-653-d1949c9\n      - 'resonance/res14-source-*'\n      - 'resonance/res14-delivery-*'"
+      },
+      {
+        "path": ".github/workflows/res14-update-path-publication-source.yml",
+        "sha": "cb33d13f704ccafbf6961081cba7dd4b2f0a0e32",
+        "push": null
+      },
+      {
+        "path": ".github/workflows/res14-windows-egress.yml",
+        "sha": "dbfe59d672bca0b6c70335b8ef3f23290fe84aab",
+        "push": "  push:\n    branches: ['resonance/res14-wfp-*', 'resonance/res14-source-compose-metadata-*', 'resonance/res14-source-finish-*']"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "sha": "3299b3974e09e86c6ea4b4fdbe295f6e2f86ebb9",
+        "push": "  push:\n    branches:\n      - resonance/res15-res11-res13-909-6a400ab\n      - resonance/res15-957-939-vault-ebae42e\n      - resonance/res15-reconcile-50c9fc8\n      - resonance/res15-reconcile-317a94c-office\n      - resonance/res15-receiver-c0f60d2-real-studio\n      - resonance/res15-receiver-f1d613f-progress-dsp\n      - resonance/res15-receiver-161732c-current-contracts\n      - resonance/res15-receiver-03680c3-strict-receipts\n      - resonance/res15-receiver-ce14bcc-direct-policy\n      - resonance/res15-receiver-a2eba82-suite-admission\n      - resonance/res15-receiver-70fff03-studio-budget\n      - resonance/res15-receiver-accce43-studio-player\n      - resonance/res15-receiver-7486a43-stem-geometry\n      - resonance/res15-receiver-2265b95-osd-dependency\n      - resonance/res15-receiver-874b653-current-boundaries\n      - resonance/res15-receiver-af32622-current-planning\n      - resonance/res15-receiver-2b80098-recovery\n      - resonance/res15-receiver-3cf38d7-marker-identity\n      - resonance/res15-receiver-da50068-mp3-fixture\n      - resonance/res15-receiver-ab7562c-role-translation\n      - resonance/res15-receiver-06a88e2-music-translation\n      - res09/madlad-finalization-20261203\n"
+      },
+      {
+        "path": ".github/workflows/resonance-acestep-cpu-qualification.yml",
+        "sha": "db8f6dd42e7af8553068cf85870d3671ac819eaa",
+        "push": "  push:\n    branches: [resonance/acestep-cpu-qualification-0eb9-20261203]\n    paths:\n      - .github/workflows/resonance-acestep-cpu-qualification.yml\n      - .github/scripts/invoke-acestep-offline.ps1\n      - carr-library/packaging/build_acestep_companion.py\n      - carr-library/packaging/acestep-cpu-inputs.json\n      - carr-library/packaging/windows-acestep-cpu-cp311.lock\n      - carr-library/scripts/windows_acestep_qualification.py\n      - carr-library/tests/packaging/test_acestep_companion.py"
+      },
+      {
+        "path": ".github/workflows/resonance-companion-source-qualification.yml",
+        "sha": "ff8a3e5fa225bfe2c58f0ad48513a28bc9ca1fb9",
+        "push": "  push:\n    branches: ['resonance/local-companion-source-0eb9-20261203']\n    paths: ['carr-library/**', '.github/workflows/resonance-companion-source-qualification.yml']\n"
+      },
+      {
+        "path": ".github/workflows/resonance-final-source-qualification.yml",
+        "sha": "0b3373b72f8722a01c8d0dc5e3db1c0170eb6f74",
+        "push": "  push:\n    branches: ['carr/final-transcription-qualification-20261203', 'carr/v3-acceptance-composed-fe13151-20261203']\n    paths: ['carr-library/**', '.github/workflows/resonance-final-source-qualification.yml']"
+      },
+      {
+        "path": ".github/workflows/resonance-nvda-acceptance.yml",
+        "sha": "96802d353e6036d32f8e2d879bb717726449ac13",
+        "push": "  push:\n    branches: ['resonance/accessibility-final-*', 'carr/v3-acceptance-composed-fe13151-20261203']\n    paths: ['carr-library/**', '.github/workflows/resonance-nvda-acceptance.yml']"
+      },
+      {
+        "path": ".github/workflows/resonance-qwen-windows-owner.yml",
+        "sha": "dbaef6993ce1f8c922e369572b3e9eada4f13b69",
+        "push": "  push:\n    branches: [resonance/qwen-windows-owner-0eb9-20261203]\n    paths:\n      - .github/workflows/resonance-qwen-windows-owner.yml\n      - .github/scripts/invoke-qwen-offline.ps1\n      - carr-library/packaging/build_qwen_companion.py\n      - carr-library/packaging/qwen-owner-inputs.json\n      - carr-library/packaging/qwen-notices/**\n      - carr-library/scripts/qwen_companion.py\n      - carr-library/scripts/windows_companion_process.py\n      - carr-library/scripts/windows_qwen_companion_smoke.py\n      - carr-library/tests/packaging/test_qwen_companion.py"
+      },
+      {
+        "path": ".github/workflows/resonance-source-runtime.yml",
+        "sha": "2cbdae5b0a887519428616b4a655a6340904d9a6",
+        "push": "  push:\n    branches: ['resonance/final-product-runtime-*']\n    paths: ['carr-library/**', '.github/workflows/resonance-source-runtime.yml']"
+      }
+    ],
+    "new_trigger": "One literal push branch only; no PR, manual, installed or build receiver",
+    "branch_before": "404",
+    "open_pull_requests": [],
+    "checked_utc": "2026-12-03T16:45:21.014Z"
+  },
+  "files": {
+    "driver_sha256": "402de264b9681e6da5d08e9f0b41540113123e67fcb4451145824b498b02ee90",
+    "workflow_sha256": "03a575c0b91452c2fbaf77c43cf2628ef275f2c034b206176b15de852689e058"
+  }
+}
