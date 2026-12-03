@@ -1,0 +1,177 @@
+name: Inspect actual current Piper owner evidence
+on:
+  push:
+    branches: [resonance/inspect-piper52-20261203-764ac38]
+    paths: [.github/workflows/resonance-inspect-piper52.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact passed Piper artifact without executing its contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15756413424
+          EXPECTED_SIZE = 123357
+          EXPECTED_SHA = "1b2baa6f686da70afb1947539c349d66a03a5a1bcf6207fb790a87a4209f2933"
+          SOURCE = "e5a4e965b5bc3c07123489741f71da8286c4ae20"
+          APPLICATION = "52d8e377992ac68c86cf598cdc3f69d15e66c726"
+          TREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the completed current Piper run.")
+          
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 256 and len(set(names)) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) <= 32 * 1024**2,
+                      "Original evidence exceeds the read-only bound.")
+              files, retained = {}, {}
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and 0 <= entry.file_size <= 8 * 1024**2,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  selected = ("core/source-wheel-before.json", "core/source-wheel-after.json",
+                              "prepare/owner.json", "run/owner.json", "run/consumer.json",
+                              "run/stage-result.json", "run/studio/result.json", "firewall.json",
+                              "private-inputs.json", "private-draft-receipt.json", "owner-draft-manifest.json")
+                  matches = [wanted for wanted in selected
+                             if entry.filename == wanted or entry.filename.endswith("/" + wanted)]
+                  require(len(matches) <= 1, "Ambiguous retained receipt suffix.")
+                  if matches:
+                      require(matches[0] not in retained and len(data) <= 1024**2,
+                              "A selected original receipt is ambiguous or exceeds its bound.")
+                      retained[matches[0]] = {"member": entry.filename, "text": data.decode("utf-8-sig")}
+              require(len(files) == 116, "The original evidence file inventory changed.")
+              require(set(retained) == set(selected)
+                      and sum(len(row["text"].encode("utf-8")) for row in retained.values()) <= 2 * 1024**2,
+                      "A required original receipt is absent or exceeds the output bound.")
+              parsed = {name: json.loads(row["text"], object_pairs_hook=unique, parse_constant=bad_constant)
+                        for name, row in retained.items()}
+              def checksum(name):
+                  return files[retained[name]["member"]]["sha256"]
+              phases = ("register_and_discover", "unsupported_mixed_text_rejected",
+                        "save_and_reopen_exact_scene", "real_three_speaker_bilingual_render",
+                        "completed_render_reuse", "selective_real_speech_rerender",
+                        "backup_restore_and_cache_reuse", "installed_studio_module_origins")
+              before, after = parsed["core/source-wheel-before.json"], parsed["core/source-wheel-after.json"]
+              require(before == after and checksum("core/source-wheel-before.json") == checksum("core/source-wheel-after.json")
+                      and after["source_commit"] == APPLICATION and after["source_tree"] == TREE
+                      and after["required_runtime_files"] == 474 and after["payload_files"] == 546,
+                      "The current CORE source-wheel receipts disagree.")
+              owner, consumer, studio = parsed["run/owner.json"], parsed["run/consumer.json"], parsed["run/studio/result.json"]
+              require(owner["status"] == consumer["status"] == studio["status"] == "PASS"
+                      and owner["returncode"] == 0 and owner["result_sha256"] == checksum("run/stage-result.json")
+                      and consumer == parsed["run/stage-result.json"]
+                      and checksum("run/consumer.json") == checksum("run/stage-result.json"),
+                      "The owned consumer's original result binding changed.")
+              require(consumer["native_inference"] == "PASS" and consumer["actual_synthesis_calls"] == 5
+                      and consumer["installed_origin_phase"] == "PASS"
+                      and consumer["studio_result_sha256"] == checksum("run/studio/result.json")
+                      and studio["source_commit"] == APPLICATION
+                      and studio["harness_sha256"] == "e00e7646bbfee47e4e5fa4d7b95c4b2bd704476caeb80ef1e7dbef7cba651c4e"
+                      and studio["runtime_manifest_sha256"] == "2db87c35283d31308dc477b1b72149855205d402bade4bb43ca9c9f5b054fac9"
+                      and tuple(row["name"] for row in studio["phases"]) == phases
+                      and all(row["status"] == "PASS" for row in studio["phases"])
+                      and len(studio["actual_synthesis_calls"]) == 5,
+                      "The exact completed eight-phase/five-synthesis evidence changed.")
+              installed = consumer["installed_before"]
+              require(installed == consumer["installed_after"] == owner["installed_before"] == owner["installed_after"]
+                      and installed["commit"] == APPLICATION and installed["tree"] == TREE
+                      and installed["installed_python_files"] == 474
+                      and installed["installed_wheel_members"] == 562 and installed["wheel_archive_members"] == 563,
+                      "The installed before/after original byte proofs disagree.")
+              require(parsed["prepare/owner.json"]["status"] == "PASS"
+                      and parsed["prepare/owner.json"]["returncode"] == 0
+                      and parsed["firewall.json"]["active_rule_count"] == 22,
+                      "The original preparation or native boundary did not pass.")
+              print("PIPER52_EVIDENCE_JSON_BEGIN", flush=True)
+              print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "original_qualification_commit": SOURCE, "original_run": 47168464936,
+                  "application_commit": APPLICATION, "application_tree": TREE,
+                  "original_status": "PASS", "new_native_execution": "NOT_RUN",
+                  "files": files, "retained_original_text": retained},
+                  ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
+              print("PIPER52_EVIDENCE_JSON_END", flush=True)
+          PY
