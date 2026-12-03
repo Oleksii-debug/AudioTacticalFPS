@@ -1,0 +1,232 @@
+﻿2026-12-03T15:23:56.4685343Z Current runner version: '2.338.2'
+2026-12-03T15:23:56.4707237Z ##[group]Runner Image Provisioner
+2026-12-03T15:23:56.4707961Z Hosted Compute Agent
+2026-12-03T15:23:56.4708455Z Version: 20261111.635
+2026-12-03T15:23:56.4709119Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T15:23:56.4709803Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T15:23:56.4710449Z Worker ID: {4dca44c8-b3e0-4972-a556-daf23915263e}
+2026-12-03T15:23:56.4711270Z Region: eastus2
+2026-12-03T15:23:56.4711777Z Cloud: Azure
+2026-12-03T15:23:56.4712343Z ##[endgroup]
+2026-12-03T15:23:56.4713534Z ##[group]Operating System
+2026-12-03T15:23:56.4714157Z Ubuntu
+2026-12-03T15:23:56.4714636Z 22.04.5
+2026-12-03T15:23:56.4715107Z LTS
+2026-12-03T15:23:56.4715611Z ##[endgroup]
+2026-12-03T15:23:56.4716163Z ##[group]Runner Image
+2026-12-03T15:23:56.4716724Z Image: ubuntu-22.04
+2026-12-03T15:23:56.4717240Z Version: 20261129.378.1
+2026-12-03T15:23:56.4718375Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261129.378/images/ubuntu/Ubuntu2204-Readme.md
+2026-12-03T15:23:56.4719692Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261129.378
+2026-12-03T15:23:56.4720871Z ##[endgroup]
+2026-12-03T15:23:56.4722018Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T15:23:56.4723910Z Actions: read
+2026-12-03T15:23:56.4724460Z Contents: read
+2026-12-03T15:23:56.4724979Z Metadata: read
+2026-12-03T15:23:56.4725519Z ##[endgroup]
+2026-12-03T15:23:56.4727308Z Secret source: Actions
+2026-12-03T15:23:56.4728234Z Cache mode: write
+2026-12-03T15:23:56.4729003Z Prepare workflow directory
+2026-12-03T15:23:56.5016035Z Prepare all required actions
+2026-12-03T15:23:56.5073780Z Getting action download info
+2026-12-03T15:23:56.8034086Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T15:23:56.9292383Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T15:23:57.1170814Z Complete job name: Read preserved original MusicGen setup text only
+2026-12-03T15:23:57.1884378Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T15:23:57.1885200Z with:
+2026-12-03T15:23:57.1885579Z   ref: fa4141289bf57b95c898b2b029024c9c8d5ea526
+2026-12-03T15:23:57.1886065Z   persist-credentials: false
+2026-12-03T15:23:57.1886509Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:23:57.1889880Z   token: ***
+2026-12-03T15:23:57.1890241Z   ssh-strict: true
+2026-12-03T15:23:57.1890600Z   ssh-user: git
+2026-12-03T15:23:57.1890944Z   clean: true
+2026-12-03T15:23:57.1891443Z   sparse-checkout-cone-mode: true
+2026-12-03T15:23:57.1891866Z   fetch-depth: 1
+2026-12-03T15:23:57.1892261Z   fetch-tags: false
+2026-12-03T15:23:57.1892617Z   show-progress: true
+2026-12-03T15:23:57.1892980Z   lfs: false
+2026-12-03T15:23:57.1893313Z   submodules: false
+2026-12-03T15:23:57.1893676Z   set-safe-directory: true
+2026-12-03T15:23:57.1894073Z   allow-unsafe-pr-checkout: false
+2026-12-03T15:23:57.1894661Z ##[endgroup]
+2026-12-03T15:23:57.3461527Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:23:57.3464126Z ##[group]Getting Git version info
+2026-12-03T15:23:57.3465243Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T15:23:57.3466803Z [command]/usr/bin/git version
+2026-12-03T15:23:57.3508689Z git version 2.56.1
+2026-12-03T15:23:57.3526714Z ##[endgroup]
+2026-12-03T15:23:57.3537055Z Temporarily overriding HOME='/home/runner/work/_temp/6c60291a-644a-43d1-a50d-aa062afd1c88' before making global git config changes
+2026-12-03T15:23:57.3538325Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:23:57.3542380Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T15:23:57.3576585Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T15:23:57.3579493Z ##[group]Determining repository object format
+2026-12-03T15:23:57.3581025Z ##[endgroup]
+2026-12-03T15:23:57.3582200Z ##[group]Initializing the repository
+2026-12-03T15:23:57.3586038Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T15:23:57.3688663Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T15:23:57.3701359Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T15:23:57.3703198Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T15:23:57.3704751Z hint: call:
+2026-12-03T15:23:57.3705591Z hint:
+2026-12-03T15:23:57.3706136Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T15:23:57.3706687Z hint:
+2026-12-03T15:23:57.3707220Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T15:23:57.3708308Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T15:23:57.3709349Z hint:
+2026-12-03T15:23:57.3709977Z hint: 	git branch -m <name>
+2026-12-03T15:23:57.3710650Z hint:
+2026-12-03T15:23:57.3711702Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T15:23:57.3713231Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T15:23:57.3716042Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:23:57.3755008Z ##[endgroup]
+2026-12-03T15:23:57.3756831Z ##[group]Disabling automatic garbage collection
+2026-12-03T15:23:57.3758091Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T15:23:57.3789636Z ##[endgroup]
+2026-12-03T15:23:57.3790794Z ##[group]Setting up auth
+2026-12-03T15:23:57.3791835Z Removing SSH command configuration
+2026-12-03T15:23:57.3795603Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:23:57.3834402Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:23:57.4152105Z Removing HTTP extra header
+2026-12-03T15:23:57.4156721Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:23:57.4196633Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:23:57.4448241Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:23:57.4452901Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:23:57.4491825Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:23:57.4722440Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T15:23:57.4782563Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:57.4821420Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:57.4856505Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:57.4895075Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:57.4932217Z ##[endgroup]
+2026-12-03T15:23:57.4933148Z ##[group]Fetching the repository
+2026-12-03T15:23:57.4940169Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin fa4141289bf57b95c898b2b029024c9c8d5ea526
+2026-12-03T15:23:59.0379709Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:23:59.0381569Z  * branch            fa4141289bf57b95c898b2b029024c9c8d5ea526 -> FETCH_HEAD
+2026-12-03T15:23:59.0386671Z [command]/usr/bin/git rev-parse --verify --quiet fa4141289bf57b95c898b2b029024c9c8d5ea526^{object}
+2026-12-03T15:23:59.0415756Z fa4141289bf57b95c898b2b029024c9c8d5ea526
+2026-12-03T15:23:59.0420529Z ##[endgroup]
+2026-12-03T15:23:59.0421940Z ##[group]Determining the checkout info
+2026-12-03T15:23:59.0423256Z ##[endgroup]
+2026-12-03T15:23:59.0424250Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T15:23:59.0470227Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T15:23:59.0503756Z ##[group]Checking out the ref
+2026-12-03T15:23:59.0506438Z [command]/usr/bin/git checkout --progress --force fa4141289bf57b95c898b2b029024c9c8d5ea526
+2026-12-03T15:23:59.2904967Z Note: switching to 'fa4141289bf57b95c898b2b029024c9c8d5ea526'.
+2026-12-03T15:23:59.2905414Z 
+2026-12-03T15:23:59.2905977Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T15:23:59.2906640Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T15:23:59.2907247Z state without impacting any branches by switching back to a branch.
+2026-12-03T15:23:59.2907593Z 
+2026-12-03T15:23:59.2907814Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T15:23:59.2908471Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T15:23:59.2908849Z 
+2026-12-03T15:23:59.2909043Z   git switch -c <new-branch-name>
+2026-12-03T15:23:59.2909459Z 
+2026-12-03T15:23:59.2909593Z Or undo this operation with:
+2026-12-03T15:23:59.2909724Z 
+2026-12-03T15:23:59.2909804Z   git switch -
+2026-12-03T15:23:59.2909909Z 
+2026-12-03T15:23:59.2910122Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T15:23:59.2910694Z 
+2026-12-03T15:23:59.2910956Z HEAD is now at fa41412 Read preserved MusicGen setup failure text from its exact original diagnostic artifact
+2026-12-03T15:23:59.2921297Z ##[endgroup]
+2026-12-03T15:23:59.2964656Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T15:23:59.2995078Z fa4141289bf57b95c898b2b029024c9c8d5ea526
+2026-12-03T15:23:59.3003647Z ##[group]Removing auth
+2026-12-03T15:23:59.3003982Z Removing SSH command configuration
+2026-12-03T15:23:59.3007570Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:23:59.3044214Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:23:59.3273458Z Removing HTTP extra header
+2026-12-03T15:23:59.3277234Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:23:59.3314249Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:23:59.3542435Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:23:59.3545617Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:23:59.3574359Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T15:23:59.3575089Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T15:23:59.3575681Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T15:23:59.3576113Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T15:23:59.3585070Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T15:23:59.3619344Z /home/runner/work/_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:59.3628272Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-6e3c6d2a\-be69\-420c\-83ee\-baf8f3985b11\.config
+2026-12-03T15:23:59.3673772Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T15:23:59.3701676Z /home/runner/work/_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:59.3710533Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-6e3c6d2a\-be69\-420c\-83ee\-baf8f3985b11\.config
+2026-12-03T15:23:59.3747654Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T15:23:59.3777096Z /github/runner_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:59.3783053Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-6e3c6d2a\-be69\-420c\-83ee\-baf8f3985b11\.config
+2026-12-03T15:23:59.3820300Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T15:23:59.3846247Z /github/runner_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config
+2026-12-03T15:23:59.3852284Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-6e3c6d2a\-be69\-420c\-83ee\-baf8f3985b11\.config
+2026-12-03T15:23:59.3889631Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:23:59.4113041Z Removing credentials config '/home/runner/work/_temp/git-credentials-6e3c6d2a-be69-420c-83ee-baf8f3985b11.config'
+2026-12-03T15:23:59.4123503Z ##[endgroup]
+2026-12-03T15:23:59.4340341Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T15:23:59.4340688Z with:
+2026-12-03T15:23:59.4340872Z   python-version: 3.11
+2026-12-03T15:23:59.4341251Z   check-latest: false
+2026-12-03T15:23:59.4343514Z   token: ***
+2026-12-03T15:23:59.4343788Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T15:23:59.4344121Z   update-environment: true
+2026-12-03T15:23:59.4344335Z   allow-prereleases: false
+2026-12-03T15:23:59.4344532Z   freethreaded: false
+2026-12-03T15:23:59.4344737Z ##[endgroup]
+2026-12-03T15:23:59.5358500Z ##[group]Installed versions
+2026-12-03T15:23:59.5472758Z Successfully set up CPython (3.11.18)
+2026-12-03T15:23:59.5473155Z ##[endgroup]
+2026-12-03T15:23:59.5562102Z ##[group]Run python -I -B -X utf8 - <<'PY'
+2026-12-03T15:23:59.5562504Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-03T15:23:59.5562804Z [36;1mimport ast, hashlib[0m
+2026-12-03T15:23:59.5563134Z [36;1mfrom pathlib import Path[0m
+2026-12-03T15:23:59.5563464Z [36;1mpath = Path('.github/scripts/read_musicgen_setup_timeout.py')[0m
+2026-12-03T15:23:59.5563837Z [36;1mraw = path.read_bytes()[0m
+2026-12-03T15:23:59.5564215Z [36;1mactual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()[0m
+2026-12-03T15:23:59.5564719Z [36;1massert actual == '8c921a1ec3893f3bac1e77370316d463fa4b86ce', actual[0m
+2026-12-03T15:23:59.5565089Z [36;1mast.parse(raw.decode('utf-8'), feature_version=(3, 11))[0m
+2026-12-03T15:23:59.5565429Z [36;1mcompile(raw, str(path), 'exec')[0m
+2026-12-03T15:23:59.5565753Z [36;1mprint('SOURCE_AND_COMPILE_PASS ' + actual, flush=True)[0m
+2026-12-03T15:23:59.5566022Z [36;1mPY[0m
+2026-12-03T15:23:59.5810982Z shell: /usr/bin/bash -e {0}
+2026-12-03T15:23:59.5811562Z env:
+2026-12-03T15:23:59.5811808Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:23:59.5812409Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:23:59.5812759Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:23:59.5813064Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:23:59.5813369Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:23:59.5813669Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:23:59.5813931Z ##[endgroup]
+2026-12-03T15:24:00.2121945Z SOURCE_AND_COMPILE_PASS 8c921a1ec3893f3bac1e77370316d463fa4b86ce
+2026-12-03T15:24:00.2209749Z ##[group]Run python -I -B -X utf8 .github/scripts/read_musicgen_setup_timeout.py
+2026-12-03T15:24:00.2210230Z [36;1mpython -I -B -X utf8 .github/scripts/read_musicgen_setup_timeout.py[0m
+2026-12-03T15:24:00.2264439Z shell: /usr/bin/bash -e {0}
+2026-12-03T15:24:00.2264675Z env:
+2026-12-03T15:24:00.2264920Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:24:00.2265296Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:24:00.2265669Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:24:00.2265995Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:24:00.2266312Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:24:00.2266633Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:24:00.2269226Z   CARR_DIAGNOSTIC_READ_TOKEN: ***
+2026-12-03T15:24:00.2269462Z ##[endgroup]
+2026-12-03T15:24:02.8128493Z MUSICGEN_DIAGNOSTIC_INVENTORY {"basis": "BOUNDED_CENTRAL_DIRECTORY_ONLY", "files": [{"bytes": 1586, "compressed_bytes": 833, "declared_crc32": "80f9e72f", "name": "delivery-launcher-build.txt"}, {"bytes": 955, "compressed_bytes": 510, "declared_crc32": "191d76bc", "name": "delivery-launcher-process.json"}, {"bytes": 955, "compressed_bytes": 510, "declared_crc32": "191d76bc", "name": "delivery-launcher-process.txt"}, {"bytes": 2802, "compressed_bytes": 1268, "declared_crc32": "d269490c", "name": "delivery-spelling-component.txt"}, {"bytes": 1695, "compressed_bytes": 927, "declared_crc32": "fd9980c6", "name": "delivery-standard-installer-build.txt"}, {"bytes": 10599, "compressed_bytes": 1625, "declared_crc32": "a5cb8d1a", "name": "delivery-standard-installer-native.txt"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/after-nvda-native-check.log"}, {"bytes": 34075, "compressed_bytes": 14545, "declared_crc32": "100dfb22", "name": "delivery-standard-installer/desktop-first-run.json"}, {"bytes": 32368, "compressed_bytes": 14421, "declared_crc32": "d1a0d523", "name": "delivery-standard-installer/desktop-first-run.log"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/desktop-first-run.ordinary-launch.txt"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/foreign-shortcut-process.log"}, {"bytes": 3787, "compressed_bytes": 960, "declared_crc32": "861fcb80", "name": "delivery-standard-installer/foreign-shortcut.log"}, {"bytes": 1772, "compressed_bytes": 850, "declared_crc32": "5601fcdb", "name": "delivery-standard-installer/inspect-shortcuts.ps1"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/install-process.log"}, {"bytes": 739551, "compressed_bytes": 33130, "declared_crc32": "93ffa554", "name": "delivery-standard-installer/install.log"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/installed-native-check.log"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/installed-native-self-test.log"}, {"bytes": 4770, "compressed_bytes": 1263, "declared_crc32": "0043328e", "name": "delivery-standard-installer/musicgen-installed.log"}, {"bytes": 4853, "compressed_bytes": 1273, "declared_crc32": "5f96f152", "name": "delivery-standard-installer/musicgen-installed/qualification.json"}, {"bytes": 1903, "compressed_bytes": 653, "declared_crc32": "30c89350", "name": "delivery-standard-installer/musicgen-installed/setup.log"}, {"bytes": 18477, "compressed_bytes": 3470, "declared_crc32": "e070cc4a", "name": "delivery-standard-installer/nvda-installed-en.log"}, {"bytes": 136392, "compressed_bytes": 8970, "declared_crc32": "50f68ab1", "name": "delivery-standard-installer/nvda-installed-en/nvda-observations.jsonl"}, {"bytes": 80678, "compressed_bytes": 10595, "declared_crc32": "87506546", "name": "delivery-standard-installer/nvda-installed-en/nvda.log"}, {"bytes": 110408, "compressed_bytes": 19073, "declared_crc32": "d85cc5c2", "name": "delivery-standard-installer/nvda-installed-en/result.json"}, {"bytes": 22445, "compressed_bytes": 4191, "declared_crc32": "b0d7f60a", "name": "delivery-standard-installer/nvda-installed-uk.log"}, {"bytes": 179522, "compressed_bytes": 11158, "declared_crc32": "9853786b", "name": "delivery-standard-installer/nvda-installed-uk/nvda-observations.jsonl"}, {"bytes": 82716, "compressed_bytes": 11249, "declared_crc32": "e483e92a", "name": "delivery-standard-installer/nvda-installed-uk/nvda.log"}, {"bytes": 114376, "compressed_bytes": 19884, "declared_crc32": "13d1f16f", "name": "delivery-standard-installer/nvda-installed-uk/result.json"}, {"bytes": 2638, "compressed_bytes": 693, "declared_crc32": "2663f342", "name": "delivery-standard-installer/ordinary-native-launcher.json"}, {"bytes": 2638, "compressed_bytes": 693, "declared_crc32": "2663f342", "name": "delivery-standard-installer/ordinary-native-launcher.log"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/ordinary-native-launcher.ordinary-launch.txt"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "delivery-standard-installer/shortcuts-process.log"}, {"bytes": 425, "compressed_bytes": 165, "declared_crc32": "e640848c", "name": "delivery-standard-installer/shortcuts.json"}, {"bytes": 1757, "compressed_bytes": 725, "declared_crc32": "3749d048", "name": "delivery-standard-installer/standard-nvda-qualification.json"}, {"bytes": 5438, "compressed_bytes": 1506, "declared_crc32": "b0735eda", "name": "delivery-standard-installer/ukrainian-voice-installed.log"}, {"bytes": 8831, "compressed_bytes": 2411, "declared_crc32": "246021d1", "name": "delivery-standard-installer/ukrainian-voice-installed/installed-ukrainian-voices.json"}, {"bytes": 3948, "compressed_bytes": 514, "declared_crc32": "0e9df638", "name": "delivery-standard-installer/ukrainian-voice-installed/piper-native-imports.json"}, {"bytes": 3177, "compressed_bytes": 1287, "declared_crc32": "50b2fe1c", "name": "delivery-standard-installer/ukrainian-voice-installed/setup.log"}, {"bytes": 7477, "compressed_bytes": 3401, "declared_crc32": "a597aaf8", "name": "musicgen-ffmpeg-preparation.log"}, {"bytes": 1702, "compressed_bytes": 452, "declared_crc32": "aad382b2", "name": "musicgen-runtime-acquisition-tests.log"}, {"bytes": 1945, "compressed_bytes": 875, "declared_crc32": "511154f0", "name": "musicgen-runtime-acquisition.json"}, {"bytes": 1762, "compressed_bytes": 848, "declared_crc32": "aa8dc866", "name": "musicgen-runtime-acquisition.log"}, {"bytes": 221, "compressed_bytes": 167, "declared_crc32": "bebdb303", "name": "native-core-ocr-preparation.txt"}, {"bytes": 31, "compressed_bytes": 33, "declared_crc32": "5a361a81", "name": "native-installed-dependencies.txt"}, {"bytes": 33684, "compressed_bytes": 14510, "declared_crc32": "85049cbf", "name": "native-installed-desktop.json"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "native-installed-desktop.ordinary-launch.txt"}, {"bytes": 31977, "compressed_bytes": 14391, "declared_crc32": "56ceb864", "name": "native-installed-desktop.txt"}, {"bytes": 2296, "compressed_bytes": 669, "declared_crc32": "b8bc40b0", "name": "native-installed-launcher.json"}, {"bytes": 0, "compressed_bytes": 2, "declared_crc32": "00000000", "name": "native-installed-launcher.ordinary-launch.txt"}, {"bytes": 2296, "compressed_bytes": 669, "declared_crc32": "b8bc40b0", "name": "native-installed-launcher.txt"}, {"bytes": 259, "compressed_bytes": 136, "declared_crc32": "3be3db9e", "name": "native-installed-launchers.txt"}, {"bytes": 784, "compressed_bytes": 445, "declared_crc32": "9c3f8a98", "name": "native-installed-load.txt"}, {"bytes": 10055, "compressed_bytes": 1880, "declared_crc32": "c83c892a", "name": "native-installed-models.txt"}, {"bytes": 272, "compressed_bytes": 186, "declared_crc32": "6f13943f", "name": "native-installed-self-test.txt"}, {"bytes": 252, "compressed_bytes": 203, "declared_crc32": "de5fc7a1", "name": "native-model-acquisition.txt"}, {"bytes": 21832, "compressed_bytes": 2636, "declared_crc32": "77aa14dc", "name": "native-offline-install.txt"}, {"bytes": 811, "compressed_bytes": 504, "declared_crc32": "8a82af0a", "name": "native-plan.txt"}, {"bytes": 409, "compressed_bytes": 230, "declared_crc32": "64265d20", "name": "native-preinstall-qualification.json"}, {"bytes": 950, "compressed_bytes": 523, "declared_crc32": "ea15ac82", "name": "native-prepare.txt"}, {"bytes": 645, "compressed_bytes": 383, "declared_crc32": "fe522970", "name": "native-setup-help.json"}, {"bytes": 618, "compressed_bytes": 381, "declared_crc32": "3aea1284", "name": "shipped-setup-help-probe.txt"}, {"bytes": 846, "compressed_bytes": 417, "declared_crc32": "34b8788a", "name": "shipped-setup-help.log"}, {"bytes": 507, "compressed_bytes": 346, "declared_crc32": "79cdeccb", "name": "standard-nvda-release.json"}, {"bytes": 5437, "compressed_bytes": 1507, "declared_crc32": "15888e8d", "name": "ukrainian-voice-installed.log"}, {"bytes": 8798, "compressed_bytes": 2388, "declared_crc32": "3fb66685", "name": "ukrainian-voice-installed/installed-ukrainian-voices.json"}, {"bytes": 5210, "compressed_bytes": 557, "declared_crc32": "2ea298ab", "name": "ukrainian-voice-installed/piper-native-imports.json"}, {"bytes": 3030, "compressed_bytes": 1238, "declared_crc32": "5fab38e7", "name": "ukrainian-voice-installed/setup.log"}], "non_selected_content": "NOT_DECOMPRESSED"}
+2026-12-03T15:24:02.8149531Z MUSICGEN_DIAGNOSTIC_SELECTED {"files": [{"bytes": 1903, "name": "delivery-standard-installer/musicgen-installed/setup.log"}, {"bytes": 4853, "name": "delivery-standard-installer/musicgen-installed/qualification.json"}], "not_produced": ["delivery-standard-installer/musicgen-installed/setup.json"], "other_files_not_decompressed": 65}
+2026-12-03T15:24:02.8158137Z MUSICGEN_DIAGNOSTIC_MEMBER {"bytes": 1903, "displayed_original_bytes": 1903, "name": "delivery-standard-installer/musicgen-installed/setup.log", "original_crc_checked": true, "sha256": "1717a3596c083be78679c8040fed49d75eee169968b40e49448a109ac912d95b", "text": "{\"native_ui_error\": \"Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_smoke.py\\\", line 390, in observe\\n    setup_window = controls.window(mt(\\\"Install MusicGen\\\"))\\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_smoke.py\\\", line 144, in window\\n    return self.until(find, title)\\n           ^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_smoke.py\\\", line 134, in until\\n    raise TimeoutError(\\\"The native UI did not reach \\\" + label)\\nTimeoutError: The native UI did not reach Встановлення MusicGen\\n\"}\r\nTraceback (most recent call last):\r\n  File \"D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\ui\\engine_settings.py\", line 288, in close\r\n    finished = self.session.request_close()\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\ui\\transcription_dialog.py\", line 208, in request_close\r\n    self._close()\r\n  File \"D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\ui\\transcription_dialog.py\", line 116, in _close\r\n    self.close_dialog()\r\n  File \"D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\ui\\engine_settings.py\", line 294, in _finish_close\r\n    self.dialog.EndModal(self.wx.ID_CLOSE)\r\nwx._core.wxAssertionError: C++ assertion \"\"IsRunning()\"\" failed at ..\\..\\src\\common\\evtloopcmn.cpp(92) in wxEventLoopBase::Exit(): Use ScheduleExit() on not running loop\r\n", "text_encoding": "UTF-8; invalid bytes displayed with backslash escapes", "text_scope": "FULL"}
+2026-12-03T15:24:02.8179388Z MUSICGEN_DIAGNOSTIC_MEMBER {"bytes": 4853, "displayed_original_bytes": 4853, "name": "delivery-standard-installer/musicgen-installed/qualification.json", "original_crc_checked": true, "sha256": "d5a7abf2a465dddd5bd1c3116219ea58c9dc014b2f7a94e58a6f2ab656e49d13", "text": "{\n  \"application_source_commit\": \"e54b3d935475fa60afa397413dd9a841ba459731\",\n  \"bundle_manifest_sha256\": \"1dee31ef10717c8b707f543034e54e6cd5ba2ecf5a67802defdb810681019d5b\",\n  \"error\": \"TimeoutExpired: Command '['D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\Resonance installed Ω\\\\\\\\app\\\\\\\\.venv\\\\\\\\Scripts\\\\\\\\python.exe', '-I', '-B', '-X', 'utf8', 'D:\\\\\\\\a\\\\\\\\AudioTacticalFPS\\\\\\\\AudioTacticalFPS\\\\\\\\carr-library\\\\\\\\scripts\\\\\\\\windows_musicgen_setup_smoke.py', '--bundle', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\Resonance installed Ω\\\\\\\\app', '--source-commit', 'e54b3d935475fa60afa397413dd9a841ba459731', '--work', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\musicgen-user-qualification\\\\\\\\private', '--archive', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\musicgen-user-qualification\\\\\\\\selected-runtime\\\\\\\\MusicGenRuntime-Windows-x64.zip', '--ffmpeg', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\musicgen-qualified-audio\\\\\\\\runtime\\\\\\\\ffmpeg.exe', '--retired-path', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\musicgen-runtime-input\\\\\\\\MusicGenRuntime-Windows-x64.zip', '--retired-path', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\res05-musicgen-windows-0f16', 'setup', '--report', 'D:\\\\\\\\a\\\\\\\\AudioTacticalFPS\\\\\\\\AudioTacticalFPS\\\\\\\\carr-library\\\\\\\\ci-results\\\\\\\\delivery-standard-installer\\\\\\\\musicgen-installed\\\\\\\\setup.json']' timed out after 2460 seconds\",\n  \"installed_program\": \"D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app\",\n  \"installed_python\": \"D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app\\\\.venv\\\\Scripts\\\\python.exe\",\n  \"listening\": \"NOT_RUN\",\n  \"multi_hour_neural_generation\": \"NOT_RUN\",\n  \"native_runtime_admission\": \"system32\",\n  \"native_syscall_trace\": \"NOT_MEASURED\",\n  \"nvda\": \"NOT_RUN\",\n  \"original_paths_absent\": [\n    \"D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-runtime-input\\\\MusicGenRuntime-Windows-x64.zip\",\n    \"D:\\\\a\\\\_temp\\\\res05-musicgen-windows-0f16\"\n  ],\n  \"physical_keyboard\": \"NOT_RUN\",\n  \"private_native_directory\": null,\n  \"runtime_builder_binding\": {\n    \"archive_bytes\": 738210079,\n    \"archive_sha256\": \"375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3\",\n    \"files\": 32764,\n    \"manifest_sha256\": \"eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00\",\n    \"source_commit\": \"9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3\",\n    \"unpacked_bytes\": 2441528207,\n    \"workflow_run_id\": 47083884069\n  },\n  \"schema\": \"res05-standard-installed-musicgen/1\",\n  \"seconds\": 2461.719,\n  \"standard_installed_product\": \"PENDING\",\n  \"status\": \"FAIL\",\n  \"traceback\": \"Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_qualification.py\\\", line 250, in qualify\\n    setup_exit = child([*common, \\\"setup\\\", \\\"--report\\\", setup_report],\\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_qualification.py\\\", line 162, in child\\n    result = process.wait(timeout=timeout)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\audio\\\\windows_job.py\\\", line 276, in wait\\n    raise subprocess.TimeoutExpired(self.args, timeout)\\nsubprocess.TimeoutExpired: Command '['D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\Resonance installed Ω\\\\\\\\app\\\\\\\\.venv\\\\\\\\Scripts\\\\\\\\python.exe', '-I', '-B', '-X', 'utf8', 'D:\\\\\\\\a\\\\\\\\AudioTacticalFPS\\\\\\\\AudioTacticalFPS\\\\\\\\carr-library\\\\\\\\scripts\\\\\\\\windows_musicgen_setup_smoke.py', '--bundle', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\Resonance installed Ω\\\\\\\\app', '--source-commit', 'e54b3d935475fa60afa397413dd9a841ba459731', '--work', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\musicgen-user-qualification\\\\\\\\private', '--archive', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\standard-lifecycle\\\\\\\\musicgen-user-qualification\\\\\\\\selected-runtime\\\\\\\\MusicGenRuntime-Windows-x64.zip', '--ffmpeg', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\musicgen-qualified-audio\\\\\\\\runtime\\\\\\\\ffmpeg.exe', '--retired-path', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\native-preinstall-acceptance\\\\\\\\musicgen-runtime-input\\\\\\\\MusicGenRuntime-Windows-x64.zip', '--retired-path', 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\res05-musicgen-windows-0f16', 'setup', '--report', 'D:\\\\\\\\a\\\\\\\\AudioTacticalFPS\\\\\\\\AudioTacticalFPS\\\\\\\\carr-library\\\\\\\\ci-results\\\\\\\\delivery-standard-installer\\\\\\\\musicgen-installed\\\\\\\\setup.json']' timed out after 2460 seconds\\n\"\n}\n", "text_encoding": "UTF-8; invalid bytes displayed with backslash escapes", "text_scope": "FULL"}
+2026-12-03T15:24:02.8197899Z MUSICGEN_DIAGNOSTIC_COMPLETE {"archive": {"file_count": 67, "non_selected_content": "NOT_DECOMPRESSED", "optional_not_produced": ["delivery-standard-installer/musicgen-installed/setup.json"], "outer_archive_sha256": "9e259abeb655d1b0c12621d88f60357b1db5613ceb29563e4c7c21f4b2f9c658", "selected": [{"bytes": 1903, "displayed_original_bytes": 1903, "name": "delivery-standard-installer/musicgen-installed/setup.log", "original_crc_checked": true, "sha256": "1717a3596c083be78679c8040fed49d75eee169968b40e49448a109ac912d95b", "text_encoding": "UTF-8; invalid bytes displayed with backslash escapes", "text_scope": "FULL"}, {"bytes": 4853, "displayed_original_bytes": 4853, "name": "delivery-standard-installer/musicgen-installed/qualification.json", "original_crc_checked": true, "sha256": "d5a7abf2a465dddd5bd1c3116219ea58c9dc014b2f7a94e58a6f2ab656e49d13", "text_encoding": "UTF-8; invalid bytes displayed with backslash escapes", "text_scope": "FULL"}], "whole_archive_crc": "NOT_CLAIMED"}, "model_execution": "NONE", "native_rerun": "NONE", "origin": {"archive_bytes": 231371, "archive_sha256": "9e259abeb655d1b0c12621d88f60357b1db5613ceb29563e4c7c21f4b2f9c658", "artifact": 15739847591, "job": 144314746890, "original_conclusion": "failure", "run": 47123850757, "run_attempt": 1, "source_commit": "e54b3d935475fa60afa397413dd9a841ba459731"}, "original_failure_preserved": true, "product_execution": "NONE", "status": "ORIGINAL_TEXT_RECOVERED_ONLY"}
+2026-12-03T15:24:02.8294655Z Post job cleanup.
+2026-12-03T15:24:02.9436876Z Post job cleanup.
+2026-12-03T15:24:03.0227178Z [command]/usr/bin/git version
+2026-12-03T15:24:03.0267765Z git version 2.56.1
+2026-12-03T15:24:03.0298659Z Temporarily overriding HOME='/home/runner/work/_temp/8818ddcb-382e-44f2-bdc3-183c690b9932' before making global git config changes
+2026-12-03T15:24:03.0299608Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:24:03.0303924Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T15:24:03.0344496Z Removing SSH command configuration
+2026-12-03T15:24:03.0351328Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:24:03.0393837Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:24:03.0675661Z Removing HTTP extra header
+2026-12-03T15:24:03.0683883Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:24:03.0722073Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:24:03.0975439Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:24:03.0982850Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:24:03.1022634Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:24:03.1398180Z Cleaning up orphan processes

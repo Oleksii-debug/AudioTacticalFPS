@@ -1,0 +1,12 @@
+{"native_ui_error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 390, in observe\n    setup_window = controls.window(mt(\"Install MusicGen\"))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 144, in window\n    return self.until(find, title)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 134, in until\n    raise TimeoutError(\"The native UI did not reach \" + label)\nTimeoutError: The native UI did not reach Встановлення MusicGen\n"}
+Traceback (most recent call last):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed Ω\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 288, in close
+    finished = self.session.request_close()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed Ω\app\.venv\Lib\site-packages\carr_library\ui\transcription_dialog.py", line 208, in request_close
+    self._close()
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed Ω\app\.venv\Lib\site-packages\carr_library\ui\transcription_dialog.py", line 116, in _close
+    self.close_dialog()
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed Ω\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 294, in _finish_close
+    self.dialog.EndModal(self.wx.ID_CLOSE)
+wx._core.wxAssertionError: C++ assertion ""IsRunning()"" failed at ..\..\src\common\evtloopcmn.cpp(92) in wxEventLoopBase::Exit(): Use ScheduleExit() on not running loop

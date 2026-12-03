@@ -1,0 +1,29 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "subject": "Failure-only bounded original phase-log diagnostics for installed MusicGen",
+  "path": "carr-library/scripts/windows_musicgen_setup_qualification.py",
+  "baseline": "213285615b8b50e0ef7eb23f55a8e7a22cb602d0",
+  "candidate": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+  "exact_reverse_equal": true,
+  "original_failure": {
+    "raw": "6f95bfe2e913d6afbfaee88df78400a316b05908",
+    "child_log": "c06a7dfbf95ba8b24f3d1f01d82cc1ef2f6eb43e",
+    "scope": "Outer raw exposed bridge timeout but not its existing original child log, requiring a separate read-only artifact recovery."
+  },
+  "changes": [
+    "One stdlib helper reads only setup.log/generation.log; skips missing phases without fabricating empty content.",
+    "Requires independent ordinary non-reparse/non-symlink log; held FD stamp checked before and after, and path identity rechecked.",
+    "At most64KiB tail read/output per phase, with full original bytecount and SHA256 of exactly displayed bytes; FULL and TAIL_ONLY scopes explicit.",
+    "InvalidUTF8 displayed with explicit backslash escapes; JSON framing prevents raw archived text from becoming workflow directives.",
+    "Only called for existing FAIL after qualification.json has been durably written; catches diagnostic read/refusal errors and preserves original status/traceback.",
+    "No subprocess, model, archive extraction or additional qualification; old gates/deadlines/native steps unchanged."
+  ],
+  "concrete_blockers": [],
+  "execution": {
+    "compile": "NOT_RUN",
+    "source_regressions": "PREPARING",
+    "native_corrected_run": "NOT_RUN"
+  }
+}

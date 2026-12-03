@@ -1,0 +1,49 @@
+{
+  "schema": "res05-merged-native-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "scope": "Independent source/content review of merged native QA probe and append-only contracts; no execution.",
+  "probe": {
+    "blob": "bc811b24a337e26d0d91959146fd032be075d859",
+    "sha256": "fd881bcfc2a1c469b30d525d22fe2b55808250a9c4954f3ddb9811f080177cd6",
+    "bytes": 46985
+  },
+  "tests": {
+    "blob": "c664d7772322dc1af6e6ffa292931a1120c42727",
+    "sha256": "b5055eb76db01da618e98ed024c27c15dc2ebb7ba8a20b37e23f821915a8cda2",
+    "bytes": 30707
+  },
+  "reverse_to_research_locator": {
+    "blob": "d9aaeeb7d35f466ca14ffb50805e1fd4deadae7f",
+    "sha256": "c5e1dbc98650badb2ccfc37664276b23fba1776c1f3975afab3b27be60b6fdfa",
+    "bytes": 40622
+  },
+  "cleanup_hunks": 27,
+  "root_positive_close_polls": 2,
+  "local_resolution": "captured_name only in existing keyboard action record after SendInput",
+  "original_test_prefix": true,
+  "cleanup_test_suffix": true,
+  "case_count_structural": 34,
+  "case_breakdown": {
+    "original": 14,
+    "locator": 13,
+    "bridge_diagnostics": 3,
+    "cleanup": 4
+  },
+  "deadlines": "Existing 45 s UI poll, 2200 s registration, 2400/900 s phases, 2460 s parent setup hard limit unchanged",
+  "findings": [],
+  "reviewed_invariants": [
+    "Exact owned native PID/title/visible HWND→UIA identity retained; disabled parent waits for native/UIA readiness.",
+    "Captured button name precedes SendInput and avoids COM access after native Close.",
+    "Both new success polls wait for expected owned visible title disappearance before ui_path PASS; original user keyboard action remains required.",
+    "Failure cleanup waits for deepest owned modal Destroy after ShowModal unwind; no suspended outer close, no busy-veto bypass, no error-to-success conversion.",
+    "120 s repeated traceback watchdog and flushed trace preserve original deadlines and get cancelled in finally.",
+    "Original source/runtime/model/consent/egress/provenance assertions unchanged outside additive locator and lifecycle requirements.",
+    "Original 14 cases retained byte-for-byte; four cleanup cases exercise actual helper with nested-loop boundary fixtures; no Windows/native inference claim."
+  ],
+  "compile": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+  "pytest": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "source_base": "822319888ac37013e0d66b89a2ff55ca206f6fa9",
+  "test_base": "9ba5e0bdd95c61df12d03dee9e04fa2449279065",
+  "actual_failure_log": "c06a7dfbf95ba8b24f3d1f01d82cc1ef2f6eb43e"
+}

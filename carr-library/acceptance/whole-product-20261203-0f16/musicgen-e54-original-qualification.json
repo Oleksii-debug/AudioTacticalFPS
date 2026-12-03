@@ -1,0 +1,32 @@
+{
+  "application_source_commit": "e54b3d935475fa60afa397413dd9a841ba459731",
+  "bundle_manifest_sha256": "1dee31ef10717c8b707f543034e54e6cd5ba2ecf5a67802defdb810681019d5b",
+  "error": "TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app\\\\.venv\\\\Scripts\\\\python.exe', '-I', '-B', '-X', 'utf8', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_smoke.py', '--bundle', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app', '--source-commit', 'e54b3d935475fa60afa397413dd9a841ba459731', '--work', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\private', '--archive', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\selected-runtime\\\\MusicGenRuntime-Windows-x64.zip', '--ffmpeg', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-qualified-audio\\\\runtime\\\\ffmpeg.exe', '--retired-path', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-runtime-input\\\\MusicGenRuntime-Windows-x64.zip', '--retired-path', 'D:\\\\a\\\\_temp\\\\res05-musicgen-windows-0f16', 'setup', '--report', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\ci-results\\\\delivery-standard-installer\\\\musicgen-installed\\\\setup.json']' timed out after 2460 seconds",
+  "installed_program": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app",
+  "installed_python": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Scripts\\python.exe",
+  "listening": "NOT_RUN",
+  "multi_hour_neural_generation": "NOT_RUN",
+  "native_runtime_admission": "system32",
+  "native_syscall_trace": "NOT_MEASURED",
+  "nvda": "NOT_RUN",
+  "original_paths_absent": [
+    "D:\\a\\_temp\\native-preinstall-acceptance\\musicgen-runtime-input\\MusicGenRuntime-Windows-x64.zip",
+    "D:\\a\\_temp\\res05-musicgen-windows-0f16"
+  ],
+  "physical_keyboard": "NOT_RUN",
+  "private_native_directory": null,
+  "runtime_builder_binding": {
+    "archive_bytes": 738210079,
+    "archive_sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3",
+    "files": 32764,
+    "manifest_sha256": "eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00",
+    "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3",
+    "unpacked_bytes": 2441528207,
+    "workflow_run_id": 47083884069
+  },
+  "schema": "res05-standard-installed-musicgen/1",
+  "seconds": 2461.719,
+  "standard_installed_product": "PENDING",
+  "status": "FAIL",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_qualification.py\", line 250, in qualify\n    setup_exit = child([*common, \"setup\", \"--report\", setup_report],\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_qualification.py\", line 162, in child\n    result = process.wait(timeout=timeout)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app\\\\.venv\\\\Scripts\\\\python.exe', '-I', '-B', '-X', 'utf8', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_smoke.py', '--bundle', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app', '--source-commit', 'e54b3d935475fa60afa397413dd9a841ba459731', '--work', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\private', '--archive', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\selected-runtime\\\\MusicGenRuntime-Windows-x64.zip', '--ffmpeg', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-qualified-audio\\\\runtime\\\\ffmpeg.exe', '--retired-path', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-runtime-input\\\\MusicGenRuntime-Windows-x64.zip', '--retired-path', 'D:\\\\a\\\\_temp\\\\res05-musicgen-windows-0f16', 'setup', '--report', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\ci-results\\\\delivery-standard-installer\\\\musicgen-installed\\\\setup.json']' timed out after 2460 seconds\n"
+}

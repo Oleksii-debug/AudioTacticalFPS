@@ -1,0 +1,216 @@
+{
+  "schema": "res05-musicgen-native-window-and-diagnostics-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "actual_trigger": {
+    "original_job": 144314746890,
+    "original_run": 47123850757,
+    "original_source": "e54b3d935475fa60afa397413dd9a841ba459731",
+    "setup_log_blob": "c06a7dfbf95ba8b24f3d1f01d82cc1ef2f6eb43e",
+    "setup_log_bytes": 1903,
+    "first_error": "TimeoutError at controls.window for the exact Ukrainian MusicGen setup title",
+    "original_outer_timeout_seconds": 2460
+  },
+  "files": [
+    {
+      "role": "probe",
+      "blob": "d9aaeeb7d35f466ca14ffb50805e1fd4deadae7f",
+      "bytes": 40622,
+      "sha256": "c5e1dbc98650badb2ccfc37664276b23fba1776c1f3975afab3b27be60b6fdfa"
+    },
+    {
+      "role": "tests",
+      "blob": "1f46a0b9b9cc293f5793d8f2549d2cacfdf09dbd",
+      "bytes": 24112,
+      "sha256": "0c34e2a731a7af4a32c26a0e1b5653f1b89fcc0b5ea91380ed08239ff8119224"
+    },
+    {
+      "role": "bridge",
+      "blob": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+      "bytes": 23104,
+      "sha256": "5dba2cb554c7f60b8cd5fa6e05789e8d0f20ded62015bb306ef0742e320291f2"
+    },
+    {
+      "role": "base_probe",
+      "blob": "822319888ac37013e0d66b89a2ff55ca206f6fa9",
+      "bytes": 36756,
+      "sha256": "acb90df247ac30dd0c725f806cefb2c60ae736d6cdb3218bf3d39d6396558e40"
+    },
+    {
+      "role": "base_tests",
+      "blob": "9ba5e0bdd95c61df12d03dee9e04fa2449279065",
+      "bytes": 11643,
+      "sha256": "7509871b882d84ee9024bb21ab4fb559444d8d462b110e0a848d7108e2441d8e"
+    }
+  ],
+  "review": {
+    "changed_probe_scope": "NativeControls init HWND API declarations, bounded owned visible HWND enumeration and exact UIA ElementFromHandle window lookup, interactive wait, captured pre-activation button caption only.",
+    "reverse_diff_hunks": [
+      {
+        "oldLine": 112,
+        "newLine": 112,
+        "old": [],
+        "new": [
+          "        self._window_callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)",
+          "        self.user.EnumWindows.argtypes = (self._window_callback, wintypes.LPARAM)",
+          "        self.user.EnumWindows.restype = wintypes.BOOL",
+          "        self.user.IsWindowVisible.argtypes = (wintypes.HWND,)",
+          "        self.user.IsWindowVisible.restype = wintypes.BOOL",
+          "        self.user.IsWindowEnabled.argtypes = (wintypes.HWND,)",
+          "        self.user.IsWindowEnabled.restype = wintypes.BOOL",
+          "        self.user.GetWindowTextLengthW.argtypes = (wintypes.HWND,)",
+          "        self.user.GetWindowTextLengthW.restype = ctypes.c_int",
+          "        self.user.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)",
+          "        self.user.GetWindowTextW.restype = ctypes.c_int",
+          "        self.user.GetWindow.argtypes = (wintypes.HWND, wintypes.UINT)",
+          "        self.user.GetWindow.restype = wintypes.HWND"
+        ]
+      },
+      {
+        "oldLine": 138,
+        "newLine": 151,
+        "old": [],
+        "new": [
+          "    def visible_windows(self):",
+          "        # UIA may reparent owned modal windows beneath another window.",
+          "        # Enumerate HWNDs, then use UIA only for the exact owned native target.",
+          "        rows, failures, visited = [], [], 0",
+          "",
+          "        @self._window_callback",
+          "        def visit(handle, _parameter):",
+          "            nonlocal visited",
+          "            try:",
+          "                visited += 1",
+          "                require(visited <= 2048, \"The bounded native window enumeration overflowed.\")",
+          "                pid = wintypes.DWORD()",
+          "                if (not self.user.GetWindowThreadProcessId(handle, ctypes.byref(pid))",
+          "                        or pid.value != os.getpid() or not self.user.IsWindowVisible(handle)):",
+          "                    return True",
+          "                require(len(rows) < 64, \"The owned visible window inventory overflowed.\")",
+          "                length = self.user.GetWindowTextLengthW(handle)",
+          "                require(0 <= length <= 512, \"An owned native window title exceeds its allowance.\")",
+          "                caption = ctypes.create_unicode_buffer(513)",
+          "                copied = self.user.GetWindowTextW(handle, caption, len(caption))",
+          "                require(0 <= copied <= 512, \"The owned native window title could not be read.\")",
+          "                rows.append({\"window\": int(handle), \"process_id\": pid.value,",
+          "                             \"title\": caption.value, \"enabled\": bool(self.user.IsWindowEnabled(handle)),",
+          "                             \"owner_window\": int(self.user.GetWindow(handle, 4) or 0)})",
+          "                return True",
+          "            except BaseException as error:",
+          "                failures.append(error)",
+          "                return False",
+          "",
+          "        completed = self.user.EnumWindows(visit, 0)",
+          "        if failures:",
+          "            raise failures[0]",
+          "        require(completed, \"Native window enumeration failed.\")",
+          "        return rows",
+          ""
+        ]
+      },
+      {
+        "oldLine": 139,
+        "newLine": 187,
+        "old": [],
+        "new": [
+          "        observed = []",
+          ""
+        ]
+      },
+      {
+        "oldLine": 140,
+        "newLine": 190,
+        "old": [
+          "            rows = [row for row in self.all(self.desktop, self.types.TreeScope_Children, self.owner)",
+          "                    if row.CurrentName == title and not row.CurrentIsOffscreen]"
+        ],
+        "new": [
+          "            nonlocal observed",
+          "            observed = self.visible_windows()",
+          "            rows = [row for row in observed if row[\"title\"] == title]"
+        ]
+      },
+      {
+        "oldLine": 143,
+        "newLine": 194,
+        "old": [
+          "            return self.owned(rows[0]) if rows else None",
+          "        return self.until(find, title)"
+        ],
+        "new": [
+          "            if not rows:",
+          "                return None",
+          "            target = rows[0]",
+          "            if not self.user.IsWindowEnabled(target[\"window\"]):",
+          "                return None",
+          "            element = self.owned(self.api.ElementFromHandle(target[\"window\"]))",
+          "            require(element.CurrentNativeWindowHandle == target[\"window\"]",
+          "                    and element.CurrentName == title",
+          "                    and self.user.IsWindowVisible(target[\"window\"]),",
+          "                    \"The native window and UIA target identities differ.\")",
+          "            if not element.CurrentIsEnabled:",
+          "                return None",
+          "            self.actions.append({\"action\": \"native-window\", \"title\": title,",
+          "                                 \"window\": target[\"window\"], \"owner_window\": target[\"owner_window\"],",
+          "                                 \"process_id\": target[\"process_id\"]})",
+          "            return element",
+          "",
+          "        try:",
+          "            return self.until(find, title)",
+          "        except BaseException as error:",
+          "            print(json.dumps({\"native_window_lookup_failure\": {",
+          "                \"requested_title\": title, \"last_complete_owned_visible_windows\": observed,",
+          "                \"error\": type(error).__name__ + \": \" + str(error)}},",
+          "                ensure_ascii=False), flush=True)",
+          "            raise"
+        ]
+      },
+      {
+        "oldLine": 208,
+        "newLine": 282,
+        "old": [],
+        "new": [
+          "        captured_name = control.CurrentName"
+        ]
+      },
+      {
+        "oldLine": 212,
+        "newLine": 287,
+        "old": [
+          "        self.actions.append({\"action\": \"native-space-button\", \"name\": control.CurrentName,"
+        ],
+        "new": [
+          "        self.actions.append({\"action\": \"native-space-button\", \"name\": captured_name,"
+        ]
+      }
+    ],
+    "all_remaining_probe_bytes": "IDENTICAL_TO_822319",
+    "tests_baseline_prefix_unchanged": true,
+    "original_test_cases": 14,
+    "added_locator_test_cases": 13,
+    "added_failure_diagnostic_test_cases": 3,
+    "expected_complete_module_cases": 30,
+    "library_apis": "Win32 EnumWindows BOOL(HWND callback, LPARAM); callback catches exceptions and propagates after enumeration. Same-PID/visible filter precedes caption read. Native handle, UIA PID/handle/name/onscreen/enabled are checked before use.",
+    "refusal_and_bounds": "Duplicate exact owned title refuses; foreign/hidden windows ignored; at most 2048 enumerated HWNDs, 64 owned visible windows and 512-character captions. Existing 45-second poll and stop signal unchanged.",
+    "tests_meaning": "Loads complete probe modules. Only Win32/UIA boundary fixtures; covers nested owned modal absent from desktop children, alias/foreign/offscreen refusal, bounded callback failures, native/UIA disabled-to-interactive retry and no COM caption access after actual asynchronous activation.",
+    "diagnostics": "Failure-only bridge153ec prints original setup/generation log tails under 64KiB, checks regular unaliased owned file and pre/post identity, hashes displayed bytes, distinguishes missing/empty. Three new tests cover invalid UTF8 tail+SHA, hardlink refusal and absent/empty. No original verdict or native assertions changed.",
+    "cause_scope": "The original log proves lookup timeout and subsequent cleanup failure; static UIA topology diagnosis remains subject to native rerun. No production MusicGen or modal cleanup change is approved by this review."
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows",
+      "fact": "Enumerates top-level desktop HWNDs, unlike child windows; callback FALSE terminates enumeration."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomation-elementfromhandle",
+      "fact": "Retrieves IUIAutomationElement for specified native HWND."
+    }
+  ],
+  "execution": {
+    "compile": "NOT_RUN",
+    "portable_tests": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "musicgen_inference": "NOT_RUN"
+  },
+  "changes_by_reviewer": "NONE; source review only"
+}

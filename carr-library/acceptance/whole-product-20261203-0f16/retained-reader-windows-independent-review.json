@@ -1,0 +1,55 @@
+{
+  "schema": "assistant-retained-reader-windows-crt-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "path": "carr-library/tests/assistant/test_artifact_retained_reader.py",
+  "baseline_blob": "a88c7b2d5c603cb52257198107a092ece51fb00e",
+  "candidate": {
+    "blob": "825c41b867260e7fad460f16209ce9de89090b14",
+    "bytes": 5784,
+    "sha256": "41638a8b396ea1aee6e908d17b00e036d20bc58001805fed493f2f8baebd3f30"
+  },
+  "original_execution": {
+    "source": "f8f316d10c73545b52a05912f08b86f5f33c55c4",
+    "run": 47129411965,
+    "job": 144334679969,
+    "raw_blob": "6793f6c80a4246b5ab9a97d4c3d32770029cec97",
+    "module_passed": 3,
+    "module_failed": 3,
+    "failed_cases": [
+      "before_hash-overwrite",
+      "after_hash-overwrite",
+      "after_hash-grow"
+    ],
+    "failed_assertion": "winerror was None, expected 32; exact records, blocked outcome and errno 13 assertions had already passed",
+    "overall_job": "FAIL_PRESERVED"
+  },
+  "diff": {
+    "before": "            assert attempts[0]['winerror'] in ((5, 32) if mutation == 'replace' else (32,))",
+    "after": "            if mutation == 'replace':\n                assert attempts[0]['winerror'] in (5, 32)\n            else:\n                # Path.open uses the Windows CRT and exposes errno without a\n                # Win32 error code; os.replace above reports the native code.\n                assert attempts[0]['winerror'] is None",
+    "exact_reverse_equals_baseline": true,
+    "other_bytes": "IDENTICAL",
+    "test_cases": 6,
+    "production_changes": "NONE"
+  },
+  "primary_source": {
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.11.9/Modules/_io/fileio.c",
+    "blob": "fee97f266f09d2618e36aee66d0bbfa108219eb3",
+    "bytes": 33483,
+    "sha256": "b13b91955ac6ac6bd6a5ccdf95b0d9fa6af60a76812bbc4d641cc34b781c739b",
+    "relevant_behavior": "Windows FileIO open invokes _wopen and raises PyErr_SetFromErrnoWithFilenameObject on failure, preserving CRT errno without a Win32 winerror."
+  },
+  "review": {
+    "replace": "Original exact accepted native codes 5/32 remain.",
+    "overwrite_and_grow": "Now require winerror is None; do not admit arbitrary codes. Existing blocked outcome and errno=13 stay exact.",
+    "integrity_and_cleanup": "Original before/after hashes, size, unchanged bytes, genuine child write, post-release write, cancellation and over-budget refusal assertions all retained.",
+    "runtime_fix_needed": false,
+    "source_scope": "Test expectation for differing Windows error surfaces only."
+  },
+  "validation": {
+    "source_exact_reverse": "PASS",
+    "compile": "NOT_RUN",
+    "corrected_full_six_case_module": "NOT_RUN",
+    "native_corrected_execution": "NOT_RUN"
+  }
+}

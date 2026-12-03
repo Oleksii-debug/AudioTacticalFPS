@@ -1,0 +1,88 @@
+{
+  "schema": "res05-merged-native-musicgen-lifecycle-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewed_at_utc": "2026-12-03 15:45:48 UTC",
+  "reviewer": "research_e2e",
+  "candidates": {
+    "probe": {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "blob": "bc811b24a337e26d0d91959146fd032be075d859",
+      "sha256": "fd881bcfc2a1c469b30d525d22fe2b55808250a9c4954f3ddb9811f080177cd6"
+    },
+    "tests": {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "blob": "c664d7772322dc1af6e6ffa292931a1120c42727",
+      "sha256": "b5055eb76db01da618e98ed024c27c15dc2ebb7ba8a20b37e23f821915a8cda2"
+    },
+    "bridge": {
+      "path": "carr-library/scripts/windows_musicgen_setup_qualification.py",
+      "blob": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+      "prior_independent_review": "44c6837f4583887334a8fee5ed39a64ff1b6cfb0"
+    }
+  },
+  "source_composition": {
+    "baseline_probe": "822319888ac37013e0d66b89a2ff55ca206f6fa9",
+    "independently_previously_reviewed_locator": "d9aaeeb7d35f466ca14ffb50805e1fd4deadae7f",
+    "workspace_cleanup_candidate": "2826b1d50d1f97e45dfc687633a107c95a81d02f",
+    "workspace_delta": "dc567ec7a0926c1e91b4c491acb186d116ab269a",
+    "exact_reconstruction": "PASS: all 27 workspace edits applied once to the locator; one trace anchor was adapted only from control.CurrentName to captured_name. Removing the two new post-Close absence waits reconstructs these exact bytes.",
+    "tests_reconstruction": "PASS: c664 is the complete prior 1f46 test file followed by the exact workspace append-only suffix from 2b20 relative to 9ba5.",
+    "test_baseline": "9ba5e0bdd95c61df12d03dee9e04fa2449279065",
+    "earlier_test_candidate": "1f46a0b9b9cc293f5793d8f2549d2cacfdf09dbd",
+    "workspace_test_candidate": "2b20d371b58622421611a34c9e804fefe2b5c24a",
+    "expected_cases_from_source": {
+      "baseline": 14,
+      "locator": 13,
+      "bounded_failure_logs": 3,
+      "modal_cleanup": 4,
+      "total": 34
+    },
+    "actual_collection": "NOT_RUN",
+    "assertions": "All 70 original require-call heads survive the standalone cleanup delta; all 76 locator require-call heads survive the merged delta byte-for-byte and in the same order.",
+    "deadlines": "Original 45-second UI lookup, 2200-second registration, 2400/900 phase limits and 10-second observer join remain unchanged. The two extra successful-close waits use the existing 45-second until() default.",
+    "production_changes": false,
+    "workflow_changes": false
+  },
+  "findings": [
+    "Cleanup is confined to dialogs whose GetParent chain reaches the owned frame; only the deepest active modal is requested to close.",
+    "The next parent close is scheduled by CallAfter only after the pending window's own EVT_WINDOW_DESTROY. Child destruction events and repeated requests do not advance the pending close.",
+    "A busy modal Close veto keeps the pending modal and leaves its existing worker settlement lifecycle intact. A cleanup exception is appended to the failure list and never converted into PASS.",
+    "The 10-second fallback refuses to ExitMainLoop while an owned modal remains pending or active; it cannot recreate the observed suspended-outer-loop EndModal failure. The original parent process deadline remains authoritative if the native lifecycle itself does not settle.",
+    "Flushed trace and periodic faulthandler diagnostics preserve the original outcomes; the watchdog is cancelled on normal exception unwinding.",
+    "The root's two positive-flow waits observe the same exact owned native titles already used by the ordinary engine and Studio locators. They occur after actual SendInput Close and before ui_path PASS/frame closure.",
+    "The captured verified button name remains read before SendInput; all later trace/action recording uses the captured value without a post-destruction COM name read.",
+    "The four new cleanup tests load the entire real probe and model active nested loops, delayed destruction, child destroy/repeated request, busy veto and a throwing close. No native or model execution is simulated as PASS."
+  ],
+  "actual_failure_preserved": {
+    "run_id": 47123850757,
+    "job_id": 144314746890,
+    "raw_log": "6f95bfe2e913d6afbfaee88df78400a316b05908",
+    "original_child_log": "c06a7dfbf95ba8b24f3d1f01d82cc1ef2f6eb43e",
+    "observed": "45-second owned MusicGen dialog lookup timeout before picker/download, followed by outer EngineSettings.EndModal on a nonrunning suspended loop and eventual 2460-second parent timeout.",
+    "hierarchy_cause": "The original native window inventory was not recorded; nested UIA reparenting is a source-supported explanation, not an original captured hierarchy."
+  },
+  "references": [
+    {
+      "url": "https://docs.wxpython.org/wx.WindowDestroyEvent.html",
+      "supports": "GetWindow identifies the window being destroyed; top-level destruction event timing."
+    },
+    {
+      "url": "https://docs.wxpython.org/wx.functions.html#wx.CallAfter",
+      "supports": "CallAfter schedules after current and pending event handlers."
+    },
+    {
+      "url": "https://docs.wxpython.org/wx.Dialog.html",
+      "supports": "Modal dialog ordering and the ShowModal/finally Destroy lifecycle, also used by the actual product show helpers."
+    }
+  ],
+  "execution": {
+    "compile": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "native_gui": "NOT_RUN",
+    "model_setup": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "refs_changed": false,
+    "ci_runs_started": 0
+  },
+  "verdict": "No remaining concrete source blocker was found in the reviewed merged candidates. Approval does not substitute for the existing complete Windows acceptance."
+}

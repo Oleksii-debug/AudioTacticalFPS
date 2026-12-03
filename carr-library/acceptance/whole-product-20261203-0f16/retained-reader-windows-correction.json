@@ -1,0 +1,62 @@
+{
+  "schema": "resonance-concrete-qualification-correction/1",
+  "status": "SOURCE_FIX_PREPARED_NATIVE_RERUN_PENDING",
+  "source_commit": "f8f316d10c73545b52a05912f08b86f5f33c55c4",
+  "repository_tree": "be851447c6aca3207bf87e0819d5d6d44c88d224",
+  "run_id": 47129411965,
+  "raw_log": "6793f6c80a4246b5ab9a97d4c3d32770029cec97",
+  "path": "carr-library/tests/assistant/test_artifact_retained_reader.py",
+  "baseline": "a88c7b2d5c603cb52257198107a092ece51fb00e",
+  "candidate": "825c41b867260e7fad460f16209ce9de89090b14",
+  "original_actual_verdict": {
+    "failed": 3,
+    "network": "offline",
+    "passed": 3,
+    "pytest_exit": 1,
+    "selection": {
+      "collected": 6,
+      "deselected": [],
+      "platform": "win32",
+      "platform_cases": {},
+      "policy_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57",
+      "selected": 6,
+      "source_sha256": "03f5cd6ca5d3f4418972bb4773c24faa4b3b5f533046b1ee89b91eb39ef3889d",
+      "status": "FAIL",
+      "suite": "tests/assistant/test_artifact_retained_reader.py",
+      "unexpected_skips": []
+    },
+    "skipped": 0,
+    "status": "FAIL",
+    "suite": "tests/assistant/test_artifact_retained_reader.py"
+  },
+  "actual_failures": [
+    "test_real_child_cannot_invalidate_budget_or_digest[before_hash-overwrite]",
+    "test_real_child_cannot_invalidate_budget_or_digest[after_hash-overwrite]",
+    "test_real_child_cannot_invalidate_budget_or_digest[after_hash-grow]"
+  ],
+  "failure": "Existing line103 requires winerror in(32,) for Path.open; actual blocked child reports errno13 and no native winerror(None).",
+  "preceding_actual_guards_passed": [
+    "exact retained receipt path,size4,SHA256 of original1234",
+    "one real child attempt",
+    "outcome blocked",
+    "errno13"
+  ],
+  "later_assertions": "The failed cases did not reach later direct-byte and post-release checks. Those exact assertions remain in the candidate.",
+  "primary_sources": [
+    {
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Modules/_io/fileio.c",
+      "blob": "fee97f266f09d2618e36aee66d0bbfa108219eb3",
+      "finding": "Windows FileIO open calls _wopen and translates failures from errno via PyErr_SetFromErrnoWithFilenameObject."
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Modules/posixmodule.c",
+      "blob": "6114f61168240d55d62351d78ab947529e018cd2",
+      "finding": "Windows replace uses MoveFileExW and path_error2, preserving native Windows errors."
+    }
+  ],
+  "correction": "Only split the winerror assertion by existing operation. replace retains(5,32); overwrite/grow strictly require None. errno13 and every mutation/receipt/lock/negative assertion unchanged.",
+  "reverse_single_hunk_exact": true,
+  "all_six_cases_retained": true,
+  "production_code_changed": false,
+  "execution_after_fix": "NOT_RUN"
+}

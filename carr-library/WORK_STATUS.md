@@ -277,3 +277,28 @@ Production application modules в цій двофайловій зміні не 
 | IN_PROGRESS | Встановлення MusicGen через actual standard installed GUI | Setup child перевищив2460 seconds. Generation та її WFP probes не запускалися; final nine-file artifact не створено. Внутрішня причина має бути прочитана з retained setup.log перед зміною source. Failed-run manifest1dee31ef10717c8b707f543034e54e6cd5ba2ecf5a67802defdb810681019d5b заборонено використовувати як FINAL CORE M. |
 
 Timeout,assertions та required standard MusicGen receipt не послаблено. f8f виконання має власні результати; PASS старих source не переноситься.
+
+## 3 грудня 2026 — original MusicGen failure відновлено, нова ревізія60d виконується
+
+| Статус | Робота | Фактична межа результату |
+|---|---|---|
+| DONE | Відновлення original e54 setup.log | Read-only run47138054573/job144365523694 SUCCESS: exact231371-byte archive,67-file directory,1903-byte original setup.log та4853-byte qualification.json; setup.json не створено. [Оригінальні результати](acceptance/whole-product-20261203-0f16/musicgen-e54-preserved-reader-actual.json). Перший збій —45-second lookup вкладеного MusicGen dialog; пізніше outer EndModal assertion і2460-second child timeout. Actual hierarchy тоді не записано; runtime/model до picker не дійшов. |
+| DONE | Розбір terminal f8f Windows failures | [Integrated](acceptance/whole-product-20261203-0f16/carr-f8f-integrated-actual.json):311 module invocations/295 paths,10451 passed executions/10063 unique PASS і3 unique FAIL;36 native reports/1136 checks плюс9CLI. Єдина невдала source module —3 CRT-code expectations retained-reader. [Native installer](acceptance/whole-product-20261203-0f16/carr-f8f-native-installer-actual.json): setup child2460-second timeout; inner cause UNKNOWN_FROM_JOB_STDOUT. Original FAIL збережено, finalized product не створено. |
+| DONE | Напрям16. Виправлення native acceptance та діагностики | Locator відбирає actual visible owned HWND і підтверджує UIA identity; чекає active parent після nested close. Cleanup закриває deepest modal та переходить до parent тільки післяDestroy. Actual last Close спостерігається передPASS; child failure logs bounded64KiB таперіодичніstack traces збережені. [Два незалежні merged reviews](acceptance/whole-product-20261203-0f16/musicgen-native-merged-independent-review.json). Originalguards/deadlines unchanged. Existing14cases preserved, expected34cases після20 meaningful regressions; execution нового модуля ще відстежується окремо. |
+| DONE | Напрям16. Правильний Windows CRT error contract | Path.open overwrite/grow з actual errno13 очікуєwinerrorNone; os.replace retains(5,32). Незмінніbytes/hash/budget/blocked/release assertions івсі6cases збережено. [Незалежний review](acceptance/whole-product-20261203-0f16/retained-reader-windows-independent-review.json). |
+| IN_PROGRESS | Exact60d final qualification | Source60dc54148072da8bcf20d8758db383293bb26778/rootfdc0dc4009bdd0539b95a7ce36d803169f642241/product24eb876b770d8a713921a9d433ffabab9d3ea498, рівно4QA/test paths; production modules, workflows таselectors unchanged. [Source map](acceptance/whole-product-20261203-0f16/final-60d-source-map.json). Actual CARR47142675146, NVDA47142675126, voices47142675397, editions47142675132. Initialcompile/env пройдені; повна acceptance має власні нові результати. |
+| IN_PROGRESS | Final CORE M, private77/15 та owner17-file delivery | Offlineverifier15source/4workflowpins checked for60d. Wrapper artifactbindingNone таprivateapprovalNone; лише8identity literals repinned. Не підставляти failed e54/f8f manifest або component model manifests. Потрібні actual qualified9fileartifact, publicreceiverM, privatejoin іactual ownerassembly. |
+
+Завершена розробка/перевірка коду позначенаDONE у відповідному обсязі. Цей запис не перетворює невдалі старі runs або ще незавершений final installer наPASS.
+
+## 3 грудня 2026 — чотири окремі scopes exact60d завершені
+
+| Статус | Робота | Фактичне нове приймання |
+|---|---|---|
+| DONE | Напрями2/16. NVDA та читання EN/UK | [Run47142675126](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47142675126) SUCCESS.144 actual NVDA checks і68 LiveReader/SAPI;390 cases у14wholemodules на кожну мову, однаковий union390,0fail/error/skip. [Actual outcome](acceptance/whole-product-20261203-0f16/nvda-60d-actual.json). |
+| DONE | Напрям2. Українські installed голоси | [Run47142675397](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47142675397) SUCCESS.96 cases/4modules, усі15nativephases та3Piper speakers. [Actual outcome](acceptance/whole-product-20261203-0f16/voices-60d-actual.json). |
+| DONE | Напрям11. Бібліографія та видання | [Run47142675132](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47142675132) SUCCESS.74unique cases/4modules та31+31nativechecksENUK. [Actual outcome](acceptance/whole-product-20261203-0f16/editions-60d-actual.json). |
+| DONE | Напрям16. Nativeкоманди, SaveAll та recovery | CARRjob144382150870 SUCCESS:317unique cases/10modules,16nativePASSreports;13 reports дають554reportedchecks,3непублікуютьaggregatecount. [Actual outcome](acceptance/whole-product-20261203-0f16/carr-60d-native-commands-actual.json). |
+| IN_PROGRESS | Повний CARR, finalEXE та зведений комплект | Nativeinstaller та integratedWindows продовжуютьвиконання; portable такожочікуєвласногозавершення. FinalCOREM/private77/15/owner17непідміненоокремимиPASS. |
+
+Усіfour outcomes мають new60d source/root/product/run/attempt таoriginalraw/APIartifactidentities; countsзістарихrunsнеперенесено. ManualNVDA, фізичнепрослуховування таpublisher signing цимиавтоматичнимиперевіркаминезасвідчено.

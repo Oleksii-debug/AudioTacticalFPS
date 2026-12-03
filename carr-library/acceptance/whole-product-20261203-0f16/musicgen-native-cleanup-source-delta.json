@@ -1,0 +1,207 @@
+{
+  "schema": "res05-native-modal-cleanup-source-delta/1",
+  "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN",
+  "actual_failure": {
+    "source": "e54b3d935475fa60afa397413dd9a841ba459731",
+    "run_id": 47123850757,
+    "job_id": 144314746890,
+    "raw_log_blob": "6f95bfe2e913d6afbfaee88df78400a316b05908",
+    "original_setup_log_blob": "c06a7dfbf95ba8b24f3d1f01d82cc1ef2f6eb43e",
+    "observed": "Observer could not find nested MusicGen dialog, then creation-order cleanup called outer EngineSettings.EndModal while its event loop was suspended."
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "baseline": "822319888ac37013e0d66b89a2ff55ca206f6fa9",
+      "candidate": {
+        "blob": "2826b1d50d1f97e45dfc687633a107c95a81d02f",
+        "sha256": "96ae8f6c23641158aa81bbc7978cbb007155d96d04646e476511aa21bfb410c3",
+        "bytes": 42732
+      },
+      "edits": [
+        {
+          "label": "faulthandler import",
+          "before": "from dataclasses import asdict\nimport hashlib\n",
+          "after": "from dataclasses import asdict\nimport faulthandler\nimport hashlib\n"
+        },
+        {
+          "label": "owned modal cleanup and flushed trace",
+          "before": "\n\nclass NativeControls:\n",
+          "after": "\n\ndef trace_native_ui(event, **values):\n    \"\"\"Flush owned acceptance progress before a native call can block.\"\"\"\n    print(\"RES05_NATIVE_UI_TRACE \" + json.dumps({\n        \"event\": event, \"monotonic_seconds\": round(time.monotonic(), 3),\n        \"thread\": threading.current_thread().name, **values},\n        ensure_ascii=False, sort_keys=True), flush=True)\n\n\nclass CleanupOwnedModals:\n    \"\"\"Unwind one owned modal only after the inner ShowModal has returned.\"\"\"\n    def __init__(self, wx, frame, finish, failed):\n        self.wx, self.frame, self.finish, self.failed = wx, frame, finish, failed\n        self.pending, self.finished = None, False\n\n    def modals(self):\n        found = []\n        for order, window in enumerate(self.wx.GetTopLevelWindows()):\n            if not isinstance(window, self.wx.Dialog):\n                continue\n            try:\n                if window.IsBeingDeleted() or not window.IsModal():\n                    continue\n                parent, depth = window.GetParent(), 1\n                while parent is not None and parent is not self.frame:\n                    parent, depth = parent.GetParent(), depth + 1\n                if parent is self.frame:\n                    found.append((depth, order, window))\n            except RuntimeError:\n                # A native window already destroyed by its own show() finally.\n                continue\n        return found\n\n    def request(self):\n        if self.finished or self.pending is not None:\n            return\n        try:\n            modals = self.modals()\n            if not modals:\n                self.finished = True\n                trace_native_ui(\"cleanup-main-frame\")\n                self.finish()\n                return\n            depth, _order, window = max(modals, key=lambda row: row[:2])\n            self.pending = window\n\n            def destroyed(event):\n                if event.GetEventObject() is window:\n                    # Product show() destroys the dialog only after ShowModal\n                    # returns. Never close its suspended parent before then.\n                    self.pending = None\n                    trace_native_ui(\"cleanup-modal-destroyed\", depth=depth)\n                    self.wx.CallAfter(self.request)\n                event.Skip()\n\n            window.Bind(self.wx.EVT_WINDOW_DESTROY, destroyed)\n            trace_native_ui(\"cleanup-modal-close-requested\", depth=depth, title=window.GetTitle())\n            accepted = window.Close()\n            trace_native_ui(\"cleanup-modal-close-returned\", depth=depth, accepted=bool(accepted))\n            # A busy dialog may veto Close until its actual worker settles.\n            # Its existing lifecycle then destroys it and schedules the parent.\n        except BaseException:\n            failure = traceback.format_exc()\n            self.failed(failure)\n            trace_native_ui(\"cleanup-error\", traceback=failure)\n\n\nclass NativeControls:\n"
+        },
+        {
+          "label": "value before",
+          "before": "    def value(self, element, value):\n        require(element.CurrentIsEnabled,",
+          "after": "    def value(self, element, value):\n        trace_native_ui(\"native-value-begin\", value=value)\n        require(element.CurrentIsEnabled,"
+        },
+        {
+          "label": "value after",
+          "before": "        self.actions.append({\"action\": \"native-value\", \"name\": element.CurrentName, \"value\": value,\n                             \"process_id\": element.CurrentProcessId})\n",
+          "after": "        self.actions.append({\"action\": \"native-value\", \"name\": element.CurrentName, \"value\": value,\n                             \"process_id\": element.CurrentProcessId})\n        trace_native_ui(\"native-value-complete\", action=self.actions[-1])\n"
+        },
+        {
+          "label": "button before",
+          "before": "    def button(self, window, names):\n        def caption(value):",
+          "after": "    def button(self, window, names):\n        trace_native_ui(\"native-button-begin\", requested_names=list(names))\n        def caption(value):"
+        },
+        {
+          "label": "button focus traces",
+          "before": "        self.user.SetForegroundWindow(window.CurrentNativeWindowHandle)\n        control.SetFocus()\n",
+          "after": "        trace_native_ui(\"native-button-focus-begin\")\n        self.user.SetForegroundWindow(window.CurrentNativeWindowHandle)\n        control.SetFocus()\n        trace_native_ui(\"native-button-focus-returned\")\n"
+        },
+        {
+          "label": "keyboard input before",
+          "before": "        require(self.user.SendInput(2, events, ctypes.sizeof(Input)) == 2,\n",
+          "after": "        trace_native_ui(\"native-button-input-begin\")\n        require(self.user.SendInput(2, events, ctypes.sizeof(Input)) == 2,\n"
+        },
+        {
+          "label": "keyboard input after",
+          "before": "        self.actions.append({\"action\": \"native-space-button\", \"name\": control.CurrentName,\n                             \"process_id\": pid.value, \"window\": int(handle)})\n",
+          "after": "        trace_native_ui(\"native-button-input-enqueued\")\n        self.actions.append({\"action\": \"native-space-button\", \"name\": control.CurrentName,\n                             \"process_id\": pid.value, \"window\": int(handle)})\n        trace_native_ui(\"native-button-complete\", action=self.actions[-1])\n"
+        },
+        {
+          "label": "choice before",
+          "before": "    def choose(self, title, item, ok):\n        window = self.window(title)\n",
+          "after": "    def choose(self, title, item, ok):\n        trace_native_ui(\"native-choice-begin\", title=title, item=item)\n        window = self.window(title)\n"
+        },
+        {
+          "label": "choice after",
+          "before": "        self.button(window, (ok,))\n\n    def picker(",
+          "after": "        self.button(window, (ok,))\n        trace_native_ui(\"native-choice-enqueued\", title=title)\n\n    def picker("
+        },
+        {
+          "label": "picker before",
+          "before": "    def picker(self, title, path, *, folder=False, save=False):\n        window = self.window(title)\n",
+          "after": "    def picker(self, title, path, *, folder=False, save=False):\n        trace_native_ui(\"native-picker-begin\", title=title, folder=folder, save=save)\n        window = self.window(title)\n"
+        },
+        {
+          "label": "picker after",
+          "before": "        self.button(window, (\"Select Folder\", \"Select folder\") if folder else ((\"Save\",) if save else (\"Open\",)))\n",
+          "after": "        self.button(window, (\"Select Folder\", \"Select folder\") if folder else ((\"Save\",) if save else (\"Open\",)))\n        trace_native_ui(\"native-picker-accept-enqueued\", title=title)\n"
+        },
+        {
+          "label": "deepest modal only before parent close",
+          "before": "    def close_frame():\n        if errors:\n            frame.cancel_event.set()\n            if \"studio\" in objects:\n                objects[\"studio\"].cancel()\n            for window in wx.GetTopLevelWindows():\n                if isinstance(window, wx.Dialog) and window.IsModal():\n                    window.Close()\n        if frame and not frame.IsBeingDeleted():\n            frame.Close()\n        if errors:\n            wx.CallLater(10000, app.ExitMainLoop)\n",
+          "after": "    def close_main_frame():\n        if frame and not frame.IsBeingDeleted():\n            frame.Close()\n\n    cleanup = CleanupOwnedModals(wx, frame, close_main_frame, errors.append)\n    cleanup_fallback_scheduled = False\n\n    def cleanup_fallback():\n        if cleanup.pending is not None or cleanup.modals():\n            trace_native_ui(\"cleanup-fallback-awaits-owned-modal\")\n            return\n        trace_native_ui(\"cleanup-fallback-exit-main-loop\")\n        app.ExitMainLoop()\n\n    def close_frame():\n        nonlocal cleanup_fallback_scheduled\n        trace_native_ui(\"close-frame-requested\", failure=bool(errors))\n        if errors:\n            frame.cancel_event.set()\n            if \"studio\" in objects:\n                objects[\"studio\"].cancel()\n            cleanup.request()\n            if not cleanup_fallback_scheduled:\n                cleanup_fallback_scheduled = True\n                wx.CallLater(10000, cleanup_fallback)\n        else:\n            close_main_frame()\n"
+        },
+        {
+          "label": "observer start",
+          "before": "        try:\n            controls = NativeControls(stop, report[\"native_actions\"])\n",
+          "after": "        try:\n            trace_native_ui(\"observer-begin\", phase=args.phase)\n            controls = NativeControls(stop, report[\"native_actions\"])\n            trace_native_ui(\"observer-uia-ready\")\n"
+        },
+        {
+          "label": "engine transition",
+          "before": "                dispatch(frame.engine_settings_actions)\n                engines = controls.window(en(\"Local engine profiles\"))\n",
+          "after": "                trace_native_ui(\"open-engine-settings-requested\")\n                dispatch(frame.engine_settings_actions)\n                engines = controls.window(en(\"Local engine profiles\"))\n                trace_native_ui(\"engine-settings-observed\")\n"
+        },
+        {
+          "label": "setup transition",
+          "before": "                setup_window = controls.window(mt(\"Install MusicGen\"))\n",
+          "after": "                setup_window = controls.window(mt(\"Install MusicGen\"))\n                trace_native_ui(\"musicgen-setup-observed\")\n"
+        },
+        {
+          "label": "consent transition",
+          "before": "                consent = controls.window(mt(\"Approve local MusicGen setup\"))\n",
+          "after": "                consent = controls.window(mt(\"Approve local MusicGen setup\"))\n                trace_native_ui(\"setup-approval-observed\")\n"
+        },
+        {
+          "label": "consent action",
+          "before": "                controls.button(consent, (\"Yes\",))\n",
+          "after": "                controls.button(consent, (\"Yes\",))\n                trace_native_ui(\"setup-approval-enqueued\")\n"
+        },
+        {
+          "label": "profile wait",
+          "before": "                profile = controls.until(registered, \"actual completed MusicGen profile\", timeout=2200)\n",
+          "after": "                trace_native_ui(\"awaiting-completed-registry-profile\")\n                profile = controls.until(registered, \"actual completed MusicGen profile\", timeout=2200)\n                trace_native_ui(\"completed-registry-profile-observed\", profile_id=profile.id)\n"
+        },
+        {
+          "label": "observer terminal",
+          "before": "            report[\"ui_path\"] = \"PASS\"\n        except BaseException:\n",
+          "after": "            report[\"ui_path\"] = \"PASS\"\n            trace_native_ui(\"observer-complete\", phase=args.phase)\n        except BaseException:\n            trace_native_ui(\"observer-failed\", phase=args.phase)\n"
+        },
+        {
+          "label": "observer cleanup",
+          "before": "        finally:\n            if controls is not None:\n                controls.close()\n            dispatch(close_frame)\n",
+          "after": "        finally:\n            trace_native_ui(\"observer-uia-close-begin\")\n            if controls is not None:\n                controls.close()\n            trace_native_ui(\"observer-frame-close-queued\")\n            dispatch(close_frame)\n"
+        },
+        {
+          "label": "deadline trace",
+          "before": "        if time.monotonic() >= phase_deadline:\n            errors.append(",
+          "after": "        if time.monotonic() >= phase_deadline:\n            trace_native_ui(\"phase-deadline-reached\", phase=args.phase)\n            errors.append("
+        },
+        {
+          "label": "main loop trace",
+          "before": "    try:\n        app.MainLoop()\n    finally:\n        stop.set()\n        watcher.join(timeout=10)\n",
+          "after": "    try:\n        trace_native_ui(\"main-loop-begin\", phase=args.phase)\n        app.MainLoop()\n        trace_native_ui(\"main-loop-returned\", phase=args.phase)\n    finally:\n        stop.set()\n        trace_native_ui(\"observer-join-begin\")\n        watcher.join(timeout=10)\n        trace_native_ui(\"observer-join-returned\", alive=watcher.is_alive())\n"
+        },
+        {
+          "label": "owned stderr watchdog",
+          "before": "    native_handle = None\n    try:\n        require(sys.platform",
+          "after": "    native_handle = None\n    traceback_watchdog_started = False\n    try:\n        # The parent owns this stderr log and the existing hard process deadline.\n        # At most 20 periodic dumps fit inside the 2460-second setup allowance.\n        faulthandler.dump_traceback_later(120, repeat=True, file=sys.stderr)\n        traceback_watchdog_started = True\n        trace_native_ui(\"probe-begin\", phase=args.phase)\n        require(sys.platform"
+        },
+        {
+          "label": "watchdog cancel",
+          "before": "    finally:\n        if native_handle is not None:\n",
+          "after": "    finally:\n        if traceback_watchdog_started:\n            faulthandler.cancel_dump_traceback_later()\n            trace_native_ui(\"traceback-watchdog-cancelled\")\n        if native_handle is not None:\n"
+        },
+        {
+          "label": "final trace",
+          "before": "    write(args.report, report)\n    print(json.dumps(report, ensure_ascii=False, allow_nan=False), flush=True)\n",
+          "after": "    trace_native_ui(\"probe-finish\", phase=args.phase, status=report[\"status\"])\n    write(args.report, report)\n    print(json.dumps(report, ensure_ascii=False, allow_nan=False), flush=True)\n"
+        },
+        {
+          "label": "precise destroy event window API",
+          "before": "                if event.GetEventObject() is window:\n",
+          "after": "                if event.GetWindow() is window:\n"
+        }
+      ],
+      "reverse_byte_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "baseline": "9ba5e0bdd95c61df12d03dee9e04fa2449279065",
+      "candidate": {
+        "blob": "2b20d371b58622421611a34c9e804fefe2b5c24a",
+        "sha256": "400b51e965b698a0928df36b1206312350360e0bb7d11d2e6405df1bf3e539de",
+        "bytes": 18238
+      },
+      "append_only": true,
+      "append_blob": "ea3f3af73dfa7f32cb49239f6b8dba1b541c85f7",
+      "original_cases": 14,
+      "added_cleanup_cases": 4
+    }
+  ],
+  "merge_contract": "Apply the exact ordered edits to the research locator candidate only when each before anchor appears once; all locator __init__/window/visible_windows bytes remain owned by that separate delta. Append the cleanup suffix after the unchanged baseline or after the independent locator suffix.",
+  "safeguards": {
+    "all_existing_require_heads_preserved": 70,
+    "all_deadlines_unchanged": true,
+    "native_dialogs_and_backend_unchanged": true,
+    "no_synthetic_key_or_consent_bypass": true,
+    "deepest_modal_close_only": true,
+    "next_parent_after_selected_destroy_event": true,
+    "busy_veto_preserved": true,
+    "failure_fallback_never_exits_an_active_owned_modal": true
+  },
+  "diagnostics": {
+    "phase_action_trace": "RES05_NATIVE_UI_TRACE",
+    "flushed": true,
+    "faulthandler_seconds": 120,
+    "repeat": true,
+    "output": "owned sys.stderr",
+    "cancel": "finally on all ordinary returns, including failure",
+    "hard_parent_timeout_seconds": 2460
+  },
+  "references": [
+    "https://docs.python.org/3.11/library/faulthandler.html#faulthandler.dump_traceback_later",
+    "https://docs.wxpython.org/wx.WindowDestroyEvent.html"
+  ],
+  "validation": {
+    "source_reverse": "PASS",
+    "test_old_prefix": "PASS",
+    "python_compile": "NOT_RUN",
+    "corrected_portable_cases": "NOT_RUN",
+    "corrected_native_ui": "NOT_RUN"
+  },
+  "repository_refs_changed": false,
+  "ci_runs_started": false
+}
