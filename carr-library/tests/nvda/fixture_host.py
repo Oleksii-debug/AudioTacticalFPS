@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import struct
 import traceback
 
 
@@ -20,6 +21,44 @@ def atomic_json(path, value):
     os.replace(pending, path)
 
 
+def runtime_identity():
+    if sys.platform != "win32" or not sys.flags.isolated:
+        raise RuntimeError("The installed fixture requires isolated native Windows Python")
+    selected = Path(os.environ["RESONANCE_NVDA_APP_PYTHON"]).resolve()
+    base = Path(os.environ["RESONANCE_NVDA_APP_BASE_PYTHON"]).resolve()
+    value = {
+        "pid": os.getpid(), "executable": str(Path(sys.executable).resolve()),
+        "base_executable": str(Path(sys._base_executable).resolve()),
+        "prefix": str(Path(sys.prefix).resolve()), "base_prefix": str(Path(sys.base_prefix).resolve()),
+        "isolated": bool(sys.flags.isolated), "version": list(sys.version_info[:2]),
+        "pointer_bits": struct.calcsize("P") * 8, "implementation": sys.implementation.name,
+        "python": sys.version,
+    }
+    expected = {"executable": selected, "base_executable": base,
+                "prefix": selected.parent.parent, "base_prefix": base.parent}
+    if selected == base or any(Path(value[key]) != path for key, path in expected.items()):
+        raise AssertionError("The native fixture does not use the selected application venv and base")
+    if value["version"] != [3, 11] or value["pointer_bits"] != 64 or value["implementation"] != "cpython":
+        raise AssertionError("The native fixture requires x64 CPython 3.11")
+    return value
+
+
+def installed_origins(project, site_packages):
+    origins = {}
+    for name in ("carr_library.ui.literature_matrix", "carr_library.ui.studio_dialog_language"):
+        module = importlib.import_module(name)
+        origin = Path(module.__file__).resolve()
+        source = project / "src" / Path(*name.split(".")).with_suffix(".py")
+        if (origin.is_relative_to(project) or not origin.is_relative_to(site_packages)
+                or origin.read_bytes() != source.read_bytes()):
+            raise AssertionError("Installed module does not match the selected venv and exact checkout: " + name)
+        origins[name] = {
+            "origin": str(origin), "sha256": hashlib.sha256(origin.read_bytes()).hexdigest(),
+            "matched_checkout": True, "outside_checkout": True, "inside_selected_environment": True,
+        }
+    return origins
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
@@ -27,21 +66,18 @@ def main():
     parser.add_argument("--stop", type=Path, required=True)
     parser.add_argument("--language", choices=("en", "uk"), required=True)
     parser.add_argument("--nonce", required=True)
+    parser.add_argument("--runtime-preflight", action="store_true")
     options = parser.parse_args()
-    if sys.platform != "win32" or not sys.flags.isolated:
-        raise RuntimeError("The installed fixture requires isolated native Windows Python")
+    runtime = runtime_identity()
     project = options.project.resolve()
-    origins = {}
-    for name in ("carr_library.ui.literature_matrix", "carr_library.ui.studio_dialog_language"):
-        module = importlib.import_module(name)
-        origin = Path(module.__file__).resolve()
-        source = project / "src" / Path(*name.split(".")).with_suffix(".py")
-        if origin.is_relative_to(project) or origin.read_bytes() != source.read_bytes():
-            raise AssertionError("Installed module does not match the exact checkout: " + name)
-        origins[name] = {
-            "origin": str(origin), "sha256": hashlib.sha256(origin.read_bytes()).hexdigest(),
-            "matched_checkout": True, "outside_checkout": True,
-        }
+    site_packages = Path(runtime["prefix"]) / "Lib/site-packages"
+    origins = installed_origins(project, site_packages)
+    if options.runtime_preflight:
+        atomic_json(options.state, {
+            "schema": "resonance-nvda-runtime/1", "phase": "runtime_preflight",
+            **runtime, "installed_origins": origins,
+        })
+        return 0
     fixture_path = project / "tests/ui/probe_literature_matrix_providers.py"
     spec = importlib.util.spec_from_file_location("resonance_existing_matrix_fixture", fixture_path)
     fixture_module = importlib.util.module_from_spec(spec)
@@ -58,9 +94,9 @@ def main():
     frame.Show()
     owner.SetFocus()
     state = {
-        "schema": "resonance-nvda-fixture/1", "pid": os.getpid(),
+        "schema": "resonance-nvda-fixture/1", **runtime,
         "language": options.language, "phase": "starting",
-        "installed_origins": origins, "wx_version": wx.version(), "python": sys.version,
+        "installed_origins": origins, "wx_version": wx.version(),
         "fixture_sha256": hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
         "owner_name": owner_name, "frame_hwnd": int(frame.GetHandle()),
         "owner_hwnd": int(owner.GetHandle()),

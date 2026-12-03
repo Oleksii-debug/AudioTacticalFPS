@@ -1,0 +1,592 @@
+{
+  "schema": 1,
+  "kind": "source-input-equivalence",
+  "status": "VERIFIED_SOURCE_COMPARISON_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline": {
+    "commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
+    "tree": "1e6072f699d91a4d6f1d8536b9d0863c85fb934b"
+  },
+  "consumer": {
+    "commit": "fdd784200817026b7d0edf12e06b7052e2b66e19",
+    "tree": "cf6cb936fc7f73e5620ee71d342c819678cf634f",
+    "owner_run": 47030416148,
+    "owner_job": 143993599544,
+    "actual_installation_qualification": "SEPARATE_RECEIPT_REQUIRED"
+  },
+  "method": {
+    "git_api": "Complete recursive Git trees, compared every path by mode, type and object ID; independently checked GitHub commit comparison.",
+    "before_entries": 3176,
+    "after_entries": 3176,
+    "before_truncated": false,
+    "after_truncated": false,
+    "total_blob_paths": 3047,
+    "identical_blob_paths": 3044,
+    "changed_blob_paths": 3,
+    "added_blob_paths": 0,
+    "removed_blob_paths": 0,
+    "compare_status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1
+  },
+  "changes": [
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "7eeb13fd4c3354479f8915e84b5b9d5765103d82"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "0989c9781f4b6a4295315e9a735bca75d0f4f99b"
+      }
+    },
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "a6b854e41984ce35964966f3df9e2fd415959026"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "002a832fdc47682172e58e57946c90c92c003342"
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_delivery_assembly.py",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "192bd4cc226acc8d8c2d671c734c8e35bf38fcce"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "fce025e9d20931fcfaf4b025ece4ebfb8b7147be"
+      }
+    }
+  ],
+  "unchanged_scopes": {
+    "application_runtime": {
+      "prefix": "carr-library/src/",
+      "excluded_paths": [],
+      "identical_file_count": 507,
+      "all_modes_types_blob_ids_identical": true,
+      "unchanged_git_tree": "d83624bce3e993e4ae4142821b3104134d0db059"
+    },
+    "packaging_except_assembler": {
+      "prefix": "carr-library/packaging/",
+      "excluded_paths": [
+        "carr-library/packaging/assemble_owner_delivery.py"
+      ],
+      "identical_file_count": 93,
+      "all_modes_types_blob_ids_identical": true,
+      "files": [
+        {
+          "path": "carr-library/packaging/add_native_runtime.py",
+          "mode": "100644",
+          "git_blob": "15d70e317bebe111c136910f091cbc2d02eeee2b"
+        },
+        {
+          "path": "carr-library/packaging/audio-runtime/source-lock.json",
+          "mode": "100644",
+          "git_blob": "53ab236497ca4644713a86714317198853ac9e17"
+        },
+        {
+          "path": "carr-library/packaging/audio-test-cp311.lock",
+          "mode": "100644",
+          "git_blob": "cf5eb835249079221e1d583456f13a3d70bf6aac"
+        },
+        {
+          "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+          "mode": "100644",
+          "git_blob": "0d81f3d9aa8acc9b094852eb9f93f2553bd9f28c"
+        },
+        {
+          "path": "carr-library/packaging/build_windows_bundle.py",
+          "mode": "100644",
+          "git_blob": "97e80f0b2b708543ef25925e661a52812be3c11f"
+        },
+        {
+          "path": "carr-library/packaging/CheckInstallation.cmd",
+          "mode": "100644",
+          "git_blob": "740b75ba4edf930b7d7351f3df3148beb22aa9d1"
+        },
+        {
+          "path": "carr-library/packaging/CI_ENTRYPOINT.md",
+          "mode": "100644",
+          "git_blob": "8b5a30c63df62426348ab4b3c2fa289304e8950d"
+        },
+        {
+          "path": "carr-library/packaging/create_delivery.py",
+          "mode": "100644",
+          "git_blob": "5d03303253b02aa0bdc5809ea290814b44a03bb7"
+        },
+        {
+          "path": "carr-library/packaging/daisy-validation-schemas.json",
+          "mode": "100644",
+          "git_blob": "b065cb7ede672ab7518dc78e16935da1e29cef52"
+        },
+        {
+          "path": "carr-library/packaging/EPUB_XML_RUNTIME.md",
+          "mode": "100644",
+          "git_blob": "628f560a2974771add6f867b7dffba09f6421c96"
+        },
+        {
+          "path": "carr-library/packaging/epubcheck.json",
+          "mode": "100644",
+          "git_blob": "2c735b1bcdfb4710d41bec17eee8227e3b139279"
+        },
+        {
+          "path": "carr-library/packaging/install_windows.py",
+          "mode": "100644",
+          "git_blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8"
+        },
+        {
+          "path": "carr-library/packaging/Install.cmd",
+          "mode": "100644",
+          "git_blob": "0c87f92648c72138d5ffce17a14224f71924c4af"
+        },
+        {
+          "path": "carr-library/packaging/LICENSES.md",
+          "mode": "100644",
+          "git_blob": "24ff019c9a45887107d1b03604d4699cdc077651"
+        },
+        {
+          "path": "carr-library/packaging/local-install-helper.lock.json",
+          "mode": "100644",
+          "git_blob": "dccc22eccf88b9fe3946c3d00424df39562af77f"
+        },
+        {
+          "path": "carr-library/packaging/MODEL_BUNDLE.md",
+          "mode": "100644",
+          "git_blob": "91e659e65c458f003069f00ad349030cecd321dc"
+        },
+        {
+          "path": "carr-library/packaging/model_bundle.py",
+          "mode": "100644",
+          "git_blob": "9108bcd44fd3ebedec4d288bd6927b0cb4caab0a"
+        },
+        {
+          "path": "carr-library/packaging/MODEL_LICENSE.txt",
+          "mode": "100644",
+          "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+        },
+        {
+          "path": "carr-library/packaging/NATIVE_RUNTIME.md",
+          "mode": "100644",
+          "git_blob": "57d8cbf36d9fe393547f6bfd026da15ecc80c54b"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/build_launcher.py",
+          "mode": "100644",
+          "git_blob": "beb1c95f9ec999be261bda1c38593a4f849525d0"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/build_msvc.ps1",
+          "mode": "100644",
+          "git_blob": "5e4cb7103b78797fd46c1b0092b3b1c2d71b351d"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/launcher_core.h",
+          "mode": "100644",
+          "git_blob": "456ff2695b5b5749290e054d1f8031e483999374"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/launcher.c",
+          "mode": "100644",
+          "git_blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/launcher.manifest",
+          "mode": "100644",
+          "git_blob": "cfaea634d9705ae75f23b9423350e051cce7b732"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/launcher.rc",
+          "mode": "100644",
+          "git_blob": "7cf42ebb63320940ad33bda24747a292bd67ed63"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/probe_installed_windows.py",
+          "mode": "100644",
+          "git_blob": "5f34976bad8376469decfc5cfc5a00c5f13eec9e"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/probe_pe.py",
+          "mode": "100644",
+          "git_blob": "ca389c5a6289b7ad0e6e76c0f3330d6099402a8e"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/probe_windows.py",
+          "mode": "100644",
+          "git_blob": "8c27c4d79a411a5c550e114d8978e0d08746ee76"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/README.md",
+          "mode": "100644",
+          "git_blob": "070b7167e70a7d2d5b54ad97e84dc3441d3f394c"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/test_launcher_core.c",
+          "mode": "100644",
+          "git_blob": "ad1da0c1511ec18b9a22cf9386062d0c5ecd3447"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/toolchain.lock.json",
+          "mode": "100644",
+          "git_blob": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/windows_child_probe.c",
+          "mode": "100644",
+          "git_blob": "0cd3039053be35eb3e9f76960eccc7557d73e46d"
+        },
+        {
+          "path": "carr-library/packaging/native-launcher/windows_ci_steps.yml",
+          "mode": "100644",
+          "git_blob": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a"
+        },
+        {
+          "path": "carr-library/packaging/native-runtime/pe-compatibility.json",
+          "mode": "100644",
+          "git_blob": "62ba1121ae932c7fb7b24e0f853bf3f15dfa7f32"
+        },
+        {
+          "path": "carr-library/packaging/native-runtime/README.txt",
+          "mode": "100644",
+          "git_blob": "3c1a278382b212452c98d6faf80b1eddaff15800"
+        },
+        {
+          "path": "carr-library/packaging/native-runtime/source-lock.json",
+          "mode": "100644",
+          "git_blob": "f6452ed7bd1c13da81b04835edf546038e4ee1b6"
+        },
+        {
+          "path": "carr-library/packaging/OCR_RUNTIME.md",
+          "mode": "100644",
+          "git_blob": "e52378dda491e86cb413e72cff33584998cf8c63"
+        },
+        {
+          "path": "carr-library/packaging/offline_pdf_smoke.py",
+          "mode": "100644",
+          "git_blob": "58d007760e9ae99deea02ddd59efcb11ac74e8e6"
+        },
+        {
+          "path": "carr-library/packaging/prepare_ffmpeg_runtime.py",
+          "mode": "100644",
+          "git_blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8"
+        },
+        {
+          "path": "carr-library/packaging/prepare_native_runtime.py",
+          "mode": "100644",
+          "git_blob": "535b8c03046e3b803cb2411cb47fb4c80d7421c2"
+        },
+        {
+          "path": "carr-library/packaging/prepare_windows_ocr.py",
+          "mode": "100644",
+          "git_blob": "f663d828e8c17fcfe622bef53d9b1c579b2541b3"
+        },
+        {
+          "path": "carr-library/packaging/README.md",
+          "mode": "100644",
+          "git_blob": "2491be3f56c39f776d3df05e6e7c290129b55a16"
+        },
+        {
+          "path": "carr-library/packaging/requirements-layout.lock",
+          "mode": "100644",
+          "git_blob": "c9ba480fbc078edfc4a8d896e101b91433b44901"
+        },
+        {
+          "path": "carr-library/packaging/requirements-pdf-smoke.lock",
+          "mode": "100644",
+          "git_blob": "53685172b2ea62d619a6c669fb65fb30615c6568"
+        },
+        {
+          "path": "carr-library/packaging/res10_private_package.py",
+          "mode": "100644",
+          "git_blob": "73bfbf5f6501fbd5ff3d598c13cc6e1059af82bd"
+        },
+        {
+          "path": "carr-library/packaging/ResearchLibrary.cmd",
+          "mode": "100644",
+          "git_blob": "8237cff7bee47d0aafea270700ce145b66d7f849"
+        },
+        {
+          "path": "carr-library/packaging/RUNTIME_LAYOUT.md",
+          "mode": "100644",
+          "git_blob": "d1d7303d3d0e72c2b62a5cb2ae42a71b147aabaa"
+        },
+        {
+          "path": "carr-library/packaging/runtime_layout.py",
+          "mode": "100644",
+          "git_blob": "0310bfcdb5d0ff29daad750887d285962b9a3469"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.bzip2.txt",
+          "mode": "100644",
+          "git_blob": "cf96e1cb95cfcee7d762ba176bc5a953060e7003"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.cpython.txt",
+          "mode": "100644",
+          "git_blob": "2308494de96a4a483e9aa7e9e1eb8dddb03f099d"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.libffi.txt",
+          "mode": "100644",
+          "git_blob": "ad3c09a2dc506f8cdd6ef35cc11daa276c8d662c"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.liblzma.txt",
+          "mode": "100644",
+          "git_blob": "71bace856d56870590508924bea22e7c361ebb6b"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.libuuid.txt",
+          "mode": "100644",
+          "git_blob": "77dfae44b7606110a5535148c924f140c9e21086"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.openssl-3.txt",
+          "mode": "100644",
+          "git_blob": "3e705150955c622ca1e9d2c71a9c3dfe2c830fcb"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.sqlite.txt",
+          "mode": "100644",
+          "git_blob": "f43ea61f9d596168ad892459091c8377dc4e2892"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.tcl.txt",
+          "mode": "100644",
+          "git_blob": "393489a07af7eccf240029f62ce513e6fdc1e96e"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/LICENSE.tix.txt",
+          "mode": "100644",
+          "git_blob": "e9d1a6164d3d76c4c16637a8ecb50e13ca6745b6"
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices/SOURCES.json",
+          "mode": "100644",
+          "git_blob": "145181f42f418ebb70624de52407ac85401e0756"
+        },
+        {
+          "path": "carr-library/packaging/setup_local_audio.py",
+          "mode": "100644",
+          "git_blob": "fe47eeaf6a6a0809edc5485a3d872943d18c87cf"
+        },
+        {
+          "path": "carr-library/packaging/setup_local_install.py",
+          "mode": "100644",
+          "git_blob": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3"
+        },
+        {
+          "path": "carr-library/packaging/SetupLocalAudio.cmd",
+          "mode": "100644",
+          "git_blob": "95276c45e65191c6a5ccef371959bbe6fa6a2ba7"
+        },
+        {
+          "path": "carr-library/packaging/SetupOnThisPC.cmd",
+          "mode": "100644",
+          "git_blob": "54d56ab611d78b3c24c6380f2b77b8c34256fd61"
+        },
+        {
+          "path": "carr-library/packaging/source_wheel.py",
+          "mode": "100644",
+          "git_blob": "478de248451d59a44b35784eb808fb2974f0af67"
+        },
+        {
+          "path": "carr-library/packaging/spellcheck-sbom.json",
+          "mode": "100644",
+          "git_blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c"
+        },
+        {
+          "path": "carr-library/packaging/spellcheck.lock",
+          "mode": "100644",
+          "git_blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93"
+        },
+        {
+          "path": "carr-library/packaging/trusted-client-dependencies.json",
+          "mode": "100644",
+          "git_blob": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7"
+        },
+        {
+          "path": "carr-library/packaging/trusted-client.lock",
+          "mode": "100644",
+          "git_blob": "6c4b48ac09572dc259d62d0d801057ab47c04583"
+        },
+        {
+          "path": "carr-library/packaging/uv_sbom_smoke.py",
+          "mode": "100644",
+          "git_blob": "8077ada90c40d9cc4246eb3a293990f983c95e88"
+        },
+        {
+          "path": "carr-library/packaging/UV_SBOM.md",
+          "mode": "100644",
+          "git_blob": "4764c811c96d8b0f4892d92584b6e9d15015d792"
+        },
+        {
+          "path": "carr-library/packaging/wheel-notices/flatbuffers-LICENSE.txt",
+          "mode": "100644",
+          "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+        },
+        {
+          "path": "carr-library/packaging/wheel-notices/loguru-LICENSE.txt",
+          "mode": "100644",
+          "git_blob": "5285f420ff222526f9afa7acf507362367132f9c"
+        },
+        {
+          "path": "carr-library/packaging/wheel-notices/SOURCES.json",
+          "mode": "100644",
+          "git_blob": "2319eb12c065ee1631ac279ea4e51c1fb99e0b2b"
+        },
+        {
+          "path": "carr-library/packaging/wheel-notices/tokenizers-LICENSE.txt",
+          "mode": "100644",
+          "git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/build_setup.py",
+          "mode": "100644",
+          "git_blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/create_update_target.py",
+          "mode": "100644",
+          "git_blob": "a8a706b177e0013578612ce97c74e21f485c6cd5"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/maintenance.py",
+          "mode": "100644",
+          "git_blob": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/prepare_inno.ps1",
+          "mode": "100644",
+          "git_blob": "8222437089386c87599299d45bf4ea2ce84f2db9"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/README.md",
+          "mode": "100644",
+          "git_blob": "ecc11775260bfd7ea81715fa5025a78e6b291d4e"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/setup.iss.in",
+          "mode": "100644",
+          "git_blob": "4b8ad93718e4e04e088478648247552ca1969ac8"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/toolchain.lock.json",
+          "mode": "100644",
+          "git_blob": "5092ad9c032b5b497f00b841295263a997534f9c"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/windows_ci_steps.yml",
+          "mode": "100644",
+          "git_blob": "8cea4156701529e227e8fb2d48189e4b3e648751"
+        },
+        {
+          "path": "carr-library/packaging/WINDOWS_WHEELHOUSE.md",
+          "mode": "100644",
+          "git_blob": "750c7fef53dcfe884f303c1dd974cf208d540ba5"
+        },
+        {
+          "path": "carr-library/packaging/windows_wheelhouse.py",
+          "mode": "100644",
+          "git_blob": "86a8ea2b4a4d533d6e454f4477b7c75665292985"
+        },
+        {
+          "path": "carr-library/packaging/windows-cp311.lock",
+          "mode": "100644",
+          "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+        },
+        {
+          "path": "carr-library/packaging/windows-ocr.lock.json",
+          "mode": "100644",
+          "git_blob": "7311c6bed03dea727f63cd369d95be44a8bb93e3"
+        },
+        {
+          "path": "carr-library/packaging/windows-python.json",
+          "mode": "100644",
+          "git_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+        },
+        {
+          "path": "carr-library/packaging/windows-roots.in",
+          "mode": "100644",
+          "git_blob": "4624cc89fc3794f342a269c96608beaacec7718a"
+        },
+        {
+          "path": "carr-library/packaging/windows-sbom.cdx.json",
+          "mode": "100644",
+          "git_blob": "9999ae35146cc13ffc070e9407829e795eb4df5f"
+        },
+        {
+          "path": "carr-library/packaging/windows-semantic-cp311.lock",
+          "mode": "100644",
+          "git_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e"
+        },
+        {
+          "path": "carr-library/packaging/windows-semantic-roots.in",
+          "mode": "100644",
+          "git_blob": "2337475f04779ef026792ca43f3d605ec4987455"
+        },
+        {
+          "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+          "mode": "100644",
+          "git_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415"
+        },
+        {
+          "path": "carr-library/packaging/windows-sync-cp311.lock",
+          "mode": "100644",
+          "git_blob": "cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3"
+        },
+        {
+          "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+          "mode": "100644",
+          "git_blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a"
+        }
+      ]
+    },
+    "first_party_scripts": {
+      "prefix": "carr-library/scripts/",
+      "excluded_paths": [],
+      "identical_file_count": 137,
+      "all_modes_types_blob_ids_identical": true,
+      "unchanged_git_tree": "6b5fa203d5fcd24c87ca96eed6d41df3bad6bed0"
+    },
+    "native_launcher_inputs": {
+      "prefix": "carr-library/packaging/native-launcher/",
+      "excluded_paths": [],
+      "identical_file_count": 14,
+      "all_modes_types_blob_ids_identical": true,
+      "unchanged_git_tree": "862697ee5102e1d0c2801aaa939fb9d2157b3385"
+    },
+    "windows_installer_inputs": {
+      "prefix": "carr-library/packaging/windows_installer/",
+      "excluded_paths": [],
+      "identical_file_count": 8,
+      "all_modes_types_blob_ids_identical": true,
+      "unchanged_git_tree": "38736f39a258cffb4c148e0f19ad56b93cd844a1"
+    }
+  },
+  "interpretation": {
+    "application_sources": "All application runtime, sealed helper, dependency/model-lock, native C and installer input files are byte-identical by Git blob and mode to the 8eb baseline. Only the listed assembler, its tests and owner workflow differ.",
+    "assembler_change": "Reject raw ZIP original names changed by ZipInfo normalization before creating the compiler extraction output. Pinned compiler size/hash and remaining member preflight are retained.",
+    "qualification_change": "The fixture writes real backslash/NUL headers on Windows and isolates subtest outputs. The same owner workflow uploads the original complete ZIP directly and requires the artifact digest to equal its producer report.",
+    "generated_provenance": "Application source provenance, bundle manifests and compiled source identifiers are generated for fdd. This record does not claim identical whole-wheel, native EXE, bundle, ZIP or installation bytes between commits.",
+    "existing_results": "Existing 8eb results can support unchanged source scopes; this comparison does not re-label their tested commit or substitute for an actual fdd owner installation result. Any qualification-only branch requires its own separate source-equivalence proof.",
+    "delivery": "The eventual fdd owner qualification and direct-delivery artifact receipt must remain separate from this static comparison. No native execution or successful consumer delivery is claimed here."
+  },
+  "sources": {
+    "baseline_tree_api": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/trees/1e6072f699d91a4d6f1d8536b9d0863c85fb934b?recursive=1",
+    "consumer_tree_api": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/trees/cf6cb936fc7f73e5620ee71d342c819678cf634f?recursive=1",
+    "complete_compare": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8eb65f83edd42ae9c936fe68f6f5b449d886fe1c...fdd784200817026b7d0edf12e06b7052e2b66e19"
+  }
+}

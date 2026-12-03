@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "kind": "consumer-installation-guide-correction",
+  "status": "VERIFIED_SOURCE_COMPARISON_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent": {
+    "commit": "fdd784200817026b7d0edf12e06b7052e2b66e19",
+    "tree": "cf6cb936fc7f73e5620ee71d342c819678cf634f"
+  },
+  "consumer": {
+    "commit": "906e8458c07864a9ba197465876b6aaec33cde27",
+    "tree": "06f40d9048abf2f30cffcf30b399dca547358fa7"
+  },
+  "method": {
+    "complete_recursive_trees": true,
+    "entries_each": 3176,
+    "blob_paths": 3047,
+    "unchanged_blob_paths": 3043,
+    "changed_blob_paths": 4
+  },
+  "changes": [
+    {
+      "path": "carr-library/README.md",
+      "before": "24d3b554b9a3c6646e239b70af42364165769569",
+      "after": "2261ffe4f71f65a5ed7490ee87885946fe135232"
+    },
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "before": "721e5c01a5b7d07aba6eb42423b229580d70de55",
+      "after": "03ac845e210e0b478bef8fc2fc635a8dc45afd56"
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "before": "fa7acbf63e0218a84120b2c36d64041efbdf7ab1",
+      "after": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481"
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "before": "51a0e0048ef0eec4a11cc3990d9b289d86ad4a66",
+      "after": "241dac88715ee332db916de78292f224caa064f6"
+    }
+  ],
+  "unchanged_scopes": [
+    {
+      "path": "carr-library/src",
+      "git_tree": "d83624bce3e993e4ae4142821b3104134d0db059",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/packaging",
+      "git_tree": "cc377824e543bae618ea534e84a73997c51a43a6",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/scripts",
+      "git_tree": "6b5fa203d5fcd24c87ca96eed6d41df3bad6bed0",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests",
+      "git_tree": "82626fd779b958b28ee8572386f0af29bd287f0f",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows",
+      "git_tree": "91e284d6239da93abef02f922db042688a414561",
+      "unchanged": true
+    }
+  ],
+  "shipped_guide_mapping": {
+    "carr-library/docs/RUNNING.md": "README.txt",
+    "carr-library/docs/START_UK.txt": "START_UK.txt",
+    "carr-library/docs/START_V3_UK.txt": "START_V3_UK.txt"
+  },
+  "reason": "Primary sealed guides instructed fresh transferable-archive recipients to call Install.cmd directly, although this profile needs owner-local runtime preparation first. Corrected guides consistently select SetupOnThisPC.cmd, one YES with initial network access, then the reported new installation's launcher. Already locally prepared offline and wheel-only routes remain separate; normal automatic audio differs from standalone manual setup.",
+  "review": {
+    "root": "ACCEPT source comparison and guide flow",
+    "independent_readiness": "ACCEPT exact four-file comparison and guides; no runtime execution claim"
+  },
+  "limits": [
+    "This document is not an owner installation result.",
+    "Runtime source, all packaging and test code, dependency/model locks and workflow files are unchanged from fdd.",
+    "Generated source identity, first-party wheel metadata, sealed documentation, bundle manifest, EXE and ZIP bytes must be bound to 906 separately; whole-artifact byte identity is not claimed.",
+    "The existing owner workflow must execute on 906 before this consumer archive is accepted."
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "status": "SOURCE_EQUIVALENCE_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "production_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
+  "production_tree": "1e6072f699d91a4d6f1d8536b9d0863c85fb934b",
+  "qualification_commit": "5ec490b4bfec6f12d60c503eb69a3d36a85cbe58",
+  "qualification_tree": "051b78a65925024699b5ae0e26e2345efcad6233",
+  "qualification_branch": "resonance/full-qualification-20261203",
+  "direct_parent_verified": true,
+  "complete_recursive_trees": true,
+  "base_tree_truncated": false,
+  "qualification_tree_truncated": false,
+  "base_leaf_entries": 3047,
+  "qualification_leaf_entries": 3047,
+  "unchanged_leaf_entries": 3043,
+  "changed_leaf_entries": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": {
+        "sha": "f8ca151f9ec68e75ac7c08b24218caf5a0b75c28",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "after": {
+        "sha": "df54f6d1e5d8876fcbd8914e03c5e1351c2dd20c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "carr-library/scripts/windows_academic_smoke.py",
+      "before": {
+        "sha": "5c15a13059193578a785ab977918a90626d1b5e0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "after": {
+        "sha": "cb091e8dce8b38b314a63791e2759e99c13a8c92",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "carr-library/tests/nvda/ResonanceNvda.py",
+      "before": {
+        "sha": "8937857214c1e85782a3f6414b6ea4e1d177a115",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "after": {
+        "sha": "3cf1eb11a30ef8485f0104cb5dec053321385352",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+      "before": {
+        "sha": "2320a16afc0fed1c75d0bf16c1268c112d30f883",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "after": {
+        "sha": "7d9fe51ead98459e20fbf661d0c077ac5efb3b16",
+        "mode": "100644",
+        "type": "blob"
+      }
+    }
+  ],
+  "unchanged_inputs": [
+    {
+      "path": "carr-library/src",
+      "type": "tree",
+      "sha": "d83624bce3e993e4ae4142821b3104134d0db059",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/packaging",
+      "type": "tree",
+      "sha": "c15f1331ed3311c2b4bdb26fdf605bd65113d310",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/docs",
+      "type": "tree",
+      "sha": "3bb06407c95be11c8faa82b688157c2941c0afa0",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "type": "blob",
+      "sha": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr.py",
+      "type": "blob",
+      "sha": "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/scripts/supplied_asr_v43_bridge.py",
+      "type": "blob",
+      "sha": "c874820df429274e8433d67e549ff46bd82aac4d",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/res13-nvda-qualification.yml",
+      "type": "blob",
+      "sha": "163eeab4034f23b27f4a4a632e29fbc58e626491",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "type": "blob",
+      "sha": "7eeb13fd4c3354479f8915e84b5b9d5765103d82",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/bootstrap",
+      "type": "tree",
+      "sha": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "unchanged": true
+    }
+  ],
+  "workflow": {
+    "base_blob": "f8ca151f9ec68e75ac7c08b24218caf5a0b75c28",
+    "qualification_blob": "df54f6d1e5d8876fcbd8914e03c5e1351c2dd20c",
+    "only_change": "Append exact resonance/full-qualification-20261203 branch to existing push branches array",
+    "jobs_entire_section_byte_identical": true,
+    "jobs": [
+      "integrated-desktop",
+      "keyboard-native",
+      "portable-shared-contracts"
+    ],
+    "preserved_assertions": true,
+    "no_nvda_trigger": true,
+    "no_owner_install_trigger": true,
+    "build_source_identity": "Unchanged workflow records actual git rev-parse HEAD and passes that commit to the bundle builder; qualification builds identify 5ec490b4bfec6f12d60c503eb69a3d36a85cbe58, not a substituted 8eb identity."
+  },
+  "native_execution": "NOT_RUN",
+  "local_execution": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+  "independent_review": {
+    "status": "ACCEPT",
+    "agent": "/root/catalog_convergence",
+    "scope": "Independent exact candidate/parent and both complete recursive trees; all four changed blobs, 3,043 unchanged leaves, and complete workflow jobs section checked before branch publication. No execution claimed."
+  },
+  "scope": "QA-only source qualification. No production ref update. No private assets or runtime uploads added."
+}
