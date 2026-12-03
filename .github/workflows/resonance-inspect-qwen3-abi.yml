@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15777509981
-          EXPECTED_SIZE = 106744
-          EXPECTED_SHA = "7d6e146eefc32bc329f3041d1d06ed2789fcf8ccbaedbf3de6073830993d69f3"
-          SOURCE = "24c84d9b39a6244ad9d244a8ec87c64229a17eb0"
+          ARTIFACT_ID = 15779828686
+          EXPECTED_SIZE = 1737213
+          EXPECTED_SHA = "0ac5d015cfae0d71ee9b67a0c5d5fa43aeb99cfa20c8495a2685a045bd68dcb9"
+          SOURCE = "a824edd58e529f0bb11ab44ea56f3d2b0854f2f3"
           
           def require(value, message):
               if not value:
@@ -102,14 +102,14 @@ jobs:
                           and ".." not in name.parts and "\\" not in entry.filename
                           and not entry.flag_bits & 1
                           and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
-                          and 0 <= entry.file_size <= 8 * 1024**2,
+                          and 0 <= entry.file_size <= 32 * 1024**2,
                           "Unexpected original archive member.")
                   if entry.is_dir():
                       continue
                   data = archive.read(entry)
                   require(len(data) == entry.file_size, "Truncated evidence member.")
                   files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-                  if name.suffix in (".json", ".txt", ".log"):
+                  if name.suffix in (".json", ".txt", ".log") and name.name != "abi-child.json":
                       value = data.decode("utf-8-sig")
                       require(len(data) <= 8 * 1024**2,
                               "The selected original Qwen3 ABI report exceeds its read-only output bound.")
@@ -117,14 +117,15 @@ jobs:
               require(sum(len(value.encode("utf-8")) for value in retained.values()) <= 16 * 1024**2,
                       "Selected original Qwen3 ABI evidence exceeds its output bound.")
               require(len(files) == 5, "The complete original Qwen3 ABI inventory differs.")
-              required = ("abi-owner.json", "abi-child.json", "abi.log")
+              require("abi-child.json" in files, "The original full child receipt is missing.")
+              required = ("abi-owner.json", "abi.log")
               for suffix in required:
                   matches = [name for name in retained if name == suffix or name.endswith("/" + suffix)]
                   require(len(matches) == 1, "An exact original Qwen3 ABI member is missing or ambiguous.")
               print("QWEN3_ABI_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47214387149,
+                  "original_qualification_commit": SOURCE, "original_run": 47216119685,
                   "original_status": "FAIL", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, indent=2)
