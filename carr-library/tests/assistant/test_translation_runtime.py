@@ -265,6 +265,8 @@ def test_actual_worker_is_stopped_before_resource_lease_is_released(tmp_path, mo
     def capture(*args, **kwargs):
         assert active == [True]
         assert not any(key.upper() == 'HIP_PATH' for key in kwargs['env'])
+        assert '--ready-token-stdin' in args[0] and '--ready-token' not in args[0]
+        assert kwargs['stdin_file'].readable()
         process = start(*args, **kwargs)
         processes.append(process)
         return process

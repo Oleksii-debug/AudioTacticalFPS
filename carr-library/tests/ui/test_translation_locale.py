@@ -231,3 +231,144 @@ def test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui(open
         assert view.find('Перегляд, перелік мов і стан оплати').value == diagnostic
         assert not view.frame.jobs and not view.questions
     open_workspace('uk', inspect)
+
+
+@pytest.fixture
+def local_setup(monkeypatch, tmp_path):
+    from carr_library.assistant import translation_setup
+    candidate = N(library=tmp_path, output=tmp_path.parent / ('runtime-' + tmp_path.name),
+                  notice='Exact retained model README {braces} & license notice.')
+    calls = []
+    monkeypatch.setattr(translation_setup, 'available', lambda: True)
+    def review(library, *, cancelled):
+        assert library == candidate.library and not cancelled()
+        calls.append(('review', library))
+        return candidate
+    monkeypatch.setattr(translation_setup, 'review', review)
+    monkeypatch.setattr(translation_setup, 'prepare',
+                        lambda *a, **k: pytest.fail('unapproved preparation'))
+    return N(module=translation_setup, candidate=candidate, calls=calls)
+
+
+def test_local_setup_decline_preserves_source_and_never_prepares(open_workspace, local_setup):
+    def inspect(view):
+        view.click('Install local translation...')
+        view.drain()
+        assert len(local_setup.calls) == 1 and len(view.questions) == 1
+        question = view.questions[0]
+        assert local_setup.candidate.notice in question[0]
+        assert str(local_setup.candidate.library) in question[0]
+        assert str(local_setup.candidate.output) in question[0]
+        assert question[2] & view.wx.NO_DEFAULT
+        assert view.find('Selected text; originals remain unchanged').value == SOURCE
+        assert not view.service.calls
+    open_workspace('en', inspect, approve=lambda *a: False)
+
+
+def test_local_setup_approved_path_defers_until_review_job_settles_and_selects_profile(
+        open_workspace, local_setup, monkeypatch):
+    from dataclasses import replace
+    def inspect(view):
+        original = view.service.profile
+        def prepare(candidate, *, consent, cancelled):
+            assert candidate is local_setup.candidate and consent is True and not cancelled()
+            assert view.frame.working
+            local_setup.calls.append(('prepare', candidate))
+            view.service.profile = replace(original, id='local-opus-' + 'a' * 32)
+            return dict(status='REGISTERED', profile_id=view.service.profile.id)
+        monkeypatch.setattr(local_setup.module, 'prepare', prepare)
+        view.click('Install local translation...')
+        assert [row[0] for row in local_setup.calls] == ['review']
+        view.drain()
+        assert [row[0] for row in local_setup.calls] == ['review', 'prepare']
+        assert view.find('Source language').choices == ['en — English', 'uk — Українська']
+        assert 'prepared and selected' in view.find('Preview, language inventory and charge status').value
+        assert view.find('Selected text; originals remain unchanged').value == SOURCE
+        assert not view.service.calls
+    open_workspace('en', inspect)
+
+
+def test_local_setup_library_switch_during_consent_never_prepares(open_workspace, local_setup):
+    shown = []
+    def inspect(view):
+        shown.append(view)
+        view.click('Install local translation...')
+        view.drain()
+        assert len(local_setup.calls) == 1
+        assert not view.service.calls
+    def approve(*args):
+        shown[0].frame.library = N(root=local_setup.candidate.library / 'changed')
+        return True
+    open_workspace('en', inspect, approve=approve)
+
+
+@pytest.mark.parametrize('change', ['library', 'close'])
+def test_local_setup_deferred_start_rechecks_current_scope(
+        open_workspace, local_setup, change):
+    def inspect(view):
+        view.click('Install local translation...')
+        if change == 'library':
+            view.frame.library = N(root=local_setup.candidate.library / 'changed')
+        else:
+            view.click('Close')
+        view.drain()
+        assert len(local_setup.calls) == 1
+    open_workspace('en', inspect)
+
+
+def test_local_setup_cancelled_review_can_retry_same_library(
+        open_workspace, local_setup, monkeypatch):
+    def inspect(view):
+        calls = []
+        def review(library, *, cancelled):
+            calls.append(library)
+            if len(calls) == 1:
+                view.click('Pause')
+                assert cancelled()
+                raise InterruptedError('Synthetic review cancellation')
+            assert not cancelled()
+            return local_setup.candidate
+        monkeypatch.setattr(local_setup.module, 'review', review)
+        view.click('Install local translation...')
+        assert view.find('Install local translation...').enabled
+        view.click('Install local translation...')
+        assert calls == [local_setup.candidate.library] * 2
+        assert len(view.questions) == 1
+    open_workspace('en', inspect, approve=lambda *a: False)
+
+
+def test_closing_active_setup_retains_published_manifest_recovery_until_settlement(
+        open_workspace, local_setup, monkeypatch):
+    def inspect(view):
+        ordinary_run = view.frame.run_job
+        pending = {}
+        def run_job(label, operation, **callbacks):
+            if label == 'Preparing local translation for this library':
+                view.frame.working = True
+                pending.update(operation=operation, **callbacks)
+                return True
+            return ordinary_run(label, operation, **callbacks)
+        view.frame.run_job = run_job
+        path = local_setup.candidate.output / 'opus-manifest.json'
+        def prepare(candidate, *, consent, cancelled):
+            assert consent and cancelled()
+            raise local_setup.module.PreparedTranslationError(path, 'f' * 64,
+                'Synthetic publication completed before cancellation')
+        monkeypatch.setattr(local_setup.module, 'prepare', prepare)
+        view.click('Install local translation...')
+        view.drain()
+        assert pending
+        view.click('Close')
+        assert not hasattr(view.dialog, 'modal_result')
+        assert 'Cancelling local translation setup' in view.find(
+            'Preview, language inventory and charge status').value
+        # A real worker may already have published before observing cancellation.
+        pending['failed'](local_setup.module.PreparedTranslationError(
+            path, 'f' * 64, 'Synthetic publication completed before cancellation'))
+        view.frame.working = False
+        assert str(path) in view.find('Preview, language inventory and charge status').value
+        assert 'f' * 64 in view.find('Preview, language inventory and charge status').value
+        assert view.find('Install local translation...').enabled
+        view.click('Close')
+        assert view.dialog.modal_result == view.wx.ID_CLOSE
+    open_workspace('en', inspect)

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Opt-in real loopback translation acceptance; synthetic input, no model installation.
 
-The endpoint must already be running. This verifies the application path, not
-server weight identity, server egress, linguistic quality, Windows or NVDA.
+The default endpoint must already be running. With --model-manifest the
+existing local registry and managed worker provide that endpoint. This probe
+retains source/receipt/export checks; linguistic quality, OS egress and NVDA
+still require independent evidence.
 """
 import argparse
 from copy import deepcopy
@@ -340,10 +342,20 @@ def verify_export_details(folder, job, parts, section_parts):
             'Structured HTML derivative changed.')
 
 
-def run(origin_url, model_label, output, *, quality_review=False):
+def run(origin_url, model_label, output, *, quality_review=False, model_manifest=None):
     origin(origin_url)
     if quality_review:
-        import res09_quality_cases as quality
+        if model_manifest is None:
+            import res09_quality_cases as quality
+        else:
+            # Installed -I mode deliberately omits the script directory.
+            # Admit only this adjacent frozen data module, never alter the
+            # application's import path to include the source checkout.
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('res09_quality_cases',
+                                                         Path(__file__).with_name('res09_quality_cases.py'))
+            quality = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(quality)
     from carr_library.assistant.models import canonical
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
     from carr_library.assistant.translation_state import job_parts
@@ -362,14 +374,31 @@ def run(origin_url, model_label, output, *, quality_review=False):
     output = output.absolute()
     output.mkdir(mode=0o700)  # Never overwrite prior evidence.
     results = []
+    registered_runtime = None
     with TemporaryDirectory(prefix='res09-runtime-probe-') as temporary:
         root = Path(temporary).resolve()
         source_app = LibraryApp(root)
         vault = NoCredentials()
         profiles = ProfileStore(root / 'api-connections.json', vault)
-        profile = profiles.save(ProviderProfile('res09-probe', 'Explicit local test', 'libretranslate-local',
-                                               origin_url, model_label, ('translation',), local=True))
-        transport = CountedTransport(DirectTransport(), profile)
+        if model_manifest is None:
+            profile = profiles.save(ProviderProfile('res09-probe', 'Explicit local test', 'libretranslate-local',
+                                                   origin_url, model_label, ('translation',), local=True))
+            transport = CountedTransport(DirectTransport(), profile)
+        else:
+            from carr_library.runtime_settings import EngineProfileStore
+            from carr_library.audio.model_manifest import LocalModelManifest
+            from carr_library.assistant import translation_runtime, translation_worker
+            engine_store = EngineProfileStore(root)
+            manifest = LocalModelManifest.load(model_manifest, engine='opus-mt')
+            before = manifest.verify(require_complete=True, require_unlinked=True)
+            registration = engine_store.register(manifest.path, expected_sha256=manifest.manifest_sha256)
+            profile = translation_runtime.provider_profile(registration, manifest)
+            require(profile.endpoint == origin_url, 'Owned manifest and selected loopback origin differ.')
+            transport = CountedTransport(translation_runtime.ManagedTranslationTransport(root), profile)
+            require(not profiles.profiles(), 'Owned setup must not create a manual API connection.')
+            registered_runtime = dict(**manifest.cache_identity(), before=before)
+            for module in (translation_runtime, translation_worker):
+                module_hashes[module.__name__] = digest(Path(module.__file__).read_bytes())
         def reopen():
             return TranslationService(root, profiles=ProfileStore(root / 'api-connections.json', vault),
                 gateway=ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault, transport=transport))
@@ -425,13 +454,20 @@ def run(origin_url, model_label, output, *, quality_review=False):
                 return (saved['receipts'], saved['pending'], service.charge_report(identity)['operations'],
                         transport.calls, transport.posts)
             # Negative controls are confined to the isolated temporary library.
-            # Changing a profile label is not a change to the actual model weights.
+            # The external path changes a profile label, not model weights.
+            # The owned path revokes the actual registered runtime instead.
             changed_label = 'RES09-negative-model' if model_label != 'RES09-negative-model' else 'RES09-other-model'
-            profiles.save(replace(profile, model=changed_label))
+            if model_manifest is None:
+                profiles.save(replace(profile, model=changed_label))
+            else:
+                engine_store.set_enabled(registration.id, False)
             try:
                 expect_rejected(lambda: service.resume(identity), snapshot, PermissionError, 'changed or was disconnected')
             finally:
-                profiles.save(profile)
+                if model_manifest is None:
+                    profiles.save(profile)
+                else:
+                    engine_store.set_enabled(registration.id, True)
             cache = json.loads(service.jobs.cache_path(profile).read_text(encoding='utf-8'))
             changed = deepcopy(cache)
             for row in changed['languages']:
@@ -470,17 +506,27 @@ def run(origin_url, model_label, output, *, quality_review=False):
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
                                 observed_response_sha256=[raw for raw, _ in transport.translation_responses[response_baseline:]],
                                 retained_sources=retained,
-                                negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
+                                negative_controls=['absent_direction',
+                                    'changed_profile_label' if model_manifest is None else 'disabled_registered_runtime',
+                                    'synthetic_changed_cached_inventory'],
                                 files=files, elapsed_seconds=round(monotonic()-started, 3)))
             if quality_file is not None:
                 results[-1]['quality_review'] = quality_file
         require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
+        if model_manifest is not None:
+            after_manifest = LocalModelManifest.load(model_manifest, engine='opus-mt',
+                                                    expected_sha256=manifest.manifest_sha256)
+            registered_runtime['after'] = after_manifest.verify(require_complete=True, require_unlinked=True)
+            require(registered_runtime['before'] == registered_runtime['after'], 'Owned runtime changed during probe.')
+            require(not profiles.profiles(), 'Owned probe created an unexpected manual API connection.')
     report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',
                   directions=results, endpoint=origin_url, model_label=model_label, module_sha256=module_hashes,
                   discovery_response_sha256=transport.discovery_responses[0][0],
                   observed_catalog_sha256=transport.discovery_responses[0][1],
                   model_identity='NOT_ATTESTED', actual_model_inference='NOT_INDEPENDENTLY_ATTESTED',
                   server_egress='NOT_RUN', linguistic_quality='NOT_RUN', rights='REVIEW_REQUIRED', nvda='NOT_RUN')
+    if registered_runtime is not None:
+        report['registered_runtime'] = registered_runtime
     with (output / 'runtime-evidence.json').open('x', encoding='utf-8') as stream:
         json.dump(report, stream, ensure_ascii=False, indent=2, allow_nan=False)
         stream.write('\n')
@@ -492,11 +538,14 @@ def main(argv=None):
     parser.add_argument('--origin', required=True, type=origin)
     parser.add_argument('--model-label', required=True, help='Operator label, NOT weight attestation.')
     parser.add_argument('--output', required=True, type=Path, help='New evidence directory; must not exist.')
+    parser.add_argument('--model-manifest', type=Path,
+                        help='Explicit prepared OPUS manifest; exercise the existing registry and owned worker.')
     parser.add_argument('--allow-loopback', action='store_true', required=True, help='Send only the embedded synthetic fixtures.')
     parser.add_argument('--quality-review', action='store_true',
                         help='Include frozen bilingual synthetic cases; emit review sheets, not a quality verdict.')
     args = parser.parse_args(argv)
-    print(json.dumps(run(args.origin, args.model_label, args.output, quality_review=args.quality_review),
+    print(json.dumps(run(args.origin, args.model_label, args.output, quality_review=args.quality_review,
+                         model_manifest=args.model_manifest),
                      ensure_ascii=False, indent=2))
     return 0
 

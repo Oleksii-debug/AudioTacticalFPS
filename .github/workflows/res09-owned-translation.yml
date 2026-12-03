@@ -73,7 +73,20 @@ jobs:
         run: |
           set -euo pipefail
           export TMPDIR="$RUNNER_TEMP"
+          python - <<'PY'
+          from pathlib import Path
+          for name in ('res09_opus_delivery_inputs.py', 'windows_translation_setup_smoke.py'):
+              path = Path('carr-library/scripts') / name
+              compile(path.read_bytes(), str(path), 'exec')
+          PY
           python carr-library/scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_translation_setup.py \
+            tests/assistant/test_res09_literal_reconciliation.py \
+            tests/assistant/test_res09_quality_capture.py \
+            tests/assistant/test_res09_quality_cases.py \
+            tests/assistant/test_res09_owned_probe.py \
+            tests/assistant/test_res09_runtime_probe.py \
+            tests/assistant/test_res09_probe_export_binding.py \
             tests/packaging/test_local_translation_setup.py \
             tests/packaging/test_local_piper_setup.py \
             tests/packaging/test_windows_bundle.py \

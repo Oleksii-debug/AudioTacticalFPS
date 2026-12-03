@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -20,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 from uuid import uuid4
+from types import ModuleType
 
 from carr_library.audio.jobs import checked_directory, verified_reader
 from carr_library.audio.model_manifest import LocalModelManifest, digest_file, local_path, offline_environment
@@ -60,6 +60,14 @@ EVIDENCE_SUFFIXES = ('upstream-metadata.json', 'acquisition.json', 'source-befor
                     'source-after.json', 'converted-before.json', 'converted-after.json',
                     'conversion.json', 'model-notice.md')
 
+
+
+REFERENCE = dict(repository='Oleksii-debug/AudioTacticalFPS', run_id=47017061630,
+                 commit='b3bfffc2c986236ce2e5ed9a577e509666df6ea0')
+QUALITY_FILES = tuple(pair + '-' + suffix for pair in PAIRS for suffix in EVIDENCE_SUFFIXES) + (
+    'probe/runtime-evidence.json', 'probe/quality-review-en-uk.json',
+    'probe/quality-review-uk-en.json', 'probe/en-uk/structured-translation.json',
+    'probe/uk-en/structured-translation.json', 'independent-quality-review.md')
 
 def _unique(items):
     value = {}
@@ -118,14 +126,65 @@ def _outside_installation(value):
     return output
 
 
-def _support():
+def _bundle_snapshot():
+    if not (HERE.name == 'translation-setup' and HERE.parent.name == 'tools'):
+        return None
+    root = local_path(HERE.parent.parent)
+    raw = _read(root / 'bundle-manifest.json', 8 * 1024**2)
+    manifest = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)
+    if type(manifest) is not dict or type(manifest.get('files')) is not dict:
+        raise ValueError('The installed bundle has no sealed setup inventory.')
+    files = manifest['files']
+    installer_raw = _read(root / 'install_windows.py', 512 * 1024)
+    if hashlib.sha256(installer_raw).hexdigest() != files.get('install_windows.py'):
+        raise ValueError('The installed verifier differs from the sealed bundle.')
+    # Same admitted-byte verifier idiom as the existing owner setup. Never
+    # import an arbitrary model directory or reopen code through a loader.
+    installer = ModuleType('resonance_translation_bundle_verifier')
+    installer.__file__ = str(root / 'install_windows.py')
+    exec(compile(installer_raw, installer.__file__, 'exec'), installer.__dict__)
+    installer.verify(root, manifest_bytes=raw)
+    if _read(root / 'bundle-manifest.json', 8 * 1024**2) != raw:
+        raise ValueError('The installed bundle manifest changed during setup admission.')
+    own = 'tools/translation-setup/setup_local_translation.py'
+    support = 'tools/piper-setup/setup_local_piper.py'
+    for name in (own, support, 'tools/piper-setup/prepare_native_runtime.py'):
+        if hashlib.sha256(_read(root / name, 512 * 1024)).hexdigest() != files.get(name):
+            raise ValueError('An installed local-engine setup helper is not sealed.')
+    support_raw = _read(root / support, 512 * 1024)
+    if hashlib.sha256(support_raw).hexdigest() != files[support]:
+        raise ValueError('The shared host preparer changed during admission.')
+    native_name = 'tools/piper-setup/prepare_native_runtime.py'
+    native_raw = _read(root / native_name, 512 * 1024)
+    if hashlib.sha256(native_raw).hexdigest() != files[native_name]:
+        raise ValueError('The native preparer changed during admission.')
+    native_snapshot = dict(raw=native_raw, path=str(root / native_name), sha256=files[native_name])
+    return dict(root=root, raw=raw, manifest=manifest, installer=installer,
+                support=support_raw, native=native_snapshot)
+
+
+def _same_bundle(snapshot):
+    if snapshot is None:
+        return
+    root, raw, installer = snapshot['root'], snapshot['raw'], snapshot['installer']
+    if _read(root / 'bundle-manifest.json', 8 * 1024**2) != raw:
+        raise ValueError('The installed bundle changed during translation setup.')
+    installer.verify(root, manifest_bytes=raw)
+    if _read(root / 'bundle-manifest.json', 8 * 1024**2) != raw:
+        raise ValueError('The installed bundle manifest changed during recheck.')
+
+
+def _support(snapshot=None):
     path = (HERE.parent / 'piper-setup/setup_local_piper.py'
             if HERE.name == 'translation-setup' and HERE.parent.name == 'tools'
             else HERE / 'setup_local_piper.py')
-    local_path(path)
-    spec = importlib.util.spec_from_file_location('resonance_local_engine_host_setup', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    path = local_path(path)
+    raw = snapshot['support'] if snapshot is not None else _read(path, 512 * 1024)
+    module = ModuleType('resonance_local_engine_host_setup')
+    module.__file__ = str(path)
+    exec(compile(raw, module.__file__, 'exec'), module.__dict__)
+    if snapshot is not None and _read(path, 512 * 1024) != raw:
+        raise ValueError('The admitted host preparer changed while loading.')
     return module
 
 
@@ -214,9 +273,73 @@ def inspect_inputs(models, evidence):
     return admitted
 
 
+
+def inspect_quality_review(evidence, *, expected_review=None):
+    """Require an explicit independent verdict bound to the frozen actual run."""
+    evidence = local_path(evidence)
+    raw = _read(evidence / 'quality-review.json')
+    if expected_review is not None and raw != _read(expected_review):
+        raise ValueError('The bundled translation review differs from the source-approved receipt.')
+    review = _value(evidence / 'quality-review.json')
+    if (type(review) is not dict or review.get('schema') != 'res09-opus-quality-acceptance/1'
+            or review.get('verdict') != 'ACCEPTED' or review.get('reference') != REFERENCE
+            or review.get('model_revisions') != MODEL_REVISIONS):
+        raise ValueError('Bundled translation requires the independent ACCEPTED review of the frozen actual model run.')
+    directions = review.get('directions')
+    if (type(directions) is not dict or set(directions) != set(PAIRS)
+            or any(row != dict(cases_reviewed=32, notes_reviewed=True,
+                               long_document_reviewed=True, verdict='ACCEPTED')
+                   for row in directions.values())):
+        raise ValueError('The independent review must cover both complete 32-case sets, notes and long documents.')
+    files = review.get('files')
+    if type(files) is not dict or set(files) != set(QUALITY_FILES):
+        raise ValueError('The independent review lacks its exact original output/evidence identities.')
+    for name, expected in files.items():
+        raw = _read(evidence / name)
+        if (type(expected) is not dict or set(expected) != {'size', 'sha256'}
+                or type(expected.get('size')) is not int
+                or expected != dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())):
+            raise ValueError('A reviewed translation output or provenance file changed: ' + name)
+    probe = _value(evidence / 'probe/runtime-evidence.json')
+    if (probe.get('schema') != 'res09-local-runtime-probe/1'
+            or probe.get('status') != 'APPLICATION_PATH_PASS'
+            or {row.get('direction') for row in probe.get('directions', [])} != set(PAIRS)):
+        raise ValueError('The accepted model review lacks the complete frozen application path.')
+    for pair in PAIRS:
+        quality = _value(evidence / ('probe/quality-review-' + pair + '.json'))
+        cases = quality.get('cases', [])
+        if (quality.get('schema') != 'res09-quality-review/1' or quality.get('direction') != pair
+                or [row.get('id') for row in cases] != [f'Q{index:03d}' for index in range(1, 33)]):
+            raise ValueError('The original reviewed case inventory changed.')
+    return review
+
+
+def inspect_qualified_inputs(models, evidence, *, expected_review=None):
+    """Default delivery joins reviewed output identity to reproduced model data."""
+    inputs = inspect_inputs(models, evidence)
+    review = inspect_quality_review(evidence, expected_review=expected_review)
+    reproduction = _value(Path(evidence) / 'reproduction.json')
+    inventory_names = tuple(pair + '-' + suffix for pair in PAIRS for suffix in
+                            ('source-before.json', 'source-after.json',
+                             'converted-before.json', 'converted-after.json'))
+    if (reproduction.get('schema') != 'res09-opus-data-reproduction/1'
+            or reproduction.get('reference') != REFERENCE
+            or reproduction.get('converter_packages') != CONVERTER
+            or reproduction.get('original_evidence') != review['files']
+            or reproduction.get('inventories') != {
+                name: _value(Path(evidence) / name) for name in inventory_names}
+            or type(reproduction.get('producer_commit')) is not str
+            or not re.fullmatch('[0-9a-f]{40}', reproduction['producer_commit'])):
+        raise ValueError('The bundled models lack the exact frozen-run reproduction join.')
+    return inputs
+
+
 def copy_inputs(models, evidence, destination):
     """Copy only model data plus the already reviewed conversion evidence."""
     admitted = inspect_inputs(models, evidence)
+    qualified = (Path(evidence) / 'quality-review.json').is_file()
+    if qualified:
+        inspect_qualified_inputs(models, evidence)
     models, evidence = local_path(models), local_path(evidence)
     destination = local_path(destination, must_exist=False)
     if any(destination.is_relative_to(source) or source.is_relative_to(destination)
@@ -239,7 +362,18 @@ def copy_inputs(models, evidence, destination):
             name = pair + '-' + suffix
             with (destination / 'evidence' / name).open('xb') as output:
                 output.write(_read(Path(evidence) / name))
-    if inspect_inputs(destination / 'models', destination / 'evidence') != admitted:
+    if qualified:
+        extra = set(QUALITY_FILES) - {pair + '-' + suffix for pair in PAIRS for suffix in EVIDENCE_SUFFIXES}
+        for name in sorted(extra | {'quality-review.json', 'reproduction.json'}):
+            target = destination / 'evidence' / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as output:
+                output.write(_read(evidence / name))
+        copied = inspect_qualified_inputs(destination / 'models', destination / 'evidence',
+                                          expected_review=evidence / 'quality-review.json')
+    else:
+        copied = inspect_inputs(destination / 'models', destination / 'evidence')
+    if copied != admitted:
         raise ValueError('Copied translation input identity differs.')
     return admitted
 
@@ -251,12 +385,16 @@ def prepare(output, *, models, evidence, port=18509):
         raise ValueError('Choose an unprivileged local translation port.')
     output = _outside_installation(output)
     # Complete model admission happens before any native download or subprocess.
-    inputs = inspect_inputs(models, evidence)
+    bundle_snapshot = _bundle_snapshot()
+    bundled = (local_path(models) == local_path(HERE / 'opus/models', must_exist=False)
+               and local_path(evidence) == local_path(HERE / 'opus/evidence', must_exist=False))
+    inputs = (inspect_qualified_inputs(models, evidence) if bundled
+              else inspect_inputs(models, evidence))
     output.parent.mkdir(parents=True, exist_ok=True)
     checked_directory(output.parent)
     if shutil.disk_usage(output.parent).free < 2 * 1024**3:
         raise OSError('The translation runtime preparation needs 2 GiB free working space.')
-    support = _support()
+    support = _support(bundle_snapshot)
     environment = offline_environment()
     for name in tuple(environment):
         if name.upper() == 'HIP_PATH' or name.upper().startswith(('PYTHON', 'LD_', 'DYLD_')):
@@ -264,7 +402,9 @@ def prepare(output, *, models, evidence, port=18509):
     environment['PYTHONDONTWRITEBYTECODE'] = '1'
     with tempfile.TemporaryDirectory(prefix='.opus-prepare-', dir=output.parent) as scratch:
         scratch = Path(scratch)
-        stage, host, controller_sha = support.prepare_python_runtime(scratch, environment)
+        stage, host, controller_sha = support.prepare_python_runtime(
+            scratch, environment,
+            native_snapshot=bundle_snapshot['native'] if bundle_snapshot is not None else None)
         requirements = scratch / 'translation-runtime.lock'
         requirements.write_text('\n'.join(
             f'{name}=={version} --hash=sha256:{checksum}' for name, (version, checksum) in DEPENDENCIES.items()
@@ -277,6 +417,7 @@ def prepare(output, *, models, evidence, port=18509):
         copied = copy_inputs(models, evidence, stage / 'opus')
         if copied != inputs:
             raise ValueError('Translation input changed during private runtime preparation.')
+        _same_bundle(bundle_snapshot)
         checks = (
             'import importlib.metadata as m,importlib.util,json,pathlib,sys; '
             'names=("ctranslate2","sentencepiece","numpy","PyYAML"); '
@@ -326,6 +467,7 @@ def prepare(output, *, models, evidence, port=18509):
         reviewed = LocalModelManifest.load(manifest, engine='opus-mt')
         reviewed.verify(require_complete=True, require_unlinked=True)
         validate_runtime(reviewed)
+        _same_bundle(bundle_snapshot)
         publish_directory_no_replace(stage, output)
     chosen = output / 'opus-manifest.json'
     reviewed = LocalModelManifest.load(chosen, engine='opus-mt')
@@ -365,6 +507,8 @@ def main(argv=None):
             args.library = local_path(args.library)
             if not args.library.is_dir():
                 raise ValueError('Choose an existing local library directory for registration.')
+            if args.output.is_relative_to(args.library) or args.library.is_relative_to(args.output):
+                raise ValueError('Keep the private translation runtime outside the selected library.')
         if args.interactive:
             print('Resonance: установлення локального перекладу між англійською та українською.')
             print('Моделі OPUS-MT: CC-BY-4.0. Посилання: ' + plan()['license_url'])
@@ -380,9 +524,18 @@ def main(argv=None):
         result = prepare(args.output, models=args.models, evidence=args.evidence, port=args.port)
         if args.library is not None:
             from carr_library.runtime_settings import EngineProfileStore
-            registration = EngineProfileStore(args.library).register(
-                Path(result['manifest']), name='Англійська ↔ українська, OPUS-MT',
-                expected_sha256=result['manifest_sha256'])
+            try:
+                registration = EngineProfileStore(args.library).register(
+                    Path(result['manifest']), name='Англійська ↔ українська, OPUS-MT',
+                    expected_sha256=result['manifest_sha256'])
+            except (Exception, KeyboardInterrupt) as error:
+                result['registration_status'] = 'CANCELLED' if isinstance(error, KeyboardInterrupt) else 'FAILED'
+                result['registration_error'] = type(error).__name__ + ': ' + str(error)
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                print('Перекладач підготовлено, але реєстрацію не завершено. '
+                      'Збережіть показаний маніфест і перевірте його у Профілях локальних рушіїв.',
+                      file=sys.stderr)
+                return 130 if isinstance(error, KeyboardInterrupt) else 1
             result['profile_id'] = registration.id
             result['next_step'] = 'Open the translation dialog and select the prepared English-Ukrainian profile.'
         print(json.dumps(result, ensure_ascii=False, indent=2))

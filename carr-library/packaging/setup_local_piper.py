@@ -179,7 +179,7 @@ def _model(stage):
     return records
 
 
-def prepare_python_runtime(scratch, environment):
+def prepare_python_runtime(scratch, environment, *, native_snapshot=None):
     """Reuse the existing private CPython/native closure for a local engine."""
     from carr_library.native_runtime import SOURCE_LOCK_SHA256
     with verified_reader(HERE / 'native-runtime/source-lock.json') as stream:
@@ -219,10 +219,30 @@ def prepare_python_runtime(scratch, environment):
         '--require-hashes', '--no-compile', '--target', str(controller), '-r', str(controller_lock)],
         check=True, timeout=300, env=environment)
     supplement = scratch / 'native'
-    bootstrap = ('import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
-                 'sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")')
+    if native_snapshot is None:
+        bootstrap = ('import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
+                     'sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")')
+        helper_args = [str(HERE / 'prepare_native_runtime.py')]
+    else:
+        raw, original, checksum = (native_snapshot[key] for key in ('raw', 'path', 'sha256'))
+        if (type(raw) is not bytes or len(raw) > 512 * 1024
+                or original != str(HERE / 'prepare_native_runtime.py')
+                or hashlib.sha256(raw).hexdigest() != checksum):
+            raise ValueError('The captured native preparer is invalid.')
+        captured = scratch / 'admitted-native-preparer.py'
+        with captured.open('xb') as stream:
+            stream.write(raw)
+        bootstrap = (
+            'import hashlib,sys; controller,captured,original,expected=sys.argv[1:5]; '
+            'sys.path.insert(0,controller); '
+            'raw=open(captured,"rb").read(524289); '
+            'assert len(raw)<=524288 and hashlib.sha256(raw).hexdigest()==expected; '
+            'sys.argv=[original]+sys.argv[5:]; '
+            'exec(compile(raw,original,"exec"),'
+            '{"__name__":"__main__","__file__":original,"__package__":None})')
+        helper_args = [str(captured), original, checksum]
     subprocess.run([sys.executable, '-I', '-B', '-c', bootstrap, str(controller),
-        str(HERE / 'prepare_native_runtime.py'), '--package', str(native_archive),
+        *helper_args, '--package', str(native_archive),
         '--output', str(supplement)], check=True, timeout=120, env=environment)
     controller_notice = stage / 'setup-controller-notices'
     controller_notice.mkdir()

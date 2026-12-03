@@ -765,7 +765,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             "resonance_translation_setup_build", regular(HERE / "setup_local_translation.py"))
         translation_setup = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(translation_setup)
-        translation_snapshot = translation_setup.inspect_inputs(translation_models, translation_evidence)
+        translation_snapshot = translation_setup.inspect_qualified_inputs(translation_models, translation_evidence,
+            expected_review=HERE / 'translation-quality-review.json')
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="carr-bundle-", dir=output.parent) as scratch:

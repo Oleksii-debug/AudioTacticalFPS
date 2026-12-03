@@ -2,15 +2,19 @@ name: Resonance owner-local Windows installation and delivery
 on:
   push:
     branches: ['resonance/owner-delivery-20261203', 'resonance/product-finish-20261202', 'carr/v3-acceptance-final-product-20261203']
-    paths: ['carr-library/**', '.github/workflows/resonance-owner-install.yml']
+    paths: ['carr-library/**', '.github/workflows/resonance-owner-install.yml', '.github/workflows/res09-opus-model-data.yml']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: resonance-owner-install-${{ github.sha }}
   cancel-in-progress: false
 jobs:
+  translation-data:
+    uses: ./.github/workflows/res09-opus-model-data.yml
   owner-install:
+    needs: translation-data
     name: Windows x64 / real owner setup and transferred base
     runs-on: windows-2022
     timeout-minutes: 90
@@ -40,6 +44,12 @@ jobs:
           python-version: '3.11'
           architecture: x64
 
+      - name: Receive the exact reviewed public translation data
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.translation-data.outputs.artifact_name }}
+          path: ${{ runner.temp }}/qualified-opus-inputs
+
       - name: Require current owner-setup and transfer contracts
         run: |
           $ErrorActionPreference = 'Stop'
@@ -49,7 +59,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/packaging/test_local_translation_setup.py tests/assistant/test_translation_setup.py tests/ui/test_translation_locale.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
           python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
@@ -61,7 +71,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $build = Join-Path $env:RUNNER_TEMP 'owner-delivery-build'
           "RESONANCE_OWNER_BUILD=$build" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          python -B packaging/assemble_owner_delivery.py --work $build --source-commit $env:GITHUB_SHA 2>&1 | Tee-Object 'owner-install-results/assembly.txt'
+          python -B packaging/assemble_owner_delivery.py --work $build --source-commit $env:GITHUB_SHA --translation-models (Join-Path $env:RUNNER_TEMP 'qualified-opus-inputs/models') --translation-evidence (Join-Path $env:RUNNER_TEMP 'qualified-opus-inputs/evidence') 2>&1 | Tee-Object 'owner-install-results/assembly.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $build 'assembly.json') 'owner-install-results/assembly.json'
           Copy-Item (Join-Path $build 'transfer-base/bundle-manifest.json') 'owner-install-results/transfer-base-manifest.json'
@@ -81,13 +91,63 @@ jobs:
           if (Test-Path -LiteralPath $plan) { throw 'Unconfirmed setup created its proposed output.' }
           $work = Join-Path $env:RUNNER_TEMP 'Owner Resonance Україна'
           "RESONANCE_OWNER_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          & $bootstrap -I -B -X utf8 $helper --download --with-audio --output $work 2>&1 | Tee-Object 'owner-install-results/actual-owner-setup.txt'
+          $runSetup = @'
+          import os, subprocess, sys, tempfile, time
+          from pathlib import Path
+          from carr_library.audio.windows_job import JobProcess
+          base, work, log = map(Path, sys.argv[1:])
+          cmd = Path(os.environ['SystemRoot']) / 'System32' / 'cmd.exe'
+          if work.exists() or not (base / 'SetupOnThisPC.cmd').is_file():
+              raise RuntimeError('The shipped setup requires its complete base and a new output folder.')
+          process = None
+          with tempfile.TemporaryFile(mode='w+b') as incoming, log.open('xb') as outgoing:
+              incoming.write(b'YES\r\n\r\n')
+              incoming.flush()
+              incoming.seek(0)
+              try:
+                  process = JobProcess([str(cmd), '/d', '/c', '.\\SetupOnThisPC.cmd', '--output', str(work)],
+                      cwd=str(base), env=dict(os.environ), stdin_file=incoming,
+                      stdout=outgoing, stderr=outgoing)
+                  deadline = time.monotonic() + 1120
+                  while True:
+                      if os.fstat(outgoing.fileno()).st_size > 16 * 1024 * 1024:
+                          raise RuntimeError('The interactive owner setup exceeded its log allowance.')
+                      remaining = deadline - time.monotonic()
+                      if remaining <= 0:
+                          raise TimeoutError('The interactive owner setup exceeded its execution allowance.')
+                      try:
+                          code = process.wait(timeout=min(1, remaining))
+                          break
+                      except subprocess.TimeoutExpired:
+                          pass
+                  if os.fstat(outgoing.fileno()).st_size > 16 * 1024 * 1024:
+                      raise RuntimeError('The interactive owner setup exceeded its log allowance.')
+              finally:
+                  if process is not None:
+                      process.close()
+          if code:
+              raise RuntimeError('SetupOnThisPC.cmd failed; inspect ' + str(log))
+          print('Shipped SetupOnThisPC.cmd completed with explicit YES; owned child family closed.')
+          '@
+          $runSetup | python -I -B -X utf8 - $base $work (Join-Path (Resolve-Path 'owner-install-results').Path 'actual-owner-setup.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $work 'local-install-receipt.json') 'owner-install-results/local-install-receipt.json'
           $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
           if ($receipt.status -ne 'PASS' -or $receipt.source_commit -ne $env:GITHUB_SHA) { throw 'Owner setup did not confirm this exact installed source.' }
           if ($receipt.shortcut_target_integrity -ne 'PASS' -or !$receipt.start_menu_shortcut -or !(Test-Path -LiteralPath $receipt.start_menu_shortcut -PathType Leaf)) { throw 'Full owner setup did not create and read back its exact Unicode Start-menu shortcut.' }
           if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
+
+      - name: Prepare and register the actual shipped local translator
+        timeout-minutes: 30
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = Join-Path $env:RESONANCE_OWNER_WORK 'bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $library = Join-Path $env:RUNNER_TEMP 'Owner переклад Україна'
+          & $installed -I -B -X utf8 scripts/windows_translation_setup_smoke.py prepare --bundle $bundle --library $library --source-commit $env:GITHUB_SHA --report (Join-Path (Resolve-Path 'owner-install-results').Path 'translation-setup.json') 2>&1 | Tee-Object 'owner-install-results/translation-setup.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $prepared = Get-Content 'owner-install-results/translation-setup.json' -Raw | ConvertFrom-Json
+          if ($prepared.status -ne 'PREPARED_REGISTERED' -or $prepared.source_commit -ne $env:GITHUB_SHA) { throw 'Actual installed translation setup did not register this source.' }
 
       - name: Exercise installed native desktop and real local runtime with egress blocked
         timeout-minutes: 25
@@ -212,25 +272,90 @@ jobs:
             foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
           }
 
+      - name: Qualify all frozen translation fixtures through the installed owned runtime
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = Join-Path $env:RESONANCE_OWNER_WORK 'bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $prepared = Get-Content 'owner-install-results/translation-setup.json' -Raw | ConvertFrom-Json
+          $programs = @($installed, $prepared.interpreter)
+          $profilesBefore = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+          $rules = @()
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "Prepared translation executable missing: $program" }
+              $rule = 'Resonance-translation-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Translation outbound blocks are not active.' }
+            @{status='PASS'; phase='all64 plus notes and both long documents through owned installed runtime'; blocked_programs=$programs; source_commit=$env:GITHUB_SHA} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/translation-firewall.json'
+            & $installed -I -B -X utf8 scripts/windows_translation_setup_smoke.py probe --bundle $bundle --preparation (Join-Path (Resolve-Path 'owner-install-results').Path 'translation-setup.json') --source-commit $env:GITHUB_SHA --output (Join-Path (Resolve-Path 'owner-install-results').Path 'translation-probe') 2>&1 | Tee-Object 'owner-install-results/translation-probe.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+          }
+
       - name: Archive only the unchanged transferable base after native acceptance
         timeout-minutes: 8
         run: |
           $ErrorActionPreference = 'Stop'
           $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $translation = Get-Content 'owner-install-results/translation-probe/installed-translation.json' -Raw | ConvertFrom-Json
+          if ($translation.status -ne 'PASS' -or $translation.actual_model_inference -ne 'PASS' -or $translation.source_commit -ne $env:GITHUB_SHA) { throw 'Exact installed model qualification is required before final owner delivery.' }
           $original = Get-Content 'owner-install-results/assembly.json' -Raw | ConvertFrom-Json
+          if ($original.translation_models -ne 'INCLUDED') { throw 'Final owner delivery must include its reviewed translation models.' }
           if ((Get-FileHash (Join-Path $base 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $original.manifest_sha256) { throw 'The transferable base changed during local setup.' }
           $output = Join-Path $env:RUNNER_TEMP 'Resonance-Windows-Delivery'
           "RESONANCE_OWNER_DELIVERY=$output" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; unicode_start_menu_shortcut='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          # The Actions artifact itself is the installable ZIP, not a wrapper
+          # around a second installer archive. Recheck its exact root inventory.
+          $ready = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          recorded = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8-sig'))
+          spec = importlib.util.spec_from_file_location('owner_ready_verifier',
+              pathlib.Path('packaging/install_windows.py').resolve())
+          verifier = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(verifier)
+          raw = verifier._read_metadata(root, root / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          if hashlib.sha256(raw).hexdigest() != recorded['manifest_sha256']:
+              raise ValueError('The exact qualified transfer manifest changed before upload.')
+          manifest = verifier._manifest(root, raw)
+          if manifest['source_commit'] != sys.argv[3]:
+              raise ValueError('The ready transfer root belongs to a different source.')
+          verifier.verify(root, manifest_bytes=raw)
+          expected = set(manifest['files']) | {'bundle-manifest.json'}
+          if verifier._tree_files(root, root) != expected:
+              raise ValueError('The ready transfer root has missing or unlisted files.')
+          excluded = {'native-runtime', 'audio-runtime', 'audio', '.venv', 'cache',
+              '.cache', '__pycache__', '.pytest_cache', '.git', 'owner-inputs', 'test-wheels'}
+          if any(path.name.casefold() in excluded for path in root.iterdir()):
+              raise ValueError('The ready transfer root contains local installation state.')
+          proof = dict(schema=1, status='PASS', source_commit=sys.argv[3],
+              manifest_sha256=hashlib.sha256(raw).hexdigest(), exact_payload_files=len(expected),
+              delivery_shape='complete bundle at artifact root', transferred_native_runtime=False,
+              transferred_audio_runtime=False, source_inventory_unchanged=True)
+          pathlib.Path(sys.argv[4]).write_text(json.dumps(proof, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(proof, sort_keys=True))
+          '@
+          $ready | python -I -B -X utf8 - $base 'owner-install-results/assembly.json' $env:GITHUB_SHA 'owner-install-results/ready-archive-inventory.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; shipped_interactive_setup='PASS'; unicode_start_menu_shortcut='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain verified owner installation files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Resonance-Windows-${{ github.sha }}
-          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/
+          path: ${{ env.RESONANCE_OWNER_BUILD }}/transfer-base/
+          include-hidden-files: true
           if-no-files-found: error
           compression-level: 0
           retention-days: 30

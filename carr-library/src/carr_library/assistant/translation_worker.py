@@ -368,15 +368,19 @@ def main(argv=None):
     parser.add_argument('--uk-en', type=Path, required=True)
     parser.add_argument('--port', type=int, default=18509)
     parser.add_argument('--threads', type=int, default=4)
-    parser.add_argument('--ready-token')
+    parser.add_argument('--ready-token-stdin', action='store_true')
     args = parser.parse_args(argv)
     if not 1024 <= args.port <= 65535 or not 1 <= args.threads <= 4:
         parser.error('choose a fixed unprivileged local port and one to four CPU threads')
-    if args.ready_token is not None and not re.fullmatch('[0-9a-f]{32}', args.ready_token):
-        parser.error('invalid owner readiness identity')
+    secret = None
+    if args.ready_token_stdin:
+        raw = sys.stdin.buffer.read(34)
+        if not re.fullmatch(b'[0-9a-f]{32}\n', raw):
+            parser.error('invalid owner readiness input')
+        secret = raw[:-1].decode('ascii')
     restrict_worker()
     serve({('en', 'uk'): args.en_uk, ('uk', 'en'): args.uk_en}, args.port,
-          ready_token=args.ready_token, threads=args.threads)
+          ready_token=secret, threads=args.threads)
 
 
 if __name__ == '__main__':

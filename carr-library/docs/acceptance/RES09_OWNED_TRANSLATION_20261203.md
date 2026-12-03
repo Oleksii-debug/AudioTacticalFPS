@@ -5,8 +5,15 @@ RES-09 linguistic quality, Windows accessibility or whole-product acceptance.
 
 ## Product behavior
 
-A reviewed `opus-mt` manifest is registered using the existing **Local engine
-profiles** dialog. Enabled, valid registrations appear in the existing
+The existing translation dialog now offers **Install local translation**. It
+captures the exact sealed helper, model data, notices and current library before
+asking for explicit setup consent. Preparation runs as an owned child without
+any library argument; the parent registers only after process-family cleanup,
+resource release and a fresh current-library/cancellation check. Cancellation
+retains any already published manifest path for recovery. The selected profile
+is refreshed only after successful registration and local language discovery.
+The existing **Local engine profiles** dialog can also register an already
+prepared `opus-mt` manifest. Enabled, valid registrations appear in the existing
 translation selector. The user does not have to start a separate server or
 enter its endpoint. The translation dialog also opens the existing engine
 registration dialog directly. Only the two declared directions, English to
@@ -40,6 +47,8 @@ local caller cannot invoke inference merely by querying the identity route. The 
 automatic reconnection is disabled. An occupied port, mismatched proof, exited
 worker, cancellation or changed registration is a refusal. Owned process-family
 cleanup completes before temporary data and the resource lease are released.
+The per-worker HMAC secret travels through an admitted regular stdin file, never
+through process arguments. Both setup and runtime remove ambient HIP_PATH.
 
 No model is downloaded or imported when listing, reviewing or registering
 profiles. The fixed worker imports CTranslate2 4.9.1 and SentencePiece 0.2.3
@@ -88,6 +97,18 @@ The candidate source also adds explicit optional OPUS model/evidence inputs to
 the existing Windows bundle and owner-delivery builders. The transferred input
 is limited to converted model data, upstream notices and the diagnostic's
 existing before/after inventories. The native supplement is not transferred.
+Default model inclusion additionally requires the exact source-approved
+`ACCEPTED` receipt covering all 64 cases, both original notes and both complete
+long documents. The receipt binds the original frozen run's 22 output,
+provenance and independent-review files. Its current source status is
+`NOT_REVIEWED`; application/coverage success cannot promote that verdict.
+The reusable data producer reacquires and converts with the original pinned
+script, compares complete source and converted inventories to that actual run,
+and preserves the original metadata and semantic review fields. The final owner
+workflow receives only this public model data, prepares the runtime on Windows,
+runs the unchanged full probe through the installed owned provider, and requires
+every original/source/translated section to match the independently reviewed
+reference before exposing the one final transfer archive.
 
 SetupLocalTranslation.cmd calls a first-party helper that reuses the existing
 Piper CPython/native preparation block. It obtains that private closure on the
@@ -95,7 +116,9 @@ owner's PC and installs only pinned Windows CTranslate2, SentencePiece, NumPy
 and PyYAML wheels. Torch and Transformers are absent from the inference runtime.
 The helper checks input identities before any download, probes imports from
 the private interpreter, and publishes a complete ordinary LocalModelManifest
-without replacing an existing directory. Optional --library registration uses
+without replacing an existing directory. The installed helper captures the
+shared Piper and native preparer bytes before downloads; later execution uses
+those captured SHA-checked bytes. Optional --library registration uses
 the returned manifest hash; otherwise the user reviews it in the existing UI.
 
 This source implementation is not a prepared model archive or a quality pass.
@@ -120,7 +143,18 @@ required before this route may be delivered as ready.
 - Local execution for this change: `NOT_RUN`. The shared executor became
   unavailable during candidate dependency installation. No local pass is
   claimed from the preceding product revision.
+- Windows job `143958705559` of run `47019908926`, source
+  `8766a4d9a563ac91e22aa1f32154c9f931a50a37`, completed on 2026-12-03:
+  ten existing translation/provider/registry/UI suites passed (211 tests).
+  The worker suite had 48 passes and a pytest setup/teardown error because a
+  65,537-byte parameter expanded into a Windows environment variable. The
+  follow-up changes only that parameter's display IDs, retaining its bytes and
+  assertions. Subsequent owned-TCP and installed-wheel steps were skipped.
+  New setup/UI/quality-gate cases remain unexecuted at this record.
 - Actual model inference and linguistic acceptance: `NOT_RUN` at this record.
+  The unchanged diagnostic is run `47017061630`, source
+  `b3bfffc2c986236ce2e5ed9a577e509666df6ea0`; it remains separate from
+  these synthetic contract results.
 - Native Windows user/NVDA acceptance and final model bundle delivery:
   `NOT_RUN`.
 - The earlier MADLAD technical completion remains a linguistic `FAIL`; it is

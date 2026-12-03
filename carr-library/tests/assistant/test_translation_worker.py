@@ -45,7 +45,8 @@ def test_invalid_request(overrides):
         worker.request(wire(**overrides))
 
 
-@pytest.mark.parametrize('raw', [b'{}', b'null', b'{"q":1,"q":2}', b'NaN', b'\xff', b'x' * 65537])
+@pytest.mark.parametrize('raw', [b'{}', b'null', b'{"q":1,"q":2}', b'NaN', b'\xff', b'x' * 65537],
+                         ids=['empty-object', 'null', 'duplicate', 'nonfinite', 'invalid-utf8', 'over-limit'])
 def test_invalid_wire(raw):
     with pytest.raises((ValueError, UnicodeError)):
         worker.request(raw)
@@ -196,3 +197,27 @@ def test_vocabulary_rejects_ambiguous_authority(tmp_path):
     (tmp_path / 'shared_vocabulary.json').write_text('["word","</s>"]')
     with pytest.raises(ValueError, match='ambiguous'):
         worker.vocabulary(tmp_path, 'source')
+
+
+@pytest.mark.parametrize('raw', (b'', b'a' * 32, b'a' * 32 + b'\nextra', b'G' * 32 + b'\n'))
+def test_owned_startup_refuses_missing_or_malformed_private_stdin(monkeypatch, raw):
+    import io
+    monkeypatch.setattr(worker.sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(raw)))
+    monkeypatch.setattr(worker, 'restrict_worker', lambda: pytest.fail('invalid secret passed admission'))
+    monkeypatch.setattr(worker, 'serve', lambda *a, **k: pytest.fail('invalid secret reached server'))
+    with pytest.raises(SystemExit) as stopped:
+        worker.main(['--en-uk', 'en-model', '--uk-en', 'uk-model', '--ready-token-stdin'])
+    assert stopped.value.code == 2
+
+
+def test_owned_startup_reads_identity_from_private_stdin_without_argument_secret(monkeypatch):
+    import io
+    secret = 'a' * 32
+    calls = []
+    monkeypatch.setattr(worker.sys, 'stdin', SimpleNamespace(buffer=io.BytesIO((secret + '\n').encode())))
+    monkeypatch.setattr(worker, 'restrict_worker', lambda: None)
+    monkeypatch.setattr(worker, 'serve', lambda *a, **k: calls.append((a, k)))
+    arguments = ['--en-uk', 'en-model', '--uk-en', 'uk-model', '--ready-token-stdin']
+    worker.main(arguments)
+    assert calls[0][1] == dict(ready_token=secret, threads=4)
+    assert secret not in arguments

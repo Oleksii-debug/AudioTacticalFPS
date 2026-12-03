@@ -198,7 +198,7 @@ class ManagedTranslationTransport:
                            str(Path(__file__).with_name('translation_worker.py')),
                            '--en-uk', str(runtime.en_uk), '--uk-en', str(runtime.uk_en),
                            '--port', str(runtime.port), '--threads', str(threads),
-                           '--ready-token', secret]
+                           '--ready-token-stdin']
                 environment = offline_environment()
                 for key in tuple(environment):
                     if key.upper() == 'HIP_PATH' or key.upper().startswith(('PYTHON', 'LD_', 'DYLD_')):
@@ -210,9 +210,13 @@ class ManagedTranslationTransport:
                 # must not move the inherited child writer's file offset.
                 ready_path = work / 'ready.jsonl'
                 with (ready_path.open('x+b') as output, ready_path.open('rb') as incoming,
-                      tempfile.TemporaryFile(dir=work) as errors):
+                      tempfile.TemporaryFile(dir=work) as errors,
+                      tempfile.TemporaryFile(dir=work) as owner_input):
+                    owner_input.write((secret + '\n').encode('ascii'))
+                    owner_input.flush()
+                    owner_input.seek(0)
                     process = start_owned_process(command, cwd=work, env=environment,
-                                                  stdout=output, stderr=errors)
+                                                  stdin_file=owner_input, stdout=output, stderr=errors)
                     def alive():
                         if cancelled():
                             raise InterruptedError('Local translation cancelled.')

@@ -60,6 +60,10 @@ def assemble(work: Path, commit: str, *, translation_models=None, translation_ev
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
     if (translation_models is None) != (translation_evidence is None):
         raise ValueError("Supply both qualified translation models and their reviewed evidence.")
+    if translation_models is not None:
+        translation_setup = load("owner_translation_review", HERE / "setup_local_translation.py")
+        translation_setup.inspect_qualified_inputs(translation_models, translation_evidence,
+            expected_review=HERE / "translation-quality-review.json")
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
     existing.source(commit)
     work = work.absolute()

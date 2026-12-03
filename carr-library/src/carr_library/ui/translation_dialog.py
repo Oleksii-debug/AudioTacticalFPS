@@ -59,6 +59,7 @@ class TranslationController:
 
 def show_translation(frame, *, initial_text='', title='Translation', service=None):
     import wx
+    from ..assistant import translation_setup as owned_setup
     t = dialog_translator(frame, UK)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
@@ -111,8 +112,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                    style=wx.TE_MULTILINE | wx.TE_READONLY)
     buttons = {}
     for entries in (
-            [('engines', 'Local translation en&gine...'), ('settings', 'AI/API &connections'), ('languages', '&Fetch languages'),
-             ('preview', '&Preview'), ('run', 'T&ranslate / resume'), ('pause', 'Pa&use')],
+            [('install', '&Install local translation...'), ('engines', 'Local translation en&gine...'),
+             ('settings', 'AI/API &connections')],
+            [('languages', '&Fetch languages'), ('preview', '&Preview'),
+             ('run', 'T&ranslate / resume'), ('pause', 'Pa&use')],
             [('new', '&New translation'), ('jobs', 'Saved &jobs'), ('charges', 'Charge &history'),
              ('export', '&Export derivative'), ('close', 'Cl&ose')]):
         row = wx.BoxSizer(wx.HORIZONTAL)
@@ -160,6 +163,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             budget.Enable(False)
         for name in ('engines', 'settings', 'languages', 'preview'):
             buttons[name].Enable(editable)
+        buttons['install'].Enable(editable and owned_setup.available())
         for name in ('new', 'jobs', 'run'):
             buttons[name].Enable(not busy)
         buttons['pause'].Enable(busy)
@@ -223,6 +227,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 return False
             settled = True
             busy = False
+            dialog._carr_translation_setup_active = False
             controls()
             return True
         def finish(result):
@@ -259,6 +264,53 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def stopped():
         return (cancel.is_set() or frame.cancel_event.is_set() or frame.library is not scoped_library
                 or Path(frame.library.root).absolute() != service.root)
+
+    def install(event):
+        if busy or not alive or current_job is not None or getattr(frame, '_closing', False):
+            return
+        # A previous operation's cancellation must not prevent an explicit retry.
+        if (frame.library is not scoped_library
+                or Path(frame.library.root).absolute() != service.root):
+            report('The selected library changed. Reopen translation before reviewing a request.')
+            return
+        def registered(result):
+            if stopped() or current_job is not None:
+                return
+            load_profiles()
+            index = next((index for index, item in enumerate(profiles)
+                          if item.id == result['profile_id']), None)
+            if index is None or result.get('status') != 'REGISTERED':
+                raise ValueError(t('The prepared translation profile is no longer available.'))
+            provider.SetSelection(index)
+            load_languages()
+            controller.reviewed = None
+            report('English–Ukrainian local translation is prepared and selected for this library.')
+        def reviewed(candidate):
+            if stopped() or current_job is not None:
+                return
+            message = t(
+                'Install the reviewed local translator for this library?\n'
+                'This downloads its runtime, accepts the included model/runtime licenses, '
+                'registers it for the current library and checks its local language list. '
+                'No selected text is sent.\nLibrary: {library}\nNew runtime folder: {output}',
+                library=str(candidate.library), output=str(candidate.output))
+            if wx.MessageBox(message + '\n\n' + candidate.notice,
+                    t('Review local translation setup'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                    dialog) != wx.YES:
+                return
+            if stopped() or current_job is not None:
+                return
+            def start_preparation():
+                if not alive or busy or current_job is not None or stopped():
+                    return
+                dialog._carr_translation_setup_active = True
+                if not begin('Preparing local translation for this library',
+                        lambda: owned_setup.prepare(candidate, consent=True, cancelled=stopped), registered):
+                    dialog._carr_translation_setup_active = False
+            # The shared frame settles its review job after its callback returns.
+            wx.CallAfter(start_preparation)
+        begin('Reviewing bundled local translation models',
+              lambda: owned_setup.review(service.root, cancelled=stopped), reviewed)
 
     def engines(event):
         try:
@@ -521,10 +573,13 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         if not alive:
             return
         cancel.set()
+        if busy and getattr(dialog, '_carr_translation_setup_active', False) is True:
+            report('Cancelling local translation setup. This window will retain any prepared runtime path after cleanup. Close it after the operation settles.')
+            return
         alive = False
         dialog.EndModal(wx.ID_CLOSE)
 
-    handlers = {'engines': engines, 'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
+    handlers = {'install': install, 'engines': engines, 'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
                 'pause': lambda event: cancel.set(), 'new': new, 'jobs': jobs,
                 'charges': charges, 'export': export, 'close': close}
     for name, handler in handlers.items():
