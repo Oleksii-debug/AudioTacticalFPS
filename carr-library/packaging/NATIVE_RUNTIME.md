@@ -68,3 +68,23 @@ bounded synthetic recognition check. Any failure returns a nonzero exit status,
 so an unavailable native dependency cannot be reported as successful installation.
 Windows execution, model inference, GUI interaction and NVDA are reported
 separately. Linux tests and static PE inspection are not Windows acceptance.
+
+## Restore an already qualified private bundle
+
+When rebuilding the exact source on a different host, retain the first-party
+wheel and textual evidence from the Windows qualification. After local
+`res10_private_package.py assemble --wheel` preparation, use:
+
+```console
+python packaging/res10_private_package.py reconstruct --bundle path/to/local/bundle --evidence path/to/windows-evidence --source-commit <exact-commit> --output path/to/new-qualified-bundle
+```
+
+This verifies every payload against the successful Windows manifest and
+publishes a new local bundle. It preserves the input folder and includes no
+unlisted files. Only the three generated JSON metadata files may use the
+observed Windows line endings, and only when their decoded values are equal.
+The result records the exact Windows manifest and qualification hashes.
+
+Local reconstruction does not create transfer archives. The separate `deliver`
+command retains the canonical redistribution checks and refuses the unapproved
+Microsoft supplement. A local Windows PASS does not override those checks.
