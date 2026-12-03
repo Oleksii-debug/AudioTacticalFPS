@@ -189,7 +189,12 @@ def _daisy_v2_structure(content, provenance, intervals, check):
         raise ValueError('DAISY chapter structure requires one content body.')
     body = bodies[0]
     if (len(body) != len(chapters) + 2 or body[0].tag != ns + 'h1'
-            or body[0].get('id') != 'publication-title' or body[1].tag != ns + 'p'
+            or body[0].attrib != {'id': 'publication-title'} or len(body[0])
+            or body[0].text != provenance['title'] or body[1].tag != ns + 'p'
+            or body[1].attrib or len(body[1])
+            or not isinstance(provenance.get('timing_notice'), str)
+            or not provenance['timing_notice'].strip()
+            or body[1].text != provenance['timing_notice']
             or (body.text or '').strip() or (body[0].tail or '').strip()
             or (body[1].tail or '').strip()):
         raise ValueError('DAISY chapter structure has unexpected content body members.')
