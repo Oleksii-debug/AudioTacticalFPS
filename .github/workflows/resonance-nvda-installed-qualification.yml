@@ -24,10 +24,10 @@ jobs:
         working-directory: product/carr-library
     env:
       NVDA_SPEECH_OUTPUT: espeak
-      PRODUCT_REF: '404ce4019d52a6647dc39a4a143d8c764b13b0fe'
-      PRODUCT_TREE: '2aec839c20b3b480b1dd0b0cfdf1a710b16e722e'
-      TOOLING_REF: '404ce4019d52a6647dc39a4a143d8c764b13b0fe'
-      TOOLING_TREE: '2aec839c20b3b480b1dd0b0cfdf1a710b16e722e'
+      PRODUCT_REF: 'b769553c1d14ff3da4722e057c83f573105ba5b0'
+      PRODUCT_TREE: 'a25e40ac16e187be0b50d47d1934c9db37d3e352'
+      TOOLING_REF: 'b769553c1d14ff3da4722e057c83f573105ba5b0'
+      TOOLING_TREE: 'a25e40ac16e187be0b50d47d1934c9db37d3e352'
       ENDPOINT_REF: '3e1bafe77f8bf8faa3187d3918927e144068c7b0'
       ENDPOINT_TREE: '05f93067315f4f72af114f138e30edf1ddf65d1d'
       DIAGNOSTIC_REF: ${{ github.sha }}
@@ -189,8 +189,8 @@ jobs:
           if checked!=5: raise SystemExit('The five exact carrier Python blocks must compile before acquisition.')
           product=root/'product/carr-library'
           pins={
-              'tests/ui/native_nvda_research_smoke.py':'0dc4aeb9eb1a2c0c1b53b46cad3bd962352ed473',
-              'tests/ui/test_nvda_observation_contracts.py':'91c25e15ca1e7b7880b26d4a4a3eb6fc03eb0df6',
+              'tests/ui/native_nvda_research_smoke.py':'7f92f69b3b7ededd56c29168ea469f14eeb1f450',
+              'tests/ui/test_nvda_observation_contracts.py':'0842a0fa3023963990c4bde7591381acaf8e20a3',
               'tests/ui/nvda_capture_plugin.py':'12021f6975e44301a584a7d45af9468ab7bc50ad',
           }
           def blob(raw):
@@ -248,7 +248,7 @@ jobs:
             python -I -B -X utf8 scripts/ci_check.py tests/ui/test_nvda_observation_contracts.py 2>&1 | Tee-Object $log
             if ($LASTEXITCODE -ne 0) { throw 'The unchanged required-suite policy rejected NVDA source contracts.' }
           } finally { Pop-Location }
-          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); rows=re.findall(r'^PASS: tests/ui/test_nvda_observation_contracts\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('175','0','0','0')],rows; print('PASS:175 exact source contracts; real installed NVDA remains pending.')" $log
+          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); rows=re.findall(r'^PASS: tests/ui/test_nvda_observation_contracts\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('184','0','0','0')],rows; print('PASS:184 exact source contracts; real installed NVDA remains pending.')" $log
           if ($LASTEXITCODE -ne 0) { throw 'The exact source contract count changed or contains skips.' }
 
       - name: Build the actual full f317 application bundle with its original native supplement
@@ -389,7 +389,7 @@ jobs:
           verifier.verify(root,manifest_bytes=raw)
           ci=source/'scripts/ci_check.py'
           code=ci.read_bytes()
-          if hashlib.sha1(b'blob '+str(len(code)).encode()+b'\0'+code).hexdigest()!='ad373550f0a95a6274e17d415e9ed8d76a3de639':
+          if hashlib.sha1(b'blob '+str(len(code)).encode()+b'\0'+code).hexdigest()!='23cb8be8e56e5500c5041ca88226249f08737878':
               raise SystemExit('The existing exact installed source verifier changed.')
           namespace={}
           exec(runpy.run_path(str(ci))['INSTALLED_IDENTITY'],namespace)
