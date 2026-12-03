@@ -137,3 +137,93 @@ def test_omnivoice_reads_previous_manifest_and_preserves_its_voice_id(enrolled, 
     expected = sha256(('kx47-omnivoice-profile:' + signature).encode('ascii')).hexdigest()[:32]
     assert registered.id == expected
     assert configured_voice_registry(old_root).cache_identity('local-' + expected + ':voice')['revision'] == value['revision']
+
+
+@pytest.mark.parametrize('fault', [
+    'wav-same-size', 'wav-truncated', 'wav-missing',
+    'text-same-size', 'text-truncated', 'text-missing',
+    'manifest-name', 'manifest-license', 'manifest-missing',
+    'manifest-invalid', 'coherent-reseal', 'extra-file', 'extra-nested',
+])
+def test_prepared_omnivoice_stage_rejects_late_receipt_drift(
+        enrolled, tmp_path, monkeypatch, fault):
+    _, _, toolkit = enrolled
+    source = tmp_path / 'reference.wav'
+    original = source.read_bytes()
+    target = tmp_path / 'late-profile'
+    original_write = omni.atomic_json
+
+    def corrupt(path, value):
+        original_write(path, value)
+        wav = path.parent / 'sample.wav'
+        transcript = path.parent / 'sample.txt'
+        if fault == 'wav-same-size':
+            payload = bytearray(wav.read_bytes())
+            payload[-1] ^= 1
+            wav.write_bytes(payload)
+        elif fault == 'wav-truncated':
+            wav.write_bytes(wav.read_bytes()[:-2])
+        elif fault == 'wav-missing':
+            wav.unlink()
+        elif fault == 'text-same-size':
+            payload = transcript.read_bytes()
+            transcript.write_bytes(b'X' + payload[1:])
+        elif fault == 'text-truncated':
+            transcript.write_bytes(transcript.read_bytes()[:-1])
+        elif fault == 'text-missing':
+            transcript.unlink()
+        elif fault == 'manifest-name':
+            original_write(path, {**value, 'model_id': 'Unexpected voice'})
+        elif fault == 'manifest-license':
+            original_write(path, {**value, 'license': 'Unexpected license'})
+        elif fault == 'manifest-missing':
+            path.unlink()
+        elif fault == 'manifest-invalid':
+            path.write_bytes(b'{')
+        elif fault == 'coherent-reseal':
+            transcript.write_bytes(b'Other exact transcript.')
+            files = {**value['files'], 'sample.txt': sha256(transcript.read_bytes()).hexdigest()}
+            original_write(path, {**value, 'files': files,
+                'revision': omni.digest({'files': files, 'settings': value['settings']})})
+        elif fault == 'extra-file':
+            (path.parent / 'unexpected.bin').write_bytes(b'extra')
+        elif fault == 'extra-nested':
+            extra = path.parent / 'unexpected'
+            extra.mkdir()
+            (extra / 'payload.bin').write_bytes(b'extra')
+        else:
+            raise AssertionError(fault)
+
+    monkeypatch.setattr(omni, 'atomic_json', corrupt)
+    with pytest.raises((OSError, ValueError, RuntimeError)):
+        omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+            name='Private profile name', languages=('ja', 'pl'), device='CPU',
+            authorized=True, return_manifest_sha=True)
+    assert not target.exists()
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob('.omnivoice-profile-*'))
+
+
+@pytest.mark.parametrize('device', ['CPU', 'Vulkan0'])
+@pytest.mark.parametrize('receipt', [True, False])
+def test_prepared_omnivoice_stage_retains_intended_receipt(
+        enrolled, tmp_path, device, receipt):
+    from carr_library.audio.model_manifest import LocalModelManifest
+
+    _, _, toolkit = enrolled
+    target = tmp_path / 'verified-profile'
+    prepared = omni.prepare_profile(tmp_path / 'reference.wav',
+        'Private exact transcript.', toolkit, target, name='Verified voice',
+        languages=('ja', 'pl'), device=device, authorized=True,
+        return_manifest_sha=receipt)
+    if receipt:
+        path, signature = prepared
+        assert signature == sha256(path.read_bytes()).hexdigest()
+    else:
+        path = prepared
+        assert isinstance(path, Path)
+    manifest = LocalModelManifest.load(path, engine=omni.ENGINE)
+    assert manifest.verify(require_complete=True)['files'] == 2
+    assert manifest.settings['device'] == device
+    assert manifest.settings['languages'] == ['ja', 'pl']
+    assert not list(tmp_path.glob('.omnivoice-profile-*'))

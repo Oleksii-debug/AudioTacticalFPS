@@ -3,6 +3,7 @@
 No provider, socket, real credential or paid service is used by these tests.
 The TLS-context test uses the real verifying stdlib context without a handshake.
 """
+from http.client import HTTPMessage
 from unittest.mock import Mock
 import ssl
 
@@ -139,7 +140,9 @@ def connection_double(monkeypatch, *, remote=False):
     connection = Mock()
     response = connection.getresponse.return_value
     response.status = 200
-    response.getheader.return_value = '9'
+    response.headers = HTTPMessage()
+    response.headers['Content-Length'] = '9'
+    response.getheader.side_effect = lambda name, default=None: response.headers.get(name, default)
     response.read.side_effect = [b'synthetic', b'']
     monkeypatch.setattr(api.http.client, 'HTTPConnection', Mock(return_value=connection))
     return profile, connection
@@ -181,13 +184,19 @@ def test_inherited_tls_key_logging_is_disabled_without_weakening_verification(tm
     assert not keylog.exists()
 
 
-def test_streaming_response_cannot_extend_total_elapsed_time_forever(monkeypatch):
-    profile, connection = connection_double(monkeypatch)
+@pytest.mark.parametrize('remote,elapsed', [(False, 301.0), (True, 121.0)])
+def test_streaming_response_cannot_extend_total_elapsed_time_forever(monkeypatch, remote, elapsed):
+    profile, connection = connection_double(monkeypatch, remote=remote)
+    if remote:
+        # No real TLS handshake in this synthetic elapsed-time contract.
+        context = Mock()
+        context.wrap_socket.return_value = connection.sock
+        monkeypatch.setattr(api.ssl, 'SSLContext', Mock(return_value=context))
     current = [0.0]
     monkeypatch.setattr(api, 'monotonic', lambda: current[0])
 
     def slow_chunk(amount):
-        current[0] = 121.0
+        current[0] = elapsed
         return b'a'
 
     connection.getresponse.return_value.read.side_effect = slow_chunk

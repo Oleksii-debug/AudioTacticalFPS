@@ -1,0 +1,201 @@
+{
+  "schema": "resonance-managed-voice-ui-source-qualification/1",
+  "status": "PASS_SOURCE_ONLY",
+  "source_commit": "04f6d0d98c5d5a6e07ed21aa89904d99067ea106",
+  "source_tree": "8e6fc02f3b574c6c628679ade6ad65a05012eb1a",
+  "base_commit": "6a400ab3c7742ca0dba66327ba36ed8be16e1172",
+  "worktree_clean": true,
+  "upstream": {
+    "pr": 893,
+    "head": "411918c5be2bdd63193a677b93c3d88957c175f1",
+    "head_freshness": "Re-read open PR via GitHub API during this integration; head matched.",
+    "adoption": "Four exact donor files; shared helper already byte-identical so unchanged. One existing managed-voice test fixture reused exactly from0260."
+  },
+  "files": [
+    {
+      "path": "carr-library/docs/acceptance/RES13_VOICE_LOCALE_NATIVE_UK.md",
+      "git_blob": "ed47b1c2d7124283d695d6fc0b4bf202b46955af",
+      "sha256": "a2a915fb4085b98f5a81ab4d20ddaed89b7a4dc3f2129509a7f16ec09b91996b",
+      "bytes": 4120,
+      "exact_origin": "411918c5be2bdd63193a677b93c3d88957c175f1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_profile_labels.py",
+      "git_blob": "e2d94c726d264d446fa60fedf52ab5462d61c58f",
+      "sha256": "5bae35487b0ce98b58209fe8800a126f091f0b2cbf1dace858aa5720d552aea4",
+      "bytes": 18880,
+      "exact_origin": "411918c5be2bdd63193a677b93c3d88957c175f1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_profiles.py",
+      "git_blob": "0b5ce6651bb8f630fc69819e221b2f40d43d37b8",
+      "sha256": "1a4bc2fd1b965ff7cbfc3954fa9dffbdf683fe9320e151a5530bad42d0bac795",
+      "bytes": 29505,
+      "exact_origin": "411918c5be2bdd63193a677b93c3d88957c175f1"
+    },
+    {
+      "path": "carr-library/tests/ui/test_managed_voice_profiles.py",
+      "git_blob": "142d0d66c15f77d8e7651ad9541861b41890bace",
+      "sha256": "e99c6d107993d4a26e613aa184244a1ba0b6b3f9c55430667f7af960c51d7009",
+      "bytes": 14406,
+      "exact_origin": "0260e38bb72e0ef4990559845e60bd711671ed50"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_voice_locale.py",
+      "git_blob": "a9cc2b6399c7dcd4341321e1cd17f63c0f0f473a",
+      "sha256": "29184978c52a55aa0edf78e1fe84f90050d7ba304e3a19cd240b8ec6c72e0eb8",
+      "bytes": 11370,
+      "exact_origin": "411918c5be2bdd63193a677b93c3d88957c175f1"
+    }
+  ],
+  "shared_helper": {
+    "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+    "git_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066",
+    "unchanged": true
+  },
+  "baseline": {
+    "production_commit": "6a400ab3c7742ca0dba66327ba36ed8be16e1172",
+    "test_file_origin": "411918c5be2bdd63193a677b93c3d88957c175f1",
+    "result": {
+      "cases": 99,
+      "passed": 44,
+      "failed": 55,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "file": "res13-voice-baseline.xml",
+      "sha256": "f1d305cf8788e83ded2748e7d9ab4beb51b04ff141f9b980e7f1a8ada95a5edb",
+      "bytes": 69747
+    },
+    "log": {
+      "file": "res13-voice-baseline.log",
+      "sha256": "9ed0f14e1a43bbc9f5d6ecb65b49b44506814c20939a82b4cabad62e859c2e14",
+      "bytes": 45472
+    }
+  },
+  "initial_integration": {
+    "result": {
+      "cases": 114,
+      "passed": 113,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "file": "res13-voice-integrated-initial.xml",
+      "sha256": "21c3e40cb41128641d83c64ba6939a4aefc668a56913de06f524146d299ccea7",
+      "bytes": 16525
+    },
+    "log": {
+      "file": "res13-voice-integrated-initial.log",
+      "sha256": "20dead6eb8acc2f033b31021b7c9c88f21a533fb3a4337c6efdbf03136d2f82d",
+      "bytes": 1361
+    },
+    "finding": "New99 donor cases pass. One existing real-store UI fixture set consent/listening booleans without first reviewing the selected saved reference, so the newly adopted exact-review guard correctly prevented binding."
+  },
+  "fixture_correction": {
+    "path": "carr-library/tests/ui/test_managed_voice_profiles.py",
+    "origin": "0260e38bb72e0ef4990559845e60bd711671ed50",
+    "git_blob": "142d0d66c15f77d8e7651ad9541861b41890bace",
+    "scope": "Reuse actual view.selected(); worker settlement; assertion matching saved SHA before testing installed-voice language review. All original assertions, parameters and all other AST unchanged.",
+    "actual_types": "VoiceProfileStore.inspect_reference returns the real frozen ReferenceReview; existing fixture runs real TranscriptionSession and generated PCM storage/exchange. Production guard and service type rules unchanged."
+  },
+  "final_source": {
+    "platform": "Linux",
+    "python": "CPython3.12.16",
+    "pytest": "9.0.2",
+    "cwd": "carr-library",
+    "environment": {
+      "PYTHONPATH": "src:.",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "TMPDIR": "task-owned synthetic temp directory"
+    },
+    "command": "python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_voice_locale.py tests/ui/test_transcription_dialog.py tests/ui/test_managed_voice_profiles.py tests/audio/test_voice_profiles.py tests/storage/test_voice_profile_backup.py tests/audio/test_voice_profile_exchange.py",
+    "suites": [
+      {
+        "path": "tests/ui/test_res13_voice_locale.py",
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.45
+      },
+      {
+        "path": "tests/ui/test_transcription_dialog.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.81
+      },
+      {
+        "path": "tests/ui/test_managed_voice_profiles.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.95
+      },
+      {
+        "path": "tests/audio/test_voice_profiles.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.11
+      },
+      {
+        "path": "tests/storage/test_voice_profile_backup.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.74
+      },
+      {
+        "path": "tests/audio/test_voice_profile_exchange.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 8.68
+      }
+    ],
+    "passed": 188,
+    "failed": 0,
+    "skipped": 0,
+    "required_suites": 6,
+    "canonical_exit": 0,
+    "log": {
+      "file": "res13-voice-final.log",
+      "sha256": "b124f853a08138006126cc5d66bec0098a31a437c0fa48ac6e38cf55336138e5",
+      "bytes": 30417
+    }
+  },
+  "static_preservation": {
+    "english_ukrainian_templates": 117,
+    "duplicate_keys": 0,
+    "format_field_mismatches": 0,
+    "critical_domain_calls_ast_unchanged": 9,
+    "fixture_all_other_ast_unchanged": true,
+    "source_data": "Profile names, language/voice/consent identifiers, immutable reference SHA/size/audio values, password and rights/source strings are retained as literal values; own captions/state templates localized.",
+    "authority": "Review withdrawn during projection; closing/busy/stale/projecting actions rejected. Binding requires current saved-reference SHA,size and audio metadata to match reviewed reference."
+  },
+  "diff": {
+    "file": "res13-voice-final.patch",
+    "sha256": "883a8b8cb0a2d3c5ca9e581c914d730887a5c08079ca360d528a8b86ee33a39c",
+    "bytes": 60964
+  },
+  "native_status": "NOT_RUN in this source qualification; integration_verify is extending the existing Windows smoke for the combined subsequent candidate.",
+  "limits": [
+    "The99 controlled-widget cases and89 existing source cases are188, not99+114+188.",
+    "Earlier RES13/RES11 executions are not added to this total.",
+    "No live voice cloning, provider requests, real engine quality, NVDA, physical keyboard, installed package or full-UI gate accepted here.",
+    "Imported donor acceptance Markdown is historical; actual current results are in this receipt.",
+    "No publication or merge by this worker."
+  ]
+}

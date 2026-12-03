@@ -8,7 +8,7 @@ is an explicitly incomplete, unverified logical text preview, like DOCX/EPUB.
 from dataclasses import dataclass, field
 from hashlib import sha256
 from io import BytesIO
-import math
+from .document_formats import _finite_deadline
 import posixpath
 import re
 import time
@@ -258,7 +258,23 @@ def _opc(archive, primary, budget):
         budget.warnings.add('embedded_media_not_read')
 
 
-def _check_odf_visibility(root, budget):
+def _check_odf_visibility(root, budget, *, page_layout=False):
+    # The static preview never renders page headers/footers from styles.xml.
+    # LibreOffice writes disabled variants even for ordinary visible cells.
+    # Only the display flag of direct master-page variants may be ignored;
+    # their descendants still undergo the full active/hidden content checks.
+    omitted = set()
+    if page_layout and root.tag == OFFICE + 'document-styles':
+        variants = {STYLE + name for name in ('header', 'header-left', 'header-first',
+                                             'footer', 'footer-left', 'footer-first')}
+        for masters in root.findall(OFFICE + 'master-styles'):
+            budget.check()
+            for master in masters.findall(STYLE + 'master-page'):
+                budget.check()
+                for child in master:
+                    budget.check()
+                    if child.tag in variants:
+                        omitted.add(child)
     blocked = {TEXT + name for name in ('tracked-changes', 'change', 'change-start',
         'change-end', 'hidden-text', 'hidden-paragraph', 'conditional-text',
         'script', 'execute-macro')}
@@ -268,7 +284,7 @@ def _check_odf_visibility(root, budget):
             raise ValueError('Conditional, changed or active document text requires review.')
         if (element.get(TEXT + 'display') in ('none', 'false')
                 or element.get(FO + 'visibility') in ('hidden', 'collapse')
-                or element.get(STYLE + 'display') == 'false'):
+                or (element.get(STYLE + 'display') == 'false' and element not in omitted)):
             raise ValueError('Hidden document text requires review.')
 
 
@@ -461,7 +477,7 @@ def _odf(archive, suffix, budget):
     _check_odf_visibility(root, budget)
     if 'styles.xml' in archive.namelist():
         styles = _member(archive, 'styles.xml', budget)
-        _check_odf_visibility(styles, budget)
+        _check_odf_visibility(styles, budget, page_layout=True)
         if any(e.get(TABLE + 'display') == 'false' or
                e.get(TABLE + 'visibility', 'visible') != 'visible'
                for e in styles.iter()):
@@ -793,8 +809,7 @@ def extract_xml_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 1024
             or type(max_chars) is not int or not 0 < max_chars <= 10_000_000
             or not isinstance(suffix, str) or suffix not in SUPPORTED_SUFFIXES
             or cancelled is not None and not callable(cancelled)
-            or deadline is not None and (type(deadline) not in (int, float)
-                or not math.isfinite(deadline))):
+            or deadline is not None and not _finite_deadline(deadline)):
         raise ValueError('Invalid document snapshot or extraction budget.')
     budget = _Budget(max_chars=max_chars, cancelled=cancelled, deadline=deadline)
     budget.check()

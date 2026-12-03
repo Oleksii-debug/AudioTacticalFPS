@@ -40,19 +40,6 @@ def test_blank_navigation_advances_to_readable_unit(text, mode, expected):
     assert text[span.start:span.end] == expected
 
 
-def test_streamed_unicode_paragraphs_preserve_complete_mixed_separators():
-    text = 'First\u2029Second\x85 \t\x85\x85Third\r\nFourth\u2029Fifth'
-    expected = ['First', '\u2029Second', '\x85 \t\x85\x85Third\r\nFourth', '\u2029Fifth']
-    cursor = 0
-    for part in expected:
-        span = select_range(text, 'paragraph', cursor=cursor)
-        assert span.start == cursor
-        assert text[span.start:span.end] == part
-        cursor = span.end
-    assert cursor == len(text)
-    assert ''.join(expected) == text
-
-
 @pytest.mark.parametrize('text,expected', [
     ('«За́мок!» Next.', '«За́мок!»'),
     ('“First?” Next.', '“First?”'),
@@ -76,3 +63,16 @@ TEXT = 'Перший рядок. Друге речення!\nAnother line\n\nLas
 def test_existing_exact_slices(mode, cursor, selected, expected):
     span = select_range(TEXT, mode, cursor=cursor, selection=selected)
     assert TEXT[span.start:span.end] == expected
+
+
+def test_streamed_unicode_paragraphs_preserve_complete_mixed_separators():
+    text = 'First\u2029Second\x85 \t\x85\x85Third\r\nFourth\u2029Fifth'
+    expected = ['First', '\u2029Second', '\x85 \t\x85\x85Third\r\nFourth', '\u2029Fifth']
+    cursor = 0
+    for part in expected:
+        span = select_range(text, 'paragraph', cursor=cursor)
+        assert span.start == cursor
+        assert text[span.start:span.end] == part
+        cursor = span.end
+    assert cursor == len(text)
+    assert ''.join(expected) == text

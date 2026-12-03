@@ -120,3 +120,17 @@ def test_silence_and_missing_metrics(inputs):
     assert metrics['wer']['result']['word_error_rate'] is None
     assert metrics['wer']['result']['insertions'] == 1
     assert metrics['der']['status'] == metrics['cue_timing']['status'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('new_text', ['Привіт world', '', 'other output'])
+def test_hypothesis_change_during_pcm_verification(inputs, monkeypatch, new_text):
+    paths, ref, hyp, save = inputs
+    real = combined.verify_pcm_observation
+    def changed(*args, **kwargs):
+        result = real(*args, **kwargs)
+        hyp['text'] = new_text
+        save()
+        return result
+    monkeypatch.setattr(combined, 'verify_pcm_observation', changed)
+    with pytest.raises(ValueError, match='changed between'):
+        combined.score_pcm(*paths)

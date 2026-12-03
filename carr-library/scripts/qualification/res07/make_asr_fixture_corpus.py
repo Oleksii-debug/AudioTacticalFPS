@@ -3,18 +3,22 @@
 Uses explicitly selected installed eSpeak voices and local FFmpeg; no downloads.
 Optional Ukrainian voice must be available; never substitute another language.
 Placement intervals bound entire synthesized utterances, not exact speech activity.
+Run from the product root with PYTHONPATH=src.
 """
 import argparse
 from array import array
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import random
 import subprocess
 import sys
 import tempfile
 import wave
+
+from carr_library.file_publication import publish_directory_no_replace
 
 RATE = 16000
 TEXT = {
@@ -27,6 +31,54 @@ TEXT = {
 def command(*args):
     return subprocess.run(args, check=True, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, timeout=60).stdout
+
+
+def parse_voice_inventory(raw):
+    """Use the declared primary-language column, never secondary aliases."""
+    lines = raw.decode("utf-8", "strict").splitlines()
+    if not lines or lines[0].split()[:5] != ["Pty", "Language", "Age/Gender", "VoiceName", "File"]:
+        raise ValueError("Unrecognized eSpeak voice inventory")
+    rows = []
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        columns = line.split(maxsplit=5)
+        if len(columns) < 5 or not columns[0].isdigit():
+            raise ValueError("Malformed eSpeak voice inventory")
+        rows.append(dict(language=columns[1].casefold(), name=columns[3], file=columns[4]))
+    return rows
+
+
+def admit_voice(rows, variants, selector, language):
+    if (type(selector) is not str or not 1 <= len(selector) <= 128
+            or any(c.isspace() or not c.isprintable() for c in selector)
+            or selector.count("+") > 1):
+        raise ValueError("Invalid eSpeak voice selector")
+    base, plus, variant = selector.casefold().partition("+")
+    if not base or (plus and not variant):
+        raise ValueError("Invalid eSpeak voice selector")
+    matches = [row for row in rows if base in (row["language"], row["name"].casefold(), row["file"].casefold())]
+    if not matches or any(row["language"].split("-", 1)[0] != language for row in matches):
+        raise ValueError("Voice is absent, ambiguous, or not declared for " + language + ": " + selector)
+    variant_file = None
+    if plus:
+        files = {row["file"] for row in variants if row["language"] == "variant"
+                 and variant in (row["name"].casefold(), row["file"].casefold(), row["file"].rsplit("/", 1)[-1].casefold())}
+        if len(files) != 1:
+            raise ValueError("Unadvertised or ambiguous eSpeak variant: " + variant)
+        variant_file = files.pop()
+    return dict(selector=selector, primary_languages=sorted({row["language"] for row in matches}),
+                voice_files=sorted({row["file"] for row in matches}), variant_file=variant_file)
+
+
+def voice_admission(engine, en_a, en_b, uk_voice):
+    rows = parse_voice_inventory(command(engine, "--voices"))
+    variants = parse_voice_inventory(command(engine, "--voices=variant"))
+    a, b = (admit_voice(rows, variants, selector, "en") for selector in (en_a, en_b))
+    if a["variant_file"] == b["variant_file"] and set(a["voice_files"]) & set(b["voice_files"]):
+        raise ValueError("Select two distinct advertised English voice/variant combinations")
+    uk = None if uk_voice is None else admit_voice(rows, variants, uk_voice, "uk")
+    return dict(en_a=a, en_b=b, uk=uk, scope="declared inventory only, not acoustic or speaker qualification")
 
 
 def decode(path, ffmpeg):
@@ -87,8 +139,23 @@ def record(path, samples, utterances, *, gain=1.0, snr=None):
 
 
 def generate(destination, engine, ffmpeg, en_a, en_b, uk_voice=None):
-    # Refuse reuse of an existing directory: never overwrite evidence or inputs.
-    destination.mkdir(parents=True, exist_ok=False)
+    destination = Path(destination).absolute()
+    if os.path.lexists(destination):
+        raise FileExistsError("Choose a new synthetic corpus directory")
+    # Fail before creating any corpus or synthesizing in an incorrect language.
+    admission = voice_admission(engine, en_a, en_b, uk_voice)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Preserve the shared exclusive-rename semantics. A failed generation or
+    # manifest write cannot publish a partially generated corpus directory.
+    with tempfile.TemporaryDirectory(prefix=".res07-fixtures-", dir=destination.parent) as tmp:
+        stage = Path(tmp) / "corpus"
+        stage.mkdir()
+        report = _generate(stage, engine, ffmpeg, en_a, en_b, uk_voice, admission)
+        publish_directory_no_replace(stage, destination)
+    return report
+
+
+def _generate(destination, engine, ffmpeg, en_a, en_b, uk_voice, admission):
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
@@ -122,6 +189,7 @@ def generate(destination, engine, ffmpeg, en_a, en_b, uk_voice=None):
                      derived_from="en-clean.wav"))
     report = dict(schema="res07-synthetic-corpus-v1", fixtures=rows,
                   voices=dict(en_a=en_a, en_b=en_b, uk=uk_voice),
+                  voice_admission=admission,
                   engine_version=command(engine, "--version").decode("utf-8", "replace").splitlines()[0],
                   ffmpeg_version=command(ffmpeg, "-version").decode("utf-8", "replace").splitlines()[0],
                   ukrainian="GENERATED_UNQUALIFIED" if uk_voice else "NOT_RUN",

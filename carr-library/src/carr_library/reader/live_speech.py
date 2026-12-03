@@ -65,29 +65,30 @@ class SpeechSelection:
 
 
 def _paragraph_ranges(text):
-    # Keep separators in the following source slice (the existing LF
-    # contract), but treat CRLF as one newline and recognize Unicode paragraph
-    # separators without a second break. Blank blocks stay in the exact slice.
+    # Keep complete separators in the following source slice. CRLF is one
+    # line break; U+2029 starts a paragraph even without a second break.
     newline = re.compile(r'\r\n|[\r\n\x85\u2028\u2029]')
     horizontal = re.compile(r'[ \t]*')
+    nonblank = re.compile(r'\S')
     start, previous, separator = 0, None, None
-    # Stream individual newline tokens instead of repeating a capture-heavy
-    # regex over an entire blank block (which can use hundreds of MiB).
+    readable = nonblank.search(text)
+    # Stream newline tokens without restarting a whole blank-prefix scan for
+    # every separator. Even a maximum-sized blank prefix stays linear.
     for match in newline.finditer(text):
         first, last = match.span()
-        adjacent = previous is not None and horizontal.fullmatch(text, previous[1], first)
-        if separator is not None and not adjacent:
-            if text[start:separator].strip():
+        if previous is not None and horizontal.fullmatch(text, previous[1], first):
+            if separator is None:
+                separator = previous[0]
+        elif separator is not None:
+            if readable is not None and readable.start() < separator:
                 yield start, separator
                 start = separator
+                readable = nonblank.search(text, start)
             separator = None
-        if separator is None:
-            if adjacent:
-                separator = previous[0]
-            elif match.group() == '\u2029':
-                separator = first
+        if match.group() == '\u2029' and separator is None:
+            separator = first
         previous = first, last
-    if separator is not None and text[start:separator].strip():
+    if separator is not None and readable is not None and readable.start() < separator:
         yield start, separator
         start = separator
     yield start, len(text)
@@ -111,6 +112,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
     else:
         # Sentence boundaries are an explicit punctuation-based navigation aid,
         # not a linguistic claim for abbreviations or every supported language.
+        # Retain Unicode line boundaries and closing quotation marks.
         line_chars = r'\r\n\x85\u2028\u2029'
         closers = r"[»”’\"')\]】」』）]*"
         patterns = {
@@ -378,8 +380,8 @@ class SpeechSession:
             if self.current is not None or self._prepared_playback is not None:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
             self.invalid_audio = False
-            route = self._routed_utterance
-            boundary = self.selection.end if route is None else route[0]
+            routed = self._routed_utterance
+            boundary = self.selection.end if routed is None else routed[0]
             selected = next_utterance(self.text, self.cursor, boundary)
             self._check()
             if selected is None:
@@ -389,11 +391,11 @@ class SpeechSession:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             value = self.text[selected.start:selected.end]
-            utterance_end = selected.end if route is None else route[0]
-            settings = self.settings if route is None else route[1]
-            if self.language_voices and route is None:
-                language = resolve_language(value, settings.language, self.language_voices)
-                settings = self.language_voices.get(language, settings)
+            utterance_end = selected.end if routed is None else routed[0]
+            settings = self.settings if routed is None else routed[1]
+            if self.language_voices and routed is None:
+                route = resolve_language(value, settings.language, self.language_voices)
+                settings = self.language_voices.get(route, settings)
             self._check()
             voices = self.registry.voices(cancelled=self._check)
             self._check()
@@ -402,7 +404,7 @@ class SpeechSession:
             if settings is not self.settings and settings.language not in voice.languages:
                 raise ValueError('The automatic voice no longer declares its selected language.')
             maximum = speech_segment_limit(self.registry, settings.voice, cancelled=self._check)
-            self._check()
+        self._check()
             if maximum is not None and len(value) > maximum:
                 selected = next_utterance(self.text, selected.start, selected.end, maximum=maximum)
                 value = self.text[selected.start:selected.end]

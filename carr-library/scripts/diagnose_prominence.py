@@ -8,7 +8,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
-from calibrate_retrieval import BASELINE, check_split, quality, retains_quality, select
+from calibrate_retrieval import BASELINE, check_split, quality, retains_quality, select, verify_source_evidence
 from evaluate_retrieval import evaluate
 
 GRID = (0., .05, .10, .15, .20, .25)
@@ -18,7 +18,7 @@ FRESH_SHA256 = '79eb12eb5586b17f1f57169609e74a2a35685afbad578073ece15996b33cb400
 
 
 def run(calibration, comparison, model_dir, k, *, fresh=None):
-    check_split(calibration, comparison)
+    languages = check_split(calibration, comparison)
     if fresh is not None:
         if sha256(fresh).hexdigest() != FRESH_SHA256:
             raise ValueError('Unexpected frozen fresh fixture identity.')
@@ -31,16 +31,14 @@ def run(calibration, comparison, model_dir, k, *, fresh=None):
         r = evaluate(raw, model_dir, k, minimum_similarity=BASELINE,
                      minimum_prominence=prominence)
         current = (r['model_identity'], r['harness_sha256'], r['module_sha256'], r['versions'])
-        evidence = r['source_evidence']['semantic']
         profile = r['runtime_profile']
         if (not current[0] or (identity is not None and current != identity)
                 or r['fixture_sha256'] != sha256(raw).hexdigest() or r['k'] != k
                 or r['semantic_status'] != 'EXECUTED'
                 or profile['minimum_similarity'] != BASELINE
-                or profile['minimum_prominence'] != prominence
-                or evidence['status'] not in ('PASS', 'NOT_EXERCISED')
-                or (evidence['status'] == 'PASS') != (evidence['verified_hits'] > 0)):
+                or profile['minimum_prominence'] != prominence):
             raise RuntimeError('Prominence evaluation identity or source verification mismatch.')
+        verify_source_evidence(r, raw, quality(r, languages=languages))
         identity = current
         return r
 

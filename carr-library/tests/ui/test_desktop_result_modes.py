@@ -8,6 +8,7 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.ui.search_model import Hit, SearchModel
+from tests.ui.probe_paged_search_panel import load_class
 
 
 @pytest.fixture
@@ -16,7 +17,8 @@ def panel(tmp_path):
     tree = ast.parse(path.read_text(encoding='utf-8'))
     cls = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                and node.name == 'DesktopSearchPanel')
-    env = {'PagedSearchPanel': object, 'Hit': Hit}
+    base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
+    env = {'PagedSearchPanel': base, 'Hit': Hit}
     exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), 'exec'), env)
     instance = object.__new__(env['DesktopSearchPanel'])
     app = LibraryApp(tmp_path / 'data')
@@ -44,7 +46,9 @@ def panel(tmp_path):
 
 
 @pytest.mark.parametrize('selection', [0, 1])
-def test_control_dispatches_presentation_to_real_application(panel, selection):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_control_dispatches_presentation_to_real_application(panel, selection, language):
+    panel.frame.ui_language = language
     panel.result_mode.GetSelection.return_value = selection
     panel.on_search(None)
     _, operation, done = panel.frame.run_job.call_args.args
@@ -53,7 +57,10 @@ def test_control_dispatches_presentation_to_real_application(panel, selection):
     assert rows and panel.model.hits[0].quote == rows[0].quote
     assert len(rows[0].quote) > len('railway')
     assert panel.frame.library.copy(rows[0].workspace, rows[0].ref, rows[0].revision, 'quote') == rows[0].quote
-    assert ('Short source' if selection == 0 else 'Expanded source') in panel.status.ChangeValue.call_args.args[0]
+    if language == 'uk':
+        assert ('Короткі цитати з джерел.' if selection == 0 else 'Розгорнуті уривки') in panel.status.ChangeValue.call_args.args[0]
+    else:
+        assert ('Short source' if selection == 0 else 'Expanded source') in panel.status.ChangeValue.call_args.args[0]
 
 
 def test_invalid_control_selection_is_rejected_before_search(panel):

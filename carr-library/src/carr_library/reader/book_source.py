@@ -195,11 +195,16 @@ def capture_sources(library, selections, *, max_documents=MAX_DOCUMENTS,
     budget = _Budget(cancelled, guard, timeout)
     result, total, seen = [], 0, set()
     allowed = {'workspace', 'edition', 'first', 'last', 'kind', 'revision', 'title', 'topic'}
+    # Freeze the admitted order and each scalar selection before invoking any
+    # caller callback. Guard/cancellation may pump events or alter their inputs.
+    admitted = []
     for item in selections:
-        budget.check()
         if (type(item) is not dict or not {'workspace', 'edition'} <= set(item) <= allowed
                 or item.get('kind', 'document') not in ('document', 'range', 'chapter')):
             raise ValueError('Invalid explicit document/chapter selection.')
+        admitted.append(dict(item))
+    for item in admitted:
+        budget.check()
         first, last = item.get('first'), item.get('last')
         chapter = None
         if item.get('kind', 'document') == 'range' and (type(first) is not int or type(last) is not int):

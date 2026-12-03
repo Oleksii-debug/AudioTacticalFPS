@@ -140,3 +140,10 @@ def test_same_size_swap_between_geometry_and_peak(tmp_path, monkeypatch):
     monkeypatch.setattr(ffmpeg, 'measure_peak', swap)
     with pytest.raises(RuntimeError, match='changed'):
         omni._reference(wav)
+
+
+@pytest.mark.parametrize('frames', [71999, 720001])
+def test_reference_duration_outside_limits(tmp_path, frames):
+    wav = reference(tmp_path / 'reference.wav', frames, 'normal')
+    with pytest.raises(ValueError, match='3–30 second'):
+        omni._reference(wav)

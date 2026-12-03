@@ -151,7 +151,8 @@ def test_checksum_rejects_same_size_mutation_during_read(tmp_path, monkeypatch):
     else:
         with pytest.raises(RuntimeError, match='changed'):
             jobs.sha256_file(source, cancelled=mutate)
-    assert changed and not held
+        assert changed and source.read_bytes() == b'new input'
+    assert not held
 
 
 def test_audio_payload_reader_keeps_content_available_to_other_readers(tmp_path):
@@ -309,9 +310,10 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
     monkeypatch.setattr(jobs, '_open_json_file', growing_reader)
     with pytest.raises(ValueError, match='changed in place'):
         jobs.read_json(path, limit=128)
-    # The retained snapshot is two bytes. Growth is rejected after a bounded
-    # three-byte read, without allocating the larger operation limit.
+    # The admitted two-byte snapshot plus one probe byte is stricter than
+    # the caller's 128-byte ceiling; do not read a growing file to EOF.
     assert observed == [3]
+    assert path.stat().st_size == 2 + 1024 ** 2
 
 
 def test_stable_file_with_different_creation_and_write_times_is_readable(tmp_path):

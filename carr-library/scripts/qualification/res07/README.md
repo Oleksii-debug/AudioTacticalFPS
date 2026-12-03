@@ -10,14 +10,23 @@ network sandbox.
 ## Generate and validate
 
 Use an already installed eSpeak or compatible eSpeak NG CLI, FFmpeg and ffprobe,
-plus Python and pytest. From this folder:
+plus Python and pytest. From the product root (`carr-library`), with `src` on
+`PYTHONPATH` (PowerShell: `$env:PYTHONPATH = 'src'`; Bash: `export PYTHONPATH=src`):
 
-    python make_asr_fixture_corpus.py new-fixtures
-    python -m pytest -q test_fixture_corpus.py
+    python scripts/qualification/res07/make_asr_fixture_corpus.py new-fixtures
+    python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_corpus.py
 
 To request Ukrainian, explicitly select a verified installed Ukrainian voice:
 
-    python make_asr_fixture_corpus.py new-bilingual --engine espeak-ng --uk-voice uk
+    python scripts/qualification/res07/make_asr_fixture_corpus.py new-bilingual --engine espeak-ng --en-a en-us --en-b en-gb --uk-voice uk
+    python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_multilingual.py
+
+The multilingual source CI retains the exact generated corpus tested by pytest
+under an explicitly new `RES07_FIXTURE_DESTINATION`. Its artifact contains only
+synthetic input media, the manifest, exact source SHA, voice inventory and test
+log. Do not set this variable to a personal or existing directory. The generator
+refuses replacement. Media admission is not recognition quality or a qualified
+speaker reference.
 
 The optional voice is not silently replaced by the generator. An unavailable
 voice causes generation failure, not a synthetic pass. Verify the voice's actual
@@ -57,6 +66,36 @@ job using the documented CLI. Test pause, continue, cancel, resume and explicit
 runtime reprepare with a separate sufficiently long job. Record observed terminal
 state rather than assuming a request was acknowledged.
 
+For an automated synthetic smoke run through the same retained product service,
+use the existing `run_product_smoke.py` from the product root. Both the already
+reviewed runtime-manifest digest and the independently recorded fixture-manifest
+digest (for example from the retained CI artifact's source record) are required:
+
+    python scripts/qualification/res07/run_product_smoke.py --runtime-manifest D:\LocalWhisper\manifest.json --reviewed-sha256 RUNTIME_SHA256 --corpus D:\Fixtures --fixture-manifest-sha256 FIXTURE_SHA256 --destination D:\ResonanceTest\NewSmoke --mode multilingual --model tiny
+
+Replace the two digest placeholders with the actual independently reviewed or
+recorded lowercase 64-digit SHA-256 values. A hash computed from an unreviewed
+runtime does not grant approval. The smoke runner binds both pins before
+execution and retains them in its local report. Repeat with `--mode en`, `uk`
+or `auto` and a different new destination for each run. These controlled
+synthetic results are not human-language WER or speaker qualification.
+
+Alternatively, execute the four independent modes (English, Ukrainian, auto,
+explicit multilingual) with one command using the same product runner:
+
+    python scripts/qualification/res07/run_product_smoke_matrix.py --runtime-manifest D:\LocalWhisper\manifest.json --reviewed-sha256 RUNTIME_SHA256 --corpus D:\Fixtures --fixture-manifest-sha256 FIXTURE_SHA256 --destination D:\ResonanceTest\NewMatrix --model tiny
+
+Use independently reviewed pins and a new destination. The matrix preserves
+each mode in its own new subdirectory and records exact report SHA-256 values
+in matrix.json. A failed mode does not suppress later independent modes.
+Ctrl+C interrupts the matrix, preserving unattempted cases as NOT_RUN.
+Exit codes: 0 all cases passed, 1 at least one failed, 130 interrupted.
+A PASS refers to local execution and export smoke evidence only; it is not
+WER, DER, listening, OS isolation or NVDA acceptance. Keep the output local.
+Run the controlled orchestration tests without private runtime/model assets:
+
+    python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_matrix.py
+
 WER uses independently confirmed spoken text; timestamp scoring requires
 independently annotated cue boundaries and DER requires actual speech-activity
 and speaker annotations including overlaps. This small corpus is a smoke-test
@@ -76,9 +115,15 @@ isolation NOT_RUN. These results qualify the test inputs only, not the product.
 
 ## Python audit boundary probe
 
-From this folder, run:
+From the product root, run:
 
-    python -m pytest -q test_python_boundary.py
+    python -m pytest -q scripts/qualification/res07/test_python_boundary.py
+
+The suite includes ordinary and reverse DNS calls (`gethostbyname`,
+`gethostbyname_ex`, `gethostbyaddr`, `getnameinfo`), using only localhost or
+loopback. These Python audit checks do not prove native library network isolation.
+
+Historical evidence:
 
 Fifteen isolated Python processes probe the existing bridge's local boundary:
 six loopback/localhost socket and URL operations, two child-command routes,

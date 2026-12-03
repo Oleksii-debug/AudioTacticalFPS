@@ -30,7 +30,7 @@ import time
 import wave
 
 from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file,
-                             local_path, offline_environment, read_json)
+                             local_path, offline_environment, read_json, _read_json_snapshot)
 from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
 from .capture_process import start_owned_process, stop_owned_process
 from .models import speech_language
@@ -652,29 +652,80 @@ class PiperEngine:
             raise ModelManifestError('Choose the manifest-listed Piper model configuration.')
         self.manifest.asset(self.model)
         self.manifest.asset(self.config)
-        self.voice_id = 'piper:' + self.manifest.manifest_sha256[:24]
+        base_voice_id = 'piper:' + self.manifest.manifest_sha256[:24]
+        # Existing single-voice manifests keep their exact voice and cache IDs.
+        if 'speaker_ids' not in self.manifest.settings:
+            self._speaker_by_voice = {base_voice_id: None}
+        else:
+            ids = self.manifest.settings['speaker_ids']
+            if (not isinstance(ids, list) or not 1 <= len(ids) <= 256
+                    or any(type(i) is not int or not 0 <= i < 4096 for i in ids)
+                    or len(set(ids)) != len(ids)):
+                raise ModelManifestError('Piper speaker_ids must contain distinct nonnegative integer IDs.')
+            self._speaker_by_voice = {f'{base_voice_id}:speaker:{i}': i for i in ids}
+        self.voice_id = next(iter(self._speaker_by_voice))
 
-    def _description(self):
-        return Voice(self.voice_id, self.name, (self.language,), self.id,
+    def _speaker_labels(self):
+        selected = tuple(self._speaker_by_voice.values())
+        if selected == (None,):
+            return {}
+        # Read the same bounded JSON snapshot whose bytes are bound by the
+        # reviewed manifest. Do not enumerate from an unchecked replacement.
+        try:
+            config, digest = _read_json_snapshot(self.manifest.asset(self.config))
+        except (OSError, ValueError, RecursionError) as exc:
+            raise ModelManifestError('Cannot read the reviewed Piper speaker configuration.') from exc
+        if digest != dict(self.manifest.files).get(self.config):
+            raise ModelManifestError('The reviewed Piper speaker configuration changed.')
+        count = config.get('num_speakers') if isinstance(config, dict) else None
+        if type(count) is not int or not 2 <= count <= 4096 or any(i >= count for i in selected):
+            raise ModelManifestError('A selected Piper speaker ID is outside the multi-speaker model.')
+        mapping = config.get('speaker_id_map', {})
+        if not isinstance(mapping, dict) or len(mapping) > count:
+            raise ModelManifestError('Invalid Piper speaker name map.')
+        labels = {}
+        for name, i in mapping.items():
+            if (not isinstance(name, str) or not name.strip() or len(name) > 128
+                    or not name.isprintable() or type(i) is not int or not 0 <= i < count
+                    or i in labels):
+                raise ModelManifestError('Invalid or ambiguous Piper speaker name map.')
+            labels[i] = name
+        return labels
+
+    def _description(self, voice, labels):
+        speaker = self._speaker_by_voice[voice]
+        name = self.name if speaker is None else f'{self.name} / {labels.get(speaker, "speaker " + str(speaker))}'
+        return Voice(voice, name, (self.language,), self.id,
                      license=self.manifest.license, revision=self.manifest.revision)
 
     def voices(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
         self._verify_assets(cancelled=cancelled)
+        labels = self._speaker_labels()
         _cancelled(cancelled)
-        return (self._description(),)
+        return tuple(self._description(voice, labels) for voice in self._speaker_by_voice)
 
     def review_voice(self, voice, *, cancelled=lambda: False):
         identity = self.cache_identity(voice, cancelled=cancelled)
-        return self._description(), identity
+        labels = self._speaker_labels()
+        _cancelled(cancelled)
+        return self._description(voice, labels), identity
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         _cancelled(cancelled)
-        if voice != self.voice_id:
+        if not isinstance(voice, str) or voice not in self._speaker_by_voice:
             raise EngineUnavailable('Choose the configured local Piper voice.')
         self._verify_assets(cancelled=cancelled)
-        identity = {**self.manifest.cache_identity(), 'adapter': 'piper-pcm-gain-1',
+        self._speaker_labels()
+        _cancelled(cancelled)
+        # Old standalone Ukrainian PCM may also contain invalid combining marks.
+        adapter = ('piper-pcm-gain-5' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
+                   else 'piper-pcm-gain-1')
+        identity = {**self.manifest.cache_identity(), 'adapter': adapter,
                     'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
+        speaker = self._speaker_by_voice[voice]
+        if speaker is not None:
+            identity['speaker_id'] = speaker
         if self.module_worker is not None:
             identity.update(adapter='piper-module-pcm-gain-2',
                             worker_sha256=digest_file(self.module_worker, cancelled=cancelled))
@@ -692,6 +743,23 @@ class PiperEngine:
         target = _output(output)
         model = self.manifest.asset(self.model)
         config = self.manifest.asset(self.config)
+        if self.language.lower().replace('_', '-').split('-')[0] == 'uk':
+            # Bind preparation to the same reviewed configuration as synthesis.
+            # Do this before creating output or starting either CLI.
+            from .piper_module_worker import prepare_ukrainian_piper_request
+            try:
+                config_data, config_digest = _read_json_snapshot(config)
+            except (OSError, ValueError, RecursionError) as exc:
+                raise EngineUnavailable('Cannot read the reviewed Piper model configuration.') from exc
+            if (not isinstance(config_data, dict)
+                    or config_digest != dict(self.manifest.files).get(self.config)):
+                raise EngineUnavailable('The reviewed Piper model configuration is invalid or changed.')
+            try:
+                text = prepare_ukrainian_piper_request(text, config_data, cli=self.cli)
+            except ValueError as exc:
+                # The helper's messages contain no source text or local paths.
+                raise EngineUnavailable(str(exc)) from exc
+            _cancelled(cancelled)
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
             # The original Windows CLI passes absolute model paths through a
@@ -705,6 +773,9 @@ class PiperEngine:
             command.extend(('--model', model.relative_to(self.manifest.root).as_posix(),
                             '--config', config.relative_to(self.manifest.root).as_posix(), '--output_file', temporary,
                             '--length_scale', format(2 ** (-rate / 10), '.8g')))
+            speaker = self._speaker_by_voice[voice]
+            if speaker is not None:
+                command.extend(('--speaker', str(speaker)))
             _run(command, data=text.encode('utf-8'), timeout=self.timeout, cancelled=cancelled,
                  env=environment, cwd=self.manifest.root, output=temporary)
             _wave_info(temporary, cancelled=cancelled)

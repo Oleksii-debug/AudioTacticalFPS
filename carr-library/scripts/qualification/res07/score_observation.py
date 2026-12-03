@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import os
 import re
-import stat
+
+from observation_file import ordinary, open_observation
 
 from carr_library.transcription_quality import review_recognized_words
 from carr_library.transcription_timing import review_cue_timing, review_speaker_timing
@@ -22,20 +23,30 @@ def check(cancelled):
 
 
 def identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    # ctime can have differing representations in lstat and fstat on Windows.
+    # Compare ctime within each API only, and the remaining identity across APIs.
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
 
 
-def read_bound(path, limit, cancelled, *, retain=False):
+def read_bound(path, limit, cancelled, *, retain=False, prefix_bytes=0, copy_to=None):
+    """Hash the admitted descriptor; optionally retain a prefix or stream to private staging.
+
+    A caller using copy_to must discard its staged output on any failure.
+    No unverified data should be published from the sink.
+    """
+    if type(prefix_bytes) is not int or not 0 <= prefix_bytes <= 1024**2:
+        raise ValueError('Invalid bounded prefix allowance.')
     check(cancelled)
     path = Path(path)
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+    if not ordinary(info) or info.st_size > limit:
         raise ValueError('Expected a bounded ordinary input file.')
     digest = hashlib.sha256()
-    data = bytearray() if retain else None
+    data = bytearray() if retain or prefix_bytes else None
     count = 0
-    with path.open('rb') as stream:
-        if identity(os.fstat(stream.fileno())) != identity(info):
+    with open_observation(path) as stream:
+        opened = os.fstat(stream.fileno())
+        if not ordinary(opened) or identity(opened) != identity(info):
             raise ValueError('Input changed before reading.')
         while True:
             check(cancelled)
@@ -46,13 +57,34 @@ def read_bound(path, limit, cancelled, *, retain=False):
             if count > limit or count > info.st_size:
                 raise ValueError('Input grew during reading.')
             digest.update(chunk)
+            if copy_to is not None and copy_to.write(chunk) != len(chunk):
+                raise OSError('Incomplete private staging copy.')
             if retain:
                 data.extend(chunk)
-        if (count != info.st_size or identity(os.fstat(stream.fileno())) != identity(info)
-                or identity(path.lstat()) != identity(info)):
+            elif data is not None and len(data) < prefix_bytes:
+                data.extend(chunk[:prefix_bytes - len(data)])
+        current, after = os.fstat(stream.fileno()), path.lstat()
+        if (count != info.st_size or identity(current) != identity(info)
+                or not ordinary(current) or not ordinary(after)
+                or identity(after) != identity(info)
+                or current.st_ctime_ns != opened.st_ctime_ns
+                or after.st_ctime_ns != info.st_ctime_ns):
             raise ValueError('Input changed during reading.')
     check(cancelled)
     return digest.hexdigest(), data
+
+
+def require_bound_digests(records, cancelled):
+    """Recheck ordinary edits before returning a multi-file qualification result.
+
+    This is not a filesystem transaction or a guarantee against concurrent
+    changes after validation. Hashes identify the actual evaluated snapshots.
+    """
+    for path, expected, limit in records:
+        actual, _ = read_bound(path, limit, cancelled)
+        if actual != expected:
+            raise ValueError('Input changed during qualification.')
+    check(cancelled)
 
 
 def annotation(path, role, media_hash, cancelled):
@@ -116,7 +148,9 @@ def score(media, reference, hypothesis, *, cancelled=lambda: False):
         else:
             options['duration_ms'] = duration
         metrics[name] = {'status': 'MEASURED', 'result': evaluator(a, b, **options)}
-    check(cancelled)
+    require_bound_digests(((media, media_hash, MAX_MEDIA),
+                           (reference, ref_hash, MAX_ANNOTATION),
+                           (hypothesis, hyp_hash, MAX_ANNOTATION)), cancelled)
     return dict(schema='res07-score-v1', media_sha256=media_hash, duration_ms=duration,
                 reference_sha256=ref_hash, hypothesis_sha256=hyp_hash,
                 reference_origin=ref['origin'], hypothesis_origin=hyp['origin'],

@@ -108,7 +108,8 @@ def test_malformed_unicode_has_policy_error(raw):
         policy.decode_policy(raw)
 
 
-@pytest.mark.parametrize('raw', ['я' * policy.MAX_BYTES, b'x' * (policy.MAX_BYTES+1)])
+@pytest.mark.parametrize('raw', ['я' * policy.MAX_BYTES, b'x' * (policy.MAX_BYTES+1)],
+                         ids=['utf8-expansion', 'raw-overflow'])
 def test_actual_byte_budget(raw):
     with pytest.raises(ValueError, match='byte budget'):
         policy.decode_policy(raw)

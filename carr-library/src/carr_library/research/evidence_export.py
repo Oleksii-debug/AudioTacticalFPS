@@ -256,6 +256,11 @@ def _bibtex(workspace, topic, items):
     return '\n\n'.join(chunks) + '\n'
 
 
+def _validate_export_format(format):
+    if not isinstance(format, str) or format not in ('text', 'markdown', 'csv', 'ris', 'bibtex', 'docx', 'html'):
+        raise ValueError('unsupported export format')
+
+
 def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research dossier"):
     """Render local research; caller selects destination, never from source metadata.
 
@@ -266,6 +271,7 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
     DOCX returns immutable document bytes; HTML returns a self-contained string.
     Their title is descriptive text and never a filename or executable markup.
     """
+    _validate_export_format(format)
     items = list(_records(workspace_id, topic_id, rows))
     if format in ('docx', 'html'):
         from .academic_documents import export_document
@@ -296,8 +302,6 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
             ref['notes'] = [single('Source locator: ' + '; '.join(_locator(part) for part in slices))]
             refs.append(ref)
         return dumps(refs)
-    if format not in ("text", "markdown"):
-        raise ValueError("unsupported export format")
     chunks = ["# Research evidence" if format == "markdown" else "Research evidence"]
     numbers = {}
     for row in items:

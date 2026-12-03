@@ -115,11 +115,15 @@ class PlaybackWorkspace:
         self.player.play(path, start_seconds=self.selection.prepared.source_to_audio(source_seconds),
                          device_id=self.device_id)
 
-    def pause_resume(self):
-        self.ready()
+    def pause_resume(self, *, expected_state=None):
+        path = self.ready()
         if self.player.native is None:
             raise ValueError('Pause and resume require the current native Windows player.')
         state = self.player.status().state
+        if expected_state is not None and state != expected_state:
+            return False
+        if self.player.path != path:
+            raise ValueError('Start the prepared recording before pausing or resuming.')
         if state == 'paused':
             return self.player.resume()
         if state in ('playing', 'starting'):
@@ -341,6 +345,7 @@ class PlaybackControlsDialog:
                 button.Enable(idle and prepared)
 
     def _cancel_content(self):
+        self._media_token = None
         request, self._content_request = self._content_request, None
         if request is not None:
             request.close()
@@ -459,16 +464,22 @@ class PlaybackControlsDialog:
 
     def _media(self, action):
         self._cancel_content()
-        selected = self.workspace.selection
+        workspace = self.workspace
+        selected = workspace.selection
         if selected is None:
             self.report('Prepare playback controls first.')
             return
+        player, native, device = workspace.player, workspace.player.native, workspace.device_id
+        token = self._media_token = object()
         def alive():
-            return (self.current() and not self.busy and not self.close_requested
-                    and self.workspace.selection is selected)
+            return (self._media_token is token and self.workspace is workspace
+                    and self.current() and not self.busy and not self.close_requested
+                    and workspace.selection is selected and workspace.player is player
+                    and player.native is native and workspace.device_id == device)
         def run():
             if alive():
-                self.workspace.ready()
+                self._media_token = None
+                workspace.ready()
                 action()
         try:
             if self.progress is None:
@@ -488,8 +499,9 @@ class PlaybackControlsDialog:
 
     def pause_resume(self, event=None):
         try:
+            self._cancel_content()
             if self.workspace.player.status().state == 'paused':
-                self._media(self.workspace.pause_resume)
+                self._media(lambda: self.workspace.pause_resume(expected_state='paused'))
             else:
                 self.workspace.pause_resume()
         except Exception as exc:

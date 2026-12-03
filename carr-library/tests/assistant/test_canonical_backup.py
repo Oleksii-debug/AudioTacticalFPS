@@ -102,12 +102,11 @@ def test_self_backup_pauses_during_streaming_copy_and_resumes_without_overwrite(
     def interrupt_copy(root, name, target, stamp, cancelled):
         if root != app.root or name != _relative(app, service, saved_id):
             return original_copy(root, name, target, stamp, cancelled)
-        polls = 0
         def stop_after_first_chunk():
-            nonlocal polls
-            polls += 1
-            if polls == 2:
-                assert target.stat().st_size == 1024 * 1024
+            # Observe the actual durable-copy boundary rather than a fixed
+            # callback ordinal: admission now polls before opening files too.
+            if (not event.is_set() and target is not None and target.exists()
+                    and target.stat().st_size == 1024 * 1024):
                 partials.append(target)
                 event.set()
             return cancelled()

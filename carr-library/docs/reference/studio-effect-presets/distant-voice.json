@@ -1,0 +1,54 @@
+{
+  "schema": "carr-role-effect-preset/1",
+  "name": "Далекий голос / Distant voice",
+  "effects": [
+    {
+      "kind": "highpass",
+      "parameters": [
+        [
+          "frequency",
+          100
+        ]
+      ],
+      "enabled": true
+    },
+    {
+      "kind": "lowpass",
+      "parameters": [
+        [
+          "frequency",
+          2600
+        ]
+      ],
+      "enabled": true
+    },
+    {
+      "kind": "gain",
+      "parameters": [
+        [
+          "gain_db",
+          -9
+        ]
+      ],
+      "enabled": true
+    },
+    {
+      "kind": "reverb",
+      "parameters": [
+        [
+          "room_ms",
+          40
+        ],
+        [
+          "decay",
+          0.4
+        ],
+        [
+          "mix",
+          0.35
+        ]
+      ],
+      "enabled": true
+    }
+  ]
+}

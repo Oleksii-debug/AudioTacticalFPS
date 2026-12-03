@@ -173,16 +173,43 @@ def test_completed_export_tampering_is_visible_and_never_retranscribes(environme
     app, service, plan, _, _, launches = environment
     identity, report = run(environment)
     destination = Path(report.results[0]['directory'])
+    original = {path.relative_to(destination): path.read_bytes()
+                for path in destination.rglob('*') if path.is_file()}
     if damage == 'output':
         Path(report.results[0]['artifacts'][1]['path']).write_bytes(b'Changed export')
     elif damage == 'receipt':
         (destination / 'transcription-export.json').write_bytes(b'{}')
     else:
         (destination / 'unexpected.txt').write_bytes(b'Not this completed job')
+    monkeypatch.setattr(asr.TranscriptionService, 'prepare', forbid)
     monkeypatch.setattr(asr.TranscriptionService, 'run', forbid)
     monkeypatch.setattr(transcription_exports, 'export_results', forbid)
-    result = service.resume(identity)
-    assert result.status == 'failed' and result.completed == 0 and len(launches) == 1
+    retained = service.store.load(identity)['steps'][0]['result']
+    damaged = {path.relative_to(destination): path.read_bytes()
+               for path in destination.rglob('*') if path.is_file()}
+    # The shared assistant recovery contract retains historical completion
+    # checkpoints and refuses to dispatch an unverifiable completed step again.
+    for _ in range(2):
+        result = service.resume(identity)
+        assert result.status == 'attention' and len(launches) == 1
+        assert 'could not be verified' in result.message and 'receipt is retained' in result.message
+        assert result.completed == 1 and result.results == report.results
+        saved = service.store.load(identity)
+        assert saved['steps'][0]['status'] == 'complete'
+        assert saved['steps'][0]['result'] == retained
+        assert saved['steps'][0]['result'] == report.results[0]
+        assert {path.relative_to(destination): path.read_bytes()
+                for path in destination.rglob('*') if path.is_file()} == damaged
+    if damage == 'extra':
+        (destination / 'unexpected.txt').unlink()
+    else:
+        for path, data in original.items():
+            (destination / path).write_bytes(data)
+    recovered = service.resume(identity)
+    assert recovered.status == 'complete' and recovered.results == report.results
+    assert len(launches) == 1
+    assert {path.relative_to(destination): path.read_bytes()
+            for path in destination.rglob('*') if path.is_file()} == original
 
 
 def test_published_export_before_acknowledgement_recovers_without_copy_or_inference(environment, monkeypatch):

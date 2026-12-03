@@ -169,14 +169,14 @@ def test_real_workflow_reviews_then_queues_atomic_apply_and_refreshes_only_metad
                 'не підтверджують цитату') in form.details.GetValue()
         assert set(form.checks) == set(form.fields) == set(module.FIELDS)
         if language == 'uk':
-            assert form.title == 'Перегляд бібліографічних метаданих RIS'
+            assert form.title == 'Перегляд метаданих бібліографії RIS'
             assert form.target.name == 'Цільове імпортоване видання в цій бібліотеці'
             assert form.record.name == 'Неперевірений запис RIS'
             assert form.status.name == 'Стан перегляду RIS'
-            assert form.details.name == 'Поточні метадані видання та неперевірені ідентифікатори RIS'
-            assert form.checks['title'].name == 'Застосувати поле «назва» з RIS'
-            assert form.fields['authors'].name == 'Неперевірене поле «автори в порядку RIS» з RIS для застосування'
-            assert form.status.value.startswith('Жодного поля не вибрано.')
+            assert form.details.name == 'Поточні метадані видання й неперевірені ідентифікатори RIS'
+            assert form.checks['title'].name == 'Застосувати назву з RIS'
+            assert form.fields['authors'].name == 'Неперевірені дані RIS — автори в порядку RIS для застосування'
+            assert form.status.value.startswith('Поля не вибрано.')
         else:
             assert form.title == 'Review RIS bibliography metadata'
             assert form.checks['title'].name == 'Apply RIS title'
@@ -190,7 +190,7 @@ def test_real_workflow_reviews_then_queues_atomic_apply_and_refreshes_only_metad
     module.wx.review_action = choose
     module.open_bibliography_import(frame)
     assert len(frame.queue) == 1 and not module.wx.forms
-    assert frame.jobs == [('Reading RIS bibliography' if language == 'en' else 'Читання бібліографії RIS')]
+    assert frame.jobs == ['Reading RIS bibliography']
     assert module.wx.choosers[0].title == ('Choose a local RIS bibliography' if language == 'en' else
                                          'Виберіть локальну бібліографію RIS')
     assert module.wx.choosers[0].wildcard.split('|')[1::2] == ['*.ris', '*.*']
@@ -205,8 +205,7 @@ def test_real_workflow_reviews_then_queues_atomic_apply_and_refreshes_only_metad
     assert frame.refreshed == frame.invalidated == 1
     assert frame.unsaved_note.GetValue() == 'Unfinished private research note'
     assert ('Selected RIS fields saved' if language == 'en' else 'Вибрані поля RIS збережено') in frame.messages[-1]
-    assert frame.jobs[-1] == ('Applying reviewed RIS metadata' if language == 'en' else
-                             'Застосування переглянутих метаданих RIS')
+    assert frame.jobs[-1] == 'Applying reviewed RIS metadata'
     assert frame.ui_language == language
 
 
@@ -310,6 +309,44 @@ def test_file_chooser_cancel_and_foreign_edition_create_no_write_jobs(frame, mod
     frame.complete_next()
     assert not module.wx.forms and not frame.queue
     assert 'Select an imported edition' in frame.messages[-1]
+
+
+@pytest.mark.parametrize('language, status, title_name, error', [
+    ('en', 'No fields selected.', 'Unverified RIS title to apply', 'Select at least one'),
+    ('uk', 'Поля не вибрано.', 'Неперевірені дані RIS — назва для застосування', 'Виберіть принаймні одне'),
+])
+def test_review_locale_preserves_literal_ris_and_explicit_selection(frame, module, language,
+                                                            status, title_name, error):
+    frame.ui_language = language
+    records = preview_ris(RIS)
+    rows = frame.library.browse(frame.active[0])
+    form = module.BibliographyReviewDialog(frame, frame.library, frame.active[0], records, rows)
+    assert form.status.GetValue().startswith(status)
+    assert form.fields['title'].name == title_name
+    assert '10.1234/unverified' in form.details.GetValue()
+    assert 'Original title' in form.details.GetValue()
+    assert form.fields['title'].GetStringSelection() == 'Українська історія'
+    assert form.fields['authors'].GetValue() == 'Олена\nŽan'
+    assert not any(check.GetValue() for check in form.checks.values())
+    form.on_apply()
+    assert form.status.GetValue().startswith(error)
+    assert form.status.focused and form.modal_result is None
+    form.fields['title'].SetSelection(1)
+    form.checks['title'].SetValue(True)
+    form.on_apply()
+    assert form.result[1] == {'title': 'Alternative title'}
+
+
+def test_uk_ris_save_notification_preserves_job_identity(frame, module):
+    frame.ui_language = 'uk'
+    module.wx.review_action = accept_title
+    module.open_bibliography_import(frame)
+    frame.complete_next()
+    frame.complete_next()
+    assert frame.jobs == ['Reading RIS bibliography', 'Applying reviewed RIS metadata']
+    assert frame.messages[-1].startswith('Вибрані поля RIS збережено.')
+    assert frame.library.edition_metadata(frame.active[0], 'e1').title == 'Українська історія'
+    assert frame.unsaved_note.GetValue() == 'Unfinished private research note'
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])

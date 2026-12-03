@@ -13,32 +13,37 @@ from ..operations._state import local_path, regular
 from ..citations.word_bridge import WordBridge, WordDecision, locator_review
 from ..citations.word_records import canonical
 from ..citations.bibliography_workbench import records_for_style
+from .studio_dialog_language import dialog_translator
+from .word_labels import WORD_UK
 
 
 def _review_pinpoint_rows(wx, parent, review):
     """Show current reference bytes and require each occurrence to be checked."""
-    dialog = wx.Dialog(parent, title='Recheck changed Word pinpoints', size=(900, 760),
+    tr = dialog_translator(parent, WORD_UK)
+    dialog = wx.Dialog(parent, title=tr('Recheck changed Word pinpoints'), size=(900, 760),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label=tr('Current source scope and references for every changed pinpoint')), 0, wx.ALL, 4)
         dialog.details = wx.TextCtrl(dialog, value=review.explanation,
                                     style=wx.TE_MULTILINE | wx.TE_READONLY)
-        dialog.details.SetName('Current source scope and references for every changed pinpoint')
+        dialog.details.SetName(tr('Current source scope and references for every changed pinpoint'))
         layout.Add(dialog.details, 1, wx.EXPAND | wx.ALL, 8)
+        layout.Add(wx.StaticText(dialog, label=tr('Pinpoints individually rechecked against their current sources')), 0, wx.ALL, 4)
         dialog.pinpoints = wx.CheckListBox(dialog, choices=list(review.labels))
-        dialog.pinpoints.SetName('Pinpoints individually rechecked against their current sources')
+        dialog.pinpoints.SetName(tr('Pinpoints individually rechecked against their current sources'))
         dialog.pinpoints.SetMinSize((-1, 160))
         layout.Add(dialog.pinpoints, 1, wx.EXPAND | wx.ALL, 8)
         dialog.notice = wx.StaticText(dialog,
-            label='No items are prechecked. Check every pinpoint only after reviewing its source.')
+            label=tr('No items are prechecked. Check every pinpoint only after reviewing its source.'))
         dialog.notice.Wrap(840)
         layout.Add(dialog.notice, 0, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        dialog.confirm = wx.Button(dialog, wx.ID_OK, '&Continue with checked pinpoints')
-        cancel = wx.Button(dialog, wx.ID_CANCEL, '&Cancel')
+        dialog.confirm = wx.Button(dialog, wx.ID_OK, tr('Con&tinue with checked pinpoints'))
+        cancel = wx.Button(dialog, wx.ID_CANCEL, tr('&Cancel'))
         def accept(event=None):
             if tuple(dialog.pinpoints.GetCheckedItems()) != tuple(range(len(review.labels))):
-                dialog.notice.SetLabel('Every listed pinpoint needs an individual source check.')
+                dialog.notice.SetLabel(tr('Every listed pinpoint needs an individual source check.'))
                 dialog.pinpoints.SetFocus()
                 return
             dialog.EndModal(wx.ID_OK)
@@ -60,6 +65,7 @@ def _review_pinpoint_rows(wx, parent, review):
 def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
     import wx
 
+    tr = dialog_translator(parent, WORD_UK)
     library = workbench.controller.library
     workspace = workbench.controller.workspace
     root = local_path(library.root, exists=True)
@@ -73,7 +79,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
 
     class WordCitationDialog(wx.Dialog):
         def __init__(self):
-            super().__init__(parent, title='Already-open Word document', size=(900, 830),
+            super().__init__(parent, title=tr('Already-open Word document'), size=(900, 830),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             self._owner_window_id = self.GetId()
             self.alive = True
@@ -87,76 +93,75 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.capture = None
             self.locator_review_token = None
             layout = wx.BoxSizer(wx.VERTICAL)
-            notice = wx.StaticText(self, label=(
-                'Keep the intended Word document active. Inspect is read-only. Preview holds one finite '
-                'Word session for at most 60 seconds of approval. Apply needs your explicit confirmation. '
-                'Only Resonance-managed citation ranges change; foreign fields and legacy metadata remain. '
-                'The bridge never opens, saves or closes a Word document.'))
+            notice = wx.StaticText(self, label=tr("Keep the intended Word document active. Inspect is read-only. Preview holds one finite Word session for at most 60 seconds of approval. Apply needs your explicit confirmation. Only Resonance-managed citation ranges change; foreign fields and legacy metadata remain. The bridge never opens, saves or closes a Word document."))
             notice.Wrap(840)
             layout.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
-            self.inspect = wx.Button(self, label='I&nspect active Word document')
-            self.inspect.SetName('Inspect already-open Word document')
+            self.inspect = wx.Button(self, label=tr('I&nspect active Word document'))
+            self.inspect.SetName(tr('Inspect already-open Word document'))
             self.inspect.Bind(wx.EVT_BUTTON, self.on_inspect)
             layout.Add(self.inspect, 0, wx.ALL, 8)
             grid = wx.FlexGridSizer(rows=0, cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1)
-            self.action = wx.Choice(self, choices=[
-                'Insert a citation at the current collapsed main-text position',
-                'Edit an existing Resonance citation',
-                'Insert or regenerate the Resonance bibliography'])
-            self.action.SetSelection(0)
-            self.targets = wx.Choice(self, choices=[])
-            self.references = wx.CheckListBox(self, choices=labels)
-            self.references.SetMinSize((-1, 100))
-            self.locator = wx.TextCtrl(self)
-            self.locator_label = wx.Choice(self, choices=['page', 'chapter', 'section', 'paragraph', 'volume'])
-            self.locator_label.SetSelection(0)
-            self.verified = wx.CheckBox(self, label='I checked this pinpoint against the source')
-            self.prefix = wx.TextCtrl(self)
-            self.suffix = wx.TextCtrl(self)
-            self.suppress_author = wx.CheckBox(self, label='Suppress author for the selected citation items')
-            for label, control in (
-                ('Word operation', self.action), ('Existing managed citation', self.targets),
-                ('References to cite', self.references), ('Verified pinpoint; one reference only', self.locator),
-                ('Pinpoint kind', self.locator_label), ('Pinpoint evidence', self.verified),
-                ('Citation prefix; one reference only', self.prefix), ('Citation suffix; one reference only', self.suffix),
-                ('Citation author presentation', self.suppress_author),
-            ):
-                control.SetName(label)
-                grid.Add(wx.StaticText(self, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            def add_field(caption, factory, **kwargs):
+                grid.Add(wx.StaticText(self, label=tr(caption)), 0, wx.ALIGN_CENTER_VERTICAL)
+                control = factory(self, **kwargs)
+                control.SetName(tr(caption))
                 grid.Add(control, 1, wx.EXPAND)
+                return control
+
+            self.action = add_field('Word operation', wx.Choice, choices=[
+                tr('Insert a citation at the current collapsed main-text position'),
+                tr('Edit an existing Resonance citation'),
+                tr('Insert or regenerate the Resonance bibliography')])
+            self.action.SetSelection(0)
+            self.targets = add_field('Existing managed citation', wx.Choice, choices=[])
+            self.references = add_field('References to cite', wx.CheckListBox, choices=labels)
+            self.references.SetMinSize((-1, 100))
+            self.locator = add_field('Verified pinpoint; one reference only', wx.TextCtrl)
+            self.locator_label = add_field('Pinpoint kind', wx.Choice,
+                                           choices=[tr(kind) for kind in ('page', 'chapter', 'section', 'paragraph', 'volume')])
+            self.locator_label.SetSelection(0)
+            self.verified = add_field('Pinpoint evidence', wx.CheckBox,
+                                      label=tr('I checked this pinpoint against the source'))
+            self.prefix = add_field('Citation prefix; one reference only', wx.TextCtrl)
+            self.suffix = add_field('Citation suffix; one reference only', wx.TextCtrl)
+            self.suppress_author = add_field('Citation author presentation', wx.CheckBox,
+                                             label=tr('Suppress author for the selected citation items'))
             layout.Add(grid, 0, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.review_button = wx.Button(self, label='&Recheck retained pinpoints')
-            self.review_button.SetName('Individually review changed retained Word pinpoints')
+            self.review_button = wx.Button(self, label=tr('&Recheck retained pinpoints'))
+            self.review_button.SetName(tr('Individually review changed retained Word pinpoints'))
             self.review_button.Bind(wx.EVT_BUTTON, self.on_review_locators)
-            self.preview_button = wx.Button(self, label='&Preview Word change')
-            self.apply_button = wx.Button(self, label='&Apply reviewed change')
-            self.stop_button = wx.Button(self, label='&Stop')
+            self.preview_button = wx.Button(self, label=tr('&Preview Word change'))
+            self.apply_button = wx.Button(self, label=tr('&Apply reviewed change'))
+            self.stop_button = wx.Button(self, label=tr('&Stop'))
             for control in (self.review_button, self.preview_button, self.apply_button, self.stop_button):
                 buttons.Add(control, 0, wx.ALL, 4)
-            self.preview_button.SetName('Preview finite Word citation change')
-            self.apply_button.SetName('Apply current Word preview')
-            self.stop_button.SetName('Stop owned Word operation')
+            self.preview_button.SetName(tr('Preview finite Word citation change'))
+            self.apply_button.SetName(tr('Apply current Word preview'))
+            self.stop_button.SetName(tr('Stop owned Word operation'))
             self.preview_button.Bind(wx.EVT_BUTTON, self.on_preview)
             self.apply_button.Bind(wx.EVT_BUTTON, self.on_apply)
             self.stop_button.Bind(wx.EVT_BUTTON, self.on_stop)
             layout.Add(buttons, 0, wx.ALL, 4)
+            layout.Add(wx.StaticText(self, label=tr('Read-only Word inspection and change preview')), 0, wx.ALL, 4)
             self.output = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-            self.output.SetName('Read-only Word inspection and change preview')
+            self.output.SetName(tr('Read-only Word inspection and change preview'))
             layout.Add(self.output, 1, wx.EXPAND | wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label=tr('Read-only managed Word document references')), 0, wx.ALL, 4)
             self.references_output = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-            self.references_output.SetName('Read-only managed Word document references')
+            self.references_output.SetName(tr('Read-only managed Word document references'))
             self.references_output.SetMinSize((-1, 75))
             layout.Add(self.references_output, 0, wx.EXPAND | wx.ALL, 8)
-            self.copy_button = wx.Button(self, label='Copy &document references as CSL JSON')
+            self.copy_button = wx.Button(self, label=tr('Copy &document references as CSL JSON'))
             self.copy_button.Bind(wx.EVT_BUTTON, self.on_copy_references)
             layout.Add(self.copy_button, 0, wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label=tr('Word citation operation status')), 0, wx.ALL, 4)
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-            self.status.SetName('Word citation operation status')
+            self.status.SetName(tr('Word citation operation status'))
             self.status.SetMinSize((-1, 65))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-            self.close_button = wx.Button(self, wx.ID_CANCEL, '&Close')
+            self.close_button = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
             self.close_button.Bind(wx.EVT_BUTTON, self.on_close)
             layout.Add(self.close_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
             self.SetSizer(layout)
@@ -174,19 +179,19 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             for control in (self.verified, self.suppress_author):
                 control.Bind(wx.EVT_CHECKBOX, self.invalidate_locator_review)
             self.controls(False)
-            self.report('Inspect the intended open Word document, or choose an explicit change to preview.', focus=False)
+            self.report(tr('Inspect the intended open Word document, or choose an explicit change to preview.'), focus=False)
             self.inspect.SetFocus()
 
         def check_current(self):
             if not self.alive:
-                raise ValueError('The Word review window is closed.')
+                raise ValueError(tr('The Word review window is closed.'))
             guard()
             if (workbench.controller.library is not library or workbench.controller.workspace != workspace
                     or Path(library.root).absolute() != root):
-                raise ValueError('The source library changed; reopen the Word review.')
+                raise ValueError(tr('The source library changed; reopen the Word review.'))
             info = regular(local_path(root, exists=True), directory=True)
             if (info.st_dev, info.st_ino) != root_identity:
-                raise ValueError('The selected source directory was replaced; reopen the Word review.')
+                raise ValueError(tr('The selected source directory was replaced; reopen the Word review.'))
 
         def usable(self):
             try:
@@ -216,27 +221,27 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
         def intent(self):
             index = self.action.GetSelection()
             if index not in (0, 1, 2):
-                raise ValueError('Choose a supported Word operation.')
+                raise ValueError(tr('Choose a supported Word operation.'))
             action = ('insert_citation', 'edit_citation', 'regenerate_bibliography')[index]
             target = None
             if index == 1:
                 choice = self.targets.GetSelection()
                 if not 0 <= choice < len(self.target_ids):
-                    raise ValueError('Inspect Word and select the managed citation to edit.')
+                    raise ValueError(tr('Inspect Word and select the managed citation to edit.'))
                 target = self.target_ids[choice]
             items = []
             if index != 2:
                 chosen = tuple(self.references.GetCheckedItems())
                 if not chosen or any(type(i) is not int or not 0 <= i < len(reference_ids) for i in chosen):
-                    raise ValueError('Select at least one current reference.')
+                    raise ValueError(tr('Select at least one current reference.'))
                 locator = self.locator.GetValue().strip() or None
                 prefix, suffix = self.prefix.GetValue(), self.suffix.GetValue()
                 if len(chosen) != 1 and (locator is not None or prefix or suffix):
-                    raise ValueError('Apply a pinpoint, prefix or suffix to one selected reference at a time.')
+                    raise ValueError(tr('Apply a pinpoint, prefix or suffix to one selected reference at a time.'))
                 label_index = self.locator_label.GetSelection()
                 labels_by_index = ('page', 'chapter', 'section', 'paragraph', 'volume')
                 if label_index not in range(len(labels_by_index)):
-                    raise ValueError('Choose a pinpoint kind.')
+                    raise ValueError(tr('Choose a pinpoint kind.'))
                 for i in chosen:
                     items.append({'reference_id': reference_ids[i], 'locator': locator,
                         'label': labels_by_index[label_index], 'locator_verified': bool(self.verified.GetValue()),
@@ -251,7 +256,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
         def current_locator_review(self, intent):
             self.check_current()
             if self.capture is None:
-                raise ValueError('Inspect the intended Word document before rechecking retained pinpoints.')
+                raise ValueError(tr('Inspect the intended Word document before rechecking retained pinpoints.'))
             current_snapshot = workbench.check(preview)
             current_records, _ = records_for_style(current_snapshot, name_mode=preview.name_mode)
             scope = {'workspace': workspace,
@@ -267,21 +272,20 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 intent = self.intent()
                 review = self.current_locator_review(intent)
                 if review is None:
-                    self.report('No retained pinpoints require a new source review for this operation.')
+                    self.report(tr('No retained pinpoints require a new source review for this operation.'))
                     return
                 self.output.SetValue(review.explanation)
                 self.output.SetInsertionPoint(0)
                 if not _review_pinpoint_rows(wx, self, review):
-                    self.report('Pinpoint review was not confirmed. Word was not changed.')
+                    self.report(tr('Pinpoint review was not confirmed. Word was not changed.'))
                     return
                 self.check_current()
                 current = self.current_locator_review(self.intent())
                 if current is None or current.token != review.token:
-                    raise ValueError('The document, sources or requested change changed during pinpoint review.')
+                    raise ValueError(tr('The document, sources or requested change changed during pinpoint review.'))
                 question = wx.MessageDialog(self,
-                    'Confirm that you personally rechecked every selected pinpoint against its displayed current source? '
-                    'This approves only the next exact preview request; Word has not been changed.',
-                    'Confirm fresh pinpoint review', style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                    tr("Confirm that you personally rechecked every selected pinpoint against its displayed current source? This approves only the next exact preview request; Word has not been changed."),
+                    tr('Confirm fresh pinpoint review'), style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
                 try:
                     answer = question.ShowModal()
                 finally:
@@ -289,16 +293,16 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.check_current()
                 current = self.current_locator_review(self.intent())
                 if current is None or current.token != review.token:
-                    raise ValueError('The document, sources or requested change changed during confirmation.')
+                    raise ValueError(tr('The document, sources or requested change changed during confirmation.'))
                 if answer != wx.ID_YES:
-                    self.report('Pinpoint review was not confirmed. Word was not changed.')
+                    self.report(tr('Pinpoint review was not confirmed. Word was not changed.'))
                     return
                 self.locator_review_token = review.token
-                self.report('Every affected pinpoint was explicitly rechecked. Preview will revalidate the exact document and sources.')
+                self.report(tr('Every affected pinpoint was explicitly rechecked. Preview will revalidate the exact document and sources.'))
             except Exception as error:
                 self.invalidate_locator_review()
                 if self.usable():
-                    self.report('Pinpoint review was not retained: ' + str(error))
+                    self.report(tr('Pinpoint review was not retained: ') + str(error))
 
         def begin(self, intent):
             if self.pending is not None:
@@ -309,7 +313,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 if reviewed_locators is not None:
                     review = self.current_locator_review(intent)
                     if review is None or review.token != reviewed_locators:
-                        raise ValueError('The pinpoint review changed; inspect and recheck it again.')
+                        raise ValueError(tr('The pinpoint review changed; inspect and recheck it again.'))
                 self.invalidate_locator_review()  # One current request only, never a reusable document token.
                 self.cancelled = threading.Event()
                 self.decision = WordDecision() if intent is not None else None
@@ -319,7 +323,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 bridge = WordBridge(workbench, preview, guard=self.check_current)
                 self.bridge = bridge
                 self.controls(True)
-                self.report('Inspecting the held active Word document on the existing worker.', focus=False)
+                self.report(tr('Inspecting the held active Word document on the existing worker.'), focus=False)
 
                 def offer(view):
                     try:
@@ -344,7 +348,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.pending = None
                 if self.usable():
                     self.controls(False)
-                    self.report('Word operation did not start: ' + str(error))
+                    self.report(tr('Word operation did not start: ') + str(error))
 
         def on_inspect(self, event=None):
             self.invalidate_locator_review()
@@ -359,7 +363,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             except Exception as error:
                 self.invalidate_locator_review()
                 if self.usable():
-                    self.report('Word change was not queued: ' + str(error))
+                    self.report(tr('Word change was not queued: ') + str(error))
 
         def on_preview_ready(self, generation, decision, view):
             if (not self.usable() or self.pending is None or generation != self.generation
@@ -371,7 +375,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.output.SetInsertionPoint(0)
             self.references_output.SetValue(view.references_json)
             self.controls(True)
-            self.report('Review this exact preview. Apply expires after 60 seconds; there is no automatic approval.', focus=False)
+            self.report(tr('Review this exact preview. Apply expires after 60 seconds; there is no automatic approval.'), focus=False)
             self.output.SetFocus()
 
         def on_apply(self, event=None):
@@ -381,10 +385,8 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             try:
                 self.check_current()
                 question = wx.MessageDialog(self,
-                    'Apply the displayed change to the already-open Word document?\n'
-                    + view.document_name + '\nThe bridge does not request Save or Close; Word\'s own AutoSave may still apply. '
-                    'No automatic retry follows an uncertain outcome.',
-                    'Apply reviewed Word change', style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                    tr("Apply the displayed change to the already-open Word document?\n{document}\nThe bridge does not request Save or Close; Word's own AutoSave may still apply. No automatic retry follows an uncertain outcome.", document=view.document_name),
+                    tr('Apply reviewed Word change'), style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
                 try:
                     answer = question.ShowModal()
                 finally:
@@ -392,15 +394,15 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.check_current()
                 if (self.pending is None or self.decision is not decision or self.view is not view
                         or self.generation != generation or decision.closed or self.cancelled.is_set()):
-                    raise ValueError('The Word preview expired or changed; inspect again.')
+                    raise ValueError(tr('The Word preview expired or changed; inspect again.'))
                 if answer != wx.ID_YES:
                     return
                 decision.approve(view.token)
                 self.apply_button.Enable(False)
-                self.report('Approved. The worker will recheck source and Word before the first change.', focus=False)
+                self.report(tr('Approved. The worker will recheck source and Word before the first change.'), focus=False)
             except Exception as error:
                 if self.usable():
-                    self.report('Word approval was not granted: ' + str(error))
+                    self.report(tr('Word approval was not granted: ') + str(error))
 
         def on_ready(self, generation, decision, future):
             if self.pending is not future or generation != self.generation:
@@ -427,18 +429,16 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                         self.targets.SetSelection(0)
                     refs = metadata['interchange']['references'] if metadata is not None else []
                     self.references_output.SetValue(canonical(refs).decode('ascii'))
-                    self.output.SetValue('Document: ' + outcome.document_name + '\n'
-                        + str(len(clusters)) + ' managed citations. '
-                        + str(len(outcome.capture['legacy_parts'])) + ' legacy metadata parts preserved.\n'
-                        'Inspection grants no future edit authority. Each change needs a fresh held-session preview.')
+                    self.output.SetValue(tr("Document: {document}\n{count} managed citations. {legacy} legacy metadata parts preserved.\nInspection grants no future edit authority. Each change needs a fresh held-session preview.",
+                        document=outcome.document_name, count=len(clusters), legacy=len(outcome.capture['legacy_parts'])))
                 if outcome.status in ('COMPLETED', 'UNCERTAIN'):
                     self.capture = None
                     self.target_ids = []
                     self.targets.Clear()
                 self.report(outcome.message + ('\n' + '\n'.join(outcome.warnings) if outcome.warnings else ''))
             except Exception as error:
-                self.report('No confirmed Word change was returned: ' + str(error)
-                    + '\nIf Word was interrupted externally, inspect its document before retrying.')
+                self.report(tr('No confirmed Word change was returned: ') + str(error)
+                    + tr('\nIf Word was interrupted externally, inspect its document before retrying.'))
             self.controls(False)
 
         def on_copy_references(self, event=None):
@@ -448,19 +448,19 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.check_current()
                 content = self.references_output.GetValue()
                 if not content:
-                    raise ValueError('Inspect the managed Word references first.')
+                    raise ValueError(tr('Inspect the managed Word references first.'))
                 if not wx.TheClipboard.Open():
-                    raise ValueError('The clipboard is busy.')
+                    raise ValueError(tr('The clipboard is busy.'))
                 try:
                     self.check_current()
                     if not wx.TheClipboard.SetData(wx.TextDataObject(content)):
-                        raise ValueError('The document references could not be copied.')
+                        raise ValueError(tr('The document references could not be copied.'))
                 finally:
                     wx.TheClipboard.Close()
-                self.report('Managed document references copied as inert CSL JSON; no source or edit authority is transferred.')
+                self.report(tr('Managed document references copied as inert CSL JSON; no source or edit authority is transferred.'))
             except Exception as error:
                 if self.usable():
-                    self.report('References were not copied: ' + str(error))
+                    self.report(tr('References were not copied: ') + str(error))
 
         def on_stop(self, event=None):
             self.invalidate_locator_review()
@@ -472,7 +472,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             if self.pending is not None:
                 self.pending.cancel()
             self.apply_button.Enable(False)
-            self.report('Stop requested. Waiting for owned-process cleanup and the actual Word outcome.', focus=False)
+            self.report(tr('Stop requested. Waiting for owned-process cleanup and the actual Word outcome.'), focus=False)
 
         def on_close(self, event=None):
             self.invalidate_locator_review()

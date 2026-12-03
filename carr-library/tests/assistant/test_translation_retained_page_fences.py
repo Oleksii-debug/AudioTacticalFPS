@@ -55,19 +55,19 @@ def test_fence_continues_and_closes_on_next_page(capture, marker, ending):
     pages = ['Translate before.' + ending + marker + 'text',
              'DO_NOT_SEND(42)' + ending + marker + ending + 'Переклади після.']
     outgoing = capture([pages])
-    assert outgoing == ['Translate before.' + ending, 'Переклади після.']
+    assert outgoing == ['Translate before.', 'Переклади після.']
 
 
 def test_multiple_pages_blank_page_and_short_wrong_fences(capture):
     pages = ['Translate before.\n````text', '', '~~~\nDO_NOT_SEND(42)\n```',
              '# DO_NOT_SEND(43)\n````\nTranslate after.']
-    assert capture([pages]) == ['Translate before.\n', 'Translate after.']
+    assert capture([pages]) == ['Translate before.', 'Translate after.']
 
 
 def test_unclosed_fence_does_not_cross_independent_documents(capture):
     first = ['Translate before.\n```text', 'DO_NOT_SEND(42)']
     second = ['Translate independent document.']
-    assert capture([first, second]) == ['Translate before.\n', 'Translate independent document.']
+    assert capture([first, second]) == ['Translate before.', 'Translate independent document.']
 
 
 def test_plain_mode_keeps_code_translatable_by_explicit_selection(capture):
@@ -97,4 +97,4 @@ def test_long_fenced_unicode_chunks_stay_out_of_request_inventory(capture, marke
     code = 'DO_NOT_SEND_Олена_42_«цитата»_' * 350
     pages = ['Translate before.\n' + marker + 'text', code,
              code + '\n' + marker + '\nTranslate after.']
-    assert capture([pages]) == ['Translate before.\n', 'Translate after.']
+    assert capture([pages]) == ['Translate before.', 'Translate after.']

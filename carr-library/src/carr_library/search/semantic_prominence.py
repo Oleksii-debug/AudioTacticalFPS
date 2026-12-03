@@ -5,7 +5,7 @@ from statistics import median
 
 def validate_prominence(value):
     if value is not None and (type(value) not in (int, float)
-                              or not math.isfinite(value) or not 0 <= value <= 2):
+                              or not 0 <= value <= 2):
         raise ValueError('Invalid diagnostic prominence threshold.')
 
 

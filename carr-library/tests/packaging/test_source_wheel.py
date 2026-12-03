@@ -339,58 +339,36 @@ def test_development_version_matches_package_and_build_metadata():
     assert Version(version) > Version('0.2.0.dev2')
 
 
-@pytest.mark.parametrize('prefix,prior_count,original_blob', [
-    ('windows', 17, '35ea070d13a7d9ed4b097215a5b02353e742711a'),
-    ('windows-semantic', 53, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),
-], ids=['base-with-com', 'semantic-with-com'])
-def test_development_sbom_preserves_prior_inventory_and_binds_reviewed_com(
-        prefix, prior_count, original_blob):
+@pytest.mark.parametrize('prefix,count,reviewed_blob', [
+    ('windows', 18, 'f9ca8c72355bc8ee300f7ddb0bdb5588ad9476e8'),
+    ('windows-semantic', 55, '07abc2893d0bfde98c4b1cac90fccdcb68bcaf25'),
+], ids=['base-18', 'semantic-55'])
+def test_development_sbom_matches_reviewed_inventory_and_root_revision(
+        prefix, count, reviewed_blob):
     import json
     import carr_library
     path = ROOT / 'packaging' / (prefix + '-sbom.cdx.json')
     raw = path.read_bytes()
     document = json.loads(raw)
     root = document['metadata']['component']
-    assert document['version'] == 5
+    assert document['version'] == 4
     assert root['version'] == carr_library.__version__
     assert root['bom-ref'] == 'universal-research-library-runtime-1@' + carr_library.__version__
-    assert len(document['components']) == prior_count + 1
+    assert len(document['components']) == count
     assert sum(row['ref'] == root['bom-ref'] for row in document['dependencies']) == 1
     assert raw.count(carr_library.__version__.encode()) == 3
-    # Remove only the separately reviewed COM addition and explicit root-edge
-    # correction, then prove that every earlier component/hash/license/edge,
-    # serial number and original generation timestamp remain byte-exact.
-    com = next(row for row in document['components'] if row['name'] == 'comtypes')
-    assert com['bom-ref'] == 'comtypes@1.5.0'
-    document['components'].remove(com)
-    document['dependencies'].remove({'ref': com['bom-ref']})
-    root_graph = next(row for row in document['dependencies'] if row['ref'] == root['bom-ref'])
-    assert root_graph['dependsOn'].count(com['bom-ref']) == 1
-    root_graph['dependsOn'].remove(com['bom-ref'])
-    document['metadata']['properties'].remove({
-        'name': 'carr:com-root-binding',
-        'value': 'Bind the existing reviewed comtypes 1.5.0 component to the desktop root; component inventory and lock hashes unchanged; no resolver rerun',
-    })
-    document['version'] = 3
-    original = (json.dumps(document, indent=2) + '\n').encode()
-    original = original.replace(carr_library.__version__.encode(), b'0.2.0.dev1')
-    assert _git_blob_identity(original) == original_blob
+    # These exact reviewed snapshots include the accepted comtypes component
+    # and root edges, plus py3langid in the semantic profile. The historical
+    # 17/53-component development-version fixture predates those additions.
+    # Pin the complete inventory, hashes, licenses and graph; no lock rebuild
+    # or distribution-rights decision is performed by this test.
+    assert _git_blob_identity(raw) == reviewed_blob
 
 
 @pytest.mark.parametrize('relative,original_blob', [
-    ('windows-cp311.lock', '5e906b9500636d4e580609b50af7c486de8058a0'),
-    ('windows-semantic-cp311.lock', '3d2103dff105fd1acbfba5459aaa87225c2c53e1'),
+    ('windows-cp311.lock', '70203838a49053d37fb3f3edc79bcdf223a40f4b'),
+    ('windows-semantic-cp311.lock', '1179b719c5e61dd8098ffe353d3160ddc5599b8e'),
     ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),
-], ids=['base-with-com-lock', 'semantic-with-com-lock', 'full-ffmpeg-9.1'])
-def test_development_version_preserves_reviewed_runtime_input_pins(relative, original_blob):
-    raw = (ROOT / 'packaging' / relative).read_bytes()
-    if relative.startswith('windows'):
-        import json
-        com = json.loads((ROOT / 'docs/third_party/canonical-speech/UPSTREAM.json')
-                         .read_text(encoding='utf-8'))['native_com_client']
-        prefix = ('# Reviewed native COM fallback for installed SAPI 5 voices.\n'
-                  f"{com['name']}=={com['version']} \\\n"
-                  f"    --hash=sha256:{com['wheel_sha256']}\n\n").encode()
-        assert raw.startswith(prefix)
-        raw = raw[len(prefix):]
-    assert _git_blob_identity(raw) == original_blob
+], ids=['base-18-lock', 'semantic-55-lock', 'full-ffmpeg-9.1'])
+def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
+    assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob

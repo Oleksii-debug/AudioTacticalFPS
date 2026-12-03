@@ -73,7 +73,7 @@ def test_bounded_input_compatibility(tmp_path, raw, maximum, valid):
 
 def test_document_passes_exact_cancellation_to_text_capture(tmp_path, monkeypatch):
     source = tmp_path / 'сценарій.md'
-    source.write_text('# Назва\n\n42 &amp;', encoding='utf-8')
+    source.write_bytes('# Назва\n\n42 &amp;'.encode('utf-8'))
     state = []
     cancelled = lambda: bool(state)
 

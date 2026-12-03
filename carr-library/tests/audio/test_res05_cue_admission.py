@@ -57,6 +57,27 @@ def test_insufficient_space_refuses_before_worker(tmp_path, monkeypatch):
     assert sorted(p.name for p in tmp_path.iterdir()) == ['ffmpeg.exe']
 
 
+def test_space_loss_after_preflight_refuses_worker_under_lock(tmp_path, monkeypatch):
+    from filelock import FileLock
+    binary = tmp_path / 'ffmpeg.exe'
+    binary.write_bytes(b'worker')
+    calls = []
+    spaces = iter((524, 523))
+    monkeypatch.setattr(music, '_run', lambda *args, **kwargs: calls.append(args))
+    monkeypatch.setattr(music.shutil, 'disk_usage', lambda path: SimpleNamespace(free=next(spaces)))
+    target = tmp_path / 'cue.wav'
+    with pytest.raises(OSError, match='free disk'):
+        music.render_sound_cue(target, cue='click', duration=.01, seed=0, ffmpeg=binary)
+    assert not calls
+    assert not target.exists()
+    assert not target.with_suffix('.sfx.json').exists()
+    lock = tmp_path / 'cue.wav.music.lock'
+    assert lock.read_bytes() == b''
+    # The durable empty lock is reusable, not a held lock or failed output.
+    with FileLock(lock, timeout=0):
+        pass
+
+
 def test_lower_bound_is_not_a_reservation(tmp_path, monkeypatch):
     binary = tmp_path / 'ffmpeg.exe'
     binary.write_bytes(b'worker')

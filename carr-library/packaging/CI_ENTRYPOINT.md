@@ -59,19 +59,18 @@ the development version alone are not a reproducible-build or release claim.
 The reconciled source uses `0.2.0.dev3` in pyproject, the package version,
 and the root associations of both runtime SBOMs. It succeeds the current dev1
 and parallel canonical dev2 identifiers without presenting the union as a
-released or signed product. The version reconciliation advanced CycloneDX
-document revisions from 3 to 4; the current revision 5 explicitly binds the
-already reviewed `comtypes==1.5.0` component to the desktop root. The existing
-serial numbers, original dependency-generation timestamps, component hashes
-and licenses are retained. Apart from the root-reference spelling and the
-reviewed COM root edge, dependency graph edges are unchanged. This is not a
-claim of a new uv export.
+released or signed product. The original version reconciliation advanced
+CycloneDX revisions from 3 to 4. Revision 5 added the reviewed COM root edge;
+the current revision 6 includes the separately admitted OCR detector provenance.
+Serial numbers and original dependency-generation timestamps remain retained.
+This is not a claim of a new uv export; each later addition has its own exact
+lock, component and source-provenance record.
 
-The current 18- and 54-dependency locks retain the prior 17- and 53-dependency
-inventories plus the exact reviewed COM pin. The FULL FFmpeg 9.1 source lock
-remains byte-exact. Regression tests reconstruct the previous lock and SBOM
-bytes after removing only the reviewed COM addition and root/revision edits;
-the original provenance anchors remain authoritative. Setup derives
+The original version reconciliation retained its then-current 17- and
+53-dependency inventories. Current core and semantic/OCR inventories contain
+18 and 55 components: the reviewed COM pin and, for semantic/OCR, py3langid.
+The FULL FFmpeg 9.1 source lock remains byte-exact. Regression tests retain
+historical provenance anchors through the exact reviewed additions. Setup derives
 the displayed version from its actual sealed wheel. Existing dev1/dev2 artifacts
 keep their original receipts; no old result is relabelled as dev3 qualification.
 The exact commit, tree, wheel, bundle and setup hashes still distinguish builds
@@ -80,11 +79,12 @@ that share a development version.
 ## Dependency and citation runtime
 
 The current base Windows profile contains 18 pinned dependencies; the semantic
-profile contains 54. Both include the reviewed `comtypes==1.5.0` required by the
-desktop package, with provenance retained in
-[the canonical speech inventory](../docs/third_party/canonical-speech/UPSTREAM.json).
-Their matching CycloneDX files retain the admitted dependency names, versions,
-hashes and licenses, and explicitly include the COM dependency at the root. Optional
+profile contains 55, including the admitted `comtypes==1.5.0` SAPI dependency
+and `py3langid==0.4.0` OCR language detector. Both root requirement lists include
+the SAPI dependency; the detector belongs to the semantic/OCR profile. The managed
+A-to-B gate retains the frozen A inventory of 17 and requires 18 for current B;
+it does not regenerate or relax either hash lock. Their matching CycloneDX files retain the admitted
+dependency names, versions, hashes, licenses and dependency graph. Optional
 spelling and trusted-client components have separate reviewed inputs. Adding an
 optional component does not silently rewrite the base dependency locks.
 

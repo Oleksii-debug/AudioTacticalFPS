@@ -156,6 +156,17 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
+        if markdown and kind == 'paragraph':
+            from .translation_literals import inline_parts
+            pieces = inline_parts(fragment, cancelled=cancelled)
+            if any(literal for literal, _ in pieces):
+                for literal, part in pieces:
+                    emit_raw('literal' if literal else kind, part, start, level)
+                    start += len(part)
+                return
+        emit_raw(kind, fragment, start, level)
+
+    def emit_raw(kind, fragment, start, level=0):
         origin = None if location is None else {'location': asdict(location),
             'ordinal': ordinal, 'start': start, 'end': start + len(fragment)}
         rows.append({'kind': kind, 'level': level, 'text': fragment, 'origin': origin})
@@ -164,7 +175,16 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
 
     def flush():
         if paragraph:
-            emit('paragraph', ''.join(paragraph), paragraph_start)
+            fragment = ''.join(paragraph)
+            # A paragraph's terminal line ending is source layout, not
+            # language. LibreTranslate may translate an empty trailing
+            # sentence into a spurious full stop. Capture a literal span
+            # for new structures; existing persisted structures and their
+            # receipt/chunk numbering remain untouched.
+            endings = '\r\n' if markdown else '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
+            content = fragment.rstrip(endings)
+            emit('paragraph', content, paragraph_start)
+            emit('literal', fragment[len(content):], paragraph_start + len(content))
             paragraph.clear()
 
     # Markdown physical lines end only at LF, CRLF or CR. Unicode line
@@ -222,6 +242,18 @@ def capture_text(value, *, title='Selected text', markdown=False, cancelled=lamb
 def capture_library(library, selections, *, markdown=False, cancelled=lambda: False, timeout=60):
     """Use the same current source capture as retained audiobook production."""
     from ..reader.book_source import capture_sources, source_pages
+    from ..audio.models import number
+    number(timeout, .001, 3600, 'Translation source-capture time allowance')
+    deadline = monotonic() + timeout
+
+    def stopped():
+        if cancelled():
+            raise InterruptedError('Translation source capture cancelled.')
+        if monotonic() >= deadline:
+            raise TimeoutError('Translation source capture reached its selected allowance.')
+        return False
+
+    stopped()
     if type(selections) not in (tuple, list) or not 1 <= len(selections) <= MAX_DOCUMENTS:
         raise ValueError('Choose one to 32 explicit ordered sources.')
     for selected in selections:
@@ -231,19 +263,20 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
                 selected.get('first') not in (None, 1) or selected.get('last') is not None):
             raise ValueError('Choose a source range for a partial document.')
     sources = capture_sources(library, selections, max_documents=MAX_DOCUMENTS,
-        max_total_characters=MAX_CHARACTERS, timeout=timeout, cancelled=cancelled)
+        max_total_characters=MAX_CHARACTERS, timeout=timeout, cancelled=stopped)
+    stopped()
     documents, count = [], 0
     for selected, source in zip(selections, sources):
+        stopped()
         sections = []
         fence = None  # A new selected document starts an independent Markdown stream.
         for index, page in enumerate(source_pages(source)):
-            if cancelled():
-                raise InterruptedError('Translation source capture cancelled.')
+            stopped()
             if index:
                 sections.append({'kind': 'literal', 'level': 0, 'text': '\n\n', 'origin': None})
             if page['raw_text']:
                 rows, fence = _blocks(page['raw_text'], location=_location(page['location']),
-                    ordinal=page['ordinal'], markdown=markdown, cancelled=cancelled,
+                    ordinal=page['ordinal'], markdown=markdown, cancelled=stopped,
                     initial_fence=fence)
                 sections.extend(rows)
             if count + len(sections) > MAX_SECTIONS:
@@ -252,7 +285,7 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
         documents.append({'title': source['title'], 'kind': selected.get('kind', 'document'),
             'sections': sections, 'context': {key: source[key] for key in
                 ('source_anchor', 'source_metadata', 'source_topic')}})
-    return validate_structure({'schema': SCHEMA, 'documents': documents})
+    return validate_structure({'schema': SCHEMA, 'documents': documents}, cancelled=stopped)
 
 
 def validate_current_sources(library, document, *, cancelled=lambda: False, timeout=60):
@@ -314,16 +347,19 @@ def parts_and_mask(value, document=None):
     return tuple(parts), tuple(mask)
 
 
-def section_results(document, receipts):
+def section_results(document, receipts, *, cancelled=lambda: False):
     """Pair complete, source-bound receipts with their derivatives in source order."""
     from .translation_state import MAX_OUTPUT_CHARACTERS, text_hash
-    validate_structure(document)
+    _structure_stop(cancelled)
+    validate_structure(document, cancelled=cancelled)
+    _structure_stop(cancelled)
     if type(receipts) not in (list, tuple):
         raise ValueError('Invalid structured translation receipt inventory.')
     cursor, result, output_size = 0, [], 0
 
     def consume(part, remote):
         nonlocal cursor, output_size
+        _structure_stop(cancelled)
         if cursor >= len(receipts):
             raise ValueError('Complete all structured translation sections before exporting.')
         row = receipts[cursor]
@@ -343,28 +379,34 @@ def section_results(document, receipts):
         return translated
 
     for index, item in enumerate(document['documents']):
+        _structure_stop(cancelled)
         if index:
             consume('\n\n', False)
         sections = []
         for section in item['sections']:
+            _structure_stop(cancelled)
             translated = ''.join(consume(part, section['kind'] != 'literal' and bool(part.strip()))
                                  for part in section_parts(section))
             sections.append({**section, 'translated': translated})
         result.append({**item, 'sections': sections})
+    _structure_stop(cancelled)
     if cursor != len(receipts):
         raise ValueError('The structured translation receipt inventory changed.')
     return result
 
 
-def export_structure(document, receipts):
-    result = section_results(document, receipts)
+def export_structure(document, receipts, *, cancelled=lambda: False):
+    result = section_results(document, receipts, cancelled=cancelled)
+    _structure_stop(cancelled)
     payload = {'schema': 'carr-structured-translation-export/1', 'documents': result,
                'source_is_immutable': True, 'quotation_authority': False}
     lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for item in result:
+        _structure_stop(cancelled)
         lines.append('<article><h1>' + html.escape(item['title']) + '</h1>')
         for section in item['sections']:
+            _structure_stop(cancelled)
             if section['kind'] == 'literal':
                 # Literal Markdown markers and blank lines are retained exactly
                 # in JSON/text; do not turn their contents into executable HTML.
@@ -376,8 +418,12 @@ def export_structure(document, receipts):
                          + html.escape(section['text']) + '</pre></details></section>')
         lines.append('</article>')
     lines.append('</body></html>')
-    return {'structured-translation.json': canonical(payload) + '\n',
-            'structured-bilingual.html': '\n'.join(lines)}
+    _structure_stop(cancelled)
+    data = canonical(payload) + '\n'
+    _structure_stop(cancelled)
+    rendered = '\n'.join(lines)
+    _structure_stop(cancelled)
+    return {'structured-translation.json': data, 'structured-bilingual.html': rendered}
 
 def validate_historical_sources(db, document, *, cancelled=lambda: False):
     """Bind retained lineage to sealed historical pages during complete backup.
@@ -388,7 +434,7 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
     from ..reader.legacy_reading import validate_anchor, validate_anchor_database
     if cancelled():
         raise InterruptedError('Translation source snapshot cancelled.')
-    validate_structure(document)
+    validate_structure(document, cancelled=cancelled)
     for item in document['documents']:
         if cancelled():
             raise InterruptedError('Translation source snapshot cancelled.')
@@ -397,6 +443,8 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
             continue
         value = ''.join(section['text'] for section in item['sections'])
         anchor = validate_anchor(context['source_anchor'], value)
+        if cancelled():
+            raise InterruptedError('Translation source snapshot cancelled.')
         validate_anchor_database(db, anchor, cancelled=cancelled)
         if cancelled():
             raise InterruptedError('Translation source snapshot cancelled.')

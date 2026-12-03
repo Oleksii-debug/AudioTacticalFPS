@@ -126,6 +126,7 @@ class LibraryToolsDialog(wx.Dialog):
         self.scope.Bind(wx.EVT_CHOICE, self.on_scope_changed)
         layout.Add(self.scope, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
+        layout.Add(wx.StaticText(self, label=tr('Library overview and quality report')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.report = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.report.SetName(tr('Library overview and quality report'))
         self.report.SetMaxLength(REPORT_MAX_CHARACTERS)
@@ -151,6 +152,7 @@ class LibraryToolsDialog(wx.Dialog):
         for button, handler in actions:
             button.Bind(wx.EVT_BUTTON, handler)
             layout.Add(button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        layout.Add(wx.StaticText(self, label=tr('Library tools status')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self, value=tr('Choose a scope, then refresh the report or export.'),
                                   style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetName(tr('Library tools status'))

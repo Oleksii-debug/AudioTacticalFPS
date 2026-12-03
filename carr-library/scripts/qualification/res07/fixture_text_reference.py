@@ -3,7 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
-from score_observation import MAX_ANNOTATION, SCHEMA, check, read_bound
+from score_observation import (MAX_ANNOTATION, MAX_MEDIA, SCHEMA, check,
+                               read_bound, require_bound_digests)
 from verify_pcm_observation import verify_pcm_observation
 
 
@@ -17,7 +18,7 @@ def _unique(pairs):
 
 
 def fixture_reference(manifest, media, *, cancelled=lambda: False):
-    _, raw = read_bound(manifest, MAX_ANNOTATION, cancelled, retain=True)
+    manifest_digest, raw = read_bound(manifest, MAX_ANNOTATION, cancelled, retain=True)
     document = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)
     json.dumps(document, ensure_ascii=False, allow_nan=False).encode('utf-8')
     if (type(document) is not dict or document.get('schema') != 'res07-synthetic-corpus-v1'
@@ -60,7 +61,8 @@ def fixture_reference(manifest, media, *, cancelled=lambda: False):
     # Placement is not speech activity. Never fabricate cue/DER reference
     # intervals or choose an arbitrary word order for overlapping utterances.
     text = None if overlapping else ' '.join(x[2] for x in ordered)
-    check(cancelled)
+    require_bound_digests(((manifest, manifest_digest, MAX_ANNOTATION),
+                           (media, verified['media_sha256'], MAX_MEDIA)), cancelled)
     return dict(schema=SCHEMA, role='reference', origin='synthetic_control',
                 media_sha256=verified['media_sha256'], duration_ms=duration,
                 text=text, cues=None, speakers=None)

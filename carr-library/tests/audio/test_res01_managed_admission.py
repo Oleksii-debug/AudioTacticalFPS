@@ -1,5 +1,6 @@
 """Managed alias catalogue and cancellation boundaries; no model inference."""
 from contextlib import contextmanager
+import wave
 from types import SimpleNamespace
 
 import pytest
@@ -61,12 +62,22 @@ def test_empty_managed_catalogue_honors_cancellation(phase):
 
 def alias():
     calls = []
-    registry = SimpleNamespace(synthesize=lambda *args, **kwargs: calls.append((args, kwargs)))
+    def synthesize(text, output, **kwargs):
+        calls.append(((text, output), kwargs))
+        with wave.open(str(output), 'wb') as stream:
+            stream.setnchannels(1)
+            stream.setsampwidth(2)
+            stream.setframerate(24000)
+            stream.writeframes(b'\x01\x00' * 240)
+
+    registry = SimpleNamespace(synthesize=synthesize)
     engine = ManagedVoiceEngine(None, registry)
 
     @contextmanager
-    def admitted(voice, cancelled):
+    def admitted(voice, cancelled, *, publish=None):
         yield None, None, {'voice_id': 'fixture:one', 'languages': ['uk', 'en-us', 'ja']}, None, None
+        if publish is not None:
+            publish()
 
     engine._admitted = admitted
     return engine, calls
@@ -85,6 +96,7 @@ def test_direct_alias_keeps_explicit_language(language, tmp_path):
     engine, calls = alias()
     engine.synthesize('Text', tmp_path / 'out.wav', voice='managed-profile:fixture:1', language=language)
     assert len(calls) == 1 and calls[0][1]['language'] == language
+    assert (tmp_path / 'out.wav').is_file()
 
 
 def test_direct_alias_honors_cancellation_before_delegation(tmp_path):

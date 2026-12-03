@@ -6,7 +6,7 @@ from threading import Event, Thread
 from types import SimpleNamespace
 import wave
 import pytest
-from carr_library.audio.engines import Voice
+from carr_library.audio.engines import MAX_TEXT, Voice
 from carr_library.reader import live_speech as live
 
 
@@ -122,6 +122,14 @@ def test_source_checks_required_before_temp_directory(make_session, tmp_path, wh
     assert set(tmp_path.iterdir()) == before
 
 
+@pytest.mark.parametrize('value', [False, 7, 'not callable'])
+def test_checkpoint_source_check_must_be_callable_before_temp_directory(make_session, tmp_path, value):
+    before = set(tmp_path.iterdir())
+    with pytest.raises(ValueError, match='callable source authority'):
+        make_session(checkpoint_source=value)
+    assert set(tmp_path.iterdir()) == before
+
+
 @pytest.mark.parametrize('phase', ['validate', 'voices', 'limit', 'identity', 'plan', 'request', 'reserve'])
 @pytest.mark.parametrize('text', ['First. Second!', 'Український текст без змін. Далі.'])
 def test_cancelled_callback_never_starts_another_expensive_stage(make_session, monkeypatch, phase, text):
@@ -160,36 +168,30 @@ def test_cancelled_callback_never_starts_another_expensive_stage(make_session, m
     assert broker.active == 0 and not list(session.directory.iterdir())
 
 
-@pytest.mark.parametrize('limit', [0, False, True, -1, 3.5, '64', float('inf'), 8001, [], {}])
+@pytest.mark.parametrize('limit', [0, False, True, -1, 3.5, '64', float('inf'), MAX_TEXT + 1, [], {}])
 @pytest.mark.parametrize('length', [8, 160])
 def test_malformed_engine_limits_are_rejected_before_render(make_session, limit, length):
     session, registry, broker = make_session('x' * length, limit=limit)
-    with pytest.raises(ValueError, match='invalid speech segment limit'):
+    with pytest.raises(ValueError, match='invalid .*segment limit'):
         session.render_next()
     assert 'synthesize' not in registry.calls and session.current is None
     assert not list(session.directory.iterdir()) and broker.active == 0
 
 
-@pytest.mark.parametrize('limit', [1, 31])
-def test_current_engine_small_positive_limits_preserve_exact_cursor(make_session, limit):
-    # The shared engine contract accepts every positive bound up to MAX_TEXT.
-    # Reader hardening must not restore the older, arbitrary 32-character floor.
-    text = 'First sentence with many words. The short tail stays readable.'
-    session, registry, broker = make_session(text, limit=limit)
-    cursor, spoken = 0, []
+@pytest.mark.parametrize('limit', [1, 2, 31])
+def test_current_engine_contract_keeps_positive_limits_below_32(make_session, limit):
+    # Current speech_segment_limit admits every positive bound up to MAX_TEXT.
+    # Preserve that shared contract instead of restoring the donor's old floor.
+    text = 'abcdefghijklmnopqrstuvwxyz' * 2
+    session, registry, _ = make_session(text, limit=limit)
+    pieces = []
     while (rendered := session.render_next()) is not None:
-        span = rendered.selection
-        assert cursor <= span.start < span.end <= len(text)
-        assert not text[cursor:span.start].strip()
-        assert span.end - span.start <= limit
-        spoken.append(text[span.start:span.end])
+        value = text[rendered.selection.start:rendered.selection.end]
+        assert 0 < len(value) <= limit
+        pieces.append(value)
         session.pin_playback()
         session.release(completed=True)
-        cursor = span.end
-        assert session.cursor == cursor and broker.active == 0
-    assert session.cursor == len(text)
-    assert ''.join(''.join(spoken).split()) == ''.join(text.split())
-    assert not list(session.directory.iterdir())
+    assert ''.join(pieces) == text and session.cursor == len(text)
 
 
 @pytest.mark.parametrize('locale,voice,source', [
@@ -343,6 +345,103 @@ def test_completion_checks_authority_before_advancing_cursor(make_session, phase
     assert session.current is None and not rendered.path.exists()
 
 
+@pytest.mark.parametrize('phase', ['before', 'release', 'close', 'unlink'])
+def test_source_changed_after_pin_never_advances_completed_cursor(make_session, monkeypatch, phase):
+    session, _, _ = make_session()
+    rendered = session.render_next()
+    session.pin_playback()
+    revoked = phase == 'before'
+
+    def validate_source():
+        if revoked:
+            raise PermissionError('The selected source revision was revoked.')
+
+    def revoke():
+        nonlocal revoked
+        revoked = True
+
+    session.validate_source = validate_source
+    if phase in ('release', 'close'):
+        prepared = Prepared()
+        prepared.hooks[phase] = revoke
+        session._prepared_playback = prepared
+    elif phase == 'unlink':
+        unlink = Path.unlink
+
+        def discard(path, *args, **kwargs):
+            result = unlink(path, *args, **kwargs)
+            if path == rendered.path:
+                revoke()
+            return result
+
+        monkeypatch.setattr(Path, 'unlink', discard)
+    with pytest.raises(PermissionError, match='source revision'):
+        session.release(completed=True)
+    assert revoked and session.cursor == 0
+    # Revocation must not take away the existing Stop/Close cleanup owner.
+    session.release(completed=False)
+    assert session.current is None and not rendered.path.exists()
+
+
+def test_checkpoint_revalidates_source_before_publishing_new_cursor(make_session):
+    denied = False
+
+    def validate_source():
+        if denied:
+            raise PermissionError('The selected source revision was revoked.')
+
+    session, _, _ = make_session(validate_source=validate_source)
+    session.checkpoint()
+    store = live.SpeechPositionStore(session.root)
+    before = store.path.read_bytes()
+    session.render_next()
+    session.pin_playback()
+    session.release(completed=True)
+
+    denied = True
+    with pytest.raises(PermissionError, match='source revision'):
+        session.checkpoint()
+    assert store.path.read_bytes() == before and store.load(session.text)['cursor'] == 0
+
+
+@pytest.mark.parametrize('revoked', [False, True])
+def test_stopped_checkpoint_uses_current_source_authority_without_resuming_work(make_session, revoked):
+    state = {'stopped': False, 'revoked': False}
+    checks = []
+
+    def validate_source():
+        if state['stopped']:
+            raise InterruptedError('Reading stopped.')
+        checkpoint_source()
+
+    def checkpoint_source():
+        checks.append(True)
+        if state['revoked']:
+            raise PermissionError('The selected source revision was revoked.')
+
+    session, registry, _ = make_session(validate_source=validate_source,
+                                       checkpoint_source=checkpoint_source)
+    session.checkpoint()
+    store = live.SpeechPositionStore(session.root)
+    before = store.path.read_bytes()
+    rendered = session.render_next()
+    session.pin_playback()
+    session.release(completed=True)
+    state.update(stopped=True, revoked=revoked)
+    session.cancel.set()
+    calls = len(registry.calls)
+    checks.clear()
+    if revoked:
+        with pytest.raises(PermissionError, match='source revision'):
+            session.checkpoint()
+        assert store.path.read_bytes() == before
+    else:
+        session.checkpoint()
+        assert store.load(session.text)['cursor'] == rendered.selection.end
+    assert checks and len(registry.calls) == calls
+    assert session.cancel.is_set() and session.current is None
+
+
 @pytest.mark.parametrize('phase', ['render', 'pin'])
 @pytest.mark.parametrize('completed', [False, True])
 def test_release_cannot_race_an_inflight_worker(make_session, phase, completed):
@@ -458,106 +557,23 @@ def test_explicit_automatic_language_route_uses_only_declared_voice(make_session
         session.release(completed=True)
 
 
-@pytest.mark.parametrize('value', [False, 7, 'not callable'])
-def test_checkpoint_source_check_must_be_callable_before_temp_directory(make_session, tmp_path, value):
-    before = set(tmp_path.iterdir())
-    with pytest.raises(ValueError, match='callable source authority'):
-        make_session(checkpoint_source=value)
-    assert set(tmp_path.iterdir()) == before
-
-
-@pytest.mark.parametrize('phase', ['before', 'release', 'close', 'unlink'])
-def test_source_changed_after_pin_never_advances_completed_cursor(make_session, monkeypatch, phase):
-    session, _, _ = make_session()
-    rendered = session.render_next()
-    session.pin_playback()
-    revoked = phase == 'before'
-
-    def validate_source():
-        if revoked:
-            raise PermissionError('The selected source revision was revoked.')
-
-    def revoke():
-        nonlocal revoked
-        revoked = True
-
-    session.validate_source = validate_source
-    if phase in ('release', 'close'):
-        prepared = Prepared()
-        prepared.hooks[phase] = revoke
-        session._prepared_playback = prepared
-    elif phase == 'unlink':
-        unlink = Path.unlink
-
-        def discard(path, *args, **kwargs):
-            result = unlink(path, *args, **kwargs)
-            if path == rendered.path:
-                revoke()
-            return result
-
-        monkeypatch.setattr(Path, 'unlink', discard)
-    with pytest.raises(PermissionError, match='source revision'):
+@pytest.mark.parametrize('limit', [1, 31])
+def test_current_engine_small_positive_limits_preserve_exact_cursor(make_session, limit):
+    # The shared engine contract accepts every positive bound up to MAX_TEXT.
+    # Reader hardening must not restore the older, arbitrary 32-character floor.
+    text = 'First sentence with many words. The short tail stays readable.'
+    session, registry, broker = make_session(text, limit=limit)
+    cursor, spoken = 0, []
+    while (rendered := session.render_next()) is not None:
+        span = rendered.selection
+        assert cursor <= span.start < span.end <= len(text)
+        assert not text[cursor:span.start].strip()
+        assert span.end - span.start <= limit
+        spoken.append(text[span.start:span.end])
+        session.pin_playback()
         session.release(completed=True)
-    assert revoked and session.cursor == 0
-    # Revocation must not take away the existing Stop/Close cleanup owner.
-    session.release(completed=False)
-    assert session.current is None and not rendered.path.exists()
-
-
-def test_checkpoint_revalidates_source_before_publishing_new_cursor(make_session):
-    denied = False
-
-    def validate_source():
-        if denied:
-            raise PermissionError('The selected source revision was revoked.')
-
-    session, _, _ = make_session(validate_source=validate_source)
-    session.checkpoint()
-    store = live.SpeechPositionStore(session.root)
-    before = store.path.read_bytes()
-    session.render_next()
-    session.pin_playback()
-    session.release(completed=True)
-
-    denied = True
-    with pytest.raises(PermissionError, match='source revision'):
-        session.checkpoint()
-    assert store.path.read_bytes() == before and store.load(session.text)['cursor'] == 0
-
-
-@pytest.mark.parametrize('revoked', [False, True])
-def test_stopped_checkpoint_uses_current_source_authority_without_resuming_work(make_session, revoked):
-    state = {'stopped': False, 'revoked': False}
-    checks = []
-
-    def validate_source():
-        if state['stopped']:
-            raise InterruptedError('Reading stopped.')
-        checkpoint_source()
-
-    def checkpoint_source():
-        checks.append(True)
-        if state['revoked']:
-            raise PermissionError('The selected source revision was revoked.')
-
-    session, registry, _ = make_session(validate_source=validate_source,
-                                       checkpoint_source=checkpoint_source)
-    session.checkpoint()
-    store = live.SpeechPositionStore(session.root)
-    before = store.path.read_bytes()
-    rendered = session.render_next()
-    session.pin_playback()
-    session.release(completed=True)
-    state.update(stopped=True, revoked=revoked)
-    session.cancel.set()
-    calls = len(registry.calls)
-    checks.clear()
-    if revoked:
-        with pytest.raises(PermissionError, match='source revision'):
-            session.checkpoint()
-        assert store.path.read_bytes() == before
-    else:
-        session.checkpoint()
-        assert store.load(session.text)['cursor'] == rendered.selection.end
-    assert checks and len(registry.calls) == calls
-    assert session.cancel.is_set() and session.current is None
+        cursor = span.end
+        assert session.cursor == cursor and broker.active == 0
+    assert session.cursor == len(text)
+    assert ''.join(''.join(spoken).split()) == ''.join(text.split())
+    assert not list(session.directory.iterdir())

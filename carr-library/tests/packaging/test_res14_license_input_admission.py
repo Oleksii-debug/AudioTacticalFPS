@@ -33,7 +33,12 @@ def fixture(tmp_path):
 @pytest.mark.parametrize('name', ['pkg\\LICENSE',PREFIX+'licenses/nested\\LICENSE','C:/LICENSE','pkg/NOTICE:ads','pkg/\x7f/LICENSE','pkg/\x1f/LICENSE','pkg//LICENSE','pkg/../LICENSE'])
 def test_unsafe_discovered_notice(fixture,name):
     *_,wheel,repin=fixture
-    with ZipFile(wheel,'a') as archive: archive.writestr(name,b'bad')
+    # Preserve the raw malformed archive name on Windows as well as POSIX.
+    entry = ZipInfo(name)
+    entry.filename = name
+    with ZipFile(wheel,'a') as archive: archive.writestr(entry,b'bad')
+    with ZipFile(wheel) as archive:
+        assert archive.infolist()[-1].orig_filename == name
     with pytest.raises(ValueError,match='unsafe license archive member'):
         audit._license_members(wheel,BytesParser().parsebytes(b'\n'))
 

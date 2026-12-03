@@ -21,6 +21,7 @@ def run_native():
     import wx
     from carr_library.application import LibraryApp
     from carr_library.audio.book_audio import BookAudioService
+    from carr_library.audio.book_export import output_parent
     from carr_library.audio.book_plan import SplitOptions, capture_plan
     from carr_library.audio.models import Role
     from carr_library.ui.desktop_app import DesktopFrame
@@ -68,6 +69,8 @@ def run_native():
         originals = {path.name: sha256(path.read_bytes()).hexdigest() for path in library.assets_dir.iterdir()}
         output = root / 'export'
         output.mkdir()
+        # Retain the same admitted canonical parent as the native output action.
+        output, _ = output_parent(output, library.root)
         engine = SyntheticEngine()
         books = BookAudioService(library, workspace, engine=engine)
         frame = DesktopFrame(library)

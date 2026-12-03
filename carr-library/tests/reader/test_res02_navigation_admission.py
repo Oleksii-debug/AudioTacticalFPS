@@ -7,7 +7,11 @@ from carr_library.reader.live_speech import (
     select_range, text_hash)
 
 
-@pytest.mark.parametrize('separator', ['\n\n', '\r\n\r\n', '\n \t\n\n', '\r\r', '\r\n \t\r\n\r\n'])
+@pytest.mark.parametrize('separator', [
+    '\n\n', '\r\n\r\n', '\n \t\n\n', '\r\r', '\r\n \t\r\n\r\n',
+    '\x85\x85', '\u2028\u2028', '\u2029', '\r\n \t\x85',
+    '\u2028 \t\r\n', '\u2029\r\n', '\r\n\u2029',
+])
 def test_paragraph_boundaries_keep_complete_original_separator(separator):
     first = 'За́мок 42.'
     second = 'Замо́к. New York.'
@@ -22,13 +26,14 @@ def test_paragraph_boundaries_keep_complete_original_separator(separator):
     assert text_hash(source) == original_digest
 
 
-@pytest.mark.parametrize('prefix', ['\n\n\n\n', '\r\n\r\n', '  \n\t\n', '\r\r\r'])
+@pytest.mark.parametrize('prefix', ['\n\n\n\n', '\r\n\r\n', '  \n\t\n', '\r\r\r',
+                                   '\x85\x85', '\u2028\u2028', '\u2029\u2029'])
 def test_leading_blank_paragraphs_do_not_hide_first_readable_unit(prefix):
     source = prefix + 'Перша глава.'
     assert select_range(source, 'paragraph', cursor=0) == SpeechSelection(0, len(source))
 
 
-@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r', '\x85', '\u2028'])
 def test_single_linebreak_stays_inside_paragraph(newline):
     source = 'Перша' + newline + 'Друга'
     assert select_range(source, 'paragraph', cursor=0) == SpeechSelection(0, len(source))
@@ -56,7 +61,7 @@ def test_invalid_typed_ranges_rejected_at_construction(start, end):
 
 
 @pytest.mark.parametrize('source', [None, 42, b'word', ['word'], 'x' * (MAX_TEXT_CHARACTERS + 1)],
-                         ids=['none', 'integer', 'bytes', 'list', 'over-budget'])
+                         ids=['none', 'integer', 'bytes', 'list', 'too-long'])
 def test_next_utterance_checks_source_type_and_budget(source):
     with pytest.raises(ValueError, match='bounded speech range'):
         next_utterance(source, 0, 1)
@@ -135,3 +140,11 @@ def test_maximum_admitted_blank_separator_preserves_both_paragraphs():
     span = select_range(source, 'paragraph', cursor=1)
     assert span == SpeechSelection(1, MAX_TEXT_CHARACTERS)
     assert source[span.end - 1] == 'B'
+
+
+def test_maximum_mixed_blank_prefix_keeps_first_original_offset():
+    # Form feed is whitespace but not a horizontal gap between newline tokens.
+    # Repeated blank groups must not trigger repeated scans of the whole prefix.
+    prefix = ('\n\n\f' * (MAX_TEXT_CHARACTERS // 3 + 1))[:MAX_TEXT_CHARACTERS - 1]
+    source = prefix + 'B'
+    assert select_range(source, 'paragraph', cursor=0) == SpeechSelection(0, len(source))

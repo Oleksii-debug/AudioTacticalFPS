@@ -14,11 +14,13 @@ def score_pcm(media, reference, hypothesis, *, cancelled=lambda: False):
     hints = json.loads(raw.decode('utf-8'))
     if type(hints) is not dict:
         raise ValueError('Expected an observation object.')
+    hypothesis_hash, _ = read_bound(hypothesis, MAX_ANNOTATION, cancelled)
     verified = verify_pcm_observation(media, hints.get('media_sha256'),
                                       hints.get('duration_ms'), cancelled=cancelled)
     check(cancelled)
     report = score(media, reference, hypothesis, cancelled=cancelled)
     if (report['reference_sha256'] != reference_hash
+            or report['hypothesis_sha256'] != hypothesis_hash
             or report['media_sha256'] != verified['media_sha256']
             or report['duration_ms'] != verified['duration_ms']):
         raise ValueError('Observation changed between media verification and scoring.')

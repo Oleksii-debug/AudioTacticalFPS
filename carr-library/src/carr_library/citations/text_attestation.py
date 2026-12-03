@@ -36,7 +36,7 @@ def strict_text_attestor(db, workspace, resolve_asset):
             return False
         try:
             data = resolve_asset(identity)
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, LookupError, ValueError):
             return False

@@ -13,7 +13,8 @@ import stat
 import zipfile
 
 from res09_argos_archive_evidence import (
-    MAX_FILES, archive_name, file_digest, identity, inspect_archive, selected_stat,
+    MAX_FILES, archive_name, archive_pair_snapshot, file_digest, identity,
+    inspect_archive, require_archive_pair, selected_stat,
 )
 
 
@@ -45,7 +46,9 @@ def scan(root):
                 path = Path(entry.path)
                 if len(nodes) >= MAX_FILES + 1:
                     raise ValueError('Package tree exceeds the evidence entry limit.')
-                info = entry.stat(follow_symlinks=False)
+                # Windows DirEntry.stat omits file/device identities. Use
+                # fresh, non-following metadata for later lstat/fstat checks.
+                info = path.lstat()
                 is_dir = stat.S_ISDIR(info.st_mode)
                 if (not (is_dir or stat.S_ISREG(info.st_mode)) or
                         getattr(info, 'st_file_attributes', 0) & 0x400):
@@ -114,18 +117,33 @@ def run(en_archive, uk_archive, en_root, uk_root, en_pin=None, uk_pin=None):
     # Freeze both selected archive identities before either archive is read.
     # inspect_archive binds its own read, but its receipt alone does not
     # establish that the same selected file survives the rest of this audit.
-    archive_paths = [local_root(p) for p in (en_archive, uk_archive)]
-    archive_initial = [identity(selected_stat(p)) for p in archive_paths]
-    def check_archives():
-        if [identity(selected_stat(p)) for p in archive_paths] != archive_initial:
-            raise ValueError('A selected archive changed before the combined report.')
+    archive_paths, archive_initial = archive_pair_snapshot((en_archive, uk_archive))
+    def check_archives(*, hash_contents=False):
+        require_archive_pair(archive_paths, archive_initial, hash_contents=hash_contents)
     archives = []
-    for path, direction, pin in zip(archive_paths, ('en-uk', 'uk-en'), (en_pin, uk_pin)):
+    for path, direction, pin, selected in zip(
+            archive_paths, ('en-uk', 'uk-en'), (en_pin, uk_pin), archive_initial):
         check_archives()
-        archives.append(inspect_archive(path, direction, pin))
+        row = inspect_archive(path, direction, pin)
+        if (row['archive_sha256'], row['archive_bytes']) != selected[2]:
+            raise ValueError('Archive bytes changed since pair selection.')
+        archives.append(row)
         check_archives()
     checked = [verify_tree(root, archive, initial=before)
                for root, archive, before in zip(roots, archives, initial)]
+    # Metadata alone cannot expose every same-size write with restored mtime.
+    # Re-read each selected member against the original archive receipt before
+    # reporting the pair; no claim of an atomic filesystem or loaded snapshot.
+    for root, archive, (_, snapshot) in zip(roots, archives, checked):
+        if scan(root) != snapshot:
+            raise ValueError('A selected package changed before the combined report.')
+        files, nodes = snapshot
+        for row in archive['files']:
+            path = files[row['path']]
+            verify_member(path, row, nodes[path])
+        if scan(root) != snapshot:
+            raise ValueError('A selected package changed during final content verification.')
+    check_archives(hash_contents=True)
     for root, (_, snapshot) in zip(roots, checked):
         if scan(root) != snapshot:
             raise ValueError('A selected package changed before the combined report.')

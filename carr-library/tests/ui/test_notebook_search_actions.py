@@ -359,11 +359,108 @@ def test_late_navigation_callback_cannot_clear_or_focus_a_new_evidence_selection
     assert panel.note.value == 'new draft' and not panel.note.focused
 
 
+
+def test_uk_result_counts_and_source_are_separate(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    row = hit('Тема {1} & джерело', note='Нотатка {x} — без змін')
+    dialog.show_results(result(row, total=60, truncated=True))
+    assert 'Показано 1 із 60' in dialog.status.value
+    assert '75 збережених записів у 3 темах' in dialog.status.value
+    assert 'Досягнуто ліміту' in dialog.status.value
+    assert 'Тема {1} & джерело' in dialog.items.items[0]
+    assert 'Збіг: цитата і нотатка' in dialog.items.items[0]
+    assert dialog.note.value == row.evidence.note
+    assert dialog.quote.value == row.evidence.anchors[0].quote
+    assert dialog.citation.value == ui[0].format_citation(row.evidence.anchors[0])
+    assert dialog.parts.items[0].startswith('Частина джерела 1 з 2;')
+    assert dialog.status.focused
+
+
+def test_uk_empty_query_and_worker_diagnostic(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    dialog.query.value = ''
+    dialog.on_search()
+    assert dialog.status.value == 'Введіть слова пошуку або точну мітку.'
+    assert dialog.status.focused
+    dialog.library.search_notebook.assert_not_called()
+    dialog.query.value = 'дані'
+    dialog.library.search_notebook.side_effect = ValueError('raw diagnostic {path} & Ω')
+    dialog.on_search()
+    finish(dialog, ui)
+    assert dialog.status.value == 'Збережені дослідження недоступні: raw diagnostic {path} & Ω'
+    assert not dialog._busy and dialog.status.focused
+
+
+def test_uk_cancel_and_busy_states(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    dialog.on_search()
+    assert dialog._busy and dialog.cancel.enabled and not dialog.search.enabled
+    assert 'Скасування поточної операції' in dialog.status.value
+    dialog.on_cancel()
+    assert dialog.status.value.startswith('Запитано скасування.')
+    finish(dialog, ui)
+    assert dialog.status.value.startswith('Операцію скасовано.')
+    assert dialog.status.focused and dialog.search.enabled and not dialog.cancel.enabled
+    assert not dialog.items.items
+
+
+def test_uk_archived_open_stays_read_only(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    dialog.archived.value = True
+    row = hit(archived=True)
+    dialog.show_results(result(row))
+    assert 'Архівна тема, лише читання' in dialog.items.items[0]
+    assert dialog.copy.enabled and not dialog.open.enabled
+    dialog.verify_selected('open')
+    assert dialog.status.value.startswith('Ця архівна тема доступна лише для читання.')
+    dialog.library.get_notebook_hit.assert_not_called()
+
+
+@pytest.mark.parametrize('persisted', [True, False])
+def test_uk_copy_keeps_canonical_payload_and_reports_persistence(dialog, ui, persisted):
+    module, _, clipboard = ui
+    dialog.frame.ui_language = 'uk'
+    row = hit(note='Моя приватна нотатка {1}')
+    dialog.library.get_notebook_hit.return_value = row
+    clipboard.Flush.return_value = persisted
+    dialog.show_results(result(row))
+    dialog.verify_selected('copy')
+    finish(dialog, ui)
+    clipboard.SetData.assert_called_once_with(module.quotation_payload(row))
+    assert row.evidence.note not in module.quotation_payload(row)
+    assert dialog.status.value.startswith('Перевірені цитати й посилання скопійовано.')
+    assert ('доступність після виходу не підтверджено' in dialog.status.value) is (not persisted)
+    assert dialog.status.focused
+
+
+def test_notebook_template_parameters_match(ui):
+    from string import Formatter
+    module = ui[0]
+    def fields(text):
+        return sorted(field for _, field, _, _ in Formatter().parse(text) if field is not None)
+    for english, ukrainian in module._NOTEBOOK_LABELS.items():
+        assert fields(english) == fields(ukrainian), english
+
+
+
+@pytest.mark.parametrize('language, search, close', [
+    ('en', 'Search saved research', 'Close'),
+    ('uk', 'Шукати збережені дослідження (S)', 'Закрити (C)'),
+])
+def test_notebook_native_button_name_retains_visible_mnemonic_suffix(ui, language, search, close):
+    module = ui[0]
+    tr = module.dialog_translator(SimpleNamespace(ui_language=language), module._NOTEBOOK_LABELS)
+    assert module._native_button_name(tr('&Search saved research')) == search
+    assert module._native_button_name(tr('&Close')) == close
+    assert tr('&Search saved research').count('&') == 1
+    assert tr('&Close').count('&') == 1
+
+
 @pytest.mark.parametrize('language,title,query_name,choices', [
     ('en', 'Search saved research', 'Search words',
      ['Quotations and notes', 'Quotations only', 'Notes only']),
-    ('uk', 'Пошук збережених досліджень', 'Слова для пошуку',
-     ['Цитати й примітки', 'Лише цитати', 'Лише примітки']),
+    ('uk', 'Пошук збережених досліджень', 'Слова пошуку',
+     ['Цитати й нотатки', 'Лише цитати', 'Лише нотатки']),
 ], ids=['en', 'uk'])
 def test_real_modal_route_localizes_controls_and_preserves_saved_source(
         ui, monkeypatch, tmp_path, language, title, query_name, choices):
@@ -391,7 +488,7 @@ def test_real_modal_route_localizes_controls_and_preserves_saved_source(
         assert dialog.field.items == choices and dialog.field.index == 0
         assert dialog.escape == module.wx.ID_CANCEL and dialog.search.default
         assert dialog.search.name and '&' not in dialog.search.name
-        assert dialog.close.name == ('Закрити' if language == 'uk' else 'Close')
+        assert dialog.close.name == ('Закрити (C)' if language == 'uk' else 'Close')
         assert '&S' in dialog.search.label.upper() and '&C' in dialog.close.label.upper()
         for index, field in enumerate(('both', 'quote', 'note')):
             dialog.field.SetSelection(index)
@@ -410,10 +507,10 @@ def test_real_modal_route_localizes_controls_and_preserves_saved_source(
         assert dialog.status.focused
         if language == 'uk':
             assert dialog.items.items[0].startswith('1. Тема: ')
-            assert dialog.parts.items[0].startswith('Частина джерела 1 із 1; ')
+            assert dialog.parts.items[0].startswith('Частина джерела 1 з 1; ')
             assert dialog.status.value.startswith('Показано 1 із 1 ')
-            assert dialog.quote.name == 'Дослівна цитата з джерела (лише читання)'
-            assert dialog.note.name == 'Збережена дослідницька примітка (лише читання)'
+            assert dialog.quote.name == 'Точна цитата з джерела (лише читання)'
+            assert dialog.note.name == 'Збережена дослідницька нотатка (лише читання)'
             assert dialog.archived.name == 'Включити архівні теми (лише читання)'
         else:
             assert dialog.items.items[0].startswith('1. Topic: ')
@@ -423,7 +520,7 @@ def test_real_modal_route_localizes_controls_and_preserves_saved_source(
         payload = clipboard.SetData.call_args.args[0]
         assert raw in payload and module.format_citation(saved.anchor) in payload
         assert note not in payload
-        assert ('Дослівна цитата:' if language == 'uk' else 'Exact quotation:') in payload
+        assert 'Exact quotation:' in payload
         assert dialog.status.value == ('Перевірені цитати й посилання скопійовано.' if language == 'uk'
                                       else 'Verified quotations and citations copied.')
         assert library.evidence(workspace, topic)[0] == saved
@@ -449,7 +546,7 @@ def test_localized_worker_notices_keep_diagnostics_and_read_only_state(dialog, u
     dialog.tr = module.dialog_translator(dialog.frame, module._UK)
     dialog.query.value = ''
     dialog.on_search()
-    assert dialog.status.value == ('Введіть слова для пошуку або точну мітку.' if language == 'uk'
+    assert dialog.status.value == ('Введіть слова пошуку або точну мітку.' if language == 'uk'
                                    else 'Enter search words or an exact tag.')
     dialog.query.value = 'page'
     diagnostic = 'Retained source {raw} / Étude mismatch.'
@@ -467,7 +564,7 @@ def test_localized_worker_notices_keep_diagnostics_and_read_only_state(dialog, u
     assert dialog.status.value.startswith('Ця архівна тема' if language == 'uk' else 'This archived topic')
     dialog.on_cancel()
     assert dialog._cancel.is_set()
-    assert dialog.status.value == ('Надіслано запит на скасування. Цей пошук можна закрити відразу.'
+    assert dialog.status.value == ('Запитано скасування. Можна негайно закрити пошук.'
                                    if language == 'uk' else
                                    'Cancellation requested. You can close this search immediately.')
 
@@ -477,10 +574,9 @@ def test_entry_route_localizes_busy_and_missing_library(ui, language):
     module = ui[0]
     frame = SimpleNamespace(ui_language=language, working=True, busy=False, report=Mock())
     module.search_saved_research(frame)
-    assert frame.report.call_args.args[0] == ('Уже виконується операція. Зачекайте або скасуйте поточну операцію.'
+    assert frame.report.call_args.args[0] == ('Операція вже виконується. Дочекайтеся завершення або виберіть скасування поточної операції.'
         if language == 'uk' else 'An operation is already running. Wait or choose Cancel current operation.')
     frame.working, frame.active = False, None
     module.search_saved_research(frame)
     assert frame.report.call_args.args[0] == ('Відкрийте бібліотеку перед пошуком збережених досліджень.'
         if language == 'uk' else 'Open a library before searching saved research.')
-

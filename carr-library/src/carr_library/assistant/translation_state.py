@@ -221,7 +221,7 @@ def validate_translation_job(value, *, identity=None):
                 raise ValueError('The local receipt must match the explicitly selected detection mode.')
             if local and row['detected_source'] is not None and (
                     row['detected_source'].casefold() == 'auto'
-                    or row['detected_source'] == value['target_language']):
+                    or row['detected_source'].casefold() == value['target_language'].casefold()):
                 raise ValueError('The local receipt does not identify a distinct detected source language.')
             if advanced and (row['reported_model'] != google_v3_parent(profile.endpoint) + '/models/' + profile.model
                              or row['glossary'] != glossary):
@@ -357,18 +357,31 @@ def state_paths(root, *, cancelled=lambda: False):
 
 
 @contextmanager
-def snapshot_guard(root):
+def snapshot_guard(root, *, cancelled=lambda: False):
     """Caller already holds app writer; never reacquire it from a backup."""
+    def check():
+        if cancelled():
+            raise InterruptedError('Translation snapshot cancelled.')
+
+    check()
     directory = Path(root) / DIRECTORY
-    if not optional_present(directory):
+    present = optional_present(directory)
+    check()
+    if not present:
         yield
         return
+    check()
     local_path(directory)
+    check()
     with state_write_guard(directory), ExitStack() as stack:
-        paths = state_paths(root)
+        check()
+        paths = state_paths(root, cancelled=cancelled)
         for path in paths:
+            check()
             if _JOB.fullmatch(path.name):
                 stack.enter_context(snapshot_job_guard(directory, path.stem))
+                check()
+        check()
         yield
 
 

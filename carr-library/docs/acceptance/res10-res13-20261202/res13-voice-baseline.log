@@ -1,0 +1,469 @@
+FFF.F.F.F.F.F.F.FFFFFFFFF.F.F..FFFFFFFF..FF..FF..FF..FF..FF..FF..FF..FF. [ 72%]
+.FF..FF..FF..FF.......F.F.F                                              [100%]
+=================================== FAILURES ===================================
+__________________ test_form_names_mnemonics_and_consent[en] ___________________
+tests/ui/test_res13_voice_locale.py:99: in test_form_names_mnemonics_and_consent
+    assert c.name==c.options['label'] and c.GetValue() is False
+E   AssertionError: assert ('Speaker consent' == 'I confirm pe...cal voice use'
+E     
+E     - I confirm permission for local voice use
+E     + Speaker consent)
+__________________ test_form_names_mnemonics_and_consent[uk] ___________________
+tests/ui/test_res13_voice_locale.py:94: in test_form_names_mnemonics_and_consent
+    assert v.dialog.name == ('Керовані голосові референси' if uk else 'Managed voice references')
+E   AssertionError: assert 'Managed voice references' == 'Керовані голосові референси'
+E     
+E     - Керовані голосові референси
+E     + Managed voice references
+________________ test_form_names_mnemonics_and_consent[invalid] ________________
+tests/ui/test_res13_voice_locale.py:99: in test_form_names_mnemonics_and_consent
+    assert c.name==c.options['label'] and c.GetValue() is False
+E   AssertionError: assert ('Speaker consent' == 'I confirm pe...cal voice use'
+E     
+E     - I confirm permission for local voice use
+E     + Speaker consent)
+________________ test_refresh_retains_machine_rows[prepared-uk] ________________
+tests/ui/test_res13_voice_locale.py:119: in test_refresh_retains_machine_rows
+    assert v.list.items==[name+' — v3 — '+state_text]
+E   AssertionError: assert ['ref {one} — v3 — prepared'] == ['ref {one} —...підготовлено']
+E     
+E     At index 0 diff: 'ref {one} — v3 — prepared' != 'ref {one} — v3 — підготовлено'
+E     Use -v to get more diff
+________________ test_refresh_retains_machine_rows[revoked-uk] _________________
+tests/ui/test_res13_voice_locale.py:119: in test_refresh_retains_machine_rows
+    assert v.list.items==[name+' — v3 — '+state_text]
+E   AssertionError: assert ['ref {one} — v3 — revoked'] == ['ref {one} —...л відкликано']
+E     
+E     At index 0 diff: 'ref {one} — v3 — revoked' != 'ref {one} — v3 — дозвіл відкликано'
+E     Use -v to get more diff
+________________ test_refresh_retains_machine_rows[deleted-uk] _________________
+tests/ui/test_res13_voice_locale.py:119: in test_refresh_retains_machine_rows
+    assert v.list.items==[name+' — v3 — '+state_text]
+E   AssertionError: assert ['Deleted pro...v3 — deleted'] == ['Видалений п...3 — видалено']
+E     
+E     At index 0 diff: 'Deleted profile bbbbbbbb — v3 — deleted' != 'Видалений профіль bbbbbbbb — v3 — видалено'
+E     Use -v to get more diff
+________ test_review_preserves_values_and_clears_consent[warnings0-uk] _________
+tests/ui/test_res13_voice_locale.py:134: in test_review_preserves_values_and_clears_consent
+    assert ('не оцінюють' if lang=='uk' else 'do not assess') in text
+E   AssertionError: assert 'не оцінюють' in 'Ref {opaque} & voice\nSHA-256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n1.23 seconds; 24000 ...); peak 0.12500\nWarnings: none measured\nThese measurements do not assess speaker identity, noise or cloning quality.'
+________ test_review_preserves_values_and_clears_consent[warnings1-uk] _________
+tests/ui/test_res13_voice_locale.py:134: in test_review_preserves_values_and_clears_consent
+    assert ('не оцінюють' if lang=='uk' else 'do not assess') in text
+E   AssertionError: assert 'не оцінюють' in 'Ref {opaque} & voice\nSHA-256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n1.23 seconds; 24000 ... peak 0.12500\nWarnings: short_reference\nThese measurements do not assess speaker identity, noise or cloning quality.'
+________ test_review_preserves_values_and_clears_consent[warnings2-uk] _________
+tests/ui/test_res13_voice_locale.py:134: in test_review_preserves_values_and_clears_consent
+    assert ('не оцінюють' if lang=='uk' else 'do not assess') in text
+E   AssertionError: assert 'не оцінюють' in 'Ref {opaque} & voice\nSHA-256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n1.23 seconds; 24000 ...nce, clipped_reference, stereo_reference\nThese measurements do not assess speaker identity, noise or cloning quality.'
+________ test_review_preserves_values_and_clears_consent[warnings3-uk] _________
+tests/ui/test_res13_voice_locale.py:134: in test_review_preserves_values_and_clears_consent
+    assert ('не оцінюють' if lang=='uk' else 'do not assess') in text
+E   AssertionError: assert 'не оцінюють' in 'Ref {opaque} & voice\nSHA-256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n1.23 seconds; 24000 ... peak 0.12500\nWarnings: external {code}\nThese measurements do not assess speaker identity, noise or cloning quality.'
+______________ test_partial_review_never_grants_new_save[details] ______________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5af27e0>.review
+______________ test_partial_review_never_grants_new_save[consent] ______________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5a2c620>.review
+_______________ test_partial_review_never_grants_new_save[rows] ________________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5ad92b0>.review
+_____________ test_partial_review_never_grants_new_save[selection] _____________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5b08aa0>.review
+_____________ test_partial_review_never_grants_new_save[revision] ______________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5a8ca40>.review
+_______________ test_partial_review_never_grants_new_save[close] _______________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5a8f500>.review
+_______________ test_partial_review_never_grants_new_save[busy] ________________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5a8cbf0>.review
+_______________ test_partial_review_never_grants_new_save[stale] _______________
+tests/ui/test_res13_voice_locale.py:156: in test_partial_review_never_grants_new_save
+    assert v.review is None and not v.buttons['save'].enabled
+E   AssertionError: assert (namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) is None)
+E    +  where namespace(sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', size_bytes=12345, source={'name':...{opaque} & voice'}, warnings=(), audio={'duration_seconds': 1.234, 'sample_rate': 24000, 'channels': 2, 'peak': 0.125}) = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa5b08110>.review
+___________ test_save_keeps_rights_language_and_machine_values[0-uk] ___________
+tests/ui/test_res13_voice_locale.py:170: in test_save_keeps_rights_language_and_machine_values
+    assert title==('Збереження незмінної версії голосового референсу' if lang=='uk' else 'Saving immutable voice reference version')
+E   AssertionError: assert 'Saving immut...rence version' == 'Збереження н...ого референсу'
+E     
+E     - Збереження незмінної версії голосового референсу
+E     + Saving immutable voice reference version
+___________ test_save_keeps_rights_language_and_machine_values[1-uk] ___________
+tests/ui/test_res13_voice_locale.py:170: in test_save_keeps_rights_language_and_machine_values
+    assert title==('Збереження незмінної версії голосового референсу' if lang=='uk' else 'Saving immutable voice reference version')
+E   AssertionError: assert 'Saving immut...rence version' == 'Збереження н...ого референсу'
+E     
+E     - Збереження незмінної версії голосового референсу
+E     + Saving immutable voice reference version
+______________ test_binding_preserves_exact_review_guard[sha-en] _______________
+tests/ui/test_res13_voice_locale.py:183: in test_binding_preserves_exact_review_guard
+    v.session.submit.assert_not_called()
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa55677e0>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa5566c00>, kind='configure')].
+______________ test_binding_preserves_exact_review_guard[sha-uk] _______________
+tests/ui/test_res13_voice_locale.py:183: in test_binding_preserves_exact_review_guard
+    v.session.submit.assert_not_called()
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa5566d40>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa55651c0>, kind='configure')].
+______________ test_binding_preserves_exact_review_guard[size-en] ______________
+tests/ui/test_res13_voice_locale.py:183: in test_binding_preserves_exact_review_guard
+    v.session.submit.assert_not_called()
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa5565300>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa5565260>, kind='configure')].
+______________ test_binding_preserves_exact_review_guard[size-uk] ______________
+tests/ui/test_res13_voice_locale.py:183: in test_binding_preserves_exact_review_guard
+    v.session.submit.assert_not_called()
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa54cc360>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa55662a0>, kind='configure')].
+_____________ test_binding_preserves_exact_review_guard[audio-en] ______________
+tests/ui/test_res13_voice_locale.py:183: in test_binding_preserves_exact_review_guard
+    v.session.submit.assert_not_called()
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa5566980>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa55645e0>, kind='configure')].
+_____________ test_binding_preserves_exact_review_guard[audio-uk] ______________
+tests/ui/test_res13_voice_locale.py:183: in test_binding_preserves_exact_review_guard
+    v.session.submit.assert_not_called()
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa55651c0>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa55674c0>, kind='configure')].
+________________ test_no_command_while_invalid[refresh-closing] ________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Reading managed voice profiles', <Mock name='mock.snapshot' id='140645777527472'>, <function VoiceProfilesDialog.refresh.<locals>.completed at 0x7feaa5564b80>, kind='review')].
+______________ test_no_command_while_invalid[refresh-projecting] _______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Reading managed voice profiles', <Mock name='mock.snapshot' id='140645778897616'>, <function VoiceProfilesDialog.refresh.<locals>.completed at 0x7feaa5567600>, kind='review')].
+_____________ test_no_command_while_invalid[new_reference-closing] _____________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call()].
+___________ test_no_command_while_invalid[new_reference-projecting] ____________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call()].
+________________ test_no_command_while_invalid[choose-closing] _________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5a2e2d0>, 'Choose a PCM16 WAV reference', wildcard='PCM WAV (*.wav)|*.wav', style=1),
+E    call().ShowModal(),
+E    call().Destroy()].
+_______________ test_no_command_while_invalid[choose-projecting] _______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5ab15e0>, 'Choose a PCM16 WAV reference', wildcard='PCM WAV (*.wav)|*.wav', style=1),
+E    call().ShowModal(),
+E    call().Destroy()].
+________________ test_no_command_while_invalid[record-closing] _________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call()].
+_______________ test_no_command_while_invalid[record-projecting] _______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call()].
+_______________ test_no_command_while_invalid[selected-closing] ________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Verifying saved reference bytes', <function VoiceProfilesDialog.selected.<locals>.<lambda> at 0x7feaa5566c00>, <bound method VoiceProfilesDialog._reviewed of <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa59bcf50>>, kind='review')].
+______________ test_no_command_while_invalid[selected-projecting] ______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Verifying saved reference bytes', <function VoiceProfilesDialog.selected.<locals>.<lambda> at 0x7feaa5566200>, <bound method VoiceProfilesDialog._reviewed of <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7feaa59b23c0>>, kind='review')].
+_______________ test_no_command_while_invalid[save_new-closing] ________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Saving immutable voice reference version', <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa5566200>, <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa5431ee0>, kind='save')].
+______________ test_no_command_while_invalid[save_new-projecting] ______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Saving immutable voice reference version', <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa5432020>, <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa54311c0>, kind='save')].
+_____________ test_no_command_while_invalid[save_version-closing] ______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Saving immutable voice reference version', <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa5430c20>, <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa5430d60>, kind='save')].
+____________ test_no_command_while_invalid[save_version-projecting] ____________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Saving immutable voice reference version', <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa54a9620>, <function VoiceProfilesDialog._save.<locals>.<lambda> at 0x7feaa55645e0>, kind='save')].
+____________ test_no_command_while_invalid[refresh_voices-closing] _____________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Reading current installed voices', <function VoiceProfilesDialog.refresh_voices.<locals>.operation at 0x7feaa53a8220>, <function VoiceProfilesDialog.refresh_voices.<locals>.completed at 0x7feaa54a8900>, kind='review')].
+___________ test_no_command_while_invalid[refresh_voices-projecting] ___________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Reading current installed voices', <function VoiceProfilesDialog.refresh_voices.<locals>.operation at 0x7feaa54a8860>, <function VoiceProfilesDialog.refresh_voices.<locals>.completed at 0x7feaa54aa840>, kind='review')].
+______________ test_no_command_while_invalid[bind_voice-closing] _______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa54abce0>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa54aae80>, kind='configure')].
+_____________ test_no_command_while_invalid[bind_voice-projecting] _____________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call('Binding the reviewed installed voice', <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa54aa3e0>, <function VoiceProfilesDialog.bind_voice.<locals>.<lambda> at 0x7feaa54a8a40>, kind='configure')].
+________________ test_no_command_while_invalid[revoke-closing] _________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5ad9e20>, 'Revoke this managed profile for future voice use?', 'Revoke managed voice', 1),
+E    call().ShowModal(),
+E    call().Destroy()].
+_______________ test_no_command_while_invalid[revoke-projecting] _______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5ad86e0>, 'Revoke this managed profile for future voice use?', 'Revoke managed voice', 1),
+E    call().ShowModal(),
+E    call().Destroy()].
+________________ test_no_command_while_invalid[delete-closing] _________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5ad9220>, 'Delete this profile’s owned reference copies? User originals and completed renders are retained.', 'Delete managed references', 1),
+E    call().ShowModal(),
+E    call().Destroy()].
+_______________ test_no_command_while_invalid[delete-projecting] _______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5a90c20>, 'Delete this profile’s owned reference copies? User originals and completed renders are retained.', 'Delete managed references', 1),
+E    call().ShowModal(),
+E    call().Destroy()].
+________________ test_no_command_while_invalid[export-closing] _________________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa59bfbf0>, 'Export the current consented reference and its passive provenance in an encrypted package?', 'Protected reference export', 1),
+E    call().ShowModal(),
+E    call().Destroy()].
+_______________ test_no_command_while_invalid[export-projecting] _______________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa59b3ec0>, 'Export the current consented reference and its passive provenance in an encrypted package?', 'Protected reference export', 1),
+E    call().ShowModal(),
+E    call().Destroy()].
+___________ test_no_command_while_invalid[import_protected-closing] ____________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5a88d40>, 'Choose a protected reference profile', wildcard='Protected voice reference (*.carrvoice)|*.carrvoice', style=1),
+E    call().ShowModal(),
+E    call().Destroy()].
+__________ test_no_command_while_invalid[import_protected-projecting] __________
+tests/ui/test_res13_voice_locale.py:201: in test_no_command_while_invalid
+    v.session.submit.assert_not_called(); v.wx.FileDialog.assert_not_called(); v.wx.MessageDialog.assert_not_called(); v.stop_preview.assert_not_called()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python-runtime>/lib/python3.12/unittest/mock.py:910: in assert_not_called
+    raise AssertionError(msg)
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   Calls: [call(<test_res13_voice_locale.Control object at 0x7feaa5a8ce60>, 'Choose a protected reference profile', wildcard='Protected voice reference (*.carrvoice)|*.carrvoice', style=1),
+E    call().ShowModal(),
+E    call().Destroy()].
+_____________________ test_confirmation_decline[revoke-uk] _____________________
+tests/ui/test_res13_voice_locale.py:213: in test_confirmation_decline
+    assert bool(re.search('[А-Яа-яІіЇїЄє]',args[1]))==(lang=='uk')
+E   AssertionError: assert False == ('uk' == 'uk'
+E    +  where False = bool(None)
+E    +    where None = <function search at 0x7feaa69b7600>('[А-Яа-яІіЇїЄє]', 'Revoke this managed profile for future voice use?')
+E    +      where <function search at 0x7feaa69b7600> = re.search
+E     
+E       uk)
+_____________________ test_confirmation_decline[delete-uk] _____________________
+tests/ui/test_res13_voice_locale.py:213: in test_confirmation_decline
+    assert bool(re.search('[А-Яа-яІіЇїЄє]',args[1]))==(lang=='uk')
+E   AssertionError: assert False == ('uk' == 'uk'
+E    +  where False = bool(None)
+E    +    where None = <function search at 0x7feaa69b7600>('[А-Яа-яІіЇїЄє]', 'Delete this profile’s owned reference copies? User originals and completed renders are retained.')
+E    +      where <function search at 0x7feaa69b7600> = re.search
+E     
+E       uk)
+_____________________ test_confirmation_decline[export-uk] _____________________
+tests/ui/test_res13_voice_locale.py:213: in test_confirmation_decline
+    assert bool(re.search('[А-Яа-яІіЇїЄє]',args[1]))==(lang=='uk')
+E   AssertionError: assert False == ('uk' == 'uk'
+E    +  where False = bool(None)
+E    +    where None = <function search at 0x7feaa69b7600>('[А-Яа-яІіЇїЄє]', 'Export the current consented reference and its passive provenance in an encrypted package?')
+E    +      where <function search at 0x7feaa69b7600> = re.search
+E     
+E       uk)
+=========================== short test summary info ============================
+FAILED tests/ui/test_res13_voice_locale.py::test_form_names_mnemonics_and_consent[en]
+FAILED tests/ui/test_res13_voice_locale.py::test_form_names_mnemonics_and_consent[uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_form_names_mnemonics_and_consent[invalid]
+FAILED tests/ui/test_res13_voice_locale.py::test_refresh_retains_machine_rows[prepared-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_refresh_retains_machine_rows[revoked-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_refresh_retains_machine_rows[deleted-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_review_preserves_values_and_clears_consent[warnings0-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_review_preserves_values_and_clears_consent[warnings1-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_review_preserves_values_and_clears_consent[warnings2-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_review_preserves_values_and_clears_consent[warnings3-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[details]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[consent]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[rows]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[selection]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[revision]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[close]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[busy]
+FAILED tests/ui/test_res13_voice_locale.py::test_partial_review_never_grants_new_save[stale]
+FAILED tests/ui/test_res13_voice_locale.py::test_save_keeps_rights_language_and_machine_values[0-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_save_keeps_rights_language_and_machine_values[1-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_binding_preserves_exact_review_guard[sha-en]
+FAILED tests/ui/test_res13_voice_locale.py::test_binding_preserves_exact_review_guard[sha-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_binding_preserves_exact_review_guard[size-en]
+FAILED tests/ui/test_res13_voice_locale.py::test_binding_preserves_exact_review_guard[size-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_binding_preserves_exact_review_guard[audio-en]
+FAILED tests/ui/test_res13_voice_locale.py::test_binding_preserves_exact_review_guard[audio-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[refresh-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[refresh-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[new_reference-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[new_reference-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[choose-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[choose-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[record-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[record-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[selected-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[selected-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[save_new-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[save_new-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[save_version-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[save_version-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[refresh_voices-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[refresh_voices-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[bind_voice-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[bind_voice-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[revoke-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[revoke-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[delete-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[delete-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[export-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[export-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[import_protected-closing]
+FAILED tests/ui/test_res13_voice_locale.py::test_no_command_while_invalid[import_protected-projecting]
+FAILED tests/ui/test_res13_voice_locale.py::test_confirmation_decline[revoke-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_confirmation_decline[delete-uk]
+FAILED tests/ui/test_res13_voice_locale.py::test_confirmation_decline[export-uk]
+55 failed, 44 passed in 1.71s

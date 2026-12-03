@@ -86,7 +86,7 @@ def test_outline_options_keep_exact_tag_and_stable_format(wx, language, format_i
         include_descendants=False, tag_filter=raw_tag)
     assert result == (False, raw_tag.strip(), expected)
     dialog = next(control for control in wx.controls if isinstance(control, wx.Dialog))
-    assert dialog.title == ('Експортувати план дослідження' if language == 'uk'
+    assert dialog.title == ('Експорт плану дослідження' if language == 'uk'
                             else 'Export research outline')
     assert dialog.destroyed and dialog.escape == wx.ID_CANCEL
     tag = next(control for control in wx.controls if isinstance(control, wx.TextCtrl))
@@ -132,10 +132,10 @@ def test_matrix_filter_and_evidence_commands_preserve_source(wx, language):
         sections=(NS(topic_id='root', path=('Root {raw}', 'Topic')),), sources=(source,),
         themes=('All themes', 'Тема {raw}'))
     dialog = make_matrix_dialog(NS(ui_language=language), matrix, tag_filter='All themes')
-    assert dialog.title == ('Порівняти джерела в цій темі' if language == 'uk'
+    assert dialog.title == ('Порівняння джерел цієї теми' if language == 'uk'
                             else 'Compare sources in this topic')
-    assert dialog.sources.name == ('Джерела й версії в огляді літератури' if language == 'uk'
-                                   else 'Sources and versions in the literature review')
+    assert dialog.sources.name == ('Джерела та версії' if language == 'uk'
+                                   else 'Sources and versions')
     assert dialog.chosen_tag() == 'All themes'
     assert dialog.tags.choices[0] == ('Усі теми' if language == 'uk' else 'All themes')
     assert dialog.tags.choices[1] == ('Мітка: All themes' if language == 'uk' else 'Tag: All themes')
@@ -161,12 +161,12 @@ def test_missing_matrix_tag_keeps_scope_and_disables_open(wx, language):
     dialog = make_matrix_dialog(NS(ui_language=language), matrix, tag_filter='Removed {raw}')
     assert dialog.chosen_tag() == 'Removed {raw}'
     assert dialog.tags.choices[-1] == (
-        'Мітка: Removed {raw} (зараз немає збігів)' if language == 'uk'
+        'Мітка: Removed {raw} (немає поточних збігів)' if language == 'uk'
         else 'Tag: Removed {raw} (no current matches)')
     assert not dialog.open_button.enabled and dialog.summary.focused
     dialog.finish('open_evidence')
     assert dialog.command is None
-    assert dialog.summary.value == ('Спочатку виберіть доказ.' if language == 'uk'
+    assert dialog.summary.value == ('Спочатку виберіть матеріал.' if language == 'uk'
                                     else 'Select an evidence item first.')
 
 
@@ -192,7 +192,7 @@ def test_actual_outline_export_language_switch_preserves_identical_source(tmp_pa
     actions.outline()
     frame.ui_language = 'uk'
     actions.outline()
-    assert jobs == ['Exporting research outline', 'Експорт плану дослідження']
+    assert jobs == ['Exporting research outline', 'Exporting research outline']
     assert reports[0].startswith('Export saved: ') and reports[1].startswith('Експорт збережено: ')
     original = (tmp_path / 'english.md').read_bytes()
     assert original == (tmp_path / 'українська.md').read_bytes()

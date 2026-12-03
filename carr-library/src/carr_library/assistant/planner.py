@@ -13,7 +13,10 @@ List books / Покажи книги
 List libraries / Покажи бібліотеки
 Extract "EDITION_ID" as "reading.txt" / Експортуй текст "EDITION_ID" як "reading.txt"
 Backup "backup-name" / Резервна копія "backup-name"
-Produce audio: [script text] / Озвуч: [текст сценарію]
+Plan narration: [literal text] / Підготуй озвучку: [дослівний текст]
+Produce audio: [literal text] / Озвуч: [дослівний текст]
+Plan narration prepares an editable Studio result after explicit Run, without rendering.
+No language model is required; choose voice and language in Studio.
 Additional typed JSON tools: reader.page (edition/revision/page), evidence.search (query),
 document.convert (path/new .txt name), voice.list, audio.plan, audio.effects (isolated script
 proposal), player.inspect (scoped PCM metadata only; never starts an audio device).
@@ -22,7 +25,7 @@ runtime_manifest_sha256 and all 17 explicit settings from the local transcriptio
 It uses the existing supplied-worker job, retained originals and verified export receipt.
 Audio prose is literal narration. After the command colon, spaces/tabs and one initial ordinary line ending
 are command separators; remaining text, including trailing whitespace and form-feeds, is preserved.
-Only an explicit JSON audio.produce step with input_kind="script"
+Only an explicit JSON audio.plan or audio.produce step with input_kind="script"
 or a typed script object interprets role/music/pause directions.
 Paths must be inside your selected input/output folders. No delete, shell or remote tools are available.'''
 
@@ -85,7 +88,7 @@ def preview(value, scope):
         # Match only the command prefix. Literal narration retains its internal
         # separators (including form-feed source boundaries) and whitespace.
         payload_line = raw_line.lstrip()
-        match = re.match(r'(?:produce\s+audio|озвуч|створи\s+аудіо)\s*:', payload_line, re.IGNORECASE)
+        match = re.match(r'(?:(?P<editable>plan\s+narration|підготуй\s+озвучку)|produce\s+audio|озвуч|створи\s+аудіо)\s*:', payload_line, re.IGNORECASE)
         if match:
             script = (payload_line[match.end():] + ''.join(lines[index:])).lstrip(' \t')
             # A command on its own line consumes one ordinary line ending.
@@ -95,7 +98,10 @@ def preview(value, scope):
             elif script.startswith(('\r', '\n')):
                 script = script[1:]
             text(script, 'audio script', maximum=4 * 1024 * 1024)
-            steps.append(Step('audio.produce', {'text': script}))
+            if match.group('editable') is not None:
+                steps.append(Step('audio.plan', {'text': script, 'input_kind': 'narration'}))
+            else:
+                steps.append(Step('audio.produce', {'text': script}))
             break
         raise ValueError(f'Command {index} is ambiguous or unsupported. Use the guided command examples; nothing has run.')
     summary = '\n'.join(f'{i + 1}. {s.tool}: ' + json.dumps(s.arguments, ensure_ascii=False)
