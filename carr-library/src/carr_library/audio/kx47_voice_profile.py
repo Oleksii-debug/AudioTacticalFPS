@@ -240,6 +240,17 @@ def _capture_models(root, stage, action, cancelled):
     return models, dict(weights=files, offline_optimized=optimized)
 
 
+def _staged_model_paths(models, identity):
+    """Check that the worker can select only the captured model inventory."""
+    directory = checked_directory(checked_directory(models) / 'OpenVoiceV2')
+    expected = dict(identity['weights'])
+    if identity['offline_optimized']:
+        expected[_OPTIMIZED] = sha256(b'').hexdigest()
+    if {entry.name for entry in directory.iterdir()} != set(expected):
+        raise ValueError('The staged OpenVoice model inventory changed.')
+    return [(directory / name, checksum) for name, checksum in expected.items()]
+
+
 def _run(root, paths, output, *, action, python, cancelled, progress,
          expected_runtime=None, expected_profile_sha256=None):
     _stopped(cancelled)
@@ -303,9 +314,20 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                     guard.enter_context(verified_reader(candidate))
                     if digest_file(candidate, cancelled=cancelled, max_bytes=MAX_INPUT_BYTES) != expected:
                         raise ValueError('A staged KX-47 input changed before launch.')
+                # The converter selects a model and optimization mode by
+                # filename. The copied weights and marker are also inputs to
+                # the child, not merely metadata for the returned receipt.
+                for model, expected in _staged_model_paths(models, model_identity):
+                    _stopped(cancelled)
+                    guard.enter_context(verified_reader(model))
+                    if digest_file(model, cancelled=cancelled, max_bytes=MAX_MODEL_BYTES) != expected:
+                        raise ValueError('A staged OpenVoice model changed before launch.')
+                _staged_model_paths(models, model_identity)
                 run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
                             action, result, models, *ready], cwd=stage, env=env, output=result,
                            timeout=600, cancelled=cancelled)
+                _stopped(cancelled)
+                _staged_model_paths(models, model_identity)
             # Bind structure, signal and semantic review to the same output
             # bytes as the final receipt. Release readers before Windows rename.
             result_identity = file_identity(regular_file(result))
