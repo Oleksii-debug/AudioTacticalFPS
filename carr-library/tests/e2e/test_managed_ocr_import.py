@@ -235,7 +235,8 @@ def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_resto
     hit, = restored.search(workspace, 'Managed')
     assert hit.verified and restored.copy(workspace, hit.ref, hit.revision, 'quote') == 'Managed'
     with restored.read(workspace) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+        # Backup format v5 is independent from the restored workspace schema v6.
+        assert db.execute('PRAGMA user_version').fetchone()[0] == 6
         assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
         assert db.execute('SELECT count(*) FROM source_page_review WHERE active=1').fetchone()[0] == 1
         receipt, = [tuple(row) for row in db.execute('SELECT * FROM import_publication')]
