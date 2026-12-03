@@ -38,7 +38,7 @@ def run(report, source_commit, timeout):
         cwd=CHECKOUT, text=True, timeout=10).strip()
     if actual != source_commit:
         raise AssertionError('The checkout differs from the required source commit.')
-    sys.path.insert(0, str(CHECKOUT / 'src'))
+    sys.path[:0] = [str(CHECKOUT / 'src'), str(CHECKOUT)]
     import carr_library.application as app_module
     import carr_library.reader.reading_desk as desk_module
     import carr_library.reader.reading_state as state_module
