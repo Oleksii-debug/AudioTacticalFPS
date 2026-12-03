@@ -516,7 +516,16 @@ output directory. Each bundle includes an inventory of exact file hashes.
 
 The application uses SQLite/FTS5 from Python, pypdf, PDFium through pypdfium2,
 python-docx, platformdirs, and wxPython. Third-party wheel licenses remain in
-their distributions. Vendored cairnsearch, filetype, rispy, Rifflux and
+their distributions.
+
+PDFium uses code from FreeType and the Independent JPEG Group (IJG).
+This software is based in part on the work of the FreeType Team.
+This software is based in part on the work of the Independent JPEG Group.
+Retain the complete original PDFium and third-party notices supplied with
+pypdfium2. These acknowledgments do not establish redistribution clearance
+for the entire package.
+
+Vendored cairnsearch, filetype, rispy, Rifflux and
 wx-accessible-grid license and provenance files are included in the application
 wheel. See each corresponding `UPSTREAM` or `REUSE` file in the source tree.
 The complete package also contains the Python runtime dependency notices from

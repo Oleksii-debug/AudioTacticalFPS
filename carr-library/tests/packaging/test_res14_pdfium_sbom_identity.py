@@ -31,3 +31,17 @@ def test_pdfium_sbom_binds_exact_selected_wheel(profile):
     alternate = next(d for d in pins["pypdfium2"][1] if d != DIGEST)
     with pytest.raises(ValueError, match="excludes the selected wheel"):
         bundle.validate_selected_sbom(projection, selected, {WHEEL: alternate})
+
+
+@pytest.mark.parametrize("filename", ["RUNNING.md", "START_UK.txt", "START_V3_UK.txt"])
+def test_pdfium_distribution_documentation_acknowledges_native_components(filename):
+    """The actual staged English and Ukrainian guides must retain both credits."""
+    text = (ROOT.parent / "docs" / filename).read_text(encoding="utf-8")
+    assert text.count("This software is based in part on the work of the FreeType Team.") == 1
+    assert text.count("This software is based in part on the work of the Independent JPEG Group.") == 1
+    assert "pypdfium2" in text
+    if filename.endswith(".txt"):
+        assert "PDFium використовує код FreeType" in text
+        assert "Зберігайте повні оригінальні ліцензійні тексти" in text
+    else:
+        assert "Retain the complete original PDFium and third-party notices" in text
