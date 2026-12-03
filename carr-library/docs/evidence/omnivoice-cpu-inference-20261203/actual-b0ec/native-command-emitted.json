@@ -1,0 +1,72 @@
+{
+  "argv": [
+    "D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res02_omnivoice_cpu_inference_worker.py",
+    "--dll",
+    "D:\\a\\_temp\\omnivoice-inference-observations\\original-producer\\build-a\\libomnivoice.dll",
+    "--models",
+    "D:\\a\\_temp\\omnivoice-inference-owned-work\\public-models",
+    "--reference",
+    "D:\\a\\_temp\\omnivoice-inference-observations\\public_piper_reference_24000.wav",
+    "--layout",
+    "D:\\a\\_temp\\omnivoice-inference-observations\\original-producer\\build-a\\abi-layout.json",
+    "--output",
+    "D:\\a\\_temp\\omnivoice-inference-observations\\omnivoice-cpu-uk.wav",
+    "--dll-sha256",
+    "af769930f9ceca667433017fdfc81baaefb2a90827d91c9e8909dfb8d2ddbd91",
+    "--reference-sha256",
+    "afd66ffb4fd029c77c6990ffbed25e0dd2676ab62cbffdf5f19f5a9446ff6b68",
+    "--request-file",
+    "D:\\a\\_temp\\omnivoice-inference-observations\\public-request.json",
+    "--request-sha256",
+    "181641224e179b652c04d779b7fa3a7dba596bd5350a7e43f01e2a5a8b9121e4",
+    "--seconds",
+    "600",
+    "--phase-log",
+    "D:\\a\\_temp\\omnivoice-inference-observations\\omnivoice-phase.log"
+  ],
+  "controller_elapsed_seconds": 600.063,
+  "diagnostics": "ACTUAL_ORIGINAL_FILE_OBSERVATIONS",
+  "elapsed_seconds": 600.063,
+  "error": {
+    "message": "Audio worker exceeded its time allowance; completed chunks remain reusable.",
+    "notes": [],
+    "type": "AudioError"
+  },
+  "exit_code": null,
+  "log_owner": "EXCLUSIVE_FILES_HELD_THROUGH_NATIVE_FAMILY_SCOPE",
+  "owned_family_cleanup": "SETTLED",
+  "pid": 2068,
+  "status": "FAIL",
+  "stderr": {
+    "bytes": 2081,
+    "path": "omnivoice-inference.stderr.log",
+    "sha256": "8c0a8343c5590f6449bf741ca195220272b7432115dd7ae1b5999f7e0389f1f4"
+  },
+  "stdout": {
+    "bytes": 0,
+    "path": "omnivoice-inference.stdout.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "streams": {
+    "stderr": {
+      "bytes": 2081,
+      "content_status": "FULL_UTF8",
+      "path": "omnivoice-inference.stderr.log",
+      "sha256": "8c0a8343c5590f6449bf741ca195220272b7432115dd7ae1b5999f7e0389f1f4",
+      "text": "[OmniVoice] omnivoice.cpp a5bd24f6b675 (2026-11-13)\n[Load] LM backend: CPU (CPU threads: 1)\n[Load] Flash attention disabled\n[GGUF] D:\\a\\_temp\\omnivoice-inference-owned-work\\public-models\\omnivoice-base-Q4_K_M.gguf: 312 tensors, data at offset 5339136\n[LM-Load] Loaded: 28L H=1024 FFN=3072 Nh=16 Nkv=8 D=128 theta=1000000 eps=1e-06 | audio: K=8 V=1025 mask_id=1024\n[Qwen3] Attn: Q+K fused, V separate\n[Qwen3] MLP: gate+up fused\n[WeightCtx] Loaded 312 tensors, 383.5 MB into backend\n[BPE] Loaded from GGUF: 151676 vocab, 151387 merges, eos_id=151643\n[BPE] Registered 7 OmniVoice special tokens (total specials=8)\n[GGUF] D:\\a\\_temp\\omnivoice-inference-owned-work\\public-models\\omnivoice-tokenizer-Q4_K_M.gguf: 486 tensors, data at offset 43680\n[WeightCtx] Loaded 52 tensors, 11.1 MB into backend\n[DAC] Loaded: 5 blocks, upsample 960x (8*5*4*2*3), 24 kHz mono out, weights 38.7 MB\n[DAC-Enc] Loaded: 5 blocks, downsample 960x (8*5*4*2*3), 24 kHz mono in, weights 98.0 MB\n[Sem-Enc] Loaded: 2 blocks, hidden=768, no temporal downsample, weights 28.1 MB\n[HuBERT-Feat] Loaded: 7 conv layers, cumul stride 320, weights 8.0 MB\n[HuBERT-Proj] Loaded: LN(512) + Linear(512 -> 768), weights 0.2 MB\n[HuBERT-EncInit] Loaded: pos_conv k=128 g=16 + LN(768), weights 9.0 MB\n[HuBERT-Stack] Loaded: 12 layers, hidden=768 heads=12 ffn=3072, weights 47.8 MB\n[PipelineCodec] Loaded codec: sr=24000 hop=960 backend=CPU\n[RefPrep] silence-trim 119815 -> 119815 samples\n[OmniVoice] Extracted voice ref: K=8 T=124 (119040/119815 samples)\n[TTS-Long] Single-shot path: T=92 frames (3.68s), threshold=750 frames\n[Prompt] Built: B'=2 K=8 S=299 N1=7 N2=76 Sref=124 Stgt=92 c_len=299 u_len=92 denoise=1\n[TTS] Prompt: B'=2 K=8 S=299 c_len=299 u_len=92\n[MaskGIT] Start: T=92 K=8 S=299 num_step=8 guidance=2.00 t_shift=0.100 layer_pen=5.00 cls_t=0.00 pos_t=5.00\n[MaskGIT-Step] 1/8 demask=11 remaining=725\n[MaskGIT-Step] 2/8 demask=14 remaining=711\n[MaskGIT-Step] 3/8 demask=18 remaining=693\n[MaskGIT-Step] 4/8 demask=26 remaining=667\n[MaskGIT-Step] 5/8 demask=39 remaining=628\n[MaskGIT-Step] 6/8 demask=65 remaining=563\n"
+    },
+    "stdout": {
+      "bytes": 0,
+      "content_status": "FULL_UTF8",
+      "path": "omnivoice-inference.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": ""
+    }
+  },
+  "timeout_seconds": 600
+}

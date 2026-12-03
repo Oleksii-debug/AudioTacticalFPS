@@ -1,0 +1,49 @@
+{
+  "source_capture": {
+    "commit": "4a58ab651fa4231cac755df37c0d716364789f51",
+    "path": "carr-library/scripts/windows_wasapi_capture.py",
+    "blob": "9f8a37310458c2b0846955a6af77548690075b71"
+  },
+  "sdk": {
+    "repository": "microsoft/win32metadata",
+    "files": [
+      {
+        "path": "generation/WinSDK/RecompiledIdlHeaders/um/Audioclient.h",
+        "blob": "e93bcfd8f3bb3db63903a5451e96fb61d35a433d",
+        "checked": "Capture slots3/4/5, BYTE**/UINT32*/DWORD*/UINT64* arguments; client Initialize3/GetMixFormat8/Start10/GetService14."
+      },
+      {
+        "path": "generation/WinSDK/RecompiledIdlHeaders/um/endpointvolume.h",
+        "blob": "5c3c214e8afbd747dcc5504a682222c2c627cc49",
+        "checked": "Endpoint GetMasterVolumeLevelScalar9/GetMute15; meter GetPeakValue3."
+      },
+      {
+        "path": "generation/WinSDK/RecompiledIdlHeaders/um/audiopolicy.h",
+        "blob": "f6495aedc7c72fb7ae56eba49e3f81aa7cdc6c7a",
+        "checked": "SessionManager2 GetSessionEnumerator5; SessionControl2 GetState3/GetProcessId14."
+      }
+    ]
+  },
+  "clocks": [
+    {
+      "repository": "python/cpython",
+      "ref": "v3.11.9",
+      "path": "Python/pytime.c",
+      "blob": "f4f112feae4720fa4a1ec5a7f1535244c74c5715",
+      "implementation": "time.monotonic -> GetTickCount64; not aligned to QPC here"
+    },
+    {
+      "repository": "python/cpython",
+      "ref": "v3.13.17",
+      "path": "Python/pytime.c",
+      "blob": "f56246b1055b2d9dfea7584f16ea778dc65a3d66",
+      "implementation": "time.monotonic_ns -> unshifted QueryPerformanceCounter scaled to nanoseconds"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudiocaptureclient-getbuffer",
+      "implementation": "packet QPC position is performance-counter value converted to100ns units"
+    }
+  ],
+  "native_execution": "NOT_REPEATED",
+  "scope": "Source/API comparison and arithmetic over original reported packet metadata, not a new capture or an acoustic utterance verdict."
+}

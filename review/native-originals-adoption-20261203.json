@@ -1,0 +1,129 @@
+{
+  "schema": "resonance-root-native-evidence-adoption/1",
+  "status": "ORIGINALS_RECONSTRUCTED_SOURCE_REVIEW_NOT_PRODUCT_ACCEPTANCE",
+  "product_commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+  "donors": [
+    {
+      "commit": "918272a03e5ca61173a1cd52daf0b5b3ae9b136f",
+      "new_files": 8
+    },
+    {
+      "commit": "62dd3e79cc9d4d7713be919aa6e367cddc4d8c65",
+      "new_files": 30
+    }
+  ],
+  "independent_primary_readbacks": {
+    "omnivoice_b0ec": {
+      "bytes": 906555,
+      "sha256": "377fd5890845bd1261469041e5a0201cd2fbf1b602aa97cf0208bd1155f81a41"
+    },
+    "nvda_8d": {
+      "bytes": 153704,
+      "sha256": "e071e325b6ecbab81c7156017d70871bd96d4425de1be3306d7284b63f2260ac"
+    },
+    "nvda_4d": {
+      "bytes": 294550,
+      "sha256": "6c717ce844dccbedb13edb4ca585bf370eaaa3e6e70144ddd4d6db15d316a485"
+    }
+  },
+  "nvda": {
+    "members": 10,
+    "packet_count": 430,
+    "frames": 206400,
+    "payload_bytes": 1651200,
+    "all_payload_zero": true,
+    "first_qpc_100ns": "6294743409",
+    "last_qpc_100ns": "6337633549",
+    "queued_nvda_monotonic_ns": "630754363700",
+    "queue_after_packet_index": 128,
+    "queue_before_next_packet_index": 129,
+    "host_monotonic_alignment": "NOT_USED",
+    "primary_native_status": "FAIL",
+    "gesture_to_utterance": "NOT_ESTABLISHED"
+  },
+  "nvda_raw_members": [
+    {
+      "path": "paired/profile-before.ini",
+      "bytes": 510,
+      "sha256": "6ef1dffb0833d17a66221ea10c3067a58c960196ec85716000aa62026d7d19bb"
+    },
+    {
+      "path": "paired/profile-after.ini",
+      "bytes": 597,
+      "sha256": "ff8af1d21e25ebe24998b81e9b5d348b9ac29f32ebfe0c39308e21bc0d1b2d4b"
+    },
+    {
+      "path": "paired/nvda.log",
+      "bytes": 2820,
+      "sha256": "6c252aef35732c9c7d791f68a5c89d36b1cccfc1f508a1ee8608c54bb3bc8a8c"
+    },
+    {
+      "path": "paired/nvda-events.ndjson",
+      "bytes": 2332,
+      "sha256": "581f6bc350c58e9511aae240d969d8dc6f25c4f1e09e6c87f37c7ec0e5140982"
+    },
+    {
+      "path": "cleanup.txt",
+      "bytes": 2138,
+      "sha256": "60a99a47fe847f78d704ecb1795d2796d8abbd672c27644de96871103327505d"
+    },
+    {
+      "path": "outcomes.json",
+      "bytes": 769,
+      "sha256": "3d3cf270c165ca18251258ea0ea0e7b098b58370561bcf6c95e2a54aba94e491"
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log",
+      "bytes": 100,
+      "sha256": "d18403d2c452ca1b517ea36ccb0b019b2416a6f14f713440cfc4fe3a6d01a109"
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log.request.json",
+      "bytes": 389,
+      "sha256": "d381388e28004d0afbb6f0346602f214d2a23d3baf2ac858a6f45942b643f237"
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log.process.json",
+      "bytes": 2045,
+      "sha256": "242ebfc8e68cae767bf0d3241dd1f93e42b629731dc1e6801c31e0d04271d4aa"
+    }
+  ],
+  "nvda_packet_interpretation": "Known all-zero payload hashes across all430 literal packets. Queued NVDA speech falls between packet128 and129 on its own QPC-derived clock. Host monotonic values are not aligned. Original eCapture access denial/render failure remain; gesture-to-utterance not established.",
+  "omnivoice": {
+    "outcome": "FAIL",
+    "primary_error": {
+      "message": "Audio worker exceeded its time allowance; completed chunks remain reusable.",
+      "notes": [],
+      "type": "AudioError"
+    },
+    "deadline_seconds": 600,
+    "configured_cpu_threads": 1,
+    "completed_maskgit_steps": 6,
+    "requested_steps": 8,
+    "pcm_returned": false,
+    "owned_family": "SETTLED",
+    "reference": {
+      "bytes": 239708,
+      "sha256": "afd66ffb4fd029c77c6990ffbed25e0dd2676ab62cbffdf5f19f5a9446ff6b68"
+    },
+    "request": {
+      "bytes": 770,
+      "sha256": "181641224e179b652c04d779b7fa3a7dba596bd5350a7e43f01e2a5a8b9121e4"
+    }
+  },
+  "next_two_cpu": {
+    "candidate": "3eda3be5c3606eece66a06af3e2b7cc1df8e4c33",
+    "branch": "verification/res02-omnivoice-cpu-two-20261203",
+    "root_and_peer_source_review": "CLEAR",
+    "runtime_result": "NOT_YET_OBSERVED",
+    "same_reference_and_deadline": true
+  },
+  "product_build_install": "NOT_CLAIMED",
+  "whole_product_readiness": "NOT_CLAIMED",
+  "physical_hearing": "NOT_RUN"
+}

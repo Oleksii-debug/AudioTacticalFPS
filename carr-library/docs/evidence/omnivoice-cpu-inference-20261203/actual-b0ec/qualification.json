@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "source_control": "b0ec941ee06e78769d603382b2f336a5640bb0ae",
+  "run": 47195588300,
+  "job": 144574308049,
+  "native_status": "FAIL",
+  "source_contract_status": "PASS_165",
+  "error": {
+    "message": "Audio worker exceeded its time allowance; completed chunks remain reusable.",
+    "notes": [],
+    "type": "AudioError"
+  },
+  "timeout_seconds": 600,
+  "elapsed_native_command_seconds": 600.063,
+  "owned_family_cleanup": "SETTLED",
+  "original_primary": {
+    "bytes": 906555,
+    "sha256": "377fd5890845bd1261469041e5a0201cd2fbf1b602aa97cf0208bd1155f81a41",
+    "file": "native-original.log"
+  },
+  "original_streams": {
+    "stdout": {
+      "bytes": 0,
+      "path": "omnivoice-inference.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 2081,
+      "path": "omnivoice-inference.stderr.log",
+      "sha256": "8c0a8343c5590f6449bf741ca195220272b7432115dd7ae1b5999f7e0389f1f4"
+    }
+  },
+  "observed_native": {
+    "cpu_threads": 1,
+    "reference_audio_tokens": 124,
+    "target_audio_tokens": 92,
+    "target_audio_seconds": 3.68,
+    "batch": 2,
+    "codebooks": 8,
+    "prompt_sequence": 299,
+    "maskgit_steps_requested": 8,
+    "maskgit_completed_step_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "guidance": 2,
+    "synthesis_enter_seconds": 63.89000000000004,
+    "synthesis_return_observed": false,
+    "per_step_timings": "NOT_RECORDED"
+  },
+  "reference": {
+    "bytes": 239708,
+    "frames": 119815,
+    "sample_rate": 24000,
+    "sha256": "afd66ffb4fd029c77c6990ffbed25e0dd2676ab62cbffdf5f19f5a9446ff6b68",
+    "transcript": "Українська мова звучить у нашій бібліотеці. Сьогодні ми читаємо нову книжку.",
+    "transcript_sha256": "2805c6ae6e722425e8dad01633e1251eabde8f08aad41e14da0d9ff56f5b0679",
+    "model_revision": "0f820d155f56c1eff931a0089e248431b2194181",
+    "comparison": "Same pinned public Piper profile and transcript recipe; freshly generated waveform differs from665 and is not described as byte-identical."
+  },
+  "product_runtime_admission": "NOT_GRANTED",
+  "reader": "NOT_RUN",
+  "listening": "NOT_RUN",
+  "physical_playback": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "artifact_zip_body_downloaded": false,
+  "evidence_representation": "Full original decoded Actions primary and hash-verified original FULL_UTF8 stream bytes. JSON files named emitted are parsed original stdout frames reserialized with indentation; no artifact-JSON byte identity is claimed.",
+  "interpretation": "The native workload completed six of eight MaskGIT steps before the unchanged deadline. This records real forward progress and the incomplete requested synthesis; it does not prove a per-step duration, completion, audio quality, or the speed of another runtime."
+}
