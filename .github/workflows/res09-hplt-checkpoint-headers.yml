@@ -1,0 +1,189 @@
+name: Read exact public HPLT checkpoint headers
+on:
+  push:
+    branches: [review/hplt-checkpoint-header-readback-20261203]
+    paths: [.github/workflows/res09-hplt-checkpoint-headers.yml]
+permissions: {}
+concurrency:
+  group: hplt-public-checkpoint-header-readback
+  cancel-in-progress: false
+jobs:
+  headers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Read bounded immutable ZIP directory and config bytes only
+        timeout-minutes: 4
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PYTHONUNBUFFERED: '1'
+          READBACK_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 -I -B - <<'PY'
+          import ast, base64, hashlib, json, math, os, re, resource, socket, stat, struct, sys, time, zlib
+          from urllib.error import HTTPError
+          from urllib.parse import urlsplit
+          from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
+          resource.setrlimit(resource.RLIMIT_AS, (1024**3, 1024**3))
+          resource.setrlimit(resource.RLIMIT_CPU, (60, 60))
+          os.sched_setaffinity(0, set(sorted(os.sched_getaffinity(0))[:2]))
+          socket.setdefaulttimeout(20)
+          START = time.monotonic()
+          SOURCE = '272a99082b3487ef4a8724b039acf0cc98dbda85'
+          SOURCE_LOCK = '71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf'
+          MAX_WIRE, MAX_OUTPUT = 512 * 1024, 256 * 1024
+          HOSTS = {'huggingface.co', 'us.aws.cdn.hf.co', 'cdn-lfs.huggingface.co',
+                   'cdn-lfs-us-1.huggingface.co', 'cas-bridge.xethub.hf.co'}
+          ASSETS = [
+              ('en-uk', 'https://huggingface.co/HPLT/translate-en-uk-v2.0-hplt_opus/resolve/96dd95196d381304e0127be1917f7180c565ed4c/model.npz.best-chrf.npz', 307935566, '175586ed42c3f52ab8a62d2c334ead615cde02ab3332c544fdb32a651f5f3c08'),
+              ('uk-en', 'https://huggingface.co/HPLT/translate-uk-en-v2.0-hplt_opus/resolve/d99972f6c264208bad811c8e836557cc0e511362/model.npz.best-chrf.npz', 307935566, 'da505c6a4d31db8f73598962f4cb9942f8b55657811912c70523b028e1f5c28b')]
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def check_url(url):
+              value = urlsplit(url)
+              require(value.scheme == 'https' and value.hostname in HOSTS
+                      and value.port in (None, 443) and not value.username
+                      and not value.password and not value.fragment, 'Unapproved public redirect.')
+              return url
+          class Redirects(HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, msg, headers, newurl):
+                  hops = getattr(request, '_hplt_hops', 0) + 1
+                  require(hops <= 5, 'Too many public redirects.')
+                  result = super().redirect_request(request, fp, code, msg, headers, check_url(newurl))
+                  require(result is not None, 'Redirect method changed.')
+                  result._hplt_hops = hops
+                  return result
+          opener = build_opener(ProxyHandler({}), Redirects())
+          class Ranges:
+              def __init__(self, url, size):
+                  self.url, self.size, self.total, self.etag, self.rows = check_url(url), size, 0, None, []
+              def get(self, start, count):
+                  require(type(start) is int and type(count) is int and start >= 0
+                          and 0 < count <= MAX_WIRE and start + count <= self.size, 'Invalid fixed range.')
+                  require(time.monotonic() - START < 180, 'Readback deadline expired.')
+                  require(self.total + count <= MAX_WIRE, 'Per-model byte allowance exceeded.')
+                  headers = {'Range': 'bytes=' + str(start) + '-' + str(start + count - 1),
+                             'Accept-Encoding': 'identity', 'User-Agent': 'Resonance-HPLT-header-readback/1'}
+                  if self.etag:
+                      headers['If-Match'] = self.etag
+                  request = Request(self.url, headers=headers)
+                  with opener.open(request, timeout=20) as response:
+                      require(response.status == 206, 'Server did not honor a bounded byte range.')
+                      require(response.headers.get('Content-Range') ==
+                              'bytes ' + str(start) + '-' + str(start + count - 1) + '/' + str(self.size),
+                              'Range differs from the pinned whole-file size.')
+                      require(response.headers.get('Content-Encoding', 'identity') == 'identity',
+                              'Compressed transport is not accepted.')
+                      require(int(response.headers.get('Content-Length', '-1')) == count,
+                              'Unexpected range length.')
+                      actual_url = check_url(response.geturl())
+                      etag = response.headers.get('ETag')
+                      require(type(etag) is str and 0 < len(etag) <= 256, 'Missing bounded object identity.')
+                      if self.etag is not None:
+                          require(etag == self.etag, 'Object ETag changed between ranges.')
+                      self.etag, self.url = etag, actual_url
+                      value = response.read(count + 1)
+                  require(len(value) == count, 'Incomplete or oversized range.')
+                  self.total += len(value)
+                  self.rows.append({'start': start, 'bytes': len(value),
+                                    'sha256': hashlib.sha256(value).hexdigest()})
+                  return value
+          def inspect(direction, url, size, full_sha):
+              remote = Ranges(url, size)
+              tail_start = size - 65558
+              tail = remote.get(tail_start, 65558)
+              end_at = tail.rfind(b'PK\x05\x06')
+              require(end_at >= 0 and end_at + 22 <= len(tail), 'Missing ZIP end record.')
+              end = struct.unpack_from('<4s4H2IH', tail, end_at)
+              _, disk, directory_disk, disk_count, count, directory_size, directory_offset, comment = end
+              require(disk == directory_disk == 0 and disk_count == count and 2 <= count <= 512
+                      and end_at + 22 + comment == len(tail), 'Unsupported multidisk/ZIP64 directory.')
+              require(1 <= directory_size <= 256 * 1024
+                      and directory_offset + directory_size == tail_start + end_at, 'Invalid directory boundary.')
+              if directory_offset >= tail_start:
+                  directory = tail[directory_offset - tail_start:directory_offset - tail_start + directory_size]
+              else:
+                  directory = remote.get(directory_offset, directory_size)
+              rows, selected, offset = [], None, 0
+              for unused in range(count):
+                  require(offset + 46 <= len(directory), 'Truncated directory row.')
+                  values = struct.unpack_from('<4s6H3I5H2I', directory, offset)
+                  signature, made, needed, flags, method, mtime, mdate, crc, packed, unpacked, nlen, xlen, clen, disk, iattr, eattr, local = values
+                  stop = offset + 46 + nlen + xlen + clen
+                  require(signature == b'PK\x01\x02' and 1 <= nlen <= 128 and stop <= len(directory),
+                          'Unsupported directory entry.')
+                  name = directory[offset + 46:offset + 46 + nlen].decode('ascii', 'strict')
+                  require(re.fullmatch(r'[A-Za-z0-9_:.-]+\.npy', name) is not None and '..' not in name
+                          and not flags & 1 and method in (0, 8) and disk == 0
+                          and stat.S_IFMT(eattr >> 16) in (0, stat.S_IFREG)
+                          and 0 < unpacked <= 512 * 1024**2
+                          and 0 < packed < size and local + 30 + packed < directory_offset,
+                          'Unsafe checkpoint directory member.')
+                  require(name not in {r['name'] for r in rows}, 'Duplicate checkpoint member.')
+                  row = {'name': name, 'bytes': unpacked, 'compressed_bytes': packed,
+                         'crc32': format(crc, '08x'), 'method': method, 'local_offset': local}
+                  rows.append(row)
+                  if name == 'special:model.yml.npy':
+                      selected = (row, flags, crc)
+                  offset = stop
+              require(offset == len(directory) and selected is not None, 'Missing config or trailing directory data.')
+              row, flags, crc = selected
+              require(row['bytes'] <= 65536 + 8192 + 12 and row['compressed_bytes'] <= 96 * 1024,
+                      'Config member exceeds the finite allowance.')
+              header = remote.get(row['local_offset'], 30)
+              local = struct.unpack('<4s5H3I2H', header)
+              require(local[0] == b'PK\x03\x04' and local[2] == flags and local[3] == row['method'],
+                      'Local config header disagrees with the directory.')
+              nlen, xlen = local[9:11]
+              require(nlen == len(row['name']) and xlen <= 8192, 'Oversized local config metadata.')
+              rest = remote.get(row['local_offset'] + 30, nlen + xlen + row['compressed_bytes'])
+              require(rest[:nlen] == row['name'].encode('ascii'), 'Config filename changed.')
+              packed = rest[nlen + xlen:]
+              if not flags & 8:
+                  require(local[6:9] == (crc, row['compressed_bytes'], row['bytes']),
+                          'Local config size/CRC differs.')
+              if row['method'] == 0:
+                  payload = packed
+              else:
+                  inflater = zlib.decompressobj(-15)
+                  payload = inflater.decompress(packed, row['bytes'] + 1)
+                  require(inflater.eof and not inflater.unused_data and not inflater.unconsumed_tail,
+                          'Incomplete or oversized config compression.')
+              require(len(payload) == row['bytes'] and zlib.crc32(payload) == crc, 'Config CRC/length mismatch.')
+              require(payload[:6] == b'\x93NUMPY' and payload[6:8] in (b'\x01\x00', b'\x02\x00', b'\x03\x00'),
+                      'Config is not bounded NPY.')
+              width = 2 if payload[6:8] == b'\x01\x00' else 4
+              hlen = int.from_bytes(payload[8:8 + width], 'little')
+              require(1 <= hlen <= 8192 and 8 + width + hlen < len(payload), 'Invalid NPY header length.')
+              raw_header = payload[8 + width:8 + width + hlen]
+              parsed = ast.literal_eval(raw_header.decode('utf-8' if payload[6:8] == b'\x03\x00' else 'latin-1'))
+              require(type(parsed) is dict and set(parsed) == {'descr', 'shape', 'fortran_order'}
+                      and type(parsed['descr']) is str and len(parsed['descr']) <= 32
+                      and type(parsed['shape']) is tuple and len(parsed['shape']) <= 4
+                      and all(type(x) is int and 0 < x <= 1000000 for x in parsed['shape'])
+                      and type(parsed['fortran_order']) is bool, 'Unexpected finite config metadata.')
+              body = payload[8 + width + hlen:]
+              first_nul = body.find(b'\0')
+              result = {'schema': 'resonance.hplt-checkpoint-header-readback/1', 'direction': direction,
+                  'readback_source': os.environ['READBACK_SOURCE_SHA'], 'product_source': SOURCE,
+                  'source_lock_sha256': SOURCE_LOCK, 'original_url': url, 'whole_bytes': size,
+                  'pinned_whole_sha256': full_sha, 'whole_file_rehashed': False, 'etag': remote.etag,
+                  'range_bytes': remote.total, 'ranges': remote.rows, 'directory_rows': rows,
+                  'directory_sha256': hashlib.sha256(directory).hexdigest(),
+                  'directory_base64': base64.b64encode(directory).decode('ascii'),
+                  'config_npy_sha256': hashlib.sha256(payload).hexdigest(),
+                  'config_npy_base64': base64.b64encode(payload).decode('ascii'),
+                  'config_header': parsed, 'config_body_bytes': len(body), 'first_nul': first_nul,
+                  'suffix_after_first_nul_is_all_zero': first_nul >= 0 and not any(body[first_nul:]),
+                  'config_text': body[:first_nul if first_nul >= 0 else len(body)].decode('utf-8', 'strict'),
+                  'checkpoint_loading': 'NOT_RUN', 'conversion': 'NOT_RUN', 'inference': 'NOT_RUN',
+                  'original_failure': 'PRESERVED'}
+              encoded = json.dumps(result, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
+              require(len(encoded.encode('utf-8')) <= MAX_OUTPUT, 'Bounded output allowance exceeded.')
+              print('HPLT_CHECKPOINT_HEADER ' + encoded, flush=True)
+          for asset in ASSETS:
+              inspect(*asset)
+          print('READBACK_COMPLETE original_failure=preserved conversion=NOT_RUN inference=NOT_RUN', flush=True)
+          PY
