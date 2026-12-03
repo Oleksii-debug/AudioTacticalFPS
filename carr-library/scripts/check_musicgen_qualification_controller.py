@@ -4,6 +4,7 @@ from contextlib import redirect_stdout
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -79,6 +80,37 @@ class ControllerTests(unittest.TestCase):
         with patch.object(sys, "platform", "win32"):
             inventory = qualification.distribution_record_counts(self.root)
         self.assertEqual(inventory, {"sample-1.0": {"declared_record_rows": 2, "present_files": 2}})
+
+    def test_distribution_inventory_resolves_relative_prefix_and_rows_consistently(self):
+        site = self.root / "runtime" / "Lib" / "site-packages"
+        distribution = site / "sample-1.0.dist-info"
+        distribution.mkdir(parents=True)
+        (site / "sample.py").write_text("value = 1\n", encoding="ascii")
+        (distribution / "RECORD").write_text(
+            "sample.py,,\nsample-1.0.dist-info/RECORD,,\n", encoding="ascii")
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root.parent)
+            with patch.object(sys, "platform", "win32"):
+                inventory = qualification.distribution_record_counts(Path(self.root.name))
+        finally:
+            os.chdir(previous)
+        self.assertEqual(inventory, {"sample-1.0": {"declared_record_rows": 2, "present_files": 2}})
+
+    def test_distribution_inventory_still_refuses_traversal_and_absolute_escape(self):
+        site = self.root / "runtime" / "Lib" / "site-packages"
+        distribution = site / "sample-1.0.dist-info"
+        distribution.mkdir(parents=True)
+        outside = self.root / "outside.py"
+        original = b"unrelated bytes must survive"
+        outside.write_bytes(original)
+        for name in ("../../../outside.py", str(outside.resolve())):
+            with self.subTest(name=name):
+                (distribution / "RECORD").write_text(name + ",,\n", encoding="utf-8")
+                with patch.object(sys, "platform", "win32"):
+                    with self.assertRaisesRegex(ValueError, "escapes the reviewed runtime"):
+                        qualification.distribution_record_counts(self.root)
+                self.assertEqual(outside.read_bytes(), original)
 
     def test_actual_owned_worker_has_isolated_utf8_and_readable_unicode_request(self):
         request = {"text": "Українська мова — тест"}
