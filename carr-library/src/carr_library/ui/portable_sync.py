@@ -436,27 +436,54 @@ def inspection_text(receipt):
             'Restore mode: new folder only. Existing data is never approved for replacement.')
 
 
+_SYNC_DIALOG_UK = {
+    'Snapshot password': 'Пароль знімка',
+    'Enter a password of at least 12 characters and confirm it. Keep it separately; it cannot be recovered.': 'Введіть пароль щонайменше з 12 символів і підтвердьте його. Зберігайте пароль окремо: відновити його неможливо.',
+    'Enter the snapshot password. It is used only for this operation.': 'Введіть пароль знімка. Він використовується лише для цієї операції.',
+    'Leave blank for an unencrypted snapshot.': 'Для незашифрованого знімка залиште поле порожнім.',
+    'Password': 'Пароль',
+    'Confirm password': 'Підтвердження пароля',
+    'Password for this operation only': 'Пароль лише для цієї операції',
+    'Confirm password for this operation only': 'Підтвердження пароля лише для цієї операції',
+    'Use 12 or more characters, at most 1024 UTF-8 bytes, and matching confirmation.': 'Введіть щонайменше 12 символів, не більше 1024 байтів UTF-8, та однакове підтвердження.',
+    'Check the password': 'Перевірте пароль',
+    'Enter the required snapshot password.': 'Введіть обов’язковий пароль знімка.',
+    'Publish all saved libraries in this data folder?': 'Опублікувати всі збережені бібліотеки в цій папці даних?',
+    'Restore the verified snapshot into a new folder?': 'Відновити перевірений знімок у нову папку?',
+    'Choose a local snapshot folder': 'Виберіть локальну папку знімків',
+    'Choose the parent; type a new folder name afterwards': 'Виберіть батьківську папку, потім введіть назву нової папки',
+    'Yes': 'Так',
+    'No': 'Ні',
+}
+
+
 class NativeSyncDialogs:
     def password(self, parent, *, publish=False, required=False):
         import wx
-        dialog = wx.Dialog(parent, title='Snapshot password', size=(560, 300))
+        from .studio_dialog_language import dialog_translator
+        from .research_actions import localize_dialog_buttons
+
+        tr = dialog_translator(parent, _SYNC_DIALOG_UK)
+        dialog = wx.Dialog(parent, title=tr('Snapshot password'), size=(560, 300))
         fields = []
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
-            instruction = ('Enter a password of at least 12 characters and confirm it. Keep it separately; it cannot be recovered.'
-                           if publish else 'Enter the snapshot password. It is used only for this operation.' +
-                           ('' if required else ' Leave blank for an unencrypted snapshot.'))
+            instruction = (tr('Enter a password of at least 12 characters and confirm it. Keep it separately; it cannot be recovered.')
+                           if publish else tr('Enter the snapshot password. It is used only for this operation.') +
+                           ('' if required else ' ' + tr('Leave blank for an unencrypted snapshot.')))
             label = wx.StaticText(dialog, label=instruction)
             label.Wrap(510)
             layout.Add(label, 0, wx.EXPAND | wx.ALL, 10)
             for caption in (('Password', 'Confirm password') if publish else ('Password',)):
-                layout.Add(wx.StaticText(dialog, label=caption), 0, wx.LEFT | wx.TOP, 10)
+                layout.Add(wx.StaticText(dialog, label=tr(caption)), 0, wx.LEFT | wx.TOP, 10)
                 field = wx.TextCtrl(dialog, style=wx.TE_PASSWORD)
-                field.SetName(caption + ' for this operation only')
+                field.SetName(tr(caption + ' for this operation only'))
                 layout.Add(field, 0, wx.EXPAND | wx.ALL, 10)
                 fields.append(field)
             layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 10)
             dialog.SetSizer(layout)
+            if tr('Snapshot password') != 'Snapshot password':
+                localize_dialog_buttons(dialog, parent, wx)
             dialog.SetAffirmativeId(wx.ID_OK)
             dialog.SetEscapeId(wx.ID_CANCEL)
             fields[0].SetFocus()
@@ -464,12 +491,14 @@ class NativeSyncDialogs:
                 password = fields[0].GetValue()
                 if publish and (len(password) < 12 or len(password.encode('utf-8')) > 1024
                                 or password != fields[1].GetValue()):
-                    wx.MessageBox('Use 12 or more characters, at most 1024 UTF-8 bytes, and matching confirmation.',
-                                  'Check the password', wx.OK | wx.ICON_INFORMATION, dialog)
+                    wx.MessageBox(tr('Use 12 or more characters, at most 1024 UTF-8 bytes, and matching confirmation.'),
+                                  tr('Check the password'), wx.OK | wx.ICON_INFORMATION, dialog)
                     password = None
                     fields[0].SetFocus()
                     continue
                 if required and not password:
+                    wx.MessageBox(tr('Enter the required snapshot password.'),
+                                  tr('Check the password'), wx.OK | wx.ICON_INFORMATION, dialog)
                     fields[0].SetFocus()
                     continue
                 return True, password or None
@@ -487,15 +516,23 @@ class NativeSyncDialogs:
 
     def confirm(self, parent, title, message):
         import wx
-        dialog = wx.MessageDialog(parent, message, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+        from .studio_dialog_language import dialog_translator
+
+        tr = dialog_translator(parent, _SYNC_DIALOG_UK)
+        dialog = wx.MessageDialog(parent, message, tr(title), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
         try:
+            if tr('Yes') != 'Yes':
+                dialog.SetYesNoLabels(tr('Yes'), tr('No'))
             return dialog.ShowModal() == wx.ID_YES
         finally:
             dialog.Destroy()
 
     def folder(self, parent, title):
         import wx
-        dialog = wx.DirDialog(parent, title)
+        from .studio_dialog_language import dialog_translator
+
+        tr = dialog_translator(parent, _SYNC_DIALOG_UK)
+        dialog = wx.DirDialog(parent, tr(title))
         try:
             return dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
         finally:
