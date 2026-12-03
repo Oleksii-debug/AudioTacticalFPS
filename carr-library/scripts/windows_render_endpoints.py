@@ -491,13 +491,17 @@ class _AllEndpointDiagnosticNative(_PropertyDiagnosticNative):
     data_flow = 2  # EDataFlow.eAll; row() retains each observed 0/1 value.
 
 
-def _retain_observer_until_settled(worker, seconds):
+def _retain_observer_until_settled(worker, completed, seconds):
     """The paired caller keeps its scopes across a late/failed native cleanup."""
     first, deadline, late, notes = None, None, False, 0
     while True:
         try:
-            if not worker.is_alive():
-                break
+            # Thread.is_alive() alone is not a completion witness after an
+            # interrupted CPython 3.11 join. The native target owns this event.
+            if completed.is_set():
+                worker.join(.05)
+                if not worker.is_alive():
+                    break
             try:
                 now = time.monotonic()
                 if deadline is None:
@@ -517,7 +521,7 @@ def _retain_observer_until_settled(worker, seconds):
                 elif notes < 16 and error is not first:
                     first.add_note("Paired observer clock also failed: " + str(error))
                     notes += 1
-            worker.join(.05)
+            completed.wait(.05)
         except BaseException as error:
             if first is None:
                 first = error
@@ -549,6 +553,7 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None, all_flows=F
     require(type(all_flows) is bool and (not all_flows or diagnostic_adapter is not None),
             "Both-flow diagnostics require an explicit owned adapter.")
     deadline, outcome = time.monotonic() + timeout, {}
+    completed = threading.Event()
     def run():
         try:
             library = _system_library()
@@ -567,11 +572,13 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None, all_flows=F
                 outcome["property_observations"] = observer.observations
         except BaseException as error:
             outcome["error"] = error
+        finally:
+            completed.set()
     worker = threading.Thread(target=run, name="resonance-render-endpoints", daemon=not all_flows)
     worker.start()
     if all_flows:
         try:
-            _retain_observer_until_settled(worker, timeout + CLEANUP_WAIT_SECONDS)
+            _retain_observer_until_settled(worker, completed, timeout + CLEANUP_WAIT_SECONDS)
         except BaseException as primary:
             if "error" in outcome and outcome["error"] is not primary:
                 try:

@@ -169,8 +169,19 @@ class PairedStreams:
             row["error"] = error
             row["core"] = getattr(error, "evidence", None)
         finally:
-            row["finished_at"] = time.monotonic()
-            row["done"].set()
+            try:
+                row["finished_at"] = time.monotonic()
+            except BaseException as error:
+                if row["error"] is None:
+                    row["error"] = error
+                else:
+                    try:
+                        row["error"].add_note("Final capture clock also failed: " + str(error))
+                    except BaseException:
+                        pass
+            finally:
+                # This target-finally witness is independent of Thread's sentinel.
+                row["done"].set()
 
     def start(self):
         require(not self.started, "The paired native streams cannot be reused.")
@@ -219,8 +230,14 @@ class PairedStreams:
                 for name in tuple(pending):
                     row, thread = self.rows[name], self.rows[name]["thread"]
                     try:
-                        if thread.is_alive():
-                            thread.join(.05)
+                        # CPython 3.11 interrupted join can mark its sentinel
+                        # stopped prematurely. Only the target can set done,
+                        # after native capture/WAV cleanup has actually returned.
+                        if not row["done"].is_set():
+                            row["done"].wait(.05)
+                        if not row["done"].is_set():
+                            continue
+                        thread.join(.05)
                         if thread.is_alive():
                             continue
                     except BaseException as error:
@@ -230,13 +247,21 @@ class PairedStreams:
                     pending.remove(name)
                     result = dict(endpoint_id=row["endpoint_id"], data_flow=row["data_flow"],
                                   ready_at=row["ready_at"], finished_at=row["finished_at"],
-                                  native_worker_settled=True, capture=row["core"])
+                                  native_worker_settled=True, target_finally_observed=True,
+                                  capture=row["core"])
                     report[name] = result
                     if row["error"] is not None:
                         result["original_error"] = type(row["error"]).__name__ + ": " + str(row["error"])
                     try:
                         result.update(stream_observation(row["core"], endpoint_id=row["endpoint_id"],
                             data_flow=row["data_flow"], path=row["path"]))
+                        original = row["error"]
+                        if original is not None and not (
+                                isinstance(original, self.capture.CaptureError)
+                                and original.evidence is row["core"]
+                                and not getattr(original, "__notes__", ())
+                                and row["core"]["signal_requirement_met"] is False):
+                            raise original
                     except BaseException as error:
                         original = row["error"]
                         if original is not None and original is not error:
@@ -366,6 +391,7 @@ def validate_overlap(report):
             and 0 <= start <= queued, "The actual speech interval is absent or reversed.")
     for row in report["streams"].values():
         require(row.get("observation") == "COMPLETE" and row.get("native_worker_settled") is True
+                and row.get("target_finally_observed") is True
                 and type(row.get("ready_at")) in (int, float)
                 and type(row.get("finished_at")) in (int, float)
                 and row["ready_at"] <= start <= queued < row["finished_at"],

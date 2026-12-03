@@ -410,6 +410,8 @@ class PairedAudioContracts(unittest.TestCase):
                 return not self.settled
         streams.rows["render_loopback"]["thread"] = Owner("render")
         streams.rows["paired_capture"]["thread"] = Owner("capture")
+        for row in streams.rows.values():
+            row["done"].set()  # fixture target has already left its native scope
         report = {}
         with self.assertRaises(KeyboardInterrupt) as caught:
             streams.finish(report)
@@ -450,20 +452,35 @@ class PairedAudioContracts(unittest.TestCase):
                     errors.append(error)
                 finally:
                     exited.set()
-            caller = threading.Thread(target=finish)
-            caller.start()
-            try:
-                deadline = time.monotonic() + 1
-                while not streams.cleanup_wait["deadline_exceeded"] and time.monotonic() < deadline:
-                    time.sleep(.005)
-                self.assertTrue(streams.cleanup_wait["deadline_exceeded"])
-                self.assertTrue(caller.is_alive())
-                self.assertFalse(exited.is_set())
-                self.assertTrue(held and not held[0].closed)
-                self.assertFalse(streams.cleanup_wait["all_workers_settled"])
-            finally:
-                release.set()
-                caller.join(3)
+            target = streams.rows["paired_capture"]
+            real_join, joins = target["thread"].join, []
+            def interrupted_join(timeout):
+                self.assertTrue(target["done"].is_set())
+                joins.append(timeout)
+                if len(joins) <= 2:
+                    raise KeyboardInterrupt("interrupted target join")
+                return real_join(timeout)
+            # Model CPython's interrupted-join sentinel defect while the real
+            # native target is still blocked. Its own finally event is decisive.
+            with patch.object(target["thread"], "is_alive", return_value=False), \
+                 patch.object(target["thread"], "join", side_effect=interrupted_join):
+                caller = threading.Thread(target=finish)
+                caller.start()
+                try:
+                    deadline = time.monotonic() + 1
+                    while not streams.cleanup_wait["deadline_exceeded"] and time.monotonic() < deadline:
+                        time.sleep(.005)
+                    self.assertTrue(streams.cleanup_wait["deadline_exceeded"])
+                    self.assertTrue(caller.is_alive())
+                    self.assertFalse(exited.is_set())
+                    self.assertTrue(held and not held[0].closed)
+                    self.assertFalse(target["done"].is_set())
+                    self.assertFalse(joins)
+                    self.assertFalse(streams.cleanup_wait["all_workers_settled"])
+                finally:
+                    release.set()
+                    caller.join(3)
+            self.assertEqual(len(joins), 3)
             self.assertFalse(caller.is_alive())
             self.assertEqual(len(errors), 1)
             self.assertIsInstance(errors[0], TimeoutError)
@@ -482,7 +499,7 @@ class PairedAudioContracts(unittest.TestCase):
         retained_wait = endpoints._retain_observer_until_settled
         with patch.object(endpoints, "IS_WINDOWS", True), \
              patch.object(endpoints, "_retain_observer_until_settled",
-                          side_effect=lambda worker, seconds: retained_wait(worker, .03)), \
+                          side_effect=lambda worker, completed, seconds: retained_wait(worker, completed, .03)), \
              patch.object(endpoints, "_system_library", return_value=fake.library):
             def observe():
                 try:
@@ -498,10 +515,13 @@ class PairedAudioContracts(unittest.TestCase):
             caller.start()
             try:
                 self.assertTrue(fake.blocked.wait(1))
-                caller.join(.15)
-                self.assertTrue(caller.is_alive())
-                self.assertFalse(exited.is_set())
-                self.assertTrue(held and not held[0].closed)
+                with patch.object(fake.worker, "is_alive", return_value=False):
+                    caller.join(.15)
+                    self.assertTrue(caller.is_alive())
+                    self.assertFalse(exited.is_set())
+                    self.assertTrue(held and not held[0].closed)
+                    fake.resume.set()
+                    caller.join(3)
             finally:
                 fake.resume.set()
                 caller.join(3)
@@ -532,14 +552,27 @@ class PairedAudioContracts(unittest.TestCase):
             self.assertIs(finished.exception, original)
         self.assertTrue(all(not row["thread"].is_alive() for row in streams.rows.values()))
         self.assertIn("actual native startup failure", report["render_loopback"]["original_error"])
+        # Failure of the final timestamp must not erase the target-finally witness.
+        clock_error = RuntimeError("final target clock failed")
+        other = probe.PairedStreams(capture, pair, self.directory, 123)
+        row = other.rows["render_loopback"]
+        core = {"status": "CAPTURED", "fixture": "not native evidence"}
+        with patch.object(capture, "_NativeWasapi", return_value=object()), \
+             patch.object(capture, "_capture_session", return_value=core), \
+             patch.object(probe.time, "monotonic", side_effect=clock_error):
+            other._run(row)
+        self.assertTrue(row["done"].is_set())
+        self.assertIs(row["error"], clock_error)
+        self.assertIs(row["core"], core)
 
     def test_speech_interval_must_overlap_both_complete_original_captures(self):
-        row = dict(observation="COMPLETE", native_worker_settled=True, ready_at=1.0, finished_at=5.0)
+        row = dict(observation="COMPLETE", native_worker_settled=True,
+                   target_finally_observed=True, ready_at=1.0, finished_at=5.0)
         report = dict(gesture_started_at=2.0, queued_speech_observed_at=3.0,
                       streams=dict(render_loopback=dict(row), paired_capture=dict(row)))
         probe.validate_overlap(report)
         for change in ({"ready_at": 2.5}, {"finished_at": 3.0}, {"native_worker_settled": False},
-                       {"observation": "CLEANUP_NOT_CONFIRMED"}):
+                       {"observation": "CLEANUP_NOT_CONFIRMED"}, {"target_finally_observed": False}):
             invalid = deepcopy(report)
             invalid["streams"]["paired_capture"].update(change)
             self.assertRaises(AssertionError, probe.validate_overlap, invalid)
