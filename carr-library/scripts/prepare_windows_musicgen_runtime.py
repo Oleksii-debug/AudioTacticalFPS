@@ -307,7 +307,7 @@ def build_runtime(args):
     constraints = args.root / "qualification-constraints.txt"
     constraints.write_text(helper.CONSTRAINTS, encoding="ascii")
     env = dict(os.environ)
-    env.update(PYTHONDONTWRITEBYTECODE="1", SOURCE_DATE_EPOCH="0",
+    env.update(PYTHONDONTWRITEBYTECODE="1", SOURCE_DATE_EPOCH="315532800",
                PIP_NO_INPUT="1", HF_HUB_DISABLE_IMPLICIT_TOKEN="1")
     run([python, "-I", "-B", "-X", "utf8", "-m", "ensurepip", "--upgrade"],
         log=args.evidence / "component-ensurepip.log", timeout=120, env=env)
