@@ -59,6 +59,35 @@ def _physical_pcm(path, pcm_bytes, stopping):
         raise AssertionError('The physical fixture does not contain the selected complete PCM payload.')
 
 
+
+def _historical_v5_base(root, archive, stopping):
+    """Seed the same genuine v5 catalog used by the historical regression fixtures."""
+    from contextlib import closing
+    import sqlite3
+    from unittest.mock import patch
+    from carr_library import application as application_module, library_backup as backup_module
+    from carr_library.storage.schema_identity import schema_fingerprint
+
+    # Scope the historical migration target to new fixture construction only.
+    # All subsequent restore, migration and rebackup use current production rules.
+    with patch.object(application_module, 'CURRENT_SCHEMA_VERSION', 5), \
+            patch.object(backup_module, 'CURRENT_SCHEMA_VERSION', 5):
+        app = application_module.LibraryApp(root)
+        backup_module.create_backup(app, archive, cancelled=stopping)
+    metadata = json.loads((archive / 'manifest.json').read_bytes())
+    fingerprint = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
+    if (metadata['version'] != 2 or metadata['schema_version'] != 5
+            or metadata['schema_fingerprint'] != fingerprint):
+        raise AssertionError('The historical fixture did not create a genuine released v5 catalog.')
+    for database in (app.database, archive / 'library.sqlite'):
+        with closing(sqlite3.connect(Path(database).resolve().as_uri() + '?mode=ro',
+                                     uri=True, isolation_level=None)) as db:
+            if (db.execute('PRAGMA user_version').fetchone()[0] != 5
+                    or schema_fingerprint(db) != fingerprint):
+                raise AssertionError('Historical fixture bytes do not match the released v5 schema.')
+    return app
+
+
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--workdir', type=Path, required=True,
@@ -109,9 +138,9 @@ def main(argv=None):
         checks.append(name)
         print('PASS:', name, flush=True)
 
-    app = LibraryApp(work / 'source-library')
     archive = work / 'canonical-backup'
-    phase('create_empty_base', lambda: create_backup(app, archive, cancelled=stopping))
+    app = phase('create_empty_base', lambda: _historical_v5_base(
+        work / 'source-library', archive, stopping))
     metadata = json.loads((archive / 'manifest.json').read_bytes())
     if metadata['version'] != 2:
         raise AssertionError('The empty canonical compatibility fixture must start from basic schema 2.')

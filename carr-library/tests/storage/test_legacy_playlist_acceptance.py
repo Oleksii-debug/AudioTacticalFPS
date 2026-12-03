@@ -64,3 +64,46 @@ def test_physical_fixture_creation_preserves_existing_files_and_honours_cancella
     with pytest.raises(InterruptedError, match='Stopped actual'):
         module._physical_pcm(target, module.MIB, stopped)
     assert target.stat().st_size < module.MIB
+
+
+def test_historical_base_creates_real_v5_bytes_without_relabelling_current_catalog(tmp_path):
+    from contextlib import closing
+    import json
+    import sqlite3
+    from carr_library import application, library_backup
+    from carr_library.storage.schema_identity import schema_fingerprint
+
+    module = harness()
+    current = application.CURRENT_SCHEMA_VERSION, library_backup.CURRENT_SCHEMA_VERSION
+    archive = tmp_path / 'genuine-v5-backup'
+    app = module._historical_v5_base(tmp_path / 'genuine-v5-library', archive, lambda: False)
+    assert (application.CURRENT_SCHEMA_VERSION, library_backup.CURRENT_SCHEMA_VERSION) == current
+    metadata = json.loads((archive / 'manifest.json').read_bytes())
+    expected = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
+    assert metadata['version'] == 2 and metadata['schema_version'] == 5
+    assert metadata['schema_fingerprint'] == expected
+    for database in (app.database, archive / 'library.sqlite'):
+        with closing(sqlite3.connect(Path(database).resolve().as_uri() + '?mode=ro',
+                                     uri=True, isolation_level=None)) as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+            assert schema_fingerprint(db) == expected
+    raw = (archive / 'manifest.json').read_bytes()
+    from hashlib import sha256
+    library_backup.verify_backup(archive, sha256(raw).hexdigest())
+    assert (archive / 'manifest.json').read_bytes() == raw
+
+
+def test_failed_historical_seeding_restores_current_schema_authority(tmp_path, monkeypatch):
+    from carr_library import application, library_backup
+
+    module = harness()
+    current = application.CURRENT_SCHEMA_VERSION, library_backup.CURRENT_SCHEMA_VERSION
+    def fail(app, archive, **kwargs):
+        assert application.CURRENT_SCHEMA_VERSION == library_backup.CURRENT_SCHEMA_VERSION == 5
+        raise OSError('Synthetic historical fixture backup failure.')
+    monkeypatch.setattr(library_backup, 'create_backup', fail)
+    with pytest.raises(OSError, match='Synthetic historical fixture backup failure'):
+        module._historical_v5_base(tmp_path / 'owned-fixture', tmp_path / 'not-published',
+                                   lambda: False)
+    assert (application.CURRENT_SCHEMA_VERSION, library_backup.CURRENT_SCHEMA_VERSION) == current
+    assert not (tmp_path / 'not-published').exists()
