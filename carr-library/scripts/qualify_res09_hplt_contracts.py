@@ -15,15 +15,15 @@ import struct
 import subprocess
 import sys
 
-PRODUCT = '272a99082b3487ef4a8724b039acf0cc98dbda85'
-PRODUCT_TREE = '38c4234264cd866e89f638db5a6137bdbd88509c'
+PRODUCT = '6bf52209ed942f98a3a2075b8ffe415fb5ae0d71'
+PRODUCT_TREE = 'a89ccbec69a272915e0f4f071d798aba36b9a717'
 PRODUCT_SOURCE = '0b27803b2fce1f5b19f05d207a040ceb7c72d724'
 BOOTSTRAP_SOURCE = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
 CI_BLOB = '889d7f304b532f5a2d97a91b92f55e72a642527a'
 CONTROL = Path(__file__).resolve().parents[2]
 SOURCE_PATHS = ('src', 'bootstrap', 'packaging', 'scripts', 'tests', 'pyproject.toml')
 SUITES = {
-    'tests/packaging/test_res09_hplt_models.py': 12,
+    'tests/packaging/test_res09_hplt_models.py': 14,
     'tests/assistant/test_res09_hplt_worker.py': 7,
     'tests/packaging/test_res09_hplt_source_qualification.py': 6,
     'tests/assistant/test_res09_hplt_application_probe.py': 3,
@@ -99,7 +99,7 @@ def verdicts(raw):
     require(all(row['status'] == 'PASS' and row['passed'] == SUITES[row['suite']]
                 and row['failed'] == row['skipped'] == row['pytest_exit'] == 0
                 and math.isfinite(row['seconds']) and row['seconds'] >= 0 for row in rows),
-            'All 28 collected source contracts must pass without failures or skips.')
+            'All 30 collected source contracts must pass without failures or skips.')
     return rows
 
 
@@ -184,7 +184,7 @@ def run(args):
                                   'Required source evidence')
         if first is None:
             require(report['process']['returncode'] == 0, 'The actual strict runner did not exit zero.')
-            report['totals'] = dict(modules=4, passed=28, failed=0, skipped=0)
+            report['totals'] = dict(modules=4, passed=30, failed=0, skipped=0)
             report['status'] = 'PASS'
     except BaseException as error:
         if first is None:
@@ -218,7 +218,7 @@ def run(args):
                 first.add_note('Final source receipt also failed: ' + repr(error))
     if first is not None:
         raise first.with_traceback(first.__traceback__)
-    print(json.dumps(dict(status='PASS', source_only=True, modules=4, passed=28,
+    print(json.dumps(dict(status='PASS', source_only=True, modules=4, passed=30,
                           failed=0, skipped=0, model_download='NOT_RUN'), ensure_ascii=True), flush=True)
     return report
 

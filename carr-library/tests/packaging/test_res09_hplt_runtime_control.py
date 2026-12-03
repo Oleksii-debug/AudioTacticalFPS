@@ -90,7 +90,7 @@ class HpltRuntimeEvidenceTests(unittest.TestCase):
             ', failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.10\r\n'
             for suite, count in gate.SUITES.items()).encode('utf-8')
         result = dict(schema='res09-hplt-source-contracts/1', status='PASS', source_only=True,
-                      totals=dict(modules=4, passed=28, failed=0, skipped=0),
+                      totals=dict(modules=4, passed=30, failed=0, skipped=0),
                       identity_before=identity, identity_after=identity,
                       raw_stdout=control.row(raw), module_results=gate.verdicts(raw),
                       process=dict(returncode=0, owned_family_settled=True, stdout=control.row(raw)),
@@ -107,7 +107,7 @@ class HpltRuntimeEvidenceTests(unittest.TestCase):
             for changed in (
                 {**result, 'status': 'FAIL'},
                 {**result, 'identity_after': {}},
-                {**result, 'totals': dict(modules=4, passed=27, failed=0, skipped=1)},
+                {**result, 'totals': dict(modules=4, passed=29, failed=0, skipped=1)},
                 {**result, 'process': {**result['process'], 'owned_family_settled': False}},
                 {**result, 'model_download': 'COMPLETE'},
             ):

@@ -98,7 +98,7 @@ def source_gate(folder, gate, identity):
     raw = read_plain(folder / 'source-contracts.stdout.log')
     require(result.get('schema') == 'res09-hplt-source-contracts/1'
             and result.get('status') == 'PASS' and result.get('source_only') is True
-            and result.get('totals') == dict(modules=4, passed=28, failed=0, skipped=0)
+            and result.get('totals') == dict(modules=4, passed=30, failed=0, skipped=0)
             and result.get('identity_before') == result.get('identity_after') == identity
             and result.get('raw_stdout') == row(raw)
             and result.get('module_results') == gate.verdicts(raw)
@@ -107,7 +107,7 @@ def source_gate(folder, gate, identity):
             and result.get('process', {}).get('stdout') == row(raw)
             and all(result.get(field) == 'NOT_RUN'
                     for field in ('model_download', 'conversion', 'inference', 'application_build_install')),
-            'The same-job complete 28-case source gate must pass before model acquisition.')
+            'The same-job complete 30-case source gate must pass before model acquisition.')
     return result, row(result_raw)
 
 
