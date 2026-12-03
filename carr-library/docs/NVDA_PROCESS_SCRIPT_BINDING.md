@@ -73,6 +73,39 @@ The caller creates one new private profile with the desktop NVDA key layout, rea
 
 A fixed native wx edit contains one new, punctuated synthetic sentence. The caller verifies actual foreground window/PID and caret zero, sends real extended Insert+Down and observes a complete actual script/synth sequence. Keyboard requests, original QPC windows, all speech/cancellation evidence and original PCM remain separate fields.
 
-A failed action remains the primary failure while the bounded native capture finishes retaining its original packet report. All process/callback/COM/reader scopes remain owned until settlement. The original stopped row is not a late-cleanup receipt: NVDA catches and logs plugin termination errors. A separate current-session completion witness is published only after the transcript stream, every retained runtime reader and base-plugin termination complete successfully. The pending witness must close successfully before atomic no-replace hard-link publication. Its final name, same-process/session/source fields and complete original-transcript byte/hash inventory are mandatory before interval admission. Original pending bytes are retained on publication failure. The new private profile, original transcript and WAV are retained for review; no cleanup removes them early. A normal owned-PID WM_QUIT is attempted, with only the exact retained Popen eligible for forced termination after failure.
+A failed action remains the primary failure while the bounded native capture finishes retaining its original packet report. All process/callback/COM/reader scopes remain owned until settlement. The original stopped row is not a late-cleanup receipt: NVDA catches and logs plugin termination errors. A separate current-session completion witness is published only after the transcript stream, every retained runtime reader and base-plugin termination complete successfully. The pending witness must close successfully before atomic no-replace hard-link publication. Its final name, same-process/session/source fields and complete original-transcript byte/hash inventory are mandatory before interval admission. Original pending bytes are retained on publication failure. The new private profile, original transcript and WAV are retained for review; no cleanup removes them early. A normal owned-PID WM_QUIT is attempted. The native integration now launches through the exact first-party creation-time Windows job and requires positive whole-family settlement after normal shutdown as well as failure. The compatibility Popen capture API remains available, but it is not used by this native caller.
 
 Before any later native receiver is considered, the new complete source module and its relevant complete predecessor contracts must execute under a reviewed immutable source-first control. No workflow, source result or native acceptance is claimed by this checkpoint.
+
+
+## Separate process-family ownership correction
+
+The exact release source exposes a real descendant lifetime: core.py calls NVDAHelper.initialize before its minimal-mode sound guard. NVDAHelper creates cross-architecture nvdaHelperRemoteLoader.exe processes with CreateProcessAsUser. Their loader waits for inherited stdin EOF and then runs injection termination. A parent process exit is not a descendant completion witness; notably this release's terminate() explicitly waits AMD64/ARM64 helpers but does not explicitly wait its X86 helper.
+
+These primary files are pinned to [NVDA commit 4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42](https://github.com/nvaccess/nvda/commit/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42):
+
+| Primary path | Git blob |
+|---|---|
+| [source/core.py](https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/core.py) | bf0778725212c642547668a80bcd447d25ba78b4 |
+| [source/NVDAHelper/__init__.py](https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/NVDAHelper/__init__.py) | ace57a276ea6326e9a8dfbde06b0949d8834e83c |
+| [nvdaHelper/remoteLoader/loader.cpp](https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/nvdaHelper/remoteLoader/loader.cpp) | eae56a95bdb18b454e175a8d80c9fd1c6987bc5d |
+| [source/NVDAState.py](https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/NVDAState.py) | 81b27520aef6862baf0a7a4de929f5a151d78c9f |
+
+The source graph retains the existing first-party modules unchanged:
+
+| Source path | Git blob |
+|---|---|
+| src/carr_library/audio/capture_types.py | a94b63e644f800b80b0cb507d52377c8416052bb |
+| src/carr_library/audio/cleanup.py | f73a023a1078cce32138bfe0d8ba88076f40da4c |
+| src/carr_library/audio/windows_job.py | 64953a31f6949c9f85ff5a2c6426f6126715e473 |
+| src/carr_library/audio/capture_process.py | ab51ef39e38ef55577d4c631ef22f66b0cff67f8 |
+
+nvda_owned_process.py verifies those complete Git blobs and executes only their authenticated bytes in a closed private namespace. It does not import an ambient application package or add a source directory to sys.path. The caller retains those same files through capture and family settlement.
+
+The new capture_owned_job_process entry point accepts only the exact loaded JobProcess. It checks the original native hProcess/PID and private-job membership under the owner's existing cleanup lock, duplicates only a non-inheritable query/synchronize handle, and releases the lock before COM activation or caller callbacks. Image and creation-time checks remain unchanged. It does not adopt a PID, impersonate Popen, close the caller's native job, or assign a running process after launch.
+
+The caller uses the existing start_owned_process. Its Windows JobProcess installs the JOB_LIST attribute during CreateProcessW, with no breakaway allowance. Microsoft's [job-object documentation](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects) describes default child-job inheritance and nested-job accounting; the actual shared owner checks each retained native member's membership and waits for completion. A termination request or empty accounting value alone is insufficient.
+
+After controlled WM_QUIT, stop_job_and_retain always calls the existing stop_owned_process and requires its positive family witness, closed private job/original leader handles and no retained member handles. It retains every enclosing reader/profile scope across pending cleanup and repeated interrupts, preserving the original failure. No host policy is released by this caller.
+
+All 127 earlier source methods remain byte-identical. A separate complete 13-method module adds fixed-source graph, wrong-owner/closed-handle, native membership/identity, unchanged Popen refusal, actual COM adapter lock release, complete WAV, first-error and delayed-descendant settlement contracts. The latter drives the unchanged native JobProcess cleanup over explicit Win32 boundaries and the actual CleanupOwner/thread/event protocol while a real source reader stays open. These are portable source contracts, not actual native descendant or audio observations. The intended complete gate is now 140 methods; syntax, execution and all native outcomes remain NOT_RUN at this source checkpoint.

@@ -28,7 +28,7 @@ SOURCE_FILES = (
     *(name + ".py" for name in SCRIPT_NAMES),
     "windows_nvda_process_loopback_smoke.py", "windows_wasapi_capture.py",
     "windows_render_endpoints.py", "nvda_render_capture.py", "nvda_vbcable_receipt.py",
-    "windows_prerequisite_command.py",
+    "windows_prerequisite_command.py", "nvda_owned_process.py",
 )
 MAX_REPORT = 8 * 1024 * 1024
 CAPTURE_SECONDS = 20.0
@@ -393,10 +393,74 @@ def stop_and_retain(nvda, reader, native, observation, first):
     return first
 
 
+
+def _job_settled(nvda, family):
+    require(type(nvda) is family.jobs.JobProcess,
+            "Settlement requires the same exact first-party JobProcess.")
+    with nvda._cleanup_lock:
+        return (getattr(nvda, "_carr_family_quiescent", False) is True
+                and nvda._job is None
+                and nvda._process.hProcess is None and nvda._process.hThread is None
+                and not nvda._members and not nvda._verified_members)
+
+
+def stop_job_and_retain(nvda, family, reader, native, observation, first):
+    """Keep every enclosing input until the reviewed native family is quiescent."""
+    require(type(nvda) is family.jobs.JobProcess,
+            "Shutdown requires the exact creation-time native family owner.")
+    observation.update(status="FAIL", owned_pid=nvda.pid, owner="WINDOWS_JOB_PROCESS",
+                       forced_leader_termination=False, family_stop_requested=False,
+                       retained_owner_settled=False)
+    graceful = False
+    try:
+        require(nvda.poll() is None, "The owned NVDA stopped before controlled shutdown.")
+        hwnd = native.FindWindowW("wxWindowClassNR", "NVDA")
+        require(hwnd and reader.window_pid(native, hwnd) == nvda.pid,
+                "Refusing a quit message to a window outside the exact owned NVDA.")
+        observation["window_handle"] = int(hwnd)
+        require(native.PostMessageW(hwnd, 0x0012, 0, 0), "The owned quit request failed.")
+        observation["request"] = "WM_QUIT to retained owned job leader"
+        nvda.wait(timeout=15)
+        require(nvda.returncode == 0, "The owned NVDA did not exit successfully.")
+        graceful = True
+    except BaseException as error:
+        first = keep(first, error, "Owned NVDA leader shutdown")
+    # A signaled leader is not a family witness. This must run after normal
+    # WM_QUIT too: NVDA's cross-architecture injection helper can outlive it.
+    while True:
+        try:
+            if _job_settled(nvda, family):
+                break
+            observation["family_stop_requested"] = True
+            try:
+                if nvda.poll() is None:
+                    observation["forced_leader_termination"] = True
+            except BaseException as error:
+                first = keep(first, error, "Leader exit observation before family cleanup")
+            require(family.process.stop_owned_process(nvda) is True,
+                    "The reviewed family cleanup did not confirm settlement.")
+            require(_job_settled(nvda, family),
+                    "The private job or retained native member handles remain pending.")
+            break
+        except BaseException as error:
+            # The actual shared owner defers interrupts until its quiescent
+            # event. All additional observations/retries stay inside retention.
+            first = keep(first, error, "Retained whole-family settlement")
+    observation.update(retained_owner_settled=True, whole_family_settled=True,
+                       private_job_closed=True, original_leader_handle_closed=True,
+                       pending_native_member_handles=0, settled_exit_code=nvda.returncode)
+    if graceful:
+        observation["status"] = "PASS"
+    return first
+
+
 def run(args, report):
+    require(sys.platform == "win32" and os.name == "nt",
+            "Actual NVDA family observation requires native Windows.")
     reader, capture, contracts, observer = (load_source(name) for name in (
         "windows_nvda_reader_smoke", "windows_process_loopback",
         "nvda_process_loopback_evidence", "nvda_process_loopback_observer"))
+    family = capture.owned_job_support()
     receipt, runner_temp, executable = reader.admit_owned_runtime(args.nvda_receipt, args.source_commit)
     require(executable.parent.name == "portable", "Use this run's exact official portable preparation.")
     native = reader.native_functions()
@@ -416,6 +480,11 @@ def run(args, report):
             name: held.enter_context(held_file(CHECKOUT / "scripts" / name, 512 * 1024))
             for name in SOURCE_FILES
         }
+        report["process_family_source_files"] = []
+        for record in family.records:
+            observed = held.enter_context(held_file(CHECKOUT / record["path"], 256 * 1024,
+                {key: record[key] for key in ("bytes", "sha256")}))
+            report["process_family_source_files"].append(dict(record, observed=observed))
         held.enter_context(held_file(executable, 16 * 1024 * 1024,
             dict(bytes=executable.stat().st_size, sha256=receipt["executable_sha256"])))
         archive = executable.parent.parent / "nvda_2026.3.2.exe"
@@ -427,11 +496,13 @@ def run(args, report):
                 held.enter_context(held_file(profile["package"] / name, 128 * 1024, record))
             report["profile_before"] = profile["before"]
             reader.require_no_nvda(native)
-            nvda = subprocess.Popen([str(executable), "--minimal", "--no-sr-flag",
+            nvda = family.process.start_owned_process([str(executable), "--minimal", "--no-sr-flag",
                 "--config-path", str(profile["profile"]),
                 "--log-file", str(args.report.parent / "nvda.log"), "--log-level", "20", "--lang", "en"],
-                env=profile["environment"], stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                env=profile["environment"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            require(type(nvda) is family.jobs.JobProcess,
+                    "Native startup did not return its exact creation-time job owner.")
+            report["process_family_owner"] = "FIRST_PARTY_JOB_LIST_AT_CREATE_PROCESS"
             report["owned_nvda_pid"] = nvda.pid
             startup, ready = time.monotonic() + 30, None
             while time.monotonic() < startup and nvda.poll() is None:
@@ -473,7 +544,7 @@ def run(args, report):
                     action_error = error
                     report["native_action_error"] = "".join(traceback.format_exception(error))
             try:
-                capture_result = capture.capture_owned_process(nvda, executable,
+                capture_result = capture.capture_owned_job_process(nvda, executable,
                     args.report.parent / "owned-process.wav", seconds=CAPTURE_SECONDS, on_ready=action)
                 report["process_capture"] = capture_result
             except BaseException as error:
@@ -490,9 +561,9 @@ def run(args, report):
         finally:
             if nvda is not None:
                 report["nvda_shutdown"] = {}
-                first = stop_and_retain(nvda, reader, native, report["nvda_shutdown"], first)
-            # These reads only occur after the actual process and capture owners
-            # settle. The fresh private files remain retained, never deleted here.
+                first = stop_job_and_retain(nvda, family, reader, native, report["nvda_shutdown"], first)
+            # These reads only occur after the complete native job family and
+            # capture/COM owners settle. The fresh private files remain retained, never deleted here.
             if profile is not None:
                 try:
                     raw = read_bytes(profile["profile"] / "nvda.ini", 65536)

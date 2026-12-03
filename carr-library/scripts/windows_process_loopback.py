@@ -2,7 +2,8 @@
 
 The API is separate from IMMDevice endpoint capture. It changes no driver,
 microphone privacy, default route or policy. The caller retains its admitted
-NVDA runtime and original Popen until the native worker actually settles.
+NVDA runtime and original process owner until the native worker actually settles.
+The Popen API remains available; native integration uses the explicit JobProcess API.
 """
 from __future__ import annotations
 import ctypes as C
@@ -177,6 +178,9 @@ class _OwnedNvda:
     def observe(self):
         require(self.process.pid == self.pid and int(self.process._handle) == self.original_handle,
                 "The caller-owned Popen identity changed.")
+        return self._observe_native_identity()
+
+    def _observe_native_identity(self):
         k = self.kernel
         require(int(k.GetProcessId(self.handle)) == self.pid
                 and int(k.WaitForSingleObject(self.handle, 0)) == 258,
@@ -211,6 +215,82 @@ class _OwnedNvda:
             _keep(first, later, "Owned process handle cleanup also failed")
         return False
 
+
+
+def owned_job_support():
+    """Load only the exact reviewed first-party process-family source graph."""
+    return _sibling("nvda_owned_process.py", "_process_loopback_jobs").support()
+
+
+def _job_fields(process, family):
+    require(type(process) is family.jobs.JobProcess,
+            "Supply the exact first-party JobProcess, never a PID, Popen or substitute.")
+    info = getattr(process, "_process", None)
+    require(type(info) is family.jobs._ProcessInfo
+            and type(getattr(process, "pid", None)) is int
+            and 0 < process.pid <= 0xFFFFFFFF and process.pid == info.dwProcessId,
+            "The owned job leader has no exact recorded native identity.")
+    handle, job = info.hProcess, getattr(process, "_job", None)
+    require(type(handle) is int and handle > 0 and type(job) is int and job > 0
+            and getattr(process, "_carr_family_quiescent", False) is False,
+            "The owned job or original process handle is already closed.")
+    return process.pid, handle, job
+
+
+class _OwnedJobNvda(_OwnedNvda):
+    """Observe a native leader already owned by the reviewed creation-time job."""
+    def __init__(self, process, executable, kernel):
+        self.family = owned_job_support()
+        require(type(process) is self.family.jobs.JobProcess,
+                "Only the exact first-party JobProcess may enter job capture.")
+        self.owner_lock = getattr(process, "_cleanup_lock", None)
+        require(type(self.owner_lock) is type(threading.Lock()),
+                "The native family has no original cleanup lock.")
+        with self.owner_lock:
+            pid, handle, job = _job_fields(process, self.family)
+        self.process, self.kernel, self.pid = process, kernel, pid
+        self.original_handle, self.original_job = handle, job
+        self.path = Path(executable).resolve(strict=True)
+        require(self.path.is_file() and self.path.name.casefold() in ("nvda.exe", "nvda_nouiaccess.exe"),
+                "The expected executable must be the caller's admitted NVDA image.")
+        self.handle, self.identity, self.closed = PTR(), None, False
+
+    def _check_locked(self):
+        require(_job_fields(self.process, self.family)
+                == (self.pid, self.original_handle, self.original_job),
+                "The retained job, process handle or leader identity changed.")
+        belongs = I32()
+        require(self.process._api.IsProcessInJob(PTR(self.original_handle), PTR(self.original_job),
+                                                C.byref(belongs))
+                and belongs.value == 1,
+                "The retained NVDA leader is not in its actual private native job.")
+        require(int(self.kernel.GetProcessId(PTR(self.original_handle))) == self.pid,
+                "The original job leader handle does not name the recorded PID.")
+
+    def __enter__(self):
+        try:
+            # The same native owner's cleanup lock protects the original handle
+            # through membership, duplication and the first identity observation.
+            with self.owner_lock:
+                self._check_locked()
+                current = self.kernel.GetCurrentProcess()
+                require(self.kernel.DuplicateHandle(current, PTR(self.original_handle), current,
+                        C.byref(self.handle), 0x00101000, False, 0),
+                        "The owned job leader observation handle could not be duplicated.")
+                require(bool(self.handle.value), "DuplicateHandle returned no observation handle.")
+                self.identity = self._observe_native_identity()
+            return self
+        except BaseException as first:
+            try:
+                self.close()
+            except BaseException as later:
+                _keep(first, later, "Owned job observation handle cleanup also failed")
+            raise
+
+    def observe(self):
+        with self.owner_lock:
+            self._check_locked()
+            return self._observe_native_identity()
 
 class _Completion:
     """FTM-aggregated real COM object; callbacks grant no PID/audio authority."""
@@ -344,11 +424,14 @@ class _NativeProcessLoopback:
         self.client = self.capture = None
         self.format, self.buffer_frames = pcm.MixFormat.parse(FORMAT), 0
 
+    def _target_owner(self):
+        return _OwnedNvda(self.process, self.executable, self.api.kernel)
+
     def __enter__(self):
         self.thread = threading.get_ident()
         self.api = _WinApi()
         try:
-            self.target = _OwnedNvda(self.process, self.executable, self.api.kernel)
+            self.target = self._target_owner()
             self.target.__enter__()
             code = int(self.api.ole.CoInitializeEx(None, 0)) & 0xFFFFFFFF
             require(code in (0, 1), "The owned worker could not initialize its MTA apartment.")
@@ -480,6 +563,12 @@ class _NativeProcessLoopback:
         return False
 
 
+
+class _NativeJobProcessLoopback(_NativeProcessLoopback):
+    def _target_owner(self):
+        return _OwnedJobNvda(self.process, self.executable, self.api.kernel)
+
+
 def _capture(backend, output, seconds, max_bytes, stop, ready, clock=time.monotonic):
     """Exact existing packet/WAV primitives with process, not endpoint, identity."""
     evidence = dict(status="FAIL", capture_api="WASAPI process loopback",
@@ -596,6 +685,40 @@ def capture_owned_process(process, expected_executable, output, *, seconds=20.0,
     require(on_ready is None or callable(on_ready), "The readiness action must be callable.")
     require(type(process) is subprocess.Popen and sys.platform == "win32",
             "Actual process loopback requires a retained Windows NVDA Popen.")
+    return _capture_owned_worker(process, expected_executable, output,
+        seconds=seconds, max_bytes=max_bytes, on_ready=on_ready, native_factory=_NativeProcessLoopback)
+
+
+def capture_owned_job_process(process, expected_executable, output, *, seconds=20.0,
+                              max_bytes=MAX_BYTES, on_ready=None):
+    """Capture the exact reviewed JobProcess leader/tree without adopting a PID.
+
+    The caller must retain the native job and original handle through capture,
+    then stop_owned_process must positively settle the complete family before
+    any runtime/profile/file/policy scope is released. This function observes
+    the owned leader; it never closes or terminates the caller's native job.
+    """
+    require(type(seconds) in (int, float) and .25 <= seconds <= MAX_SECONDS and math.isfinite(seconds),
+            "Choose a finite process-loopback duration from 0.25 to 30 seconds.")
+    require(type(max_bytes) is int and 1 <= max_bytes <= MAX_BYTES,
+            "Choose a process-loopback byte bound from 1 to 16777216.")
+    require(on_ready is None or callable(on_ready), "The readiness action must be callable.")
+    require(sys.platform == "win32", "Owned job process loopback requires Windows.")
+    family = owned_job_support()
+    require(type(process) is family.jobs.JobProcess,
+            "Actual job process loopback requires the exact first-party JobProcess.")
+    lock = getattr(process, "_cleanup_lock", None)
+    require(type(lock) is type(threading.Lock()), "The native family has no original cleanup lock.")
+    with lock:
+        _job_fields(process, family)
+    result = _capture_owned_worker(process, expected_executable, output,
+        seconds=seconds, max_bytes=max_bytes, on_ready=on_ready, native_factory=_NativeJobProcessLoopback)
+    result["caller_family_owner"] = "CREATION_TIME_PRIVATE_WINDOWS_JOB"
+    return result
+
+
+def _capture_owned_worker(process, expected_executable, output, *, seconds, max_bytes,
+                          on_ready, native_factory):
     stop, started, done = threading.Event(), threading.Event(), threading.Event()
     outcome, action = {}, dict(called=False, returned=False, nvda_script_execution="NOT_ESTABLISHED")
     def ready(value):
@@ -603,7 +726,7 @@ def capture_owned_process(process, expected_executable, output, *, seconds=20.0,
         started.set()
     def run():
         try:
-            backend = _NativeProcessLoopback(process, expected_executable)
+            backend = native_factory(process, expected_executable)
             outcome["result"] = _capture(backend, output, seconds, max_bytes, stop, ready)
         except BaseException as error:
             outcome["error"] = error
