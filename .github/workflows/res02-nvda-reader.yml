@@ -121,6 +121,18 @@ jobs:
           if (@($env:PRODUCT_OUTCOME, $env:NVDA_OUTCOME, $env:SOURCE_OUTCOME, $env:INSTALLED_OUTCOME | Where-Object { $_ -cne 'success' }).Count -ne 0) {
             throw 'Actual source and installed NVDA acceptance both must pass.'
           }
+      - name: Expose bounded isolated NVDA diagnostics for failed native runs
+        if: ${{ always() }}
+        run: |
+          foreach ($relative in @('source/nvda-events.ndjson', 'source/nvda.log', 'installed/nvda-events.ndjson', 'installed/nvda.log')) {
+            $diagnostic = Join-Path 'nvda-results' $relative
+            if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
+              [ordered]@{
+                diagnostic = $relative
+                tail = @(Get-Content -LiteralPath $diagnostic -Tail 100)
+              } | ConvertTo-Json -Depth 4
+            }
+          }
       - name: Retain synthetic observer evidence and exact source identity
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

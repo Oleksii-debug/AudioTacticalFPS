@@ -24,6 +24,21 @@ int main(void) {
     assert(rl_decide(0, 0, 0, 1, 0) == RL_MISSING);
     assert(rl_decide(-1, 1, 1, 1, 1) == RL_PATH_ERROR);
     assert(rl_decide(0, 1, 0, 1, 1) == RL_INCOMPLETE);
-    puts("PASS: quoting, Unicode paths, command bounds and installation lifecycle");
+    assert(rl_use_owner_setup(RL_NEEDS_INSTALL, 1, 1, 1, 1, 1) == 1);
+    assert(rl_use_owner_setup(RL_INCOMPLETE, 1, 1, 1, 1, 1) == 1);
+    assert(rl_use_owner_setup(RL_READY, 1, 1, 1, 1, 1) == 0);
+    assert(rl_use_owner_setup(RL_NEEDS_INSTALL, 0, 0, 0, 1, 1) == 0);
+    assert(rl_use_owner_setup(RL_INCOMPLETE, 1, 1, 1, 0, 1) == 0);
+    assert(rl_use_owner_setup(RL_NEEDS_INSTALL, -1, 1, 1, 1, 1) == -1);
+    assert(rl_use_owner_setup(RL_NEEDS_INSTALL, 1, -1, 1, 1, 1) == -1);
+    assert(rl_use_owner_setup(RL_NEEDS_INSTALL, 1, 1, -1, 1, 1) == -1);
+    assert(rl_use_owner_setup(RL_PATH_ERROR, 1, 1, 1, 1, 1) == 0);
+    assert(rl_use_owner_setup(RL_MISSING, 1, 1, 1, 0, 0) == 0);
+    assert(rl_equal(rl_setup_mode(0), L"launch"));
+    assert(rl_equal(rl_setup_mode(1), L"self-test"));
+    assert(rl_equal(rl_setup_mode(2), L"check-installation"));
+    assert(rl_equal(rl_setup_mode(3), L"launcher-check"));
+    assert(rl_setup_mode(-1) == NULL && rl_setup_mode(4) == NULL);
+    puts("PASS: quoting, Unicode paths, command bounds, installation lifecycle and owner-local routing");
     return 0;
 }
