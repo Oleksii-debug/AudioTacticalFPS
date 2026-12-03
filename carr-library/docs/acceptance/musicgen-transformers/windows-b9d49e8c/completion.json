@@ -1,0 +1,379 @@
+{
+  "schema": "res05-transformers-windows-completion/1",
+  "status": "DONE_WINDOWS_SOURCE_HOST_MUSICGEN_QUALIFICATION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "qualified_source": {
+    "commit": "b9d49e8cadfbc0b8835dd200d69d0589934f4f08",
+    "tree": "08f57385405a936305180b255805e405c0ec586a",
+    "branch": "resonance/res05-musicgen-transformers-windows-20261203",
+    "workflow_path": ".github/workflows/res05-musicgen-transformers-windows.yml",
+    "workflow_blob": "ddb6c43ef7b362293b0f668d953b134f548b599c",
+    "readback": [
+      {
+        "path": "carr-library/packaging/setup_local_musicgen.py",
+        "blob": "c88b4109fd98c77653a9f8bf2c344de68950bc6e",
+        "sha256": "9b0dc1396106b6068c2b6f2b6c8879a1182cf5f60f017c2a0027a08fc073bb41",
+        "exact_reported_sha256_match": true
+      },
+      {
+        "path": "carr-library/scripts/qualify_musicgen_transformers.py",
+        "blob": "2cf8deec7e42eda79b4bec1d8d122983106c155f",
+        "sha256": "a3c7265ffad4f49c1019207b3a0dbc8bc271f65f8d7bfc20f27a105367b8b85c",
+        "exact_reported_sha256_match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "blob": "ceb3b7b29f7d4df4c93b6461eaaa892bbc15c032",
+        "sha256": "5b496eb9e76b5fc4023d8ed699f69de8afa617ed5dfac6026b4242a5c3a4f27c",
+        "exact_reported_sha256_match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/music.py",
+        "blob": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+        "sha256": "42838a039899433592cc944ad5f2592827dee5b9d3fdc9d8dcf0e1d6f026e80c",
+        "exact_reported_sha256_match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/musicgen_transformers.py",
+        "blob": "ae1289547e66330db50716f317087cc7cf3bac3d",
+        "sha256": "85a4e206dc08e0e9df4e5671e9ad1e5866042d076683c5f502e328219309fbd7",
+        "exact_reported_sha256_match": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_musicgen_transformers.py",
+        "blob": "a289ee3b7b5272234906d95fe58a15ec19909ff0",
+        "sha256": "3cb1f41106f6810f98661c83d82d07a46cd980e9dc699a5df089ab1a0fe1769f",
+        "exact_reported_sha256_match": true
+      },
+      {
+        "path": "carr-library/tests/packaging/test_setup_local_musicgen.py",
+        "blob": "5b7af3775fb9eb59e91b30153b33488c0c20c3cb",
+        "sha256": "434ab64ea99d0b4b025ff52854c811b2cda649d15e944a331a1f9fa9add1bb35",
+        "exact_reported_sha256_match": true
+      }
+    ]
+  },
+  "primary": {
+    "run_id": 47099738087,
+    "job_id": 144230041694,
+    "attempt": 1,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47099738087/job/144230041694",
+    "run_conclusion": "success",
+    "job_conclusion": "success",
+    "all_required_steps": "completed/success",
+    "actual_report_primary_log_line": 863
+  },
+  "source_tests": {
+    "complete_modules": 7,
+    "passed": 320,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": {
+      "tests.audio.test_model_manifest": 24,
+      "tests.audio.test_music": 25,
+      "tests.audio.test_musicgen_receipt": 19,
+      "tests.audio.test_musicgen_transformers": 78,
+      "tests.audio.test_res05_musicgen_context": 84,
+      "tests.audio.test_res05_musicgen_strict_receipt": 23,
+      "tests.packaging.test_setup_local_musicgen": 67
+    },
+    "pytest_elapsed_seconds": 65.67,
+    "controller_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "egress": "The fixed workflow established and read back ActiveStore outbound program blocks before all seven source modules; the mandatory JUnit gate rejected failures, errors, skips and counts other than 320."
+  },
+  "input_provenance": {
+    "origin": "developer-acquired-inputs",
+    "inputs_committed_in_qualified_checkout": false,
+    "original_input_bytes": [
+      {
+        "name": "source-lock.json",
+        "git_blob": "e7178bdb89143ab50c8c053ac87068ae65fc2c06",
+        "bytes": 12721,
+        "sha256": "81af1ee32d98657d3d9b0f78c6eb7ec923e974f36a79764e1dc0ce26f1e38fea",
+        "base64_exact_match": true,
+        "primary_line": 430
+      },
+      {
+        "name": "MUSICGEN_MODEL_CARD.md",
+        "git_blob": "39a8aedec12016f9d880ff296fd473f6119d621f",
+        "bytes": 12309,
+        "sha256": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d",
+        "base64_exact_match": true,
+        "primary_line": 431
+      }
+    ],
+    "input_receipt_sha256": "7dff5bd7ef4a1466f40120bf893ce126c03841f805edf649bb375f98a2968f54",
+    "exact_previous_lost_lock_7c90_bytes": false,
+    "prepared_committed_inputs": "e7178bdb89143ab50c8c053ac87068ae65fc2c06 and 39a8aedec12016f9d880ff296fd473f6119d621f are independently byte-equal to this run's original base64 inputs."
+  },
+  "runtime": {
+    "python": "3.11.18",
+    "architecture": "AMD64",
+    "backend": {
+      "modeling_sha256": "54780b6c1272a16ac96b95c6d035016b250244a4dc742206d826bba0eb9ec653",
+      "name": "transformers",
+      "source_revision": "bffac926ca6bc6c965a92bfbfd00c567a2c0fb90",
+      "version": "4.33.3"
+    },
+    "installed_wheels": 29,
+    "wheel_bytes": 236069254,
+    "all_wheel_names_versions_filenames_bytes_sha256_match_observed_lock": true,
+    "all_installed_versions_match_observed_lock": true,
+    "unresolved_dependencies": [],
+    "compiled_packages": [],
+    "native_imports_status": "PASS",
+    "torch": "2.1.0+cpu",
+    "numpy": "1.26.4",
+    "transformers": "4.33.3",
+    "cuda": null,
+    "observed_native_modules": 50,
+    "external_vc_or_openmp_modules": [],
+    "loaded_vc_or_openmp_all_bundled": true,
+    "native_observation_scope": "Actual imports and loaded-module ownership; not inference or a complete host PE graph",
+    "native_supplement": {
+      "bytes": 871194,
+      "dlls": [
+        "msvcp140.dll",
+        "msvcp140_1.dll"
+      ],
+      "files": 8,
+      "manifest_sha256": "a47664107c3e7eef7965ca991450782a34f08d723b9fe7081593aaf7ab7e0e3c",
+      "native_execution": "NOT_RUN",
+      "source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+      "target": "Windows x64",
+      "use_scope": "private-local-installation"
+    }
+  },
+  "model": {
+    "id": "facebook/musicgen-small",
+    "revision": "4c8334b02c6ec4e8664a91979669a501ec497792",
+    "license": "CC-BY-NC-4.0",
+    "exact_original_public_assets": 9,
+    "all_ordered_asset_sizes_and_sha256_match_production_ASSETS": true,
+    "weights_bytes": 2364427288,
+    "weights_sha256": "1bdc99d43eb6c775967df24b65b0a9f847c0907e95664698d93b5a1c35f5090d"
+  },
+  "native_qualification": {
+    "status": "PASS",
+    "upstream_delay_mask_cases": 9,
+    "initial_registered_render": {
+      "channels": 1,
+      "frames": 240000,
+      "integrated_lufs": -49.75,
+      "loudness_range_lu": 0.9,
+      "measurement": "FFmpeg loudnorm input measurements",
+      "peak_pcm16": 837,
+      "sample_rate": 48000,
+      "sha256": "225c4c03fac937216ab139e7f4ddba7f003fd12733648a90948bd3032f8efd7e",
+      "true_peak_dbfs": -31.85
+    },
+    "continuation": {
+      "channels": 1,
+      "frames": 1200000,
+      "integrated_lufs": -45.22,
+      "loudness_range_lu": 11.1,
+      "measurement": "FFmpeg loudnorm input measurements",
+      "peak_pcm16": 938,
+      "sample_rate": 48000,
+      "sha256": "689114e2f5e78b8bf7dea05f205e53ce874304c4edf487777c5de5467312e3a8",
+      "true_peak_dbfs": -30.86
+    },
+    "new_audio_seconds": 25,
+    "previous_context_seconds": 5,
+    "existing_profile_registration": "PASS",
+    "original_input_preservation": "PASS",
+    "runtime_preservation": "PASS",
+    "elapsed_seconds": 544.188,
+    "complete_inventory": {
+      "bytes": 3614128974,
+      "files": 18550,
+      "manifest_sha256": "09522d2166d591c42ffe53cd89c7923e8bfd920d469775ca6a3b97ad47ee6b40"
+    }
+  },
+  "network_observation": {
+    "preparation-wfp.json": {
+      "reported_original_bytes": 164,
+      "reported_original_sha256": "4aa193fe37d4e23384cf3b3ebf7b08c847c73373b3d4ad2232855358524a3678",
+      "primary_line": 921,
+      "representation": "LOG_EXTRACTED_JSON_ORIGINAL_BYTES_NOT_RECONSTRUCTED",
+      "observations": {
+        "action": "Block",
+        "direction": "Outbound",
+        "enabled": true,
+        "policy_store": "ActiveStore",
+        "program": "D:\\a\\_temp\\res05-transformers\\component\\runtime\\python.exe"
+      }
+    },
+    "render-wfp.json": {
+      "reported_original_bytes": 780,
+      "reported_original_sha256": "aabfbb38de9aae1c73d5aa3209b2b58890fb700687a06787a433c210f71051e8",
+      "primary_line": 923,
+      "representation": "LOG_EXTRACTED_JSON_ORIGINAL_BYTES_NOT_RECONSTRUCTED",
+      "observations": [
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "policy_store": "ActiveStore",
+          "program": "D:\\a\\_temp\\res05-transformers\\component\\runtime\\python.exe"
+        },
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "policy_store": "ActiveStore",
+          "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+        },
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "policy_store": "ActiveStore",
+          "program": "D:\\a\\_temp\\res05-transformers\\ffmpeg\\ffmpeg.exe"
+        },
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "policy_store": "ActiveStore",
+          "program": "D:\\a\\_temp\\res05-transformers\\ffmpeg\\ffprobe.exe"
+        },
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "policy_store": "ActiveStore",
+          "program": "D:\\a\\_temp\\res05-transformers\\ffmpeg\\ffplay.exe"
+        }
+      ]
+    }
+  },
+  "qualification_vs_owner_binding": {
+    "observed_windows_qualified": false,
+    "observed_installation_lock_blob": "e7178bdb89143ab50c8c053ac87068ae65fc2c06",
+    "qualified_component_manifest_sha256": "09522d2166d591c42ffe53cd89c7923e8bfd920d469775ca6a3b97ad47ee6b40",
+    "meaning": "This manifest belongs to the source-host qualification installation constructed with the observed false lock. A later owner installation using the minimally promoted true lock has its own manifest and must not be asserted to have this same manifest digest.",
+    "final_core_owner_manifest": "NOT_CREATED_OR_QUALIFIED_BY_THIS_WORKFLOW",
+    "promotion_scope": "The completed actual proof supports the separate reviewed false-to-true qualification flag change with all 29 wheel/model/native/code identities unchanged. The promoted input was not the input used by this run."
+  },
+  "evidence_representation": {
+    "primary_log": "Complete decoded text returned by GitHub's primary job-log tool, saved unchanged as UTF-8; not a downloaded log ZIP.",
+    "python_reports": "Exact original bytes reconstructed only by extracting unmodified lexical JSON from the logged writer output or collector, applying the original writer newline rule, and matching both original file byte length and SHA-256. Python float lexemes are preserved.",
+    "wfp_reports": "LOG_EXTRACTED_JSON_ORIGINAL_BYTES_NOT_RECONSTRUCTED. Their original digests are reported by the primary collector; no claim is made that the newly formatted extracted objects have the original PowerShell byte representation.",
+    "inputs": "Original base64 bytes matched the independently retained committed inputs, lengths and SHA-256 values.",
+    "payloads": "No model, runtime DLL, generated audio or private input was retained as an artifact by this qualification."
+  },
+  "evidence_location": {
+    "branch": "evidence/res05-transformers-windows-b9d-20261203",
+    "directory": "carr-library/docs/acceptance/musicgen-transformers/windows-b9d49e8c",
+    "source_parent": "b9d49e8cadfbc0b8835dd200d69d0589934f4f08",
+    "files": [
+      {
+        "path": "job-144230041694.log",
+        "git_blob": "4aa3942da82b195ca9f3c8a3abc4d290a218ee08",
+        "bytes": 305019,
+        "sha256": "cf40158401f4c52086049ddc5509afd304950f53d79723f5abfda57f5d88e5bd",
+        "representation": "Complete decoded primary job-log UTF-8 text, retained without edits."
+      },
+      {
+        "path": "source.original.json",
+        "git_blob": "2134a3b3a30543d5a67c0046e8086936365e229b",
+        "bytes": 1308,
+        "sha256": "d5b265de40eeaa3dbd705f8dfde19feb1c94e6d3bdab1efe4db8a22f640196d9",
+        "representation": "EXACT_WRITER_BYTES_RECONSTRUCTED_AND_SHA256_MATCHED",
+        "reconstruction": "Original Python writer sorted JSON without terminal LF; lexical original_json matched original file digest",
+        "primary_log_line": 918
+      },
+      {
+        "path": "qualification-inputs.original.json",
+        "git_blob": "312d4eeb08fbd177bbd283e8b214149543ceee8e",
+        "bytes": 873,
+        "sha256": "7dff5bd7ef4a1466f40120bf893ce126c03841f805edf649bb375f98a2968f54",
+        "representation": "EXACT_WRITER_BYTES_RECONSTRUCTED_AND_SHA256_MATCHED",
+        "reconstruction": "Original Python writer sorted JSON without terminal LF; lexical original_json matched original file digest",
+        "primary_log_line": 919
+      },
+      {
+        "path": "source-summary.original.json",
+        "git_blob": "77525ab07e03cbaad1975526cd2e9755c9cb1972",
+        "bytes": 409,
+        "sha256": "e4fe1491ebe8a27e016dea154f24c263a9e5cd07b1b14a463e878cca12bbdb0b",
+        "representation": "EXACT_WRITER_BYTES_RECONSTRUCTED_AND_SHA256_MATCHED",
+        "reconstruction": "Original Python writer sorted JSON without terminal LF; lexical original_json matched original file digest",
+        "primary_log_line": 920
+      },
+      {
+        "path": "preparation.original.json",
+        "git_blob": "9f148bdf1aa6818eb94fc6585c48c8126c461ba4",
+        "bytes": 23643,
+        "sha256": "91db0ff2ea51f4cb8432ae5d03a15788d4d3f4e6044e0ee2a86f6e0bd7dc0efc",
+        "representation": "EXACT_WRITER_BYTES_RECONSTRUCTED_AND_SHA256_MATCHED",
+        "reconstruction": "save() sorted ensure_ascii JSON result lexical bytes plus original LF",
+        "primary_log_line": 817
+      },
+      {
+        "path": "actual.original.json",
+        "git_blob": "0bdaa8e1311c8fe30182a9fbf791b41c63b78473",
+        "bytes": 2500,
+        "sha256": "b7a98a830122d02f681bfa5cc960545322177049128aabbc78f6b75fb14948f5",
+        "representation": "EXACT_WRITER_BYTES_RECONSTRUCTED_AND_SHA256_MATCHED",
+        "reconstruction": "save() sorted ensure_ascii JSON result lexical bytes plus original LF",
+        "primary_log_line": 863
+      },
+      {
+        "path": "preparation-wfp.log-extracted.json",
+        "git_blob": "8a303826928351ce51839526eab4c3d33cccd3a2",
+        "bytes": 448,
+        "sha256": "e220679de1298d37753f812e6d53c96859f72457dfa23a934f41608f80117a32",
+        "representation": "LOG_EXTRACTED_JSON_ORIGINAL_BYTES_NOT_RECONSTRUCTED",
+        "reported_original_sha256": "4aa193fe37d4e23384cf3b3ebf7b08c847c73373b3d4ad2232855358524a3678"
+      },
+      {
+        "path": "render-wfp.log-extracted.json",
+        "git_blob": "57c40e7f932a5d73f9dcd3ac35a4b9ba01592071",
+        "bytes": 1284,
+        "sha256": "43c53634a5c8991aaf9de376d093f2da735b8a077fefdbb5d68960236e7e5ffe",
+        "representation": "LOG_EXTRACTED_JSON_ORIGINAL_BYTES_NOT_RECONSTRUCTED",
+        "reported_original_sha256": "aabfbb38de9aae1c73d5aa3209b2b58890fb700687a06787a433c210f71051e8"
+      },
+      {
+        "path": "observed-inputs/source-lock.json",
+        "git_blob": "e7178bdb89143ab50c8c053ac87068ae65fc2c06",
+        "bytes": 12721,
+        "sha256": "81af1ee32d98657d3d9b0f78c6eb7ec923e974f36a79764e1dc0ce26f1e38fea",
+        "representation": "Original input bytes independently matched against the actual job's emitted base64 and the prepared committed input blob.",
+        "primary_log_line": 430
+      },
+      {
+        "path": "observed-inputs/MUSICGEN_MODEL_CARD.md",
+        "git_blob": "39a8aedec12016f9d880ff296fd473f6119d621f",
+        "bytes": 12309,
+        "sha256": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d",
+        "representation": "Original input bytes independently matched against the actual job's emitted base64 and the prepared committed input blob.",
+        "primary_log_line": 431
+      }
+    ]
+  },
+  "prior_failure_preserved": {
+    "source_commit": "c1a0da75209b5d24f35355ed1f30ba86a87ef70d",
+    "run_id": 47089539205,
+    "passed": 288,
+    "failed": 8,
+    "errors": 24,
+    "reason": "The source controller omitted the already-declared platformdirs==4.10.0 Windows preference dependency.",
+    "receipt_blob": "b95951698bdd86ef5fa0d70c0659b506843df4da",
+    "primary_log_blob": "1217906bef34d867794fcbdef54de0518fef4010",
+    "disposition": "The one-dependency controller correction was independently reviewed; the entire unchanged 320-case gate and all actual phases subsequently passed on qualified_source. The failed run is not relabeled as passed."
+  },
+  "boundaries": {
+    "application_build_install": "NOT_RUN",
+    "installed_core_execution": "NOT_RUN",
+    "final_owner_package": "STILL_REQUIRES_ITS_EXISTING_INSTALLED_GATE",
+    "listening_quality": "NOT_RUN",
+    "multi_hour_generation": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "full_product": "NOT_QUALIFIED_BY_THIS_COMPONENT_RECORD",
+    "model_runtime_audio_uploads": "NONE"
+  }
+}
