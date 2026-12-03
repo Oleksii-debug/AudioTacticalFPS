@@ -79,6 +79,7 @@ def native_readback(path, installed):
     executable = Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
     quote = lambda value: "'" + str(value).replace("'", "''") + "'"
     script = ("$ErrorActionPreference='Stop'; "
+              "$env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules'); "
               "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
               "$s=(New-Object -ComObject WScript.Shell).CreateShortcut(" + quote(path) + "); "
               "@{target=$s.TargetPath;working_directory=$s.WorkingDirectory;"

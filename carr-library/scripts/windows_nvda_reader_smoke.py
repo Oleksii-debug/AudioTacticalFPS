@@ -364,9 +364,14 @@ def require_no_nvda(native):
     require(not native.FindWindowW('wxWindowClassNR', 'NVDA'),
             'An NVDA instance already owns this desktop. No copy will be replaced.')
     # Also detect a starting copy that has not created its native window yet.
-    command = ("@(Get-CimInstance Win32_Process -Filter \"Name = 'nvda.exe' OR "
+    # pwsh 7 can export its incompatible module path to a WinPS 5.1 child.
+    # Bind only this child's system modules and fail closed if the query fails.
+    powershell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    command = ("$ErrorActionPreference = 'Stop'; "
+               "$env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules'); "
+               "@(Get-CimInstance Win32_Process -Filter \"Name = 'nvda.exe' OR "
                "Name = 'nvda_noUIAccess.exe' OR Name = 'nvda_slave.exe'\").Count")
-    result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', command],
+    result = subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-Command', command],
                             capture_output=True, text=True, timeout=15, check=True)
     require(result.stdout.strip() == '0',
             'An NVDA process already exists. No instance or configuration will be replaced.')

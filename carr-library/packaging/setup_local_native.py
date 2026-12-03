@@ -569,7 +569,9 @@ def _shortcut(target, value, work, verifier):
         # placeholder and do not let COM save over a user's existing shortcut.
         with tempfile.TemporaryDirectory(prefix='.resonance-shortcut-', dir=folder) as temporary:
             stage = Path(temporary) / 'Resonance.lnk'
-            script = ("$ErrorActionPreference='Stop'; $w=New-Object -ComObject WScript.Shell; "
+            script = ("$ErrorActionPreference='Stop'; "
+                      "$env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules'); "
+                      "$w=New-Object -ComObject WScript.Shell; "
                       "$s=$w.CreateShortcut(" + quote(stage) + "); $s.TargetPath=" + quote(executable)
                       + '; $s.WorkingDirectory=' + quote(target)
                       + "; $s.Arguments=''; $s.WindowStyle=1; $s.Description='Resonance'; $s.Save(); "
