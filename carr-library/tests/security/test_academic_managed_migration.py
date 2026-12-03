@@ -360,10 +360,22 @@ def test_named_replacement_after_observer_close_cannot_enter_storage(tmp_path, m
     shutil.copyfile(item.app.database, foreign)
     actual = sqlite3.connect
     replaced = []
+    original = item.app.database.read_bytes()
+    original_identity = item.app.database.stat()
+    foreign_identity = foreign.stat()
+    displaced = tmp_path / 'displaced-original.sqlite'
     class ReplacingConnection(sqlite3.Connection):
         def close(self):
             super().close()
-            os.replace(foreign, item.app.database)
+            if os.name == 'nt':
+                # Windows can refuse replacement of an existing open target
+                # even if its retained reader shares deletion. Rename it to a
+                # vacant name first; the retained reader still holds its native
+                # identity. Then insert the equal-byte foreign database.
+                os.rename(item.app.database, displaced)
+                os.rename(foreign, item.app.database)
+            else:
+                os.replace(foreign, item.app.database)
             replaced.append(item.app.database.read_bytes())
     def connect(path, *args, **kwargs):
         if str(path) == item.app.database.as_uri() + '?mode=rw' and not replaced:
@@ -374,7 +386,15 @@ def test_named_replacement_after_observer_close_cannot_enter_storage(tmp_path, m
     with exclusive_writer(item.app.root):
         with pytest.raises(TrustError, match='changed|retained native'):
             migration.recover_observed(item.app, item.plan)
-    assert len(replaced) == 1 and item.app.database.read_bytes() == replaced[0]
+    assert len(replaced) == 1 and item.app.database.read_bytes() == replaced[0] == original
+    current_identity = item.app.database.stat()
+    assert (current_identity.st_dev, current_identity.st_ino) == (foreign_identity.st_dev, foreign_identity.st_ino)
+    assert (current_identity.st_dev, current_identity.st_ino) != (original_identity.st_dev, original_identity.st_ino)
+    assert not foreign.exists()
+    if os.name == 'nt':
+        assert displaced.read_bytes() == original
+        retained_identity = displaced.stat()
+        assert (retained_identity.st_dev, retained_identity.st_ino) == (original_identity.st_dev, original_identity.st_ino)
 
 
 def test_observed_connection_is_closed_before_exact_current_storage_owner(tmp_path, monkeypatch):
