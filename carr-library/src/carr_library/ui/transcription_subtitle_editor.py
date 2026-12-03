@@ -16,7 +16,7 @@ _UK = {
     'Subtitle text': 'Текст сегмента субтитрів',
     'Find text or speaker': 'Пошук тексту або мовця',
     'Subtitle editor status': 'Стан редактора субтитрів',
-    'Edit a separate timed copy. Speaker labels are manual or imported. Save the project to continue later.': 'Редагуйте окрему копію з часовими мітками. Позначення мовців додаються вручну або імпортуються. Збережіть проєкт, щоб продовжити пізніше.',
+    'Edit a separate timed copy. Add speaker labels manually or with the local model. Save the project to continue later.': 'Редагуйте окрему копію з часовими мітками. Додайте позначення мовців вручну або за допомогою локальної моделі. Збережіть проєкт, щоб продовжити пізніше.',
     '&Apply cue': 'Застосувати зміни сегмента (&A)',
     'Split cue &here...': 'Поділити сегмент у позиції курсора... (&H)',
     'Mer&ge next cue': 'Об’єднати з наступним сегментом (&G)',
@@ -33,6 +33,9 @@ _UK = {
     'Save a &copy...': 'Зберегти копію... (&C)',
     '&Open project...': 'Відкрити проєкт... (&O)',
     '&Import speaker intervals...': 'Імпортувати інтервали мовців... (&I)',
+    '&Detect speakers...': 'Розрізнити мовців... (&D)',
+    'The subtitle project changed while speaker detection was open. Keep the current edits and run detection again.': 'Проєкт субтитрів змінився під час розрізнення мовців. Збережіть поточні зміни й запустіть розрізнення ще раз.',
+    'The speaker result belongs to a different subtitle project.': 'Результат розрізнення мовців належить іншому проєкту субтитрів.',
     '&Export edited formats...': 'Експортувати виправлені формати... (&E)',
     'S&top operation': 'Зупинити операцію (&T)',
     'C&lose': 'Закрити (&L)',
@@ -59,6 +62,7 @@ _UK = {
     'Saved: {path}': 'Збережено: {path}',
     'Opened saved project. Source identities are retained; no engine was started.': 'Збережений проєкт відкрито. Ідентичність джерела збережено; рушій не запускався.',
     'Imported speaker intervals. Review cues containing multiple labels against the recording.': 'Інтервали мовців імпортовано. Звірте із записом сегменти, що мають кілька позначень.',
+    'Speaker labels added. Review them against the recording; Undo restores the previous labels.': 'Позначення мовців додано. Звірте їх із записом; скасування зміни відновлює попередні позначення.',
     'Exported {files} files to {path}.': 'Експортовано {files} файлів до {path}.',
     'Published to {path}; directory synchronization could not be confirmed. Keep the folder.': 'Файли опубліковано в {path}; синхронізацію папки підтвердити не вдалося. Збережіть цю папку.',
 }
@@ -175,7 +179,7 @@ class SubtitleDialog:
     def _build(self):
         wx, dialog, t = self.wx, self.dialog, self.t
         layout = wx.BoxSizer(wx.VERTICAL)
-        help_text = wx.StaticText(dialog, label=t('Edit a separate timed copy. Speaker labels are manual or imported. Save the project to continue later.'))
+        help_text = wx.StaticText(dialog, label=t('Edit a separate timed copy. Add speaker labels manually or with the local model. Save the project to continue later.'))
         help_text.Wrap(850)
         layout.Add(help_text, 0, wx.EXPAND | wx.ALL, 6)
         layout.Add(wx.StaticText(dialog, label=t('Timed subtitle cues')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
@@ -204,6 +208,7 @@ class SubtitleDialog:
                 ('find', '&Find next'), ('previous', '&Previous cues'), ('next', '&Next cues'),
                 ('save', '&Save project...'), ('copy', 'Save a &copy...'),
                 ('open', '&Open project...'), ('import', '&Import speaker intervals...'),
+                ('detect', '&Detect speakers...'),
                 ('export', '&Export edited formats...'), ('stop', 'S&top operation'), ('close', 'C&lose')):
             button = wx.Button(dialog, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=t(label))
             button.SetName(accessible_caption(t(label)))
@@ -219,7 +224,8 @@ class SubtitleDialog:
             undo=self.undo, redo=self.redo, find=self.find,
             previous=lambda event: self.page(-1), next=lambda event: self.page(1),
             save=self.save, copy=lambda event: self.save(copy=True), open=self.open,
-            import_=self.import_speakers, export=self.export, stop=lambda event: self.session.stop(), close=self.close)
+            import_=self.import_speakers, detect=self.detect_speakers, export=self.export,
+            stop=lambda event: self.session.stop(), close=self.close)
         handlers['import'] = handlers.pop('import_')
         for key, handler in handlers.items():
             self.buttons[key].Bind(wx.EVT_BUTTON, handler)
@@ -502,6 +508,30 @@ class SubtitleDialog:
                 self.report(self.t('Imported speaker intervals. Review cues containing multiple labels against the recording.'))
             self.session.submit(self.t('Importing speaker intervals'),
                 lambda: subtitles.import_speakers(project, path, cancelled=self.session.stopped), applied, kind='import')
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def detect_speakers(self, event=None):
+        if self.session.busy:
+            return
+        try:
+            self._apply()
+            self.guard()
+            from .transcription_diarization import detect_speakers
+            captured = deepcopy(self.controller.project)
+            result = detect_speakers(self.dialog, deepcopy(captured),
+                frame=self.frame, private_root=self.controller.private_root, guard=self.guard)
+            self.guard()
+            if result is not None:
+                if self.controller.project != captured or self._pending_fields():
+                    raise ValueError(self.t('The subtitle project changed while speaker detection was open. Keep the current edits and run detection again.'))
+                subtitles.validate_project(result)
+                if result['id'] != captured['id'] or result['source'] != captured['source']:
+                    raise ValueError(self.t('The speaker result belongs to a different subtitle project.'))
+                self.controller.replace(result)
+                self.refresh()
+                self.report(self.t('Speaker labels added. Review them against the recording; Undo restores the previous labels.'))
+                self.cues.SetFocus()
         except Exception as exc:
             self.report(_error_text(exc))
 

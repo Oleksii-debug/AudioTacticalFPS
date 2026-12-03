@@ -76,6 +76,7 @@ jobs:
               "carr-library/docs/LOCAL_TRANSLATION_SETUP.txt",
               "carr-library/docs/START_V3_UK.txt",
               "carr-library/docs/WORK_STATUS_UK.md",
+              "carr-library/packaging/NEMO_DIARIZATION.md",
               "carr-library/packaging/SetupLocalTranslation.cmd",
               "carr-library/packaging/acestep-cpu-inputs.json",
               "carr-library/packaging/build_acestep_companion.py",
@@ -86,6 +87,7 @@ jobs:
               "carr-library/packaging/build_windows_bundle.py",
               "carr-library/packaging/madlad-owner-inputs.json",
               "carr-library/packaging/madlad_companion_delivery.py",
+              "carr-library/packaging/prepare_nemo_diarization.py",
               "carr-library/packaging/qwen-notices/llama.cpp-LICENSE.txt",
               "carr-library/packaging/qwen-owner-inputs.json",
               "carr-library/packaging/windows-acestep-cpu-cp311.lock",
@@ -93,6 +95,8 @@ jobs:
               "carr-library/packaging/windows-omnivoice-cpu-cp311.lock",
               "carr-library/scripts/ci_check.py",
               "carr-library/scripts/madlad_companion.py",
+              "carr-library/scripts/qualification/res07/product_diarization_probe.py",
+              "carr-library/scripts/qualification/res07/test_product_diarization_probe.py",
               "carr-library/scripts/qwen_companion.py",
               "carr-library/scripts/res09_madlad_diagnostic.py",
               "carr-library/scripts/windows_acestep_qualification.py",
@@ -129,6 +133,9 @@ jobs:
               "carr-library/src/carr_library/providers.py",
               "carr-library/src/carr_library/research/export_file.py",
               "carr-library/src/carr_library/runtime_settings.py",
+              "carr-library/src/carr_library/transcription_cli.py",
+              "carr-library/src/carr_library/transcription_diarization.py",
+              "carr-library/src/carr_library/transcription_subtitles.py",
               "carr-library/src/carr_library/ui/academic_actions.py",
               "carr-library/src/carr_library/ui/academic_tools.py",
               "carr-library/src/carr_library/ui/acquisition_dialog.py",
@@ -147,7 +154,9 @@ jobs:
               "carr-library/src/carr_library/ui/menu_localization.py",
               "carr-library/src/carr_library/ui/studio_labels.py",
               "carr-library/src/carr_library/ui/transcription_dialog.py",
+              "carr-library/src/carr_library/ui/transcription_diarization.py",
               "carr-library/src/carr_library/ui/transcription_labels.py",
+              "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
               "carr-library/src/carr_library/ui/translation_dialog.py",
               "carr-library/src/carr_library/ui/translation_labels.py",
               "carr-library/tests/acquisition/test_acquisition_cli.py",
@@ -169,6 +178,7 @@ jobs:
               "carr-library/tests/loopback/test_translation_qwen_adapter.py",
               "carr-library/tests/packaging/test_acestep_companion.py",
               "carr-library/tests/packaging/test_madlad_companion.py",
+              "carr-library/tests/packaging/test_nemo_diarization_package.py",
               "carr-library/tests/packaging/test_omnivoice_cpu_companion.py",
               "carr-library/tests/packaging/test_qwen_companion.py",
               "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
@@ -181,6 +191,7 @@ jobs:
               "carr-library/tests/test_local_transcription_setup.py",
               "carr-library/tests/test_local_translation_runtime.py",
               "carr-library/tests/test_local_translation_setup.py",
+              "carr-library/tests/test_transcription_diarization.py",
               "carr-library/tests/test_transcription_service.py",
               "carr-library/tests/test_transcription_terminal_diagnostics.py",
               "carr-library/tests/ui/native_academic_comparison_smoke.py",
@@ -209,6 +220,8 @@ jobs:
               "carr-library/tests/ui/test_res13_composed_menu_contract.py",
               "carr-library/tests/ui/test_res15_translation_lifecycle.py",
               "carr-library/tests/ui/test_transcription_dialog.py",
+              "carr-library/tests/ui/test_transcription_diarization.py",
+              "carr-library/tests/ui/test_transcription_subtitle_editor.py",
               "carr-library/tests/ui/test_translation_advanced.py",
               "carr-library/tests/ui/test_translation_dialog.py",
               "carr-library/tests/ui/test_translation_locale.py",
@@ -332,6 +345,14 @@ jobs:
             tests/ui/test_export_destination_approval.py \
             tests/reader/test_file_export.py \
             tests/reader/test_export_no_clobber.py \
+            tests/test_transcription_cli.py \
+            tests/test_transcription_subtitles.py \
+            tests/test_transcription_subtitle_safety.py \
+            tests/ui/test_transcription_subtitle_editor.py \
+            tests/test_transcription_diarization.py \
+            tests/ui/test_transcription_diarization.py \
+            tests/packaging/test_nemo_diarization_package.py \
+            scripts/qualification/res07/test_product_diarization_probe.py \
             | tee ci-results/companion/required-source.txt
       - name: Require the existing explicitly admitted local provider transports
         run: |
@@ -380,6 +401,12 @@ jobs:
             tests/storage/test_translation_structure_backup.py \
             tests/reader/test_file_export.py \
             tests/reader/test_export_no_clobber.py \
+            tests/test_transcription_cli.py \
+            tests/test_transcription_subtitles.py \
+            tests/test_transcription_subtitle_safety.py \
+            tests/ui/test_transcription_subtitle_editor.py \
+            tests/test_transcription_diarization.py \
+            tests/ui/test_transcription_diarization.py \
             | tee ci-results/companion/required-installed.txt
           git diff --exit-code
       - name: Retain bounded qualification receipts and exact file identities in the job log

@@ -2,7 +2,9 @@
 
 The accepted ASR job is immutable. A subtitle project contains relative source
 identities and user edits only; opening it never activates its former runtime.
-Speaker labels are manual or imported, never inferred from ASR segment breaks.
+Speaker labels are manual, imported, or observed by an explicitly reviewed local
+diarization runtime. They are never inferred from ASR segment breaks. A native
+annotation retains its original observation separately from later user edits.
 """
 from bisect import bisect_left, bisect_right
 from copy import deepcopy
@@ -170,10 +172,39 @@ def validate_project(value, *, cancelled=lambda: False):
         raise ValueError('Timed subtitles require a verified source JSON transcript.')
     annotation = value['speaker_annotation']
     if annotation is not None:
-        if (type(annotation) is not dict or set(annotation) != {'sha256', 'media_sha256', 'mode'}
-                or annotation['mode'] != 'imported_intervals'
-                or annotation['media_sha256'] != source['input_sha256']):
+        basic = {'sha256', 'media_sha256', 'mode'}
+        if (type(annotation) is not dict
+                or annotation.get('media_sha256') != source['input_sha256']):
             raise ValueError('Speaker annotation belongs to a different recording.')
+        mode = annotation.get('mode')
+        if mode == 'imported_intervals':
+            if set(annotation) != basic:
+                raise ValueError('Invalid imported speaker annotation.')
+        elif mode == 'native_intervals':
+            if (set(annotation) != basic | {'scope', 'observation', 'runtime'}
+                    or annotation['scope'] != 'observed_intervals'):
+                raise ValueError('Invalid native speaker observation scope.')
+            observed = annotation['observation']
+            groups = _speaker_intervals(observed, source['input_sha256'], duration, cancelled=cancelled)
+            if observed['text'] is not None or observed['cues'] is not None or len(groups) > 8:
+                raise ValueError('Native provenance contains only up to eight observed speaker labels.')
+            if _observation_digest(observed, cancelled=cancelled) != annotation['sha256']:
+                raise ValueError('The retained native speaker observation changed.')
+            runtime = annotation['runtime']
+            if (type(runtime) is not dict or set(runtime) != {
+                    'engine', 'protocol', 'model_id', 'model_revision', 'manifest_sha256',
+                    'executable_sha256', 'model_sha256', 'decoded_sha256', 'rttm_sha256'}
+                    or runtime['engine'] != 'nemo-diarization'
+                    or runtime['protocol'] != 'nemo-speech-diarize/1'
+                    or runtime['model_id'] != 'nvidia/Nemotron-3-Diarization'
+                    or type(runtime['model_revision']) is not str
+                    or re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', runtime['model_revision']) is None):
+                raise ValueError('Invalid retained native diarization identity.')
+            for key in ('manifest_sha256', 'executable_sha256', 'model_sha256',
+                        'decoded_sha256', 'rttm_sha256'):
+                content_hash(runtime[key])
+        else:
+            raise ValueError('Unsupported speaker annotation mode.')
         content_hash(annotation['sha256'])
     cues = value['cues']
     if type(cues) is not list or len(cues) > MAX_CUES:
@@ -347,6 +378,54 @@ def find_cue(project, query, *, after=-1, backwards=False):
     return None
 
 
+def _observation_digest(value, *, cancelled=lambda: False):
+    """Bind the portable interval snapshot independently of JSON field order."""
+    digest, count = sha256(), 0
+    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, sort_keys=True,
+                               separators=(',', ':'))
+    for chunk in encoder.iterencode(value):
+        check_cancelled(cancelled)
+        raw = chunk.encode('utf-8')
+        count += len(raw)
+        if count > MAX_BYTES:
+            raise ValueError('The speaker observation exceeds 16 MiB.')
+        digest.update(raw)
+    check_cancelled(cancelled)
+    return digest.hexdigest()
+
+
+def _speaker_intervals(value, media_sha256, duration_ms, *, cancelled):
+    if (type(value) is not dict or set(value) != {
+            'schema', 'role', 'origin', 'media_sha256', 'duration_ms', 'text', 'cues', 'speakers'}
+            or value.get('schema') != 'res07-observation-v1'
+            or value.get('media_sha256') != media_sha256
+            or type(value.get('duration_ms')) is not int
+            or value['duration_ms'] != duration_ms
+            or value.get('role') != 'hypothesis' or value.get('origin') != 'observed_output'):
+        raise ValueError('Choose observed speaker intervals bound to this exact recording and duration.')
+    if ((value['text'] is not None and type(value['text']) is not str)
+            or (value['cues'] is not None and type(value['cues']) is not list)):
+        raise ValueError('Invalid speaker observation annotation fields.')
+    _bytes(value, cancelled=cancelled)
+    rows = value.get('speakers')
+    if type(rows) is not list or len(rows) > MAX_CUES:
+        raise ValueError('The speaker observation exceeds its interval limit.')
+    groups = {}
+    for row in rows:
+        check_cancelled(cancelled)
+        if type(row) is not dict or set(row) != {'speaker', 'start_ms', 'end_ms'}:
+            raise ValueError('Invalid speaker interval.')
+        speaker = _text(row['speaker'], 128)
+        if speaker.strip() != speaker or ';' in speaker:
+            raise ValueError('Invalid speaker label.')
+        start = _integer(row['start_ms'], 0, duration_ms - 1)
+        end = _integer(row['end_ms'], start + 1, duration_ms)
+        groups.setdefault(speaker, []).append((start, end))
+        if len(groups) > 12:
+            raise ValueError('The speaker observation exceeds twelve labels.')
+    return groups
+
+
 def import_speakers(project, path, *, cancelled=lambda: False):
     """Apply media-bound observation intervals; preserve all speakers in mixed cues.
 
@@ -366,34 +445,8 @@ def import_speakers(project, path, *, cancelled=lambda: False):
             raise ValueError('The speaker report does not match the selected recording.')
         _bytes(value, cancelled=cancelled)
         value = value.get('observation')
-    if (type(value) is not dict or set(value) != {
-            'schema', 'role', 'origin', 'media_sha256', 'duration_ms', 'text', 'cues', 'speakers'}
-            or value.get('schema') != 'res07-observation-v1'
-            or value.get('media_sha256') != project['source']['input_sha256']
-            or type(value.get('duration_ms')) is not int
-            or value['duration_ms'] != project['duration_ms']
-            or value.get('role') != 'hypothesis' or value.get('origin') != 'observed_output'):
-        raise ValueError('Choose observed speaker intervals bound to this exact recording and duration.')
-    if ((value['text'] is not None and type(value['text']) is not str)
-            or (value['cues'] is not None and type(value['cues']) is not list)):
-        raise ValueError('Invalid speaker observation annotation fields.')
-    _bytes(value, cancelled=cancelled)
-    rows = value.get('speakers')
-    if type(rows) is not list or len(rows) > MAX_CUES:
-        raise ValueError('The speaker observation exceeds its interval limit.')
-    groups = {}
-    for row in rows:
-        check_cancelled(cancelled)
-        if type(row) is not dict or set(row) != {'speaker', 'start_ms', 'end_ms'}:
-            raise ValueError('Invalid speaker interval.')
-        speaker = _text(row['speaker'], 128)
-        if speaker.strip() != speaker or ';' in speaker:
-            raise ValueError('Invalid speaker label.')
-        start = _integer(row['start_ms'], 0, project['duration_ms'] - 1)
-        end = _integer(row['end_ms'], start + 1, project['duration_ms'])
-        groups.setdefault(speaker, []).append((start, end))
-        if len(groups) > 12:
-            raise ValueError('The speaker observation exceeds twelve labels.')
+    groups = _speaker_intervals(value, project['source']['input_sha256'],
+                                project['duration_ms'], cancelled=cancelled)
     # Merge same-speaker overlaps before constructing searchable union intervals.
     indexed = {}
     for speaker, intervals in groups.items():
@@ -496,7 +549,9 @@ def export_project(project, destination, *, private_root, formats=FORMATS, cance
             records.append(dict(path=name, bytes=len(raw), sha256=sha256(raw).hexdigest()))
         receipt = dict(schema='carr-edited-transcription-export/1', project_id=project['id'],
             source=project['source'], outputs=records, inference_performed=False,
-            speaker_labels='manual_or_imported', edited=True)
+            speaker_labels=('project_edits_with_native_observation'
+                if (project['speaker_annotation'] or {}).get('mode') == 'native_intervals'
+                else 'manual_or_imported'), edited=True)
         payloads['edited-export.json'] = _bytes(receipt)
         with (stage / 'edited-export.json').open('xb') as stream:
             stream.write(payloads['edited-export.json'])
