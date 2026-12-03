@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "kind": "ocr-windows-failure-triage",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 47013337693,
+  "job_id": 143936503434,
+  "run_conclusion": "failure",
+  "failed_source": "6fb797caaaa8eff63e63105635f19b3b3c8236cc",
+  "frozen_product_source": "34b68a1ea01348eaab619537da1308158777699b",
+  "original_raw_job_log_blob": "1e264f667377ce6e5da3715817a6cf929f6dfa1a",
+  "source_contracts": {
+    "passed": 1385,
+    "failed": 1,
+    "skipped": 0,
+    "modules": 16,
+    "subtests_passed": 8
+  },
+  "installed_contracts": {
+    "passed": 480,
+    "failed": 0,
+    "skipped": 0,
+    "modules": 12
+  },
+  "native_source_controls": {
+    "status": "PASS",
+    "checks": 28
+  },
+  "native_installed_controls": {
+    "status": "PASS",
+    "checks": 26
+  },
+  "actual_failure": {
+    "node": "tests/packaging/test_ocr_language_detector_inventory.py::test_full_detector_inventory_uses_reviewed_numpy_and_exact_model",
+    "line": 67,
+    "expected": [
+      {
+        "license": {
+          "id": "BSD-3-Clause"
+        }
+      }
+    ],
+    "actual": [
+      {
+        "expression": "BSD-3-Clause"
+      }
+    ],
+    "classification": "Stale exact SBOM representation expectation in test; existing SPDX expression is supported by the same declared CycloneDX 1.5 schema."
+  },
+  "shared_affected_blobs": {
+    "test": "493b03f781146346cc5764731582b11e0c35ecde",
+    "semantic_sbom": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+    "detector_manifest": "8b48a0322aa27d74433345317c417d8b679dfc89"
+  },
+  "builder_comparison": {
+    "failed": "b1d6ece881c2bb6bc3420b8cebfef4aba1c8cbb9",
+    "frozen": "9b5537d73ba4df3ab680e807e3617af7e14adba9",
+    "byte_identical_functions": [
+      "load_runtime_sbom",
+      "validate_runtime_sbom",
+      "validate_selected_sbom"
+    ]
+  },
+  "native_module_blob_comparison": [
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "failed": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "frozen": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_detection.py",
+      "failed": "20893d75c4bd5acf22a7c64017c9c2c56dd42372",
+      "frozen": "20893d75c4bd5acf22a7c64017c9c2c56dd42372",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "failed": "070bf272d67ab87ff7f8ce8c0c1a34c723f208c9",
+      "frozen": "070bf272d67ab87ff7f8ce8c0c1a34c723f208c9",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "failed": "9d2577bd48bd07fd5c8b320ffc289ea1d88882f6",
+      "frozen": "9d2577bd48bd07fd5c8b320ffc289ea1d88882f6",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "failed": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "frozen": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "failed": "5b446c08c4cb5f40fbd73da2714949a07d18c09f",
+      "frozen": "5b446c08c4cb5f40fbd73da2714949a07d18c09f",
+      "same": true
+    }
+  ],
+  "primary_schema": "https://cyclonedx.org/docs/1.5/json/",
+  "candidate": {
+    "receiver": "9ff29c1f945660a59728bbc30bee812c7bd8ed87",
+    "blob": "a19ad23741f8e4c476bee24fdf8430734310f91b",
+    "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+    "additions": 1,
+    "deletions": 1,
+    "other_bytes_unchanged": true,
+    "exact_license_preserved": "BSD-3-Clause"
+  },
+  "corrected_full_module_execution": "NOT_RUN: executor transport disconnected and recovery timed out before any Python process was created.",
+  "release_product_changed": false,
+  "acceptance_limit": "This retains the original overall FAIL. It neither qualifies the frozen installed package nor replaces final run47019807588."
+}

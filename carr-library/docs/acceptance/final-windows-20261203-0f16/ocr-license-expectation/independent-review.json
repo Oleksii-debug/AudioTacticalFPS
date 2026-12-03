@@ -1,0 +1,50 @@
+{
+  "schema": "resonance.ocr-license-expectation.independent-review.v1",
+  "reviewer": "/root/workspace_recovery",
+  "decision": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+    "baseline_blob": "493b03f781146346cc5764731582b11e0c35ecde",
+    "candidate_blob": "a19ad23741f8e4c476bee24fdf8430734310f91b",
+    "receiver_commit_at_review": "9ff29c1f945660a59728bbc30bee812c7bd8ed87"
+  },
+  "verified_delta": {
+    "removed": "assert detector[\"licenses\"] == [{\"license\": {\"id\": \"BSD-3-Clause\"}}]",
+    "added": "assert detector[\"licenses\"] == [{\"expression\": \"BSD-3-Clause\"}]",
+    "reverse_replacement_byte_equals_baseline": true,
+    "exact_license_unchanged": "BSD-3-Clause",
+    "all_other_bytes_and_assertions_unchanged": true
+  },
+  "binding": {
+    "frozen_product_source": "34b68a1ea01348eaab619537da1308158777699b",
+    "frozen_and_receiver_test_blob": "493b03f781146346cc5764731582b11e0c35ecde",
+    "frozen_and_receiver_semantic_sbom_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+    "actual_detector_licenses": [
+      {
+        "expression": "BSD-3-Clause"
+      }
+    ],
+    "actual_detector_license_source": "wheel-metadata:License-Expression",
+    "method": "Independently read the test and semantic SBOM at immutable frozen34b and current receiver9ff29c, then compare the complete candidate bytes."
+  },
+  "evidence_review": {
+    "run_id": 47013337693,
+    "job_id": 143936503434,
+    "original_raw_job_log_blob": "1e264f667377ce6e5da3715817a6cf929f6dfa1a",
+    "author_triage_blob": "e895481dfb39723c38f4c0297ca0a58db49d0a6c",
+    "independently_read_raw_failure": "The five-case affected module reports four passed and one failed at line67 solely because the exact expected license dictionary representation differs.",
+    "primary_schema_url": "https://cyclonedx.org/docs/1.5/json/",
+    "primary_schema_review": "The official CycloneDX1.5 licenses reference explicitly permits a license list or a single SPDX expression. The candidate keeps the same exact license and matches the sealed SBOM representation."
+  },
+  "boundaries": {
+    "corrected_full_five_case_module": "NOT_RUN_ENVIRONMENT_UNAVAILABLE",
+    "reviewer_local_test_execution": "NOT_RUN",
+    "new_ci_runs": "NOT_RUN",
+    "original_workflow_conclusion": "FAIL_RETAINED",
+    "runtime_or_sbom_changes": false,
+    "frozen_release_recut": false,
+    "compiled_receiver_changes": false,
+    "installed_product_acceptance": "NOT_CLAIMED_BY_THIS_SOURCE_REVIEW"
+  }
+}
