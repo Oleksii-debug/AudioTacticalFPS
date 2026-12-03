@@ -1,26 +1,26 @@
-name: RES-09 original failed run evidence only
+name: RES-09 original failed run evidence on slim runner
 
 on:
   push:
-    branches: [res09/opus-failed-evidence-20261203]
+    branches: [res09/opus-failed-evidence-slim-20261203]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: res09-original-opus-evidence-15682644385
+  group: res09-original-opus-evidence-slim-15682644385
   cancel-in-progress: false
 
 jobs:
   read-evidence:
-    runs-on: windows-2025
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     env:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
     steps:
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
+      - name: Record the standard-library evidence reader runtime
+        shell: pwsh
+        run: python3 --version
       - name: Verify the immutable original artifact metadata
         shell: pwsh
         env:
@@ -50,7 +50,7 @@ jobs:
           print(json.dumps(dict(**expected, run_id=47017061630,
                                 source_commit=metadata['workflow_run']['head_sha']), sort_keys=True))
           '@
-          $read | python -I -B -X utf8 -
+          $read | python3 -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Download only that original evidence artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -101,5 +101,5 @@ jobs:
                                 model_conversion='NOT_RUN', model_inference='NOT_RUN',
                                 linguistic_verdict='NOT_GENERATED'), sort_keys=True))
           '@
-          $read | python -I -B -X utf8 -
+          $read | python3 -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
