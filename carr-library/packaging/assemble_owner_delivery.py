@@ -95,7 +95,7 @@ def qualify_standard_setup(prepared, qualification, core, commit, output):
         "   https://aka.ms/vc14/vc_redist.x64.exe та повторіть запуск ResonanceSetup.exe.\n"
         "3. Після встановлення відкрийте Resonance через меню Пуск. Repair Resonance\n"
         "   відновлює програму; Uninstall Resonance видаляє її зі збереженням бібліотек.\n"
-        "4. Для українського інтерфейсу виберіть Settings → Interface language...\n"
+        "4. Для українського інтерфейсу виберіть Options → Interface language...\n"
         "   → Українська. Програма запам’ятає вибір для наступного запуску.\n"
         "5. Для аудіо запустіть SetupLocalAudio.cmd у папці програми app,\n"
         "   підтвердьте завантаження та дочекайтеся активації перевіреного FFmpeg.\n\n"
