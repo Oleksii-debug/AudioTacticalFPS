@@ -209,12 +209,13 @@ class ManagedTranslationTransport:
                 # Independent read handle: seeking the parent's readiness view
                 # must not move the inherited child writer's file offset.
                 ready_path = work / 'ready.jsonl'
+                owner_path = work / 'owner-input'
+                with owner_path.open('xb') as writer:
+                    writer.write((secret + '\n').encode('ascii'))
+                    writer.flush()
+                    os.fsync(writer.fileno())
                 with (ready_path.open('x+b') as output, ready_path.open('rb') as incoming,
-                      tempfile.TemporaryFile(dir=work) as errors,
-                      tempfile.TemporaryFile(dir=work) as owner_input):
-                    owner_input.write((secret + '\n').encode('ascii'))
-                    owner_input.flush()
-                    owner_input.seek(0)
+                      tempfile.TemporaryFile(dir=work) as errors, owner_path.open('rb') as owner_input):
                     process = start_owned_process(command, cwd=work, env=environment,
                                                   stdin_file=owner_input, stdout=output, stderr=errors)
                     def alive():

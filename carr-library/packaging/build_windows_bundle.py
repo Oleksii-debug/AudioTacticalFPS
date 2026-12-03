@@ -755,6 +755,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         raise ValueError("supply both converted translation models and their reviewed evidence")
     translation_setup = None
     translation_snapshot = None
+    translation_review_bytes = None
     if translation_models is not None:
         if python_archive is None:
             raise ValueError("local translation setup requires the bundled Windows Python controller")
@@ -765,6 +766,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             "resonance_translation_setup_build", regular(HERE / "setup_local_translation.py"))
         translation_setup = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(translation_setup)
+        translation_review_bytes = translation_setup._read(HERE / 'translation-quality-review.json')
         translation_snapshot = translation_setup.inspect_qualified_inputs(translation_models, translation_evidence,
             expected_review=HERE / 'translation-quality-review.json')
 
@@ -934,8 +936,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             target / "setup_local_translation.py")
             copied = translation_setup.copy_inputs(
                 translation_models, translation_evidence, target / "opus")
-            if copied != translation_snapshot:
-                raise ValueError("translation inputs changed during bundle assembly")
+            if (copied != translation_snapshot
+                    or translation_setup._read(HERE / 'translation-quality-review.json') != translation_review_bytes):
+                raise ValueError("translation inputs or their source-approved review changed during bundle assembly")
+            copied_admission = translation_setup.inspect_qualified_inputs(
+                target / "opus/models", target / "opus/evidence",
+                expected_review=HERE / "translation-quality-review.json")
+            if (copied_admission != translation_snapshot
+                    or translation_setup._read(target / "opus/evidence/quality-review.json") != translation_review_bytes):
+                raise ValueError("copied translation evidence differs from the exact source-approved review")
             shutil.copyfile(regular(HERE / "SetupLocalTranslation.cmd"),
                             staged / "SetupLocalTranslation.cmd")
             shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP_UK.txt"),

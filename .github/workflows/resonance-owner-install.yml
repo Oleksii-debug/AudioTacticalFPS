@@ -16,7 +16,7 @@ jobs:
   owner-install:
     needs: translation-data
     name: Windows x64 / real owner setup and transferred base
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 90
     defaults:
       run:
@@ -100,31 +100,32 @@ jobs:
           if work.exists() or not (base / 'SetupOnThisPC.cmd').is_file():
               raise RuntimeError('The shipped setup requires its complete base and a new output folder.')
           process = None
-          with tempfile.TemporaryFile(mode='w+b') as incoming, log.open('xb') as outgoing:
-              incoming.write(b'YES\r\n\r\n')
-              incoming.flush()
-              incoming.seek(0)
-              try:
-                  process = JobProcess([str(cmd), '/d', '/c', '.\\SetupOnThisPC.cmd', '--output', str(work)],
-                      cwd=str(base), env=dict(os.environ), stdin_file=incoming,
-                      stdout=outgoing, stderr=outgoing)
-                  deadline = time.monotonic() + 1120
-                  while True:
+          with tempfile.TemporaryDirectory(prefix='resonance-setup-input-') as temporary:
+              input_path = Path(temporary) / 'consent.txt'
+              with input_path.open('xb') as writer:
+                  writer.write(b'YES\r\n\r\n')
+              with input_path.open('rb') as incoming, log.open('xb') as outgoing:
+                  try:
+                      process = JobProcess([str(cmd), '/d', '/c', '.\\SetupOnThisPC.cmd', '--output', str(work)],
+                          cwd=str(base), env=dict(os.environ), stdin_file=incoming,
+                          stdout=outgoing, stderr=outgoing)
+                      deadline = time.monotonic() + 1120
+                      while True:
+                          if os.fstat(outgoing.fileno()).st_size > 16 * 1024 * 1024:
+                              raise RuntimeError('The interactive owner setup exceeded its log allowance.')
+                          remaining = deadline - time.monotonic()
+                          if remaining <= 0:
+                              raise TimeoutError('The interactive owner setup exceeded its execution allowance.')
+                          try:
+                              code = process.wait(timeout=min(1, remaining))
+                              break
+                          except subprocess.TimeoutExpired:
+                              pass
                       if os.fstat(outgoing.fileno()).st_size > 16 * 1024 * 1024:
                           raise RuntimeError('The interactive owner setup exceeded its log allowance.')
-                      remaining = deadline - time.monotonic()
-                      if remaining <= 0:
-                          raise TimeoutError('The interactive owner setup exceeded its execution allowance.')
-                      try:
-                          code = process.wait(timeout=min(1, remaining))
-                          break
-                      except subprocess.TimeoutExpired:
-                          pass
-                  if os.fstat(outgoing.fileno()).st_size > 16 * 1024 * 1024:
-                      raise RuntimeError('The interactive owner setup exceeded its log allowance.')
-              finally:
-                  if process is not None:
-                      process.close()
+                  finally:
+                      if process is not None:
+                          process.close()
           if code:
               raise RuntimeError('SetupOnThisPC.cmd failed; inspect ' + str(log))
           print('Shipped SetupOnThisPC.cmd completed with explicit YES; owned child family closed.')
@@ -279,7 +280,7 @@ jobs:
           $bundle = Join-Path $env:RESONANCE_OWNER_WORK 'bundle'
           $installed = Join-Path $bundle '.venv/Scripts/python.exe'
           $prepared = Get-Content 'owner-install-results/translation-setup.json' -Raw | ConvertFrom-Json
-          $programs = @($installed, $prepared.interpreter)
+          $programs = @($installed, (Join-Path $bundle 'runtime/python.exe'), $prepared.interpreter)
           $profilesBefore = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
           $rules = @()
           try {

@@ -61,28 +61,29 @@ def prepare(bundle, library, report, commit):
     log = report.with_suffix('.log')
     require(not report.exists() and not log.exists(), 'Preserve previous setup evidence.')
     process = None
-    with tempfile.TemporaryFile() as incoming, log.open('xb') as output:
-        incoming.write(b'YES\r\n\r\n')
-        incoming.flush()
-        incoming.seek(0)
-        environment = dict(os.environ)
-        for name in tuple(environment):
-            if name.upper() == 'HIP_PATH' or name.upper().startswith(('PYTHON', 'LD_', 'DYLD_')):
-                environment.pop(name)
-        try:
-            process = start_owned_process([str(command), '/d', '/c', '.\\SetupLocalTranslation.cmd',
-                '--output', str(reviewed.output), '--library', str(library)],
-                cwd=bundle, env=environment, stdin_file=incoming, stdout=output, stderr=output)
-            deadline = time.monotonic() + 1800
-            while process.poll() is None:
-                require(os.fstat(output.fileno()).st_size <= 16 * 1024**2, 'Setup log exceeds its allowance.')
-                if time.monotonic() >= deadline:
-                    raise TimeoutError('Installed translation setup exceeded its execution allowance.')
-                time.sleep(.1)
-            require(process.returncode == 0, 'The shipped translation setup failed; retain its log.')
-        finally:
-            if process is not None:
-                stop_owned_process(process)
+    with tempfile.TemporaryDirectory(prefix='res09-owner-input-') as temporary:
+        input_path = Path(temporary) / 'consent.txt'
+        with input_path.open('xb') as writer:
+            writer.write(b'YES\r\n\r\n')
+        with input_path.open('rb') as incoming, log.open('xb') as output:
+            environment = dict(os.environ)
+            for name in tuple(environment):
+                if name.upper() == 'HIP_PATH' or name.upper().startswith(('PYTHON', 'LD_', 'DYLD_')):
+                    environment.pop(name)
+            try:
+                process = start_owned_process([str(command), '/d', '/c', '.\\SetupLocalTranslation.cmd',
+                    '--output', str(reviewed.output), '--library', str(library)],
+                    cwd=bundle, env=environment, stdin_file=incoming, stdout=output, stderr=output)
+                deadline = time.monotonic() + 1800
+                while process.poll() is None:
+                    require(os.fstat(output.fileno()).st_size <= 16 * 1024**2, 'Setup log exceeds its allowance.')
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError('Installed translation setup exceeded its execution allowance.')
+                    time.sleep(.1)
+                require(process.returncode == 0, 'The shipped translation setup failed; retain its log.')
+            finally:
+                if process is not None:
+                    stop_owned_process(process)
     helper._same_bundle(snapshot)
     registrations = EngineProfileStore(library).snapshot().profiles
     require(len(registrations) == 1, 'The actual CMD did not register exactly one translation runtime.')
