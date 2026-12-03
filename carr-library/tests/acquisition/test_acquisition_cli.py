@@ -93,3 +93,106 @@ def test_cli_preview_outputs_no_raw_payload_or_contact_email(monkeypatch, capsys
         assert private not in text
     assert calls == [('selected', preview.doi, dict(online_allowed=True,
         providers=('crossref',), unpaywall_email='private-contact@example.org'))]
+
+
+
+@pytest.mark.parametrize('arguments', (
+    ['--lookup-isbn', '9780306406157'],
+    ['--lookup-isbn', '9780306406157', '--allow-online-isbn'],
+    ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a', '--workspace', 'b'],
+    ['--lookup-isbn', '9780306406158', '--allow-online-isbn', '--workspace', 'a'],
+    ['--allow-online-isbn'],
+    ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a', '--doi-provider', 'crossref'],
+    ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a', '--save-doi-reference'],
+    ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a',
+     '--isbn-select-doi', '10.5555/match', '--download-source-url', 'https://publisher.example/book.pdf'],
+    ['--lookup-doi', '10.5555/example', '--allow-online-doi', '--workspace', 'a',
+     '--isbn-select-doi', '10.5555/example'],
+    ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a', '--self-test'],
+))
+def test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network(arguments, monkeypatch, capsys):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Invalid ISBN CLI must not open data or contact any provider.')
+    monkeypatch.setattr('carr_library.application.LibraryApp', forbidden)
+    monkeypatch.setattr('carr_library.acquisition.transport.SafeTransport', forbidden)
+    with pytest.raises(SystemExit) as error:
+        main(arguments)
+    assert error.value.code == 2 and 'error:' in capsys.readouterr().err
+
+
+def _isbn_cli_arguments(extra=()):
+    import argparse
+    from carr_library.acquisition.cli import add_arguments, validate_arguments
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--workspace', dest='workspaces', action='append')
+    add_arguments(parser, parser.add_mutually_exclusive_group())
+    args = parser.parse_args(['--lookup-isbn', '0306406152', '--allow-online-isbn',
+                              '--workspace', 'selected', *extra])
+    validate_arguments(parser, args)
+    return args
+
+
+def _isbn_cli_result():
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    raw = json.dumps({'status': 'ok', 'message-type': 'work-list', 'private-marker': 'RAW-NOT-PRINTED',
+        'message': {'total-results': 2, 'items-per-page': 10, 'items': [
+            {'DOI': '10.5555/isbn-a', 'ISBN': ['9780306406157'], 'title': ['Book A']},
+            {'DOI': '10.5555/isbn-b', 'ISBN': ['9780306406157'], 'title': ['Chapter B']}]}}).encode()
+    parsed = parse_crossref_isbn(raw, '0306406152')
+    previews = tuple(AcquisitionPreview(f'PRIVATE-TOKEN-{index}', 'selected', row.doi, row,
+        (row,), row.locations, row.warnings, '2026-11-28T12:00:00Z') for index, row in enumerate(parsed.records))
+    return IsbnSearchPreview(parsed.isbn, parsed.total_results, previews)
+
+
+def test_isbn_cli_readonly_list_uses_no_implicit_doi_lookup_or_raw_payload(capsys):
+    result, calls = _isbn_cli_result(), []
+    class App:
+        def lookup_isbn(self, *args, **kwargs):
+            calls.append((args, kwargs))
+            return result
+        def lookup_doi(self, *args, **kwargs):
+            raise AssertionError('ISBN results cannot trigger an automatic second lookup.')
+        def save_doi_reference(self, *args, **kwargs):
+            raise AssertionError('An unselected list cannot create references.')
+    assert run(App(), _isbn_cli_arguments()) == 0
+    raw = capsys.readouterr().out
+    output = json.loads(raw)['isbn_search']
+    assert output['isbn'] == '9780306406157' and output['returned_results'] == 2
+    assert output['total_results_reported'] == 2 and output['provider'] == 'crossref'
+    assert 'not a complete book database' in output['coverage']
+    assert [row['doi'] for row in output['previews']] == ['10.5555/isbn-a', '10.5555/isbn-b']
+    assert calls == [(('selected', '0306406152'), {'online_allowed': True})]
+    assert all(value not in raw for value in ('raw_json', 'RAW-NOT-PRINTED', 'PRIVATE-TOKEN'))
+
+
+def test_isbn_cli_saves_only_the_explicit_exact_current_result(capsys):
+    from dataclasses import dataclass
+    result, saved = _isbn_cli_result(), []
+    @dataclass(frozen=True)
+    class Saved:
+        id: str
+        doi: str
+    class App:
+        def lookup_isbn(self, *args, **kwargs):
+            return result
+        def save_doi_reference(self, workspace, preview):
+            assert workspace == 'selected' and preview is result.previews[1]
+            saved.append(preview)
+            return Saved('stored-reference', preview.doi)
+    args = _isbn_cli_arguments(('--isbn-select-doi', 'https://doi.org/10.5555/ISBN-B', '--save-doi-reference'))
+    assert run(App(), args) == 0 and saved == [result.previews[1]]
+    output = json.loads(capsys.readouterr().out)
+    assert output['reference']['doi'] == output['preview']['doi'] == '10.5555/isbn-b'
+
+
+def test_isbn_cli_missing_selected_doi_refuses_without_saving_or_substituting_first_result(capsys):
+    result = _isbn_cli_result()
+    class App:
+        def lookup_isbn(self, *args, **kwargs): return result
+        def save_doi_reference(self, *args, **kwargs):
+            raise AssertionError('No substitute first result may be saved.')
+    args = _isbn_cli_arguments(('--isbn-select-doi', '10.5555/not-returned', '--save-doi-reference'))
+    with pytest.raises(ValueError, match='fresh ISBN result'):
+        run(App(), args)
+    assert capsys.readouterr().out == ''

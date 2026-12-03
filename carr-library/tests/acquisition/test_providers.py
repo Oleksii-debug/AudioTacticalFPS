@@ -406,3 +406,130 @@ def test_normal_rtl_unicode_names_remain_unchanged():
     name = 'أحمد محمود'
     result = parse_crossref(encoded(crossref(author=[{'name': name}])), DOI)
     assert result.authors == (name,)
+
+
+
+def _isbn_page(*records, total=None):
+    return {'status': 'ok', 'message-type': 'work-list', 'message': {
+        'total-results': len(records) if total is None else total,
+        'items-per-page': 10, 'items': list(records)}}
+
+
+@pytest.mark.parametrize('selected', (
+    'ISBN-10: 0-306-40615-2', '978-0-306-40615-7', ' 9780306406157 ', '0306406152'))
+def test_isbn_lookup_uses_the_existing_checksum_and_equivalence_key(selected):
+    from carr_library.acquisition.models import normalize_lookup_isbn
+    from carr_library.acquisition.providers import isbn_request
+    assert normalize_lookup_isbn(selected) == '9780306406157'
+    query = isbn_request(selected)
+    assert query.provider == 'crossref' and query.endpoint == 'https://api.crossref.org/works'
+    assert query.query == (('filter', 'isbn:9780306406157'), ('rows', '10'))
+
+
+def test_isbn_work_list_keeps_each_real_doi_and_exact_raw_response_without_book_or_rights_inference():
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    first = crossref(ISBN=['0-306-40615-2'], type='book', title=['Entire deposited book'])['message']
+    second = crossref(DOI='10.1234/chapter', ISBN=['9780306406157'], type='book-chapter',
+        title=['Deposited chapter'], link=[{'URL': 'https://publisher.example/chapter.pdf',
+            'content-type': 'application/pdf'}])['message']
+    raw = b'\n' + encoded(_isbn_page(first, second)) + b'\n'
+    result = parse_crossref_isbn(raw, 'ISBN 0306406152')
+    assert result.isbn == '9780306406157' and result.total_results == 2
+    assert [row.doi for row in result.records] == [DOI, '10.1234/chapter']
+    assert [row.title for row in result.records] == ['Entire deposited book', 'Deposited chapter']
+    assert result.records[0].item_type == 'book' and result.records[1].item_type == 'other'
+    for row in result.records:
+        assert row.raw_json is raw and row.raw_sha256 == sha256(raw).hexdigest()
+        assert row.source_url == 'https://api.crossref.org/works?filter=isbn%3A9780306406157&rows=10'
+    link, = result.records[1].locations
+    assert link.license == '' and link.reported_open_access is None
+    assert result.records[1].authors == ('Олексій Тест', '東京研究会')
+
+
+def test_isbn_empty_and_bounded_first_page_do_not_claim_an_exhaustive_book_database():
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    empty = parse_crossref_isbn(encoded(_isbn_page()), '9780306406157')
+    assert empty.records == () and empty.total_results == 0
+    items = [crossref(DOI=f'10.1234/chapter-{index}', ISBN=['9780306406157'])['message']
+             for index in range(10)]
+    result = parse_crossref_isbn(encoded(_isbn_page(*items, total=500)), '9780306406157')
+    assert len(result.records) == 10 and result.total_results == 500
+    assert len({row.doi for row in result.records}) == 10
+
+
+@pytest.mark.parametrize('alter', (
+    'wrong-type', 'boolean-count', 'negative-count', 'missing-items', 'partial-page',
+    'excess-items', 'duplicate-doi', 'missing-doi', 'invalid-doi', 'wrong-isbn',
+    'missing-isbn', 'bad-checksum', 'boolean-page-size', 'changed-page-size', 'not-ok'))
+def test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity(alter):
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    record = crossref(ISBN=['9780306406157'])['message']
+    value = _isbn_page(record)
+    message = value['message']
+    if alter == 'wrong-type': value['message-type'] = 'work'
+    elif alter == 'boolean-count': message['total-results'] = True
+    elif alter == 'negative-count': message['total-results'] = -1
+    elif alter == 'missing-items': del message['items']
+    elif alter == 'partial-page': message['total-results'] = 2
+    elif alter == 'excess-items':
+        message['items'] = [record] * 11
+        message['total-results'] = 11
+    elif alter == 'duplicate-doi':
+        message['items'] = [record, dict(record)]
+        message['total-results'] = 2
+    elif alter == 'missing-doi': del record['DOI']
+    elif alter == 'invalid-doi': record['DOI'] = 'invented-book-identifier'
+    elif alter == 'wrong-isbn': record['ISBN'] = ['9781861972712']
+    elif alter == 'missing-isbn': del record['ISBN']
+    elif alter == 'bad-checksum': record['ISBN'] = ['9780306406158']
+    elif alter == 'boolean-page-size': message['items-per-page'] = True
+    elif alter == 'changed-page-size': message['items-per-page'] = 1000
+    else: value['status'] = 'failed'
+    with pytest.raises((ValueError, TypeError)):
+        parse_crossref_isbn(encoded(value), '9780306406157')
+
+
+@pytest.mark.parametrize('query', (
+    (('filter', 'isbn:9780306406157'), ('rows', '11')),
+    (('filter', 'isbn:9780306406157,has-full-text:true'), ('rows', '10')),
+    (('filter', 'isbn:9780306406158'), ('rows', '10')),
+    (('filter', 'isbn:0306406152'), ('rows', '10')),
+    (('rows', '10'),),
+    (('filter', 'isbn:9780306406157'), ('rows', '10'), ('cursor', '*')),
+    (('filter', 'isbn:9780306406157'), ('rows', '10'), ('query', 'private text')),
+    (('filter', 'isbn:9780306406157'), ('rows', '10'), ('filter', 'isbn:9781861972712')),
+))
+def test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter(query):
+    with pytest.raises(ValueError):
+        ProviderRequest('crossref', 'https://api.crossref.org/works', query)
+
+
+def test_isbn_cancellation_during_actual_second_record_keeps_no_partial_result(monkeypatch):
+    from threading import Event
+    from carr_library.acquisition import providers
+    stop, observed = Event(), []
+    actual = providers._crossref_record
+    def record(*args, **kwargs):
+        result = actual(*args, **kwargs)
+        observed.append(result.doi)
+        stop.set()
+        return result
+    monkeypatch.setattr(providers, '_crossref_record', record)
+    raw = encoded(_isbn_page(
+        crossref(ISBN=['9780306406157'])['message'],
+        crossref(DOI='10.1234/second', ISBN=['9780306406157'])['message']))
+    with pytest.raises(InterruptedError):
+        providers.parse_crossref_isbn(raw, '9780306406157', cancelled=stop.is_set)
+    assert observed == [DOI]
+
+
+@pytest.mark.parametrize('permission', (False, None, 1, 'true'))
+def test_isbn_lookup_denial_precedes_the_transport(permission):
+    from carr_library.acquisition.providers import lookup_isbn
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append(args)
+        raise AssertionError('No request without exact boolean consent.')
+    with pytest.raises(PermissionError):
+        lookup_isbn('9780306406157', transport=forbidden, consent=permission)
+    assert calls == []

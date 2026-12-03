@@ -17,9 +17,9 @@ import re
 from urllib.parse import quote, urlencode
 
 from ..research.academic_library import normalize_isbn
-from .models import (AccessLocation, MetadataPreview, ProviderConfig,
+from .models import (AccessLocation, MetadataPreview, IsbnMetadataResult, ProviderConfig,
     ProviderRequest, MAX_RESPONSE_BYTES, MAX_TEXT, MAX_ABSTRACT, MAX_AUTHORS,
-    MAX_LOCATIONS, normalize_doi, safe_source_url, text_value)
+    MAX_LOCATIONS, MAX_ISBN_RESULTS, normalize_doi, normalize_lookup_isbn, safe_source_url, text_value)
 
 
 EUROPE_PMC_PAGE_SIZE = 25
@@ -181,6 +181,10 @@ def parse_crossref(raw, doi, *, cancelled=lambda: False):
     if envelope.get('status') != 'ok' or envelope.get('message-type') != 'work':
         raise ValueError('Crossref did not return a successful single-work response.')
     record = _object(envelope.get('message'), 'Crossref work')
+    return _crossref_record(record, doi, raw, cancelled=cancelled)
+
+
+def _crossref_record(record, doi, raw, *, cancelled, source_url=None):
     _exact_doi(record.get('DOI'), doi)
     warnings, authors, locations, isbns = [], [], [], []
     for author in _list(record.get('author'), 'authors', MAX_AUTHORS):
@@ -228,7 +232,7 @@ def parse_crossref(raw, doi, *, cancelled=lambda: False):
         pages=_text(record.get('page'), 'Publication pages'), isbn=tuple(isbns),
         abstract=_text(record.get('abstract'), 'Abstract', MAX_ABSTRACT, multiline=True),
         language=_text(record.get('language'), 'Language'),
-        source_url='https://api.crossref.org/works/' + quote(doi, safe=''))
+        source_url=source_url or 'https://api.crossref.org/works/' + quote(doi, safe=''))
 
 
 def parse_unpaywall(raw, doi, *, cancelled=lambda: False):
@@ -404,3 +408,57 @@ def lookup_doi(provider, doi, *, transport, consent=False, config=None,
     parser = {'crossref': parse_crossref, 'unpaywall': parse_unpaywall,
               'europe_pmc': parse_europe_pmc}[provider]
     return parser(raw, doi, cancelled=cancelled)
+
+
+def isbn_request(isbn):
+    """One explicit first page; no fuzzy search, cursor or automatic follow-up."""
+    isbn = normalize_lookup_isbn(isbn)
+    return ProviderRequest('crossref', 'https://api.crossref.org/works',
+        (('filter', 'isbn:' + isbn), ('rows', str(MAX_ISBN_RESULTS))))
+
+
+def parse_crossref_isbn(raw, isbn, *, cancelled=lambda: False):
+    """Require an exact deposited ISBN match and a real DOI for every result."""
+    isbn = normalize_lookup_isbn(isbn)
+    envelope = _json(raw, cancelled)
+    if envelope.get('status') != 'ok' or envelope.get('message-type') != 'work-list':
+        raise ValueError('Crossref did not return a successful ISBN work-list response.')
+    message = _object(envelope.get('message'), 'Crossref ISBN result')
+    total = message.get('total-results')
+    if type(total) is not int or not 0 <= total <= 2**63 - 1:
+        raise ValueError('Crossref returned an invalid ISBN result count.')
+    if type(message.get('items')) is not list:
+        raise ValueError('Crossref omitted its ISBN result list.')
+    items = _list(message['items'], 'Crossref ISBN works', MAX_ISBN_RESULTS)
+    if len(items) != min(MAX_ISBN_RESULTS, total):
+        raise ValueError('Crossref returned an incomplete or oversized first ISBN result page.')
+    if 'items-per-page' in message and (
+            type(message['items-per-page']) is not int or message['items-per-page'] != MAX_ISBN_RESULTS):
+        raise ValueError('Crossref changed the requested ISBN result limit.')
+    request = isbn_request(isbn)
+    source_url = request.endpoint + '?' + urlencode(request.query)
+    records, seen = [], set()
+    for item in items:
+        _cancel(cancelled)
+        item = _object(item, 'Crossref ISBN work')
+        doi = normalize_doi(item.get('DOI'))
+        if doi in seen:
+            raise ValueError('Crossref returned a duplicate DOI in the ISBN result page.')
+        record = _crossref_record(item, doi, raw, cancelled=cancelled, source_url=source_url)
+        if isbn not in tuple(normalize_lookup_isbn(value) for value in record.isbn):
+            raise ValueError('Crossref returned a work without the exact requested ISBN.')
+        seen.add(doi)
+        records.append(record)
+    _cancel(cancelled)
+    return IsbnMetadataResult(isbn, total, tuple(records))
+
+
+def lookup_isbn(isbn, *, transport, consent=False, cancelled=lambda: False):
+    """Use the existing scoped transport only after explicit public ISBN consent."""
+    if consent is not True:
+        raise PermissionError('Online ISBN lookup requires explicit consent for this request.')
+    _cancel(cancelled)
+    request = isbn_request(isbn)
+    raw = transport(request, cancelled=cancelled)
+    _cancel(cancelled)
+    return parse_crossref_isbn(raw, isbn, cancelled=cancelled)

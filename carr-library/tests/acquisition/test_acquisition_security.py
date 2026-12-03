@@ -634,3 +634,55 @@ def test_completion_marker_cannot_publish_mutable_staging_aliases(tmp_path, monk
     assert receipt['source_url'] == source
     assert not app.browse(workspace)
     assert list(tmp_path.glob('.carr-acquire-*')) == []
+
+
+
+def _isbn_response():
+    return json.dumps({'status': 'ok', 'message-type': 'work-list',
+        'message': {'total-results': 1, 'items-per-page': 10,
+                    'items': [{'DOI': '10.5555/isbn-record', 'title': ['Deposited book'],
+                               'ISBN': ['9780306406157']}]}}).encode('utf-8')
+
+
+def test_isbn_uses_the_actual_scoped_dns_http_boundary_and_one_fixed_query():
+    from carr_library.acquisition.providers import lookup_isbn
+    response = Response(_isbn_response(), piece_size=17)
+    boundary = Boundary(response)
+    result = lookup_isbn('0306406152', transport=boundary.transport(consent(timeout=60.0)), consent=True)
+    assert result.records[0].doi == '10.5555/isbn-record'
+    assert boundary.resolutions == [(HOST, 443, socket.SOCK_STREAM)]
+    url, remaining, addresses = boundary.opens[0]
+    assert url == 'https://api.crossref.org/works?filter=isbn%3A9780306406157&rows=10'
+    assert 0 < remaining <= 60 and addresses == (PUBLIC,)
+    assert response.closed and all(0 < size <= 65536 for size in response.read_sizes)
+    assert len(boundary.opens) == 1
+
+
+def test_isbn_still_requires_the_exact_crossref_host_before_any_socket_boundary():
+    from carr_library.acquisition.providers import lookup_isbn
+    boundary = Boundary()
+    wrong = NetworkConsent(True, 'metadata', ('api.unpaywall.org',))
+    with pytest.raises(DENIED):
+        lookup_isbn('9780306406157', transport=boundary.transport(wrong), consent=True)
+    assert boundary.resolutions == boundary.opens == []
+
+
+def test_isbn_redirect_cannot_follow_an_unapproved_metadata_or_download_host():
+    from carr_library.acquisition.providers import lookup_isbn
+    response = Response(status=302, headers={'Location': 'https://publisher.example/metadata'})
+    boundary = Boundary(response)
+    with pytest.raises(DENIED):
+        lookup_isbn('9780306406157', transport=boundary.transport(), consent=True)
+    assert len(boundary.opens) == 1 and response.closed
+    assert all(row[0] == HOST for row in boundary.resolutions)
+
+
+def test_isbn_real_response_cancellation_closes_the_boundary_without_followup():
+    from threading import Event
+    from carr_library.acquisition.providers import lookup_isbn
+    stop = Event()
+    response = Response(_isbn_response(), on_read=stop.set, piece_size=17)
+    boundary = Boundary(response)
+    with pytest.raises(InterruptedError):
+        lookup_isbn('9780306406157', transport=boundary.transport(), consent=True, cancelled=stop.is_set)
+    assert response.closed and len(boundary.opens) == 1

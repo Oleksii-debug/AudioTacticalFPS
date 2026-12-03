@@ -468,3 +468,148 @@ def test_post_completion_flush_failure_keeps_the_verified_download(sample, tmp_p
     assert receipt['sha256'] == sha256(transfers.pdf).hexdigest()
     assert not (target / '.acquisition-incomplete').exists()
     assert not app.browse(workspace) and references(app, workspace) == ()
+
+
+
+def _isbn_records(count=2, *, padding=''):
+    records = [json.loads(crossref(DOI=f'10.5555/isbn-{index}', ISBN=['9780306406157'],
+        title=[f'Deposited chapter {index}'], type='book-chapter',
+        link=[{'URL': SOURCE, 'content-type': 'application/pdf'}]))['message']
+        for index in range(count)]
+    return json.dumps({'status': 'ok', 'message-type': 'work-list', 'padding': padding,
+        'message': {'total-results': count, 'items-per-page': 10, 'items': records}}).encode('utf-8')
+
+
+def test_isbn_lookup_is_explicit_and_selected_reference_uses_current_doi_authority(sample):
+    app, workspace, transfers = sample
+    app.add_text(workspace, 'PRIVATE TITLE', 'PRIVATE SOURCE MUST NOT BE TRANSMITTED')
+    transfers.payloads['crossref'] = _isbn_records()
+    with pytest.raises(PermissionError):
+        app.lookup_isbn(workspace, '9780306406157')
+    assert transfers.requests == transfers.permissions == []
+    result = app.lookup_isbn(workspace, 'ISBN-10: 0-306-40615-2', online_allowed=True)
+    assert result.isbn == '9780306406157' and result.total_results == 2 and len(result.previews) == 2
+    assert 'chapters' in result.coverage and 'not a complete book database' in result.coverage
+    assert len(transfers.requests) == 1 and transfers.requests[0].query == (
+        ('filter', 'isbn:9780306406157'), ('rows', '10'))
+    assert 'PRIVATE' not in repr(transfers.requests)
+    assert references(app, workspace) == ()
+    selected = result.previews[1]
+    saved = app.save_doi_reference(workspace, selected)
+    assert saved.doi == selected.doi == '10.5555/isbn-1'
+    assert saved.title == 'Deposited chapter 1' and saved.isbn == '9780306406157'
+    assert app.save_doi_reference(workspace, selected) == saved
+    other = app.save_doi_reference(workspace, result.previews[0])
+    assert other.id != saved.id and len(references(app, workspace)) == 2
+    assert 'filter=isbn%3A9780306406157' in saved.notes
+    assert sha256(transfers.payloads['crossref']).hexdigest() in saved.notes
+    assert transfers.downloads == []
+    assert transfers.permissions[0].timeout == 60.0
+    assert transfers.permissions[0].approved_hosts == ('api.crossref.org',)
+
+
+def test_isbn_chapter_and_book_previews_keep_forged_other_workspace_and_rights_refusals(sample, tmp_path):
+    app, workspace, transfers = sample
+    transfers.payloads['crossref'] = _isbn_records()
+    result = app.lookup_isbn(workspace, '9780306406157', online_allowed=True)
+    selected = result.previews[0]
+    other = app.create_workspace('Other ISBN scope')
+    for scope, preview in ((other, selected),
+            (workspace, replace(selected, doi='10.5555/forged')),
+            (workspace, replace(selected, metadata=replace(selected.metadata, title='Forged')))):
+        with pytest.raises(ValueError):
+            app.save_doi_reference(scope, preview)
+    with pytest.raises(ValueError, match='open-access'):
+        app.acquire_doi_source(workspace, selected, 0, tmp_path / 'not-created',
+            online_allowed=True, rights_confirmed=True)
+    assert transfers.downloads == [] and not (tmp_path / 'not-created').exists()
+    assert references(app, workspace) == references(app, other) == ()
+    app.archive_workspace(workspace)
+    with pytest.raises(ValueError, match='archived'):
+        app.save_doi_reference(workspace, selected)
+
+
+def test_all_ten_large_raw_isbn_previews_remain_live_within_the_existing_token_byte_budget(sample):
+    app, workspace, transfers = sample
+    transfers.payloads['crossref'] = _isbn_records(10, padding='p' * (1900 * 1024))
+    assert len(transfers.payloads['crossref']) < 2 * 1024 * 1024
+    result = app.lookup_isbn(workspace, '9780306406157', online_allowed=True)
+    assert len(result.previews) == 10
+    saved = [app.save_doi_reference(workspace, preview) for preview in result.previews]
+    assert len({row.doi for row in saved}) == len(references(app, workspace)) == 10
+    assert all(preview.metadata.raw_json is transfers.payloads['crossref'] for preview in result.previews)
+    assert all(not preview.cached for preview in result.previews)
+    assert len(transfers.requests) == 1 and transfers.downloads == []
+
+
+def test_isbn_cancelled_or_mismatching_response_cannot_register_a_partial_preview(sample, monkeypatch):
+    from threading import Event
+    from carr_library.acquisition import providers
+    app, workspace, transfers = sample
+    baseline = lookup(app, workspace)
+    service = app._acquisition_service
+    before = dict(service._previews)
+    transfers.payloads['crossref'] = _isbn_records()
+    stop = Event()
+    actual = providers._crossref_record
+    def after_first(*args, **kwargs):
+        value = actual(*args, **kwargs)
+        stop.set()
+        return value
+    with monkeypatch.context() as patch:
+        patch.setattr(providers, '_crossref_record', after_first)
+        with pytest.raises(InterruptedError):
+            app.lookup_isbn(workspace, '9780306406157', online_allowed=True, cancelled=stop.is_set)
+    assert service._previews == before and references(app, workspace) == ()
+    changed = json.loads(_isbn_records())
+    changed['message']['items'][1]['ISBN'] = ['9781861972712']
+    transfers.payloads['crossref'] = json.dumps(changed).encode()
+    with pytest.raises(ValueError, match='exact requested ISBN'):
+        app.lookup_isbn(workspace, '9780306406157', online_allowed=True)
+    assert service._previews == before
+    assert app.save_doi_reference(workspace, baseline).doi == DOI
+
+
+def test_isbn_and_doi_share_the_existing_single_lookup_owner(sample):
+    app, workspace, transfers = sample
+    lock = app._acquisition_service._lookup_lock
+    assert lock.acquire(blocking=False)
+    try:
+        with pytest.raises(ValueError, match='already running'):
+            app.lookup_isbn(workspace, '9780306406157', online_allowed=True)
+        with pytest.raises(ValueError, match='already running'):
+            app.lookup_doi(workspace, DOI, online_allowed=True)
+        assert transfers.requests == transfers.permissions == []
+    finally:
+        lock.release()
+
+
+@pytest.mark.parametrize('stop_kind', ('cancel', 'archive'))
+def test_isbn_preview_inventory_is_atomic_when_permission_changes_at_publication(
+        sample, monkeypatch, stop_kind):
+    from threading import Event
+    from carr_library.acquisition import service as acquisition_service
+    app, workspace, transfers = sample
+    lookup(app, workspace)
+    service = app._acquisition_service
+    before = dict(service._previews)
+    transfers.payloads['crossref'] = _isbn_records()
+    stopped, triggered = Event(), []
+    original_size = acquisition_service._preview_bytes
+
+    def change_during_budget(preview):
+        if not triggered and preview.doi.startswith('10.5555/isbn-'):
+            triggered.append(preview.doi)
+            if stop_kind == 'cancel':
+                stopped.set()
+            else:
+                app.archive_workspace(workspace)
+        return original_size(preview)
+
+    monkeypatch.setattr(acquisition_service, '_preview_bytes', change_during_budget)
+    expected = InterruptedError if stop_kind == 'cancel' else ValueError
+    with pytest.raises(expected, match='cancelled|archived'):
+        app.lookup_isbn(workspace, '9780306406157', online_allowed=True,
+                        cancelled=stopped.is_set)
+    assert triggered and service._previews == before
+    assert len(transfers.requests) == 2 and transfers.downloads == []
