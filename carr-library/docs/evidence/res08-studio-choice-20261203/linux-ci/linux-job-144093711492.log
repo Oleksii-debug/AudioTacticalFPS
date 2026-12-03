@@ -1,0 +1,1351 @@
+﻿2026-12-03T10:03:35.8863360Z Current runner version: '2.338.2'
+2026-12-03T10:03:35.8889829Z ##[group]Runner Image Provisioner
+2026-12-03T10:03:35.8890897Z Hosted Compute Agent
+2026-12-03T10:03:35.8891559Z Version: 20261111.635
+2026-12-03T10:03:35.8892225Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T10:03:35.8892996Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T10:03:35.8893803Z Worker ID: {ff5e2ef8-1b28-4fc3-b2ab-a56fd9decc2e}
+2026-12-03T10:03:35.8894543Z Region: westus3
+2026-12-03T10:03:35.8895080Z Cloud: Azure
+2026-12-03T10:03:35.8895691Z ##[endgroup]
+2026-12-03T10:03:35.8897265Z ##[group]Operating System
+2026-12-03T10:03:35.8897991Z Ubuntu
+2026-12-03T10:03:35.8898535Z 24.04.5
+2026-12-03T10:03:35.8899043Z LTS
+2026-12-03T10:03:35.8899628Z ##[endgroup]
+2026-12-03T10:03:35.8900627Z ##[group]Runner Image
+2026-12-03T10:03:35.8901317Z Image: ubuntu-24.04
+2026-12-03T10:03:35.8902004Z Version: 20261129.29.1
+2026-12-03T10:03:35.8903334Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T10:03:35.8904961Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T10:03:35.8905982Z ##[endgroup]
+2026-12-03T10:03:35.8907139Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T10:03:35.8909399Z Contents: read
+2026-12-03T10:03:35.8910382Z Metadata: read
+2026-12-03T10:03:35.8911030Z ##[endgroup]
+2026-12-03T10:03:35.8913284Z Secret source: Actions
+2026-12-03T10:03:35.8914224Z Cache mode: write
+2026-12-03T10:03:35.8915390Z Prepare workflow directory
+2026-12-03T10:03:35.9349672Z Prepare all required actions
+2026-12-03T10:03:35.9422462Z Getting action download info
+2026-12-03T10:03:36.3846998Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T10:03:36.5114850Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T10:03:36.5908231Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T10:03:36.8020655Z Complete job name: ubuntu-24.04 / paired source regression
+2026-12-03T10:03:36.8905340Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T10:03:36.8906248Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T10:03:36.8959188Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:03:36.8960453Z env:
+2026-12-03T10:03:36.8960935Z   PYTHONUTF8: 1
+2026-12-03T10:03:36.8961438Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:03:36.8962036Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:03:36.8962658Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:03:36.8963325Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:03:36.8963951Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:03:36.8964496Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:03:36.8965107Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:36.8965700Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:36.8966283Z   DO_NOT_TRACK: 1
+2026-12-03T10:03:36.8966789Z   OMP_NUM_THREADS: 1
+2026-12-03T10:03:36.8967327Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:03:36.8967875Z ##[endgroup]
+2026-12-03T10:03:36.9476268Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T10:03:36.9477124Z with:
+2026-12-03T10:03:36.9477630Z   ref: 231eea844da56e7be38753b9ac85619b6ecad019
+2026-12-03T10:03:36.9478271Z   path: verification
+2026-12-03T10:03:36.9478762Z   fetch-depth: 1
+2026-12-03T10:03:36.9479261Z   persist-credentials: false
+2026-12-03T10:03:36.9480413Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:36.9484806Z   token: ***
+2026-12-03T10:03:36.9485291Z   ssh-strict: true
+2026-12-03T10:03:36.9485806Z   ssh-user: git
+2026-12-03T10:03:36.9486278Z   clean: true
+2026-12-03T10:03:36.9486764Z   sparse-checkout-cone-mode: true
+2026-12-03T10:03:36.9487333Z   fetch-tags: false
+2026-12-03T10:03:36.9487816Z   show-progress: true
+2026-12-03T10:03:36.9488308Z   lfs: false
+2026-12-03T10:03:36.9489066Z   submodules: false
+2026-12-03T10:03:36.9489561Z   set-safe-directory: true
+2026-12-03T10:03:36.9490433Z   allow-unsafe-pr-checkout: false
+2026-12-03T10:03:36.9491053Z env:
+2026-12-03T10:03:36.9491486Z   PYTHONUTF8: 1
+2026-12-03T10:03:36.9491962Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:03:36.9492484Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:03:36.9493035Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:03:36.9493642Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:03:36.9494207Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:03:36.9494697Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:03:36.9495238Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:36.9495777Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:36.9568623Z   DO_NOT_TRACK: 1
+2026-12-03T10:03:36.9569314Z   OMP_NUM_THREADS: 1
+2026-12-03T10:03:36.9569973Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:03:36.9570704Z ##[endgroup]
+2026-12-03T10:03:37.2462218Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:37.2465392Z ##[group]Getting Git version info
+2026-12-03T10:03:37.2467118Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification'
+2026-12-03T10:03:37.2469285Z [command]/usr/bin/git version
+2026-12-03T10:03:37.2471168Z git version 2.56.1
+2026-12-03T10:03:37.2490841Z ##[endgroup]
+2026-12-03T10:03:37.2505360Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/322b70c8-e662-4f64-a8ce-fa9b40266e24/.gitconfig'
+2026-12-03T10:03:37.2517735Z Temporarily overriding HOME='/home/runner/work/_temp/322b70c8-e662-4f64-a8ce-fa9b40266e24' before making global git config changes
+2026-12-03T10:03:37.2520657Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:03:37.2523743Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification
+2026-12-03T10:03:37.2566536Z ##[group]Determining repository object format
+2026-12-03T10:03:37.2568942Z ##[endgroup]
+2026-12-03T10:03:37.2581774Z ##[group]Initializing the repository
+2026-12-03T10:03:37.2583870Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification
+2026-12-03T10:03:37.2700766Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T10:03:37.2702582Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T10:03:37.2704661Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T10:03:37.2705978Z hint: call:
+2026-12-03T10:03:37.2706798Z hint:
+2026-12-03T10:03:37.2707677Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T10:03:37.2708747Z hint:
+2026-12-03T10:03:37.2709770Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T10:03:37.2712719Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T10:03:37.2714160Z hint:
+2026-12-03T10:03:37.2714950Z hint: 	git branch -m <name>
+2026-12-03T10:03:37.2715844Z hint:
+2026-12-03T10:03:37.2717020Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T10:03:37.2719662Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git/
+2026-12-03T10:03:37.2727524Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:37.2793970Z ##[endgroup]
+2026-12-03T10:03:37.2795721Z ##[group]Disabling automatic garbage collection
+2026-12-03T10:03:37.2800136Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T10:03:37.2856052Z ##[endgroup]
+2026-12-03T10:03:37.2858353Z ##[group]Setting up auth
+2026-12-03T10:03:37.2859665Z Removing SSH command configuration
+2026-12-03T10:03:37.2861634Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:03:37.2919823Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:03:37.3376697Z Removing HTTP extra header
+2026-12-03T10:03:37.3384592Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:03:37.3443053Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:03:37.3713638Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:03:37.3718980Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:03:37.3770402Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:03:37.4025924Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T10:03:37.4082991Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path /home/runner/work/_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:37.4131586Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:37.4179334Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/verification/.git.path /github/runner_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:37.4227683Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/verification/.git/worktrees/*.path /github/runner_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:37.4271119Z ##[endgroup]
+2026-12-03T10:03:37.4271967Z ##[group]Fetching the repository
+2026-12-03T10:03:37.4281408Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 231eea844da56e7be38753b9ac85619b6ecad019
+2026-12-03T10:03:39.5937298Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:39.5944121Z  * branch            231eea844da56e7be38753b9ac85619b6ecad019 -> FETCH_HEAD
+2026-12-03T10:03:39.5951131Z [command]/usr/bin/git rev-parse --verify --quiet 231eea844da56e7be38753b9ac85619b6ecad019^{object}
+2026-12-03T10:03:39.5999059Z 231eea844da56e7be38753b9ac85619b6ecad019
+2026-12-03T10:03:39.6004968Z ##[endgroup]
+2026-12-03T10:03:39.6005861Z ##[group]Determining the checkout info
+2026-12-03T10:03:39.6006762Z ##[endgroup]
+2026-12-03T10:03:39.6011454Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T10:03:39.6088314Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T10:03:39.6135045Z ##[group]Checking out the ref
+2026-12-03T10:03:39.6139537Z [command]/usr/bin/git checkout --progress --force 231eea844da56e7be38753b9ac85619b6ecad019
+2026-12-03T10:03:39.9185831Z Note: switching to '231eea844da56e7be38753b9ac85619b6ecad019'.
+2026-12-03T10:03:39.9186526Z 
+2026-12-03T10:03:39.9187452Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T10:03:39.9188406Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T10:03:39.9189295Z state without impacting any branches by switching back to a branch.
+2026-12-03T10:03:39.9189807Z 
+2026-12-03T10:03:39.9190410Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T10:03:39.9191217Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T10:03:39.9191691Z 
+2026-12-03T10:03:39.9191900Z   git switch -c <new-branch-name>
+2026-12-03T10:03:39.9192125Z 
+2026-12-03T10:03:39.9192259Z Or undo this operation with:
+2026-12-03T10:03:39.9192437Z 
+2026-12-03T10:03:39.9192532Z   git switch -
+2026-12-03T10:03:39.9192690Z 
+2026-12-03T10:03:39.9192913Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T10:03:39.9193456Z 
+2026-12-03T10:03:39.9193715Z HEAD is now at 231eea8 Select UTF-8 explicitly in isolated Studio source verification
+2026-12-03T10:03:39.9214823Z ##[endgroup]
+2026-12-03T10:03:39.9278239Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T10:03:39.9320812Z 231eea844da56e7be38753b9ac85619b6ecad019
+2026-12-03T10:03:39.9330596Z ##[group]Removing auth
+2026-12-03T10:03:39.9330953Z Removing SSH command configuration
+2026-12-03T10:03:39.9336828Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:03:39.9388227Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:03:39.9655486Z Removing HTTP extra header
+2026-12-03T10:03:39.9656156Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:03:39.9705182Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:03:39.9962257Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:03:39.9966571Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:03:40.0009446Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path
+2026-12-03T10:03:40.0011391Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path
+2026-12-03T10:03:40.0012590Z includeif.gitdir:/github/workspace/verification/.git.path
+2026-12-03T10:03:40.0013455Z includeif.gitdir:/github/workspace/verification/.git/worktrees/*.path
+2026-12-03T10:03:40.0021770Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path
+2026-12-03T10:03:40.0062198Z /home/runner/work/_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:40.0075127Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4720c376\-9acb\-46ca\-a934\-254ded51950e\.config
+2026-12-03T10:03:40.0132037Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path
+2026-12-03T10:03:40.0168498Z /home/runner/work/_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:40.0179504Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4720c376\-9acb\-46ca\-a934\-254ded51950e\.config
+2026-12-03T10:03:40.0227498Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/verification/.git.path
+2026-12-03T10:03:40.0266791Z /github/runner_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:40.0275236Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/verification/.git.path \/github\/runner_temp\/git\-credentials\-4720c376\-9acb\-46ca\-a934\-254ded51950e\.config
+2026-12-03T10:03:40.0326775Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/verification/.git/worktrees/*.path
+2026-12-03T10:03:40.0366768Z /github/runner_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config
+2026-12-03T10:03:40.0375508Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/verification/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4720c376\-9acb\-46ca\-a934\-254ded51950e\.config
+2026-12-03T10:03:40.0430038Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:03:40.0694192Z Removing credentials config '/home/runner/work/_temp/git-credentials-4720c376-9acb-46ca-a934-254ded51950e.config'
+2026-12-03T10:03:40.0703990Z ##[endgroup]
+2026-12-03T10:03:40.0924678Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T10:03:40.0925115Z with:
+2026-12-03T10:03:40.0925358Z   ref: 36e79f4dcb85f42d1cb47403865206146844b31b
+2026-12-03T10:03:40.0925671Z   path: baseline
+2026-12-03T10:03:40.0925894Z   fetch-depth: 1
+2026-12-03T10:03:40.0926119Z   persist-credentials: false
+2026-12-03T10:03:40.0926406Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:40.0929269Z   token: ***
+2026-12-03T10:03:40.0929487Z   ssh-strict: true
+2026-12-03T10:03:40.0929704Z   ssh-user: git
+2026-12-03T10:03:40.0930116Z   clean: true
+2026-12-03T10:03:40.0930350Z   sparse-checkout-cone-mode: true
+2026-12-03T10:03:40.0930622Z   fetch-tags: false
+2026-12-03T10:03:40.0930847Z   show-progress: true
+2026-12-03T10:03:40.0931067Z   lfs: false
+2026-12-03T10:03:40.0931268Z   submodules: false
+2026-12-03T10:03:40.0931519Z   set-safe-directory: true
+2026-12-03T10:03:40.0931781Z   allow-unsafe-pr-checkout: false
+2026-12-03T10:03:40.0932052Z env:
+2026-12-03T10:03:40.0932304Z   PYTHONUTF8: 1
+2026-12-03T10:03:40.0932524Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:03:40.0932767Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:03:40.0933041Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:03:40.0933325Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:03:40.0933585Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:03:40.0933807Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:03:40.0934050Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:40.0934315Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:40.0934550Z   DO_NOT_TRACK: 1
+2026-12-03T10:03:40.0934759Z   OMP_NUM_THREADS: 1
+2026-12-03T10:03:40.0934983Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:03:40.0935215Z ##[endgroup]
+2026-12-03T10:03:40.1873957Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:40.1880849Z ##[group]Getting Git version info
+2026-12-03T10:03:40.1895661Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline'
+2026-12-03T10:03:40.1936171Z [command]/usr/bin/git version
+2026-12-03T10:03:40.1985021Z git version 2.56.1
+2026-12-03T10:03:40.2007918Z ##[endgroup]
+2026-12-03T10:03:40.2014249Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/6764ee8e-ac4d-4844-9174-eb2972a92084/.gitconfig'
+2026-12-03T10:03:40.2026771Z Temporarily overriding HOME='/home/runner/work/_temp/6764ee8e-ac4d-4844-9174-eb2972a92084' before making global git config changes
+2026-12-03T10:03:40.2028287Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:03:40.2034067Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline
+2026-12-03T10:03:40.2077354Z ##[group]Determining repository object format
+2026-12-03T10:03:40.2079506Z ##[endgroup]
+2026-12-03T10:03:40.2080329Z ##[group]Initializing the repository
+2026-12-03T10:03:40.2084446Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline
+2026-12-03T10:03:40.2132672Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T10:03:40.2133997Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T10:03:40.2135340Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T10:03:40.2136358Z hint: call:
+2026-12-03T10:03:40.2137057Z hint:
+2026-12-03T10:03:40.2137957Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T10:03:40.2138678Z hint:
+2026-12-03T10:03:40.2139307Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T10:03:40.2140530Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T10:03:40.2141318Z hint:
+2026-12-03T10:03:40.2141756Z hint: 	git branch -m <name>
+2026-12-03T10:03:40.2142242Z hint:
+2026-12-03T10:03:40.2142860Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T10:03:40.2144374Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/
+2026-12-03T10:03:40.2151263Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:40.2199148Z ##[endgroup]
+2026-12-03T10:03:40.2200090Z ##[group]Disabling automatic garbage collection
+2026-12-03T10:03:40.2204385Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T10:03:40.2258387Z ##[endgroup]
+2026-12-03T10:03:40.2259686Z ##[group]Setting up auth
+2026-12-03T10:03:40.2261529Z Removing SSH command configuration
+2026-12-03T10:03:40.2262597Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:03:40.2308576Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:03:40.2615256Z Removing HTTP extra header
+2026-12-03T10:03:40.2622617Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:03:40.2669424Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:03:40.2993666Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:03:40.3000456Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:03:40.3051628Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:03:40.3310730Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T10:03:40.3368355Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path /home/runner/work/_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:40.3414581Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:40.3463548Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/baseline/.git.path /github/runner_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:40.3511022Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/baseline/.git/worktrees/*.path /github/runner_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:40.3559616Z ##[endgroup]
+2026-12-03T10:03:40.3560468Z ##[group]Fetching the repository
+2026-12-03T10:03:40.3567751Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 36e79f4dcb85f42d1cb47403865206146844b31b
+2026-12-03T10:03:42.6014922Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:42.6016333Z  * branch            36e79f4dcb85f42d1cb47403865206146844b31b -> FETCH_HEAD
+2026-12-03T10:03:42.6026819Z [command]/usr/bin/git rev-parse --verify --quiet 36e79f4dcb85f42d1cb47403865206146844b31b^{object}
+2026-12-03T10:03:42.6068622Z 36e79f4dcb85f42d1cb47403865206146844b31b
+2026-12-03T10:03:42.6073681Z ##[endgroup]
+2026-12-03T10:03:42.6074358Z ##[group]Determining the checkout info
+2026-12-03T10:03:42.6075081Z ##[endgroup]
+2026-12-03T10:03:42.6079484Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T10:03:42.6144091Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T10:03:42.6189589Z ##[group]Checking out the ref
+2026-12-03T10:03:42.6194510Z [command]/usr/bin/git checkout --progress --force 36e79f4dcb85f42d1cb47403865206146844b31b
+2026-12-03T10:03:42.9228453Z Note: switching to '36e79f4dcb85f42d1cb47403865206146844b31b'.
+2026-12-03T10:03:42.9229509Z 
+2026-12-03T10:03:42.9230412Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T10:03:42.9231356Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T10:03:42.9232197Z state without impacting any branches by switching back to a branch.
+2026-12-03T10:03:42.9232671Z 
+2026-12-03T10:03:42.9233000Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T10:03:42.9233785Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T10:03:42.9234252Z 
+2026-12-03T10:03:42.9234438Z   git switch -c <new-branch-name>
+2026-12-03T10:03:42.9234787Z 
+2026-12-03T10:03:42.9234958Z Or undo this operation with:
+2026-12-03T10:03:42.9235249Z 
+2026-12-03T10:03:42.9235401Z   git switch -
+2026-12-03T10:03:42.9235617Z 
+2026-12-03T10:03:42.9235998Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T10:03:42.9236539Z 
+2026-12-03T10:03:42.9236981Z HEAD is now at 36e79f4 Add exact Studio regression cases to unchanged composed baseline
+2026-12-03T10:03:42.9249596Z ##[endgroup]
+2026-12-03T10:03:42.9306650Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T10:03:42.9346842Z 36e79f4dcb85f42d1cb47403865206146844b31b
+2026-12-03T10:03:42.9356471Z ##[group]Removing auth
+2026-12-03T10:03:42.9356795Z Removing SSH command configuration
+2026-12-03T10:03:42.9361127Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:03:42.9407974Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:03:42.9669574Z Removing HTTP extra header
+2026-12-03T10:03:42.9673864Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:03:42.9722257Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:03:42.9976247Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:03:42.9980691Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:03:43.0024451Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path
+2026-12-03T10:03:43.0025419Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path
+2026-12-03T10:03:43.0026195Z includeif.gitdir:/github/workspace/baseline/.git.path
+2026-12-03T10:03:43.0026961Z includeif.gitdir:/github/workspace/baseline/.git/worktrees/*.path
+2026-12-03T10:03:43.0036815Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path
+2026-12-03T10:03:43.0089048Z /home/runner/work/_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:43.0102755Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-74b635a8\-f8a3\-489d\-8c73\-c61e849446b4\.config
+2026-12-03T10:03:43.0171070Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path
+2026-12-03T10:03:43.0215128Z /home/runner/work/_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:43.0226309Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-74b635a8\-f8a3\-489d\-8c73\-c61e849446b4\.config
+2026-12-03T10:03:43.0277645Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/baseline/.git.path
+2026-12-03T10:03:43.0317281Z /github/runner_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:43.0327118Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/baseline/.git.path \/github\/runner_temp\/git\-credentials\-74b635a8\-f8a3\-489d\-8c73\-c61e849446b4\.config
+2026-12-03T10:03:43.0379374Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/baseline/.git/worktrees/*.path
+2026-12-03T10:03:43.0416471Z /github/runner_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config
+2026-12-03T10:03:43.0424121Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/baseline/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-74b635a8\-f8a3\-489d\-8c73\-c61e849446b4\.config
+2026-12-03T10:03:43.0474522Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:03:43.0731150Z Removing credentials config '/home/runner/work/_temp/git-credentials-74b635a8-f8a3-489d-8c73-c61e849446b4.config'
+2026-12-03T10:03:43.0741237Z ##[endgroup]
+2026-12-03T10:03:43.0956355Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T10:03:43.0956762Z with:
+2026-12-03T10:03:43.0956989Z   ref: 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1
+2026-12-03T10:03:43.0957288Z   path: fixed
+2026-12-03T10:03:43.0957496Z   fetch-depth: 1
+2026-12-03T10:03:43.0957720Z   persist-credentials: false
+2026-12-03T10:03:43.0958004Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:43.0961116Z   token: ***
+2026-12-03T10:03:43.0961337Z   ssh-strict: true
+2026-12-03T10:03:43.0961548Z   ssh-user: git
+2026-12-03T10:03:43.0961752Z   clean: true
+2026-12-03T10:03:43.0961972Z   sparse-checkout-cone-mode: true
+2026-12-03T10:03:43.0962237Z   fetch-tags: false
+2026-12-03T10:03:43.0962459Z   show-progress: true
+2026-12-03T10:03:43.0962676Z   lfs: false
+2026-12-03T10:03:43.0962870Z   submodules: false
+2026-12-03T10:03:43.0963088Z   set-safe-directory: true
+2026-12-03T10:03:43.0963360Z   allow-unsafe-pr-checkout: false
+2026-12-03T10:03:43.0963614Z env:
+2026-12-03T10:03:43.0963837Z   PYTHONUTF8: 1
+2026-12-03T10:03:43.0964050Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:03:43.0964286Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:03:43.0964552Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:03:43.0964825Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:03:43.0965078Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:03:43.0965293Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:03:43.0965531Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:43.0965799Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:43.0966031Z   DO_NOT_TRACK: 1
+2026-12-03T10:03:43.0966238Z   OMP_NUM_THREADS: 1
+2026-12-03T10:03:43.0966494Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:03:43.0966724Z ##[endgroup]
+2026-12-03T10:03:43.1851823Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:43.1859095Z ##[group]Getting Git version info
+2026-12-03T10:03:43.1860320Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed'
+2026-12-03T10:03:43.1912918Z [command]/usr/bin/git version
+2026-12-03T10:03:43.1959727Z git version 2.56.1
+2026-12-03T10:03:43.1986021Z ##[endgroup]
+2026-12-03T10:03:43.1993536Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/d00e975a-a696-4516-b2b8-f9dca170249c/.gitconfig'
+2026-12-03T10:03:43.2004966Z Temporarily overriding HOME='/home/runner/work/_temp/d00e975a-a696-4516-b2b8-f9dca170249c' before making global git config changes
+2026-12-03T10:03:43.2006280Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:03:43.2012013Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed
+2026-12-03T10:03:43.2065039Z ##[group]Determining repository object format
+2026-12-03T10:03:43.2065798Z ##[endgroup]
+2026-12-03T10:03:43.2066463Z ##[group]Initializing the repository
+2026-12-03T10:03:43.2067267Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed
+2026-12-03T10:03:43.2138762Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T10:03:43.2142236Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T10:03:43.2144964Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T10:03:43.2145824Z hint: call:
+2026-12-03T10:03:43.2146341Z hint:
+2026-12-03T10:03:43.2146952Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T10:03:43.2147713Z hint:
+2026-12-03T10:03:43.2148393Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T10:03:43.2149491Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T10:03:43.2150600Z hint:
+2026-12-03T10:03:43.2151134Z hint: 	git branch -m <name>
+2026-12-03T10:03:43.2151715Z hint:
+2026-12-03T10:03:43.2152467Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T10:03:43.2153885Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git/
+2026-12-03T10:03:43.2172831Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:43.2255363Z ##[endgroup]
+2026-12-03T10:03:43.2256244Z ##[group]Disabling automatic garbage collection
+2026-12-03T10:03:43.2264002Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T10:03:43.2326110Z ##[endgroup]
+2026-12-03T10:03:43.2326994Z ##[group]Setting up auth
+2026-12-03T10:03:43.2327685Z Removing SSH command configuration
+2026-12-03T10:03:43.2337007Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:03:43.2395801Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:03:43.2756536Z Removing HTTP extra header
+2026-12-03T10:03:43.2764839Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:03:43.2824122Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:03:43.3288261Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:03:43.3290104Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:03:43.3341157Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:03:43.3595686Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T10:03:43.3651936Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git.path /home/runner/work/_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:43.3697876Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:43.3743537Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/fixed/.git.path /github/runner_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:43.3796877Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/fixed/.git/worktrees/*.path /github/runner_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:43.3838868Z ##[endgroup]
+2026-12-03T10:03:43.3839264Z ##[group]Fetching the repository
+2026-12-03T10:03:43.3846182Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1
+2026-12-03T10:03:45.5576952Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:03:45.5577866Z  * branch            151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1 -> FETCH_HEAD
+2026-12-03T10:03:45.5586979Z [command]/usr/bin/git rev-parse --verify --quiet 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1^{object}
+2026-12-03T10:03:45.5629365Z 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1
+2026-12-03T10:03:45.5635799Z ##[endgroup]
+2026-12-03T10:03:45.5636218Z ##[group]Determining the checkout info
+2026-12-03T10:03:45.5637319Z ##[endgroup]
+2026-12-03T10:03:45.5642584Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T10:03:45.5703161Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T10:03:45.5749196Z ##[group]Checking out the ref
+2026-12-03T10:03:45.5754657Z [command]/usr/bin/git checkout --progress --force 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1
+2026-12-03T10:03:45.8788656Z Note: switching to '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'.
+2026-12-03T10:03:45.8789169Z 
+2026-12-03T10:03:45.8789515Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T10:03:45.8790877Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T10:03:45.8791761Z state without impacting any branches by switching back to a branch.
+2026-12-03T10:03:45.8792261Z 
+2026-12-03T10:03:45.8792582Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T10:03:45.8793357Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T10:03:45.8793812Z 
+2026-12-03T10:03:45.8793998Z   git switch -c <new-branch-name>
+2026-12-03T10:03:45.8794293Z 
+2026-12-03T10:03:45.8794459Z Or undo this operation with:
+2026-12-03T10:03:45.8794713Z 
+2026-12-03T10:03:45.8794861Z   git switch -
+2026-12-03T10:03:45.8795060Z 
+2026-12-03T10:03:45.8795421Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T10:03:45.8795965Z 
+2026-12-03T10:03:45.8796386Z HEAD is now at 151c05e Compose explicit Studio playback choice with current product source
+2026-12-03T10:03:45.8809796Z ##[endgroup]
+2026-12-03T10:03:45.8869535Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T10:03:45.8910330Z 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1
+2026-12-03T10:03:45.8919376Z ##[group]Removing auth
+2026-12-03T10:03:45.8919819Z Removing SSH command configuration
+2026-12-03T10:03:45.8923782Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:03:45.8970837Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:03:45.9230469Z Removing HTTP extra header
+2026-12-03T10:03:45.9235622Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:03:45.9286999Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:03:45.9547597Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:03:45.9554224Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:03:45.9604738Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git.path
+2026-12-03T10:03:45.9605857Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git/worktrees/*.path
+2026-12-03T10:03:45.9606581Z includeif.gitdir:/github/workspace/fixed/.git.path
+2026-12-03T10:03:45.9607127Z includeif.gitdir:/github/workspace/fixed/.git/worktrees/*.path
+2026-12-03T10:03:45.9618172Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git.path
+2026-12-03T10:03:45.9658525Z /home/runner/work/_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:45.9670566Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-cc28665f\-5e82\-4dfd\-99db\-ac62920fe622\.config
+2026-12-03T10:03:45.9726769Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git/worktrees/*.path
+2026-12-03T10:03:45.9764419Z /home/runner/work/_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:45.9775856Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-cc28665f\-5e82\-4dfd\-99db\-ac62920fe622\.config
+2026-12-03T10:03:45.9828415Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/fixed/.git.path
+2026-12-03T10:03:45.9864828Z /github/runner_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:45.9873908Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/fixed/.git.path \/github\/runner_temp\/git\-credentials\-cc28665f\-5e82\-4dfd\-99db\-ac62920fe622\.config
+2026-12-03T10:03:45.9922815Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/fixed/.git/worktrees/*.path
+2026-12-03T10:03:45.9958815Z /github/runner_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config
+2026-12-03T10:03:45.9981288Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/fixed/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-cc28665f\-5e82\-4dfd\-99db\-ac62920fe622\.config
+2026-12-03T10:03:46.0025483Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:03:46.0279203Z Removing credentials config '/home/runner/work/_temp/git-credentials-cc28665f-5e82-4dfd-99db-ac62920fe622.config'
+2026-12-03T10:03:46.0317469Z ##[endgroup]
+2026-12-03T10:03:46.0502018Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T10:03:46.0502455Z with:
+2026-12-03T10:03:46.0502664Z   python-version: 3.11
+2026-12-03T10:03:46.0502895Z   architecture: x64
+2026-12-03T10:03:46.0503113Z   check-latest: false
+2026-12-03T10:03:46.0505844Z   token: ***
+2026-12-03T10:03:46.0506174Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T10:03:46.0506580Z   update-environment: true
+2026-12-03T10:03:46.0506828Z   allow-prereleases: false
+2026-12-03T10:03:46.0507063Z   freethreaded: false
+2026-12-03T10:03:46.0507282Z env:
+2026-12-03T10:03:46.0507472Z   PYTHONUTF8: 1
+2026-12-03T10:03:46.0507690Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:03:46.0507927Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:03:46.0508194Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:03:46.0508480Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:03:46.0508734Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:03:46.0508953Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:03:46.0509223Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:46.0509482Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:46.0509718Z   DO_NOT_TRACK: 1
+2026-12-03T10:03:46.0510181Z   OMP_NUM_THREADS: 1
+2026-12-03T10:03:46.0510421Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:03:46.0510647Z ##[endgroup]
+2026-12-03T10:03:46.1713103Z ##[group]Installed versions
+2026-12-03T10:03:46.1806817Z Successfully set up CPython (3.11.18)
+2026-12-03T10:03:46.1807674Z ##[endgroup]
+2026-12-03T10:03:46.1972906Z ##[group]Run set -euo pipefail
+2026-12-03T10:03:46.1973485Z [36;1mset -euo pipefail[0m
+2026-12-03T10:03:46.1974022Z [36;1mmkdir -p studio-choice-results/dependencies[0m
+2026-12-03T10:03:46.1974770Z [36;1mtest "$(git -C verification rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-03T10:03:46.1975718Z [36;1mgit -C verification rev-parse HEAD > studio-choice-results/control-commit.txt[0m
+2026-12-03T10:03:46.1976424Z [36;1mpython - <<'PY'[0m
+2026-12-03T10:03:46.1976784Z [36;1mimport os[0m
+2026-12-03T10:03:46.1977200Z [36;1mfrom pathlib import Path[0m
+2026-12-03T10:03:46.1977631Z [36;1mimport venv[0m
+2026-12-03T10:03:46.1978506Z [36;1mfor relative in ('pyproject.toml', 'packaging/trusted-client.lock',[0m
+2026-12-03T10:03:46.1979361Z [36;1m                 'packaging/windows-sync-test-cp311.lock',[0m
+2026-12-03T10:03:46.1980550Z [36;1m                 'scripts/ci_check.py', 'tests/ui/test_res08_selected_command.py'):[0m
+2026-12-03T10:03:46.1981612Z [36;1m    before = Path('baseline/carr-library') / relative[0m
+2026-12-03T10:03:46.1982464Z [36;1m    after = Path('fixed/carr-library') / relative[0m
+2026-12-03T10:03:46.1983283Z [36;1m    if before.read_bytes() != after.read_bytes():[0m
+2026-12-03T10:03:46.1984414Z [36;1m        raise SystemExit('Paired source input differs unexpectedly: ' + relative)[0m
+2026-12-03T10:03:46.1985534Z [36;1mroot = Path(os.environ['RUNNER_TEMP']) / 'res08-choice-third-party'[0m
+2026-12-03T10:03:46.1986764Z [36;1mvenv.EnvBuilder(with_pip=True).create(root)[0m
+2026-12-03T10:03:46.1987789Z [36;1mexecutable = root / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')[0m
+2026-12-03T10:03:46.1988733Z [36;1mwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:[0m
+2026-12-03T10:03:46.1989416Z [36;1m    stream.write('SOURCE_PYTHON=' + str(executable) + '\n')[0m
+2026-12-03T10:03:46.1989774Z [36;1mPY[0m
+2026-12-03T10:03:46.2136829Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:03:46.2137239Z env:
+2026-12-03T10:03:46.2137461Z   PYTHONUTF8: 1
+2026-12-03T10:03:46.2137681Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:03:46.2137922Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:03:46.2138188Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:03:46.2138468Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:03:46.2138725Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:03:46.2138944Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:03:46.2139185Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:46.2139431Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:46.2139661Z   DO_NOT_TRACK: 1
+2026-12-03T10:03:46.2140120Z   OMP_NUM_THREADS: 1
+2026-12-03T10:03:46.2140378Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:03:46.2140685Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:46.2141323Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T10:03:46.2141776Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:46.2142181Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:46.2142573Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:46.2142967Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T10:03:46.2143301Z ##[endgroup]
+2026-12-03T10:03:51.7132556Z ##[group]Run set -euo pipefail
+2026-12-03T10:03:51.7133097Z [36;1mset -euo pipefail[0m
+2026-12-03T10:03:51.7133827Z [36;1m"$SOURCE_PYTHON" -m pip install --only-binary=:all: --no-deps --require-hashes \[0m
+2026-12-03T10:03:51.7134862Z [36;1m  -r fixed/carr-library/packaging/windows-sync-test-cp311.lock \[0m
+2026-12-03T10:03:51.7135697Z [36;1m  -r fixed/carr-library/packaging/trusted-client.lock[0m
+2026-12-03T10:03:51.7136532Z [36;1m"$SOURCE_PYTHON" -m pip install --only-binary=:all: --no-deps \[0m
+2026-12-03T10:03:51.7137564Z [36;1m  -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt[0m
+2026-12-03T10:03:51.7138434Z [36;1m"$SOURCE_PYTHON" -m pip check[0m
+2026-12-03T10:03:51.7154060Z [36;1m"$SOURCE_PYTHON" -m pip list --format=json > studio-choice-results/dependencies/installed.json[0m
+2026-12-03T10:03:51.7218102Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:03:51.7218745Z env:
+2026-12-03T10:03:51.7219147Z   PYTHONUTF8: 1
+2026-12-03T10:03:51.7219557Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:03:51.7220252Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:03:51.7220777Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:03:51.7221295Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:03:51.7221794Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:03:51.7222224Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:03:51.7222698Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:51.7223555Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:03:51.7223997Z   DO_NOT_TRACK: 1
+2026-12-03T10:03:51.7224379Z   OMP_NUM_THREADS: 1
+2026-12-03T10:03:51.7224790Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:03:51.7225331Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:51.7226150Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T10:03:51.7226979Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:51.7227710Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:51.7228474Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:03:51.7229206Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T10:03:51.7230281Z   SOURCE_PYTHON: /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:03:51.7231043Z ##[endgroup]
+2026-12-03T10:03:52.1798204Z Collecting pytest==9.0.2 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T10:03:52.2434764Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T10:03:52.2798818Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 374.8/374.8 kB 10.9 MB/s eta 0:00:00
+2026-12-03T10:03:52.2991001Z Collecting pluggy==1.7.0 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T10:03:52.3100283Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T10:03:52.3274958Z Collecting iniconfig==2.3.1 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T10:03:52.3383284Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T10:03:52.3651394Z Collecting Pygments==2.21.0 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T10:03:52.3760951Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T10:03:52.4337218Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 22.5 MB/s eta 0:00:00
+2026-12-03T10:03:52.4594485Z Collecting colorama==0.4.6 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T10:03:52.4700682Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T10:03:52.6025245Z Collecting setuptools==84.2.1 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T10:03:52.6133372Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T10:03:52.6472365Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 27.6 MB/s eta 0:00:00
+2026-12-03T10:03:52.6784264Z Collecting wheel==0.48.0 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T10:03:52.6892027Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T10:03:52.7168928Z Collecting packaging==26.4 (from -r fixed/carr-library/packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T10:03:52.7280844Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T10:03:52.7346757Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 32.1 MB/s eta 0:00:00
+2026-12-03T10:03:52.8621173Z Collecting cffi==2.1.1 (from -r fixed/carr-library/packaging/trusted-client.lock (line 4))
+2026-12-03T10:03:52.8735973Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T10:03:52.8817016Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 36.8 MB/s eta 0:00:00
+2026-12-03T10:03:53.1607351Z Collecting cryptography==50.0.2 (from -r fixed/carr-library/packaging/trusted-client.lock (line 104))
+2026-12-03T10:03:53.1718134Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T10:03:53.2896741Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 41.1 MB/s eta 0:00:00
+2026-12-03T10:03:53.3093740Z Collecting pycparser==3.12 (from -r fixed/carr-library/packaging/trusted-client.lock (line 163))
+2026-12-03T10:03:53.3198205Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T10:03:53.3239272Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 24.5 MB/s eta 0:00:00
+2026-12-03T10:03:53.3442407Z Collecting securesystemslib==1.6.0 (from -r fixed/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-03T10:03:53.3558797Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T10:03:53.3732072Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 57.4 MB/s eta 0:00:00
+2026-12-03T10:03:53.3942783Z Collecting tuf==7.0.1 (from -r fixed/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-03T10:03:53.4049442Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T10:03:53.4092647Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 kB 19.7 MB/s eta 0:00:00
+2026-12-03T10:03:53.4433606Z Collecting urllib3==2.8.0 (from -r fixed/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-03T10:03:53.4542889Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T10:03:53.4594226Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.7/135.7 kB 45.7 MB/s eta 0:00:00
+2026-12-03T10:03:53.4845055Z Installing collected packages: wheel, urllib3, tuf, setuptools, securesystemslib, pytest, Pygments, pycparser, pluggy, packaging, iniconfig, cryptography, colorama, cffi
+2026-12-03T10:03:53.6087103Z   Attempting uninstall: setuptools
+2026-12-03T10:03:53.6111135Z     Found existing installation: setuptools 79.0.1
+2026-12-03T10:03:53.6415913Z     Uninstalling setuptools-79.0.1:
+2026-12-03T10:03:53.6561724Z       Successfully uninstalled setuptools-79.0.1
+2026-12-03T10:03:55.4713038Z Successfully installed Pygments-2.21.0 cffi-2.1.1 colorama-0.4.6 cryptography-50.0.2 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pytest-9.0.2 securesystemslib-1.6.0 setuptools-84.2.1 tuf-7.0.1 urllib3-2.8.0 wheel-0.48.0
+2026-12-03T10:03:55.9960762Z Collecting pypdf==7.1.1 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 5))
+2026-12-03T10:03:56.0295210Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T10:03:56.1554605Z Collecting pypdfium2==5.13.0 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 6))
+2026-12-03T10:03:56.1598018Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T10:03:56.1716845Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66.5/66.5 kB 6.2 MB/s eta 0:00:00
+2026-12-03T10:03:56.1897590Z Collecting python-docx==1.2.0 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 7))
+2026-12-03T10:03:56.1936026Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T10:03:56.2264758Z Collecting platformdirs==4.10.0 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 8))
+2026-12-03T10:03:56.2312976Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T10:03:56.2680545Z Collecting filelock==3.29.0 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 9))
+2026-12-03T10:03:56.2717184Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T10:03:56.4819612Z Collecting Pillow==13.0.0 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 10))
+2026-12-03T10:03:56.4861929Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T10:03:56.5039246Z Collecting defusedxml==0.7.1 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 11))
+2026-12-03T10:03:56.5076920Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T10:03:56.5268897Z Collecting bibtexparser==2.1.0 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 12))
+2026-12-03T10:03:56.5315272Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T10:03:56.5503440Z Collecting pylatexenc==2.11 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 13))
+2026-12-03T10:03:56.5551522Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T10:03:56.5835031Z Collecting quickjs-ng==0.18.0.2 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 14))
+2026-12-03T10:03:56.5883009Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T10:03:56.9070719Z Collecting lxml==6.1.3 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 15))
+2026-12-03T10:03:56.9118956Z   Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-03T10:03:56.9357070Z Collecting typing-extensions==4.16.0 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 16))
+2026-12-03T10:03:56.9396878Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T10:03:57.0674048Z Collecting reportlab==4.4.9 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 17))
+2026-12-03T10:03:57.1257436Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T10:03:57.3328418Z Collecting charset-normalizer==3.5.3 (from -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt (line 18))
+2026-12-03T10:03:57.3370293Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T10:03:57.3414349Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.3/43.3 kB 14.9 MB/s eta 0:00:00
+2026-12-03T10:03:57.3717709Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T10:03:57.3847762Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 421.0/421.0 kB 37.8 MB/s eta 0:00:00
+2026-12-03T10:03:57.3888407Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T10:03:57.4388222Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 77.8 MB/s eta 0:00:00
+2026-12-03T10:03:57.4427577Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T10:03:57.4480071Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.0/253.0 kB 77.8 MB/s eta 0:00:00
+2026-12-03T10:03:57.4521700Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T10:03:57.4580766Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T10:03:57.4639163Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T10:03:57.5212569Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 129.4 MB/s eta 0:00:00
+2026-12-03T10:03:57.5250749Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T10:03:57.5318012Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T10:03:57.5357647Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.1/50.1 kB 19.2 MB/s eta 0:00:00
+2026-12-03T10:03:57.5398328Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T10:03:57.5444021Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.5/137.5 kB 46.7 MB/s eta 0:00:00
+2026-12-03T10:03:57.5488202Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T10:03:57.5677565Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 150.5 MB/s eta 0:00:00
+2026-12-03T10:03:57.5717064Z Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.2 MB)
+2026-12-03T10:03:57.6053420Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 165.0 MB/s eta 0:00:00
+2026-12-03T10:03:57.6093265Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T10:03:57.6145016Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 10.7 MB/s eta 0:00:00
+2026-12-03T10:03:57.6198406Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T10:03:57.6348499Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 151.4 MB/s eta 0:00:00
+2026-12-03T10:03:57.6390486Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T10:03:57.6446420Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 263.4/263.4 kB 70.0 MB/s eta 0:00:00
+2026-12-03T10:03:57.6845130Z Installing collected packages: pylatexenc, typing-extensions, reportlab, quickjs-ng, python-docx, pypdfium2, pypdf, platformdirs, Pillow, lxml, filelock, defusedxml, charset-normalizer, bibtexparser
+2026-12-03T10:03:59.4577876Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 charset-normalizer-3.5.3 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 reportlab-4.4.9 typing-extensions-4.16.0
+2026-12-03T10:04:00.0870784Z No broken requirements found.
+2026-12-03T10:04:00.4998553Z ##[group]Run set -euo pipefail
+2026-12-03T10:04:00.4998888Z [36;1mset -euo pipefail[0m
+2026-12-03T10:04:00.4999386Z [36;1m"$SOURCE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_res08_selected_command.py \[0m
+2026-12-03T10:04:00.5000308Z [36;1m  --phase baseline --project baseline/carr-library \[0m
+2026-12-03T10:04:00.5000718Z [36;1m  --evidence studio-choice-results/baseline \[0m
+2026-12-03T10:04:00.5001090Z [36;1m  2>&1 | tee studio-choice-results/baseline.log[0m
+2026-12-03T10:04:00.5042851Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:04:00.5043191Z env:
+2026-12-03T10:04:00.5043387Z   PYTHONUTF8: 1
+2026-12-03T10:04:00.5043603Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:04:00.5043840Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:04:00.5044107Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:04:00.5044382Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:04:00.5044631Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:04:00.5044878Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:04:00.5045116Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:00.5045360Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:00.5045583Z   DO_NOT_TRACK: 1
+2026-12-03T10:04:00.5045790Z   OMP_NUM_THREADS: 1
+2026-12-03T10:04:00.5046007Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:04:00.5046307Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:00.5046756Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T10:04:00.5047200Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:00.5047598Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:00.5047989Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:00.5048382Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T10:04:00.5048841Z   SOURCE_PYTHON: /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:00.5049234Z ##[endgroup]
+2026-12-03T10:04:02.4053456Z ============================= test session starts ==============================
+2026-12-03T10:04:02.4054584Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:02.4055506Z cachedir: .pytest_cache
+2026-12-03T10:04:02.4056512Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline/carr-library
+2026-12-03T10:04:02.4057055Z configfile: pyproject.toml
+2026-12-03T10:04:02.4057330Z collecting ... collected 2 items
+2026-12-03T10:04:02.4057512Z 
+2026-12-03T10:04:02.4057969Z tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-play_selected] FAILED [ 50%]
+2026-12-03T10:04:02.4058897Z tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-selected_segment] FAILED [100%]
+2026-12-03T10:04:02.4059416Z 
+2026-12-03T10:04:02.4059559Z =================================== FAILURES ===================================
+2026-12-03T10:04:02.4060524Z __ test_original_explicit_choice_survives_later_highlight[True-play_selected] __
+2026-12-03T10:04:02.4061063Z 
+2026-12-03T10:04:02.4062535Z scenario = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81e750>, progress=<carr_library.ui.o..., issue=<function scenario.<locals>.issue at 0x7f3c9eb819e0>, fire=<function scenario.<locals>.fire at 0x7f3c9eb81a80>)
+2026-12-03T10:04:02.4064410Z command = 'play_selected', move_highlight = True
+2026-12-03T10:04:02.4064813Z 
+2026-12-03T10:04:02.4065212Z     @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])
+2026-12-03T10:04:02.4066068Z     @pytest.mark.parametrize('move_highlight', [False, True])
+2026-12-03T10:04:02.4067033Z     def test_original_explicit_choice_survives_later_highlight(scenario, command, move_highlight):
+2026-12-03T10:04:02.4067829Z         s = scenario
+2026-12-03T10:04:02.4068076Z         s.prepare(command)
+2026-12-03T10:04:02.4068333Z         before = len(s.devices)
+2026-12-03T10:04:02.4068932Z         request = s.issue(command)
+2026-12-03T10:04:02.4069222Z         if move_highlight:
+2026-12-03T10:04:02.4069589Z             s.owner.playlist_choice.index = s.owner.segment_choice.index = 1
+2026-12-03T10:04:02.4070306Z             s.owner.playback_device.index = 0
+2026-12-03T10:04:02.4070640Z         s.fire(request)
+2026-12-03T10:04:02.4071037Z         current = wait(s.owner.playback.native, lambda state: state.state == 'playing')
+2026-12-03T10:04:02.4071527Z >       assert s.owner.playback.path == s.paths[0]
+2026-12-03T10:04:02.4072982Z E       AssertionError: assert PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') == PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav')
+2026-12-03T10:04:02.4075108Z E        +  where PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') = <carr_library.audio.player.WavePlayer object at 0x7f3c9e81e390>.path
+2026-12-03T10:04:02.4076537Z E        +    where <carr_library.audio.player.WavePlayer object at 0x7f3c9e81e390> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81e750>.playback
+2026-12-03T10:04:02.4081072Z E        +      where <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81e750> = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81e750>, progress=<carr_library.ui.operation_progress.OperationProgress object at 0x7f3c9e81e6d0>, paths=(PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav'), PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav')), devices=[<tests.audio.test_playback.SyntheticDevice object at 0x7f3c9e81f690>], requested_devices=[42], errors=[], messages=[], make_player=<function scenario.<locals>.make_player at 0x7f3c9eb81120>, make_native=<function scenario.<locals>.make_native at 0x7f3c9eb81300>, prepare=<function scenario.<locals>.prepare at 0x7f3c9eb81940>, issue=<function scenario.<locals>.issue at 0x7f3c9eb819e0>, fire=<function scenario.<locals>.fire at 0x7f3c9eb81a80>).owner
+2026-12-03T10:04:02.4085120Z 
+2026-12-03T10:04:02.4085298Z tests/ui/test_res08_selected_command.py:124: AssertionError
+2026-12-03T10:04:02.4085815Z _ test_original_explicit_choice_survives_later_highlight[True-selected_segment] _
+2026-12-03T10:04:02.4086153Z 
+2026-12-03T10:04:02.4086954Z scenario = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81f3d0>, progress=<carr_library.ui.o..., issue=<function scenario.<locals>.issue at 0x7f3c9eb80180>, fire=<function scenario.<locals>.fire at 0x7f3c9eb804a0>)
+2026-12-03T10:04:02.4087988Z command = 'selected_segment', move_highlight = True
+2026-12-03T10:04:02.4088214Z 
+2026-12-03T10:04:02.4088439Z     @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])
+2026-12-03T10:04:02.4088920Z     @pytest.mark.parametrize('move_highlight', [False, True])
+2026-12-03T10:04:02.4089452Z     def test_original_explicit_choice_survives_later_highlight(scenario, command, move_highlight):
+2026-12-03T10:04:02.4090113Z         s = scenario
+2026-12-03T10:04:02.4090378Z         s.prepare(command)
+2026-12-03T10:04:02.4090624Z         before = len(s.devices)
+2026-12-03T10:04:02.4090878Z         request = s.issue(command)
+2026-12-03T10:04:02.4091139Z         if move_highlight:
+2026-12-03T10:04:02.4091490Z             s.owner.playlist_choice.index = s.owner.segment_choice.index = 1
+2026-12-03T10:04:02.4091894Z             s.owner.playback_device.index = 0
+2026-12-03T10:04:02.4092185Z         s.fire(request)
+2026-12-03T10:04:02.4092556Z         current = wait(s.owner.playback.native, lambda state: state.state == 'playing')
+2026-12-03T10:04:02.4093165Z         assert s.owner.playback.path == s.paths[0]
+2026-12-03T10:04:02.4093635Z >       assert current.position_frames == (1600 if command == 'selected_segment' else 0)
+2026-12-03T10:04:02.4094075Z E       AssertionError: assert 5600 == 1600
+2026-12-03T10:04:02.4095654Z E        +  where 5600 = PlaybackStatus(state='playing', path='/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_1/requested-A.wav', position_frames=5600, total_frames=8000, sample_rate=8000, channels=2, device_id=0, device_name='Synthetic device boundary', buffered_bytes=9600, position_accuracy='driver_reported', error=None).position_frames
+2026-12-03T10:04:02.4097107Z 
+2026-12-03T10:04:02.4097270Z tests/ui/test_res08_selected_command.py:125: AssertionError
+2026-12-03T10:04:02.4097912Z - generated xml file: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline.xml -
+2026-12-03T10:04:02.4098551Z =========================== short test summary info ============================
+2026-12-03T10:04:02.4100723Z FAILED tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-play_selected] - AssertionError: assert PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') == PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav')
+2026-12-03T10:04:02.4103243Z  +  where PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav') = <carr_library.audio.player.WavePlayer object at 0x7f3c9e81e390>.path
+2026-12-03T10:04:02.4104631Z  +    where <carr_library.audio.player.WavePlayer object at 0x7f3c9e81e390> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81e750>.playback
+2026-12-03T10:04:02.4108794Z  +      where <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81e750> = namespace(owner=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f3c9e81e750>, progress=<carr_library.ui.operation_progress.OperationProgress object at 0x7f3c9e81e6d0>, paths=(PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/requested-A.wav'), PosixPath('/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_0/highlighted-B.wav')), devices=[<tests.audio.test_playback.SyntheticDevice object at 0x7f3c9e81f690>], requested_devices=[42], errors=[], messages=[], make_player=<function scenario.<locals>.make_player at 0x7f3c9eb81120>, make_native=<function scenario.<locals>.make_native at 0x7f3c9eb81300>, prepare=<function scenario.<locals>.prepare at 0x7f3c9eb81940>, issue=<function scenario.<locals>.issue at 0x7f3c9eb819e0>, fire=<function scenario.<locals>.fire at 0x7f3c9eb81a80>).owner
+2026-12-03T10:04:02.4114301Z FAILED tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-selected_segment] - AssertionError: assert 5600 == 1600
+2026-12-03T10:04:02.4117424Z  +  where 5600 = PlaybackStatus(state='playing', path='/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/studio-choice-results/baseline/baseline-temp/test_original_explicit_choice_1/requested-A.wav', position_frames=5600, total_frames=8000, sample_rate=8000, channels=2, device_id=0, device_name='Synthetic device boundary', buffered_bytes=9600, position_accuracy='driver_reported', error=None).position_frames
+2026-12-03T10:04:02.4119022Z ============================== 2 failed in 0.66s ===============================
+2026-12-03T10:04:02.4215499Z {"after": {"application_installed": false, "clean": true, "commit": "36e79f4dcb85f42d1cb47403865206146844b31b", "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a", "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0", "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4", "tree": "37e127ba8684579fb230a89a6648addf70a827f5"}, "before": {"application_installed": false, "clean": true, "commit": "36e79f4dcb85f42d1cb47403865206146844b31b", "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a", "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0", "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4", "tree": "37e127ba8684579fb230a89a6648addf70a827f5"}, "executable": "/home/runner/work/_temp/res08-choice-third-party/bin/python", "finished_utc": "2026-12-03T10:04:02.420594+00:00", "phase": "baseline", "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "qualification": {"failed": 2, "passed": 0, "pytest_exit": 1, "report_sha256": "03bb16db36057eb8c7a0c246ebf33de3a8a20db861d6255fc833b3c6908899c7", "skipped": 0, "status": "REPRODUCED"}, "scope": "source-only; real PCM worker with synthetic output, no hardware acceptance", "started_utc": "2026-12-03T10:04:00.766207+00:00", "status": "REPRODUCED"}
+2026-12-03T10:04:02.4402057Z ##[group]Run set -euo pipefail
+2026-12-03T10:04:02.4402418Z [36;1mset -euo pipefail[0m
+2026-12-03T10:04:02.4402940Z [36;1m"$SOURCE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_res08_selected_command.py \[0m
+2026-12-03T10:04:02.4403528Z [36;1m  --phase fixed --project fixed/carr-library \[0m
+2026-12-03T10:04:02.4403906Z [36;1m  --evidence studio-choice-results/fixed \[0m
+2026-12-03T10:04:02.4404278Z [36;1m  2>&1 | tee studio-choice-results/fixed.log[0m
+2026-12-03T10:04:02.4447178Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:04:02.4447538Z env:
+2026-12-03T10:04:02.4447741Z   PYTHONUTF8: 1
+2026-12-03T10:04:02.4447957Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:04:02.4448200Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:04:02.4448464Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:04:02.4448747Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:04:02.4449010Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:04:02.4449229Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:04:02.4449508Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:02.4449757Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:02.4450428Z   DO_NOT_TRACK: 1
+2026-12-03T10:04:02.4450642Z   OMP_NUM_THREADS: 1
+2026-12-03T10:04:02.4450867Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:04:02.4451175Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:02.4451627Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T10:04:02.4452071Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:02.4452471Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:02.4452873Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:02.4453279Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T10:04:02.4453747Z   SOURCE_PYTHON: /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:02.4454149Z ##[endgroup]
+2026-12-03T10:04:02.7204935Z RUN: required suite: tests/ui/test_res08_selected_command.py
+2026-12-03T10:04:02.7207669Z RUN: required suite: tests/ui/test_res08_studio_deferred_resume.py
+2026-12-03T10:04:03.3448709Z ============================= test session starts ==============================
+2026-12-03T10:04:03.3450050Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:03.3451029Z cachedir: .pytest_cache
+2026-12-03T10:04:03.3451697Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:03.3452458Z configfile: pyproject.toml
+2026-12-03T10:04:03.3452860Z collecting ... collected 21 items
+2026-12-03T10:04:03.3453182Z 
+2026-12-03T10:04:03.3453658Z tests/ui/test_res08_studio_deferred_resume.py::test_unchanged_paused_recording_resumes_once PASSED [  4%]
+2026-12-03T10:04:03.3454508Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_never_toggles_a_changed_state[playing] PASSED [  9%]
+2026-12-03T10:04:03.3455421Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_never_toggles_a_changed_state[starting] PASSED [ 14%]
+2026-12-03T10:04:03.3456512Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_never_toggles_a_changed_state[completed] PASSED [ 19%]
+2026-12-03T10:04:03.3457626Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_never_toggles_a_changed_state[stopped] PASSED [ 23%]
+2026-12-03T10:04:03.3458504Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_never_toggles_a_changed_state[error] PASSED [ 28%]
+2026-12-03T10:04:03.3459389Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_cannot_target_another_recording_or_owner[native-path] PASSED [ 33%]
+2026-12-03T10:04:03.3460553Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_cannot_target_another_recording_or_owner[selected-path] PASSED [ 38%]
+2026-12-03T10:04:03.3461725Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_cannot_target_another_recording_or_owner[device] PASSED [ 42%]
+2026-12-03T10:04:03.3462658Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_cannot_target_another_recording_or_owner[backend] PASSED [ 47%]
+2026-12-03T10:04:03.3463539Z tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_cannot_target_another_recording_or_owner[player] PASSED [ 52%]
+2026-12-03T10:04:03.3464401Z tests/ui/test_res08_studio_deferred_resume.py::test_controller_replacement_with_same_result_revokes_pending_action PASSED [ 57%]
+2026-12-03T10:04:03.3465735Z tests/ui/test_res08_studio_deferred_resume.py::test_new_result_revokes_pending_action PASSED [ 61%]
+2026-12-03T10:04:03.3466732Z tests/ui/test_res08_studio_deferred_resume.py::test_closed_studio_revokes_pending_action PASSED [ 66%]
+2026-12-03T10:04:03.3467938Z tests/ui/test_res08_studio_deferred_resume.py::test_new_pause_cancels_the_earlier_resume PASSED [ 71%]
+2026-12-03T10:04:03.3469456Z tests/ui/test_res08_studio_deferred_resume.py::test_explicit_seek_cancels_pending_resume_even_for_same_path[False] PASSED [ 76%]
+2026-12-03T10:04:03.3471984Z tests/ui/test_res08_studio_deferred_resume.py::test_explicit_seek_cancels_pending_resume_even_for_same_path[True] PASSED [ 80%]
+2026-12-03T10:04:03.3473712Z tests/ui/test_res08_studio_deferred_resume.py::test_resume_declined_by_player_does_not_report_success PASSED [ 85%]
+2026-12-03T10:04:03.3475127Z tests/ui/test_res08_studio_deferred_resume.py::test_pause_declined_by_player_does_not_report_success PASSED [ 90%]
+2026-12-03T10:04:03.3476631Z tests/ui/test_res08_studio_deferred_resume.py::test_buffered_position_update_does_not_invalidate_same_paused_recording PASSED [ 95%]
+2026-12-03T10:04:03.3478158Z tests/ui/test_res08_studio_deferred_resume.py::test_delayed_callback_after_close_cannot_reach_player PASSED [100%]
+2026-12-03T10:04:03.3478962Z 
+2026-12-03T10:04:03.3479354Z ------------- generated xml file: /tmp/carr-ci-p4iiil7o/junit.xml --------------
+2026-12-03T10:04:03.3480347Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:03.3481493Z 0.00s setup    tests/ui/test_res08_studio_deferred_resume.py::test_deferred_resume_cannot_target_another_recording_or_owner[backend]
+2026-12-03T10:04:03.3482936Z 0.00s setup    tests/ui/test_res08_studio_deferred_resume.py::test_unchanged_paused_recording_resumes_once
+2026-12-03T10:04:03.3484264Z 0.00s setup    tests/ui/test_res08_studio_deferred_resume.py::test_pause_declined_by_player_does_not_report_success
+2026-12-03T10:04:03.3485747Z 0.00s setup    tests/ui/test_res08_studio_deferred_resume.py::test_buffered_position_update_does_not_invalidate_same_paused_recording
+2026-12-03T10:04:03.3487351Z 0.00s setup    tests/ui/test_res08_studio_deferred_resume.py::test_delayed_callback_after_close_cannot_reach_player
+2026-12-03T10:04:03.3488373Z ============================== 21 passed in 0.30s ==============================
+2026-12-03T10:04:03.3489499Z PASS: tests/ui/test_res08_studio_deferred_resume.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+2026-12-03T10:04:03.3490821Z RUN: required suite: tests/ui/test_res08_queue_activation.py
+2026-12-03T10:04:03.6771380Z ============================= test session starts ==============================
+2026-12-03T10:04:03.6773048Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:03.6774288Z cachedir: .pytest_cache
+2026-12-03T10:04:03.6775147Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:03.6775947Z configfile: pyproject.toml
+2026-12-03T10:04:03.6776240Z collecting ... collected 26 items
+2026-12-03T10:04:03.6776435Z 
+2026-12-03T10:04:03.6776911Z tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[False-play_selected] PASSED [  3%]
+2026-12-03T10:04:03.6777896Z tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[False-selected_segment] PASSED [  7%]
+2026-12-03T10:04:03.6779067Z tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-play_selected] PASSED [ 11%]
+2026-12-03T10:04:03.6780343Z tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-selected_segment] PASSED [ 15%]
+2026-12-03T10:04:03.6781220Z tests/ui/test_res08_selected_command.py::test_changed_play_identity_cannot_dispatch[queue] PASSED [ 19%]
+2026-12-03T10:04:03.6782033Z tests/ui/test_res08_selected_command.py::test_changed_play_identity_cannot_dispatch[device-inventory] PASSED [ 23%]
+2026-12-03T10:04:03.6782848Z tests/ui/test_res08_selected_command.py::test_changed_play_identity_cannot_dispatch[player] PASSED [ 26%]
+2026-12-03T10:04:03.6783620Z tests/ui/test_res08_selected_command.py::test_changed_play_identity_cannot_dispatch[backend] PASSED [ 30%]
+2026-12-03T10:04:03.6784378Z tests/ui/test_res08_selected_command.py::test_changed_play_identity_cannot_dispatch[project] PASSED [ 34%]
+2026-12-03T10:04:03.6785141Z tests/ui/test_res08_selected_command.py::test_changed_play_identity_cannot_dispatch[source] PASSED [ 38%]
+2026-12-03T10:04:03.6785842Z tests/ui/test_res08_selected_command.py::test_same_file_restart_is_a_new_session[play_selected] PASSED [ 42%]
+2026-12-03T10:04:03.6786732Z tests/ui/test_res08_selected_command.py::test_same_file_restart_is_a_new_session[selected_segment] PASSED [ 46%]
+2026-12-03T10:04:03.6787472Z tests/ui/test_res08_selected_command.py::test_replaced_segment_mapping_cannot_redirect_old_choice PASSED [ 50%]
+2026-12-03T10:04:03.6788291Z tests/ui/test_res08_selected_command.py::test_stop_or_close_revokes_even_delivered_action[stop_playback-play_selected] PASSED [ 53%]
+2026-12-03T10:04:03.6789176Z tests/ui/test_res08_selected_command.py::test_stop_or_close_revokes_even_delivered_action[stop_playback-selected_segment] PASSED [ 57%]
+2026-12-03T10:04:03.6790524Z tests/ui/test_res08_selected_command.py::test_stop_or_close_revokes_even_delivered_action[close-play_selected] PASSED [ 61%]
+2026-12-03T10:04:03.6791368Z tests/ui/test_res08_selected_command.py::test_stop_or_close_revokes_even_delivered_action[close-selected_segment] PASSED [ 65%]
+2026-12-03T10:04:03.6792248Z tests/ui/test_res08_selected_command.py::test_new_command_supersedes_old_command_without_early_dispatch[play_selected] PASSED [ 69%]
+2026-12-03T10:04:03.6793126Z tests/ui/test_res08_selected_command.py::test_new_command_supersedes_old_command_without_early_dispatch[selected_segment] PASSED [ 73%]
+2026-12-03T10:04:03.6793941Z tests/ui/test_res08_selected_command.py::test_position_updates_do_not_revoke_the_same_native_session PASSED [ 76%]
+2026-12-03T10:04:03.6794763Z tests/ui/test_res08_selected_command.py::test_immediate_handoff_is_one_shot_and_leaves_no_pending_request[play_selected] PASSED [ 80%]
+2026-12-03T10:04:03.6795793Z tests/ui/test_res08_selected_command.py::test_immediate_handoff_is_one_shot_and_leaves_no_pending_request[selected_segment] PASSED [ 84%]
+2026-12-03T10:04:03.6796687Z tests/ui/test_res08_selected_command.py::test_synchronous_completion_cannot_overwrite_a_reentrant_new_request PASSED [ 88%]
+2026-12-03T10:04:03.6797518Z tests/ui/test_res08_selected_command.py::test_stop_during_media_request_construction_revokes_unassigned_request PASSED [ 92%]
+2026-12-03T10:04:03.6798308Z tests/ui/test_res08_selected_command.py::test_quiet_output_timeout_cannot_be_replayed_after_failure PASSED [ 96%]
+2026-12-03T10:04:03.6799066Z tests/ui/test_res08_selected_command.py::test_immediate_action_failure_reaches_existing_error_callback PASSED [100%]
+2026-12-03T10:04:03.6799500Z 
+2026-12-03T10:04:03.6799721Z ------------- generated xml file: /tmp/carr-ci-gnwd5cj7/junit.xml --------------
+2026-12-03T10:04:03.6800395Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:03.6800971Z 0.04s call     tests/ui/test_res08_selected_command.py::test_position_updates_do_not_revoke_the_same_native_session
+2026-12-03T10:04:03.6801936Z 0.02s call     tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[False-selected_segment]
+2026-12-03T10:04:03.6802814Z 0.02s call     tests/ui/test_res08_selected_command.py::test_original_explicit_choice_survives_later_highlight[True-selected_segment]
+2026-12-03T10:04:03.6804115Z 0.02s call     tests/ui/test_res08_selected_command.py::test_new_command_supersedes_old_command_without_early_dispatch[selected_segment]
+2026-12-03T10:04:03.6805718Z 0.02s call     tests/ui/test_res08_selected_command.py::test_immediate_handoff_is_one_shot_and_leaves_no_pending_request[selected_segment]
+2026-12-03T10:04:03.6806897Z ============================== 26 passed in 0.64s ==============================
+2026-12-03T10:04:03.6820541Z PASS: tests/ui/test_res08_selected_command.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.96
+2026-12-03T10:04:03.6824987Z RUN: required suite: tests/ui/test_audio_playback_controls.py
+2026-12-03T10:04:03.9558625Z ============================= test session starts ==============================
+2026-12-03T10:04:03.9560159Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:03.9561557Z cachedir: .pytest_cache
+2026-12-03T10:04:03.9562307Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:03.9563157Z configfile: pyproject.toml
+2026-12-03T10:04:03.9563661Z collecting ... collected 57 items
+2026-12-03T10:04:03.9564005Z 
+2026-12-03T10:04:03.9564687Z tests/ui/test_res08_queue_activation.py::test_invalid_device_does_not_fall_back_to_default[-1] PASSED [  1%]
+2026-12-03T10:04:03.9566136Z tests/ui/test_res08_queue_activation.py::test_invalid_device_does_not_fall_back_to_default[2] PASSED [  3%]
+2026-12-03T10:04:03.9567601Z tests/ui/test_res08_queue_activation.py::test_invalid_device_does_not_fall_back_to_default[True] PASSED [  5%]
+2026-12-03T10:04:03.9569062Z tests/ui/test_res08_queue_activation.py::test_restore_without_resume_needs_no_device_selection PASSED [  7%]
+2026-12-03T10:04:03.9570862Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[cancel] PASSED [  8%]
+2026-12-03T10:04:03.9572445Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[project] PASSED [ 10%]
+2026-12-03T10:04:03.9573989Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[path] PASSED [ 12%]
+2026-12-03T10:04:03.9575511Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[store] PASSED [ 14%]
+2026-12-03T10:04:03.9577058Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[review] PASSED [ 15%]
+2026-12-03T10:04:03.9578609Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[busy] PASSED [ 17%]
+2026-12-03T10:04:03.9581437Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[device] PASSED [ 19%]
+2026-12-03T10:04:03.9583151Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[device_inventory] PASSED [ 21%]
+2026-12-03T10:04:03.9584797Z tests/ui/test_res08_queue_activation.py::test_deferred_playback_revalidates_current_authority[closed] PASSED [ 22%]
+2026-12-03T10:04:03.9586416Z tests/ui/test_res08_queue_activation.py::test_historical_resume_reports_only_after_actual_dispatch PASSED [ 24%]
+2026-12-03T10:04:03.9587828Z tests/ui/test_res08_queue_activation.py::test_explicit_default_device_is_supported PASSED [ 26%]
+2026-12-03T10:04:03.9589097Z tests/ui/test_res08_queue_activation.py::test_completed_cursor_is_restored_stopped PASSED [ 28%]
+2026-12-03T10:04:03.9590586Z tests/ui/test_res08_queue_activation.py::test_revoked_restore_never_enters_store[cancel] PASSED [ 29%]
+2026-12-03T10:04:03.9591959Z tests/ui/test_res08_queue_activation.py::test_revoked_restore_never_enters_store[project] PASSED [ 31%]
+2026-12-03T10:04:03.9593594Z tests/ui/test_res08_queue_activation.py::test_revoked_restore_never_enters_store[path] PASSED [ 33%]
+2026-12-03T10:04:03.9594969Z tests/ui/test_res08_queue_activation.py::test_revoked_restore_never_enters_store[store] PASSED [ 35%]
+2026-12-03T10:04:03.9596332Z tests/ui/test_res08_queue_activation.py::test_cancel_after_verification_prevents_install PASSED [ 36%]
+2026-12-03T10:04:03.9597667Z tests/ui/test_res08_queue_activation.py::test_revoked_save_never_enters_store[cancel] PASSED [ 38%]
+2026-12-03T10:04:03.9598923Z tests/ui/test_res08_queue_activation.py::test_revoked_save_never_enters_store[project] PASSED [ 40%]
+2026-12-03T10:04:03.9600417Z tests/ui/test_res08_queue_activation.py::test_revoked_save_never_enters_store[path] PASSED [ 42%]
+2026-12-03T10:04:03.9601712Z tests/ui/test_res08_queue_activation.py::test_revoked_save_never_enters_store[store] PASSED [ 43%]
+2026-12-03T10:04:03.9603078Z tests/ui/test_res08_queue_activation.py::test_save_settles_without_adopting_old_project_receipt PASSED [ 45%]
+2026-12-03T10:04:03.9604556Z tests/ui/test_res08_queue_activation.py::test_late_cancel_does_not_discard_successful_save_receipt PASSED [ 47%]
+2026-12-03T10:04:03.9606067Z tests/ui/test_res08_queue_activation.py::test_mutation_rejected_before_managed_resolution[busy-append] PASSED [ 49%]
+2026-12-03T10:04:03.9607914Z tests/ui/test_res08_queue_activation.py::test_mutation_rejected_before_managed_resolution[busy-clear] PASSED [ 50%]
+2026-12-03T10:04:03.9609477Z tests/ui/test_res08_queue_activation.py::test_mutation_rejected_before_managed_resolution[closed-append] PASSED [ 52%]
+2026-12-03T10:04:03.9611531Z tests/ui/test_res08_queue_activation.py::test_mutation_rejected_before_managed_resolution[closed-clear] PASSED [ 54%]
+2026-12-03T10:04:03.9612904Z tests/ui/test_res08_queue_activation.py::test_append_freezes_selected_paths PASSED [ 56%]
+2026-12-03T10:04:03.9614261Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[cancel-append] PASSED [ 57%]
+2026-12-03T10:04:03.9615765Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[cancel-clear] PASSED [ 59%]
+2026-12-03T10:04:03.9617256Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[project-append] PASSED [ 61%]
+2026-12-03T10:04:03.9618768Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[project-clear] PASSED [ 63%]
+2026-12-03T10:04:03.9620433Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[path-append] PASSED [ 64%]
+2026-12-03T10:04:03.9621892Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[path-clear] PASSED [ 66%]
+2026-12-03T10:04:03.9623348Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[store-append] PASSED [ 68%]
+2026-12-03T10:04:03.9624801Z tests/ui/test_res08_queue_activation.py::test_revoked_mutation_does_not_enter_store[store-clear] PASSED [ 70%]
+2026-12-03T10:04:03.9626245Z tests/ui/test_res08_queue_activation.py::test_clear_rechecks_cancel_after_loading_initial_receipt PASSED [ 71%]
+2026-12-03T10:04:03.9627747Z tests/ui/test_res08_queue_activation.py::test_sync_save_does_not_enter_stale_store_or_clear_stop[busy] PASSED [ 73%]
+2026-12-03T10:04:03.9629281Z tests/ui/test_res08_queue_activation.py::test_sync_save_does_not_enter_stale_store_or_clear_stop[project] PASSED [ 75%]
+2026-12-03T10:04:03.9630983Z tests/ui/test_res08_queue_activation.py::test_sync_save_does_not_enter_stale_store_or_clear_stop[path] PASSED [ 77%]
+2026-12-03T10:04:03.9632585Z tests/ui/test_res08_queue_activation.py::test_sync_save_preserves_committed_value_without_adopting_into_new_scope PASSED [ 78%]
+2026-12-03T10:04:03.9634111Z tests/ui/test_res08_queue_activation.py::test_sync_save_updates_confirmed_current_receipt PASSED [ 80%]
+2026-12-03T10:04:03.9635628Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[path-other.wav] PASSED [ 82%]
+2026-12-03T10:04:03.9637312Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[total_frames-9000] PASSED [ 84%]
+2026-12-03T10:04:03.9639273Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[sample_rate-16000] PASSED [ 85%]
+2026-12-03T10:04:03.9641313Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[channels-2] PASSED [ 87%]
+2026-12-03T10:04:03.9642964Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[channels-True] PASSED [ 89%]
+2026-12-03T10:04:03.9644687Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[position_frames-True] PASSED [ 91%]
+2026-12-03T10:04:03.9646433Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[position_frames--1] PASSED [ 92%]
+2026-12-03T10:04:03.9648187Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[position_frames-8001] PASSED [ 94%]
+2026-12-03T10:04:03.9650153Z tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[position_frames-5000.0] PASSED [ 96%]
+2026-12-03T10:04:03.9651820Z tests/ui/test_res08_queue_activation.py::test_valid_measured_and_external_cursor_are_distinguished PASSED [ 98%]
+2026-12-03T10:04:03.9653564Z tests/ui/test_res08_queue_activation.py::test_old_native_position_does_not_enter_changed_project PASSED [100%]
+2026-12-03T10:04:03.9654406Z 
+2026-12-03T10:04:03.9654811Z ------------- generated xml file: /tmp/carr-ci-4eyyu7mi/junit.xml --------------
+2026-12-03T10:04:03.9655693Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:03.9656913Z 0.00s setup    tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[path-other.wav]
+2026-12-03T10:04:03.9658730Z 0.00s setup    tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[channels-True]
+2026-12-03T10:04:03.9660533Z 0.00s setup    tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[channels-2]
+2026-12-03T10:04:03.9662168Z 0.00s setup    tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[sample_rate-16000]
+2026-12-03T10:04:03.9663858Z 0.00s setup    tests/ui/test_res08_queue_activation.py::test_measured_cursor_requires_matching_native_geometry[total_frames-9000]
+2026-12-03T10:04:03.9665072Z ============================== 57 passed in 0.31s ==============================
+2026-12-03T10:04:03.9666228Z PASS: tests/ui/test_res08_queue_activation.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61
+2026-12-03T10:04:03.9667407Z RUN: required suite: tests/ui/test_playback_controls.py
+2026-12-03T10:04:04.2668909Z ============================= test session starts ==============================
+2026-12-03T10:04:04.2670450Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:04.2671567Z cachedir: .pytest_cache
+2026-12-03T10:04:04.2672682Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:04.2673660Z configfile: pyproject.toml
+2026-12-03T10:04:04.2674455Z collecting ... collected 20 items
+2026-12-03T10:04:04.2674849Z 
+2026-12-03T10:04:04.2675727Z tests/ui/test_audio_playback_controls.py::test_pause_toggle_uses_the_current_worker_state[playing-pause] PASSED [  5%]
+2026-12-03T10:04:04.2687209Z tests/ui/test_audio_playback_controls.py::test_pause_toggle_uses_the_current_worker_state[paused-resume] PASSED [ 10%]
+2026-12-03T10:04:04.2688083Z tests/ui/test_audio_playback_controls.py::test_relative_navigation_clamps_to_the_real_audio_duration[4--10-0] PASSED [ 15%]
+2026-12-03T10:04:04.2688917Z tests/ui/test_audio_playback_controls.py::test_relative_navigation_clamps_to_the_real_audio_duration[74-10-80] PASSED [ 20%]
+2026-12-03T10:04:04.2690057Z tests/ui/test_audio_playback_controls.py::test_relative_navigation_clamps_to_the_real_audio_duration[40--10-30] PASSED [ 25%]
+2026-12-03T10:04:04.2691671Z tests/ui/test_audio_playback_controls.py::test_invalid_seek_text_does_not_reach_the_player PASSED [ 30%]
+2026-12-03T10:04:04.2693032Z tests/ui/test_audio_playback_controls.py::test_timer_updates_position_without_focus_or_duplicate_error_announcements PASSED [ 35%]
+2026-12-03T10:04:04.2694769Z tests/ui/test_audio_playback_controls.py::test_failed_playback_cleanup_cannot_start_a_render_or_leave_the_ui_busy PASSED [ 40%]
+2026-12-03T10:04:04.2696280Z tests/ui/test_audio_playback_controls.py::test_failed_close_keeps_dialog_and_recovery_timer_available PASSED [ 45%]
+2026-12-03T10:04:04.2697767Z tests/ui/test_audio_playback_controls.py::test_new_project_cannot_replace_context_while_the_previous_driver_is_busy PASSED [ 50%]
+2026-12-03T10:04:04.2699293Z tests/ui/test_audio_playback_controls.py::test_play_uses_pcm_master_and_the_explicit_selected_output_device PASSED [ 55%]
+2026-12-03T10:04:04.2701197Z tests/ui/test_audio_playback_controls.py::test_play_passes_sorted_chapters_and_markers_as_atomic_frame_navigation PASSED [ 60%]
+2026-12-03T10:04:04.2702762Z tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter0-None] PASSED [ 65%]
+2026-12-03T10:04:04.2704629Z tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter1-None] PASSED [ 70%]
+2026-12-03T10:04:04.2706204Z tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter2-marker2] PASSED [ 75%]
+2026-12-03T10:04:04.2707794Z tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter3-marker3] PASSED [ 80%]
+2026-12-03T10:04:04.2709383Z tests/ui/test_audio_playback_controls.py::test_invalid_runtime_is_explained_without_blocking_the_runtime_chooser PASSED [ 85%]
+2026-12-03T10:04:04.2711201Z tests/ui/test_audio_playback_controls.py::test_existing_external_player_reports_playing_completion_and_failure_truthfully PASSED [ 90%]
+2026-12-03T10:04:04.2712878Z tests/ui/test_audio_playback_controls.py::test_timer_polls_queue_and_exposes_repeat_and_sleep_without_taking_focus PASSED [ 95%]
+2026-12-03T10:04:04.2714480Z tests/ui/test_audio_playback_controls.py::test_playlist_poll_failure_is_visible_once_without_escaping_timer PASSED [100%]
+2026-12-03T10:04:04.2715327Z 
+2026-12-03T10:04:04.2715727Z ------------- generated xml file: /tmp/carr-ci-13x_j_lr/junit.xml --------------
+2026-12-03T10:04:04.2716579Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:04.2717639Z 0.00s call     tests/ui/test_audio_playback_controls.py::test_failed_close_keeps_dialog_and_recovery_timer_available
+2026-12-03T10:04:04.2719116Z 0.00s call     tests/ui/test_audio_playback_controls.py::test_play_passes_sorted_chapters_and_markers_as_atomic_frame_navigation
+2026-12-03T10:04:04.2720822Z 0.00s call     tests/ui/test_audio_playback_controls.py::test_play_uses_pcm_master_and_the_explicit_selected_output_device
+2026-12-03T10:04:04.2722343Z 0.00s call     tests/ui/test_audio_playback_controls.py::test_failed_playback_cleanup_cannot_start_a_render_or_leave_the_ui_busy
+2026-12-03T10:04:04.2723879Z 0.00s call     tests/ui/test_audio_playback_controls.py::test_relative_navigation_clamps_to_the_real_audio_duration[74-10-80]
+2026-12-03T10:04:04.2724968Z ============================== 20 passed in 0.27s ==============================
+2026-12-03T10:04:04.2726054Z PASS: tests/ui/test_audio_playback_controls.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.59
+2026-12-03T10:04:04.2727161Z RUN: required suite: tests/ui/test_managed_playback_queue.py
+2026-12-03T10:04:05.1766364Z ============================= test session starts ==============================
+2026-12-03T10:04:05.1767960Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:05.1769068Z cachedir: .pytest_cache
+2026-12-03T10:04:05.1770791Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:05.1771745Z configfile: pyproject.toml
+2026-12-03T10:04:05.1772247Z collecting ... collected 12 items
+2026-12-03T10:04:05.1772602Z 
+2026-12-03T10:04:05.1773389Z tests/ui/test_playback_controls.py::test_close_without_preparation_does_not_change_existing_queue_or_playback PASSED [  8%]
+2026-12-03T10:04:05.1775068Z tests/ui/test_playback_controls.py::test_prepared_file_and_source_readers_survive_until_same_player_confirms_stop PASSED [ 16%]
+2026-12-03T10:04:05.1776759Z tests/ui/test_playback_controls.py::test_revoked_source_scope_refuses_play_then_closes_without_restoring_or_resuming PASSED [ 25%]
+2026-12-03T10:04:05.1778366Z tests/ui/test_playback_controls.py::test_delayed_source_reader_protects_or_detects_the_selected_original PASSED [ 33%]
+2026-12-03T10:04:05.1780199Z tests/ui/test_playback_controls.py::test_cancel_between_preparation_and_adoption_releases_both_readers_and_private_copy PASSED [ 41%]
+2026-12-03T10:04:05.1781865Z tests/ui/test_playback_controls.py::test_source_final_validation_error_does_not_leak_private_pcm PASSED [ 50%]
+2026-12-03T10:04:05.1783391Z tests/ui/test_playback_controls.py::test_pending_close_owner_waits_for_actual_future_before_touching_player PASSED [ 58%]
+2026-12-03T10:04:05.1785246Z tests/ui/test_playback_controls.py::test_observer_failure_does_not_replace_real_operation_exception PASSED [ 66%]
+2026-12-03T10:04:05.1786787Z tests/ui/test_playback_controls.py::test_delayed_media_action_rechecks_original_scope_and_keeps_selected_position PASSED [ 75%]
+2026-12-03T10:04:05.1788869Z tests/ui/test_playback_controls.py::test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals PASSED [ 83%]
+2026-12-03T10:04:05.1791438Z tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-open] PASSED [ 91%]
+2026-12-03T10:04:05.1793470Z tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-destroyed] PASSED [100%]
+2026-12-03T10:04:05.1794596Z 
+2026-12-03T10:04:05.1795015Z ------------- generated xml file: /tmp/carr-ci-fezko_0t/junit.xml --------------
+2026-12-03T10:04:05.1795868Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:05.1797198Z 0.26s call     tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-open]
+2026-12-03T10:04:05.1799160Z 0.26s call     tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-destroyed]
+2026-12-03T10:04:05.1801093Z 0.05s call     tests/ui/test_playback_controls.py::test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals
+2026-12-03T10:04:05.1802630Z 0.02s call     tests/ui/test_playback_controls.py::test_prepared_file_and_source_readers_survive_until_same_player_confirms_stop
+2026-12-03T10:04:05.1803881Z 0.02s call     tests/ui/test_playback_controls.py::test_source_final_validation_error_does_not_leak_private_pcm
+2026-12-03T10:04:05.1805023Z ============================== 12 passed in 0.93s ==============================
+2026-12-03T10:04:05.1806099Z PASS: tests/ui/test_playback_controls.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.22
+2026-12-03T10:04:05.1807167Z RUN: required suite: tests/ui/test_operation_progress.py
+2026-12-03T10:04:06.6874383Z ============================= test session starts ==============================
+2026-12-03T10:04:06.6875649Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:06.6876712Z cachedir: .pytest_cache
+2026-12-03T10:04:06.6877438Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:06.6878259Z configfile: pyproject.toml
+2026-12-03T10:04:06.6879194Z collecting ... collected 26 items
+2026-12-03T10:04:06.6879546Z 
+2026-12-03T10:04:06.6881039Z tests/ui/test_operation_progress.py::PresenterTests::test_cancel_request_is_not_acknowledgement_or_hidden_failure PASSED [  3%]
+2026-12-03T10:04:06.6883055Z tests/ui/test_operation_progress.py::PresenterTests::test_cancelled_or_closed_content_request_ignores_late_native_timer PASSED [  7%]
+2026-12-03T10:04:06.6885013Z tests/ui/test_operation_progress.py::PresenterTests::test_capture_cannot_overtake_an_existing_queued_content_handoff PASSED [ 11%]
+2026-12-03T10:04:06.6886974Z tests/ui/test_operation_progress.py::PresenterTests::test_changed_library_migrates_canonical_settings_with_speech_explicitly_muted PASSED [ 15%]
+2026-12-03T10:04:06.6888832Z tests/ui/test_operation_progress.py::PresenterTests::test_content_waits_for_our_actual_output_release PASSED [ 19%]
+2026-12-03T10:04:06.6890695Z tests/ui/test_operation_progress.py::PresenterTests::test_failed_quiet_admission_does_not_leave_an_unreachable_recording_token PASSED [ 23%]
+2026-12-03T10:04:06.6892484Z tests/ui/test_operation_progress.py::PresenterTests::test_failed_release_and_stale_library_never_start_content PASSED [ 26%]
+2026-12-03T10:04:06.6894143Z tests/ui/test_operation_progress.py::PresenterTests::test_known_gauge_never_reaches_100_before_actual_completion PASSED [ 30%]
+2026-12-03T10:04:06.6896085Z tests/ui/test_operation_progress.py::PresenterTests::test_late_cancel_does_not_erase_a_committed_typed_result PASSED [ 34%]
+2026-12-03T10:04:06.6897722Z tests/ui/test_operation_progress.py::PresenterTests::test_legacy_preferences_decode_and_selected_voice_roundtrip PASSED [ 38%]
+2026-12-03T10:04:06.6899431Z tests/ui/test_operation_progress.py::PresenterTests::test_library_change_discards_voices_old_callbacks_and_final_notices PASSED [ 42%]
+2026-12-03T10:04:06.6901607Z tests/ui/test_operation_progress.py::PresenterTests::test_native_cleanup_thread_keeps_quiet_until_main_loop_observes_release PASSED [ 46%]
+2026-12-03T10:04:06.6903427Z tests/ui/test_operation_progress.py::PresenterTests::test_observed_player_state_suppresses_media_and_paused_is_not_playing PASSED [ 50%]
+2026-12-03T10:04:06.6905239Z tests/ui/test_operation_progress.py::PresenterTests::test_old_operation_callbacks_and_notices_cannot_change_new_work PASSED [ 53%]
+2026-12-03T10:04:06.6906978Z tests/ui/test_operation_progress.py::PresenterTests::test_recording_hold_blocks_new_playback_and_other_recording_holds PASSED [ 57%]
+2026-12-03T10:04:06.6908768Z tests/ui/test_operation_progress.py::PresenterTests::test_recording_hold_requires_known_stopped_content_and_quiet_notifications PASSED [ 61%]
+2026-12-03T10:04:06.6910626Z tests/ui/test_operation_progress.py::PresenterTests::test_session_quiet_does_not_change_saved_choice PASSED [ 65%]
+2026-12-03T10:04:06.6912090Z tests/ui/test_operation_progress.py::PresenterTests::test_timeout_and_nested_unknown_states_require_review 
+2026-12-03T10:04:06.6913574Z tests/ui/test_operation_progress.py::PresenterTests::test_timeout_and_nested_unknown_states_require_review PASSED [ 69%]
+2026-12-03T10:04:06.6915207Z tests/ui/test_operation_progress.py::PresenterTests::test_unknown_content_status_never_grants_microphone_admission PASSED [ 73%]
+2026-12-03T10:04:06.6916897Z tests/ui/test_operation_progress.py::PresenterTests::test_unknown_total_is_indeterminate_and_does_not_take_focus PASSED [ 76%]
+2026-12-03T10:04:06.6918449Z tests/ui/test_operation_progress.py::PresenterTests::test_worker_binding_updates_the_existing_hub PASSED [ 80%]
+2026-12-03T10:04:06.6920227Z tests/ui/test_operation_progress.py::VoiceBindingTests::test_changed_runtime_cannot_synthesize_the_old_selection PASSED [ 84%]
+2026-12-03T10:04:06.6921997Z tests/ui/test_operation_progress.py::VoiceBindingTests::test_expected_quiet_preemption_does_not_disable_the_selected_voice PASSED [ 88%]
+2026-12-03T10:04:06.6923813Z tests/ui/test_operation_progress.py::VoiceBindingTests::test_no_automatic_voice_fallback_or_runtime_launch_without_selection PASSED [ 92%]
+2026-12-03T10:04:06.6925451Z tests/ui/test_operation_progress.py::VoiceBindingTests::test_voice_runtime_and_language_are_bound PASSED [ 96%]
+2026-12-03T10:04:06.6927164Z tests/ui/test_operation_progress.py::test_selected_voice_and_quiet_preferences_survive_complete_backup PASSED [100%]
+2026-12-03T10:04:06.6928078Z 
+2026-12-03T10:04:06.6928483Z ------------- generated xml file: /tmp/carr-ci-vjt8ss4r/junit.xml --------------
+2026-12-03T10:04:06.6929320Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:06.6930638Z 0.67s call     tests/ui/test_operation_progress.py::test_selected_voice_and_quiet_preferences_survive_complete_backup
+2026-12-03T10:04:06.6932291Z 0.30s call     tests/ui/test_operation_progress.py::VoiceBindingTests::test_expected_quiet_preemption_does_not_disable_the_selected_voice
+2026-12-03T10:04:06.6934090Z 0.03s call     tests/ui/test_operation_progress.py::PresenterTests::test_changed_library_migrates_canonical_settings_with_speech_explicitly_muted
+2026-12-03T10:04:06.6935848Z 0.01s call     tests/ui/test_operation_progress.py::PresenterTests::test_cancel_request_is_not_acknowledgement_or_hidden_failure
+2026-12-03T10:04:06.6937470Z 0.00s call     tests/ui/test_operation_progress.py::PresenterTests::test_legacy_preferences_decode_and_selected_voice_roundtrip
+2026-12-03T10:04:06.6938928Z ==================== 26 passed, 3 subtests passed in 1.20s =====================
+2026-12-03T10:04:06.6940311Z PASS: tests/ui/test_operation_progress.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.51
+2026-12-03T10:04:06.6941464Z RUN: required suite: tests/ui/test_res13_studio_action_locale.py
+2026-12-03T10:04:07.2920434Z ============================= test session starts ==============================
+2026-12-03T10:04:07.2921672Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:07.2922691Z cachedir: .pytest_cache
+2026-12-03T10:04:07.2923442Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:07.2924220Z configfile: pyproject.toml
+2026-12-03T10:04:07.2924697Z collecting ... collected 23 items
+2026-12-03T10:04:07.2925045Z 
+2026-12-03T10:04:07.2925871Z tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-en] PASSED [  4%]
+2026-12-03T10:04:07.2927902Z tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-uk] PASSED [  8%]
+2026-12-03T10:04:07.2929600Z tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[False-en] PASSED [ 13%]
+2026-12-03T10:04:07.2931515Z tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[False-uk] PASSED [ 17%]
+2026-12-03T10:04:07.2933393Z tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[True-en] PASSED [ 21%]
+2026-12-03T10:04:07.2934904Z tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[True-uk] PASSED [ 26%]
+2026-12-03T10:04:07.2936376Z tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[False-en] PASSED [ 30%]
+2026-12-03T10:04:07.2937223Z tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[False-uk] PASSED [ 34%]
+2026-12-03T10:04:07.2938305Z tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[epub-en] PASSED [ 39%]
+2026-12-03T10:04:07.2939359Z tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[epub-uk] PASSED [ 43%]
+2026-12-03T10:04:07.2940553Z tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[daisy-2.02-en] PASSED [ 47%]
+2026-12-03T10:04:07.2941406Z tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[daisy-2.02-uk] PASSED [ 52%]
+2026-12-03T10:04:07.2942189Z tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[True-en] PASSED [ 56%]
+2026-12-03T10:04:07.2943185Z tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[True-uk] PASSED [ 60%]
+2026-12-03T10:04:07.2943962Z tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[False-en] PASSED [ 65%]
+2026-12-03T10:04:07.2944695Z tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[False-uk] PASSED [ 69%]
+2026-12-03T10:04:07.2945605Z tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Applying the scene marker edit] PASSED [ 73%]
+2026-12-03T10:04:07.2946691Z tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Reading current scene markers] PASSED [ 78%]
+2026-12-03T10:04:07.2947776Z tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Preparing selected clip preview] PASSED [ 82%]
+2026-12-03T10:04:07.2948896Z tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Retaining and checking the clip edit] PASSED [ 86%]
+2026-12-03T10:04:07.2950819Z tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Reading chapter clip settings] PASSED [ 91%]
+2026-12-03T10:04:07.2951988Z tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Verifying and publishing the completed audiobook] PASSED [ 95%]
+2026-12-03T10:04:07.2952998Z tests/ui/test_res13_studio_action_locale.py::test_known_error_localizes_and_unknown_error_keeps_diagnostics PASSED [100%]
+2026-12-03T10:04:07.2953471Z 
+2026-12-03T10:04:07.2953691Z ------------- generated xml file: /tmp/carr-ci-spiwtaaz/junit.xml --------------
+2026-12-03T10:04:07.2954161Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:07.2954785Z 0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-en]
+2026-12-03T10:04:07.2955599Z 0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-uk]
+2026-12-03T10:04:07.2956405Z 0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[False-uk]
+2026-12-03T10:04:07.2957190Z 0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[False-en]
+2026-12-03T10:04:07.2957978Z 0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[False-en]
+2026-12-03T10:04:07.2958571Z ============================== 23 passed in 0.25s ==============================
+2026-12-03T10:04:07.2959177Z PASS: tests/ui/test_res13_studio_action_locale.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.60
+2026-12-03T10:04:07.2960004Z RUN: required suite: tests/ui/test_audio_studio.py
+2026-12-03T10:04:08.8128701Z ============================= test session starts ==============================
+2026-12-03T10:04:08.8130172Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:08.8131231Z cachedir: .pytest_cache
+2026-12-03T10:04:08.8131926Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:08.8132716Z configfile: pyproject.toml
+2026-12-03T10:04:08.8133190Z collecting ... collected 47 items
+2026-12-03T10:04:08.8133513Z 
+2026-12-03T10:04:08.8134044Z tests/ui/test_audio_studio.py::test_untouched_new_studio_project_has_no_unsaved_changes PASSED [  2%]
+2026-12-03T10:04:08.8135465Z tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state PASSED [  4%]
+2026-12-03T10:04:08.8136834Z tests/ui/test_audio_studio.py::test_project_never_imports_an_executable_or_remote_mode PASSED [  6%]
+2026-12-03T10:04:08.8138398Z tests/ui/test_audio_studio.py::test_save_conflict_disk_failure_cancel_preserve_old_project PASSED [  8%]
+2026-12-03T10:04:08.8139822Z tests/ui/test_audio_studio.py::test_recovery_is_bound_to_exact_saved_base_and_does_not_claim_commit PASSED [ 10%]
+2026-12-03T10:04:08.8141605Z tests/ui/test_audio_studio.py::test_recovery_refuses_unrelated_file_and_external_changes PASSED [ 12%]
+2026-12-03T10:04:08.8142895Z tests/ui/test_audio_studio.py::test_private_outputs_and_network_destinations_fail_before_renderer PASSED [ 14%]
+2026-12-03T10:04:08.8144356Z tests/ui/test_audio_studio.py::test_controller_passes_cancel_and_progress_and_checks_real_output_path PASSED [ 17%]
+2026-12-03T10:04:08.8145438Z tests/ui/test_audio_studio.py::test_controller_rejects_incomplete_service_and_concurrent_render PASSED [ 19%]
+2026-12-03T10:04:08.8146146Z tests/ui/test_audio_studio.py::test_readable_preview_and_voice_choices_no_wx_dependency PASSED [ 21%]
+2026-12-03T10:04:08.8146875Z tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script PASSED [ 23%]
+2026-12-03T10:04:08.8147585Z tests/ui/test_audio_studio.py::test_saved_interpretation_and_legacy_projects_are_unambiguous PASSED [ 25%]
+2026-12-03T10:04:08.8148551Z tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration] PASSED [ 27%]
+2026-12-03T10:04:08.8149315Z tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[script] PASSED [ 29%]
+2026-12-03T10:04:08.8150396Z tests/ui/test_audio_studio.py::test_original_imported_file_cannot_be_replaced_by_project_or_reading_export PASSED [ 31%]
+2026-12-03T10:04:08.8151227Z tests/ui/test_audio_studio.py::test_saved_reading_copy_requires_its_exact_save_digest_before_studio_mutation PASSED [ 34%]
+2026-12-03T10:04:08.8151979Z tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original PASSED [ 36%]
+2026-12-03T10:04:08.8152718Z tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision PASSED [ 38%]
+2026-12-03T10:04:08.8153425Z tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save] PASSED [ 40%]
+2026-12-03T10:04:08.8154130Z tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save_as] PASSED [ 42%]
+2026-12-03T10:04:08.8154847Z tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[recovery] PASSED [ 44%]
+2026-12-03T10:04:08.8155566Z tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[reading_copy] PASSED [ 46%]
+2026-12-03T10:04:08.8156272Z tests/ui/test_audio_studio.py::test_invalid_new_project_does_not_replace_current_draft PASSED [ 48%]
+2026-12-03T10:04:08.8156948Z tests/ui/test_audio_studio.py::test_selecting_ffmpeg_refreshes_only_owned_runtime_registry PASSED [ 51%]
+2026-12-03T10:04:08.8157662Z tests/ui/test_audio_studio.py::test_controller_voice_discovery_forwards_cancel_to_local_registry PASSED [ 53%]
+2026-12-03T10:04:08.8158390Z tests/ui/test_audio_studio.py::test_output_folder_uses_shared_local_drive_guard_before_accepting PASSED [ 55%]
+2026-12-03T10:04:08.8159170Z tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[save_as] PASSED [ 57%]
+2026-12-03T10:04:08.8160256Z tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[recovery] PASSED [ 59%]
+2026-12-03T10:04:08.8161130Z tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[reading_copy] PASSED [ 61%]
+2026-12-03T10:04:08.8161898Z tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[CON.json] PASSED [ 63%]
+2026-12-03T10:04:08.8162620Z tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json:stream] PASSED [ 65%]
+2026-12-03T10:04:08.8163363Z tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json.] PASSED [ 68%]
+2026-12-03T10:04:08.8164315Z tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-save_as] PASSED [ 70%]
+2026-12-03T10:04:08.8165202Z tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-export_copy] PASSED [ 72%]
+2026-12-03T10:04:08.8166057Z tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-save_as] PASSED [ 74%]
+2026-12-03T10:04:08.8166916Z tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-export_copy] PASSED [ 76%]
+2026-12-03T10:04:08.8167764Z tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[save_as] PASSED [ 78%]
+2026-12-03T10:04:08.8168605Z tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[export_copy] PASSED [ 80%]
+2026-12-03T10:04:08.8169414Z tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[save_as] PASSED [ 82%]
+2026-12-03T10:04:08.8170408Z tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[export_copy] PASSED [ 85%]
+2026-12-03T10:04:08.8171317Z tests/ui/test_audio_studio.py::test_reading_copy_captures_before_hashing_an_existing_destination PASSED [ 87%]
+2026-12-03T10:04:08.8172072Z tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[save_as] PASSED [ 89%]
+2026-12-03T10:04:08.8172865Z tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[reading_copy] PASSED [ 91%]
+2026-12-03T10:04:08.8173704Z tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[reading-copy] PASSED [ 93%]
+2026-12-03T10:04:08.8174591Z tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[project-save-as] PASSED [ 95%]
+2026-12-03T10:04:08.8175466Z tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[text-open] PASSED [ 97%]
+2026-12-03T10:04:08.8176239Z tests/ui/test_audio_studio.py::test_assistant_plan_opens_as_an_exact_editable_studio_project PASSED [100%]
+2026-12-03T10:04:08.8176653Z 
+2026-12-03T10:04:08.8176877Z ------------- generated xml file: /tmp/carr-ci-sy3moxb_/junit.xml --------------
+2026-12-03T10:04:08.8177331Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:08.8178052Z 0.20s call     tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision
+2026-12-03T10:04:08.8178750Z 0.11s call     tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original
+2026-12-03T10:04:08.8179471Z 0.07s call     tests/ui/test_audio_studio.py::test_saved_reading_copy_requires_its_exact_save_digest_before_studio_mutation
+2026-12-03T10:04:08.8180554Z 0.07s call     tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state
+2026-12-03T10:04:08.8181295Z 0.04s call     tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script
+2026-12-03T10:04:08.8182161Z ============================== 47 passed in 1.12s ==============================
+2026-12-03T10:04:08.8231062Z PASS: tests/ui/test_audio_studio.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.53
+2026-12-03T10:04:09.0126067Z ============================= test session starts ==============================
+2026-12-03T10:04:09.0126780Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:09.0127356Z cachedir: .pytest_cache
+2026-12-03T10:04:09.0127762Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed/carr-library
+2026-12-03T10:04:09.0128200Z configfile: pyproject.toml
+2026-12-03T10:04:09.0128473Z collecting ... collected 20 items
+2026-12-03T10:04:09.0128651Z 
+2026-12-03T10:04:09.0129274Z tests/ui/test_managed_playback_queue.py::test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement PASSED [  5%]
+2026-12-03T10:04:09.0130392Z tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]
+2026-12-03T10:04:09.0131232Z tests/ui/test_managed_playback_queue.py::test_later_observed_position_is_not_erased_by_older_save_completion PASSED [ 15%]
+2026-12-03T10:04:09.0132093Z tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]
+2026-12-03T10:04:09.0132946Z tests/ui/test_managed_playback_queue.py::test_restore_is_inert_and_explicit_resume_uses_fresh_output_choice PASSED [ 25%]
+2026-12-03T10:04:09.0133787Z tests/ui/test_managed_playback_queue.py::test_external_player_unknown_cursor_refuses_resume_without_fabricated_position PASSED [ 30%]
+2026-12-03T10:04:09.0134671Z tests/ui/test_managed_playback_queue.py::test_autosave_uses_same_worker_without_stopping_current_playback PASSED [ 35%]
+2026-12-03T10:04:09.0135523Z tests/ui/test_managed_playback_queue.py::test_project_switch_discards_in_memory_activation_only_after_bounded_save PASSED [ 40%]
+2026-12-03T10:04:09.0136562Z tests/ui/test_managed_playback_queue.py::test_library_switch_revokes_queued_write_and_still_settles_save_all PASSED [ 45%]
+2026-12-03T10:04:09.0137493Z tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-before-worker] PASSED [ 50%]
+2026-12-03T10:04:09.0138510Z tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-after-commit] PASSED [ 55%]
+2026-12-03T10:04:09.0139459Z tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[stale] PASSED [ 60%]
+2026-12-03T10:04:09.0140508Z tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[destroyed] PASSED [ 65%]
+2026-12-03T10:04:09.0141402Z tests/ui/test_managed_playback_queue.py::test_native_completion_observer_failure_cannot_leave_save_all_waiting PASSED [ 70%]
+2026-12-03T10:04:09.0142303Z tests/ui/test_managed_playback_queue.py::test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write PASSED [ 75%]
+2026-12-03T10:04:09.0143216Z tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[success] PASSED [ 80%]
+2026-12-03T10:04:09.0144107Z tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]
+2026-12-03T10:04:09.0144992Z tests/ui/test_managed_playback_queue.py::test_append_postcommit_failure_keeps_receipt_without_auto_install_or_retry PASSED [ 90%]
+2026-12-03T10:04:09.0145836Z tests/ui/test_managed_playback_queue.py::test_historical_cursor_is_explicit_and_remains_inert_until_resume PASSED [ 95%]
+2026-12-03T10:04:09.0146629Z tests/ui/test_managed_playback_queue.py::test_destroyed_native_window_cannot_receive_save_all_failure_focus PASSED [100%]
+2026-12-03T10:04:09.0147079Z 
+2026-12-03T10:04:09.0147298Z ------------- generated xml file: /tmp/carr-ci-2i7z13q_/junit.xml --------------
+2026-12-03T10:04:09.0147752Z ============================= slowest 5 durations ==============================
+2026-12-03T10:04:09.0148364Z 0.17s setup    tests/ui/test_managed_playback_queue.py::test_native_completion_observer_failure_cannot_leave_save_all_waiting
+2026-12-03T10:04:09.0149212Z 0.16s setup    tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[destroyed]
+2026-12-03T10:04:09.0150228Z 0.16s setup    tests/ui/test_managed_playback_queue.py::test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write
+2026-12-03T10:04:09.0151098Z 0.15s setup    tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[success]
+2026-12-03T10:04:09.0152066Z 0.15s setup    tests/ui/test_managed_playback_queue.py::test_project_switch_discards_in_memory_activation_only_after_bounded_save
+2026-12-03T10:04:09.0152676Z ============================== 20 passed in 4.44s ==============================
+2026-12-03T10:04:09.0397538Z PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.77
+2026-12-03T10:04:09.0399705Z Required suites complete: 9; passed=9; failed=0
+2026-12-03T10:04:09.0551674Z {"after": {"application_installed": false, "clean": true, "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1", "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a", "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0", "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378", "tree": "8c323afbca5249e9065c9db45b605db93c450c3b"}, "before": {"application_installed": false, "clean": true, "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1", "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a", "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0", "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378", "tree": "8c323afbca5249e9065c9db45b605db93c450c3b"}, "executable": "/home/runner/work/_temp/res08-choice-third-party/bin/python", "finished_utc": "2026-12-03T10:04:09.053373+00:00", "phase": "fixed", "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "qualification": {"failed": 0, "modules": 9, "passed": 252, "skipped": 0, "status": "PASS", "suites": [{"elapsed_seconds": 0.59, "failed": 0, "passed": 20, "path": "tests/ui/test_audio_playback_controls.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 1.53, "failed": 0, "passed": 47, "path": "tests/ui/test_audio_studio.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 4.77, "failed": 0, "passed": 20, "path": "tests/ui/test_managed_playback_queue.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 1.51, "failed": 0, "passed": 26, "path": "tests/ui/test_operation_progress.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 1.22, "failed": 0, "passed": 12, "path": "tests/ui/test_playback_controls.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 0.61, "failed": 0, "passed": 57, "path": "tests/ui/test_res08_queue_activation.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 0.96, "failed": 0, "passed": 26, "path": "tests/ui/test_res08_selected_command.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 0.62, "failed": 0, "passed": 21, "path": "tests/ui/test_res08_studio_deferred_resume.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}, {"elapsed_seconds": 0.6, "failed": 0, "passed": 23, "path": "tests/ui/test_res13_studio_action_locale.py", "pytest_exit": 0, "skipped": 0, "verdict": "PASS"}]}, "scope": "source-only; real PCM worker with synthetic output, no hardware acceptance", "started_utc": "2026-12-03T10:04:02.530666+00:00", "status": "PASS"}
+2026-12-03T10:04:09.0721539Z ##[group]Run set -euo pipefail
+2026-12-03T10:04:09.0721866Z [36;1mset -euo pipefail[0m
+2026-12-03T10:04:09.0722159Z [36;1mtest "$BASELINE_OUTCOME" = success[0m
+2026-12-03T10:04:09.0722480Z [36;1mtest "$FIXED_OUTCOME" = success[0m
+2026-12-03T10:04:09.0764678Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:04:09.0765027Z env:
+2026-12-03T10:04:09.0765228Z   PYTHONUTF8: 1
+2026-12-03T10:04:09.0765448Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:04:09.0765690Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:04:09.0765955Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:04:09.0766236Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:04:09.0766489Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:04:09.0766703Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:04:09.0766957Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:09.0767203Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:09.0767428Z   DO_NOT_TRACK: 1
+2026-12-03T10:04:09.0767634Z   OMP_NUM_THREADS: 1
+2026-12-03T10:04:09.0767908Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:04:09.0768205Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0768661Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T10:04:09.0769098Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0769485Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0770090Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0770515Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T10:04:09.0770978Z   SOURCE_PYTHON: /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:09.0771380Z   BASELINE_OUTCOME: success
+2026-12-03T10:04:09.0771623Z   FIXED_OUTCOME: success
+2026-12-03T10:04:09.0771850Z ##[endgroup]
+2026-12-03T10:04:09.0901277Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T10:04:09.0901721Z with:
+2026-12-03T10:04:09.0901979Z   name: res08-studio-choice-ubuntu-24.04-47060264560-1
+2026-12-03T10:04:09.0902929Z   path: studio-choice-results/*.txt
+studio-choice-results/*.log
+studio-choice-results/dependencies/*.json
+studio-choice-results/baseline/*.json
+studio-choice-results/baseline/*.xml
+studio-choice-results/fixed/*.json
+
+2026-12-03T10:04:09.0904020Z   if-no-files-found: error
+2026-12-03T10:04:09.0904261Z   retention-days: 14
+2026-12-03T10:04:09.0904486Z   compression-level: 6
+2026-12-03T10:04:09.0904711Z   overwrite: false
+2026-12-03T10:04:09.0904945Z   include-hidden-files: false
+2026-12-03T10:04:09.0905190Z   archive: true
+2026-12-03T10:04:09.0905390Z env:
+2026-12-03T10:04:09.0905578Z   PYTHONUTF8: 1
+2026-12-03T10:04:09.0905789Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:04:09.0906026Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:04:09.0906316Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T10:04:09.0906597Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T10:04:09.0906853Z   HF_HUB_OFFLINE: 1
+2026-12-03T10:04:09.0907070Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T10:04:09.0907307Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:09.0907551Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T10:04:09.0907784Z   DO_NOT_TRACK: 1
+2026-12-03T10:04:09.0907990Z   OMP_NUM_THREADS: 1
+2026-12-03T10:04:09.0908214Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:04:09.0908512Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0908946Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T10:04:09.0909382Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0909777Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0910299Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T10:04:09.0910696Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T10:04:09.0911161Z   SOURCE_PYTHON: /home/runner/work/_temp/res08-choice-third-party/bin/python
+2026-12-03T10:04:09.0911564Z ##[endgroup]
+2026-12-03T10:04:09.2483472Z With the provided path, there will be 8 files uploaded
+2026-12-03T10:04:09.2491005Z Artifact name is valid!
+2026-12-03T10:04:09.2491667Z Root directory input is valid!
+2026-12-03T10:04:09.6136604Z Uploading artifact: res08-studio-choice-ubuntu-24.04-47060264560-1.zip
+2026-12-03T10:04:09.6178569Z Beginning upload of artifact content to blob storage
+2026-12-03T10:04:09.9226061Z Uploaded bytes 15590
+2026-12-03T10:04:09.9805002Z Finished uploading artifact content to blob storage!
+2026-12-03T10:04:09.9806246Z SHA256 digest of uploaded artifact is d8500f9af0affac2338ccda075b7454b311aa35bf41d52650cce6825353b3cb0
+2026-12-03T10:04:09.9807373Z Finalizing artifact upload
+2026-12-03T10:04:10.5472964Z Artifact res08-studio-choice-ubuntu-24.04-47060264560-1 successfully finalized. Artifact ID 15707041349
+2026-12-03T10:04:10.5474771Z Artifact res08-studio-choice-ubuntu-24.04-47060264560-1 has been successfully uploaded! Final size is 15590 bytes. Artifact ID is 15707041349
+2026-12-03T10:04:10.5477634Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47060264560/artifacts/15707041349
+2026-12-03T10:04:10.5672083Z Post job cleanup.
+2026-12-03T10:04:10.7006039Z Post job cleanup.
+2026-12-03T10:04:10.8170882Z [command]/usr/bin/git version
+2026-12-03T10:04:10.8230799Z git version 2.56.1
+2026-12-03T10:04:10.8272665Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/cc7ec90f-60d7-436c-9e26-8bedd4e8bc74/.gitconfig'
+2026-12-03T10:04:10.8285366Z Temporarily overriding HOME='/home/runner/work/_temp/cc7ec90f-60d7-436c-9e26-8bedd4e8bc74' before making global git config changes
+2026-12-03T10:04:10.8287672Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:04:10.8294946Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/fixed
+2026-12-03T10:04:10.8345283Z Removing SSH command configuration
+2026-12-03T10:04:10.8349170Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:04:10.8392044Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:04:10.8774582Z Removing HTTP extra header
+2026-12-03T10:04:10.8783961Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:04:10.8847173Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:04:10.9161797Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:04:10.9170737Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:04:10.9222837Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:04:10.9687017Z Post job cleanup.
+2026-12-03T10:04:11.0615593Z [command]/usr/bin/git version
+2026-12-03T10:04:11.0667724Z git version 2.56.1
+2026-12-03T10:04:11.0698774Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/566023d7-bd69-4f86-be48-2cd762de0284/.gitconfig'
+2026-12-03T10:04:11.0711403Z Temporarily overriding HOME='/home/runner/work/_temp/566023d7-bd69-4f86-be48-2cd762de0284' before making global git config changes
+2026-12-03T10:04:11.0712879Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:04:11.0721104Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/baseline
+2026-12-03T10:04:11.0759063Z Removing SSH command configuration
+2026-12-03T10:04:11.0764772Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:04:11.0807053Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:04:11.1131628Z Removing HTTP extra header
+2026-12-03T10:04:11.1132743Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:04:11.1165627Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:04:11.1458630Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:04:11.1485327Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:04:11.1521662Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:04:11.2012276Z Post job cleanup.
+2026-12-03T10:04:11.2956226Z [command]/usr/bin/git version
+2026-12-03T10:04:11.3006815Z git version 2.56.1
+2026-12-03T10:04:11.3038813Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/f705ffa1-98ca-4ded-bd88-065675f1e044/.gitconfig'
+2026-12-03T10:04:11.3049655Z Temporarily overriding HOME='/home/runner/work/_temp/f705ffa1-98ca-4ded-bd88-065675f1e044' before making global git config changes
+2026-12-03T10:04:11.3051328Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:04:11.3055506Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/verification
+2026-12-03T10:04:11.3100893Z Removing SSH command configuration
+2026-12-03T10:04:11.3106861Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:04:11.3151798Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:04:11.3452001Z Removing HTTP extra header
+2026-12-03T10:04:11.3453036Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:04:11.3512960Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:04:11.3814318Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:04:11.3815497Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:04:11.3863718Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:04:11.4311386Z Cleaning up orphan processes

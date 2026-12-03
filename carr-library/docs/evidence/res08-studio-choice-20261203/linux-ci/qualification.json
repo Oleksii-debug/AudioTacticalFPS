@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "kind": "res08-studio-selected-command-actual-linux-ci",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 47060264560,
+  "job_id": 144093711492,
+  "workflow_commit": "231eea844da56e7be38753b9ac85619b6ecad019",
+  "status": "PASS",
+  "scope": "Exact source-only paired regression; real PCM worker with synthetic output, no hardware/NVDA/installed app acceptance.",
+  "baseline": {
+    "after": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "36e79f4dcb85f42d1cb47403865206146844b31b",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4",
+      "tree": "37e127ba8684579fb230a89a6648addf70a827f5"
+    },
+    "before": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "36e79f4dcb85f42d1cb47403865206146844b31b",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4",
+      "tree": "37e127ba8684579fb230a89a6648addf70a827f5"
+    },
+    "executable": "/home/runner/work/_temp/res08-choice-third-party/bin/python",
+    "finished_utc": "2026-12-03T10:04:02.420594+00:00",
+    "phase": "baseline",
+    "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+    "qualification": {
+      "failed": 2,
+      "passed": 0,
+      "pytest_exit": 1,
+      "report_sha256": "03bb16db36057eb8c7a0c246ebf33de3a8a20db861d6255fc833b3c6908899c7",
+      "skipped": 0,
+      "status": "REPRODUCED"
+    },
+    "scope": "source-only; real PCM worker with synthetic output, no hardware acceptance",
+    "started_utc": "2026-12-03T10:04:00.766207+00:00",
+    "status": "REPRODUCED"
+  },
+  "fixed": {
+    "after": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+      "tree": "8c323afbca5249e9065c9db45b605db93c450c3b"
+    },
+    "before": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+      "tree": "8c323afbca5249e9065c9db45b605db93c450c3b"
+    },
+    "executable": "/home/runner/work/_temp/res08-choice-third-party/bin/python",
+    "finished_utc": "2026-12-03T10:04:09.053373+00:00",
+    "phase": "fixed",
+    "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+    "qualification": {
+      "failed": 0,
+      "modules": 9,
+      "passed": 252,
+      "skipped": 0,
+      "status": "PASS",
+      "suites": [
+        {
+          "elapsed_seconds": 0.59,
+          "failed": 0,
+          "passed": 20,
+          "path": "tests/ui/test_audio_playback_controls.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 1.53,
+          "failed": 0,
+          "passed": 47,
+          "path": "tests/ui/test_audio_studio.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 4.77,
+          "failed": 0,
+          "passed": 20,
+          "path": "tests/ui/test_managed_playback_queue.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 1.51,
+          "failed": 0,
+          "passed": 26,
+          "path": "tests/ui/test_operation_progress.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 1.22,
+          "failed": 0,
+          "passed": 12,
+          "path": "tests/ui/test_playback_controls.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 0.61,
+          "failed": 0,
+          "passed": 57,
+          "path": "tests/ui/test_res08_queue_activation.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 0.96,
+          "failed": 0,
+          "passed": 26,
+          "path": "tests/ui/test_res08_selected_command.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 0.62,
+          "failed": 0,
+          "passed": 21,
+          "path": "tests/ui/test_res08_studio_deferred_resume.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 0.6,
+          "failed": 0,
+          "passed": 23,
+          "path": "tests/ui/test_res13_studio_action_locale.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "scope": "source-only; real PCM worker with synthetic output, no hardware acceptance",
+    "started_utc": "2026-12-03T10:04:02.530666+00:00",
+    "status": "PASS"
+  },
+  "job": {
+    "id": 144093711492,
+    "name": "ubuntu-24.04 / paired source regression",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 47060264560,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Preserve exact source bytes on both platforms",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Check out the source-only verification control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Check out the immutable test-only baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Check out the immutable composed fix",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Create an isolated third-party-only test runtime",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Install only pinned third-party source dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Reproduce only the two exact original-choice failures",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Require every case in all nine complete fixed modules",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Require both actual source verdicts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Retain only source verdicts, dependencies and logs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      },
+      {
+        "name": "Post Check out the immutable composed fix",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Post Check out the immutable test-only baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Post Check out the source-only verification control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25
+      }
+    ]
+  },
+  "artifact": {
+    "id": 15707041349,
+    "name": "res08-studio-choice-ubuntu-24.04-47060264560-1",
+    "size_in_bytes": 15590,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15707041349",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15707041349/zip",
+    "expired": false,
+    "created_at": "2026-12-03T10:04:10Z",
+    "expires_at": "2026-12-17T10:04:09Z",
+    "updated_at": "2026-12-03T10:04:10Z",
+    "digest": "sha256:d8500f9af0affac2338ccda075b7454b311aa35bf41d52650cce6825353b3cb0",
+    "workflow_run": {
+      "id": 47060264560,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res08-studio-selected-command-20261203",
+      "head_sha": "231eea844da56e7be38753b9ac85619b6ecad019"
+    }
+  },
+  "original_log": {
+    "file": "linux-job-144093711492.log",
+    "characters": 147117,
+    "representation": "Exact complete decoded GitHub job log including original LF/BOM, not raw artifact bytes."
+  },
+  "artifact_digest_scope": "GitHub API and upload metadata only; original ZIP not independently downloaded or hashed."
+}

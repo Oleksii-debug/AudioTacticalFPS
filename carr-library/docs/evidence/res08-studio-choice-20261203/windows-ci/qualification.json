@@ -1,0 +1,359 @@
+{
+  "schema": 1,
+  "kind": "res08-studio-selected-command-actual-windows-ci",
+  "observed_utc": "2026-12-03T10:06:47.651Z",
+  "run_id": 47060264560,
+  "job_id": 144093711011,
+  "workflow_commit": "231eea844da56e7be38753b9ac85619b6ecad019",
+  "fixed_product": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+  "test_only_baseline": "36e79f4dcb85f42d1cb47403865206146844b31b",
+  "status": "PASS",
+  "scope": "Windows source-only, actual PCM worker with a synthetic output boundary; no hardware, installed application, NVDA or listening acceptance",
+  "job": {
+    "id": 144093711011,
+    "run_id": 47060264560,
+    "workflow_name": "RES-08 explicit Studio choice source regression",
+    "head_branch": "verification/res08-studio-selected-command-20261203",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47060264560",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAhjKeKow",
+    "head_sha": "231eea844da56e7be38753b9ac85619b6ecad019",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/144093711011",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47060264560/job/144093711011",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-03T07:43:21Z",
+    "started_at": "2026-12-03T09:51:28Z",
+    "completed_at": "2026-12-03T09:52:50Z",
+    "name": "windows-2022 / paired source regression",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-03T09:51:29Z",
+        "completed_at": "2026-12-03T09:51:30Z"
+      },
+      {
+        "name": "Preserve exact source bytes on both platforms",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-03T09:51:30Z",
+        "completed_at": "2026-12-03T09:51:31Z"
+      },
+      {
+        "name": "Check out the source-only verification control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-03T09:51:31Z",
+        "completed_at": "2026-12-03T09:51:40Z"
+      },
+      {
+        "name": "Check out the immutable test-only baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-03T09:51:40Z",
+        "completed_at": "2026-12-03T09:51:46Z"
+      },
+      {
+        "name": "Check out the immutable composed fix",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-03T09:51:46Z",
+        "completed_at": "2026-12-03T09:51:53Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-03T09:51:53Z",
+        "completed_at": "2026-12-03T09:51:54Z"
+      },
+      {
+        "name": "Create an isolated third-party-only test runtime",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-03T09:51:54Z",
+        "completed_at": "2026-12-03T09:52:00Z"
+      },
+      {
+        "name": "Install only pinned third-party source dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-03T09:52:00Z",
+        "completed_at": "2026-12-03T09:52:13Z"
+      },
+      {
+        "name": "Reproduce only the two exact original-choice failures",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-03T09:52:13Z",
+        "completed_at": "2026-12-03T09:52:15Z"
+      },
+      {
+        "name": "Require every case in all nine complete fixed modules",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-03T09:52:15Z",
+        "completed_at": "2026-12-03T09:52:41Z"
+      },
+      {
+        "name": "Require both actual source verdicts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-03T09:52:41Z",
+        "completed_at": "2026-12-03T09:52:41Z"
+      },
+      {
+        "name": "Retain only source verdicts, dependencies and logs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-03T09:52:41Z",
+        "completed_at": "2026-12-03T09:52:43Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-03T09:52:43Z",
+        "completed_at": "2026-12-03T09:52:43Z"
+      },
+      {
+        "name": "Post Check out the immutable composed fix",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-03T09:52:43Z",
+        "completed_at": "2026-12-03T09:52:45Z"
+      },
+      {
+        "name": "Post Check out the immutable test-only baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-03T09:52:45Z",
+        "completed_at": "2026-12-03T09:52:47Z"
+      },
+      {
+        "name": "Post Check out the source-only verification control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24,
+        "started_at": "2026-12-03T09:52:47Z",
+        "completed_at": "2026-12-03T09:52:49Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25,
+        "started_at": "2026-12-03T09:52:49Z",
+        "completed_at": "2026-12-03T09:52:49Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/144093711011",
+    "labels": [
+      "windows-2022"
+    ],
+    "runner_id": 1000499136,
+    "runner_name": "GitHub Actions 1000499136",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "baseline": {
+    "after": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "36e79f4dcb85f42d1cb47403865206146844b31b",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4",
+      "tree": "37e127ba8684579fb230a89a6648addf70a827f5"
+    },
+    "before": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "36e79f4dcb85f42d1cb47403865206146844b31b",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "3282c7aa80f6da8179c4ba816ae884885a8e49a4",
+      "tree": "37e127ba8684579fb230a89a6648addf70a827f5"
+    },
+    "executable": "D:\\a\\_temp\\res08-choice-third-party\\Scripts\\python.exe",
+    "finished_utc": "2026-12-03T09:52:15.424167+00:00",
+    "phase": "baseline",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "qualification": {
+      "failed": 2,
+      "passed": 0,
+      "pytest_exit": 1,
+      "report_sha256": "6d87b3ad0f797252b04e01787c17b3303f882a7c5de76508d978971b0d03757a",
+      "skipped": 0,
+      "status": "REPRODUCED"
+    },
+    "scope": "source-only; real PCM worker with synthetic output, no hardware acceptance",
+    "started_utc": "2026-12-03T09:52:14.125076+00:00",
+    "status": "REPRODUCED"
+  },
+  "fixed": {
+    "after": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+      "tree": "8c323afbca5249e9065c9db45b605db93c450c3b"
+    },
+    "before": {
+      "application_installed": false,
+      "clean": true,
+      "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+      "regression_sha256": "3676f30ec4447ee6cb76cd62247f138d606d48f11985185cf42b1e3b5261a01a",
+      "runner_sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0",
+      "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+      "tree": "8c323afbca5249e9065c9db45b605db93c450c3b"
+    },
+    "executable": "D:\\a\\_temp\\res08-choice-third-party\\Scripts\\python.exe",
+    "finished_utc": "2026-12-03T09:52:41.897854+00:00",
+    "phase": "fixed",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "qualification": {
+      "failed": 0,
+      "modules": 9,
+      "passed": 252,
+      "skipped": 0,
+      "status": "PASS",
+      "suites": [
+        {
+          "elapsed_seconds": 0.81,
+          "failed": 0,
+          "passed": 20,
+          "path": "tests/ui/test_audio_playback_controls.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 2.36,
+          "failed": 0,
+          "passed": 47,
+          "path": "tests/ui/test_audio_studio.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 23.59,
+          "failed": 0,
+          "passed": 20,
+          "path": "tests/ui/test_managed_playback_queue.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 2.52,
+          "failed": 0,
+          "passed": 26,
+          "path": "tests/ui/test_operation_progress.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 2.51,
+          "failed": 0,
+          "passed": 12,
+          "path": "tests/ui/test_playback_controls.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 0.84,
+          "failed": 0,
+          "passed": 57,
+          "path": "tests/ui/test_res08_queue_activation.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 2.27,
+          "failed": 0,
+          "passed": 26,
+          "path": "tests/ui/test_res08_selected_command.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 0.8,
+          "failed": 0,
+          "passed": 21,
+          "path": "tests/ui/test_res08_studio_deferred_resume.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        },
+        {
+          "elapsed_seconds": 0.8,
+          "failed": 0,
+          "passed": 23,
+          "path": "tests/ui/test_res13_studio_action_locale.py",
+          "pytest_exit": 0,
+          "skipped": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "scope": "source-only; real PCM worker with synthetic output, no hardware acceptance",
+    "started_utc": "2026-12-03T09:52:15.627390+00:00",
+    "status": "PASS"
+  },
+  "original_log": {
+    "file": "windows-job-144093711011.log",
+    "git_blob": "2fa0d3f2fb7ee2c864839925e9eeef34e248d0b3",
+    "characters": 146708,
+    "representation": "Exact unmodified decoded text returned by GitHub fetch_workflow_job_logs; not raw archive bytes"
+  },
+  "artifact": {
+    "id": 15706486034,
+    "node_id": "MDg6QXJ0aWZhY3QxNTcwNjQ4NjAzNA==",
+    "name": "res08-studio-choice-windows-2022-47060264560-1",
+    "size_in_bytes": 15967,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15706486034",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15706486034/zip",
+    "expired": false,
+    "digest": "sha256:9780a6b3f5bf94d3d74bc2dda5632f2a5c16c20fb5f847c33cbfc5d49ac1daa8",
+    "created_at": "2026-12-03T09:52:43Z",
+    "updated_at": "2026-12-03T09:52:43Z",
+    "expires_at": "2026-12-17T09:52:42Z",
+    "workflow_run": {
+      "id": 47060264560,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res08-studio-selected-command-20261203",
+      "head_sha": "231eea844da56e7be38753b9ac85619b6ecad019"
+    },
+    "digest_scope": "GitHub API and upload log reported; ZIP was not independently downloaded/extracted"
+  },
+  "remaining": {
+    "linux_job_id": 144093711492,
+    "status": "QUEUED at this observation, no result inferred"
+  }
+}
