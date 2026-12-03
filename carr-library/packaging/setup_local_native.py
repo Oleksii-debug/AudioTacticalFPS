@@ -570,7 +570,16 @@ def _finish_installation(args):
                   'open Tools, Local engine profiles, Local audio component.', file=sys.stderr)
             return result
         from carr_library.audio.local_runtime import LocalRuntimeStore
-        audio_status = 'SELECTED_VERIFIED' if LocalRuntimeStore().resolve() is not None else 'NOT_CONFIGURED'
+        try:
+            audio_status = 'SELECTED_VERIFIED' if LocalRuntimeStore().resolve() is not None else 'NOT_CONFIGURED'
+        except (OSError, ValueError, RuntimeError) as error:
+            # Declining an optional setup must not block independent SAPI.
+            # Keep the saved choice intact and report its failure explicitly;
+            # the reader's existing resolver remains fail-closed for FFmpeg.
+            audio_status = 'NEEDS_REVIEW'
+            print('The saved local audio component needs review: ' + str(error), file=sys.stderr)
+            print('Basic SAPI reading remains available. Open Tools, Local engine profiles, '
+                  'Local audio component to review or forget this choice.', file=sys.stderr)
         if audio_status == 'NOT_CONFIGURED':
             print('Basic SAPI reading is available without FFmpeg. For adjusted playback or '
                   'audio export, open SetupLocalAudio.cmd or Tools, Local engine profiles, '

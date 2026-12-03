@@ -1,0 +1,213 @@
+name: Resonance recipient Windows installation
+
+on:
+  push:
+    branches: ['resonance/res17-recipient-bootstrap-20261203']
+    paths:
+      - 'carr-library/**'
+      - '.github/workflows/res17-recipient-installation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-recipient-installation-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  recipient-installation:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Check syntax before preparing dependencies
+        run: |
+          New-Item -ItemType Directory -Force ci-recipient-results | Out-Null
+          python -I -B -c "import ast,pathlib; paths=['packaging/setup_local_native.py','packaging/build_windows_bundle.py','packaging/install_windows.py','tests/packaging/test_local_native_setup.py']; [ast.parse(pathlib.Path(p).read_text(encoding='utf-8'), filename=p) for p in paths]; print('AST_PASS', len(paths))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require complete source setup and existing transfer boundaries
+        run: |
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 pytest==9.0.2 platformdirs==4.10.0 filelock==3.29.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 1 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_delivery_archive.py 2>&1 | Tee-Object ci-recipient-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble transferable core and acquire exact local setup inputs
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-recipient-install'
+          if (Test-Path -LiteralPath $work) { throw 'Use a fresh recipient workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          "RECIPIENT_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $wheels = Join-Path $work 'wheelhouse'
+          $application = Join-Path $work 'application'
+          New-Item -ItemType Directory -Path $wheels, $application | Out-Null
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:SOURCE_DATE_EPOCH = (git show -s --format=%ct HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir $application .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $application -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Expected one source-bound application wheel.' }
+          $pin = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $pythonArchive = Join-Path $work 'windows-python.tar.gz'
+          Invoke-WebRequest $pin.download.url -OutFile $pythonArchive
+          if ((Get-FileHash $pythonArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.download.sha256) { throw 'Python archive mismatch.' }
+          $core = Join-Path $work 'source core'
+          python -I -B packaging/build_windows_bundle.py --wheel $app[0].FullName --wheelhouse $wheels --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --source-commit $env:GITHUB_SHA --output $core 2>&1 | Tee-Object ci-recipient-results/core-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $acquire = @'
+          import importlib.util, json, pathlib, sys
+          path = pathlib.Path('packaging/setup_local_native.py').absolute()
+          spec = importlib.util.spec_from_file_location('recipient_setup_acquire', path)
+          helper = importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
+          work = pathlib.Path(sys.argv[1])
+          inputs = helper._inputs()
+          for value in inputs.values():
+              helper._acquire(value, work)
+          print(json.dumps(inputs, indent=2))
+          '@
+          $acquire | python -I -B - $work | Tee-Object ci-recipient-results/setup-inputs.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audio = Get-Content packaging/audio-runtime/source-lock.json -Raw | ConvertFrom-Json
+          $audioArchive = Join-Path $work 'ffmpeg-full.zip'
+          Invoke-WebRequest $audio.archive.url -OutFile $audioArchive
+          if ((Get-Item $audioArchive).Length -ne $audio.archive.size_bytes -or (Get-FileHash $audioArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $audio.archive.sha256) { throw 'The separate local audio archive differs from the exact pin.' }
+          Copy-Item (Join-Path $core 'bundle-manifest.json') ci-recipient-results/core-manifest.json
+
+      - name: Execute the single-start recipient route with outbound traffic blocked
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RECIPIENT_WORK
+          $core = Join-Path $work 'source core'
+          $target = Join-Path $work 'installed recipient application'
+          $audioOutput = Join-Path $work 'local audio'
+          $bootstrap = Join-Path $core 'runtime/python.exe'
+          $installed = Join-Path $target '.venv/Scripts/python.exe'
+          $nativeArchive = Join-Path $work 'vc14_runtime-14.52.37029-hfcedb63_45.conda'
+          $bootstrapWheel = Join-Path $work 'zstandard-0.25.0-cp311-cp311-win_amd64.whl'
+          $audioArchive = Join-Path $work 'ffmpeg-full.zip'
+          $programs = @($bootstrap, (Join-Path $core 'runtime/pythonw.exe'), (Join-Path $target 'runtime/python.exe'), (Join-Path $target 'runtime/pythonw.exe'), $installed, (Join-Path $target '.venv/Scripts/pythonw.exe'), (Join-Path $audioOutput 'runtime/ffmpeg.exe'), (Join-Path $audioOutput 'runtime/ffprobe.exe'), (Join-Path $audioOutput 'runtime/ffplay.exe'))
+          $rules = @()
+          $profiles = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+          Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              $name = 'resonance-recipient-install-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $name
+            }
+            # --download explicitly authorizes only the native preparation.
+            # The one real YES on stdin belongs to the unchanged audio helper.
+            'YES' | & $bootstrap -I -B -X utf8 (Join-Path $core 'tools/native-setup/setup_local_native.py') --download --install --setup-audio --output $target --package $nativeArchive --zstandard-wheel $bootstrapWheel --audio-archive $audioArchive --audio-output $audioOutput 2>&1 | Tee-Object ci-recipient-results/recipient-install.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if (-not (Test-Path (Join-Path $target '.venv/.installation-complete') -PathType Leaf)) { throw 'Missing installation completion marker.' }
+            & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $target 2>&1 | Tee-Object ci-recipient-results/installed-launchers.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_installed_desktop_smoke.py --bundle $target --source-commit $env:GITHUB_SHA --report ci-recipient-results/installed-desktop.json 2>&1 | Tee-Object ci-recipient-results/installed-desktop.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item (Join-Path $target 'bundle-manifest.json') ci-recipient-results/installed-manifest.json
+            $verify = @'
+          import hashlib, importlib.util, json, os, pathlib, sys
+          core, target, audio = map(pathlib.Path, sys.argv[1:4])
+          def module(name, relative):
+              path = pathlib.Path(relative).absolute()
+              spec = importlib.util.spec_from_file_location(name, path)
+              result = importlib.util.module_from_spec(spec); spec.loader.exec_module(result)
+              return result
+          installer = module('recipient_verify', 'packaging/install_windows.py')
+          delivery = module('recipient_delivery', 'packaging/create_delivery.py')
+          before = pathlib.Path('ci-recipient-results/core-manifest.json').read_bytes()
+          assert (core / 'bundle-manifest.json').read_bytes() == before
+          installer.verify(core, manifest_bytes=before)
+          original = json.loads(before)
+          delivery._require_transferable_runtime_inventory(original)
+          result = (target / 'bundle-manifest.json').read_bytes()
+          installer.verify(target, manifest_bytes=result)
+          prepared = json.loads(result)
+          assert prepared['source_commit'] == sys.argv[4]
+          assert prepared.get('bundled_native_runtime', False) is True
+          assert original.get('bundled_native_runtime', False) is False
+          assert original.get('bundled_audio_runtime', False) is False
+          assert prepared.get('bundled_audio_runtime', False) is False
+          assert all(prepared['files'].get(name) == digest for name, digest in original['files'].items())
+          assert not (core / '.venv').exists()
+          assert not list(target.parent.glob('resonance-native-setup-*'))
+          assert not list(target.parent.glob('resonance-native-install-*'))
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime(target)
+          try:
+              import wx
+              from carr_library.offline_policy import disable_native_telemetry
+              disable_native_telemetry()
+              import onnxruntime
+          finally:
+              if handle is not None: handle.close()
+          assert 'CARR_FFMPEG' not in os.environ
+          os.environ['PATH'] = ''
+          from carr_library.audio.runtime import resolve_ffmpeg
+          from carr_library.audio.local_runtime import LocalRuntimeStore
+          expected = (audio / 'runtime/ffmpeg.exe').resolve(strict=True)
+          selected = resolve_ffmpeg()
+          assert selected.samefile(expected)
+          assert LocalRuntimeStore().resolve().samefile(expected)
+          from carr_library.audio.engines import default_registry
+          registry = default_registry()
+          flite = registry.engines['flite']
+          voices = flite.voices()
+          assert voices
+          print(json.dumps(dict(status='PASS', source_commit=sys.argv[4], actual_recipient_setup=True,
+              actual_offline_install=True, source_unchanged=True, native_temporary_cleanup=True,
+              core_manifest_sha256=hashlib.sha256(before).hexdigest(),
+              installed_manifest_sha256=hashlib.sha256(result).hexdigest(),
+              installation_complete=True, native_imports=['wx', 'onnxruntime'],
+              saved_audio_resolved_without_env_or_path=True, flite_voices=len(voices),
+              model_inference='NOT_RUN', ocr='NOT_INCLUDED', nvda='NOT_RUN',
+              signed_release='NOT_RUN'), indent=2))
+          '@
+            $verify | & $installed -I -B - $core $target $audioOutput $env:GITHUB_SHA | Tee-Object ci-recipient-results/qualification.json
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+            foreach ($profile in $profiles) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+
+      - name: Preserve textual source and native qualification only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-recipient-installation-${{ github.sha }}
+          path: |
+            carr-library/ci-recipient-results/*.json
+            carr-library/ci-recipient-results/*.txt
+          if-no-files-found: error
+          retention-days: 7

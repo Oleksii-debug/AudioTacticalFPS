@@ -624,3 +624,38 @@ def test_finish_refuses_unaccepted_installation_before_executing_helper(prepared
     options = continuation_options(bundle=target, expected_manifest_sha256=expected)
     with pytest.raises((ValueError, FileNotFoundError)):
         setup._finish_installation(options)
+
+def test_declined_audio_with_stale_selection_keeps_basic_desktop_available(prepared_core, monkeypatch, capsys):
+    target, _ = prepared_core
+    path = target / 'tools/audio-setup/setup_local_audio.py'
+    path.parent.mkdir(parents=True)
+    path.write_text("def main(args):\n"
+                    "    assert args == ['--interactive', '--activate']\n"
+                    "    assert input('Type YES to prepare this exact local runtime: ') == 'NO'\n"
+                    "    return 0\n", encoding='utf-8')
+    seal(target, bundled_native_runtime=True)
+    executable = target / '.venv/Scripts/python.exe'
+    executable.parent.mkdir(parents=True)
+    executable.write_bytes(b'public inert installed interpreter')
+    (target / '.venv/.installation-complete').touch()
+    options = continuation_options(bundle=target, expected_manifest_sha256=sha(target / 'bundle-manifest.json'))
+    options.launch = True
+    monkeypatch.setattr(setup, 'sys', SimpleNamespace(platform='win32', version_info=(3, 11),
+                        executable=str(executable), stderr=sys.stderr))
+    monkeypatch.setattr('builtins.input', lambda prompt: 'NO')
+    from carr_library.audio import local_runtime
+    from carr_library import __main__ as desktop
+    calls = []
+
+    class ExistingSelection:
+        def resolve(self):
+            raise ValueError('The retained saved runtime was moved.')
+
+    monkeypatch.setattr(local_runtime, 'LocalRuntimeStore', ExistingSelection)
+    monkeypatch.setattr(desktop, 'main', lambda args: calls.append(args) or 0)
+    assert setup._finish_installation(options) == 0
+    captured = capsys.readouterr()
+    assert '"local_audio": "NEEDS_REVIEW"' in captured.out
+    assert 'SELECTED_VERIFIED' not in captured.out
+    assert 'Basic SAPI reading remains available' in captured.err
+    assert calls == [['--ui-language', 'uk']]
