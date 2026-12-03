@@ -257,7 +257,11 @@ def test_submission_failure_restores_controls_without_false_navigation(reader):
     _assert_first_page_unchanged(reader)
 
 
-def test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source(reader, monkeypatch):
+@pytest.mark.parametrize('language, expected', [
+    ('en', 'Live reading closed. Original source text is unchanged.'),
+    ('uk', 'Читання вголос закрито. Початковий текст джерела не змінено.'),
+])
+def test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source(reader, monkeypatch, language, expected):
     from carr_library.ui import live_reading
     reader.navigate(1)
     reader.executor.complete()
@@ -279,9 +283,11 @@ def test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source(read
         opened.append(source)
         return ''
     monkeypatch.setattr(live_reading, 'show_live_reader', show)
+    reader.parent = SimpleNamespace(ui_language=language)
     reader.read_aloud()
 
     assert opened == [reader.source.raw.split('\f')[0]], reader.status.value
+    assert reader.status.value == expected
     assert not reader.cancelled.is_set() and reader.text.focused
     _assert_first_page_unchanged(reader)
 

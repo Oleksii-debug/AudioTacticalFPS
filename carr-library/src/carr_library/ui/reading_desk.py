@@ -307,7 +307,8 @@ class ReadingDialog:
                 title=page.title, cursor=cursor, selection=selection, location=page.location,
                 guard=self.controller.check, source_loader=load, ordinal=page.ordinal, total=page.total)
             self.controller.check()
-            self.status.ChangeValue(warning or 'Live reading closed. Original source text is unchanged.')
+            self.status.ChangeValue(reading_error(getattr(self, 'parent', None), warning) if warning else
+                                    self._caption('Live reading closed. Original source text is unchanged.'))
             self.text.SetFocus()
         except Exception as exc:
             self._error(exc)
@@ -436,7 +437,7 @@ class ReadingDialog:
                                  if shortcut else self._caption('Choose Add named page bookmark.')))
                 return
             labels = [self._caption('{label}; {kind} {index}; source revision {revision}',
-                      label=item.label, kind=item.location.kind.replace('_', ' '),
+                      label=item.label, kind=self._caption(item.location.kind.replace('_', ' ')),
                       index=item.location.index, revision=item.location.revision[:12]) for item in rows]
             index = self.dialogs.choose(self.dialog, self._caption('Page bookmarks'),
                                         self._caption('Choose a bookmark.'), labels)
@@ -526,12 +527,14 @@ class _Scope:
 class ReadingDialogs(NativeDialogs):
     def path(self, parent, *, save):
         import wx
-        dialog = wx.FileDialog(parent,
-            'Export reading positions and bookmarks' if save else 'Import reading positions and bookmarks',
+        title = reading_text(parent, 'Export reading positions and bookmarks' if save else
+                             'Import reading positions and bookmarks')
+        dialog = wx.FileDialog(parent, title,
             defaultFile='reading-bookmarks.json' if save else '',
-            wildcard='Reading state JSON (*.json)|*.json',
+            wildcard=reading_text(parent, 'Reading state JSON (*.json)|*.json'),
             style=wx.FD_SAVE if save else (wx.FD_OPEN | wx.FD_FILE_MUST_EXIST))
         try:
+            dialog.SetName(title)
             return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
         finally:
             dialog.Destroy()
@@ -640,6 +643,7 @@ class ReadingActions:
             self.frame.report(tr('Reader not opened: {error}', error=reading_error(self.frame, exc)))
 
     def export_state(self, event=None):
+        tr = lambda message, **values: reading_text(self.frame, message, **values)
         try:
             scope = self._scope()
             path = self.dialogs.path(self.frame, save=True)
@@ -656,13 +660,15 @@ class ReadingActions:
                 content = state.export_state(scope.workspace)
                 return self._run(scope, lambda: write_export(path, content, private_root=scope.library.root,
                     approval=approval, cancelled=self.frame.cancel_event.is_set))
-            self.frame.run_job('Exporting reading state', lambda: self._run(scope, save),
+            self.frame.run_job(tr('Exporting reading state'), lambda: self._run(scope, save),
                 lambda receipt: self.frame.report(export_completion(
-                    'Reading positions and page bookmarks exported.', receipt)))
+                    tr('Reading positions and page bookmarks exported.'), receipt)))
         except Exception as exc:
-            self.frame.report(f'Reading state was not exported: {exc}')
+            self.frame.report(tr('Reading state was not exported: {error}',
+                                 error=reading_error(self.frame, exc)))
 
     def import_state(self, event=None):
+        tr = lambda message, **values: reading_text(self.frame, message, **values)
         try:
             scope = self._scope()
             path = self.dialogs.path(self.frame, save=False)
@@ -700,10 +706,12 @@ class ReadingActions:
                 return self._run(scope, lambda: state.import_state(scope.workspace, content, validate,
                                                                   cancelled=stopped))
 
-            self.frame.run_job('Importing and validating reading state', lambda: self._run(scope, load),
-                lambda count: self.frame.report(f'Reading state imported: {count} entries. Existing bookmarks were kept.'))
+            self.frame.run_job(tr('Importing and validating reading state'), lambda: self._run(scope, load),
+                lambda count: self.frame.report(tr(
+                    'Reading state imported: {count} entries. Existing bookmarks were kept.', count=count)))
         except Exception as exc:
-            self.frame.report(f'Reading state was not imported: {exc}')
+            self.frame.report(tr('Reading state was not imported: {error}',
+                                 error=reading_error(self.frame, exc)))
 
 
 def install_reading_desk_actions(frame):

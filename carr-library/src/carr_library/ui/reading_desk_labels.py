@@ -113,6 +113,34 @@ READING_UK = {
     'Opening source reader': 'Відкриття читача джерела',
     'Loading books for reading': 'Завантаження книжок для читання',
     'Reader not opened: {error}': 'Читач не відкрито: {error}',
+    'Live reading closed. Original source text is unchanged.':
+        'Читання вголос закрито. Початковий текст джерела не змінено.',
+    'logical segment': 'фрагмент тексту',
+    'physical page': 'сторінка джерела',
+    'Export reading positions and bookmarks': 'Експорт позицій читання та закладок',
+    'Import reading positions and bookmarks': 'Імпорт позицій читання та закладок',
+    'Reading state JSON (*.json)|*.json': 'Стан читання JSON (*.json)|*.json',
+    'Exporting reading state': 'Експорт стану читання',
+    'Reading positions and page bookmarks exported.': 'Позиції читання та закладки сторінок експортовано.',
+    'Reading state was not exported: {error}': 'Стан читання не експортовано: {error}',
+    'Importing and validating reading state': 'Імпорт і перевірка стану читання',
+    'Reading state imported: {count} entries. Existing bookmarks were kept.':
+        'Стан читання імпортовано: {count} записів. Наявні закладки збережено.',
+    'Reading state was not imported: {error}': 'Стан читання не імпортовано: {error}',
+    'Choose an ordinary reading-state JSON file no larger than {maximum} MiB.':
+        'Виберіть звичайний файл стану читання JSON розміром не більше {maximum} МіБ.',
+    'The reading-state file changed while opening it.': 'Файл стану читання змінився під час відкриття.',
+    'Reading-state import cancelled.': 'Імпорт стану читання скасовано.',
+    'The imported bookmark belongs to another library.': 'Імпортована закладка належить іншій бібліотеці.',
+    'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+    'Wait for the current operation or choose Cancel current operation.':
+        'Дочекайтеся завершення поточної операції або виберіть «Скасувати поточну операцію».',
+    'The library is closing.': 'Бібліотека закривається.',
+    'Open a library first.': 'Спочатку відкрийте бібліотеку.',
+    'The library or research topic changed. Open the reader again.':
+        'Бібліотека або тема дослідження змінилася. Відкрийте читалку повторно.',
+    'The selected book changed. Refresh Books and Collections.':
+        'Вибрана книжка змінилася. Оновіть «Книжки й колекції».',
 }
 
 
@@ -126,6 +154,10 @@ def reading_error(parent, error):
     match = re.fullmatch(r'Enter a reading position from 1 to ([0-9]+)\.', message)
     if match:
         return reading_text(parent, 'Enter a reading position from 1 to {total}.', total=match[1])
+    match = re.fullmatch(r'Choose an ordinary reading-state JSON file no larger than ([0-9]+) MiB\.', message)
+    if match:
+        return reading_text(parent, 'Choose an ordinary reading-state JSON file no larger than {maximum} MiB.',
+                            maximum=match[1])
     prefix = 'The page is open, but its resume position could not be saved: '
     if message.startswith(prefix):
         return reading_text(parent, prefix + '{error}', error=message[len(prefix):])
