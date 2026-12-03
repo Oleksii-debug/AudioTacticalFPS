@@ -81,6 +81,233 @@ CONTRACTS = (
 )
 
 
+
+REFERENCE_RUN = 47195588300
+REFERENCE_HEAD = 'b0ec941ee06e78769d603382b2f336a5640bb0ae'
+REFERENCE_TREE = '667210e9515f1c2bc4e2c63147a8a3a69bffcedd'
+REFERENCE_BRANCH = 'verification/res02-omnivoice-cpu-inference-20261203'
+REFERENCE_WORKFLOW = '.github/workflows/res02-omnivoice-cpu-inference.yml'
+REFERENCE_ARTIFACT = (15771916760, 7611107,
+    '4e47b9b29382278bb742870dfed3b094e313d928e5d0132e91aa7e1c1e623235')
+REFERENCE_NAME = 'res02-fixed-cpu-native-observations-' + REFERENCE_HEAD
+REFERENCE_PREFIX = 'omnivoice-inference-observations/'
+REFERENCE_WAV = (239708, 'afd66ffb4fd029c77c6990ffbed25e0dd2676ab62cbffdf5f19f5a9446ff6b68')
+REFERENCE_REQUEST = (770, '181641224e179b652c04d779b7fa3a7dba596bd5350a7e43f01e2a5a8b9121e4')
+REFERENCE_MEMBERS = ('public_piper_reference_24000.wav', 'public-request.json',
+                     'inference-qualification.json')
+CPU_ENVIRONMENT = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS')
+
+
+def validate_reference_run(value):
+    require(type(value) is dict and type(value.get('id')) is int and value['id'] == REFERENCE_RUN
+            and type(value.get('run_attempt')) is int and value['run_attempt'] == 1
+            and value.get('head_sha') == REFERENCE_HEAD and value.get('head_branch') == REFERENCE_BRANCH
+            and value.get('event') == 'push' and value.get('path') == REFERENCE_WORKFLOW
+            and value.get('status') == 'completed' and value.get('conclusion') == 'failure'
+            and value.get('repository', {}).get('full_name') == REPOSITORY
+            and value.get('head_repository', {}).get('full_name') == REPOSITORY,
+            'Require the literal completed original one-CPU failure; never relabel its outcome.')
+    return value
+
+
+def validate_reference_artifact(value):
+    require(type(value) is dict and type(value.get('id')) is int
+            and type(value.get('size_in_bytes')) is int
+            and (value['id'], value['size_in_bytes'],
+                 value.get('digest', '').removeprefix('sha256:')) == REFERENCE_ARTIFACT
+            and value.get('digest') == 'sha256:' + REFERENCE_ARTIFACT[2]
+            and value.get('name') == REFERENCE_NAME and value.get('expired') is False,
+            'The original public reference artifact identity differs.')
+    original = value.get('workflow_run', {})
+    require(original.get('id') == REFERENCE_RUN and original.get('head_sha') == REFERENCE_HEAD
+            and original.get('head_branch') == REFERENCE_BRANCH,
+            'The public reference artifact belongs to another source or run.')
+    return value
+
+
+def validate_reference_payload(directory):
+    reference = directory / REFERENCE_MEMBERS[0]
+    request_path = directory / REFERENCE_MEMBERS[1]
+    expected = dict(zip(('bytes', 'sha256'), REFERENCE_WAV))
+    require(file_row(reference, 2 * 1024**2) == expected
+            and file_row(request_path, 16000) == dict(zip(('bytes', 'sha256'), REFERENCE_REQUEST)),
+            'The counterpart must use the exact original public WAV and request bytes.')
+    original = producer.read_json(directory / 'inference-qualification.json', MAX_JSON)
+    require(original.get('schema') == 1 and original.get('status') == 'FAIL'
+            and original.get('kind') == 'res02-fixed-cpu-inference-qualification'
+            and original.get('error', {}).get('type') == 'AudioError'
+            and original.get('error', {}).get('message') ==
+                'Audio worker exceeded its time allowance; completed chunks remain reusable.',
+            'Preserve the original one-CPU timeout as a failed observation.')
+    source = original.get('source', {})
+    require(source.get('control_commit') == REFERENCE_HEAD
+            and source.get('control_tree') == REFERENCE_TREE
+            and tuple(source.get(key) for key in ('product_commit', 'product_tree', 'product_source')) == CONSUMER,
+            'The original reference was produced under different source inputs.')
+    public = original.get('public_reference', {})
+    require(public.get('private_recording_input') is False
+            and public.get('transcript') == reader.REFERENCE_TEXT
+            and public.get('transcript_sha256') == sha256(reader.REFERENCE_TEXT.encode('utf-8')).hexdigest()
+            and public.get('model_revision') == '0f820d155f56c1eff931a0089e248431b2194181'
+            and public.get('manifest_sha256') == '4df9cff3864bad025752ea29415fd67ff456de34e4d513c6aaa03b4d48f8bfb2'
+            and public.get('converted') == dict(expected, frames=119815, sample_rate=24000)
+            and public.get('native_inference') == 'Piper registered adapter',
+            'The literal reference is not the observed public synthetic Piper voice.')
+    for label in ('before', 'after'):
+        rows = original.get('input_use', {}).get(label, {})
+        require(rows.get('reference') == expected
+                and rows.get('request') == dict(zip(('bytes', 'sha256'), REFERENCE_REQUEST)),
+                'Original held-reference or request readback differs.')
+    require(producer.read_json(request_path, 16000) ==
+            dict(transcript=reader.REFERENCE_TEXT, text=TEXT, language='uk'),
+            'The counterpart request differs from the exact original text or transcript.')
+    _, pcm = reader.pcm_snapshot(reference, 24000, minimum_seconds=3, maximum_seconds=30)
+    require(pcm['bytes'] == expected['bytes'] and pcm['sha256'] == expected['sha256']
+            and pcm['frames'] == 119815, 'The original reference PCM geometry differs.')
+    return reference, dict(status='REUSED_EXACT_PUBLIC_REFERENCE',
+        original_run=REFERENCE_RUN, original_head=REFERENCE_HEAD, original_outcome='FAIL',
+        original_public_reference=public, reference=expected,
+        request=dict(zip(('bytes', 'sha256'), REFERENCE_REQUEST)),
+        reference_generation='NOT_REPEATED', private_recording_input=False)
+
+
+def acquire_reference(client, output, *, admitted, check):
+    run = validate_reference_run(client.json('/actions/runs/' + str(REFERENCE_RUN)))
+    attempt = validate_reference_run(client.json('/actions/runs/' + str(REFERENCE_RUN) + '/attempts/1'))
+    listed = client.json('/actions/runs/' + str(REFERENCE_RUN) + '/artifacts?per_page=100')
+    rows = listed.get('artifacts')
+    require(type(rows) is list and type(listed.get('total_count')) is int
+            and listed['total_count'] == len(rows) <= 100,
+            'Require the complete bounded original-reference artifact list.')
+    matches = [row for row in rows if row.get('name') == REFERENCE_NAME]
+    require(len(matches) == 1, 'Require exactly one original reference artifact.')
+    listed_artifact = validate_reference_artifact(matches[0])
+    actual = validate_reference_artifact(client.json('/actions/artifacts/' + str(REFERENCE_ARTIFACT[0])))
+    fields = ('id', 'name', 'expired', 'size_in_bytes', 'digest', 'workflow_run')
+    require(all(actual.get(key) == listed_artifact.get(key) for key in fields),
+            'Original reference artifact metadata changed between observations.')
+    archive = output / 'one-cpu-original.zip'
+    row = client.download(actual, archive)
+    require(row.get('bytes') == REFERENCE_ARTIFACT[1] and row.get('sha256') == REFERENCE_ARTIFACT[2]
+            and row.get('authenticated_metadata') is True,
+            'The downloaded reference ZIP differs from its literal original identity.')
+    directory = output / 'original-public-reference'
+    readers = {}
+    with held_files(admitted, {'reference-archive': (archive, dict(zip(('bytes', 'sha256'), REFERENCE_ARTIFACT[1:])))},
+                    check, readers=readers) as archive_use:
+        inventory = _extract_members(readers['reference-archive'], directory, check,
+                                     prefix=REFERENCE_PREFIX, selected_names=REFERENCE_MEMBERS)
+        reference, observation = validate_reference_payload(directory)
+    after = validate_reference_run(client.json('/actions/runs/' + str(REFERENCE_RUN)))
+    final_artifact = validate_reference_artifact(client.json('/actions/artifacts/' + str(REFERENCE_ARTIFACT[0])))
+    require(all(actual.get(key) == final_artifact.get(key) for key in fields),
+            'Original reference artifact changed after byte admission.')
+    observation.update(api=dict(run=run, attempt=attempt, after=after, artifact=actual,
+                                artifact_after=final_artifact),
+                       archive=row, archive_use=archive_use, inventory=inventory)
+    producer.write_json(output / 'original-public-reference.json', observation)
+    return reference, observation
+
+
+def validate_two_cpu_budget(value):
+    keys = {'slots', 'allowed_mask', 'selected_mask', 'observed_mask', 'system_mask',
+            'logical_processors', 'expected_native_threads', 'thread_environment'}
+    require(type(value) is dict and set(value) == keys,
+            'Require the complete actual two-CPU affinity observation.')
+    for key in keys - {'thread_environment'}:
+        require(type(value[key]) is int, 'CPU observations must contain exact integers.')
+    require(value['slots'] == value['expected_native_threads'] == 2
+            and 0 < value['allowed_mask'] < 2**64 and 0 < value['system_mask'] < 2**64
+            and value['allowed_mask'] & ~value['system_mask'] == 0
+            and 0 < value['selected_mask'] < 2**64 and value['selected_mask'].bit_count() == 2
+            and value['selected_mask'] & ~value['allowed_mask'] == 0
+            and value['observed_mask'] == value['selected_mask']
+            and 4 <= value['logical_processors'] <= 64
+            and affinity.expected_count(value['logical_processors'], value['selected_mask']) == 2
+            and value['thread_environment'] == {name: '2' for name in CPU_ENVIRONMENT},
+            'Actual affinity, derivative count or thread environment differs from the two-CPU case.')
+    return value
+
+
+def observe_two_cpu_log(stream, *, completed):
+    require(type(completed) is bool and type(stream) is dict
+            and stream.get('content_status') == 'FULL_UTF8' and type(stream.get('text')) is str,
+            'Require the complete unchanged native stderr before claiming a CPU configuration.')
+    raw = stream['text'].encode('utf-8')
+    require(len(raw) == stream.get('bytes') and sha256(raw).hexdigest() == stream.get('sha256'),
+            'Actual CPU log bytes differ from the settled original stream.')
+    lines = stream['text'].splitlines()
+    before = [line[len('OMNI_CPU_AFFINITY '):] for line in lines if line.startswith('OMNI_CPU_AFFINITY ')]
+    after = [line[len('OMNI_CPU_AFFINITY_AFTER '):] for line in lines if line.startswith('OMNI_CPU_AFFINITY_AFTER ')]
+    counts = [int(match[1]) for line in lines
+              if (match := re.fullmatch(r'\[Load\] LM backend: CPU \(CPU threads: ([1-9][0-9]*)\)', line))]
+    require(len(before) == 1 and counts == [2] and len(after) <= 1
+            and (not completed or len(after) == 1),
+            'Require exactly one actual configured-two native log and its bounded affinity observations.')
+    initial = validate_two_cpu_budget(checked_json(before[0].encode('utf-8'), 16384))
+    final = validate_two_cpu_budget(checked_json(after[0].encode('utf-8'), 16384)) if after else None
+    require(final is None or final == initial, 'The native CPU allowance changed after inference.')
+    return dict(status='OBSERVED_CONFIGURED_TWO', before=initial,
+                after=final if final is not None else 'NOT_RECORDED',
+                native_configured_threads=2,
+                original_stderr={key: stream[key] for key in ('bytes', 'sha256')})
+
+
+@contextmanager
+def two_cpu_resources(directory, *, check, evidence):
+    """Own a real two-slot cooperative lease until the native family settles.
+
+    This CPU-only reservation is not a measured RAM, utilization or OS job quota.
+    The worker separately enforces and reads back its native affinity subset.
+    """
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceRequest
+    require(not os.path.lexists(directory), 'Use a new owned CPU coordinator directory.')
+    limits = ResourceLimits(cpu_slots=2, memory_bytes=0, disk_bytes=0,
+                            min_free_disk_bytes=512 * 1024**2, max_leases=1)
+    broker = ResourceBroker(directory, limits=limits, cancelled=check)
+    evidence.update(scope='CPU_ONLY_COOPERATIVE_RESERVATION_WITH_NATIVE_CHILD_AFFINITY',
+                    before=broker.snapshot(cancelled=check), status='NOT_ACQUIRED')
+    require(evidence['before']['usage']['cpu_slots'] == 0
+            and not evidence['before']['leases'], 'The new CPU coordinator is not empty.')
+    owner = broker.reserve(ResourceRequest(cpu_slots=2), operation_id='res02-omnivoice-two-cpu',
+                           cancelled=check, timeout=0, run_timeout=None)
+    lease, first = None, None
+    try:
+        lease = owner.__enter__()
+        held = broker.snapshot(cancelled=check)
+        require(held['usage']['cpu_slots'] == 2 and len(held['leases']) == 1
+                and held['leases'][0] == lease.record and lease.request.cpu_slots == 2,
+                'The actual retained resource lease does not account for both CPU slots.')
+        evidence.update(status='HELD', held=held)
+        yield lease
+    except BaseException as error:
+        first = error
+    finally:
+        if lease is not None:
+            try:
+                held_after = broker.snapshot()
+                require(held_after['usage']['cpu_slots'] == 2 and len(held_after['leases']) == 1
+                        and held_after['leases'][0] == lease.record,
+                        'The CPU reservation was released before native-family settlement.')
+                evidence['held_after_command_settlement'] = held_after
+            except BaseException as error:
+                first = retain(first, error, 'Retained CPU lease readback also failed')
+            try:
+                owner.__exit__(None, None, None)
+            except BaseException as error:
+                first = retain(first, error, 'CPU reservation release also failed')
+            try:
+                released = broker.snapshot()
+                require(released['usage']['cpu_slots'] == 0 and not released['leases'],
+                        'The completed owned CPU reservation did not release cleanly.')
+                evidence.update(status='RELEASED_AFTER_COMMAND_SCOPE', after=released)
+            except BaseException as error:
+                first = retain(first, error, 'Released CPU accounting also failed')
+        if first is not None:
+            evidence['error'] = error_record(first)
+            raise first
+
+
 def require(value, message):
     if not value:
         raise ValueError(message)
@@ -296,9 +523,11 @@ def extract_artifact(path, destination, archive_row, *, admitted, check=lambda: 
     return result
 
 
-def _extract_members(stream, destination, check):
+def _extract_members(stream, destination, check, *, prefix=None, selected_names=None):
     destination.mkdir(exist_ok=False)
-    expected = {PREFIX + name: name for name in SELECTED}
+    prefix = PREFIX if prefix is None else prefix
+    selected_names = SELECTED if selected_names is None else selected_names
+    expected = {prefix + name: name for name in selected_names}
     seen, inventory, selected, declared = set(), {}, {}, 0
     with producer.closing_primary(zipfile.ZipFile(stream)) as archive:
         entries = archive.infolist()
@@ -351,7 +580,7 @@ def _extract_members(stream, destination, check):
             inventory[name] = row
             if relative is not None:
                 selected[relative] = row
-    require(set(selected) == set(SELECTED), 'The fixed complete producer evidence inventory is missing.')
+    require(set(selected) == set(selected_names), 'The fixed complete producer evidence inventory is missing.')
     # Every original file was read to EOF, validating its CRC; only fixed members
     # were written. In particular no archived layout EXE is ever extracted/run.
     return dict(members=inventory, selected=selected, expanded_bytes=declared,
@@ -602,7 +831,7 @@ def owned_command(arguments, *, output, label, watch, seconds, check, helpers=No
     return result, row
 
 
-def file_owned_command(arguments, *, output, label, watch, seconds, check, helpers=None):
+def file_owned_command(arguments, *, output, label, watch, seconds, check, helpers=None, cpu_slots=1):
     """Retain actual native streams even when the bounded inference times out.
 
     This uses the same explicit file handles and start/stop owners as the
@@ -619,6 +848,7 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
         from carr_library.audio.capture_types import AudioCleanupPending
         helpers = start_owned_process, stop_owned_process, wait_for_cleanup, AudioCleanupPending
     start, stop, settle, pending_type = helpers
+    require(type(cpu_slots) is int and cpu_slots in (1, 2), 'Choose the declared one- or two-CPU case.')
     require(type(seconds) is int and 1 <= seconds <= 600,
             'Keep the native child deadline at most 600 seconds.')
     require(type(label) is str and re.fullmatch('[a-z0-9-]+', label),
@@ -628,12 +858,12 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
             and Path(arguments[0]).is_absolute(), 'Use an absolute explicit native argument vector.')
     output = producer.plain(output, directory=True)
     budget = AudioBudget(timeout=seconds, max_output_bytes=16 * 1024**2,
-        max_log_bytes=MAX_LOG, reserve_disk_bytes=512 * 1024**2, threads=1)
+        max_log_bytes=MAX_LOG, reserve_disk_bytes=512 * 1024**2, threads=cpu_slots)
     watched = tuple(Path(path) for path in watch)
     environment = {key: value for key, value in os.environ.items()
                    if key.upper() not in ('GH_READ_TOKEN', 'GITHUB_TOKEN', 'ACTIONS_RUNTIME_TOKEN')}
     environment.update(PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
-                       OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
+                       OMP_NUM_THREADS=str(cpu_slots), OPENBLAS_NUM_THREADS=str(cpu_slots), MKL_NUM_THREADS=str(cpu_slots))
     paths = {key: output / (label + '.' + key + '.log') for key in ('stdout', 'stderr')}
     streams, final_identity, observations, captured = {}, {}, {}, {}
     process, first, code, elapsed = None, None, None, None
@@ -788,7 +1018,15 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
                     'The native command lacks its complete settled original result.')
         except BaseException as error:
             first = error
-    row.update(exit_code=code, elapsed_seconds=elapsed, controller_elapsed_seconds=elapsed,
+    if cpu_slots == 2:
+        try:
+            row['cpu_configuration'] = observe_two_cpu_log(observations.get('stderr'), completed=first is None)
+        except BaseException as error:
+            row['cpu_configuration'] = dict(status='NOT_CONFIRMED', error=error_record(error))
+            first = retain(first, error, 'Actual two-CPU native evidence also failed')
+    row.update(declared_cpu_slots=cpu_slots, audio_budget_threads=budget.threads,
+               thread_environment={name: environment[name] for name in CPU_ENVIRONMENT},
+               exit_code=code, elapsed_seconds=elapsed, controller_elapsed_seconds=elapsed,
                status='FAIL' if first else 'PASS',
                diagnostics='ACTUAL_ORIGINAL_FILE_OBSERVATIONS', streams=observations)
     if first is not None:
@@ -808,13 +1046,14 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
     return ProcessResult(captured['stdout'], captured['stderr'], elapsed, code), row
 
 
-def observed_inference(arguments, *, output, target, check, observation):
+def observed_inference(arguments, *, output, target, check, observation, cpu_slots=1):
     """Inspect durable worker phases only after the existing owner has settled."""
     first, result, command = None, None, None
     phase_log = output / 'omnivoice-phase.log'
     try:
         result, command = file_owned_command(arguments, output=output,
-            label='omnivoice-inference', watch=(target, phase_log), seconds=600, check=check)
+            label='omnivoice-inference', watch=(target, phase_log), seconds=600, check=check,
+            **({'cpu_slots': 2} if cpu_slots == 2 else {}))
     except BaseException as error:
         first = error
     try:
@@ -856,7 +1095,8 @@ def prepare_media(admitted, work, output, check):
     return selected, runtime.FFMPEG_WINDOWS_SHA256
 
 
-def verify_child(receipt, artifacts, reference, request, pcm):
+def verify_child(receipt, artifacts, reference, request, pcm, *, cpu_slots=1, cpu_observation=None):
+    require(type(cpu_slots) is int and cpu_slots in (1, 2), 'Use the explicit CPU observation.')
     require(type(receipt) is dict and receipt.get('status') == 'NATIVE_CPU_INFERENCE_PASS'
             and receipt.get('runtime_admission') == 'NOT_GRANTED_BY_THIS_OBSERVATION'
             and receipt.get('application_build_install') == 'NOT_RUN'
@@ -874,7 +1114,7 @@ def verify_child(receipt, artifacts, reference, request, pcm):
     require(all(output.get(key) == pcm[key] for key in ('bytes', 'sha256'))
             and receipt.get('language') == 'uk'
             and receipt.get('native_declared_language_count') == 646
-            and receipt.get('cpu_budget', {}).get('slots') == 1
+            and receipt.get('cpu_budget', {}).get('slots') == cpu_slots
             and type(receipt.get('seconds')) in (int, float)
             and math.isfinite(receipt['seconds']) and 0 <= receipt['seconds'] <= 600,
             'Actual PCM, native language or CPU/time observation differs.')
@@ -883,6 +1123,13 @@ def verify_child(receipt, artifacts, reference, request, pcm):
             and native.get('runtime') == artifacts['builds']['build-a']['image']
             and native.get('layout') == artifacts['builds']['build-a']['layout'],
             'The new owned child did not repeat the same actual native ABI/PE observation.')
+    if cpu_slots == 2:
+        budget = validate_two_cpu_budget(receipt.get('cpu_budget'))
+        require(receipt.get('cpu_budget_after') == budget and type(cpu_observation) is dict
+                and cpu_observation.get('status') == 'OBSERVED_CONFIGURED_TWO'
+                and cpu_observation.get('before') == cpu_observation.get('after') == budget
+                and cpu_observation.get('native_configured_threads') == 2,
+                'The two-CPU receipt lacks matching actual affinity and native thread observations.')
     return receipt
 
 
@@ -891,6 +1138,8 @@ def qualify(args):
             'Explicit personal/noncommercial public model and authored-reference selection is required.')
     require(sys.platform == 'win32' and sys.maxsize > 2**32 and sys.version_info[:3] == (3, 11, 18),
             'Use the pinned Windows x64 CPython 3.11.18 controller.')
+    cpu_slots = getattr(args, 'cpu_slots', 1)
+    require(type(cpu_slots) is int and cpu_slots in (1, 2), 'Choose the explicit one- or two-CPU case.')
     admitted = binding(args.product, args.control_commit)
     check = models._budget(3600, lambda: False)
     work = producer.new_directory(args.work, (admitted.product, admitted.control))
@@ -901,12 +1150,17 @@ def qualify(args):
         application_build_install='NOT_RUN', product_runtime_admission='NOT_GRANTED',
         product_adapter='NOT_RUN', reader='NOT_RUN', nvda='NOT_RUN',
         physical_playback='NOT_RUN', listening='NOT_RUN', private_recording_input=False,
-        selection='explicit-personal-noncommercial-public-download', python=sys.version)
+        selection='explicit-personal-noncommercial-public-download', python=sys.version,
+        hardware_configuration=dict(cpu_slots=cpu_slots, timeout_seconds=600,
+            comparison='EXPLICIT_TWO_CPU_COUNTERPART' if cpu_slots == 2 else 'ORIGINAL_ONE_CPU'))
     first, started = None, time.monotonic()
     try:
         token = os.environ.pop('GH_READ_TOKEN', '')
         client = ArtifactClient(token, time.monotonic() + 600)
         archive, report['producer_api'] = acquire_artifact(client, output)
+        reference = None
+        if cpu_slots == 2:
+            reference, report['public_reference'] = acquire_reference(client, output, admitted=admitted, check=check)
         del client, token
         directory = output / 'original-producer'
         report['archive_inventory'] = extract_artifact(
@@ -927,16 +1181,21 @@ def qualify(args):
         report['model_preparation'] = models.prepare(model_directory, product=admitted.product,
             control_commit=args.control_commit, accept_personal_noncommercial_public=True,
             seconds=1800, cancelled=check)
-        ffmpeg, ffmpeg_sha = prepare_media(admitted, work, output, check)
-        from carr_library.application import LibraryApp
-        app = LibraryApp(work / 'synthetic-reference-library')
-        reference, report['public_reference'] = reader.public_reference(
-            app, work, output, admitted.product, ffmpeg, ffmpeg_sha, check)
+        if cpu_slots == 1:
+            ffmpeg, ffmpeg_sha = prepare_media(admitted, work, output, check)
+            from carr_library.application import LibraryApp
+            app = LibraryApp(work / 'synthetic-reference-library')
+            reference, report['public_reference'] = reader.public_reference(
+                app, work, output, admitted.product, ffmpeg, ffmpeg_sha, check)
         reference_row = file_row(reference, 2 * 1024**2)
         request = dict(transcript=reader.REFERENCE_TEXT, text=TEXT, language='uk')
         request_path = output / 'public-request.json'
         producer.write_json(request_path, request)
         request_row = file_row(request_path, 16000)
+        if cpu_slots == 2:
+            require(reference_row == dict(zip(('bytes', 'sha256'), REFERENCE_WAV))
+                    and request_row == dict(zip(('bytes', 'sha256'), REFERENCE_REQUEST)),
+                    'The counterpart changed the original WAV or serialized request.')
         input_rows = {name: (directory / name, {key: row[key] for key in ('bytes', 'sha256')})
                       for name, row in report['archive_inventory']['selected'].items()}
         input_rows.update(reference=(reference, reference_row), request=(request_path, request_row))
@@ -963,11 +1222,25 @@ def qualify(args):
                     '--request-file', str(request_path), '--request-sha256', request_row['sha256'],
                     '--seconds', '600', '--phase-log', str(output / 'omnivoice-phase.log')]
                 report['native_phases'] = {}
-                result, report['native_command'] = observed_inference(arguments, output=output,
-                    target=target, check=check, observation=report['native_phases'])
+                if cpu_slots == 2:
+                    arguments.extend(['--cpu-slots', '2'])
+                    report['cpu_resource_accounting'] = {}
+                    with two_cpu_resources(work / 'two-cpu-resources', check=check,
+                            evidence=report['cpu_resource_accounting']) as lease:
+                        def checked_lease():
+                            if check():
+                                return True
+                            lease.checkpoint()
+                            return False
+                        result, report['native_command'] = observed_inference(arguments, output=output,
+                            target=target, check=checked_lease, observation=report['native_phases'], cpu_slots=2)
+                else:
+                    result, report['native_command'] = observed_inference(arguments, output=output,
+                        target=target, check=check, observation=report['native_phases'])
                 native = checked_json(result.stdout)
                 _, pcm = reader.pcm_snapshot(target, 24000, minimum_seconds=0, maximum_seconds=120)
-                report['native_inference'] = verify_child(native, native_before, reference_row, request_row, pcm)
+                report['native_inference'] = verify_child(native, native_before, reference_row, request_row, pcm,
+                    cpu_slots=cpu_slots, cpu_observation=report['native_command'].get('cpu_configuration'))
                 report['pcm'] = pcm
         report['source_after'] = models._readmit(admitted)
         check()
@@ -1042,12 +1315,15 @@ def main(argv=None):
     parser.add_argument('--work', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--accept-personal-noncommercial-public', action='store_true')
+    parser.add_argument('--cpu-slots', type=int, choices=(1, 2), default=1)
     args = parser.parse_args(argv)
     if args.action == 'plan':
         print(json.dumps(dict(status='PLAN_ONLY', producer_run=PRODUCER_RUN,
             producer_head=PRODUCER_HEAD, producer_attempt=PRODUCER_ATTEMPT,
             observed_artifact=OBSERVED_ARTIFACT, observed_runtime=OBSERVED_DLL,
             consumer=CONSUMER, models=models.plan(), native_inference='NOT_RUN',
+            cpu_slots=args.cpu_slots, timeout_seconds=600,
+            reference_reuse=REFERENCE_ARTIFACT if args.cpu_slots == 2 else 'EXISTING_PUBLIC_PIPER_PROCEDURE',
             application_build_install='NOT_RUN', product_runtime_admission='NOT_GRANTED'),
             ensure_ascii=True, indent=2))
         return 0

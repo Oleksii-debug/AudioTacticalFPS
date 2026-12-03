@@ -323,7 +323,76 @@ def native_languages(library):
     return tuple(languages)
 
 
-def cpu_slot():
+
+def _two_cpu_kernel():
+    """Read the current Windows process allowance; never broaden its mask."""
+    from ctypes import wintypes as W
+    kernel = C.WinDLL('kernel32', use_last_error=True)
+    kernel.GetCurrentProcess.argtypes, kernel.GetCurrentProcess.restype = [], W.HANDLE
+    kernel.GetProcessAffinityMask.argtypes = [W.HANDLE, C.POINTER(C.c_size_t), C.POINTER(C.c_size_t)]
+    kernel.GetProcessAffinityMask.restype = W.BOOL
+    kernel.SetProcessAffinityMask.argtypes, kernel.SetProcessAffinityMask.restype = [W.HANDLE, C.c_size_t], W.BOOL
+
+    class SystemInfo(C.Structure):
+        _fields_ = [('architecture', W.WORD), ('reserved', W.WORD), ('page_size', W.DWORD),
+                    ('minimum', C.c_void_p), ('maximum', C.c_void_p),
+                    ('active_mask', C.c_size_t), ('logical_processors', W.DWORD),
+                    ('processor_type', W.DWORD), ('allocation_granularity', W.DWORD),
+                    ('processor_level', W.WORD), ('processor_revision', W.WORD)]
+
+    kernel.GetSystemInfo.argtypes, kernel.GetSystemInfo.restype = [C.POINTER(SystemInfo)], None
+    info, permitted, system = SystemInfo(), C.c_size_t(), C.c_size_t()
+    kernel.GetSystemInfo(C.byref(info))
+    process = kernel.GetCurrentProcess()
+    require(kernel.GetProcessAffinityMask(process, C.byref(permitted), C.byref(system))
+            and 0 < permitted.value < 2**64 and 0 < system.value < 2**64
+            and permitted.value & ~system.value == 0
+            and 1 <= info.logical_processors <= 64,
+            'Cannot observe the actual bounded Windows CPU allowance.')
+    return kernel, process, dict(logical_processors=int(info.logical_processors),
+                                 process_mask=permitted.value, system_mask=system.value)
+
+
+def two_cpu_slot():
+    kernel, process, before = _two_cpu_kernel()
+    allowed = before['process_mask']
+    first = allowed & -allowed
+    remainder = allowed ^ first
+    selected = first | (remainder & -remainder)
+    require(selected.bit_count() == 2 and selected & ~allowed == 0
+            and min(max(1, before['logical_processors'] // 2), selected.bit_count()) == 2,
+            'The fixed native derivative requires two permitted CPUs and at least four logical processors.')
+    require(kernel.SetProcessAffinityMask(process, selected),
+            'Cannot restrict this owned native child to its explicit two-CPU allowance.')
+    _, _, after = _two_cpu_kernel()
+    require(after['process_mask'] == selected
+            and after['system_mask'] == before['system_mask']
+            and after['logical_processors'] == before['logical_processors'],
+            'Actual Set-to-Get affinity readback differs from the selected two-CPU subset.')
+    environment = {name: os.environ.get(name) for name in
+                   ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS')}
+    require(set(environment.values()) == {'2'}, 'Native thread environment must match the two-CPU allowance.')
+    return dict(slots=2, allowed_mask=allowed, selected_mask=selected,
+                observed_mask=after['process_mask'], system_mask=after['system_mask'],
+                logical_processors=after['logical_processors'], expected_native_threads=2,
+                thread_environment=environment)
+
+
+def recheck_two_cpu_slot(budget):
+    _, _, current = _two_cpu_kernel()
+    require(current['process_mask'] == budget['selected_mask']
+            and current['system_mask'] == budget['system_mask']
+            and current['logical_processors'] == budget['logical_processors']
+            and all(os.environ.get(name) == value
+                    for name, value in budget['thread_environment'].items()),
+            'The actual native CPU allowance changed during inference.')
+    return dict(budget)
+
+
+def cpu_slot(slots=1):
+    require(type(slots) is int and slots in (1, 2), 'Select the explicit one- or two-CPU observation.')
+    if slots == 2:
+        return two_cpu_slot()
     from ctypes import wintypes as W
     kernel = C.WinDLL('kernel32', use_last_error=True)
     kernel.GetCurrentProcess.restype = W.HANDLE
@@ -368,6 +437,8 @@ def run(args, *, observe=lambda phase, state: None):
     require(not list(importlib.metadata.distributions(name='universal-research-library')),
             'The application distribution must remain absent.')
     require(type(args.seconds) is int and 1 <= args.seconds <= 600, 'Keep the existing 600-second worker bound.')
+    cpu_slots = getattr(args, 'cpu_slots', 1)
+    require(type(cpu_slots) is int and cpu_slots in (1, 2), 'Use the declared one- or two-CPU observation.')
     started, deadline = time.monotonic(), time.monotonic() + args.seconds
     dll, models, reference = plain(args.dll), plain(args.models, directory=True), plain(args.reference)
     layout = read_json(plain(args.layout), 65536)
@@ -396,8 +467,11 @@ def run(args, *, observe=lambda phase, state: None):
     if request_file is not None:
         inputs['request'] = checked_hash(plain(request_file), request_hash, 16000)
     for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
-        os.environ[name] = '1'
-    budget = cpu_slot()
+        os.environ[name] = str(cpu_slots)
+    budget = cpu_slot(cpu_slots)
+    if cpu_slots == 2:
+        print('OMNI_CPU_AFFINITY ' + json.dumps(budget, ensure_ascii=True, sort_keys=True),
+              file=sys.stderr, flush=True)
     observe('input-admission', 'RETURN')
 
     def offline(event, arguments):
@@ -416,6 +490,10 @@ def run(args, *, observe=lambda phase, state: None):
     require(request['language'] in languages,
             'The requested language is absent from the actual native runtime.')
     rendered, geometry = render(library, paths, pcm, **request, deadline=deadline, observe=observe)
+    cpu_after = recheck_two_cpu_slot(budget) if cpu_slots == 2 else None
+    if cpu_slots == 2:
+        print('OMNI_CPU_AFFINITY_AFTER ' + json.dumps(cpu_after, ensure_ascii=True, sort_keys=True),
+              file=sys.stderr, flush=True)
     observe('input-readback', 'ENTER')
     after = dict(runtime=checked_hash(dll, args.dll_sha256, 128 * 1024**2),
                  reference=checked_hash(reference, args.reference_sha256, 2 * 1024**2),
@@ -439,6 +517,7 @@ def run(args, *, observe=lambda phase, state: None):
     observe('output-publication', 'RETURN')
     return dict(schema=1, status='NATIVE_CPU_INFERENCE_PASS', inputs=inputs, inputs_after=after,
                 native_abi=abi, cpu_budget=budget, language=request['language'],
+                **({'cpu_budget_after': cpu_after} if cpu_slots == 2 else {}),
                 native_declared_language_count=len(languages),
                 transcript_sha256=sha256(request['transcript'].encode('utf-8')).hexdigest(),
                 text_sha256=sha256(request['text'].encode('utf-8')).hexdigest(),
@@ -457,6 +536,7 @@ def main(argv=None):
     parser.add_argument('--request-file', type=Path)
     parser.add_argument('--request-sha256')
     parser.add_argument('--seconds', type=int, default=600)
+    parser.add_argument('--cpu-slots', type=int, choices=(1, 2), default=1)
     parser.add_argument('--phase-log', type=Path)
     args = parser.parse_args(argv)
     if args.phase_log is None:
