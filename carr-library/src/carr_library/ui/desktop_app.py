@@ -691,10 +691,10 @@ class DesktopFrame(WorkspaceFrame):
             self.status.SetValue('Вітаємо! Щоб почати, виберіть «Бібліотека», потім «Нова бібліотека». '
                                  'Ваші книжки залишаються на цьому комп’ютері.' if ui_language == 'uk' else
                                  'Welcome. Choose Library, New library to begin. All books stay on this computer.')
-        if getattr(library,'semantic_notice',None):
-            self.report(library.semantic_notice)
-        if keyboard.load_notice:
-            self.report(keyboard.load_notice)
+        startup_notices = tuple(filter(None, (getattr(library, 'semantic_notice', None),
+                                              keyboard.load_notice)))
+        if startup_notices:
+            self.report('\n'.join(startup_notices))
 
     def set_interface_language(self, language):
         from .menu_localization import UI_LANGUAGES, apply_menu_language, refresh_menu_labels
