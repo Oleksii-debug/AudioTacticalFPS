@@ -519,6 +519,8 @@ def test_daisy_real_archive_cancel_during_chapter_target_index(rendered, tmp_pat
 @pytest.mark.parametrize('fault', [
     'moved-interval', 'reversed-chapters', 'reversed-paragraphs', 'wrong-heading',
     'missing-heading', 'nested-chapter', 'wrong-role', 'wrong-paragraph-class', 'extra-paragraph',
+    'body-text', 'title-tail', 'notice-tail', 'chapter-text', 'chapter-tail',
+    'heading-tail', 'paragraph-text', 'paragraph-tail', 'role-tail', 'interval-tail',
 ])
 def test_daisy_v2_exact_chapter_content_graph(rendered, tmp_path, monkeypatch, fault):
     """Alter only content hierarchy or labels, leaving the measured audio intact."""
@@ -563,8 +565,18 @@ def test_daisy_v2_exact_chapter_content_graph(rendered, tmp_path, monkeypatch, f
                     first[1][0].text = 'Wrong speaker: '
                 elif fault == 'wrong-paragraph-class':
                     first[1].set('class', 'audio-interval')
-                else:
+                elif fault == 'extra-paragraph':
                     ET.SubElement(first, ns + 'p').text = 'Unexpected text'
+                else:
+                    spoken = first[1]
+                    node, field = {
+                        'body-text': (body, 'text'), 'title-tail': (body[0], 'tail'),
+                        'notice-tail': (body[1], 'tail'), 'chapter-text': (first, 'text'),
+                        'chapter-tail': (first, 'tail'), 'heading-tail': (first[0], 'tail'),
+                        'paragraph-text': (spoken, 'text'), 'paragraph-tail': (spoken, 'tail'),
+                        'role-tail': (spoken[0], 'tail'), 'interval-tail': (spoken[-1], 'tail'),
+                    }[fault]
+                    setattr(node, field, ' Незв’язаний текст')
                 raw = daisy._serialize(root, daisy.HTML_DTD)
             output.writestr(info, raw)
     mutated_hash = sha256(target.read_bytes()).hexdigest()
