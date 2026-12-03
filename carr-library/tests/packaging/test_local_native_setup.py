@@ -583,7 +583,10 @@ def test_invalid_continuation_cannot_start_work(arguments, monkeypatch):
 def test_install_command_routes_transferable_core_to_single_start():
     install = (ROOT / 'packaging/Install.cmd').read_text()
     native = (ROOT / 'packaging/SetupLocalNative.cmd').read_text()
+    route = install.index('call "%~dp0SetupLocalNative.cmd" %*')
+    assert install.index('if exist "%~dp0runtime\\python.exe"') < route
     assert 'native-runtime\\native-manifest.json' in install
+    assert 'py -3.11 -I -B -X utf8 "%~dp0install_windows.py"' in install
     assert 'call "%~dp0SetupLocalNative.cmd" %*' in install
     assert '--interactive --install --setup-audio --launch' in native
     assert 'exit /b %CARR_NATIVE_SETUP_EXIT%' in native
