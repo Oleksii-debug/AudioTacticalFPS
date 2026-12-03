@@ -1,0 +1,57 @@
+{
+  "schema": "res09-windows-pytest-node-id-source-fix-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "path": "carr-library/scripts/test_madlad_diagnostic.py",
+  "baseline": "74118cbec60f9a66a063825874d243dea05e88c5",
+  "candidate": "341ee9dd64d07453281d6c872da15ecb34050886",
+  "source": "60dc54148072da8bcf20d8758db383293bb26778",
+  "actual_failure": {
+    "run_id": 47142675146,
+    "job_id": 144382150718,
+    "raw_log": "2c1903ab07f52adebd8ac9f4c4eb5cfab544c420",
+    "selected_module": "scripts/test_madlad_diagnostic.py",
+    "observed_trace": "_pytest.runner._update_current_test_var during setup and teardown assigns PYTEST_CURRENT_TEST; os.environ raises ValueError: the environment variable is longer than 32767 characters.",
+    "counts": {
+      "unique_cases": 46,
+      "passed": 45,
+      "failed_junit_cases": 1,
+      "error_reports": 2,
+      "skipped": 0,
+      "pytest_exit": 1
+    },
+    "test_body_of_oversized_case": "NOT_REACHED in the failed run"
+  },
+  "exact_delta": {
+    "unique_hunks": 1,
+    "reverse_to_entire_baseline": "PASS",
+    "six_payloads_byte_unchanged": true,
+    "oversized_input": "b'x'*65537 remains exactly intact.",
+    "ids": [
+      "empty-object",
+      "null",
+      "duplicate-key",
+      "non-json-nan",
+      "invalid-utf8",
+      "oversized-wire"
+    ],
+    "id_count_matches_payload_count": true,
+    "all_other_test_bytes_unchanged": true,
+    "all_other_assertions_unchanged": true,
+    "production_changes": false,
+    "selectors_or_skips_changed": false
+  },
+  "reason": "Explicit short IDs prevent the fixture's 65537-byte wire payload from being copied into the automatically generated test node identifier and Windows environment variable. This allows the same original rejection body and assertions to execute; it does not shorten or omit the tested payload.",
+  "validation": {
+    "source_read": "COMPLETE",
+    "raw_failure_read": "TARGETED_FULL_RAW_EXCERPTS",
+    "compile": "NOT_RUN",
+    "corrected_46_case_execution": "NOT_RUN",
+    "native_product": "NOT_RUN"
+  },
+  "limits": [
+    "The historical 45 PASS / 1 failed case outcome is retained.",
+    "Two pytest error reports belong to the same single setup/teardown case; they are not counted as two failed test cases.",
+    "No new ref, run, model execution or runtime change was performed."
+  ]
+}

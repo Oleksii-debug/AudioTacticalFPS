@@ -1,0 +1,177 @@
+{
+  "schema": "res09-windows-pytest-short-id-correction/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": "carr-library/scripts/test_madlad_diagnostic.py",
+  "base": {
+    "source_commit": "60dc54148072da8bcf20d8758db383293bb26778",
+    "blob": "74118cbec60f9a66a063825874d243dea05e88c5"
+  },
+  "candidate": {
+    "blob": "341ee9dd64d07453281d6c872da15ecb34050886",
+    "sha256": "a9ac6b95e38eac519d54e92038629265ea298763be27bf9f956a1cc57e4615bd",
+    "bytes": 6586
+  },
+  "actual_failure": {
+    "run_id": 47142675146,
+    "job_id": 144382150718,
+    "raw": {
+      "blob": "2c1903ab07f52adebd8ac9f4c4eb5cfab544c420",
+      "sha256": "45d5171f20b9b6206916b2cc16bc135ce0706eb24a819181e1fb419c80d9ce34",
+      "bytes": 3422198
+    },
+    "step": 46,
+    "case": "test_invalid_wire",
+    "parameter_description": "65537 bytes of b'x'",
+    "phase_errors": [
+      "setup",
+      "teardown"
+    ],
+    "unique_affected_case_count": 1,
+    "passed": 45,
+    "junit_failed_cases": 1,
+    "junit_skipped": 0,
+    "pytest_exit": 1,
+    "error": "ValueError: the environment variable is longer than 32767 characters",
+    "callsite": "_pytest.runner._update_current_test_var -> os.environ['PYTEST_CURRENT_TEST']"
+  },
+  "delta": {
+    "before": "@pytest.mark.parametrize('raw', [b'{}', b'null', b'{\"q\":1,\"q\":2}', b'NaN', b'\\xff', b'x'*65537])",
+    "after": "@pytest.mark.parametrize('raw', [b'{}', b'null', b'{\"q\":1,\"q\":2}', b'NaN', b'\\xff', b'x'*65537],\n                         ids=('empty-object', 'null', 'duplicate-key', 'non-json-nan',\n                              'invalid-utf8', 'oversized-wire'))"
+  },
+  "source_verification": {
+    "exact_reverse": true,
+    "all_six_raw_parameters_byte_unchanged": true,
+    "all_bodies_and_assertions_byte_unchanged": true,
+    "complete_collected_cases_retained": 46,
+    "no_skip_deselect_xfail_added": true,
+    "no_runtime_engine_policy_timeout_change": true
+  },
+  "adjacent_parameter_audit": {
+    "scope": "All parametrizations of this exact complete module; actual emitted nodeID lengths from the failing Windows run, no source execution.",
+    "observed_distinct_ids": 46,
+    "groups": [
+      {
+        "function": "test_invalid_requests",
+        "observed_distinct_ids": 13,
+        "max_nodeid_utf16_units": 69,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_invalid_wire",
+        "observed_distinct_ids": 6,
+        "max_nodeid_utf16_units": 65591,
+        "statuses": [
+          "PASSED",
+          "ERROR"
+        ]
+      },
+      {
+        "function": "test_no_truncation_and_target_prefix",
+        "observed_distinct_ids": 2,
+        "max_nodeid_utf16_units": 78,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_no_incomplete_receipt",
+        "observed_distinct_ids": 5,
+        "max_nodeid_utf16_units": 70,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_reject_invalid_source_tokens",
+        "observed_distinct_ids": 6,
+        "max_nodeid_utf16_units": 8262,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_output_at_token_cap_is_not_accepted",
+        "observed_distinct_ids": 1,
+        "max_nodeid_utf16_units": 75,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_internal_segments_cover_full_wire_request_once",
+        "observed_distinct_ids": 5,
+        "max_nodeid_utf16_units": 4586,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_full_4498_character_request_uses_bounded_internal_inference",
+        "observed_distinct_ids": 1,
+        "max_nodeid_utf16_units": 99,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_internal_segmentation_rejects_late_source_controls_before_any_inference",
+        "observed_distinct_ids": 1,
+        "max_nodeid_utf16_units": 111,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_unbroken_oversized_token_is_not_truncated",
+        "observed_distinct_ids": 1,
+        "max_nodeid_utf16_units": 81,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_internal_token_budget_is_checked_before_inference",
+        "observed_distinct_ids": 1,
+        "max_nodeid_utf16_units": 89,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_client_stop_prevents_later_inference_units",
+        "observed_distinct_ids": 2,
+        "max_nodeid_utf16_units": 89,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_late_missing_eos_returns_no_partial_translation",
+        "observed_distinct_ids": 1,
+        "max_nodeid_utf16_units": 87,
+        "statuses": [
+          "PASSED"
+        ]
+      },
+      {
+        "function": "test_combined_output_budget_is_not_reset_for_each_internal_unit",
+        "observed_distinct_ids": 1,
+        "max_nodeid_utf16_units": 98,
+        "statuses": [
+          "PASSED"
+        ]
+      }
+    ],
+    "other_function_nodeids_below_windows_limit": true
+  },
+  "independent_review": "a5d9a2e42e6f33f0a1da6c2db4933312693c529d",
+  "compile": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+  "corrected_collection": "NOT_RUN",
+  "corrected_execution": "NOT_RUN",
+  "refs_mutated": false,
+  "workflow_runs_started": 0,
+  "old_failure_preserved": true
+}
