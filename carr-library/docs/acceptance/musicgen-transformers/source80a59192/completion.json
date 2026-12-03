@@ -1,0 +1,219 @@
+{
+  "actual_windows_qualification": "NOT_RUN",
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "assigned_cpus": [
+    6,
+    7
+  ],
+  "clean_after": true,
+  "clean_before": true,
+  "completed_utc": "2026-12-03T09:19:35.944246+00:00",
+  "dependency_only_environment": true,
+  "exit_code": 0,
+  "expected_total": 320,
+  "ffmpeg": {
+    "path": "/usr/bin/ffmpeg",
+    "sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "files": {
+    "packaging/musicgen-setup/MUSICGEN_MODEL_CARD.md": {
+      "bytes": 12309,
+      "git_blob": "39a8aedec12016f9d880ff296fd473f6119d621f",
+      "sha256": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d"
+    },
+    "packaging/musicgen-setup/source-lock.json": {
+      "bytes": 12721,
+      "git_blob": "e7178bdb89143ab50c8c053ac87068ae65fc2c06",
+      "sha256": "81af1ee32d98657d3d9b0f78c6eb7ec923e974f36a79764e1dc0ce26f1e38fea"
+    },
+    "packaging/setup_local_musicgen.py": {
+      "bytes": 40659,
+      "git_blob": "c88b4109fd98c77653a9f8bf2c344de68950bc6e",
+      "sha256": "9b0dc1396106b6068c2b6f2b6c8879a1182cf5f60f017c2a0027a08fc073bb41"
+    },
+    "scripts/ci_check.py": {
+      "bytes": 18360,
+      "git_blob": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+      "sha256": "8c2b761128039d4bef4679335e66b21b7cc5e371f5b3e65320ad1a003bdf155a"
+    },
+    "scripts/verify_offline.py": {
+      "bytes": 5529,
+      "git_blob": "d84f633f904f80edd63650c3b692280487732bf6",
+      "sha256": "cf4c03a86686369a855e7755f3ae0706fde89a74ac67a30f9d1508e5e4b8dc24"
+    },
+    "src/carr_library/audio/music.py": {
+      "bytes": 92087,
+      "git_blob": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+      "sha256": "42838a039899433592cc944ad5f2592827dee5b9d3fdc9d8dcf0e1d6f026e80c"
+    },
+    "src/carr_library/audio/musicgen_transformers.py": {
+      "bytes": 8172,
+      "git_blob": "ae1289547e66330db50716f317087cc7cf3bac3d",
+      "sha256": "85a4e206dc08e0e9df4e5671e9ad1e5866042d076683c5f502e328219309fbd7"
+    },
+    "tests/audio/test_model_manifest.py": {
+      "bytes": 10044,
+      "git_blob": "8e950bf86c48858250fac5cdb33f70b65f12d4ed",
+      "sha256": "d439d23ce7a1028c0968716da3aa93b01d1a9c3a9d4c4cda34bf3297328bc24d"
+    },
+    "tests/audio/test_music.py": {
+      "bytes": 11586,
+      "git_blob": "9951b86926c08e27dd7319e8741f713f05ee3022",
+      "sha256": "411539049a8869941924e915ad1518d950cbe19b173ba1c7459a083510f506b3"
+    },
+    "tests/audio/test_musicgen_receipt.py": {
+      "bytes": 3878,
+      "git_blob": "5e3ba13d238398b6eeec2e0c6b121cf0152fcde8",
+      "sha256": "6fcbd9bff7fd3b8620607330ef9bf6dc9d51bc657639d486ab300d38bf6c65b1"
+    },
+    "tests/audio/test_musicgen_transformers.py": {
+      "bytes": 13270,
+      "git_blob": "a289ee3b7b5272234906d95fe58a15ec19909ff0",
+      "sha256": "3cb1f41106f6810f98661c83d82d07a46cd980e9dc699a5df089ab1a0fe1769f"
+    },
+    "tests/audio/test_res05_musicgen_context.py": {
+      "bytes": 8627,
+      "git_blob": "4bc0880f92e193c1ebc900d63c693953d3a15beb",
+      "sha256": "0f3cd988f145d9ab13700f98d0dab5859b239b91e41db62a9a159c3dd61fa4c8"
+    },
+    "tests/audio/test_res05_musicgen_strict_receipt.py": {
+      "bytes": 3847,
+      "git_blob": "10ea0c415752581c50f653c1609ca4c07758c57c",
+      "sha256": "232aa80853512a843c47adfbcc4a563b2da121979dd51ce0920d639a7314f1f5"
+    },
+    "tests/packaging/test_setup_local_musicgen.py": {
+      "bytes": 22580,
+      "git_blob": "5b7af3775fb9eb59e91b30153b33488c0c20c3cb",
+      "sha256": "434ab64ea99d0b4b025ff52854c811b2cda649d15e944a331a1f9fa9add1bb35"
+    }
+  },
+  "jobs": 2,
+  "kernel_guard": "scripts/verify_offline.py --ci",
+  "kernel_guard_first_line": "Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX",
+  "modules": [
+    {
+      "elapsed_seconds": 0.79,
+      "failed": 0,
+      "passed": 23,
+      "path": "tests/audio/test_res05_musicgen_strict_receipt.py",
+      "pytest_exit": 0,
+      "skipped": 0
+    },
+    {
+      "elapsed_seconds": 1.38,
+      "failed": 0,
+      "passed": 78,
+      "path": "tests/audio/test_musicgen_transformers.py",
+      "pytest_exit": 0,
+      "skipped": 0
+    },
+    {
+      "elapsed_seconds": 0.82,
+      "failed": 0,
+      "passed": 19,
+      "path": "tests/audio/test_musicgen_receipt.py",
+      "pytest_exit": 0,
+      "skipped": 0
+    },
+    {
+      "elapsed_seconds": 1.6,
+      "failed": 0,
+      "passed": 84,
+      "path": "tests/audio/test_res05_musicgen_context.py",
+      "pytest_exit": 0,
+      "skipped": 0
+    },
+    {
+      "elapsed_seconds": 3.14,
+      "failed": 0,
+      "passed": 24,
+      "path": "tests/audio/test_model_manifest.py",
+      "pytest_exit": 0,
+      "skipped": 0
+    },
+    {
+      "elapsed_seconds": 0.57,
+      "failed": 0,
+      "passed": 67,
+      "path": "tests/packaging/test_setup_local_musicgen.py",
+      "pytest_exit": 0,
+      "skipped": 0
+    },
+    {
+      "elapsed_seconds": 8.75,
+      "failed": 0,
+      "passed": 25,
+      "path": "tests/audio/test_music.py",
+      "pytest_exit": 0,
+      "skipped": 0
+    }
+  ],
+  "owner_runtime_qualified": false,
+  "packages": {
+    "carr-library": null,
+    "cryptography": "50.0.2",
+    "numpy": null,
+    "pytest": "9.0.2",
+    "tuf": "7.0.1"
+  },
+  "platform": "Linux",
+  "primary_log": {
+    "bytes": 52479,
+    "filename": "source320.log",
+    "sha256": "4d70e9e40ac3a56c7c289bfc49f0babef38d5a2a84e501333785d79dbaca2cda"
+  },
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "python_executable": "/workspace/scratch/ecbf381a1df3/test-runtime/bin/python",
+  "schema": "res05-final-source320/1",
+  "scope": "Seven complete MusicGen source modules, no application install or heavy model/runtime acquisition",
+  "source_commit": "80a59192dce94451c50c45b02bb50f84013b6c7d",
+  "source_files_unchanged": true,
+  "source_root": "/tmp/res05-final-80a59192/carr-library",
+  "status": "DONE",
+  "suites": [
+    {
+      "expected_cases": 78,
+      "path": "tests/audio/test_musicgen_transformers.py"
+    },
+    {
+      "expected_cases": 23,
+      "path": "tests/audio/test_res05_musicgen_strict_receipt.py"
+    },
+    {
+      "expected_cases": 84,
+      "path": "tests/audio/test_res05_musicgen_context.py"
+    },
+    {
+      "expected_cases": 19,
+      "path": "tests/audio/test_musicgen_receipt.py"
+    },
+    {
+      "expected_cases": 25,
+      "path": "tests/audio/test_music.py"
+    },
+    {
+      "expected_cases": 24,
+      "path": "tests/audio/test_model_manifest.py"
+    },
+    {
+      "expected_cases": 67,
+      "path": "tests/packaging/test_setup_local_musicgen.py"
+    }
+  ],
+  "total_failed": 0,
+  "total_passed": 320,
+  "total_skipped": 0,
+  "tree": "62c0e60ab50e0418c86caaf3f8c9786a053a5275",
+  "windows_qualification": "NOT_RUN"
+}

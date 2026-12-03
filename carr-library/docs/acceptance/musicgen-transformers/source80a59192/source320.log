@@ -1,0 +1,454 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+RUN: required suite: tests/audio/test_res05_musicgen_strict_receipt.py
+RUN: required suite: tests/audio/test_musicgen_transformers.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res05-final-80a59192/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"wrong","engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}] PASSED [  4%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"frames":8000}] PASSED [  8%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"sample_rate":8000}] PASSED [ 13%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"channels":1}] PASSED [ 17%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ] PASSED [ 21%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}] PASSED [ 26%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[reply6] PASSED [ 30%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000.0,"sample_rate":8000,"channels":1}] PASSED [ 34%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":true}] PASSED [ 39%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":2}] PASSED [ 43%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"ace-step","frames":8000,"sample_rate":8000,"channels":1}] PASSED [ 47%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"extra":1}] PASSED [ 52%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[[]] PASSED [ 56%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[\xff] PASSED [ 60%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[] PASSED [ 65%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] PASSED [ 69%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[None] PASSED [ 73%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}] PASSED [ 78%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[\n{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}\n] PASSED [ 82%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[{"channels":1,"sample_rate":8000,"frames":8000,"engine":"musicgen"}] PASSED [ 86%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_worker_boundaries[cancel] PASSED [ 91%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_worker_boundaries[truncated] PASSED [ 95%]
+tests/audio/test_res05_musicgen_strict_receipt.py::test_worker_boundaries[too_short] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kbbds5xv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s call     tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}]
+0.09s call     tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[\n{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}\n]
+0.08s call     tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[{"channels":1,"sample_rate":8000,"frames":8000,"engine":"musicgen"}]
+0.01s call     tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000.0,"sample_rate":8000,"channels":1}]
+0.00s call     tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"wrong","engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}]
+============================== 23 passed in 0.46s ==============================
+PASS: tests/audio/test_res05_musicgen_strict_receipt.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79
+RUN: required suite: tests/audio/test_res05_musicgen_context.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res05-final-80a59192/carr-library
+configfile: pyproject.toml
+collecting ... collected 78 items
+
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[2.0833333333333333e-05-0-expected0] PASSED [  1%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[0.02-0-expected1] PASSED [  2%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[0.04-0-expected2] PASSED [  3%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[0.06-0-expected3] PASSED [  5%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[2-0-expected4] PASSED [  6%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[25-0-expected5] PASSED [  7%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[25-160000-expected6] PASSED [  8%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[25-159999-expected7] PASSED [ 10%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[2-1-expected8] PASSED [ 11%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[2-640-expected9] PASSED [ 12%]
+tests/audio/test_musicgen_transformers.py::test_exact_codec_budget_and_prompt_crop[2-641-expected10] PASSED [ 14%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[True] PASSED [ 15%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[False] PASSED [ 16%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[0] PASSED [ 17%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[-1] PASSED [ 19%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[25.001] PASSED [ 20%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[nan] PASSED [ 21%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[inf] PASSED [ 23%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[2] PASSED [ 24%]
+tests/audio/test_musicgen_transformers.py::test_invalid_generation_budget_refused[None] PASSED [ 25%]
+tests/audio/test_musicgen_transformers.py::test_invalid_context_budget_refused[-1] PASSED [ 26%]
+tests/audio/test_musicgen_transformers.py::test_invalid_context_budget_refused[160001] PASSED [ 28%]
+tests/audio/test_musicgen_transformers.py::test_invalid_context_budget_refused[True] PASSED [ 29%]
+tests/audio/test_musicgen_transformers.py::test_invalid_context_budget_refused[640.0] PASSED [ 30%]
+tests/audio/test_musicgen_transformers.py::test_invalid_context_budget_refused[640] PASSED [ 32%]
+tests/audio/test_musicgen_transformers.py::test_invalid_context_budget_refused[None] PASSED [ 33%]
+tests/audio/test_musicgen_transformers.py::test_explicit_official_profile_is_distinct PASSED [ 34%]
+tests/audio/test_musicgen_transformers.py::test_backend_identity_cannot_impersonate_audiocraft[backend-audiocraft] PASSED [ 35%]
+tests/audio/test_musicgen_transformers.py::test_backend_identity_cannot_impersonate_audiocraft[backend-] PASSED [ 37%]
+tests/audio/test_musicgen_transformers.py::test_backend_identity_cannot_impersonate_audiocraft[source_revision-896ec7c47f5e5d1e5aa1e4b260c4405328bf009d] PASSED [ 38%]
+tests/audio/test_musicgen_transformers.py::test_backend_identity_cannot_impersonate_audiocraft[source_revision-main] PASSED [ 39%]
+tests/audio/test_musicgen_transformers.py::test_backend_identity_cannot_impersonate_audiocraft[runtime_version-4.33.2] PASSED [ 41%]
+tests/audio/test_musicgen_transformers.py::test_exact_model_revision_required[model_id-facebook/musicgen-medium] PASSED [ 42%]
+tests/audio/test_musicgen_transformers.py::test_exact_model_revision_required[revision-0000000000000000000000000000000000000000] PASSED [ 43%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[config.json] PASSED [ 44%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[generation_config.json] PASSED [ 46%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[preprocessor_config.json] PASSED [ 47%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[special_tokens_map.json] PASSED [ 48%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[tokenizer_config.json] PASSED [ 50%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[tokenizer.json] PASSED [ 51%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[spiece.model] PASSED [ 52%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[README.md] PASSED [ 53%]
+tests/audio/test_musicgen_transformers.py::test_every_official_model_file_required[model.safetensors] PASSED [ 55%]
+tests/audio/test_musicgen_transformers.py::test_unreviewed_model_files_refused[model/pytorch_model.bin] PASSED [ 56%]
+tests/audio/test_musicgen_transformers.py::test_unreviewed_model_files_refused[model/custom.py] PASSED [ 57%]
+tests/audio/test_musicgen_transformers.py::test_unreviewed_model_files_refused[model/nested/extra.json] PASSED [ 58%]
+tests/audio/test_musicgen_transformers.py::test_wrong_safetensors_refused_before_worker PASSED [ 60%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[config.json] PASSED [ 61%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[generation_config.json] PASSED [ 62%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[preprocessor_config.json] PASSED [ 64%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[special_tokens_map.json] PASSED [ 65%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[tokenizer_config.json] PASSED [ 66%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[tokenizer.json] PASSED [ 67%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[spiece.model] PASSED [ 69%]
+tests/audio/test_musicgen_transformers.py::test_changed_sidecar_cannot_claim_the_official_model_revision[README.md] PASSED [ 70%]
+tests/audio/test_musicgen_transformers.py::test_same_license_and_trust_guards[license_accepted-False-accept this local model license] PASSED [ 71%]
+tests/audio/test_musicgen_transformers.py::test_same_license_and_trust_guards[license-MIT-personal noncommercial] PASSED [ 73%]
+tests/audio/test_musicgen_transformers.py::test_same_license_and_trust_guards[personal_noncommercial-False-personal noncommercial] PASSED [ 74%]
+tests/audio/test_musicgen_transformers.py::test_same_license_and_trust_guards[trusted_weights-False-exact trusted MusicGen] PASSED [ 75%]
+tests/audio/test_musicgen_transformers.py::test_actual_worker_refuses_wrong_upstream_before_model_import[version] PASSED [ 76%]
+tests/audio/test_musicgen_transformers.py::test_actual_worker_refuses_wrong_upstream_before_model_import[source] PASSED [ 78%]
+tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[None] PASSED [ 79%]
+tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[16000] PASSED [ 80%]
+tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[48000] PASSED [ 82%]
+tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[96000] PASSED [ 83%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[{"engine":"musicgen","frames":32000,"sample_rate":32000,"channels":1,"frames":32000}] PASSED [ 84%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[{"engine":"musicgen","frames":32000,"sample_rate":32000,"channels":1}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ] PASSED [ 85%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[{"engine":"musicgen","frames":32000,"sample_rate":32000,"channels":1}] PASSED [ 87%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[{"engine":"musicgen","frames":32000,"sample_rate":32000,"channels":true}] PASSED [ 88%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[{"engine":"musicgen","frames":32000,"sample_rate":32000,"channels":2}] PASSED [ 89%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[{"engine":"audiocraft","frames":32000,"sample_rate":32000,"channels":1}] PASSED [ 91%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[{"engine":"musicgen","frames":32000,"sample_rate":32000,"channels":1,"backend":"transformers"}] PASSED [ 92%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[[]] PASSED [ 93%]
+tests/audio/test_musicgen_transformers.py::test_shared_strict_receipt_remains_mandatory[\xff] PASSED [ 94%]
+tests/audio/test_musicgen_transformers.py::test_shared_cancellation_and_truncated_pcm_refusal[cancel] PASSED [ 96%]
+tests/audio/test_musicgen_transformers.py::test_shared_cancellation_and_truncated_pcm_refusal[truncated] PASSED [ 97%]
+tests/audio/test_musicgen_transformers.py::test_shared_cancellation_and_truncated_pcm_refusal[short] PASSED [ 98%]
+tests/audio/test_musicgen_transformers.py::test_worker_uses_presealed_cache_despite_all_ambient_cache_aliases PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-q80r5g94/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.19s call     tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[16000]
+0.19s call     tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[96000]
+0.15s call     tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[48000]
+0.13s call     tests/audio/test_musicgen_transformers.py::test_worker_uses_presealed_cache_despite_all_ambient_cache_aliases
+0.11s call     tests/audio/test_musicgen_transformers.py::test_shared_owned_renderer_and_exact_five_second_context[None]
+============================== 78 passed in 1.05s ==============================
+PASS: tests/audio/test_musicgen_transformers.py: junit_passed=78, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.38
+RUN: required suite: tests/audio/test_musicgen_receipt.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res05-final-80a59192/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[valid] PASSED [  5%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[stereo] PASSED [ 10%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[short_tolerance] PASSED [ 15%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[truncated_payload] PASSED [ 21%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[too_short] PASSED [ 26%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[wrong_engine] PASSED [ 31%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[wrong_frames] PASSED [ 36%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[wrong_rate] PASSED [ 42%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[wrong_channels] PASSED [ 47%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[bool_channels] PASSED [ 52%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[float_frames] PASSED [ 57%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[extra_field] PASSED [ 63%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[missing_field] PASSED [ 68%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[invalid_json] PASSED [ 73%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[wrong_width] PASSED [ 78%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[three_channels] PASSED [ 84%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[empty] PASSED [ 89%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[cancelled] PASSED [ 94%]
+tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[existing_sibling] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ewvt915h/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.13s call     tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[stereo]
+0.10s call     tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[valid]
+0.10s call     tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[existing_sibling]
+0.09s call     tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[short_tolerance]
+0.00s call     tests/audio/test_musicgen_receipt.py::test_musicgen_receipt_before_conversion[truncated_payload]
+============================== 19 passed in 0.58s ==============================
+PASS: tests/audio/test_musicgen_receipt.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.82
+RUN: required suite: tests/audio/test_music.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res05-final-80a59192/carr-library
+configfile: pyproject.toml
+collecting ... collected 84 items
+
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-one-8000] PASSED [  1%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-one-16000] PASSED [  2%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-one-22050] PASSED [  3%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-one-24000] PASSED [  4%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-one-44100] PASSED [  5%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-one-48000] PASSED [  7%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-one-96000] PASSED [  8%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-five-8000] PASSED [  9%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-five-16000] PASSED [ 10%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-five-22050] PASSED [ 11%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-five-24000] PASSED [ 13%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-five-44100] PASSED [ 14%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-five-48000] PASSED [ 15%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-five-96000] PASSED [ 16%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-long-8000] PASSED [ 17%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-long-16000] PASSED [ 19%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-long-22050] PASSED [ 20%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-long-24000] PASSED [ 21%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-long-44100] PASSED [ 22%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-long-48000] PASSED [ 23%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[pcm-long-96000] PASSED [ 25%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-one-8000] PASSED [ 26%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-one-16000] PASSED [ 27%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-one-22050] PASSED [ 28%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-one-24000] PASSED [ 29%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-one-44100] PASSED [ 30%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-one-48000] PASSED [ 32%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-one-96000] PASSED [ 33%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-five-8000] PASSED [ 34%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-five-16000] PASSED [ 35%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-five-22050] PASSED [ 36%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-five-24000] PASSED [ 38%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-five-44100] PASSED [ 39%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-five-48000] PASSED [ 40%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-five-96000] PASSED [ 41%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-long-8000] PASSED [ 42%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-long-16000] PASSED [ 44%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-long-22050] PASSED [ 45%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-long-24000] PASSED [ 46%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-long-44100] PASSED [ 47%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-long-48000] PASSED [ 48%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[extensible-long-96000] PASSED [ 50%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-one-8000] PASSED [ 51%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-one-16000] PASSED [ 52%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-one-22050] PASSED [ 53%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-one-24000] PASSED [ 54%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-one-44100] PASSED [ 55%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-one-48000] PASSED [ 57%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-one-96000] PASSED [ 58%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-five-8000] PASSED [ 59%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-five-16000] PASSED [ 60%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-five-22050] PASSED [ 61%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-five-24000] PASSED [ 63%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-five-44100] PASSED [ 64%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-five-48000] PASSED [ 65%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-five-96000] PASSED [ 66%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-long-8000] PASSED [ 67%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-long-16000] PASSED [ 69%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-long-22050] PASSED [ 70%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-long-24000] PASSED [ 71%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-long-44100] PASSED [ 72%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-long-48000] PASSED [ 73%]
+tests/audio/test_res05_musicgen_context.py::test_context_is_bounded_canonical_and_bit_exact[rf64-long-96000] PASSED [ 75%]
+tests/audio/test_res05_musicgen_context.py::test_no_context_for_initial_chunk PASSED [ 76%]
+tests/audio/test_res05_musicgen_context.py::test_cancelled_context_does_not_leave_scratch[1] PASSED [ 77%]
+tests/audio/test_res05_musicgen_context.py::test_cancelled_context_does_not_leave_scratch[2] PASSED [ 78%]
+tests/audio/test_res05_musicgen_context.py::test_cancelled_context_does_not_leave_scratch[3] PASSED [ 79%]
+tests/audio/test_res05_musicgen_context.py::test_cancelled_context_does_not_leave_scratch[5] PASSED [ 80%]
+tests/audio/test_res05_musicgen_context.py::test_reject_stereo_and_cleanup PASSED [ 82%]
+tests/audio/test_res05_musicgen_context.py::test_reject_truncated_and_cleanup PASSED [ 83%]
+tests/audio/test_res05_musicgen_context.py::test_worker_exception_cleans_staged_context PASSED [ 84%]
+tests/audio/test_res05_musicgen_context.py::test_musicgen_worker_receives_staged_context[pcm] PASSED [ 85%]
+tests/audio/test_res05_musicgen_context.py::test_musicgen_worker_receives_staged_context[extensible] PASSED [ 86%]
+tests/audio/test_res05_musicgen_context.py::test_musicgen_worker_receives_staged_context[rf64] PASSED [ 88%]
+tests/audio/test_res05_musicgen_context.py::test_musicgen_worker_receives_staged_context[None] PASSED [ 89%]
+tests/audio/test_res05_musicgen_context.py::test_header_to_copy_replacement_fails_closed PASSED [ 90%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-8000] PASSED [ 91%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-22050] PASSED [ 92%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-48000] PASSED [ 94%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-96000] PASSED [ 95%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-8000] PASSED [ 96%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-22050] PASSED [ 97%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-48000] PASSED [ 98%]
+tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-96000] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-x2f5bje1/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.14s call     tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-96000]
+0.13s call     tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-48000]
+0.12s call     tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-8000]
+0.12s call     tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-96000]
+0.12s call     tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-22050]
+============================== 84 passed in 1.39s ==============================
+PASS: tests/audio/test_res05_musicgen_context.py: junit_passed=84, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.60
+RUN: required suite: tests/audio/test_model_manifest.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res05-final-80a59192/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/audio/test_model_manifest.py::test_exact_manifest_hashes_and_mutated_asset PASSED [  4%]
+tests/audio/test_model_manifest.py::test_reopen_manifest_and_model_with_preserved_modification_time PASSED [  8%]
+tests/audio/test_model_manifest.py::test_moving_revision_and_wrong_engine_fail_closed PASSED [ 12%]
+tests/audio/test_model_manifest.py::test_asset_paths_cannot_escape_manifest_root[../outside.onnx] PASSED [ 16%]
+tests/audio/test_model_manifest.py::test_asset_paths_cannot_escape_manifest_root[/absolute.onnx] PASSED [ 20%]
+tests/audio/test_model_manifest.py::test_asset_paths_cannot_escape_manifest_root[C:/model.onnx] PASSED [ 25%]
+tests/audio/test_model_manifest.py::test_asset_paths_cannot_escape_manifest_root[parent\\file.onnx] PASSED [ 29%]
+tests/audio/test_model_manifest.py::test_asset_paths_cannot_escape_manifest_root[https://example.test/model] PASSED [ 33%]
+tests/audio/test_model_manifest.py::test_asset_paths_cannot_escape_manifest_root[a/./b] PASSED [ 37%]
+tests/audio/test_model_manifest.py::test_asset_paths_cannot_escape_manifest_root[a//b] PASSED [ 41%]
+tests/audio/test_model_manifest.py::test_manifest_duplicate_keys_and_nonfinite_values_rejected PASSED [ 45%]
+tests/audio/test_model_manifest.py::test_manifest_changed_between_validation_and_use PASSED [ 50%]
+tests/audio/test_model_manifest.py::test_license_and_execution_consent_not_inferred PASSED [ 54%]
+tests/audio/test_model_manifest.py::test_musicgen_requires_both_pinned_checkpoints_and_noncommercial_profile PASSED [ 58%]
+tests/audio/test_model_manifest.py::test_linked_asset_is_rejected PASSED [ 62%]
+tests/audio/test_model_manifest.py::test_manifest_byte_budget_and_cancellation PASSED [ 66%]
+tests/audio/test_model_manifest.py::test_boolean_schema_and_acceptance_strings_are_rejected PASSED [ 70%]
+tests/audio/test_model_manifest.py::test_complete_runtime_inventory_rejects_unlisted_python_file PASSED [ 75%]
+tests/audio/test_model_manifest.py::test_worker_environment_excludes_host_credentials PASSED [ 79%]
+tests/audio/test_model_manifest.py::test_complete_torch_sized_runtime_inventory_and_mutation PASSED [ 83%]
+tests/audio/test_model_manifest.py::test_model_inventory_file_count_remains_bounded PASSED [ 87%]
+tests/audio/test_model_manifest.py::test_model_manifest_bytes_remain_bounded_before_json_parse PASSED [ 91%]
+tests/audio/test_model_manifest.py::test_complete_inventory_directory_budget_remains_enforced PASSED [ 95%]
+tests/audio/test_model_manifest.py::test_complete_inventory_can_be_cancelled_before_hashing_assets PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/audio/test_model_manifest.py::test_complete_torch_sized_runtime_inventory_and_mutation
+  tests/audio/test_model_manifest.py:137: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_complete_torch_sized_runtime_inventory_and_mutation(tmp_path, record_property):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+------------- generated xml file: /tmp/carr-ci-bls89y9k/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.70s call     tests/audio/test_model_manifest.py::test_complete_torch_sized_runtime_inventory_and_mutation
+0.07s call     tests/audio/test_model_manifest.py::test_model_inventory_file_count_remains_bounded
+0.01s call     tests/audio/test_model_manifest.py::test_exact_manifest_hashes_and_mutated_asset
+0.00s call     tests/audio/test_model_manifest.py::test_complete_runtime_inventory_rejects_unlisted_python_file
+0.00s call     tests/audio/test_model_manifest.py::test_complete_inventory_directory_budget_remains_enforced
+======================== 24 passed, 1 warning in 2.89s =========================
+PASS: tests/audio/test_model_manifest.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.14
+RUN: required suite: tests/packaging/test_setup_local_musicgen.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res05-final-80a59192/carr-library
+configfile: pyproject.toml
+collecting ... collected 67 items
+
+tests/packaging/test_setup_local_musicgen.py::test_exact_public_wheel_candidate_has_no_source_archive PASSED [  1%]
+tests/packaging/test_setup_local_musicgen.py::test_owner_refuses_unqualified_candidate PASSED [  2%]
+tests/packaging/test_setup_local_musicgen.py::test_owner_acceptance_uses_exact_same_immutable_inputs PASSED [  4%]
+tests/packaging/test_setup_local_musicgen.py::test_changed_closure_refused[schema-unknown] PASSED [  5%]
+tests/packaging/test_setup_local_musicgen.py::test_changed_closure_refused[python-3.11.9] PASSED [  7%]
+tests/packaging/test_setup_local_musicgen.py::test_changed_closure_refused[architecture-x86] PASSED [  8%]
+tests/packaging/test_setup_local_musicgen.py::test_changed_closure_refused[backend-value3] PASSED [ 10%]
+tests/packaging/test_setup_local_musicgen.py::test_changed_closure_refused[model-value4] PASSED [ 11%]
+tests/packaging/test_setup_local_musicgen.py::test_changed_closure_refused[versions-value5] PASSED [ 13%]
+tests/packaging/test_setup_local_musicgen.py::test_changed_closure_refused[notices-value6] PASSED [ 14%]
+tests/packaging/test_setup_local_musicgen.py::test_original_license_and_model_card_required[TRANSFORMERS_LICENSE.txt] PASSED [ 16%]
+tests/packaging/test_setup_local_musicgen.py::test_original_license_and_model_card_required[MUSICGEN_MODEL_CARD.md] PASSED [ 17%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[missing] PASSED [ 19%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[duplicate] PASSED [ 20%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[source] PASSED [ 22%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[extra] PASSED [ 23%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[unknown-name] PASSED [ 25%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[wrong-version] PASSED [ 26%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[hashless] PASSED [ 28%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[zero-size] PASSED [ 29%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[boolean-size] PASSED [ 31%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[host] PASSED [ 32%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[http] PASSED [ 34%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[credentials] PASSED [ 35%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[fragment] PASSED [ 37%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[filename] PASSED [ 38%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[unknown-field] PASSED [ 40%]
+tests/packaging/test_setup_local_musicgen.py::test_duplicate_json_key_is_refused PASSED [ 41%]
+tests/packaging/test_setup_local_musicgen.py::test_consent_precedes_any_acquisition_or_directory_creation[False] PASSED [ 43%]
+tests/packaging/test_setup_local_musicgen.py::test_consent_precedes_any_acquisition_or_directory_creation[None] PASSED [ 44%]
+tests/packaging/test_setup_local_musicgen.py::test_consent_precedes_any_acquisition_or_directory_creation[1] PASSED [ 46%]
+tests/packaging/test_setup_local_musicgen.py::test_consent_precedes_any_acquisition_or_directory_creation[YES] PASSED [ 47%]
+tests/packaging/test_setup_local_musicgen.py::test_physical_prefix_does_not_inherit_parent_packages_or_launchers PASSED [ 49%]
+tests/packaging/test_setup_local_musicgen.py::test_setup_cannot_write_inside_or_over_installed_core[application] PASSED [ 50%]
+tests/packaging/test_setup_local_musicgen.py::test_setup_cannot_write_inside_or_over_installed_core[application/components/new] PASSED [ 52%]
+tests/packaging/test_setup_local_musicgen.py::test_setup_cannot_write_inside_or_over_installed_core[application/.venv] PASSED [ 53%]
+tests/packaging/test_setup_local_musicgen.py::test_setup_cannot_write_inside_or_over_installed_core[application/runtime/new] PASSED [ 55%]
+tests/packaging/test_setup_local_musicgen.py::test_setup_cannot_write_inside_or_over_installed_core[.] PASSED [ 56%]
+tests/packaging/test_setup_local_musicgen.py::test_external_component_folder_is_admitted PASSED [ 58%]
+tests/packaging/test_setup_local_musicgen.py::test_child_environment_drops_ambient_network_and_python_overrides PASSED [ 59%]
+tests/packaging/test_setup_local_musicgen.py::test_tls_context_creates_no_ambient_keylog PASSED [ 61%]
+tests/packaging/test_setup_local_musicgen.py::test_failed_download_removes_only_its_owned_partial[hash] PASSED [ 62%]
+tests/packaging/test_setup_local_musicgen.py::test_failed_download_removes_only_its_owned_partial[size] PASSED [ 64%]
+tests/packaging/test_setup_local_musicgen.py::test_failed_download_removes_only_its_owned_partial[bound] PASSED [ 65%]
+tests/packaging/test_setup_local_musicgen.py::test_download_never_replaces_preexisting_file PASSED [ 67%]
+tests/packaging/test_setup_local_musicgen.py::test_wheel_requires_root_metadata PASSED [ 68%]
+tests/packaging/test_setup_local_musicgen.py::test_installed_runtime_cannot_keep_ambient_distributions PASSED [ 70%]
+tests/packaging/test_setup_local_musicgen.py::test_inert_plan_preserves_data_and_starts_no_worker PASSED [ 71%]
+tests/packaging/test_setup_local_musicgen.py::test_actual_model_cdn_redirect_is_literal_and_hash_bound[us.aws.cdn.hf.co-True] PASSED [ 73%]
+tests/packaging/test_setup_local_musicgen.py::test_actual_model_cdn_redirect_is_literal_and_hash_bound[us.aws.cdn.hf.co.example.invalid-False] PASSED [ 74%]
+tests/packaging/test_setup_local_musicgen.py::test_original_native_staging_preserves_all_notices_and_host_dlls PASSED [ 76%]
+tests/packaging/test_setup_local_musicgen.py::test_original_native_staging_fails_before_unreviewed_dll_use[host-changed] PASSED [ 77%]
+tests/packaging/test_setup_local_musicgen.py::test_original_native_staging_fails_before_unreviewed_dll_use[collision] PASSED [ 79%]
+tests/packaging/test_setup_local_musicgen.py::test_original_native_staging_fails_before_unreviewed_dll_use[source-changed] PASSED [ 80%]
+tests/packaging/test_setup_local_musicgen.py::test_original_native_staging_fails_before_unreviewed_dll_use[admission-changed] PASSED [ 82%]
+tests/packaging/test_setup_local_musicgen.py::test_original_native_staging_fails_before_unreviewed_dll_use[inner-changed] PASSED [ 83%]
+tests/packaging/test_setup_local_musicgen.py::test_actual_probe_function_refuses_borrowed_vc_modules[True] PASSED [ 85%]
+tests/packaging/test_setup_local_musicgen.py::test_actual_probe_function_refuses_borrowed_vc_modules[False] PASSED [ 86%]
+tests/packaging/test_setup_local_musicgen.py::test_download_preserves_file_that_appears_before_exclusive_creation PASSED [ 88%]
+tests/packaging/test_setup_local_musicgen.py::test_download_preserves_replacement_after_stream_close[False] PASSED [ 89%]
+tests/packaging/test_setup_local_musicgen.py::test_download_preserves_replacement_after_stream_close[True] PASSED [ 91%]
+tests/packaging/test_setup_local_musicgen.py::test_native_probe_binds_and_warms_own_cache_before_seal PASSED [ 92%]
+tests/packaging/test_setup_local_musicgen.py::test_native_success_cannot_hide_missing_cache_warmup[missing-marker] PASSED [ 94%]
+tests/packaging/test_setup_local_musicgen.py::test_native_success_cannot_hide_missing_cache_warmup[wrong-version] PASSED [ 95%]
+tests/packaging/test_setup_local_musicgen.py::test_asset_preparation_preserves_actual_import_cache_marker PASSED [ 97%]
+tests/packaging/test_setup_local_musicgen.py::test_asset_preparation_rejects_nonordinary_warm_cache_before_acquisition[file] PASSED [ 98%]
+tests/packaging/test_setup_local_musicgen.py::test_asset_preparation_rejects_nonordinary_warm_cache_before_acquisition[link] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-x3h4p1x_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/packaging/test_setup_local_musicgen.py::test_original_native_staging_preserves_all_notices_and_host_dlls
+0.00s call     tests/packaging/test_setup_local_musicgen.py::test_wheel_admission_fails_closed[unknown-name]
+0.00s call     tests/packaging/test_setup_local_musicgen.py::test_tls_context_creates_no_ambient_keylog
+0.00s call     tests/packaging/test_setup_local_musicgen.py::test_actual_probe_function_refuses_borrowed_vc_modules[True]
+0.00s teardown tests/packaging/test_setup_local_musicgen.py::test_setup_cannot_write_inside_or_over_installed_core[application/components/new]
+============================== 67 passed in 0.26s ==============================
+PASS: tests/packaging/test_setup_local_musicgen.py: junit_passed=67, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.57
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res05-final-80a59192/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[door] PASSED [  4%]
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[click] PASSED [  8%]
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[chime] PASSED [ 12%]
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[noise] PASSED [ 16%]
+tests/audio/test_music.py::test_actual_procedural_score_is_exact_reproducible_audio_with_midi PASSED [ 20%]
+tests/audio/test_music.py::test_actual_changed_seed_changes_composition PASSED [ 24%]
+tests/audio/test_music.py::test_actual_cancel_resume_reuses_verified_chunk_and_recovers_corruption PASSED [ 28%]
+tests/audio/test_music.py::test_actual_more_than_ten_minutes_has_no_total_duration_ceiling PASSED [ 32%]
+tests/audio/test_music.py::test_actual_output_and_companions_cannot_be_overwritten PASSED [ 36%]
+tests/audio/test_music.py::test_actual_resume_recovers_already_published_identical_companions PASSED [ 40%]
+tests/audio/test_music.py::test_changed_checkpoint_settings_need_new_destination PASSED [ 44%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[duration-nan] PASSED [ 48%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[duration-0] PASSED [ 52%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[tempo-0] PASSED [ 56%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[gain--1] PASSED [ 60%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[seed-True] PASSED [ 64%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[sample_rate-12345] PASSED [ 68%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[mood-sine;amovie=https://invalid.test] PASSED [ 72%]
+tests/audio/test_music.py::test_models_and_disk_budgets_fail_before_generation PASSED [ 76%]
+tests/audio/test_music.py::test_rf64_parser_validates_large_frame_count_without_reading_audio PASSED [ 80%]
+tests/audio/test_music.py::test_actual_graph_file_handles_unicode_and_spaces_without_leaving_temporary_input PASSED [ 84%]
+tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[91-8000] PASSED [ 88%]
+tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[137-16000] PASSED [ 92%]
+tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[173-22050] PASSED [ 96%]
+tests/audio/test_music.py::test_cancel_during_checkpoint_digest_preserves_accepted_audio PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_79zm82s/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.70s call     tests/audio/test_music.py::test_actual_more_than_ten_minutes_has_no_total_duration_ceiling
+0.97s call     tests/audio/test_music.py::test_actual_cancel_resume_reuses_verified_chunk_and_recovers_corruption
+0.65s call     tests/audio/test_music.py::test_actual_procedural_score_is_exact_reproducible_audio_with_midi
+0.57s call     tests/audio/test_music.py::test_actual_changed_seed_changes_composition
+0.55s call     tests/audio/test_music.py::test_actual_output_and_companions_cannot_be_overwritten
+============================== 25 passed in 8.53s ==============================
+PASS: tests/audio/test_music.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.75
+Required suites complete: 7; passed=7; failed=0
