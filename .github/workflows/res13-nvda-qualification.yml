@@ -147,7 +147,7 @@ jobs:
           $project = $env:RESONANCE_NVDA_PROJECT
           $results = $env:RESONANCE_NVDA_RESULTS
           $arguments = @(
-            '-I', '-B', '-m', 'robot',
+            '-I', '-B', '-X', 'utf8', '-m', 'robot',
             '--pythonpath', (Join-Path $upstream 'tests/system/libraries'),
             '--pythonpath', (Join-Path $project 'tests/nvda'),
             '--variable', 'whichNVDA:installed',
@@ -172,6 +172,57 @@ jobs:
           if ($env:RESONANCE_NVDA_EXECUTABLE -and (Test-Path -LiteralPath $env:RESONANCE_NVDA_EXECUTABLE)) {
             & $env:RESONANCE_NVDA_EXECUTABLE -q --disable-addons
           }
+
+      - name: Print bounded actual NVDA failure context
+        if: always()
+        run: |
+          $reader = $env:RESONANCE_NVDA_APP_PYTHON
+          if (!$reader -or !(Test-Path -LiteralPath $reader)) {
+            Write-Output 'The application Python was not created; no NVDA receipt can be inspected.'
+            exit 0
+          }
+          $diagnostic = @'
+          import hashlib, json, pathlib, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path(sys.argv[1])
+          report = root / "nvda-announcements.json"
+          if report.is_file():
+              with report.open("rb") as stream:
+                  raw = stream.read(1024 * 1024 + 1)
+              if len(raw) <= 1024 * 1024:
+                  print(json.dumps({"actual_receipt": report.name, "bytes": len(raw),
+                                    "sha256": hashlib.sha256(raw).hexdigest()}))
+                  print(raw.decode("utf-8"))
+              else:
+                  print("Actual NVDA receipt exceeds the console bound; the complete artifact is retained.")
+          else:
+              print("Actual NVDA receipt was not created.")
+          output = root / "robot/output.xml"
+          if output.is_file():
+              with output.open("rb") as stream:
+                  raw = stream.read(16 * 1024 * 1024 + 1)
+              if len(raw) <= 16 * 1024 * 1024:
+                  messages = list(ET.fromstring(raw).iter("msg"))
+                  failures = [i for i, message in enumerate(messages)
+                              if message.get("level") in ("FAIL", "ERROR")][:8]
+                  selected = sorted({i for failure in failures
+                                     for i in range(max(0, failure - 12), min(len(messages), failure + 3))})
+                  remaining = 64000
+                  for i in selected:
+                      message = messages[i]
+                      text = "".join(message.itertext())
+                      value = json.dumps({"robot_message": i, "level": message.get("level"),
+                                          "text": text[:4000], "message_truncated": len(text) > 4000},
+                                         ensure_ascii=False)
+                      if len(value) > remaining:
+                          print("Robot context exceeds the console bound; the complete artifact is retained.")
+                          break
+                      print(value)
+                      remaining -= len(value)
+              else:
+                  print("Robot output exceeds the parse bound; the complete artifact is retained.")
+          '@
+          & $reader -I -B -X utf8 -c $diagnostic $env:RESONANCE_NVDA_RESULTS
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Preserve exact speech, HWND, process, source and failure receipts
         if: always()
