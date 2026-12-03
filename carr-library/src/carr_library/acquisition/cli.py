@@ -17,7 +17,7 @@ def add_arguments(parser, operations):
         help='Select this exact DOI from the fresh ISBN result before saving or downloading')
     parser.add_argument('--allow-online-doi', action='store_true',
         help='Approve this DOI request to the selected providers; offline is the default')
-    parser.add_argument('--doi-provider', action='append', choices=('crossref', 'europe_pmc', 'unpaywall'),
+    parser.add_argument('--doi-provider', action='append', choices=('crossref', 'europe_pmc', 'unpaywall', 'openalex'),
         help='Provider to query; repeat for another provider (default: crossref)')
     parser.add_argument('--unpaywall-email-env', metavar='VARIABLE',
         help='Read the Unpaywall contact email from this named environment variable for this request only')

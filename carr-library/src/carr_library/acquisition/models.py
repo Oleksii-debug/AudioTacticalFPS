@@ -15,11 +15,12 @@ from ..research.academic_library import normalize_doi as _catalog_doi
 from ..research.academic_library import normalize_isbn as _catalog_isbn, _isbn_key
 
 
-PROVIDERS = ('crossref', 'unpaywall', 'europe_pmc')
+PROVIDERS = ('crossref', 'unpaywall', 'europe_pmc', 'openalex')
 PROVIDER_HOSTS = {
     'crossref': 'api.crossref.org',
     'unpaywall': 'api.unpaywall.org',
     'europe_pmc': 'www.ebi.ac.uk',
+    'openalex': 'api.openalex.org',
 }
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_TEXT = 4000
@@ -149,7 +150,8 @@ class ProviderRequest:
             raise ValueError('Invalid provider request.')
         path = parts.path
         isbn_search = self.provider == 'crossref' and path == '/works'
-        prefix = {'crossref': '/works/', 'unpaywall': '/v2/'}.get(self.provider)
+        prefix = {'crossref': '/works/', 'unpaywall': '/v2/',
+                  'openalex': '/works/https://doi.org/'}.get(self.provider)
         if isbn_search:
             pass  # The exact bounded ISBN query is checked below.
         elif prefix:
@@ -159,7 +161,8 @@ class ProviderRequest:
         elif path != '/europepmc/webservices/rest/search':
             raise ValueError('Invalid provider endpoint.')
         allowed = {'crossref': {'mailto'}, 'unpaywall': {'email'},
-                   'europe_pmc': {'query', 'format', 'resultType', 'pageSize'}}[self.provider]
+                   'europe_pmc': {'query', 'format', 'resultType', 'pageSize'},
+                   'openalex': set()}[self.provider]
         if isbn_search:
             allowed = {'filter', 'rows'}
         seen = set()

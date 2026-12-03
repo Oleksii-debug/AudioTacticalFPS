@@ -187,10 +187,10 @@ class AcquisitionService:
         doi = normalize_doi(doi)
         if not doi:
             raise ValueError('Enter a DOI to look up.')
-        if (not isinstance(providers, (tuple, list)) or not providers or len(providers) > 3
+        if (not isinstance(providers, (tuple, list)) or not providers or len(providers) > 4
                 or len(set(providers)) != len(providers)
                 or any(provider not in PROVIDER_HOSTS for provider in providers)):
-            raise ValueError('Select Crossref, Europe PMC, or Unpaywall once each.')
+            raise ValueError('Select Crossref, Europe PMC, Unpaywall, or OpenAlex once each.')
         providers = tuple(providers)
         config = provider_api.ProviderConfig(unpaywall_email=unpaywall_email)
         if not isinstance(unpaywall_email, str):

@@ -613,3 +613,89 @@ def test_isbn_preview_inventory_is_atomic_when_permission_changes_at_publication
                         cancelled=stopped.is_set)
     assert triggered and service._previews == before
     assert len(transfers.requests) == 2 and transfers.downloads == []
+
+
+def openalex_payload():
+    location = dict(pdf_url=SOURCE, landing_page_url='https://open.example.org/article',
+                    is_oa=True, version='acceptedVersion', license='cc-by',
+                    source={'display_name': 'Synthetic Review', 'type': 'repository'})
+    return json.dumps(dict(id='https://openalex.org/W555555555', doi='https://doi.org/' + DOI,
+        title='Synthetic railway study', type='article', publication_year=2026,
+        authorships=[{'raw_author_name': 'Olena Shevchenko',
+                      'author': {'display_name': 'Olena Shevchenko'}}],
+        locations=[location], locations_count=1, primary_location=location)).encode('utf-8')
+
+
+def test_openalex_uses_existing_consent_scope_cache_and_four_provider_budget(sample):
+    app, workspace, transfers = sample
+    transfers.payloads['openalex'] = openalex_payload()
+    transfers.payloads['europe_pmc'] = json.dumps({
+        'hitCount': 1, 'resultList': {'result': [{'doi': DOI, 'title': 'Synthetic railway study'}]}}).encode()
+    with pytest.raises(PermissionError):
+        app.lookup_doi(workspace, DOI, providers=('openalex',))
+    assert transfers.requests == transfers.permissions == []
+    preview = app.lookup_doi(workspace, DOI, online_allowed=True, providers=('openalex',))
+    assert preview.metadata.provider == 'openalex' and preview.workspace == workspace
+    assert transfers.permissions[-1].approved_hosts == ('api.openalex.org',)
+    assert transfers.permissions[-1].timeout == 60.0 and transfers.requests[-1].query == ()
+    again = app.lookup_doi(workspace, DOI, online_allowed=True, providers=('openalex',))
+    assert again.cached and again.token != preview.token
+    assert len(transfers.requests) == 1
+    with pytest.raises(PermissionError):
+        app.lookup_doi(workspace, DOI, providers=('openalex',))
+    all_providers = ('crossref', 'unpaywall', 'europe_pmc', 'openalex')
+    combined = app.lookup_doi(workspace, DOI, online_allowed=True,
+        providers=all_providers, unpaywall_email='explicit@example.org')
+    assert tuple(record.provider for record in combined.provider_records) == all_providers
+    assert combined.metadata.provider == 'crossref'
+    assert tuple(request.provider for request in transfers.requests[1:]) == all_providers
+    assert transfers.permissions[-1].timeout == 60.0
+    assert not app.browse(workspace) and references(app, workspace) == ()
+
+
+def test_openalex_selected_pdf_uses_existing_rights_import_and_provenance(sample, tmp_path):
+    app, workspace, transfers = sample
+    transfers.payloads['openalex'] = openalex_payload()
+    transfers.pdf = pdf_bytes()
+    preview = app.lookup_doi(workspace, DOI, online_allowed=True, providers=('openalex',))
+    target = tmp_path / 'OpenAlex reviewed source'
+    with pytest.raises(PermissionError):
+        app.acquire_doi_source(workspace, preview, 0, target, online_allowed=True)
+    assert transfers.downloads == [] and not target.exists()
+    result = app.acquire_doi_source(workspace, preview, 0, target,
+                                   online_allowed=True, rights_confirmed=True)
+    assert result.state == 'complete', result.message
+    assert result.path.read_bytes() == transfers.pdf
+    receipt = json.loads(result.receipt_path.read_text(encoding='utf-8'))
+    assert receipt['provider_license'] == 'cc-by'
+    assert receipt['provider_version'] == 'acceptedVersion'
+    assert receipt['source_text_verified'] is False
+    assert receipt['sha256'] == sha256(transfers.pdf).hexdigest()
+    hit, = app.search(workspace, 'source wording')
+    assert hit.verified is False
+    edition, = app.browse(workspace)
+    assert app.assets.resolve(edition.asset).read_bytes() == transfers.pdf
+    reference, = references(app, workspace)
+    assert reference.edition_id == edition.edition_id == result.edition_id
+    assert len(transfers.downloads) == 1 and transfers.downloads[0] == SOURCE
+    assert not (target / '.acquisition-incomplete').exists()
+
+
+def test_openalex_is_never_queried_by_default_and_wrong_main_doi_cannot_publish_a_preview(sample):
+    app, workspace, transfers = sample
+    default = lookup(app, workspace)
+    assert default.metadata.provider == 'crossref'
+    assert [request.provider for request in transfers.requests] == ['crossref']
+    assert transfers.permissions[-1].approved_hosts == ('api.crossref.org',)
+    service = app._acquisition_service
+    before_previews, before_cache = dict(service._previews), dict(service._cache)
+    raw = json.loads(openalex_payload())
+    raw['doi'] = 'https://doi.org/10.5555/another-publication'
+    raw['locations'][0]['doi'] = 'https://doi.org/' + DOI
+    transfers.payloads['openalex'] = json.dumps(raw).encode('utf-8')
+    with pytest.raises(ValueError, match='exact DOI'):
+        app.lookup_doi(workspace, DOI, online_allowed=True, providers=('openalex',))
+    assert [request.provider for request in transfers.requests] == ['crossref', 'openalex']
+    assert service._previews == before_previews and service._cache == before_cache
+    assert transfers.downloads == [] and references(app, workspace) == ()
+    assert not app.browse(workspace)

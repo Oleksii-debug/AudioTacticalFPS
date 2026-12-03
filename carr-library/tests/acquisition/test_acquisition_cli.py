@@ -103,6 +103,7 @@ def test_cli_preview_outputs_no_raw_payload_or_contact_email(monkeypatch, capsys
     ['--lookup-isbn', '9780306406158', '--allow-online-isbn', '--workspace', 'a'],
     ['--allow-online-isbn'],
     ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a', '--doi-provider', 'crossref'],
+    ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a', '--doi-provider', 'openalex'],
     ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a', '--save-doi-reference'],
     ['--lookup-isbn', '9780306406157', '--allow-online-isbn', '--workspace', 'a',
      '--isbn-select-doi', '10.5555/match', '--download-source-url', 'https://publisher.example/book.pdf'],
@@ -196,3 +197,41 @@ def test_isbn_cli_missing_selected_doi_refuses_without_saving_or_substituting_fi
     with pytest.raises(ValueError, match='fresh ISBN result'):
         run(App(), args)
     assert capsys.readouterr().out == ''
+
+
+def test_openalex_cli_choice_uses_the_existing_explicit_arguments_and_preview(capsys):
+    import argparse
+    from carr_library.acquisition.cli import add_arguments, validate_arguments
+    from carr_library.acquisition.providers import parse_openalex
+    from carr_library.acquisition.service import AcquisitionPreview
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--workspace', dest='workspaces', action='append')
+    add_arguments(parser, parser.add_mutually_exclusive_group())
+    args = parser.parse_args(['--lookup-doi', '10.5555/example', '--allow-online-doi',
+                              '--workspace', 'selected', '--doi-provider', 'openalex'])
+    validate_arguments(parser, args)
+    raw = b'{"id":"https://openalex.org/W555","doi":"https://doi.org/10.5555/example","title":"Public proposal"}'
+    metadata = parse_openalex(raw, args.lookup_doi)
+    preview = AcquisitionPreview('not-exported-token', 'selected', metadata.doi, metadata,
+        (metadata,), (), metadata.warnings, '2026-11-28T12:00:00Z')
+    calls = []
+    class App:
+        def lookup_doi(self, workspace, doi, **options):
+            calls.append((workspace, doi, options))
+            return preview
+    assert run(App(), args) == 0
+    assert calls == [('selected', '10.5555/example', dict(
+        online_allowed=True, providers=('openalex',), unpaywall_email=''))]
+    output = capsys.readouterr().out
+    assert json.loads(output)['preview']['metadata']['provider'] == 'openalex'
+    assert 'raw_json' not in output and 'not-exported-token' not in output
+
+
+def test_openalex_cli_missing_consent_still_precedes_any_library_or_network(monkeypatch, capsys):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('An OpenAlex choice must not bypass explicit online approval.')
+    monkeypatch.setattr('carr_library.application.LibraryApp', forbidden)
+    with pytest.raises(SystemExit) as result:
+        main(['--lookup-doi', '10.5555/example', '--workspace', 'one', '--doi-provider', 'openalex'])
+    assert result.value.code == 2
+    assert 'explicit --allow-online-doi' in capsys.readouterr().err
