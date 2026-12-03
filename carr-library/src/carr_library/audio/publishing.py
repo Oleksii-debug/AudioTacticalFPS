@@ -810,7 +810,8 @@ class PublicationService:
         plan = ProductionPlan.from_dict(raw_plan)
         if self.expected_plan_sha256 is not None and digest(plan.to_dict()) != self.expected_plan_sha256:
             raise ValueError('The current Studio plan differs from this completed audio. Render the reviewed plan first.')
-        if (result.get('schema_version') != 1 or result.get('status') != 'complete'
+        if (type(result.get('schema_version')) is not int or result['schema_version'] != 1
+                or result.get('status') != 'complete'
                 or result.get('run_key') != run_key or result.get('source_sha256') != plan.source_sha256
                 or result.get('plan_sha256') != digest(plan.to_dict())
                 or type(result.get('sample_rate')) is not int or result['sample_rate'] != plan.sample_rate
@@ -846,7 +847,7 @@ class PublicationService:
         _, _, duration = _segments(plan, timeline, check)
         info = audio.wav_info(paths['master.wav'][0])
         if (info.frames != result['frames'] or info.rate != plan.sample_rate or info.channels != 2
-                or timeline['chapters'] != result.get('chapters')
+                or canonical(timeline['chapters']) != canonical(result.get('chapters'))
                 or result.get('input_kind', 'script') != plan.input_kind
                 or duration != info.seconds
                 or finite(result.get('duration_seconds'), 'Completed duration', 0, 365 * 86400) != info.seconds):
