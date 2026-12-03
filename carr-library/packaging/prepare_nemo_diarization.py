@@ -45,6 +45,8 @@ LICENSE = "licenses/OpenMDW-1.1.txt"
 MODEL_CARD = "licenses/model-card.md"
 INPUT_RECEIPT = "provenance/acquisition.json"
 MAX_RECORD = 1024 * 1024
+UPSTREAM_PROFILE = "upstream-v0.3.1-cpu-x86_64"
+UTF8_PROFILE = "nemo-speech-v0.3.1-cpu-x86_64-utf8-resource-6c187c82"
 README = """Локальна діаризація NVIDIA Nemotron для «Резонансу»
 
 Папки
@@ -73,6 +75,26 @@ README = """Локальна діаризація NVIDIA Nemotron для «Ре�
 У licenses/ збережено умови OpenMDW-1.1 та початкову картку моделі. Незмінні ліцензії й повідомлення залежностей містяться також у runtime/. Дані точного випуску, контрольні суми й квитанція підготовки — у provenance/.
 Статус PREPARED підтверджує склад файлів і прийняття маніфесту застосунком. Цей складальник не запускає розпізнавання, діаризацію або інсталятор. Виконання через продуктовий адаптер і якість результату мають окремі квитанції.
 """
+
+
+UTF8_NOTICE = """
+Модифікація Windows-ресурсу для шляхів українською
+Файл runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe є явно позначеною похідною початкового NVIDIA NeMo-Speech.cpp v0.3.1. У його RT_MANIFEST ID 1 додано лише процесний activeCodePage UTF-8. Код, усі інші секції PE, DLL, модель, ліцензії та повідомлення залежностей залишилися початковими.
+Повний SHA256 похідного EXE: 6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30.
+Це налаштування діє лише для цього процесу; системні мовні параметри Windows не змінюються. Початковий EXE і похідний EXE не мають підпису Authenticode. Початкові й похідні контрольні суми, збережений початковий маніфест та точний опис модифікації містяться у provenance/windows-utf8-runtime.json.
+"""
+
+
+def _prepare_utf8_runtime(executable):
+    spec = importlib.util.spec_from_file_location(
+        "carr_nemo_windows_utf8", HERE / "nemo_windows_utf8.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if module.PROFILE != UTF8_PROFILE:
+        raise ValueError("The Windows runtime preparation profile differs.")
+    result = module.prepare(executable)
+    result["helper_sha256"] = _digest_snapshot(Path(module.__file__))[0]
+    return result
 
 
 def _json(path, value):
@@ -114,8 +136,10 @@ def _inventory(root):
 
 
 def prepare(*, stage, runtime_archive, reviewed_model_card_sha256, output,
-            license_reviewed=False, assets_reviewed=False):
+            license_reviewed=False, assets_reviewed=False, runtime_profile=UTF8_PROFILE):
     """Prepare a new complete product pack from the exact reviewed local stage."""
+    if runtime_profile not in (UPSTREAM_PROFILE, UTF8_PROFILE):
+        raise ValueError("Select an exact reviewed native runtime preparation profile.")
     if license_reviewed is not True or assets_reviewed is not True:
         raise ValueError("Explicitly review the model license and exact executable/model assets first.")
     if not isinstance(reviewed_model_card_sha256, str) or not re.fullmatch("[0-9a-f]{64}", reviewed_model_card_sha256):
@@ -170,8 +194,13 @@ def prepare(*, stage, runtime_archive, reviewed_model_card_sha256, output,
             _copy(stage / INPUT_RECEIPT, prepared / "provenance/input-acquisition.json",
                   source[INPUT_RECEIPT], maximum=MAX_RECORD)
         (prepared / "provenance").mkdir(exist_ok=True)
+        derivative = None
+        if runtime_profile == UTF8_PROFILE:
+            derivative = _prepare_utf8_runtime(prepared / PUBLIC.EXE)
+            _json(prepared / "provenance/windows-utf8-runtime.json", derivative)
         _json(prepared / "provenance/preparation.json", {
             "schema": 1, "runtime": PUBLIC.RUNTIME, "model": PUBLIC.MODEL,
+            "runtime_profile": runtime_profile, "runtime_derivative": derivative,
             "protocol": PROTOCOL, "source_stage_files": source,
             "model_card_sha256": reviewed_model_card_sha256,
             "model_card_url": next(row[1] for row in PUBLIC.ASSETS if row[0] == MODEL_CARD),
@@ -180,7 +209,8 @@ def prepare(*, stage, runtime_archive, reviewed_model_card_sha256, output,
             "preparer_sha256": _digest_snapshot(Path(__file__))[0],
             "native_execution_by_preparer": "NOT_RUN", "product_adapter_execution": "NOT_RUN",
         })
-        (prepared / "READ-ME.txt").write_bytes(README.encode("utf-8"))
+        (prepared / "READ-ME.txt").write_bytes(
+            (README + (UTF8_NOTICE if derivative is not None else "")).encode("utf-8"))
         files = _inventory(prepared)
         manifest_path = prepared / "runtime-manifest.json"
         _json(manifest_path, {
@@ -210,6 +240,8 @@ def main(argv=None):
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--license-reviewed", action="store_true")
     parser.add_argument("--assets-reviewed", action="store_true")
+    parser.add_argument("--runtime-profile", choices=(UTF8_PROFILE, UPSTREAM_PROFILE),
+                        default=UTF8_PROFILE, help="Default: the fixed Windows UTF-8 process resource.")
     print(json.dumps(prepare(**vars(parser.parse_args(argv))), ensure_ascii=False, indent=2))
 
 

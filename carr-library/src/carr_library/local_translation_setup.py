@@ -49,7 +49,7 @@ SOURCE_PINS = {
     "scripts/windows_companion_process.py": runtime.PROCESS_HELPER_BLOB,
     "scripts/res09_madlad_diagnostic.py": "2a13e731a382ff84d70bb2eefd12600094ae154d",
     # The retained bundle publisher loads this source by its original relative path.
-    "src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+    "src/carr_library/file_publication.py": "d8671cc9b10b29472359f716f20d475100a5d34a",
 }
 NOTICE_PINS = {
     "LICENSE.bzip2.txt": "cf96e1cb95cfcee7d762ba176bc5a953060e7003",

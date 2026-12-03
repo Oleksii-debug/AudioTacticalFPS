@@ -146,9 +146,17 @@ class WindowsBundleTests(unittest.TestCase):
         prefix = local_planner_runtime.DIRECTORY + "/"
         self.assertEqual({name[len(prefix):] for name in manifest if name.startswith(prefix)},
                          set(local_planner_runtime.SETUP_FILES))
+        retained_sources = {
+            "retained-product/src/carr_library/audio/jobs.py":
+                ROOT / "packaging/qwen-retained-support/audio/jobs.py",
+            "retained-product/src/carr_library/audio/capture_process.py":
+                ROOT / "packaging/qwen-retained-support/audio/capture_process.py",
+            "retained-product/src/carr_library/audio/model_manifest.py":
+                ROOT / "packaging/qwen-retained-support/audio/model_manifest.py",
+        }
         for name in local_planner_runtime.SETUP_FILES:
             raw = (self.output / prefix / name).read_bytes()
-            original = ROOT / name.removeprefix("retained-product/")
+            original = retained_sources.get(name, ROOT / name.removeprefix("retained-product/"))
             self.assertEqual(raw, original.read_bytes(), name)
             self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[prefix + name], name)
             self.assertNotIn(Path(name).suffix.lower(), (".exe", ".dll", ".whl", ".gguf"))
