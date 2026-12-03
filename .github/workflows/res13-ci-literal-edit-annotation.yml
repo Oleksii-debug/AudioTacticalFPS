@@ -1,0 +1,63 @@
+name: RES-13 literal Win32 Edit annotation experiment
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res13-ci-literal-edit-annotation.yml'
+      - '.github/res13-probes/literal_edit_annotation.py'
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  annotation:
+    if: github.head_ref == 'res13/ci-native-reader-98a6435'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      TESTED_SHA: b2feb0d5a68f179d0b51659d24640c28e2996e3a
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: source/carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b2feb0d5a68f179d0b51659d24640c28e2996e3a
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: helper
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned environment and exact source
+        run: |
+          New-Item -ItemType Directory -Force res13-edit-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong source checkout' }
+          $actual | Set-Content res13-edit-results/source-sha.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Compare literal names and cleanup in both real providers
+        timeout-minutes: 4
+        run: |
+          $env:PYTHONPATH = (Resolve-Path src).Path + ';' + (Resolve-Path tests/ui).Path
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'helper/.github/res13-probes/literal_edit_annotation.py'
+          python -B $probe res13-edit-results/observations.json 2>&1 | Tee-Object res13-edit-results/probe.log
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-edit-results/exit.txt
+          if ($rc -ne 0) { throw "Annotation experiment returned $rc" }
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-edit-annotation-b2feb0d
+          path: source/carr-library/res13-edit-results/
+          if-no-files-found: warn
