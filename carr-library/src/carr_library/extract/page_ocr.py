@@ -54,7 +54,9 @@ def _ocr_blocks(tsv, render_size):
         level = int(row['level'])
         if not 1 <= level <= 5 or int(row['page_num']) != 1:
             raise ValueError('invalid OCR layout page')
-        if level != 5 or not row['text']:
+        if level != 5:
+            if row['text']:
+                raise ValueError('unexpected text in OCR layout structural row')
             continue
         confidence = float(row['conf'])
         left, top, box_width, box_height = (int(row[k]) for k in ('left', 'top', 'width', 'height'))
