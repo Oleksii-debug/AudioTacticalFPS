@@ -224,6 +224,7 @@ class TranscriptionDialog:
             raise
 
     def _build(self):
+        from .transcription_setup import setup_label
         wx, dialog = self.wx, self.dialog
         layout = wx.BoxSizer(wx.VERTICAL)
         body = wx.ScrolledWindow(dialog, style=wx.VSCROLL)
@@ -244,7 +245,8 @@ class TranscriptionDialog:
         row = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (('files', 'Add audio/video &files...'), ('folder', 'Add fol&der...'),
                             ('remove', '&Remove selected input'), ('manifest', 'Choose runtime &manifest...'),
-                            ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...')):
+                            ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...'),
+                            ('runtime_setup', setup_label(self.frame))):
             button = wx.Button(body, label=label)
             button.SetName(label.replace('&', '').replace('...', ''))
             self.buttons[name] = button
@@ -317,6 +319,7 @@ class TranscriptionDialog:
     def _bind(self):
         handlers = dict(files=self.add_files, folder=self.add_folder, remove=self.remove_source,
             manifest=self.choose_manifest, profiles=self.choose_profile, engine_settings=self.engine_settings,
+            runtime_setup=self.setup_runtime,
             new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,
             prepare=self.prepare, start=self.start, pause=self.pause, resume=self.resume,
             stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading,
@@ -352,6 +355,8 @@ class TranscriptionDialog:
         self.buttons['remove'].Enable(editable and self.source_list.GetSelection() >= 0)
         for name in ('manifest', 'profiles', 'engine_settings'):
             self.buttons[name].Enable(idle)
+        if 'runtime_setup' in self.buttons:
+            self.buttons['runtime_setup'].Enable(editable)
         for name in ('new', 'refresh', 'historical'):
             self.buttons[name].Enable(idle)
         self.jobs_list.Enable(idle)
@@ -492,6 +497,13 @@ class TranscriptionDialog:
             self.session.guard()
             show_engine_settings(self.frame, parent=self.dialog)
             self.controls()
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def setup_runtime(self, event=None):
+        from .transcription_setup import show_setup
+        try:
+            show_setup(self)
         except Exception as exc:
             self.report(_error_text(exc))
 

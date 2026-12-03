@@ -49,7 +49,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
           python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
@@ -124,17 +124,17 @@ jobs:
             $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
             if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Runtime outbound blocks are not active.' }
             @{status='PASS'; phase='installed runtime after explicit setup acquisition'; blocked_programs=$programs} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/runtime-firewall.json'
-            & $installed -I -B -m pip check 2>&1 | Tee-Object 'owner-install-results/pip-check.txt'
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object 'owner-install-results/pip-check.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object 'owner-install-results/native-checks.txt'
+            & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object 'owner-install-results/native-checks.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B -m carr_library --self-test 2>&1 | Tee-Object 'owner-install-results/self-test.txt'
+            & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object 'owner-install-results/self-test.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path (Resolve-Path 'owner-install-results').Path 'native-desktop.json') 2>&1 | Tee-Object 'owner-install-results/native-desktop.txt'
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path (Resolve-Path 'owner-install-results').Path 'native-desktop.json') 2>&1 | Tee-Object 'owner-install-results/native-desktop.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'owner-install-results/command-launchers.txt'
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'owner-install-results/command-launchers.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report 'owner-install-results/native-launcher.json'
+            & $installed -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report 'owner-install-results/native-launcher.json'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $activationCheck = @'
           import json, os, sys
@@ -150,15 +150,61 @@ jobs:
           print(json.dumps({"status": "PASS", "source_commit": receipt["source_commit"],
                             "selected_ffmpeg": str(selected), "automatic_activation": True}))
           '@
-            & $installed -I -B -c $activationCheck (Join-Path $work 'local-install-receipt.json') 2>&1 | Tee-Object 'owner-install-results/automatic-audio-activation.json'
+            & $installed -I -B -X utf8 -c $activationCheck (Join-Path $work 'local-install-receipt.json') 2>&1 | Tee-Object 'owner-install-results/automatic-audio-activation.json'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B scripts/windows_audio_smoke.py 2>&1 | Tee-Object 'owner-install-results/native-sapi-studio-production.txt'
+            $sealedHelpers = @'
+          import hashlib, json, sys
+          from pathlib import Path
+          from carr_library import transcription_setup as setup
+          environment = Path(sys.prefix).resolve(strict=True)
+          bundle = environment.parent
+          module = Path(setup.__file__).resolve(strict=True)
+          if environment.name != ".venv" or not module.is_relative_to(environment) or "site-packages" not in module.parts:
+              raise RuntimeError("Transcription preparation was not imported from the installed application.")
+          inventory = json.loads((bundle / "bundle-manifest.json").read_text(encoding="utf-8"))["files"]
+          checked = {}
+          for name, pinned in setup.HELPERS.items():
+              key = "tools/transcription-setup/" + name
+              raw = setup._helper_bytes(name)
+              digest = hashlib.sha256(raw).hexdigest()
+              if raw != (bundle / key).read_bytes() or digest != pinned or digest != inventory[key]:
+                  raise RuntimeError("Installed transcription helper is not the exact sealed file.")
+              checked[key] = digest
+          print(json.dumps({"schema": 1, "status": "PASS", "installed_module": str(module),
+                            "helpers": checked, "inference": "NOT_RUN"}, sort_keys=True))
+          '@
+            $helperCwd = Join-Path $env:RUNNER_TEMP ('sealed-helper-probe-' + [Guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory $helperCwd -ErrorAction Stop | Out-Null
+            $helperLog = Join-Path (Resolve-Path 'owner-install-results').Path 'installed-transcription-helpers.json'
+            Push-Location $helperCwd
+            try {
+              & $installed -I -B -X utf8 -c $sealedHelpers 2>&1 | Tee-Object $helperLog
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally { Pop-Location }
+            $nativeProbe = @'
+          import runpy, sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime(bundle_root=sys.argv[1])
+          if handle is None:
+              raise RuntimeError("Installed native runtime was not activated.")
+          try:
+              probe = sys.argv[2]
+              sys.argv = sys.argv[2:]
+              runpy.run_path(probe, run_name="__main__")
+          finally:
+              handle.close()
+          '@
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'owner-install-results/native-sapi-studio-production.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'owner-install-results/native-media-conversion.txt'
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path tests/ui/native_reading_desk_smoke.py).Path --native --ui-language uk 2>&1 | Tee-Object 'owner-install-results/native-reading-desk-uk.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path scripts/windows_live_reading_smoke.py).Path --native --ui-language uk 2>&1 | Tee-Object 'owner-install-results/native-live-reading-uk.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+            & $installed -I -B -X utf8 scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'owner-install-results/native-media-conversion.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
@@ -177,7 +223,7 @@ jobs:
           python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain verified owner installation files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

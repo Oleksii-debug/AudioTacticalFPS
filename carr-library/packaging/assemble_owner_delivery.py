@@ -7,12 +7,15 @@ The completed local installation is never passed to the delivery archiver.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import stat
 import subprocess
 import sys
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -23,6 +26,33 @@ def load(name, path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def extract_toolchain(archive: Path, target: Path, expected: dict):
+    """Extract the exact pinned compiler without inheriting PowerShell modules."""
+    if target.exists() or target.is_symlink():
+        raise FileExistsError("Choose a new compiler extraction directory.")
+    with archive.open("rb") as stream:
+        if (os.fstat(stream.fileno()).st_size != expected["bytes"] or
+                hashlib.file_digest(stream, "sha256").hexdigest() != expected["sha256"]):
+            raise ValueError("The compiler archive differs from its pinned identity.")
+        stream.seek(0)
+        with zipfile.ZipFile(stream) as packed:
+            seen = set()
+            for entry in packed.infolist():
+                name = entry.filename
+                path = PurePosixPath(name)
+                key = name.rstrip("/").casefold()
+                canonical = path.as_posix() + ("/" if entry.is_dir() else "")
+                kind = stat.S_IFMT(entry.external_attr >> 16)
+                if (not path.parts or path.is_absolute() or "\\" in name or
+                        name != canonical or any(part in (".", "..") or ":" in part or
+                        part.rstrip(" .") != part for part in path.parts) or
+                        kind not in (0, stat.S_IFREG, stat.S_IFDIR) or key in seen):
+                    raise ValueError("The compiler archive contains an unsafe or ambiguous path.")
+                seen.add(key)
+            target.mkdir(parents=False, exist_ok=False)
+            packed.extractall(target)
 
 
 def assemble(work: Path, commit: str):
@@ -69,14 +99,11 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     toolchain = json.loads((HERE / "native-launcher/toolchain.lock.json").read_bytes())["x86_64-windows"]
     archive = work / "zig-x86_64-windows-0.14.1.zip"
     existing.download({**toolchain, "size": toolchain["bytes"]}, archive)
-    # The existing builder verifies the selected compiler against this pinned
-    # archive before execution. Use Windows' existing archive extractor.
+    # Recheck the pinned bytes and extract with Python. A legacy PowerShell
+    # process can inherit incompatible PowerShell 7 archive modules from CI.
+    # The existing builder also verifies the selected compiler before execution.
     tools = work / "launcher-tools"
-    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    env = dict(os.environ, RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
-    subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command",
-                    "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:RESONANCE_ZIG_ARCHIVE -DestinationPath $env:RESONANCE_ZIG_OUTPUT"],
-                   env=env, check=True, timeout=180)
+    extract_toolchain(archive, tools, toolchain)
     existing.tool("native-launcher/build_launcher.py", "--zig",
                   tools / "zig-x86_64-windows-0.14.1/zig.exe", "--toolchain-archive", archive,
                   "--output-dir", launcher, "--build-probe")
