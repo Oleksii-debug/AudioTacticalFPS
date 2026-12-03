@@ -10,7 +10,7 @@ import sys
 import time
 from uuid import uuid4
 
-from receipt import LIMITATIONS, validate_focus, validate_observation, validate_report
+from receipt import LIMITATIONS, NAMES, validate_focus, validate_observation, validate_report
 
 
 class GUITHREADINFO(ctypes.Structure):
@@ -258,7 +258,30 @@ try {
             row["native_check_state"] = int(self.user32.SendMessageW(check, 0x00F0, 0, 0))
         self.case["observations"].append(row)
         self._save()
-        validate_observation(row, identity, self.case["language"])
+        try:
+            validate_observation(row, identity, self.case["language"])
+        except AssertionError as error:
+            # Report the unchanged contract; never substitute this diagnostic
+            # description for the actual receipt validator above.
+            names = NAMES.get(self.case["language"], {})
+            expected = {
+                "report_check": (names.get("check", ""), "check box"),
+                "shift_tab": (names.get("check", ""), "check box"),
+                "tab_choice": (names.get("choice", ""), "combo box"),
+                "toggle_off": ("not checked",), "toggle_on": ("checked",),
+                "escape_owner": (identity.get("owner_name", ""),),
+            }.get(step, ())
+            speech = row["speech"]
+            diagnostic = {
+                "action": step, "gesture": key,
+                "expected_speech_terms": [value[:256] for value in expected],
+                "actual_speech": speech[:2048] if type(speech) is str else
+                                 "<unexpected " + type(speech).__name__ + ">",
+                "actual_speech_characters": len(speech) if type(speech) is str else None,
+                "speech_truncated": type(speech) is str and len(speech) > 2048,
+                "native_check_state": row.get("native_check_state"),
+            }
+            raise AssertionError(str(error) + "; " + json.dumps(diagnostic, ensure_ascii=False)) from error
 
     def qualify_literature_dialog(self, language):
         if language not in ("en", "uk") or self.host is not None:

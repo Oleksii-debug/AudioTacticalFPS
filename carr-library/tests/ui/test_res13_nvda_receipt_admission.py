@@ -379,5 +379,75 @@ class NvdaDirectFixtureRuntime(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "selected venv and exact checkout"):
                 self.fixture.installed_origins(project, site)
 
+class NvdaSyntheticOwnerCaption(unittest.TestCase):
+    """Synthetic label/receipt contracts; no native speech is generated here."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "nvda_synthetic_owner_caption", PATH.with_name("fixture_host.py"))
+        cls.fixture = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.fixture)
+
+    def test_caption_keeps_all_nonce_values_in_a_unique_lowercase_alphabet(self):
+        self.assertEqual(
+            self.fixture.owner_caption("0123456789abcdef" * 2),
+            "Resonance synthetic owner abcdefghijklmnopabcdefghijklmnop",
+        )
+        captions = set()
+        for position in range(32):
+            for digit in "0123456789abcdef":
+                nonce = "0" * position + digit + "0" * (31 - position)
+                caption = self.fixture.owner_caption(nonce)
+                suffix = caption.removeprefix("Resonance synthetic owner ")
+                self.assertRegex(suffix, r"^[a-p]{32}$")
+                self.assertEqual(
+                    "".join("0123456789abcdef"[ord(letter) - ord("a")] for letter in suffix),
+                    nonce,
+                )
+                captions.add(caption)
+        self.assertEqual(len(captions), 1 + 32 * 15)
+
+    def test_original_mixed_nonce_announcements_still_fail_exact_caption_admission(self):
+        # Both original ac262 artifact observations. NVDA's builtin dictionary
+        # inserts spaces before a digit after a letter; admission must not be
+        # weakened to erase those boundaries or accept a partial identity.
+        observations = (
+            ("en", "082e32fa365743109cb46b70a020bb73",
+             "Resonance synthetic owner 082e 32fa 365743109cb 46b 70a 020bb 73  button"),
+            ("uk", "6aada22363c04f3bacb1ebaae344df38",
+             "Resonance synthetic owner 6aada 22363c 04f 3bacb 1ebaae 344df 38  button"),
+        )
+        for language, nonce, speech in observations:
+            with self.subTest(language=language):
+                case = next(row for row in valid_report()["cases"] if row["language"] == language)
+                case["identity"]["owner_name"] = "Resonance synthetic owner " + nonce
+                row = case["observations"][-1]
+                row["speech"] = speech
+                with self.assertRaisesRegex(AssertionError, "expected real control or state"):
+                    receipt.validate_observation(row, case["identity"], language)
+
+    def test_escape_requires_the_complete_encoded_caption_for_this_fixture(self):
+        nonces = ("082e32fa365743109cb46b70a020bb73", "6aada22363c04f3bacb1ebaae344df38")
+        for language, nonce, other_nonce in (("en", *nonces), ("uk", *reversed(nonces))):
+            with self.subTest(language=language):
+                case = next(row for row in valid_report()["cases"] if row["language"] == language)
+                caption = self.fixture.owner_caption(nonce)
+                case["identity"]["owner_name"] = caption
+                row = case["observations"][-1]
+                row["speech"] = caption + "  button"
+                receipt.validate_observation(row, case["identity"], language)
+                for wrong in (
+                    self.fixture.owner_caption(other_nonce) + "  button",
+                    caption[:-1] + "  button",
+                    caption[:-16] + " " + caption[-16:] + "  button",
+                    "Resonance synthetic owner button",
+                ):
+                    with self.subTest(speech=wrong):
+                        row["speech"] = wrong
+                        with self.assertRaisesRegex(AssertionError, "expected real control or state"):
+                            receipt.validate_observation(row, case["identity"], language)
+
+
 if __name__ == "__main__":
     unittest.main()

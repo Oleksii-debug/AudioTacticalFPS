@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T07:24:08Z",
+  "updated_utc": "2026-12-03T08:38:28Z",
   "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "consumer_candidate": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "completed": [
@@ -170,6 +170,19 @@
       "job_id": 143993599544,
       "receipt": "owner-desktop-utf8-failure.json",
       "limit": "Earlier diagnostic source. Subsequent required native desktop probe failed during child stdout encoding; complete ZIP and direct upload were not run."
+    },
+    {
+      "scope": "Exact original NVDA artifact diagnosis and byte-preserved announcement receipt",
+      "status": "DONE",
+      "source": "6a0b8f6be7b61add7cec2917f6d873fe3b867cf9",
+      "run_id": 47046366178,
+      "job_id": 144047012362,
+      "original_source": "ac262b701a5b410a04671e643b920481e90f1245",
+      "original_status": "FAIL",
+      "original_artifact_id": 15688489512,
+      "original_member_sha256": "ea791ec2af202f04da2084564c6ce313b6d2b9a6654fc9d030d94952aa33ebdc",
+      "receipt": "nvda-original-artifact-diagnosis.json",
+      "limit": "Reads the original failed artifact only; this is not a new NVDA execution."
     }
   ],
   "pending": [
@@ -190,22 +203,19 @@
       "linux_job_id": 144084180482,
       "windows_job_id": 144084180461,
       "commands_job_id": 144084180049,
-      "required_stopped_import": "Complete37-case publication module and all three actual cancel/crash/timeout cases in installed bundle.",
+      "required_stopped_import": "Complete 37-case publication module and all three actual cancel/crash/timeout cases in installed bundle.",
       "required_audio_rollback": "Both complete ownership and primary-error modules, all nine exact cases in source Windows/Linux and installed bundle; unchanged zero-failure/zero-skip policy and installed origins."
     },
     {
-      "scope": "Actual NVDA after direct process identity correction",
-      "status": "FAIL_AWAITING_SPEECH_DIAGNOSIS",
-      "source": "ac262b701a5b410a04671e643b920481e90f1245",
-      "run_id": 47029104465,
-      "failure_receipt": "final-nvda-speech-failure.json",
-      "diagnostic": {
-        "source": "6a0b8f6be7b61add7cec2917f6d873fe3b867cf9",
-        "run_id": 47046366178,
-        "job_id": 144047012362,
-        "status": "IN_PROGRESS",
-        "scope": "Read exact existing failed artifact; no new actual NVDA execution"
-      }
+      "scope": "Actual NVDA with exact full synthetic owner caption after pinned dictionary diagnosis",
+      "status": "IN_PROGRESS",
+      "source": "f66eb79b80e33f2c680008792863e0738e19832c",
+      "run_id": 47068105250,
+      "consumer_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "source_proof": "nvda-caption-source-proof.json",
+      "required": "All 25 source admission cases and both actual six-observation EN/UK Spy cases, unchanged speech/native/source authority validators.",
+      "original_failure": "nvda-original-artifact-diagnosis.json",
+      "consumer_inputs": "All production, packaging, sealed guides and owner/main inputs are byte-identical to consumer 593; exactly four QA files differ."
     }
   ],
   "failed_preserved": [
@@ -241,8 +251,10 @@
       "run_id": 47029104465,
       "job_id": 143989270732,
       "stage": "Actual NVDA speech/state observation",
-      "reason": "Both EN/UK observations failed the actual speech expectation after the corrected process identity preflight passed; underlying speech text is not printed in the original console log.",
-      "receipt": "final-nvda-speech-failure.json"
+      "reason": "Exact original artifact diagnosis: first five assertions pass in both languages, actual focus returns to the owned button, and fixtures exit 0. The sixth exact synthetic caption assertion fails because pinned NVDA inserts spaces at letter-to-digit boundaries in the random hexadecimal nonce.",
+      "receipt": "final-nvda-speech-failure.json",
+      "diagnostic_receipt": "nvda-original-artifact-diagnosis.json",
+      "exact_original_receipt": "nvda-original-announcements.json"
     },
     {
       "source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
@@ -274,7 +286,7 @@
     "No summed unique case claim across overlapping suites",
     "No actual private model inference or physical/manual accessibility claim",
     "All current consumer/source qualification states must be refreshed before final delivery",
-    "Earlier successful source/installed scopes retain their exact original source IDs. They are not relabelled as593 execution. Exactly three runtime files differ from8eb/a17; all504 other runtime files are unchanged."
+    "Earlier successful source/installed scopes retain their exact original source IDs. They are not relabelled as 593 execution. Exactly three runtime files differ from 8eb/a17; all 504 other runtime files are unchanged."
   ],
   "earlier_diagnostic_runs": [
     {
@@ -306,10 +318,11 @@
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
       "run_id": 47046991675,
-      "status_last_observed": "QUEUED",
-      "observed_utc": "2026-12-03T06:52:34Z",
+      "status_last_observed": "IN_PROGRESS",
+      "observed_utc": "2026-12-03T08:37:32Z",
       "reason_not_final": "Confirmed equal-source actual Search Center NVDA defect corrected in8178 together with stopped-import recovery; this older owner run does not contain the new research NVDA gate.",
-      "cancelled": false
+      "cancelled": false,
+      "current_stage": "Source contracts, complete base assembly and actual owner bootstrap passed; installed native acceptance running."
     },
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",

@@ -15,6 +15,15 @@ import struct
 import traceback
 
 
+def owner_caption(nonce):
+    """Keep the unique fixture label free of NVDA word-to-digit splitting."""
+    # NVDA's pinned builtin.dic inserts spaces before digits after letters.
+    # A one-to-one lowercase alphabet keeps all nonce bits and the exact
+    # caption assertion; the original nonce still identifies the frame.
+    spoken_nonce = nonce.translate(str.maketrans("0123456789abcdef", "abcdefghijklmnop"))
+    return "Resonance synthetic owner " + spoken_nonce
+
+
 def atomic_json(path, value):
     pending = path.with_suffix(".pending")
     pending.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -88,7 +97,7 @@ def main():
     app = wx.App(False)
     frame = wx.Frame(None, title="Resonance NVDA synthetic host " + options.nonce, size=(480, 160))
     frame.ui_language = options.language
-    owner_name = "Resonance synthetic owner " + options.nonce
+    owner_name = owner_caption(options.nonce)
     owner = wx.Button(frame, label=owner_name)
     owner.SetName(owner_name)
     frame.Show()
