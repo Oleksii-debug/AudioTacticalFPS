@@ -177,7 +177,9 @@ def test_publication_interface_language_independent_of_book_language(language, b
     ('epub','not a tag','','','Виберіть код мови'),
     ('epub','uk','a\x01b','','Ім’я автора неможливо'),
     ('daisy-2.02','zh-Hant','','Publisher','DAISY 2.02 потребує'),
-    ('daisy-2.02','uk','','','Назву видавця неможливо'),
+    ('daisy-2.02','uk','','','Вкажіть видавця для DAISY 2.02.'),
+    ('daisy-2.02','uk','','  ','Вкажіть видавця для DAISY 2.02.'),
+    ('daisy-2.02','uk','','a\x01b','Назву видавця неможливо'),
 ])
 def test_publication_invalid_form_no_output(book_format, code, creator, publisher, expected):
     def ready(dialog, fields, status):
