@@ -19,6 +19,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import runpy
 import shutil
 import subprocess
 import sys
@@ -144,11 +145,13 @@ def main():
         import carr_library.application as app_module
         import carr_library.ui.desktop_app as desktop_module
         import carr_library.ui.federated_search as federated_module
+        import carr_library.ui.audio_studio as studio_module
+        import carr_library.ui.studio_labels as studio_labels
         from carr_library.application import LibraryApp
         from carr_library.ui.desktop_app import DesktopFrame
 
         checkout = Path(__file__).resolve().parents[2]
-        modules = (app_module, desktop_module, federated_module)
+        modules = (app_module, desktop_module, federated_module, studio_module, studio_labels)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
         if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
@@ -160,6 +163,10 @@ def main():
         report["nvda"] = identity
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
+        io_path = checkout / "scripts/windows_installed_nvda_smoke.py"
+        report["io_observer_sha256"] = sha256(io_path.read_bytes()).hexdigest()
+        io_observer = runpy.run_path(str(io_path))
+        native_api = io_observer["user32"]()
         failures = report["failures"]
         timers = []
         marks = {}
@@ -258,6 +265,85 @@ def main():
                 "sequences": [r["sequence"] for r in rows],
                 "actual_text": [r["text"] for r in rows],
             })
+
+
+        def studio_live(dialog, control):
+            if (foreground() != dialog.GetHandle()
+                    or wx.Window.FindFocus() != control
+                    or wx.GetTopLevelParent(control) != dialog
+                    or not control.IsEnabled() or not control.IsShownOnScreen()
+                    or io_observer["owner_pid"](native_api, control.GetHandle()) != os.getpid()):
+                raise AssertionError("The actual Studio field lost native focus or foreground ownership.")
+
+        def studio_tab_to(dialog, control, label):
+            seen = set()
+            for _ in range(32):
+                if wx.Window.FindFocus() == control:
+                    studio_live(dialog, control)
+                    return
+                previous = wx.Window.FindFocus()
+                if (previous is None or wx.GetTopLevelParent(previous) != dialog
+                        or foreground() != dialog.GetHandle()
+                        or not control.IsShownOnScreen() or not control.IsEnabled()):
+                    raise AssertionError("Studio Tab navigation left its visible owned dialog.")
+                handle = int(previous.GetHandle())
+                if handle in seen:
+                    raise AssertionError("Studio Tab navigation cycled before " + label)
+                seen.add(handle)
+                press(wx.WXK_TAB)
+                yield from wait(lambda: wx.Window.FindFocus() is not None
+                                and wx.Window.FindFocus() != previous,
+                                "native Studio Tab reaches a following control", 5)
+            raise AssertionError("Studio Tab navigation exceeded its bound before " + label)
+
+        def studio_speech(dialog, control, key, caption, navigation):
+            # Settle native focus, then require an actual fresh NVDA+Tab IO event.
+            studio_live(dialog, control)
+            settled = monotonic() + .35
+            yield from wait(lambda: monotonic() >= settled, "Studio focus settles before NVDA query", 2)
+            studio_live(dialog, control)
+            mark_name = "studio-" + key
+            mark(mark_name)
+            log_path = output / "nvda.log"
+            start = len(io_observer["read_log"](log_path))
+            if not simulator.KeyDown(wx.WXK_INSERT):
+                raise RuntimeError("Windows did not accept the Studio NVDA modifier.")
+            try:
+                press(wx.WXK_TAB)
+            finally:
+                if not simulator.KeyUp(wx.WXK_INSERT):
+                    raise RuntimeError("Windows did not release the Studio NVDA modifier.")
+            def matching_events():
+                return [row for row in speech_since(mark_name)
+                        if row.get("pid") == identity["pid"]
+                        and row.get("synth") == requested_synth
+                        and row.get("focus", {}).get("window_handle") == int(control.GetHandle())
+                        and row.get("focus", {}).get("name") == caption]
+            def heard():
+                studio_live(dialog, control)
+                raw = io_observer["read_log"](log_path)
+                return (any(caption in text for text in io_observer["captured_speech"](raw[start:]))
+                        and bool(matching_events()))
+            yield from wait(heard, "actual Studio NVDA+Tab announcement: " + key, 10)
+            studio_live(dialog, control)
+            raw = io_observer["read_log"](log_path)
+            rows = matching_events()
+            spoken = io_observer["captured_speech"](raw[start:])
+            if not rows or not any(caption in text for text in spoken):
+                raise AssertionError("The retained Studio announcement changed before capture.")
+            report.setdefault("studio_observations", []).append({
+                "control": key, "expected_name": caption, "ui_language": args.ui_language,
+                "navigation": navigation, "query": "NVDA+Tab", "speech": spoken,
+                "log_start": start, "log_end": len(raw),
+                "hwnd": int(control.GetHandle()), "app_pid": os.getpid(),
+                "dialog_hwnd": int(dialog.GetHandle()), "native_focus": "PASS",
+                "foreground_owner": "PASS", "sequences": [row["sequence"] for row in rows],
+                "actual_text": [row["text"] for row in rows],
+            })
+            # Rapid repeat queries are spelled by NVDA; use the existing observer interval.
+            settled = monotonic() + .9
+            yield from wait(lambda: monotonic() >= settled, "Studio NVDA query interval", 2)
+
 
         with TemporaryDirectory(prefix="resonance-nvda-fixture-") as temporary:
             root = Path(temporary)
@@ -386,6 +472,48 @@ def main():
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
                 yield from speech("close", [DRAFT], "original unsaved research note")
+
+                # Use the ordinary Studio action and native keys; never focus fields directly.
+                studio_title = studio_labels.studio_text(args.ui_language, "Audio Studio — Local only")
+                studio_caption = lambda value: studio_labels.studio_text(args.ui_language, value)
+                press(ord("A"), wx.MOD_CONTROL | wx.MOD_ALT)
+                yield from wait(lambda: modal(studio_title), "Audio Studio native accelerator")
+                studio = state["studio"] = modal(studio_title)
+                if not studio.IsModal():
+                    raise AssertionError("The production Audio Studio did not open modally.")
+                book = named(studio, studio_caption("Audio Studio pages: Script, Preparation, Production, Playback"))
+                plan = named(studio, studio_caption("Production plan; exact roles, directions and local output"))
+                differences = named(studio, studio_caption("Reading-copy changes; original source remains unchanged"))
+                status = named(studio, studio_caption("Audio Studio status and render progress"))
+                reload_voices = named(studio, studio_caption("Reload local voices"))
+                yield from wait(lambda: reload_voices.IsEnabled()
+                                and foreground() == studio.GetHandle(),
+                                "Studio local voice discovery is idle", 20)
+                press(wx.WXK_F6)
+                yield from wait(lambda: book.GetSelection() == 2, "F6 selects the Production page")
+                yield from studio_tab_to(studio, plan, "production plan")
+                yield from studio_speech(studio, plan, "plan",
+                    studio_caption("Production plan; exact roles, directions and local output"), "F6 + Tab")
+                press(wx.WXK_TAB, wx.MOD_CONTROL | wx.MOD_SHIFT)
+                yield from wait(lambda: book.GetSelection() == 1, "Ctrl+Shift+Tab selects Preparation")
+                yield from studio_tab_to(studio, differences, "reading-copy differences")
+                yield from studio_speech(studio, differences, "differences",
+                    studio_caption("Reading-copy changes; original source remains unchanged"), "Ctrl+Shift+Tab + Tab")
+                yield from studio_tab_to(studio, status, "Studio status")
+                yield from studio_speech(studio, status, "status",
+                    studio_caption("Audio Studio status and render progress"), "Tab")
+                press(wx.WXK_ESCAPE)
+                yield from wait(lambda: modal(studio_title) is None
+                                and wx.Window.FindFocus() == frame.evidence.note
+                                and foreground() == frame.GetHandle(),
+                                "Escape returns from Studio to the original note")
+                check("Studio keyboard observation preserves the original unsaved note and source",
+                      frame.evidence.note.GetValue() == DRAFT and frame._dirty()
+                      and frame.active == (workspace, topic)
+                      and library.assets.resolve(imported["asset"]).read_bytes() == before_source
+                      and library.evidence(workspace, topic) == before_evidence)
+                if [row["control"] for row in report["studio_observations"]] != ["plan", "differences", "status"]:
+                    raise AssertionError("All three actual Studio observations are required.")
                 captured = read_events(events_path)
                 check("observed text came from the owned NVDA and the requested bundled driver",
                       all(row["pid"] == identity["pid"] and row["synth"] == requested_synth

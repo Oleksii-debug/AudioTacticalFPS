@@ -978,7 +978,12 @@ jobs:
           # Optional trusted-client test tooling stays outside the sealed 55-pin wheelhouse.
           & $env:CARR_PYTHON -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/trusted-client.lock --dest $testWheels
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $programs = @($bundledPython, (Join-Path $bundle 'runtime/pythonw.exe'), $installedPython, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'audio-runtime/ffmpeg.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
+          # Keep the approved Piper/model qualification runtime outside the sealed bundle.
+          $piperRuntime = Join-Path $bundleWork 'piper-studio-runtime'
+          $piperOutput = Join-Path $bundleWork 'piper-studio-result'
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/prepare_piper_studio_runtime.py --destination $piperRuntime 2>&1 | Tee-Object 'ci-results/full-bundle-piper-preparation.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $programs = @($bundledPython, (Join-Path $bundle 'runtime/pythonw.exe'), $installedPython, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'audio-runtime/ffmpeg.exe'), (Join-Path $piperRuntime 'piper.exe'), (Join-Path $bundle 'audio-runtime/ffprobe.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
           $rulePrefix = 'CARR-offline-' + [guid]::NewGuid().ToString('N')
           $ruleNames = @()
           $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
@@ -1010,6 +1015,28 @@ jobs:
           & $installedPython -I -B -X utf8 (Join-Path $bundle 'tools/audio-setup/setup_local_audio.py') --output $localAudioPlan 2>&1 | Tee-Object 'ci-results/full-bundle-local-audio-plan.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (Test-Path -LiteralPath $localAudioPlan) { throw 'Plan-only local audio setup created an output directory.' }
+          # Retain the default English plan and exercise both explicit shipped languages.
+          $audioSourceLock = Get-Content -Raw -LiteralPath (Join-Path $bundle 'tools/audio-setup/audio-runtime/source-lock.json') | ConvertFrom-Json
+          $defaultPlanText = Get-Content -Raw -Encoding utf8 -LiteralPath 'ci-results/full-bundle-local-audio-plan.txt'
+          $planTitles = @{ en='Resonance: local FFmpeg FULL setup'; uk='Resonance: локальне налаштування FFmpeg FULL' }
+          $planNotices = @{ en='Plan only: no archive is downloaded and no runtime folder is created.'; uk='Це лише план: архів не завантажується, папка аудіокомпонентів не створюється.' }
+          $versionLabels = @{ en='Version: '; uk='Версія: ' }
+          foreach ($value in @($planTitles.en, $planNotices.en, ($versionLabels.en + $audioSourceLock.release), $audioSourceLock.archive.sha256, $audioSourceLock.archive.url, $audioSourceLock.archive.size_bytes, $localAudioPlan, '--interactive', '--download')) {
+            if (!$defaultPlanText.Contains([string]$value)) { throw 'The default English plan omitted a required instruction or exact runtime pin.' }
+          }
+          foreach ($language in @('uk', 'en')) {
+            $localizedPlan = Join-Path $bundleWork ('local-audio-plan-only-' + $language)
+            $localizedLog = 'ci-results/full-bundle-local-audio-plan-' + $language + '.txt'
+            if (Test-Path -LiteralPath $localizedPlan) { throw 'The localized plan target must start absent.' }
+            & $installedPython -I -B -X utf8 (Join-Path $bundle 'tools/audio-setup/setup_local_audio.py') --language $language --output $localizedPlan 2>&1 | Tee-Object $localizedLog
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if (Test-Path -LiteralPath $localizedPlan) { throw 'A localized plan created its proposed runtime folder.' }
+            $localizedText = Get-Content -Raw -Encoding utf8 -LiteralPath $localizedLog
+            foreach ($value in @($planTitles[$language], $planNotices[$language], ($versionLabels[$language] + $audioSourceLock.release), $audioSourceLock.archive.sha256, $audioSourceLock.archive.url, $audioSourceLock.archive.size_bytes, $localizedPlan, '--interactive', '--download')) {
+              if (!$localizedText.Contains([string]$value)) { throw 'A localized plan omitted a required instruction or changed the approved runtime pins.' }
+            }
+          }
+          @{ status='PASS'; default_language='en'; explicit_languages=@('uk','en'); plan_only=$true; outputs_created=$false; archive_sha256=$audioSourceLock.archive.sha256 } | ConvertTo-Json | Set-Content 'ci-results/full-bundle-local-audio-language-plans.json'
           & $installedPython -I -B scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'ci-results/offline-bundle-ocr-catalogue.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
@@ -1073,6 +1100,195 @@ jobs:
           Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
           & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; from carr_library.audio.runtime import resolve_ffmpeg; from pathlib import Path; assert resolve_ffmpeg().samefile(Path(sys.prefix).parent/'audio-runtime/ffmpeg.exe'); runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-audio-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The unchanged real Piper scenario now imports only this installed application.
+          # Reuse the established process owner, 16 MiB log caps and a five-minute child bound.
+          $runInstalledPiper = @'
+          import os, pathlib, runpy, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          runner = runpy.run_path(str(project / 'scripts/ci_check.py'))
+          child = runner['NETWORK_POLICY'] + runner['INSTALLED_IDENTITY'] + r"""
+          import hashlib, importlib, json, pathlib, runpy, sys
+          project, bundle, runtime, output = [pathlib.Path(p).resolve() for p in sys.argv[1:5]]
+          source_commit = sys.argv[5]
+          assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode
+          assert pathlib.Path(sys.executable).resolve(strict=True) == (bundle / '.venv/Scripts/python.exe').resolve(strict=True)
+          assert pathlib.Path(sys.prefix).resolve(strict=True) == (bundle / '.venv').resolve(strict=True)
+          assert (bundle / '.venv/.installation-complete').is_file()
+          manifest_path = bundle / 'bundle-manifest.json'
+          manifest_bytes = manifest_path.read_bytes()
+          manifest = json.loads(manifest_bytes)
+          assert manifest['source_commit'] == source_commit
+          site = (bundle / '.venv/Lib/site-packages').resolve(strict=True)
+          selected = {}
+          for name in ('carr_library', 'bootstrap'):
+              package = importlib.import_module(name)
+              selected[name] = pathlib.Path(package.__file__).resolve(strict=True).parent
+              assert selected[name] == (site / name).resolve(strict=True), name
+          checked = verify_packaged_python(project, selected)
+          wheel_names = [name for name in manifest['files']
+                         if name.startswith('wheelhouse/universal_research_library-') and name.endswith('.whl')]
+          assert len(wheel_names) == 1
+          wheel = bundle / wheel_names[0]
+          wheel_source = runpy.run_path(str(project / 'packaging/source_wheel.py'))
+          proof = wheel_source['verify_application_wheel'](wheel, project.parent, source_commit)
+          assert proof['wheel_sha256'] == manifest['files'][wheel_names[0]]
+          assert proof['source_tree'] == manifest['source_tree']
+          helpers = ('scripts/qualify_piper_studio.py', 'scripts/prepare_piper_studio_runtime.py',
+                     'scripts/ci_check.py', 'packaging/source_wheel.py')
+          helper_hashes = {}
+          for relative in helpers:
+              current = (project / relative).read_bytes()
+              committed = wheel_source['_git'](project.parent, 'show', source_commit + ':carr-library/' + relative)
+              assert current == committed, relative
+              helper_hashes[relative] = hashlib.sha256(current).hexdigest()
+          from carr_library.native_runtime import activate_bundled_runtime
+          native_handle = activate_bundled_runtime(bundle_root=bundle)
+          assert native_handle is not None
+          from carr_library.audio.runtime import resolve_ffmpeg
+          ffmpeg = (bundle / 'audio-runtime/ffmpeg.exe').resolve(strict=True)
+          assert resolve_ffmpeg().samefile(ffmpeg)
+          assert (ffmpeg.parent / 'ffprobe.exe').is_file()
+          harness = project / 'scripts/qualify_piper_studio.py'
+          sys.argv = [str(harness), '--manifest', str(runtime / 'manifest.json'),
+                      '--ffmpeg', str(ffmpeg), '--output', str(output)]
+          runpy.run_path(str(harness), run_name='__main__')
+          raw_result = (output / 'result.json').read_bytes()
+          result = json.loads(raw_result)
+          required = ['register_and_discover', 'unsupported_mixed_text_rejected', 'save_and_reopen_exact_scene',
+                      'real_three_speaker_bilingual_render', 'completed_render_reuse',
+                      'selective_real_speech_rerender', 'backup_restore_and_cache_reuse']
+          assert result['status'] == 'PASS' and result['source_commit'] == source_commit
+          assert [phase['name'] for phase in result['phases']] == required
+          assert all(phase['status'] == 'PASS' for phase in result['phases'])
+          assert result['harness_sha256'] == helper_hashes['scripts/qualify_piper_studio.py']
+          assert verify_packaged_python(project, selected) == checked
+          assert manifest_path.read_bytes() == manifest_bytes
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == proof['wheel_sha256']
+          for relative, digest in helper_hashes.items():
+              assert hashlib.sha256((project / relative).read_bytes()).hexdigest() == digest, relative
+          # Retain every generated file separately from the application/model inventories.
+          import os, stat, zipfile
+          from carr_library.audio.jobs import file_identity, publish_noreplace, verified_reader
+          assert not output.is_relative_to(runtime) and not runtime.is_relative_to(output)
+          assert not output.is_relative_to(bundle) and not bundle.is_relative_to(output)
+          max_bytes, max_entries = 256 * 1024 * 1024, 4096
+          def production_snapshot():
+              pending, files, names, total, entries = [output], {}, set(), 0, 0
+              while pending:
+                  directory = pending.pop()
+                  info = directory.lstat()
+                  assert stat.S_ISDIR(info.st_mode) and not (getattr(info, 'st_file_attributes', 0) & 0x400)
+                  with os.scandir(directory) as children:
+                      for entry in children:
+                          entries += 1
+                          assert entries <= max_entries, 'Piper output exceeded its archive entry budget'
+                          path = pathlib.Path(entry.path)
+                          relative = path.relative_to(output).as_posix()
+                          assert relative and not relative.startswith('/') and '\\' not in relative
+                          assert '..' not in pathlib.PurePosixPath(relative).parts and ':' not in relative
+                          assert len(relative) <= 1024 and relative.casefold() not in names
+                          names.add(relative.casefold())
+                          info = path.lstat()
+                          assert not stat.S_ISLNK(info.st_mode) and not (getattr(info, 'st_file_attributes', 0) & 0x400)
+                          if stat.S_ISDIR(info.st_mode):
+                              pending.append(path)
+                              continue
+                          assert stat.S_ISREG(info.st_mode), 'Piper archive accepts only ordinary files'
+                          total += info.st_size
+                          assert total <= max_bytes, 'Piper output exceeded its 256 MiB archive budget'
+                          files[relative] = (path, info.st_size, file_identity(info))
+              assert files and total
+              return files, total, entries
+          files, total, entry_count = production_snapshot()
+          archive = project / 'ci-results/full-bundle-piper-production.zip'
+          stage = archive.with_suffix('.zip.partial')
+          assert not archive.exists() and not stage.exists()
+          inventory = []
+          with zipfile.ZipFile(stage, 'x', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as retained:
+              for relative, (path, expected_size, identity) in sorted(files.items()):
+                  digest, copied = hashlib.sha256(), 0
+                  with verified_reader(path, expected_identity=identity) as source, retained.open(relative, 'w') as target:
+                      while block := source.read(1024 * 1024):
+                          copied += len(block)
+                          assert copied <= expected_size
+                          digest.update(block)
+                          target.write(block)
+                  assert copied == expected_size
+                  inventory.append(dict(path=relative, bytes=copied, sha256=digest.hexdigest()))
+          after_files, after_total, after_entries = production_snapshot()
+          assert files == after_files and total == after_total and entry_count == after_entries
+          assert stage.stat().st_size <= max_bytes + 16 * 1024 * 1024
+          with zipfile.ZipFile(stage) as retained:
+              assert retained.namelist() == [row['path'] for row in inventory]
+              for row in inventory:
+                  assert retained.getinfo(row['path']).file_size == row['bytes']
+                  with retained.open(row['path']) as member:
+                      assert hashlib.file_digest(member, 'sha256').hexdigest() == row['sha256']
+          publish_noreplace(stage, archive)
+          with archive.open('rb') as stream:
+              archive_digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          archive_record = dict(status='PASS', source_commit=source_commit, source_tree=proof['source_tree'],
+                                application_wheel_sha256=proof['wheel_sha256'],
+                                piper_result_sha256=hashlib.sha256(raw_result).hexdigest(),
+                                archive=archive.name, archive_bytes=archive.stat().st_size,
+                                archive_sha256=archive_digest, source_files=len(inventory),
+                                source_bytes=total, source_entry_limit=max_entries, source_byte_limit=max_bytes,
+                                contents='Complete successful qualifier output; no external runtime or model tree',
+                                files=inventory)
+          inventory_path = archive.with_suffix('.json')
+          inventory_bytes = (json.dumps(archive_record, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+          with inventory_path.open('xb') as stream:
+              stream.write(inventory_bytes)
+          production_archive = {key: value for key, value in archive_record.items() if key != 'files'}
+          production_archive['inventory'] = inventory_path.name
+          production_archive['inventory_sha256'] = hashlib.sha256(inventory_bytes).hexdigest()
+          modules = {}
+          for name, module in tuple(sys.modules.items()):
+              package = name.split('.')[0]
+              if package not in selected:
+                  continue
+              filename = getattr(module, '__file__', None)
+              if filename is None:
+                  assert all(pathlib.Path(p).resolve(strict=True).is_relative_to(selected[package])
+                             for p in module.__path__), name
+                  continue
+              path = pathlib.Path(filename).resolve(strict=True)
+              assert path.is_relative_to(selected[package]), name
+              modules[name] = {'relative_file': path.relative_to(site).as_posix(),
+                               'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+          receipt = dict(status='PASS', source_commit=source_commit, source_tree=proof['source_tree'],
+                         installed_python=str(pathlib.Path(sys.executable).resolve()),
+                         installed_package_files=checked, installed_modules=modules,
+                         source_wheel=proof, helper_sha256=helper_hashes,
+                         bundle_manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+                         piper_result_sha256=hashlib.sha256(raw_result).hexdigest(),
+                         runtime_manifest_sha256=result['runtime_manifest_sha256'],
+                         production_archive=production_archive,
+                         real_piper_phases=len(required), network_boundary='verified Windows exact-program outbound rules',
+                         human_listening='NOT_RUN', physical_playback='NOT_RUN', nvda='NOT_RUN')
+          assert verify_packaged_python(project, selected) == checked
+          (output / 'installed-origin.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n',
+                                                       encoding='utf-8')
+          print(json.dumps({key: value for key, value in receipt.items() if key != 'installed_modules'},
+                           ensure_ascii=False), flush=True)
+          """
+          environment = {key: value for key, value in os.environ.items()
+                         if key.upper() not in ('PYTHONPATH', 'PYTHONHOME', 'SSLKEYLOGFILE', 'FFREPORT')}
+          command = [sys.executable, '-I', '-B', '-X', 'utf8', '-c', child,
+                     'offline', str(project), *sys.argv[1:]]
+          raise SystemExit(runner['_run_test_process'](command, cwd=project, env=environment, timeout=300))
+          '@
+          try {
+            $runInstalledPiper | & $installedPython -I -B -X utf8 - $bundle $piperRuntime $piperOutput $sourceCommit 2>&1 | Tee-Object 'ci-results/full-bundle-piper-installed.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($name in @('result.json', 'installed-origin.json', 'failure.txt')) {
+              $evidence = Join-Path $piperOutput $name
+              if (Test-Path -LiteralPath $evidence -PathType Leaf) {
+                Copy-Item -LiteralPath $evidence -Destination (Join-Path 'ci-results' ('full-bundle-piper-' + $name))
+              }
+            }
+          }
           & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path tests/ui/probe_portable_sync_native.py).Path --native --encrypted 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B tests/ui/probe_advanced_search_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-advanced-search.txt'
@@ -1643,6 +1859,7 @@ jobs:
           inputs = [script]
           if mode == 'nvda_research':
               inputs.append(script.with_name('nvda_capture_plugin.py'))
+              inputs.append(project / 'scripts/windows_installed_nvda_smoke.py')
           input_hashes = {path.relative_to(project).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
                           for path in inputs}
           sys.argv = arguments
@@ -1919,7 +2136,9 @@ jobs:
                       source_files = {
                           'carr_library.application': project / 'src/carr_library/application.py',
                           'carr_library.ui.desktop_app': project / 'src/carr_library/ui/desktop_app.py',
-                          'carr_library.ui.federated_search': project / 'src/carr_library/ui/federated_search.py'}
+                          'carr_library.ui.federated_search': project / 'src/carr_library/ui/federated_search.py',
+                          'carr_library.ui.audio_studio': project / 'src/carr_library/ui/audio_studio.py',
+                          'carr_library.ui.studio_labels': project / 'src/carr_library/ui/studio_labels.py'}
                   binding_path = report_path.with_name(report_path.stem + '-installed-binding.json')
                   binding = json.loads(binding_path.read_bytes())
                   report_raw = report_path.read_bytes()
@@ -1939,6 +2158,7 @@ jobs:
                   expected_helpers = {expected_helper}
                   if mode == 'nvda_research':
                       expected_helpers.add('tests/ui/nvda_capture_plugin.py')
+                      expected_helpers.add('scripts/windows_installed_nvda_smoke.py')
                   require(set(binding.get('helper_sha256', {})) == expected_helpers and
                           all(hashlib.sha256((project / name).read_bytes()).hexdigest() == digest
                               for name, digest in binding['helper_sha256'].items()),
@@ -1977,7 +2197,8 @@ jobs:
                               pathlib.Path(identity.get('config_path', '')).samefile(report_path.parent / 'profile') and
                               pathlib.Path(identity.get('observer_path', '')).samefile(observer) and
                               report.get('observer_sha256') == hashlib.sha256(observer.read_bytes()).hexdigest() ==
-                              binding['helper_sha256']['tests/ui/nvda_capture_plugin.py'],
+                              binding['helper_sha256']['tests/ui/nvda_capture_plugin.py'] and
+                              report.get('io_observer_sha256') == binding['helper_sha256']['scripts/windows_installed_nvda_smoke.py'],
                               'Research NVDA did not use the already pinned private portable instance and exact observer.')
                       events_path = report_path.parent / 'profile/resonance-speech.jsonl'
                       events = [json.loads(line) for line in events_path.read_bytes().splitlines() if line]
@@ -1998,13 +2219,64 @@ jobs:
                                   all(part.casefold() in ' '.join(observed['actual_text']).casefold()
                                       for part in observed['required_text']),
                                   'A research announcement cannot be rederived from owned NVDA text events.')
+                      # Admit the three real Studio fields separately; preserve all research announcements.
+                      import runpy
+                      studio_required = {
+                          'plan': ('Production plan; exact roles, directions and local output'
+                                   if language == 'en' else 'План виробництва; точні ролі, вказівки й локальний результат'),
+                          'differences': ('Reading-copy changes; original source remains unchanged'
+                                          if language == 'en' else 'Зміни копії для читання; оригінальне джерело незмінне'),
+                          'status': ('Audio Studio status and render progress'
+                                     if language == 'en' else 'Стан аудіостудії та перебіг рендерингу')}
+                      studio_navigation = {'plan': 'F6 + Tab', 'differences': 'Ctrl+Shift+Tab + Tab', 'status': 'Tab'}
+                      studio = report.get('studio_observations', [])
+                      require([item.get('control') for item in studio] == list(studio_required) and
+                              'Studio keyboard observation preserves the original unsaved note and source' in report.get('checks', []),
+                              'Both locales must complete all Studio fields and return to the unchanged research note.')
+                      io_observer = runpy.run_path(str(project / 'scripts/windows_installed_nvda_smoke.py'))
+                      io_raw = io_observer['read_log'](report_path.parent / 'nvda.log')
+                      previous_log_end, previous_sequence = 0, 0
+                      for observed in studio:
+                          key = observed['control']
+                          caption = studio_required[key]
+                          start, end = observed.get('log_start'), observed.get('log_end')
+                          require(type(start) is int and type(end) is int and
+                                  previous_log_end <= start < end <= len(io_raw),
+                                  'Studio NVDA IO-log ranges must be fresh, ordered and retained.')
+                          actual_speech = io_observer['captured_speech'](io_raw[start:end])
+                          require(observed.get('ui_language') == language and
+                                  observed.get('expected_name') == caption and
+                                  observed.get('navigation') == studio_navigation[key] and
+                                  observed.get('query') == 'NVDA+Tab' and
+                                  observed.get('native_focus') == observed.get('foreground_owner') == 'PASS' and
+                                  observed.get('app_pid') == binding['application_pid'] and
+                                  type(observed.get('hwnd')) is int and observed['hwnd'] > 0 and
+                                  type(observed.get('dialog_hwnd')) is int and observed['dialog_hwnd'] > 0 and
+                                  observed['hwnd'] != observed['dialog_hwnd'] and
+                                  observed.get('speech') == actual_speech and
+                                  any(caption in text for text in actual_speech),
+                                  'A Studio name must follow actual NVDA+Tab on its native owned field.')
+                          numbers = observed.get('sequences', [])
+                          require(numbers and all(type(number) is int for number in numbers) and
+                                  numbers == sorted(set(numbers)) and numbers[0] > previous_sequence,
+                                  'Studio native observer sequences must be fresh and ordered.')
+                          rows = [by_sequence[number] for number in numbers]
+                          require(all(row.get('kind') == 'generated_speech' and
+                                      row.get('synth') == 'silence' and
+                                      row.get('focus', {}).get('process_id') == binding['application_pid'] and
+                                      row.get('focus', {}).get('window_handle') == observed['hwnd'] and
+                                      row.get('focus', {}).get('name') == caption for row in rows) and
+                                  observed.get('actual_text') == [row['text'] for row in rows] and
+                                  any(caption in row['text'] for row in rows),
+                                  'The same Studio announcement must match the owned NVDA native focus object.')
+                          previous_log_end, previous_sequence = end, numbers[-1]
                       paths.extend(path for path in report_path.parent.rglob('*')
                                    if path.is_file() and path not in paths)
                       native_research['nvda_generated_text'][language] = dict(
                           status='PASS', speech_output='text', synthesizer='silence', nvda_version='2026.3.2',
-                          scope='native Search Center, selection, original context, verified copy and unsaved-note return',
+                          scope='native Search Center, selection, original context, verified copy, unsaved-note return and Studio plan, differences and status',
                           manual_listening='NOT_RUN', physical_audio='NOT_RUN', physical_keyboard='NOT_RUN',
-                          speech_assertions=assertions,
+                          speech_assertions=assertions, studio_observations=studio,
                           evidence=[retained_file(path) for path in sorted(set(paths))])
           complete_raw = verifier._read_metadata(complete, complete / 'bundle-manifest.json', verifier.MAX_MANIFEST)
           complete_manifest = verifier._manifest(complete, complete_raw)

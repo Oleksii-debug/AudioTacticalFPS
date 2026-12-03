@@ -875,6 +875,8 @@ class AudioStudioDialog:
                                ('Read immutable original', self.show_original), ('Export reading copy', self.export_copy)):
             self._button(preparation_page, prep_buttons, label, handler)
         prep_layout.Add(prep_buttons, 0, wx.EXPAND | wx.ALL, 5)
+        prep_layout.Add(wx.StaticText(preparation_page, label=_studio_text(self,
+            'Reading-copy changes; original source remains unchanged')), 0, wx.ALL, 5)
         self.differences = wx.TextCtrl(preparation_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.differences.SetName(_studio_text(self, 'Reading-copy changes; original source remains unchanged'))
         prep_layout.Add(self.differences, 1, wx.EXPAND | wx.ALL, 5)
@@ -890,6 +892,8 @@ class AudioStudioDialog:
         self.runtime = wx.StaticText(production_page, label=_runtime_description(controller.ffmpeg))
         self.runtime.SetName(_studio_text(self, 'Local FFmpeg runtime path'))
         prod_layout.Add(self.runtime, 0, wx.ALL, 5)
+        prod_layout.Add(wx.StaticText(production_page, label=_studio_text(self,
+            'Production plan; exact roles, directions and local output')), 0, wx.ALL, 5)
         self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.plan_text.SetName(_studio_text(self, 'Production plan; exact roles, directions and local output'))
         prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)
