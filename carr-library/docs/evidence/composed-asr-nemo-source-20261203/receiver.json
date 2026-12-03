@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "kind": "current-composed-asr-and-nemo-source-receiver",
+  "parent": "533353e93f16592090777f91fb2566664e7dc753",
+  "product": {
+    "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+    "tree": "6e7af253bee6346a615c36d643c7455089bfd428",
+    "source_tree": "ed9db0759057b591854331c88e13ac1c802b4c69",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+  },
+  "inventory": {
+    "previous_modules": 292,
+    "added_complete_modules": [
+      "tests/packaging/test_nemo_utf8_manifest.py",
+      "tests/packaging/test_nemo_utf8_pack.py",
+      "tests/test_local_transcription_setup.py",
+      "tests/ui/test_transcription_dialog.py",
+      "tests/ui/test_transcription_dialog_language.py",
+      "tests/packaging/test_transcription_package_gui_probe.py",
+      "tests/packaging/test_transcription_native_support.py",
+      "tests/audio/test_engine_profiles.py"
+    ],
+    "modules": 300,
+    "common": 260,
+    "linux_modules": 272,
+    "windows_modules": 297,
+    "linux_offline": 267,
+    "windows_offline": 292,
+    "unique_offline": 295,
+    "strict_unique_offline": 291,
+    "loopback": 5,
+    "mixed": 4,
+    "mixed_nodes": 56
+  },
+  "reason": "Five new modules accompany two NeMo and three ASR additions. Three existing ASR UI/language/profile modules were not present in the previous292 inventory and are now included to exercise the complete touched closure. All original292 modules remain selected in the same relative order; the8 newly admitted full modules run first.",
+  "preserved": {
+    "control_contracts": 9,
+    "control_contract_blob": "e4b8cfeb8f65d5fe80a483a2485803c02217d0a8",
+    "mixed_linux": {
+      "passed": 52,
+      "skipped": 4
+    },
+    "mixed_windows": {
+      "passed": 41,
+      "skipped": 15
+    },
+    "workers": 2,
+    "suite_timeout_seconds": 600,
+    "faulthandler_seconds": 120,
+    "workflow_branch": "verification/res11-composed-product-source-20261203",
+    "workflow_conditions": "No new trigger; same literal verification branch; inherited workflow blobs unchanged; no PR",
+    "job_limits": "UNCHANGED"
+  },
+  "prior_observations": {
+    "full533_product": "108a821544a566965b49283c86c586fa2ad6abfb",
+    "linux": "9815PASS0FAIL4exactskip",
+    "windows": "12055PASS2FAIL15exactskip; only two Windows fixture failures subsequently corrected in a477",
+    "focused610_product": "8928ddb6da7a60a1857d07e91c413e7075d6773e",
+    "focused610": "All5 whole modules186PASS, including both Windows fixture modules, academic fixture and real process-death corpus. No earlier failed run is relabeled."
+  },
+  "claims": {
+    "source": "NOT_RUN_FOR_NEW_RECEIVER",
+    "app_build": "NOT_RUN",
+    "app_install": "NOT_RUN",
+    "native_models": "NOT_CLAIMED",
+    "nvda": "NOT_CLAIMED"
+  }
+}
