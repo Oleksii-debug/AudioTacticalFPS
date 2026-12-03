@@ -412,6 +412,16 @@ class Boundaries(unittest.TestCase):
         with mock.patch.object(producer, 'command_log_observation') as observation:
             self.assertIs(producer.require_observed_runtime(image, self.root / 'not-created.json'), image)
         observation.assert_not_called()
+        original = json.loads((SCRIPTS.parent / 'docs/evidence/res02-omnivoice-cpu-source-20261203/'
+            'fourth-pe-refusal/pe-observation.json').read_bytes())
+        self.assertEqual(original['subsystem'], 2)
+        self.assertTrue(original['dll'])
+        self.assertEqual(original['dll_characteristics'], 0x160)
+        self.assertEqual(set(original['exports']), pe.EXPECTED_EXPORTS)
+        self.assertEqual(original['ordinal_only_exports'], 0)
+        self.assertEqual(original['delayed_imports'], [])
+        with self.assertRaisesRegex(ValueError, 'ABI export contract'):
+            pe.require_runtime(original)
 
     def test_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected(self):
         cases = [bytes(pe_image())[:64]]
@@ -569,7 +579,9 @@ class Boundaries(unittest.TestCase):
         # Zig's actual COFF parser accepts -Brepro, not GNU timestamp switches.
         # Preserve the same deterministic-link and PE protection request for
         # both the shared runtime and CMake's executable/compiler checks.
-        linker_flags = '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat'
+        # The actual first DLL used subsystem2. Explicit console selection
+        # satisfies the unchanged strict subsystem3 runtime/layout contract.
+        linker_flags = '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console'
         self.assertEqual(toolchain.count(linker_flags), 2)
         for kind in ('SHARED', 'EXE'):
             self.assertIn('set(CMAKE_' + kind + '_LINKER_FLAGS_INIT "'
