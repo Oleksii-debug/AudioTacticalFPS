@@ -77,7 +77,7 @@ CONTRACTS = (
     ('tests/packaging/test_res02_omnivoice_models.py', 22),
     ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 32),
     ('tests/reader/test_res02_omnivoice_reader_probe.py', 26),
-    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 29),
+    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 36),
 )
 
 
@@ -718,7 +718,7 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
     finally:
         if process is not None:
             try:
-                stop(process)
+                require(stop(process) is True, 'The exact native owner did not confirm settlement.')
                 row['owned_family_cleanup'] = 'SETTLED'
             except pending_type as error:
                 settle_pending(error)
@@ -746,15 +746,19 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
             first = retain(first, error, 'Command clock also failed')
 
     # Use the reviewed producer's stable original-file observer. It reports
-    # the complete hash/size and at most256 KiB literal UTF-8 or base64 per
+    # the complete hash/size and at most 256 KiB literal UTF-8 or base64 per
     # stream, retaining larger bounded originals in the existing artifact.
     for key, path in paths.items():
         if key not in streams:
             observations[key] = dict(path=path.name, content_status='NOT_CREATED_BY_THIS_COMMAND')
             continue
         try:
-            require(key in final_identity and identity(path.stat()) == final_identity[key],
+            closed_identity = identity(path.stat())
+            require(key in final_identity and closed_identity[:3] == final_identity[key][:3],
                     'A native diagnostic pathname no longer identifies the acquired stream.')
+            # Windows may finalize last-write metadata on the last writer close.
+            # Preserve the acquired file ID/size, then bind the settled metadata.
+            final_identity[key] = closed_identity
             observed = producer.command_log_observation(path)
             require(observed['bytes'] <= budget.max_log_bytes,
                     'Captured native diagnostics exceed their unchanged bound.')
@@ -776,9 +780,12 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
                                      error=error_record(error))
             first = retain(first, error, 'Native ' + key + ' evidence also failed')
     if first is None:
-        require(row['owned_family_cleanup'] == 'SETTLED' and code == 0
-                and set(captured) == {'stdout', 'stderr'},
-                'The native command lacks its complete settled original result.')
+        try:
+            require(row['owned_family_cleanup'] == 'SETTLED' and code == 0
+                    and set(captured) == {'stdout', 'stderr'},
+                    'The native command lacks its complete settled original result.')
+        except BaseException as error:
+            first = error
     row.update(exit_code=code, elapsed_seconds=elapsed, controller_elapsed_seconds=elapsed,
                status='FAIL' if first else 'PASS',
                diagnostics='ACTUAL_ORIGINAL_FILE_OBSERVATIONS', streams=observations)

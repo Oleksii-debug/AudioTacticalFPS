@@ -728,7 +728,7 @@ class OwnedFamilyTests(TempCase):
                     return real_observer(path)
                 if mode == 'record-exists':
                     (output / 'omnivoice-phase-observation.json').write_bytes(b'another owner')
-                with patch.object(probe, 'owned_command', side_effect=command):
+                with patch.object(probe, 'file_owned_command', side_effect=command):
                     with patch.object(probe.phases, 'observe', side_effect=observe):
                         with self.assertRaises(TimeoutError) as caught:
                             probe.observed_inference([sys.executable, 'synthetic'],
@@ -746,6 +746,320 @@ class OwnedFamilyTests(TempCase):
                 if mode == 'record-exists':
                     self.assertEqual((output / 'omnivoice-phase-observation.json').read_bytes(),
                                      b'another owner')
+
+
+
+class FileOwnedCommandTests(TempCase):
+    """Actual child streams plus explicit fault boundaries; no engine or model."""
+    def real_helpers(self, started=None, stopped=None):
+        from carr_library.audio import capture_process
+        from carr_library.audio.capture_types import AudioCleanupPending
+        def start(arguments, **kwargs):
+            process = capture_process.start_owned_process(arguments, **kwargs)
+            if started is not None:
+                started(process, kwargs)
+            # Independent emergency cleanup still owns any assertion failure
+            # in this test; the shipped command must itself settle first.
+            self.addCleanup(capture_process.stop_owned_process, process)
+            return process
+        def stop(process):
+            if stopped is not None:
+                stopped(process)
+            return capture_process.stop_owned_process(process)
+        return start, stop, capture_process.wait_for_cleanup, AudioCleanupPending
+
+    def test_real_timeout_retains_native_bytes_after_family_settlement(self):
+        from carr_library.audio.capture_types import AudioError
+        source = self.root / 'retained-model-fixture.bin'
+        source.write_bytes(b'inert retained input')
+        original_out = b'actual fixture stdout\n'
+        original_err = b'[MaskGIT] Start: T=12 K=8 S=21\n[MaskGIT-Step] 1/8\n'
+        handles, events = [], []
+        def started(process, kwargs):
+            handles.extend((kwargs['stdout'], kwargs['stderr']))
+            self.assertNotIn('GH_READ_TOKEN', kwargs['env'])
+            self.assertEqual(kwargs['env']['OMP_NUM_THREADS'], '1')
+            events.append('acquired')
+        with source.open('rb') as held:
+            def stopped(process):
+                self.assertFalse(held.closed)
+                self.assertTrue(all(not stream.closed for stream in handles))
+                events.append('settling')
+            helpers = self.real_helpers(started, stopped)
+            code = ("import os,time;os.write(1," + repr(original_out) +
+                    ");os.write(2," + repr(original_err) + ");time.sleep(60)")
+            with patch.dict(os.environ, {'GH_READ_TOKEN': 'must-not-reach-child'}):
+                with patch.object(sys, 'stdout', io.StringIO()) as printed:
+                    with self.assertRaisesRegex(AudioError, 'exceeded its time allowance'):
+                        probe.file_owned_command([sys.executable, '-I', '-B', '-X', 'utf8', '-c', code],
+                            output=self.root, label='actual-timeout', watch=(),
+                            seconds=2, check=lambda: False, helpers=helpers)
+            self.assertFalse(held.closed)
+        self.assertEqual(events, ['acquired', 'settling'])
+        self.assertTrue(all(stream.closed for stream in handles))
+        self.assertEqual((self.root / 'actual-timeout.stdout.log').read_bytes(), original_out)
+        self.assertEqual((self.root / 'actual-timeout.stderr.log').read_bytes(), original_err)
+        row = probe.producer.read_json(self.root / 'actual-timeout-command.json')
+        self.assertEqual((row['status'], row['owned_family_cleanup']), ('FAIL', 'SETTLED'))
+        self.assertEqual(row['timeout_seconds'], 2)
+        self.assertEqual(row['error']['type'], 'AudioError')
+        self.assertEqual(row['streams']['stderr']['text'], original_err.decode())
+        frame = json.loads(printed.getvalue().split('OMNI_NATIVE_COMMAND_DIAGNOSTIC ', 1)[1])
+        self.assertEqual(frame, row)
+        self.assertEqual(frame['stdout']['sha256'], sha256(original_out).hexdigest())
+        self.assertEqual(frame['stderr']['sha256'], sha256(original_err).hexdigest())
+
+    def test_real_exit_preserves_exact_utf8_and_non_utf8_streams(self):
+        import base64
+        for exit_code in (0, 7):
+            with self.subTest(exit_code=exit_code):
+                output = self.root / str(exit_code)
+                output.mkdir()
+                out, err = b'\xff\x00actual native bytes', 'Точний stderr\n'.encode('utf-8')
+                code = ("import os;os.write(1," + repr(out) + ");os.write(2," +
+                        repr(err) + ");raise SystemExit(" + str(exit_code) + ")")
+                with patch.object(sys, 'stdout', io.StringIO()):
+                    if exit_code:
+                        with self.assertRaisesRegex(RuntimeError, 'status 7'):
+                            probe.file_owned_command([sys.executable, '-I', '-B', '-X', 'utf8', '-c', code],
+                                output=output, label='actual-exit', watch=(), seconds=10,
+                                check=lambda: False, helpers=self.real_helpers())
+                    else:
+                        result, _ = probe.file_owned_command(
+                            [sys.executable, '-I', '-B', '-X', 'utf8', '-c', code],
+                            output=output, label='actual-exit', watch=(), seconds=10,
+                            check=lambda: False, helpers=self.real_helpers())
+                        self.assertEqual((result.stdout, result.stderr, result.returncode), (out, err, 0))
+                row = probe.producer.read_json(output / 'actual-exit-command.json')
+                self.assertEqual(row['exit_code'], exit_code)
+                self.assertEqual(row['owned_family_cleanup'], 'SETTLED')
+                self.assertEqual(row['streams']['stdout']['content_status'], 'FULL_BASE64')
+                self.assertEqual(base64.b64decode(row['streams']['stdout']['base64']), out)
+                self.assertEqual(row['streams']['stderr']['text'].encode('utf-8'), err)
+
+    def test_pending_acquisition_and_stop_keep_input_and_log_readers_owned(self):
+        from carr_library.audio.capture_types import AudioCleanupPending
+        for boundary in ('acquisition', 'stop'):
+            with self.subTest(boundary=boundary):
+                output = self.root / boundary
+                output.mkdir()
+                source = output / 'input.bin'
+                source.write_bytes(b'inert model')
+                failure = TimeoutError('first native deadline remains primary')
+                owner = SimpleNamespace(quiescent_event=Event())
+                pending = AudioCleanupPending('explicit fixture retained family', cleanup_owner=owner)
+                pending.__cause__ = failure
+                handles, waits = [], []
+                process = SimpleNamespace(pid=71, poll=lambda: None)
+                def start(arguments, **kwargs):
+                    handles.extend((kwargs['stdout'], kwargs['stderr']))
+                    handles[1].write(b'original pending stderr')
+                    handles[1].flush()
+                    if boundary == 'acquisition':
+                        raise pending
+                    return process
+                def check():
+                    if handles:
+                        raise failure
+                    return False
+                def stop(child):
+                    self.assertIs(child, process)
+                    raise pending
+                with source.open('rb') as held:
+                    def settle(error):
+                        self.assertIs(error, pending)
+                        self.assertFalse(held.closed)
+                        self.assertTrue(all(not stream.closed for stream in handles))
+                        waits.append('wait')
+                        if len(waits) == 1:
+                            raise KeyboardInterrupt('secondary wait interruption')
+                        owner.quiescent_event.set()
+                    with patch.object(sys, 'stdout', io.StringIO()):
+                        with self.assertRaises(TimeoutError) as caught:
+                            probe.file_owned_command([sys.executable, 'inert'],
+                                output=output, label='pending-files', watch=(), seconds=600,
+                                check=check, helpers=(start, stop, settle, AudioCleanupPending))
+                    self.assertIs(caught.exception, failure)
+                    self.assertFalse(held.closed)
+                self.assertEqual(waits, ['wait', 'wait'])
+                self.assertTrue(all(stream.closed for stream in handles))
+                row = probe.producer.read_json(output / 'pending-files-command.json')
+                self.assertEqual(row['owned_family_cleanup'], 'SETTLED_AFTER_PENDING')
+                self.assertEqual(row['streams']['stderr']['text'], 'original pending stderr')
+                self.assertIn('secondary wait interruption', '\n'.join(failure.__notes__))
+
+    def test_first_failure_survives_independent_diagnostic_and_receipt_errors(self):
+        from carr_library.audio.capture_types import AudioCleanupPending
+        for mode in ('stdout-read', 'receipt', 'print', 'close'):
+            with self.subTest(mode=mode):
+                output = self.root / mode
+                output.mkdir()
+                failure = TimeoutError('unchanged native timeout')
+                state = dict(acquired=False, settled=False)
+                handles = []
+                process = SimpleNamespace(pid=73, poll=lambda: None)
+                def start(arguments, **kwargs):
+                    state['acquired'] = True
+                    handles.extend((kwargs['stdout'], kwargs['stderr']))
+                    for stream, raw in zip(handles, (b'original stdout', b'original stderr')):
+                        stream.write(raw)
+                        stream.flush()
+                    return process
+                def check():
+                    if state['acquired']:
+                        raise failure
+                    return False
+                def stop(child):
+                    self.assertTrue(all(not stream.closed for stream in handles))
+                    state['settled'] = True
+                    return True
+                real_observer = probe.producer.command_log_observation
+                observed = []
+                def observe(path):
+                    self.assertTrue(state['settled'])
+                    self.assertTrue(all(stream.closed for stream in handles))
+                    observed.append(path.name)
+                    if mode == 'stdout-read' and path.name.endswith('.stdout.log'):
+                        raise OSError('secondary stdout read')
+                    return real_observer(path)
+                real_open = Path.open
+                class CloseFault:
+                    def __init__(self, stream):
+                        self.stream = stream
+                    def __getattr__(self, name):
+                        return getattr(self.stream, name)
+                    def close(self):
+                        self.stream.close()
+                        raise OSError('secondary original log close')
+                def opened(path, *args, **kwargs):
+                    stream = real_open(path, *args, **kwargs)
+                    if mode == 'close' and args and args[0] == 'xb' and path.name.endswith('.stdout.log'):
+                        return CloseFault(stream)
+                    return stream
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(Path, 'open', opened))
+                    stack.enter_context(patch.object(probe.producer, 'command_log_observation', side_effect=observe))
+                    stack.enter_context(patch.object(sys, 'stdout', io.StringIO()))
+                    if mode == 'receipt':
+                        stack.enter_context(patch.object(probe.producer, 'write_json',
+                                                        side_effect=OSError('secondary receipt write')))
+                    if mode == 'print':
+                        stack.enter_context(patch.object(probe, 'print',
+                            side_effect=OSError('secondary primary print'), create=True))
+                    with self.assertRaises(TimeoutError) as caught:
+                        probe.file_owned_command([sys.executable, 'inert'],
+                            output=output, label='first-error', watch=(), seconds=600,
+                            check=check, helpers=(start, stop, lambda error: None, AudioCleanupPending))
+                self.assertIs(caught.exception, failure)
+                self.assertTrue(state['settled'])
+                self.assertEqual(observed, ['first-error.stdout.log', 'first-error.stderr.log'])
+                self.assertTrue(all(stream.closed for stream in handles))
+                self.assertEqual((output / 'first-error.stderr.log').read_bytes(), b'original stderr')
+                self.assertIn('secondary', '\n'.join(failure.__notes__))
+
+    def test_pre_spawn_refusals_never_reuse_or_read_another_owners_log(self):
+        from carr_library.audio.capture_types import AudioCleanupPending, AudioCancelled
+        for mode in ('zero', 'over', 'bool', 'label', 'arguments', 'cancelled', 'occupied'):
+            with self.subTest(mode=mode):
+                output = self.root / mode
+                output.mkdir()
+                options = dict(output=output, label='pre-spawn', watch=(), seconds=600, check=lambda: False)
+                argv = [sys.executable, 'inert']
+                if mode in ('zero', 'over', 'bool'):
+                    options['seconds'] = {'zero': 0, 'over': 601, 'bool': True}[mode]
+                elif mode == 'label':
+                    options['label'] = '../foreign'
+                elif mode == 'arguments':
+                    argv = ['relative-python', 'inert']
+                elif mode == 'cancelled':
+                    options['check'] = lambda: True
+                elif mode == 'occupied':
+                    (output / 'pre-spawn.stdout.log').write_bytes(b'another owner')
+                start, stop, observe = Mock(), Mock(), Mock()
+                with patch.object(probe.producer, 'command_log_observation', observe):
+                    with patch.object(sys, 'stdout', io.StringIO()):
+                        with self.assertRaises((ValueError, AudioCancelled, FileExistsError)):
+                            probe.file_owned_command(argv, **options,
+                                helpers=(start, stop, lambda error: None, AudioCleanupPending))
+                start.assert_not_called()
+                stop.assert_not_called()
+                observe.assert_not_called()
+                if mode == 'occupied':
+                    self.assertEqual((output / 'pre-spawn.stdout.log').read_bytes(), b'another owner')
+
+    def test_fast_exit_still_checks_log_output_disk_and_cancellation_bounds(self):
+        from carr_library.audio.capture_types import AudioCleanupPending, AudioError
+        for mode in ('log', 'output', 'disk', 'cancel'):
+            with self.subTest(mode=mode):
+                output = self.root / mode
+                output.mkdir()
+                watched = output / 'actual-output.bin'
+                state = dict(acquired=False, settled=False)
+                handles = []
+                process = SimpleNamespace(pid=75, poll=lambda: 0)
+                def start(arguments, **kwargs):
+                    state['acquired'] = True
+                    handles.extend((kwargs['stdout'], kwargs['stderr']))
+                    if mode == 'log':
+                        handles[1].truncate(probe.MAX_LOG + 1)
+                    if mode == 'output':
+                        with watched.open('xb') as stream:
+                            stream.truncate(16 * 1024**2 + 1)
+                    return process
+                def check():
+                    return mode == 'cancel' and state['acquired']
+                def stop(child):
+                    self.assertTrue(all(not stream.closed for stream in handles))
+                    state['settled'] = True
+                    return True
+                def disk(path):
+                    return SimpleNamespace(free=0 if mode == 'disk' and state['acquired'] else 4 * 1024**3)
+                with patch.object(probe.shutil, 'disk_usage', side_effect=disk):
+                    with patch.object(sys, 'stdout', io.StringIO()):
+                        with self.assertRaises(AudioError):
+                            probe.file_owned_command([sys.executable, 'inert'],
+                                output=output, label='fast-exit', watch=(watched,), seconds=600,
+                                check=check, helpers=(start, stop, lambda error: None, AudioCleanupPending))
+                self.assertTrue(state['settled'])
+                row = probe.producer.read_json(output / 'fast-exit-command.json')
+                self.assertEqual((row['status'], row['exit_code']), ('FAIL', 0))
+                self.assertEqual(row['owned_family_cleanup'], 'SETTLED')
+
+    def test_replaced_log_path_cannot_be_admitted_as_the_acquired_stream(self):
+        from carr_library.audio.capture_types import AudioCleanupPending
+        replacement = self.root / 'different-file'
+        replacement.write_bytes(b'new identity')
+        real_open = Path.open
+        class ReplacedOnClose:
+            def __init__(self, stream, path):
+                self.stream, self.path = stream, path
+            def __getattr__(self, name):
+                return getattr(self.stream, name)
+            def close(self):
+                self.stream.close()
+                os.replace(replacement, self.path)
+        def opened(path, *args, **kwargs):
+            stream = real_open(path, *args, **kwargs)
+            if args and args[0] == 'xb' and path.name == 'replaced.stdout.log':
+                return ReplacedOnClose(stream, path)
+            return stream
+        def start(arguments, **kwargs):
+            kwargs['stdout'].write(b'old identity')
+            kwargs['stdout'].flush()
+            kwargs['stderr'].write(b'unchanged original stderr')
+            kwargs['stderr'].flush()
+            return SimpleNamespace(pid=77, poll=lambda: 0)
+        with patch.object(Path, 'open', opened):
+            with patch.object(sys, 'stdout', io.StringIO()):
+                with self.assertRaisesRegex(ValueError, 'no longer identifies'):
+                    probe.file_owned_command([sys.executable, 'inert'],
+                        output=self.root, label='replaced', watch=(), seconds=600,
+                        check=lambda: False,
+                        helpers=(start, lambda process: True, lambda error: None, AudioCleanupPending))
+        row = probe.producer.read_json(self.root / 'replaced-command.json')
+        self.assertEqual(row['status'], 'FAIL')
+        self.assertEqual(row['streams']['stdout']['content_status'], 'OBSERVATION_FAILED')
+        self.assertEqual(row['streams']['stderr']['text'], 'unchanged original stderr')
 
 
 class ChildEvidenceTests(unittest.TestCase):
