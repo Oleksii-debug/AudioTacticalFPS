@@ -4,6 +4,7 @@ Fixtures stop at the Windows/process boundary. They do not start NVDA, a
 synthesizer, an application, a driver, or a physical keyboard session.
 """
 from configparser import ConfigParser
+import ast
 import importlib.util
 import os
 from pathlib import Path
@@ -262,6 +263,41 @@ class ResearchModuleOriginsTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "Required production module.*bootstrap"):
             self.observe()
 
+
+
+class FailureLoopTests(unittest.TestCase):
+    def test_failure_requests_outer_exit_only_after_the_modal_callback_unwinds(self):
+        # Execute the shipped nested callback; only the native event-loop
+        # boundary is simulated. EndModal must never be mistaken for an
+        # already-returned ShowModal.
+        tree = ast.parse((ROOT / "tests/ui/native_nvda_research_smoke.py").read_text(encoding="utf-8"))
+        node = next(node for node in ast.walk(tree)
+                    if isinstance(node, ast.FunctionDef) and node.name == "fail")
+        for modal in (True, False):
+            with self.subTest(modal=modal):
+                calls, queued, failures = [], [], []
+                class Dialog:
+                    def IsModal(self):
+                        return modal
+                    def EndModal(self, result):
+                        calls.append(("end-modal", result))
+                gui = SimpleNamespace(ExitMainLoop=lambda: calls.append(("exit-loop",)))
+                wx = SimpleNamespace(Dialog=Dialog, ID_CANCEL=9,
+                                     GetTopLevelWindows=lambda: [Dialog()],
+                                     CallAfter=lambda callback: queued.append(callback))
+                scope = dict(wx=wx, gui=gui, failures=failures)
+                exec(compile(ast.Module(body=[node], type_ignores=[]),
+                             "<actual NVDA failure callback>", "exec"), scope)
+                scope["fail"]("the original actual speech failure")
+                self.assertEqual(failures, ["the original actual speech failure"])
+                if modal:
+                    self.assertEqual(calls, [("end-modal", 9)])
+                    self.assertEqual(len(queued), 1)
+                    queued.pop()()  # outer loop resumes after native modal return
+                    self.assertEqual(calls, [("end-modal", 9), ("exit-loop",)])
+                else:
+                    self.assertEqual(calls, [("exit-loop",)])
+                    self.assertEqual(queued, [])
 
 if __name__ == "__main__":
     unittest.main()

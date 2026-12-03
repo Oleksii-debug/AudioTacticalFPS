@@ -245,6 +245,21 @@ class FreshSpeechTests(unittest.TestCase):
 
     def test_source_nonce_is_required_in_actual_speech(self):
         self.assertIsNone(self.find({**self.row, 'text': ['First exact source different-token']}))
+        nonce = '445baed380bb4050b4ef6082b6ac2b3f'
+        marker = probe.spoken_source_marker(nonce)
+        self.assertEqual(marker, 'elm elm fern maple lake river pine daisy')
+        expected = 'First exact source ' + marker
+        row = {**self.row, 'text': [expected + '. Україна.']}
+        self.assertIs(probe.spoken([row], 6, 17, text=expected,
+                                 name=self.row['focus']['name']), row)
+        for changed in (marker.replace('fern', 'garden'), marker.rsplit(' ', 1)[0],
+                        '445baed 380bb 4050b 4ef 6082b 6ac 2b 3f'):
+            self.assertIsNone(probe.spoken(
+                [{**row, 'text': ['First exact source ' + changed]}], 6, 17,
+                text=expected, name=self.row['focus']['name']))
+        for bad in ('', nonce[:-1], nonce.upper(), nonce + '0'):
+            with self.subTest(nonce=bad), self.assertRaises(AssertionError):
+                probe.spoken_source_marker(bad)
 
     def test_native_edit_textinfo_preserves_all_content_except_windows_line_endings(self):
         expected = 'Synthetic source; автор Україна.\nReading position 2 of 2.'

@@ -245,13 +245,21 @@ def main():
 
         def fail(reason):
             failures.append(reason)
+            closed_modal = False
             for window in list(wx.GetTopLevelWindows()):
                 try:
                     if isinstance(window, wx.Dialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
+                        closed_modal = True
                 except RuntimeError:
                     pass
-            gui.ExitMainLoop()
+            if closed_modal:
+                # EndModal requests the nested loop to return after this
+                # callback. ExitMainLoop here would address that same loop,
+                # leaving the outer probe alive until its 180-second watchdog.
+                wx.CallAfter(gui.ExitMainLoop)
+            else:
+                gui.ExitMainLoop()
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):

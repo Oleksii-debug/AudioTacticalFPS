@@ -329,6 +329,20 @@ def spoken(rows, after, target_pid, *, text, name=None):
     return None
 
 
+def spoken_source_marker(nonce):
+    """A short unique word sequence, unaffected by NVDA's digit boundaries.
+
+    Fresh sequence, target PID and native focus are still checked by spoken().
+    The full random identifier remains in the report; these eight words are
+    synthetic source text, not a cryptographic admission token.
+    """
+    require(type(nonce) is str and re.fullmatch(r"[0-9a-f]{32}", nonce) is not None,
+            'The synthetic source nonce must be one complete UUID hex value.')
+    words = ('amber', 'birch', 'cedar', 'daisy', 'elm', 'fern', 'garden', 'hazel',
+             'iris', 'juniper', 'lake', 'maple', 'oak', 'pine', 'river', 'willow')
+    return ' '.join(words[int(character, 16)] for character in nonce[:8])
+
+
 def native_text_matches(actual, expected):
     # wx and the native edit TextInfo provider use different Windows line-end
     # representations. Every other source character remains an exact match.
@@ -574,8 +588,9 @@ def exercise_reader(private, events, nvda, native, report):
             reader.controller.current.ordinal == ordinal
 
     nonce = uuid4().hex
-    first = 'First exact source ' + nonce
-    second = 'Second exact source ' + nonce
+    marker = spoken_source_marker(nonce)
+    first = 'First exact source ' + marker
+    second = 'Second exact source ' + marker
     source = first + '. Україна.\f' + second + '. Slovenská citácia.'
     library = LibraryApp(private / 'library')
     workspace = library.create_workspace('Synthetic NVDA acceptance library')
@@ -668,7 +683,7 @@ def exercise_reader(private, events, nvda, native, report):
                 'Actual reader did not persist the last accepted source position.')
         report['checks'].extend(['original source bytes unchanged', 'actual page resume persisted'])
         report.update(observed_speech=observations, source_sha256=source_digest,
-                      source_nonce=nonce, product_module_sha256=module_origins(report['mode']))
+                      source_nonce=nonce, spoken_source_marker=marker, product_module_sha256=module_origins(report['mode']))
     finally:
         if reader is not None and not reader.closed:
             reader.close()
