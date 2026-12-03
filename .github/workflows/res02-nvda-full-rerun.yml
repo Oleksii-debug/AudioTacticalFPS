@@ -1,0 +1,59 @@
+name: RES02 one isolated full NVDA acceptance retry
+
+on:
+  push:
+    branches:
+      - diagnostics/res02-nvda-full-rerun-20261203-0f16
+    paths:
+      - .github/workflows/res02-nvda-full-rerun.yml
+      - .github/scripts/res02_nvda_full_rerun.py
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: res02-owned-full-nvda-rerun-47223651735
+  cancel-in-progress: false
+
+jobs:
+  request-isolated-retry:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    env:
+      RERUN_HELPER_BLOB: 7a6294bd959e58bb36e5292ec9b277c81cd165b8
+    steps:
+      - name: Check out the exact reviewed helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Select isolated CPython 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify source and request exactly one complete bilingual rerun
+        timeout-minutes: 3
+        env:
+          RES02_RERUN_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, os, pathlib
+          path = pathlib.Path('.github/scripts/res02_nvda_full_rerun.py')
+          raw = path.read_bytes()
+          actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          if actual != os.environ['RERUN_HELPER_BLOB']:
+              raise SystemExit('Refusing a helper that differs from reviewed source.')
+          compile(raw, str(path), 'exec')
+          print('EXACT_RERUN_HELPER_SOURCE_PASS', actual, flush=True)
+          PY
+          python -I -B -X utf8 .github/scripts/res02_nvda_full_rerun.py
+      - name: Retain the original API admissions and request outcome
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-full-nvda-rerun-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/res02-nvda-rerun-${{ github.run_id }}/
+          if-no-files-found: warn
+          retention-days: 14
