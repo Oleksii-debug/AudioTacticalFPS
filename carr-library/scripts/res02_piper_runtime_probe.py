@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 import tempfile
 from time import monotonic
 import wave
@@ -40,6 +41,10 @@ def write_json(path, value):
 def run(args):
     require(sys.platform == 'win32', 'The selected inference runtime requires actual Windows.')
     require(re.fullmatch(r'[0-9a-f]{40}', args.source_commit), 'Use the exact product commit.')
+    actual_commit = subprocess.check_output(
+        ['git', '--no-replace-objects', '-c', 'protocol.allow=never', 'rev-parse', 'HEAD'],
+        cwd=args.product, text=True, timeout=10).strip()
+    require(actual_commit == args.source_commit, 'The product checkout differs from the selected exact commit.')
     source = (args.product / 'src/carr_library').resolve(strict=True)
     require(Path(engines.__file__).resolve() == source / 'audio/engines.py',
             'Piper adapter import does not belong to the selected source checkout.')

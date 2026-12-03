@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -180,7 +179,7 @@ def _model(stage, cache):
 
 
 def prepare(output):
-    if sys.platform != 'win32' or struct.calcsize('P') != 8:
+    if sys.platform != 'win32' or struct.calcsize('P') != 8 or sys.version_info[:2] != (3, 11):
         raise ValueError('This pinned local runtime requires Windows x64.')
     output = _outside_installation(output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -219,11 +218,35 @@ def prepare(output):
         (stage / 'python311._pth').write_text('.\nLib\nDLLs\n', encoding='ascii')
         native_archive = scratch / 'native.conda'
         _download(native['url'], native_archive, native['sha256'], native['size'], exact_bytes=native['size'])
-        spec = importlib.util.spec_from_file_location('resonance_piper_native_prepare', HERE / 'prepare_native_runtime.py')
-        helper = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(helper)
+        # zstandard is a build helper, not a dependency of the sealed application
+        # or the completed speech runtime. Keep it in an owned temporary target
+        # and a separate process, so native DLL handles close before cleanup.
+        controller = scratch / 'setup-tools'
+        controller_lock = scratch / 'setup-tools.lock'
+        controller_sha = 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2'
+        controller_lock.write_text('zstandard==0.25.0 --hash=sha256:' + controller_sha + '\n', encoding='ascii')
+        subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', '--isolated', 'install',
+            '--index-url', 'https://pypi.org/simple', '--only-binary=:all:', '--no-deps',
+            '--require-hashes', '--no-compile', '--target', str(controller), '-r', str(controller_lock)],
+            check=True, timeout=300, env=environment)
         supplement = scratch / 'native'
-        helper.prepare(native_archive, supplement)
+        bootstrap = ('import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
+                     'sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")')
+        subprocess.run([sys.executable, '-I', '-B', '-c', bootstrap, str(controller),
+            str(HERE / 'prepare_native_runtime.py'), '--package', str(native_archive),
+            '--output', str(supplement)], check=True, timeout=120, env=environment)
+        controller_notice = stage / 'setup-controller-notices'
+        controller_notice.mkdir()
+        metadata = controller / 'zstandard-0.25.0.dist-info'
+        shutil.copyfile(metadata / 'METADATA', controller_notice / 'zstandard-METADATA.txt')
+        notices = [p for p in metadata.rglob('*') if p.is_file()
+                   and any(label in p.name.upper() for label in ('LICENSE', 'COPYING', 'NOTICE'))]
+        if not notices:
+            raise ValueError('The temporary setup dependency omitted its original license notice.')
+        for item in notices:
+            target = controller_notice / item.relative_to(metadata)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(item, target)
         for path in (supplement / 'bin').iterdir():
             shutil.copyfile(path, stage / path.name)
         shutil.copytree(supplement, stage / 'native-runtime-notices')
@@ -254,7 +277,10 @@ def prepare(output):
             raise ValueError('The local inference runtime resolved unexpected distributions.')
         _json(stage / 'setup-provenance.json', dict(
             **plan(), model_files=assets, dependencies=versions, python_archive_sha256=host['archive_sha256'],
-            piper_wheel_sha256=PIPER_SHA256, native_source_lock_sha256=digest_file(HERE / 'native-runtime/source-lock.json')))
+            piper_wheel_sha256=PIPER_SHA256,
+            setup_controller=dict(name='zstandard', version='0.25.0', wheel_sha256=controller_sha,
+                                  scope='temporary preparation child; original notices retained'),
+            native_source_lock_sha256=digest_file(HERE / 'native-runtime/source-lock.json')))
         inventory = {path.relative_to(stage).as_posix(): digest_file(path)
                      for path in sorted(stage.rglob('*')) if path.is_file()}
         manifest = stage / 'piper-manifest.json'
