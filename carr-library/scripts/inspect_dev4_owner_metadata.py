@@ -112,7 +112,7 @@ def source(root, commit):
 
 def ordinary_member(row):
     name, path = row.filename, PurePosixPath(row.filename.rstrip("/"))
-    require(name and path.parts and str(path) != "." and not path.is_absolute()
+    require(name and row.orig_filename == name and path.parts and str(path) != "." and not path.is_absolute()
             and "\\" not in name and ":" not in name and "\0" not in name
             and all(part not in ("", ".", "..") and part == part.rstrip(" .") for part in path.parts)
             and name == path.as_posix() + ("/" if row.is_dir() else ""), "ordinary_member")
