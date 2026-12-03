@@ -199,12 +199,12 @@ def capacity(path, *, before_assets):
     api.GlobalMemoryStatusEx.restype = ctypes.c_int
     require(api.GlobalMemoryStatusEx(ctypes.byref(memory)), 'Cannot observe actual free memory.')
     disk = shutil.disk_usage(path).free
-    require(memory.available_physical >= 4 * GIB
-            and disk >= (4 if before_assets else 1) * GIB,
-            'Actual capacity is below 4 GiB available RAM / admitted disk.')
+    require(memory.available_physical >= 10 * GIB
+            and disk >= (12 if before_assets else 2) * GIB,
+            'Actual capacity is below 10 GiB available RAM / admitted disk.')
     return {'available_memory_bytes': memory.available_physical, 'free_disk_bytes': disk,
             'phase': 'before_assets' if before_assets else 'before_native',
-            'minimum_ram_bytes': 4 * GIB, 'minimum_disk_bytes': (4 if before_assets else 1) * GIB}
+            'minimum_ram_bytes': 10 * GIB, 'minimum_disk_bytes': (12 if before_assets else 2) * GIB}
 
 
 def bounded_native_job(process, mask):
@@ -212,7 +212,7 @@ def bounded_native_job(process, mask):
     limits.BasicLimitInformation.LimitFlags = 0x2000 | 0x0200 | 0x0010 | 0x0008
     limits.BasicLimitInformation.Affinity = mask
     limits.BasicLimitInformation.ActiveProcessLimit = 1
-    limits.JobMemoryLimit = 6 * GIB
+    limits.JobMemoryLimit = 12 * GIB
     require(process._api.SetInformationJobObject(process._job, 9, ctypes.byref(limits),
                                                  ctypes.sizeof(limits)), 'Native resource cap failed.')
     observed = JOB._ExtendedLimits()
@@ -221,8 +221,8 @@ def bounded_native_job(process, mask):
     require(observed.BasicLimitInformation.LimitFlags == limits.BasicLimitInformation.LimitFlags
             and observed.BasicLimitInformation.Affinity == mask
             and observed.BasicLimitInformation.ActiveProcessLimit == 1
-            and observed.JobMemoryLimit == 6 * GIB, 'Native cap identity changed.')
-    return {'job_memory_bytes': 6 * GIB, 'active_process_limit': 1, 'cpu_affinity': mask,
+            and observed.JobMemoryLimit == 12 * GIB, 'Native cap identity changed.')
+    return {'job_memory_bytes': 12 * GIB, 'active_process_limit': 1, 'cpu_affinity': mask,
             'timing': 'immediately_after_existing_owned_spawn_before_any_request'}
 
 

@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import stat
 import sys
+from types import SimpleNamespace
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -59,6 +60,18 @@ def notices():
     document = {'id': P.MODEL_REPOSITORY, 'sha': P.MODEL_REVISION, 'siblings': rows}
     return document, originals
 
+
+
+def observed_capacity(memory_bytes, disk_bytes, *, before_assets, native_ok=1):
+    class Query:
+        def __call__(self, pointer):
+            pointer._obj.available_physical = memory_bytes
+            return native_ok
+
+    kernel = SimpleNamespace(GlobalMemoryStatusEx=Query())
+    with patch.object(CONTROL.ctypes, 'WinDLL', return_value=kernel, create=True), \
+            patch.object(CONTROL.shutil, 'disk_usage', return_value=SimpleNamespace(free=disk_bytes)):
+        return CONTROL.capacity(Path('observed-owned-volume'), before_assets=before_assets)
 
 class Contracts(unittest.TestCase):
     def test_entire_frozen96_original_populations_and_hashes(self):
@@ -294,10 +307,36 @@ class Contracts(unittest.TestCase):
         self.assertNotIn('--model-url', argv)
 
 
+    def test_7b_capacity_records_observed_values_at_both_phases(self):
+        for initial, minimum_disk in ((True, 12), (False, 2)):
+            with self.subTest(before_assets=initial):
+                value = observed_capacity(10 * CONTROL.GIB, minimum_disk * CONTROL.GIB,
+                                          before_assets=initial)
+                self.assertEqual(value, {
+                    'available_memory_bytes': 10 * CONTROL.GIB,
+                    'free_disk_bytes': minimum_disk * CONTROL.GIB,
+                    'phase': 'before_assets' if initial else 'before_native',
+                    'minimum_ram_bytes': 10 * CONTROL.GIB,
+                    'minimum_disk_bytes': minimum_disk * CONTROL.GIB})
+
+    def test_7b_capacity_refuses_one_byte_ram_or_disk_shortfall_in_each_phase(self):
+        for initial, minimum_disk in ((True, 12), (False, 2)):
+            for memory, disk in ((10 * CONTROL.GIB - 1, minimum_disk * CONTROL.GIB),
+                                 (10 * CONTROL.GIB, minimum_disk * CONTROL.GIB - 1)):
+                with self.subTest(before_assets=initial, memory=memory, disk=disk):
+                    with self.assertRaisesRegex(ValueError, 'Actual capacity'):
+                        observed_capacity(memory, disk, before_assets=initial)
+
+    def test_7b_capacity_does_not_admit_failed_native_memory_observation(self):
+        with self.assertRaisesRegex(ValueError, 'Cannot observe actual free memory'):
+            observed_capacity(10 * CONTROL.GIB, 12 * CONTROL.GIB,
+                              before_assets=True, native_ok=0)
+
+
 if __name__ == '__main__':
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(Contracts)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
-    expected = 25
+    expected = 28
     if result.testsRun != expected or result.skipped or not result.wasSuccessful():
         raise SystemExit(1)
     print('HYMT_SOURCE_CONTRACTS ' + json.dumps({
