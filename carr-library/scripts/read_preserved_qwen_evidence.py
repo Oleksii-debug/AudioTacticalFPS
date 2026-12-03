@@ -72,7 +72,8 @@ with client.open(urllib.request.Request(location, headers={"User-Agent": HEADERS
 assert len(raw) == SIZE and hashlib.sha256(raw).hexdigest() == SHA256
 
 # These exact flat filenames are produced by the pinned successful workflow.
-# The archive is read and CRC-checked entirely in memory; nothing is extracted or run.
+# Required receipts and admitted optional logs are CRC-checked in memory.
+# Oversized optional logs stay compressed; nothing is extracted or executed.
 RECEIPTS = ("source.json", "source-tests.json", "director-preparation.json",
             "result.json", "egress.json", "native-ui.json", "qualification.json")
 LOGS = ("source-tests.log", "native-ui.log", "director-preparation.log",
@@ -82,21 +83,48 @@ with zipfile.ZipFile(io.BytesIO(raw)) as archive:
     members = archive.infolist()
     assert len(members) == 13 and len({member.orig_filename for member in members}) == 13
     assert {member.orig_filename for member in members} == EXPECTED_FILES
-    assert sum(member.file_size for member in members) <= 16 * 1024 * 1024
-    inventory, contents = [], {}
+    by_name = {}
     for member in members:
         name = member.orig_filename
         path = PurePosixPath(name)
         assert not path.is_absolute() and ".." not in path.parts and "\\" not in name
         assert not member.is_dir() and path.as_posix() == name == member.filename
-        assert member.file_size <= 8 * 1024 * 1024 and not member.flag_bits & 1
+        assert not member.flag_bits & 1
         assert (member.external_attr >> 16) & 0o170000 != 0o120000
+        by_name[name] = member
+    emit("RES06_PRESERVED_ARCHIVE", {
+        "artifact_id": ARTIFACT, "artifact_sha256": SHA256,
+        "declared_members": [{"path": member.orig_filename, "bytes": member.file_size,
+                              "compressed_bytes": member.compress_size}
+                             for member in members],
+        "declared_sizes_are_not_decompression_or_crc_verification": True})
+    # The first reader honestly stopped at its 16 MiB aggregate allowance.
+    # Preserve both limits; spend the read budget on all mandatory receipts first.
+    assert all(by_name[name].file_size <= 8 * 1024 * 1024 for name in RECEIPTS)
+    assert sum(by_name[name].file_size for name in RECEIPTS) <= 16 * 1024 * 1024
+    inventory, contents, consumed = [], {}, 0
+    for name in RECEIPTS + LOGS:
+        member = by_name[name]
+        if name in LOGS and (member.file_size > 8 * 1024 * 1024
+                             or consumed + member.file_size > 16 * 1024 * 1024):
+            inventory.append({"path": name, "status": "SKIPPED_NOT_DECOMPRESSED",
+                              "declared_bytes": member.file_size,
+                              "compressed_bytes": member.compress_size,
+                              "crc_verification": "NOT_RUN", "sha256": None})
+            continue
+        assert member.file_size <= 8 * 1024 * 1024
+        assert consumed + member.file_size <= 16 * 1024 * 1024
+        # ZipFile.read verifies this member's CRC when it reaches EOF.
         content = archive.read(member)
         assert len(content) == member.file_size
+        consumed += len(content)
+        assert consumed <= 16 * 1024 * 1024
         contents[name] = content
-        inventory.append({"path": name, "bytes": len(content),
+        inventory.append({"path": name, "status": "READ_FULL", "bytes": len(content),
+                          "crc_verification": "VERIFIED",
                           "sha256": hashlib.sha256(content).hexdigest()})
-    assert archive.testzip() is None
+    # Do not call testzip(): that would decompress skipped optional logs outside
+    # the read budget. This reader does not claim a whole-archive CRC check.
     parsed_receipts = {name: json.loads(contents[name].decode("utf-8-sig")) for name in RECEIPTS}
     source = parsed_receipts["source.json"]
     tests = parsed_receipts["source-tests.json"]
@@ -153,11 +181,15 @@ with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         "schema": "res06-preserved-director-evidence/1", "original_run": RUN, "original_job": JOB,
         "source_commit": HEAD, "source_tree": SOURCE_TREE, "artifact_id": ARTIFACT,
         "artifact_sha256": SHA256, "original_status": "success", "inventory": inventory,
+        "whole_archive_crc": "NOT_CLAIMED", "required_receipts_crc": "VERIFIED",
         "inference_rerun": "NOT_RUN", "payload_execution": "NOT_RUN", "acceptance_change": "NONE",
         "standard_exe_installed_product": "NOT_RUN", "human_quality": "NOT_QUALIFIED",
         "physical_audio_and_NVDA": "NOT_RUN"})
     emitted = 0
     for name in RECEIPTS + LOGS:
+        if name not in contents:
+            emit("RES06_PRESERVED_SKIPPED", next(row for row in inventory if row["path"] == name))
+            continue
         content = contents[name]
         # Complete original text stays in the exact hash-verified artifact.
         # JSON receipts are printed whole; long logs expose only an explicit bounded tail.
@@ -174,6 +206,8 @@ with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         "original_run": RUN, "original_job": JOB, "artifact_id": ARTIFACT,
         "artifact_sha256": SHA256, "original_status": "success",
         "reader_status": "COMPLETE", "source_cases": 172, "native_ui_checks": 44,
+        "whole_archive_crc": "NOT_CLAIMED", "required_receipts_crc": "VERIFIED",
+        "optional_logs_skipped": [name for name in LOGS if name not in contents],
         "model_phases": 11, "inference_rerun": "NOT_RUN", "payload_execution": "NOT_RUN",
         "acceptance_change": "NONE", "standard_exe_installed_product": "NOT_RUN",
         "human_quality": "NOT_QUALIFIED", "physical_audio_and_NVDA": "NOT_RUN"})
