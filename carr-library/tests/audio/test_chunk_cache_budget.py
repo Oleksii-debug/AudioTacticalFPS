@@ -129,20 +129,30 @@ def test_corrupt_companion_remains_accounted_and_valid_replacement_can_resume(tm
     assert ChunkCache(cache.root).used == 2 * before_size
 
 
-def test_cancellation_between_companion_publications_cleans_only_new_links(tmp_path, monkeypatch):
+@pytest.mark.parametrize('stop_after', [1, 2, 3])
+def test_cancellation_between_companion_publications_cleans_only_new_links(tmp_path, monkeypatch, stop_after):
     staged = source(tmp_path / 'staging', companions=True)
     stopped = [False]
     cache = ChunkCache(tmp_path / 'cache', cancelled=lambda: stopped[0])
     publish = jobs.publish_new
 
-    def first_then_cancel(source_path, destination, **kwargs):
-        publish(source_path, destination, **kwargs)
-        stopped[0] = True
+    receipts = []
 
-    monkeypatch.setattr(jobs, 'publish_new', first_then_cancel)
+    def publish_then_cancel(source_path, destination, **kwargs):
+        ownership = publish(source_path, destination, **kwargs)
+        receipts.append(ownership)
+        if len(receipts) == stop_after:
+            stopped[0] = True
+        # The real publisher now returns its original stage and parent
+        # identities. Preserve that rollback authority through this spy.
+        return ownership
+
+    monkeypatch.setattr(jobs, 'publish_new', publish_then_cancel)
     before = contents(staged.parent)
     with pytest.raises(RenderCancelled):
         cache.seal(key(), staged, companions=('.mid', '.music.json'))
+    assert len(receipts) == stop_after
+    assert all(owner[1] and parent[1] for owner, parent in receipts)
     assert list(cache.root.iterdir()) == []
     assert cache.used == 0
     assert contents(staged.parent) == before
