@@ -230,6 +230,7 @@ class DesktopSearchPanel(PagedSearchPanel):
     def _update_edition_scope(self):
         from carr_library.ui.edition_search import edition_search_summary
         from carr_library.ui.literal_static_text import set_literal_static_text
+        from carr_library.ui.accessible_edit_name import set_accessible_edit_name
 
         selected = self._selected_edition
         self.edition_scope.ChangeValue(edition_search_summary(selected, self._caption))
@@ -239,7 +240,7 @@ class DesktopSearchPanel(PagedSearchPanel):
                                  title=selected.title or self._caption('Not specified'))
                    if selected is not None else self._caption('Search words or phrase'))
         set_literal_static_text(self.field_labels['Search words or phrase'], caption)
-        self.query.SetName(caption)
+        set_accessible_edit_name(self.query, caption)
 
     def set_selected_edition(self, edition):
         if (self.model.workspace != self.bound_workspace or

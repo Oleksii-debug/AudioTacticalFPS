@@ -339,3 +339,47 @@ def test_startup_publication_exposes_only_the_complete_private_record(probe, tmp
     probe.publish_startup(path, value)
     assert json.loads(path.read_bytes()) == value
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_actual_owned_app_launch_prefix_uses_utf8_for_redirected_diagnostics(
+        probe, tmp_path, monkeypatch):
+    """Run only the real isolated Python prefix with a harmless script.
+
+    The target script is substituted before the real owned-process launcher.
+    No NVDA or desktop application is started by this source regression.
+    """
+    from carr_library.audio import capture_process
+
+    monkeypatch.setenv('PYTHONUTF8', '0')
+    monkeypatch.setenv('LC_ALL', 'C.UTF-8')
+    diagnostic = tmp_path / 'utf8_diagnostics.py'
+    diagnostic.write_text(
+        "import sys\n"
+        "assert sys.flags.isolated == 1 and sys.flags.utf8_mode == 1\n"
+        "assert sys.stdout.encoding.lower().replace('_', '-') == 'utf-8'\n"
+        "assert sys.stderr.encoding.lower().replace('_', '-') == 'utf-8'\n"
+        "print('Синтетичний звіт NVDA — UTF-8.', flush=True)\n"
+        "print('Синтетична діагностика — UTF-8.', file=sys.stderr, flush=True)\n",
+        encoding='utf-8', newline='\n')
+    actual_start = capture_process.start_owned_process
+    exits = []
+
+    class CapturedLaunch(Exception):
+        pass
+
+    def selected_launch(command, **options):
+        script_index = command.index(str(Path(probe.__file__).resolve()))
+        child = actual_start([*command[:script_index], str(diagnostic)], **options)
+        try:
+            exits.append(child.wait(timeout=10))
+        finally:
+            capture_process.stop_owned_process(child)
+        raise CapturedLaunch
+
+    monkeypatch.setattr(capture_process, 'start_owned_process', selected_launch)
+    args = SimpleNamespace(source_commit='f' * 40, synthesizer='oneCore')
+    with pytest.raises(CapturedLaunch):
+        probe.run_language(args, tmp_path, 'uk')
+    assert exits == [0]
+    assert (tmp_path / 'uk/app-process.log').read_bytes().decode('utf-8').splitlines() == [
+        'Синтетичний звіт NVDA — UTF-8.', 'Синтетична діагностика — UTF-8.']
