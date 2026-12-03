@@ -178,6 +178,7 @@ class SubtitleDialog:
         help_text = wx.StaticText(dialog, label=t('Edit a separate timed copy. Speaker labels are manual or imported. Save the project to continue later.'))
         help_text.Wrap(850)
         layout.Add(help_text, 0, wx.EXPAND | wx.ALL, 6)
+        layout.Add(wx.StaticText(dialog, label=t('Timed subtitle cues')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
         self.cues = wx.ListBox(dialog, style=wx.LB_SINGLE, size=(-1, 150))
         self.cues.SetName(t('Timed subtitle cues'))
         layout.Add(self.cues, 1, wx.EXPAND | wx.ALL, 5)
@@ -193,6 +194,7 @@ class SubtitleDialog:
             field.SetMaxLength(65536 if key == 'text' else 2048 if key == 'speakers' else 1024 if key == 'find' else 16)
             self.fields[key] = field
             layout.Add(field, 1 if key == 'text' else 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
+        layout.Add(wx.StaticText(dialog, label=t('Subtitle editor status')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
         self.status = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 60))
         self.status.SetName(t('Subtitle editor status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 5)
@@ -354,6 +356,8 @@ class SubtitleDialog:
             self.index = selected
             if selected >= 0:
                 self._load_fields()
+            # ChangeValue does not emit EVT_TEXT; settle actions for the new cue.
+            self.controls()
         except Exception as exc:
             self.cues.SetSelection(self.index - self.page_start)
             self.report(_error_text(exc))

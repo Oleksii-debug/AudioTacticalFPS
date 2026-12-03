@@ -179,6 +179,16 @@ def test_large_cue_list_is_paged_and_selection_search_keep_global_identity(proje
     assert dialog.index == 1199 and dialog.page_start == 1000
     assert len(dialog.cues.items) == 200 and dialog.cues.GetSelection() == 199
     assert not dialog.buttons['next'].enabled
+    assert not dialog.buttons['merge'].enabled
+    dialog.cues.SetSelection(0)
+    dialog.select()
+    assert dialog.index == 1000 and dialog.fields['text'].GetValue() == 'Cue 1001'
+    assert dialog.buttons['merge'].enabled
+    dialog.cues.SetSelection(len(dialog.cues.items) - 1)
+    dialog.select()
+    assert dialog.index == 1199 and dialog.fields['text'].GetValue() == 'Cue 1200'
+    assert not dialog.buttons['merge'].enabled
+    assert dialog.controller.project['cues'][520]['text'] == 'Changed on second page.'
 
 
 def test_split_combines_pending_draft_into_one_undoable_change(project, tmp_path):
@@ -236,3 +246,36 @@ def test_merge_last_cue_is_disabled_and_selected_draft_is_preserved(project, tmp
     dialog.merge()
     assert dialog.controller.project == project and not dialog.controller.undo_stack
     assert dialog.fields['text'].GetValue() == 'Last draft.'
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_editor_build_pairs_native_cue_and_status_labels(language):
+    """Record actual construction order; native MSAA/NVDA remains separate."""
+    dialog = ui.SubtitleDialog.__new__(ui.SubtitleDialog)
+    dialog.dialog = Mock()
+    dialog.t = ui.dialog_translator(SimpleNamespace(ui_language=language), ui._UK)
+    dialog.fields, dialog.buttons = {}, {}
+    children = []
+
+    def make(kind, *args, **kwargs):
+        control = Mock()
+        control.kind, control.label = kind, kwargs.get('label', '')
+        control.SetName.side_effect = lambda value: setattr(control, 'native_name', value)
+        if args and args[0] is dialog.dialog:
+            children.append(control)
+        return control
+
+    flags = ('VERTICAL HORIZONTAL EXPAND ALL LEFT RIGHT TOP BOTTOM LB_SINGLE '
+             'TE_MULTILINE TE_READONLY ID_CLOSE ID_ANY').split()
+    dialog.wx = SimpleNamespace(**{name: 0 for name in flags})
+    for name in ('BoxSizer', 'WrapSizer', 'StaticText', 'ListBox', 'TextCtrl', 'Button'):
+        setattr(dialog.wx, name, lambda *args, kind=name, **kwargs: make(kind, *args, **kwargs))
+    dialog._build()
+    for control, label in ((dialog.cues, 'Timed subtitle cues'),
+                           (dialog.status, 'Subtitle editor status')):
+        index = children.index(control)
+        assert index > 0
+        caption = children[index - 1]
+        assert caption.kind == 'StaticText'
+        assert caption.label == control.native_name == dialog.t(label)
