@@ -1,0 +1,165 @@
+{
+  "same_model_completed": {
+    "run": 47093418814,
+    "source": "9a3829501a6dfa1d56daaabd8598fb49fe120f52",
+    "observations": 78,
+    "paired_cases": 26,
+    "meaning_results": {
+      "A-original": {
+        "meaning_pass": 10,
+        "meaning_fail": 16,
+        "target_language_pass": 8,
+        "target_language_fail": 15,
+        "target_language_review": 3
+      },
+      "B-upstream-numeric-preset": {
+        "meaning_pass": 12,
+        "meaning_fail": 14,
+        "target_language_pass": 8,
+        "target_language_fail": 13,
+        "target_language_review": 5
+      },
+      "C-target-language-instruction": {
+        "meaning_pass": 7,
+        "meaning_fail": 19,
+        "target_language_pass": 9,
+        "target_language_fail": 13,
+        "target_language_review": 4
+      }
+    },
+    "quality": "NOT_QUALIFIED",
+    "durable_proof": "6582aaef2f42e33b983cd4d74bec135bce765fb1"
+  },
+  "new_candidate": {
+    "repo": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+    "revision": "2b6a96d780143b4e8e3b970394e39e3774551f29",
+    "weights": [
+      {
+        "name": "qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf",
+        "bytes": 3991999872,
+        "sha256": "a09ea5e7b1eafb1b30b241726c3cc3c905c96f14ad41e246ffa5f44e53904f68",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF/resolve/2b6a96d780143b4e8e3b970394e39e3774551f29/qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf"
+      },
+      {
+        "name": "qwen2.5-14b-instruct-q4_k_m-00002-of-00003.gguf",
+        "bytes": 3989373504,
+        "sha256": "21b9457d079680d284e90ef69607c4b2d8ef64a09d4729cb7b5e1357bdba41ae",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF/resolve/2b6a96d780143b4e8e3b970394e39e3774551f29/qwen2.5-14b-instruct-q4_k_m-00002-of-00003.gguf"
+      },
+      {
+        "name": "qwen2.5-14b-instruct-q4_k_m-00003-of-00003.gguf",
+        "bytes": 1006737120,
+        "sha256": "c8d37006760a387a35216e070e6664d7da927f10be8eb870fef2e3d4833d9976",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF/resolve/2b6a96d780143b4e8e3b970394e39e3774551f29/qwen2.5-14b-instruct-q4_k_m-00003-of-00003.gguf"
+      }
+    ],
+    "total_bytes": 8988110496,
+    "kv_cache_f16_bytes": 805306368,
+    "architecture": {
+      "model_type": "qwen2",
+      "hidden_size": 5120,
+      "num_hidden_layers": 48,
+      "num_attention_heads": 40,
+      "num_key_value_heads": 8
+    },
+    "scope": "Primary metadata only; model downloads/inference NOT_RUN.",
+    "alias": "qwen2.5-14b-instruct-q4_k_m"
+  },
+  "audit": {
+    "source_adapter": "9a3829501a6dfa1d56daaabd8598fb49fe120f52:carr-library/src/carr_library/assistant/translation_qwen.py",
+    "observed_conclusions": [
+      "The no-tools ChatML prompt agrees with the official Qwen2.5 tokenizer template.",
+      "Native b6000 /completion tokenizes the already rendered prompt directly; it is not the separate chat-completions facade.",
+      "All 78 observed responses preserved the exact full prompt and complete EOS/nontruncation contract.",
+      "The JSON schema permits a nonempty arbitrary Unicode translation string and does not contain lexical replacements.",
+      "No demonstrated source/template corruption explains the observed errors.",
+      "Format conditioning and model capacity are hypotheses; this review does not experimentally isolate them."
+    ],
+    "primary_sources": [
+      "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/acbd96531cda22292a3ceaa67e984955d3965282/tokenizer_config.json",
+      "https://github.com/ggml-org/llama.cpp/blob/4762ad7316dcdec20016ab5985fb46a27902204d/tools/server/server.cpp",
+      "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct/blob/76ca6ba7b68f0cc64f2e888467ab9c0ba671f4e3/config.json",
+      "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF/commit/2b6a96d780143b4e8e3b970394e39e3774551f29",
+      "https://docs.github.com/en/actions/reference/runners/github-hosted-runners"
+    ],
+    "adapter_sha256": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce"
+  },
+  "schema": "resonance.qwen-next-model-technical-plan/1",
+  "status": "PROPOSED_NOT_EXECUTED",
+  "runtime": {
+    "tag": "b6000",
+    "source_revision": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "same_prior_linux_runtime": true,
+    "compatibility": "Architecture is qwen2 as in the previously executed 7B runtime. Actual 14B loading/tokenizer/metadata behavior still requires execution.",
+    "flags": [
+      "--ctx-size",
+      "4096",
+      "--parallel",
+      "1",
+      "--threads",
+      "2",
+      "--threads-batch",
+      "2",
+      "--n-gpu-layers",
+      "0",
+      "--chat-template",
+      "chatml",
+      "--no-webui",
+      "--override-tensor",
+      ".*=CPU",
+      "--batch-size",
+      "128",
+      "--ubatch-size",
+      "64",
+      "--no-warmup",
+      "--no-context-shift"
+    ],
+    "mmap": "Existing default retained; do not add --no-mmap.",
+    "child_library_path": "Exact selected binary parent only, preserving the original reviewed owner."
+  },
+  "resources": {
+    "weights_bytes": 8988110496,
+    "kv_estimate_formula": "48 layers * 2 (K,V) * 8 KV heads * (5120/40) head width * 4096 context * 2 bytes f16",
+    "kv_estimate_bytes": 805306368,
+    "additional_runtime_estimate_bytes": 2147483648,
+    "estimated_resident_working_budget_gib": "Approximately 11-12; an estimate, not a measured 14B result.",
+    "host": "Public ubuntu-24.04 GitHub runner; documented 16 GiB class. Read actual resources before acquisition and again before launch.",
+    "minimum_mem_available_bytes": 12884901888,
+    "minimum_disk_available_bytes": 12884901888,
+    "server_address_space_cap_bytes": 15032385536,
+    "controller_memory_cap_bytes": 536870912,
+    "cpu_affinity_count": 2,
+    "no_parallel_model_process": true,
+    "no_second_weight_cache": true
+  },
+  "experiment": {
+    "source_commit": "9a3829501a6dfa1d56daaabd8598fb49fe120f52",
+    "original_pairs_commit": "33c37e5f616f68550333f452ea51e7f672fa4af9",
+    "original_pairs_path": "carr-library/docs/acceptance/qwen-ef1539-actual64-20261203/public-pairs.jsonl",
+    "original_pairs_sha256": "5cd0962f763092ceeb46ac569a17878abe9f28fdd03ced688c313ee63d32f06c",
+    "case_count": 64,
+    "directions": {
+      "en-uk": 32,
+      "uk-en": 32
+    },
+    "change": "Model weights/declared identity only; retain the original A prompt, source framing, greedy generation, schema, splitter and preservation contract.",
+    "server_start_seconds": 180,
+    "request_seconds": 120,
+    "inference_total_seconds": 1800,
+    "job_total_minutes": 60,
+    "source_first": "Source preflight, exact model alias and expected 14B model metadata must be checked before any generation.",
+    "response_contract": "Exact model alias and prompt; native complete EOS; no context/output truncation; original token/output limits and identifier retention; no retry, post-edit or dictionary repair.",
+    "retention": "All 64 source/output pairs, full request/native response receipts, refusals, model/runtime hashes before/after, actual memory/time and settled owned-process evidence.",
+    "initial_status_after_runtime": "NOT_QUALITY_REVIEWED"
+  },
+  "boundaries": {
+    "downloads": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "implementation": "NOT_STARTED",
+    "workflow_trigger": "NONE",
+    "product_changes": "NONE",
+    "claim_of_better_ukrainian_quality": "NONE",
+    "professional_or_human_quality_review": "NOT_RUN",
+    "condition_for_later_product_support": "Separate complete row-level review of unchanged 64 cases. If suitable, add an explicit distinct typed model profile and fingerprint, then requalify actual TranslationService, setup/start and installed Windows flow; no reuse of 7B alias or evidence."
+  }
+}
