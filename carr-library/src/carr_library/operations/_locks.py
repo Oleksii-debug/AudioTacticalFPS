@@ -9,7 +9,7 @@ import threading
 import weakref
 
 from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
-from ..audio.jobs import checked_directory, _close_stage_resource
+from ..audio.jobs import checked_directory, _close_stage_resource, _windows_descriptor
 from ..audio.paths import filename_component
 from ._state import local_path, regular
 from .models import ResourceStateError
@@ -90,13 +90,19 @@ def _unheld_path(value, *, require_empty=False):
 class _NonTruncatingUnixFileLock(UnixFileLock):
     """Keep the pinned FileLock context/release protocol, but never truncate on open."""
 
+    _existing_only = False
+
     def _acquire(self):
         import fcntl
 
-        flags = os.O_RDWR | os.O_CREAT | os.O_NONBLOCK | os.O_NOFOLLOW
+        flags = os.O_RDWR | os.O_NONBLOCK | os.O_NOFOLLOW
+        if not self._existing_only:
+            flags |= os.O_CREAT
         try:
             fd = os.open(self.lock_file, flags, 0o600)
         except FileNotFoundError:
+            if self._existing_only:
+                raise
             if Path(self.lock_file).parent.is_dir():
                 return  # A concurrent native release may have removed the leaf.
             raise
@@ -123,14 +129,56 @@ class _NonTruncatingUnixFileLock(UnixFileLock):
             retained = True
 
 
+class _ExistingUnixFileLock(_NonTruncatingUnixFileLock):
+    """Probe an existing legacy inode without recreating a missing lock."""
+
+    _existing_only = True
+
+
+class _ExistingWindowsFileLock(WindowsFileLock):
+    """Use the pinned native byte-range lock on an OPEN_EXISTING handle."""
+
+    def _acquire(self):
+        import msvcrt
+
+        try:
+            # The shared helper opens the leaf without following reparse
+            # points. Do not grant delete sharing or create a missing leaf.
+            fd = _windows_descriptor(Path(self.lock_file), 0xC0000000, share=0x3)
+        except OSError as exc:
+            if exc.errno == errno.EACCES:
+                return
+            raise
+        retained = False
+        with _close_stage_resource(fd, label='Existing native lock descriptor',
+                                   close=lambda item: None if retained else os.close(item)):
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or info.st_size != 0 or getattr(info, 'st_file_attributes', 0) & 0x400):
+                raise ResourceStateError('A resource lock must be an empty, unaliased regular file.')
+            try:
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            except OSError as exc:
+                if exc.errno == errno.EACCES:
+                    return
+                raise
+            self._context.lock_file_fd = fd
+            retained = True
+
+
 class NativeLock:
-    def __init__(self, path, *, retain_path=False):
+    def __init__(self, path, *, retain_path=False, existing_only=False):
         expected = WindowsFileLock if sys.platform == 'win32' else UnixFileLock
         if version('filelock') != '3.29.0' or FileLock is not expected:
             raise ResourceStateError('The reviewed native file locking backend is unavailable.')
+        if existing_only and not retain_path:
+            raise ValueError('An existing-only native probe must retain its path.')
         self.path = _unheld_path(path)
         self._retain_path = retain_path
-        self.expected = expected if sys.platform == 'win32' else _NonTruncatingUnixFileLock
+        if existing_only:
+            self.expected = _ExistingWindowsFileLock if sys.platform == 'win32' else _ExistingUnixFileLock
+        else:
+            self.expected = expected if sys.platform == 'win32' else _NonTruncatingUnixFileLock
         self.pid = os.getpid()
         with _GUARD:
             self.lock = self.expected(self.path, mode=0o600, thread_local=False)
