@@ -54,6 +54,8 @@ class Modal:
         return str(self.path)
     def GetSelections(self):
         return self.selections
+    def SetYesNoLabels(self, yes, no):
+        self.yes_no_labels = yes, no
     def Destroy(self):
         pass
 
