@@ -100,7 +100,12 @@ def test_real_child_cannot_invalidate_budget_or_digest(prepared, monkeypatch, ph
             assert len(attempts) == 1
             assert attempts[0]['outcome'] == 'blocked'
             assert attempts[0]['errno'] == 13
-            assert attempts[0]['winerror'] in ((5, 32) if mutation == 'replace' else (32,))
+            if mutation == 'replace':
+                assert attempts[0]['winerror'] in (5, 32)
+            else:
+                # Path.open uses the Windows CRT and exposes errno without a
+                # Win32 error code; os.replace above reports the native code.
+                assert attempts[0]['winerror'] is None
             assert path.read_bytes() == b'1234'
         else:
             with pytest.raises(RuntimeError, match='changed'):

@@ -58,6 +58,48 @@ def write(path, value):
         stream.write("\n")
 
 
+def print_phase_log_tails(evidence):
+    """Expose bounded original child diagnostics without changing the verdict."""
+    maximum = 64 * 1024
+
+    def stamp(value):
+        return (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+
+    for name in ("setup.log", "generation.log"):
+        path = evidence / name
+        try:
+            try:
+                before = path.lstat()
+            except FileNotFoundError:
+                continue
+            require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                    and not getattr(before, "st_file_attributes", 0) & 0x400,
+                    "The owned phase log is not an independent ordinary file.")
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            with os.fdopen(fd, "rb") as stream:
+                require(stamp(os.fstat(stream.fileno())) == stamp(before),
+                        "The phase log changed while opening.")
+                stream.seek(max(0, before.st_size - maximum))
+                value = stream.read(maximum + 1)
+                require(len(value) == min(before.st_size, maximum)
+                        and stamp(os.fstat(stream.fileno())) == stamp(before)
+                        and stamp(path.lstat()) == stamp(before),
+                        "The phase log changed during its bounded read.")
+            print(json.dumps({"native_phase_log": {
+                "name": name, "original_bytes": before.st_size,
+                "displayed_bytes": len(value),
+                "scope": "FULL" if before.st_size <= maximum else "TAIL_ONLY",
+                "displayed_sha256": hashlib.sha256(value).hexdigest(),
+                "text_encoding": "UTF-8; invalid bytes displayed with backslash escapes",
+                "text": value.decode("utf-8", errors="backslashreplace")}},
+                ensure_ascii=False, sort_keys=True), flush=True)
+        except Exception as error:
+            # Diagnostic failure never replaces the original failed verdict.
+            print(json.dumps({"native_phase_log_unavailable": {
+                "name": name, "error": type(error).__name__ + ": " + str(error)}},
+                ensure_ascii=False, sort_keys=True), flush=True)
+
+
 def host_powershell():
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.GetSystemDirectoryW.argtypes = (wintypes.LPWSTR, wintypes.UINT)
@@ -359,6 +401,8 @@ def qualify(args):
                 report.update(status="FAIL", native_cleanup_error=type(error).__name__ + ": " + str(error))
         report["seconds"] = time.monotonic() - started
         write(args.evidence / "qualification.json", report)
+        if report["status"] == "FAIL":
+            print_phase_log_tails(args.evidence)
         print(json.dumps(report, ensure_ascii=False, sort_keys=True, allow_nan=False), flush=True)
     return 0 if report["status"] == "PASS" else 1
 

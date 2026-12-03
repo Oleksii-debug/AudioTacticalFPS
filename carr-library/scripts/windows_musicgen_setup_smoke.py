@@ -13,6 +13,7 @@ from array import array
 import ctypes
 from ctypes import wintypes
 from dataclasses import asdict
+import faulthandler
 import hashlib
 import importlib.metadata
 import importlib.util
@@ -85,6 +86,72 @@ def admit_native_runtime(bundle, report):
         raise
 
 
+def trace_native_ui(event, **values):
+    """Flush owned acceptance progress before a native call can block."""
+    print("RES05_NATIVE_UI_TRACE " + json.dumps({
+        "event": event, "monotonic_seconds": round(time.monotonic(), 3),
+        "thread": threading.current_thread().name, **values},
+        ensure_ascii=False, sort_keys=True), flush=True)
+
+
+class CleanupOwnedModals:
+    """Unwind one owned modal only after the inner ShowModal has returned."""
+    def __init__(self, wx, frame, finish, failed):
+        self.wx, self.frame, self.finish, self.failed = wx, frame, finish, failed
+        self.pending, self.finished = None, False
+
+    def modals(self):
+        found = []
+        for order, window in enumerate(self.wx.GetTopLevelWindows()):
+            if not isinstance(window, self.wx.Dialog):
+                continue
+            try:
+                if window.IsBeingDeleted() or not window.IsModal():
+                    continue
+                parent, depth = window.GetParent(), 1
+                while parent is not None and parent is not self.frame:
+                    parent, depth = parent.GetParent(), depth + 1
+                if parent is self.frame:
+                    found.append((depth, order, window))
+            except RuntimeError:
+                # A native window already destroyed by its own show() finally.
+                continue
+        return found
+
+    def request(self):
+        if self.finished or self.pending is not None:
+            return
+        try:
+            modals = self.modals()
+            if not modals:
+                self.finished = True
+                trace_native_ui("cleanup-main-frame")
+                self.finish()
+                return
+            depth, _order, window = max(modals, key=lambda row: row[:2])
+            self.pending = window
+
+            def destroyed(event):
+                if event.GetWindow() is window:
+                    # Product show() destroys the dialog only after ShowModal
+                    # returns. Never close its suspended parent before then.
+                    self.pending = None
+                    trace_native_ui("cleanup-modal-destroyed", depth=depth)
+                    self.wx.CallAfter(self.request)
+                event.Skip()
+
+            window.Bind(self.wx.EVT_WINDOW_DESTROY, destroyed)
+            trace_native_ui("cleanup-modal-close-requested", depth=depth, title=window.GetTitle())
+            accepted = window.Close()
+            trace_native_ui("cleanup-modal-close-returned", depth=depth, accepted=bool(accepted))
+            # A busy dialog may veto Close until its actual worker settles.
+            # Its existing lifecycle then destroys it and schedules the parent.
+        except BaseException:
+            failure = traceback.format_exc()
+            self.failed(failure)
+            trace_native_ui("cleanup-error", traceback=failure)
+
+
 class NativeControls:
     """All automation objects remain on one non-UI MTA thread."""
     def __init__(self, stop, actions):
@@ -109,6 +176,19 @@ class NativeControls:
         self.user.GetWindowThreadProcessId.restype = wintypes.DWORD
         self.user.SetForegroundWindow.argtypes = (wintypes.HWND,)
         self.user.SetForegroundWindow.restype = wintypes.BOOL
+        self._window_callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        self.user.EnumWindows.argtypes = (self._window_callback, wintypes.LPARAM)
+        self.user.EnumWindows.restype = wintypes.BOOL
+        self.user.IsWindowVisible.argtypes = (wintypes.HWND,)
+        self.user.IsWindowVisible.restype = wintypes.BOOL
+        self.user.IsWindowEnabled.argtypes = (wintypes.HWND,)
+        self.user.IsWindowEnabled.restype = wintypes.BOOL
+        self.user.GetWindowTextLengthW.argtypes = (wintypes.HWND,)
+        self.user.GetWindowTextLengthW.restype = ctypes.c_int
+        self.user.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+        self.user.GetWindowTextW.restype = ctypes.c_int
+        self.user.GetWindow.argtypes = (wintypes.HWND, wintypes.UINT)
+        self.user.GetWindow.restype = wintypes.HWND
 
     def close(self):
         self.api = self.desktop = None
@@ -135,13 +215,74 @@ class NativeControls:
             self.stop.wait(.1)
         raise InterruptedError("The native acceptance was stopped.")
 
+    def visible_windows(self):
+        # UIA may reparent owned modal windows beneath another window.
+        # Enumerate HWNDs, then use UIA only for the exact owned native target.
+        rows, failures, visited = [], [], 0
+
+        @self._window_callback
+        def visit(handle, _parameter):
+            nonlocal visited
+            try:
+                visited += 1
+                require(visited <= 2048, "The bounded native window enumeration overflowed.")
+                pid = wintypes.DWORD()
+                if (not self.user.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+                        or pid.value != os.getpid() or not self.user.IsWindowVisible(handle)):
+                    return True
+                require(len(rows) < 64, "The owned visible window inventory overflowed.")
+                length = self.user.GetWindowTextLengthW(handle)
+                require(0 <= length <= 512, "An owned native window title exceeds its allowance.")
+                caption = ctypes.create_unicode_buffer(513)
+                copied = self.user.GetWindowTextW(handle, caption, len(caption))
+                require(0 <= copied <= 512, "The owned native window title could not be read.")
+                rows.append({"window": int(handle), "process_id": pid.value,
+                             "title": caption.value, "enabled": bool(self.user.IsWindowEnabled(handle)),
+                             "owner_window": int(self.user.GetWindow(handle, 4) or 0)})
+                return True
+            except BaseException as error:
+                failures.append(error)
+                return False
+
+        completed = self.user.EnumWindows(visit, 0)
+        if failures:
+            raise failures[0]
+        require(completed, "Native window enumeration failed.")
+        return rows
+
     def window(self, title):
+        observed = []
+
         def find():
-            rows = [row for row in self.all(self.desktop, self.types.TreeScope_Children, self.owner)
-                    if row.CurrentName == title and not row.CurrentIsOffscreen]
+            nonlocal observed
+            observed = self.visible_windows()
+            rows = [row for row in observed if row["title"] == title]
             require(len(rows) <= 1, "Ambiguous owned native window: " + title)
-            return self.owned(rows[0]) if rows else None
-        return self.until(find, title)
+            if not rows:
+                return None
+            target = rows[0]
+            if not self.user.IsWindowEnabled(target["window"]):
+                return None
+            element = self.owned(self.api.ElementFromHandle(target["window"]))
+            require(element.CurrentNativeWindowHandle == target["window"]
+                    and element.CurrentName == title
+                    and self.user.IsWindowVisible(target["window"]),
+                    "The native window and UIA target identities differ.")
+            if not element.CurrentIsEnabled:
+                return None
+            self.actions.append({"action": "native-window", "title": title,
+                                 "window": target["window"], "owner_window": target["owner_window"],
+                                 "process_id": target["process_id"]})
+            return element
+
+        try:
+            return self.until(find, title)
+        except BaseException as error:
+            print(json.dumps({"native_window_lookup_failure": {
+                "requested_title": title, "last_complete_owned_visible_windows": observed,
+                "error": type(error).__name__ + ": " + str(error)}},
+                ensure_ascii=False), flush=True)
+            raise
 
     def controls(self, window, kind, names=None):
         self.owned(window)
@@ -164,6 +305,7 @@ class NativeControls:
             getattr(self.types, "IUIAutomation" + name + "Pattern"))
 
     def value(self, element, value):
+        trace_native_ui("native-value-begin", value=value)
         require(element.CurrentIsEnabled, "The native text control is disabled.")
         pattern = self.pattern(element, "Value")
         require(not pattern.CurrentIsReadOnly, "The native text control is read-only.")
@@ -171,8 +313,10 @@ class NativeControls:
         require(pattern.CurrentValue == value, "The native text field did not retain its entered value.")
         self.actions.append({"action": "native-value", "name": element.CurrentName, "value": value,
                              "process_id": element.CurrentProcessId})
+        trace_native_ui("native-value-complete", action=self.actions[-1])
 
     def button(self, window, names):
+        trace_native_ui("native-button-begin", requested_names=list(names))
         def caption(value):
             # Owned native button captions may expose the displayed mnemonic;
             # user profile names are never normalized by this routine.
@@ -182,8 +326,10 @@ class NativeControls:
         require(len(rows) == 1, "Expected one owned native button for " + repr(names))
         control = self.owned(rows[0])
         require(control.CurrentIsEnabled, "The native button is disabled.")
+        trace_native_ui("native-button-focus-begin")
         self.user.SetForegroundWindow(window.CurrentNativeWindowHandle)
         control.SetFocus()
+        trace_native_ui("native-button-focus-returned")
         require(control.CurrentHasKeyboardFocus, "The native button did not receive keyboard focus.")
         handle, pid = self.user.GetForegroundWindow(), wintypes.DWORD()
         require(handle and self.user.GetWindowThreadProcessId(handle, ctypes.byref(pid))
@@ -205,14 +351,19 @@ class NativeControls:
         require(ctypes.sizeof(Input) == 40, "This probe requires native Windows x64 INPUT layout.")
         self.user.SendInput.argtypes = (wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int)
         self.user.SendInput.restype = wintypes.UINT
+        captured_name = control.CurrentName
         events = (Input * 2)(Input(1, Payload(keyboard=Keyboard(0x20, 0, 0, 0, 0))),
                              Input(1, Payload(keyboard=Keyboard(0x20, 0, 2, 0, 0))))
+        trace_native_ui("native-button-input-begin")
         require(self.user.SendInput(2, events, ctypes.sizeof(Input)) == 2,
                 "Native button activation did not enqueue both keyboard events.")
-        self.actions.append({"action": "native-space-button", "name": control.CurrentName,
+        trace_native_ui("native-button-input-enqueued")
+        self.actions.append({"action": "native-space-button", "name": captured_name,
                              "process_id": pid.value, "window": int(handle)})
+        trace_native_ui("native-button-complete", action=self.actions[-1])
 
     def choose(self, title, item, ok):
+        trace_native_ui("native-choice-begin", title=title, item=item)
         window = self.window(title)
         control = self.one(window, self.types.UIA_ListItemControlTypeId, (item,), "literal choice item")
         pattern = self.pattern(control, "SelectionItem")
@@ -220,8 +371,10 @@ class NativeControls:
         require(pattern.CurrentIsSelected, "The actual native choice did not become selected.")
         self.actions.append({"action": "native-selection", "dialog": title, "literal_item": control.CurrentName})
         self.button(window, (ok,))
+        trace_native_ui("native-choice-enqueued", title=title)
 
     def picker(self, title, path, *, folder=False, save=False):
+        trace_native_ui("native-picker-begin", title=title, folder=folder, save=save)
         window = self.window(title)
         # Stock qualification runners use the ordinary English Windows shell;
         # product captions are independently selected Ukrainian strings.
@@ -229,6 +382,7 @@ class NativeControls:
         field = self.one(window, self.types.UIA_EditControlTypeId, names, "native Windows path field")
         self.value(field, str(path))
         self.button(window, ("Select Folder", "Select folder") if folder else (("Save",) if save else ("Open",)))
+        trace_native_ui("native-picker-accept-enqueued", title=title)
 
 
 def owned_origins(report):
@@ -360,18 +514,33 @@ def run_ui(args, report):
                                      "worker_sha256": hashlib.sha256(music._MUSICGEN_WORKER.encode()).hexdigest()})
     sys.addaudithook(audit)
 
+    def close_main_frame():
+        if frame and not frame.IsBeingDeleted():
+            frame.Close()
+
+    cleanup = CleanupOwnedModals(wx, frame, close_main_frame, errors.append)
+    cleanup_fallback_scheduled = False
+
+    def cleanup_fallback():
+        if cleanup.pending is not None or cleanup.modals():
+            trace_native_ui("cleanup-fallback-awaits-owned-modal")
+            return
+        trace_native_ui("cleanup-fallback-exit-main-loop")
+        app.ExitMainLoop()
+
     def close_frame():
+        nonlocal cleanup_fallback_scheduled
+        trace_native_ui("close-frame-requested", failure=bool(errors))
         if errors:
             frame.cancel_event.set()
             if "studio" in objects:
                 objects["studio"].cancel()
-            for window in wx.GetTopLevelWindows():
-                if isinstance(window, wx.Dialog) and window.IsModal():
-                    window.Close()
-        if frame and not frame.IsBeingDeleted():
-            frame.Close()
-        if errors:
-            wx.CallLater(10000, app.ExitMainLoop)
+            cleanup.request()
+            if not cleanup_fallback_scheduled:
+                cleanup_fallback_scheduled = True
+                wx.CallLater(10000, cleanup_fallback)
+        else:
+            close_main_frame()
 
     def dispatch(function):
         wx.CallAfter(function)
@@ -379,15 +548,20 @@ def run_ui(args, report):
     def observe():
         controls = None
         try:
+            trace_native_ui("observer-begin", phase=args.phase)
             controls = NativeControls(stop, report["native_actions"])
+            trace_native_ui("observer-uia-ready")
             if args.phase == "setup":
                 require(not store.snapshot().profiles, "Setup acceptance requires a fresh private registry.")
                 model_parent.mkdir()
                 output_parent.mkdir()
+                trace_native_ui("open-engine-settings-requested")
                 dispatch(frame.engine_settings_actions)
                 engines = controls.window(en("Local engine profiles"))
+                trace_native_ui("engine-settings-observed")
                 controls.button(engines, (accessible_caption(en("Install &MusicGen...")).replace("...", ""),))
                 setup_window = controls.window(mt("Install MusicGen"))
+                trace_native_ui("musicgen-setup-observed")
                 edits = [row for row in controls.controls(setup_window, controls.types.UIA_EditControlTypeId)
                          if not controls.pattern(row, "Value").CurrentIsReadOnly]
                 require(len(edits) == 1, "The actual setup must have exactly one editable profile name.")
@@ -396,10 +570,12 @@ def run_ui(args, report):
                 controls.picker(mt("Choose the reviewed MusicGen runtime ZIP"), args.archive)
                 controls.picker(mt("Choose the parent folder for a new MusicGen installation"), model_parent, folder=True)
                 consent = controls.window(mt("Approve local MusicGen setup"))
+                trace_native_ui("setup-approval-observed")
                 words = [row.CurrentName for row in controls.controls(consent, controls.types.UIA_TextControlTypeId)]
                 require(any("CC-BY-NC-4.0" in value and PROFILE_NAME in value for value in words),
                         "The actual personal-use approval did not display the selected profile and license.")
                 controls.button(consent, ("Yes",))
+                trace_native_ui("setup-approval-enqueued")
                 def registered():
                     require(not audit_errors, "\n".join(audit_errors))
                     values = store.snapshot().profiles
@@ -414,7 +590,9 @@ def run_ui(args, report):
                         initial = mt("No files are changed until you approve the selected ZIP and model downloads.")
                         require(status == initial, "The actual setup settled without a profile: " + status)
                     return None
+                trace_native_ui("awaiting-completed-registry-profile")
                 profile = controls.until(registered, "actual completed MusicGen profile", timeout=2200)
+                trace_native_ui("completed-registry-profile-observed", profile_id=profile.id)
                 require(profile.name == PROFILE_NAME and profile.engine == "musicgen" and profile.enabled,
                         "The actual setup registered a different profile.")
                 root = Path(profile.manifest_path).parent
@@ -433,6 +611,8 @@ def run_ui(args, report):
                 controls.button(setup_window, (accessible_caption(mt("C&lose")),))
                 engines = controls.window(en("Local engine profiles"))
                 controls.button(engines, (accessible_caption(en("&Close")),))
+                controls.until(lambda: not any(row["title"] == en("Local engine profiles")
+                    for row in controls.visible_windows()) or None, "closed actual engine settings")
                 report["setup"] = "PASS"
                 report["setup_executable_launches"] = 0
             else:
@@ -505,19 +685,26 @@ def run_ui(args, report):
                 report["worker_launches"] = worker_calls
                 report["generation"] = "PASS"
                 controls.button(studio_window, (st("Close Audio Studio"),))
+                controls.until(lambda: not any(row["title"] == st("Audio Studio — Local only")
+                    for row in controls.visible_windows()) or None, "closed actual Audio Studio")
             report["ui_path"] = "PASS"
+            trace_native_ui("observer-complete", phase=args.phase)
         except BaseException:
+            trace_native_ui("observer-failed", phase=args.phase)
             errors.append(traceback.format_exc())
             print(json.dumps({"native_ui_error": errors[-1]}, ensure_ascii=False), flush=True)
         finally:
+            trace_native_ui("observer-uia-close-begin")
             if controls is not None:
                 controls.close()
+            trace_native_ui("observer-frame-close-queued")
             dispatch(close_frame)
 
     watcher = threading.Thread(target=observe, name="musicgen-native-uia", daemon=True)
     watcher.start()
     def deadline():
         if time.monotonic() >= phase_deadline:
+            trace_native_ui("phase-deadline-reached", phase=args.phase)
             errors.append("The owned native acceptance exceeded its phase deadline.")
             stop.set()
             if "studio" in objects:
@@ -528,10 +715,14 @@ def run_ui(args, report):
         wx.CallLater(500, deadline)
     wx.CallLater(500, deadline)
     try:
+        trace_native_ui("main-loop-begin", phase=args.phase)
         app.MainLoop()
+        trace_native_ui("main-loop-returned", phase=args.phase)
     finally:
         stop.set()
+        trace_native_ui("observer-join-begin")
         watcher.join(timeout=10)
+        trace_native_ui("observer-join-returned", alive=watcher.is_alive())
     require(not watcher.is_alive(), "The owned native observer did not settle.")
     require(not errors, "\n".join(errors))
     require(report.get("ui_path") == "PASS", "The actual UI sequence did not complete.")
@@ -563,7 +754,13 @@ def main():
               "physical_keyboard": "NOT_RUN", "nvda": "NOT_RUN", "listening": "NOT_RUN",
               "multi_hour_neural_generation": "NOT_RUN", "native_egress_measurement": "NOT_MEASURED"}
     native_handle = None
+    traceback_watchdog_started = False
     try:
+        # The parent owns this stderr log and the existing hard process deadline.
+        # At most 20 periodic dumps fit inside the 2460-second setup allowance.
+        faulthandler.dump_traceback_later(120, repeat=True, file=sys.stderr)
+        traceback_watchdog_started = True
+        trace_native_ui("probe-begin", phase=args.phase)
         require(sys.platform == "win32" and sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
                 "Use native Windows installed Python with -I -B -X utf8.")
         require(os.environ.get("GITHUB_SHA") == args.source_commit,
@@ -603,12 +800,16 @@ def main():
     except BaseException as error:
         report.update(status="FAIL", error=type(error).__name__ + ": " + str(error), traceback=traceback.format_exc())
     finally:
+        if traceback_watchdog_started:
+            faulthandler.cancel_dump_traceback_later()
+            trace_native_ui("traceback-watchdog-cancelled")
         if native_handle is not None:
             try:
                 native_handle.close()
                 report["private_native_handle_closed"] = True
             except BaseException as error:
                 report.update(status="FAIL", native_cleanup_error=type(error).__name__ + ": " + str(error))
+    trace_native_ui("probe-finish", phase=args.phase, status=report["status"])
     write(args.report, report)
     print(json.dumps(report, ensure_ascii=False, allow_nan=False), flush=True)
     return 0 if report["status"] == "PASS" else 1
