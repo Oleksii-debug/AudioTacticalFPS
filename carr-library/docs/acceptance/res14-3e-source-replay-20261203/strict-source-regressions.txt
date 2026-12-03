@@ -1,0 +1,298 @@
+RUN: required suite: tests/audio/test_res03_completion_receipt.py
+RUN: required suite: tests/audio/test_res03_export_receipt_identity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cf45c4b417be/qualification-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-e28fef40c29c-current-source-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_res03_completion_receipt.py::test_missing_required[master.wav] PASSED [  4%]
+tests/audio/test_res03_completion_receipt.py::test_missing_required[timeline.json] PASSED [  9%]
+tests/audio/test_res03_completion_receipt.py::test_missing_required[chapters.ffmeta] PASSED [ 14%]
+tests/audio/test_res03_completion_receipt.py::test_missing_required[chapter-000001.wav] PASSED [ 19%]
+tests/audio/test_res03_completion_receipt.py::test_missing_required[chapter-000002.wav] PASSED [ 23%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[schema_version-True] PASSED [ 28%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[output_name-master.wav] PASSED [ 33%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[frames-True] PASSED [ 38%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[duration_seconds-None] PASSED [ 42%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[duration_seconds-True] PASSED [ 47%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[duration_seconds-2] PASSED [ 52%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[sample_rate-16000] PASSED [ 57%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[stem_names-value7] PASSED [ 61%]
+tests/audio/test_res03_completion_receipt.py::test_invalid_field[stem_names-value8] PASSED [ 66%]
+tests/audio/test_res03_completion_receipt.py::test_top_level_list PASSED [ 71%]
+tests/audio/test_res03_completion_receipt.py::test_bool_size PASSED      [ 76%]
+tests/audio/test_res03_completion_receipt.py::test_valid PASSED          [ 80%]
+tests/audio/test_res03_completion_receipt.py::test_cancel PASSED         [ 85%]
+tests/audio/test_res03_completion_receipt.py::test_corrupt PASSED        [ 90%]
+tests/audio/test_res03_completion_receipt.py::test_valid_wav_no_stems PASSED [ 95%]
+tests/audio/test_res03_completion_receipt.py::test_valid_silent_stem_enabled PASSED [100%]
+
+- generated xml file: /tmp/resonance-e28fef40c29c-review-3e191-tests/carr-ci-e8w9ys1q/junit.xml -
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_res03_completion_receipt.py::test_valid
+0.00s call     tests/audio/test_res03_completion_receipt.py::test_valid_silent_stem_enabled
+0.00s call     tests/audio/test_res03_completion_receipt.py::test_valid_wav_no_stems
+0.00s setup    tests/audio/test_res03_completion_receipt.py::test_missing_required[master.wav]
+0.00s setup    tests/audio/test_res03_completion_receipt.py::test_missing_required[chapter-000001.wav]
+============================== 21 passed in 0.18s ==============================
+PASS: tests/audio/test_res03_completion_receipt.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/audio/test_res03_stem_inventory.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cf45c4b417be/qualification-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-e28fef40c29c-current-source-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 82 items
+
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[Narrator: One.-1] PASSED [  1%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[Alice: One.\nBob: Two.-2] PASSED [  2%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[# One\nAlice: One.\n# Two\nAlice: Two.-1] PASSED [  3%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[role Unused voice=sapi5:default]\nAlice: One.-1] PASSED [  4%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[take alternate.wav]\nAlice: One.\nBob: Two.-2] PASSED [  6%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[Alice: One.\n[sound reaction.wav]-2] PASSED [  7%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[music mood=calm]\nAlice: One.-2] PASSED [  8%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[clip reaction.wav track=sfx]\nAlice: One.-2] PASSED [  9%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[clip rain.wav track=ambience]\n[clip rain2.wav track=ambience]\nAlice: One.-2] PASSED [ 10%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[# First\n[clip one.wav track=music]\nAlice: One.\n# Second\n[clip two.wav track=microphone]\nBob: Two.-4] PASSED [ 12%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[music mood=calm]\nAlice: One.\n[sound reaction.wav]\n[clip reaction.wav track=sfx]-4] PASSED [ 13%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[pause 0.1]-0] PASSED [ 14%]
+tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[duration 1]\n[clip one.wav track=ambience]-1] PASSED [ 15%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[Narrator: One.-1] PASSED [ 17%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[Alice: One.\nBob: Two.-2] PASSED [ 18%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[# One\nAlice: One.\n# Two\nAlice: Two.-1] PASSED [ 19%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[[role Unused voice=sapi5:default]\nAlice: One.-1] PASSED [ 20%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[[take alternate.wav]\nAlice: One.\nBob: Two.-2] PASSED [ 21%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[Alice: One.\n[sound reaction.wav]-2] PASSED [ 23%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[[music mood=calm]\nAlice: One.-2] PASSED [ 24%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[[clip reaction.wav track=sfx]\nAlice: One.-2] PASSED [ 25%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[[clip rain.wav track=ambience]\n[clip rain2.wav track=ambience]\nAlice: One.-2] PASSED [ 26%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[# First\n[clip one.wav track=music]\nAlice: One.\n# Second\n[clip two.wav track=microphone]\nBob: Two.-4] PASSED [ 28%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[[music mood=calm]\nAlice: One.\n[sound reaction.wav]\n[clip reaction.wav track=sfx]-4] PASSED [ 29%]
+tests/audio/test_res03_stem_inventory.py::test_omitted_stem_and_record[[duration 1]\n[clip one.wav track=ambience]-1] PASSED [ 30%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[Narrator: One.-1] PASSED [ 31%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[Alice: One.\nBob: Two.-2] PASSED [ 32%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[# One\nAlice: One.\n# Two\nAlice: Two.-1] PASSED [ 34%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[role Unused voice=sapi5:default]\nAlice: One.-1] PASSED [ 35%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[take alternate.wav]\nAlice: One.\nBob: Two.-2] PASSED [ 36%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[Alice: One.\n[sound reaction.wav]-2] PASSED [ 37%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[music mood=calm]\nAlice: One.-2] PASSED [ 39%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[clip reaction.wav track=sfx]\nAlice: One.-2] PASSED [ 40%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[clip rain.wav track=ambience]\n[clip rain2.wav track=ambience]\nAlice: One.-2] PASSED [ 41%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[# First\n[clip one.wav track=music]\nAlice: One.\n# Second\n[clip two.wav track=microphone]\nBob: Two.-4] PASSED [ 42%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[music mood=calm]\nAlice: One.\n[sound reaction.wav]\n[clip reaction.wav track=sfx]-4] PASSED [ 43%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[pause 0.1]-0] PASSED [ 45%]
+tests/audio/test_res03_stem_inventory.py::test_fabricated_extra_stem[[duration 1]\n[clip one.wav track=ambience]-1] PASSED [ 46%]
+tests/audio/test_res03_stem_inventory.py::test_present_labels_must_be_one_to_one[missing] PASSED [ 47%]
+tests/audio/test_res03_stem_inventory.py::test_present_labels_must_be_one_to_one[extra] PASSED [ 48%]
+tests/audio/test_res03_stem_inventory.py::test_present_labels_must_be_one_to_one[duplicate] PASSED [ 50%]
+tests/audio/test_res03_stem_inventory.py::test_present_labels_must_be_one_to_one[empty] PASSED [ 51%]
+tests/audio/test_res03_stem_inventory.py::test_present_labels_must_be_one_to_one[list] PASSED [ 52%]
+tests/audio/test_res03_stem_inventory.py::test_present_labels_must_be_one_to_one[nonstring] PASSED [ 53%]
+tests/audio/test_res03_stem_inventory.py::test_legacy_without_label_map PASSED [ 54%]
+tests/audio/test_res03_stem_inventory.py::test_stems_disabled PASSED     [ 56%]
+tests/audio/test_res03_stem_inventory.py::test_stems_disabled_rejects_stems PASSED [ 57%]
+tests/audio/test_res03_stem_inventory.py::test_cancellation_even_when_marker_absent PASSED [ 58%]
+tests/audio/test_res03_stem_inventory.py::test_cancellation_on_invalid_inventory PASSED [ 59%]
+tests/audio/test_res03_stem_inventory.py::test_extra_record_not_declared_as_stem PASSED [ 60%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[Alice: One.\nBob: Two.-labels0] PASSED [ 62%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[# One\nBob: One.\n[sound reaction.wav]\n# Two\nAlice: Two.-labels1] PASSED [ 63%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[# One\nAlice: One.\n[clip rain.wav track=ambience]\n# Two\nBob: Two.\n[clip hit.wav track=sfx]-labels2] PASSED [ 64%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[[music mood=calm]\nSound effects: One.\nMusic (dry): Two.\n[sound reaction.wav]-labels3] PASSED [ 65%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[[master mix=0.5]\nAlice: One.\nBob: Two.-labels4] PASSED [ 67%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[[role Unused voice=sapi5:default]\nAlice: One.\n[take alternate.wav]\nBob: Two.-labels5] PASSED [ 68%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[[pause 0.1]-labels6] PASSED [ 69%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[swap-Alice: One.\nBob: Two.-labels0] PASSED [ 70%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[swap-# One\nBob: One.\n[sound reaction.wav]\n# Two\nAlice: Two.-labels1] PASSED [ 71%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[swap-# One\nAlice: One.\n[clip rain.wav track=ambience]\n# Two\nBob: Two.\n[clip hit.wav track=sfx]-labels2] PASSED [ 73%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[swap-[music mood=calm]\nSound effects: One.\nMusic (dry): Two.\n[sound reaction.wav]-labels3] PASSED [ 74%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[swap-[master mix=0.5]\nAlice: One.\nBob: Two.-labels4] PASSED [ 75%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[swap-[role Unused voice=sapi5:default]\nAlice: One.\n[take alternate.wav]\nBob: Two.-labels5] PASSED [ 76%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[foreign-Alice: One.\nBob: Two.-labels0] PASSED [ 78%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[foreign-# One\nBob: One.\n[sound reaction.wav]\n# Two\nAlice: Two.-labels1] PASSED [ 79%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[foreign-# One\nAlice: One.\n[clip rain.wav track=ambience]\n# Two\nBob: Two.\n[clip hit.wav track=sfx]-labels2] PASSED [ 80%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[foreign-[music mood=calm]\nSound effects: One.\nMusic (dry): Two.\n[sound reaction.wav]-labels3] PASSED [ 81%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[foreign-[master mix=0.5]\nAlice: One.\nBob: Two.-labels4] PASSED [ 82%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[foreign-[role Unused voice=sapi5:default]\nAlice: One.\n[take alternate.wav]\nBob: Two.-labels5] PASSED [ 84%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[missing-Alice: One.\nBob: Two.-labels0] PASSED [ 85%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[missing-# One\nBob: One.\n[sound reaction.wav]\n# Two\nAlice: Two.-labels1] PASSED [ 86%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[missing-# One\nAlice: One.\n[clip rain.wav track=ambience]\n# Two\nBob: Two.\n[clip hit.wav track=sfx]-labels2] PASSED [ 87%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[missing-[music mood=calm]\nSound effects: One.\nMusic (dry): Two.\n[sound reaction.wav]-labels3] PASSED [ 89%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[missing-[master mix=0.5]\nAlice: One.\nBob: Two.-labels4] PASSED [ 90%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[missing-[role Unused voice=sapi5:default]\nAlice: One.\n[take alternate.wav]\nBob: Two.-labels5] PASSED [ 91%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[wrong_stage-Alice: One.\nBob: Two.-labels0] PASSED [ 92%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[wrong_stage-# One\nBob: One.\n[sound reaction.wav]\n# Two\nAlice: Two.-labels1] PASSED [ 93%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[wrong_stage-# One\nAlice: One.\n[clip rain.wav track=ambience]\n# Two\nBob: Two.\n[clip hit.wav track=sfx]-labels2] PASSED [ 95%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[wrong_stage-[music mood=calm]\nSound effects: One.\nMusic (dry): Two.\n[sound reaction.wav]-labels3] PASSED [ 96%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[wrong_stage-[master mix=0.5]\nAlice: One.\nBob: Two.-labels4] PASSED [ 97%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_rejects_relabelled_audio[wrong_stage-[role Unused voice=sapi5:default]\nAlice: One.\n[take alternate.wav]\nBob: Two.-labels5] PASSED [ 98%]
+tests/audio/test_res03_stem_inventory.py::test_current_receipt_no_stems_has_empty_map PASSED [100%]
+
+- generated xml file: /tmp/resonance-e28fef40c29c-review-3e191-tests/carr-ci-eqziu8vb/junit.xml -
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_res03_stem_inventory.py::test_current_receipt_exact_track_identity[# One\nAlice: One.\n[clip rain.wav track=ambience]\n# Two\nBob: Two.\n[clip hit.wav track=sfx]-labels2]
+0.01s call     tests/audio/test_res03_stem_inventory.py::test_correct_inventory[# First\n[clip one.wav track=music]\nAlice: One.\n# Second\n[clip two.wav track=microphone]\nBob: Two.-4]
+0.01s call     tests/audio/test_res03_stem_inventory.py::test_correct_inventory[[music mood=calm]\nAlice: One.-2]
+0.01s call     tests/audio/test_res03_stem_inventory.py::test_correct_inventory[Alice: One.\nBob: Two.-2]
+0.01s call     tests/audio/test_res03_stem_inventory.py::test_correct_inventory[Alice: One.\n[sound reaction.wav]-2]
+============================== 82 passed in 0.51s ==============================
+PASS: tests/audio/test_res03_stem_inventory.py: junit_passed=82, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.86
+RUN: required suite: tests/catalog/test_archive_portability.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cf45c4b417be/qualification-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-e28fef40c29c-current-source-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 54 items
+
+tests/catalog/test_archive_portability.py::test_supported_container[.docx-application/vnd.openxmlformats-officedocument.wordprocessingml.document-markers0] PASSED [  1%]
+tests/catalog/test_archive_portability.py::test_supported_container[.xlsx-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet-markers1] PASSED [  3%]
+tests/catalog/test_archive_portability.py::test_supported_container[.pptx-application/vnd.openxmlformats-officedocument.presentationml.presentation-markers2] PASSED [  5%]
+tests/catalog/test_archive_portability.py::test_supported_container[.fb3-application/x-fictionbook3-markers3] PASSED [  7%]
+tests/catalog/test_archive_portability.py::test_supported_container[.odt-application/vnd.oasis.opendocument.text-markers4] PASSED [  9%]
+tests/catalog/test_archive_portability.py::test_supported_container[.ods-application/vnd.oasis.opendocument.spreadsheet-markers5] PASSED [ 11%]
+tests/catalog/test_archive_portability.py::test_supported_container[.odp-application/vnd.oasis.opendocument.presentation-markers6] PASSED [ 12%]
+tests/catalog/test_archive_portability.py::test_supported_container[.epub-application/epub+zip-markers7] PASSED [ 14%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.docx-application/vnd.openxmlformats-officedocument.wordprocessingml.document-markers0] PASSED [ 16%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.xlsx-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet-markers1] PASSED [ 18%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.pptx-application/vnd.openxmlformats-officedocument.presentationml.presentation-markers2] PASSED [ 20%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.fb3-application/x-fictionbook3-markers3] PASSED [ 22%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.odt-application/vnd.oasis.opendocument.text-markers4] PASSED [ 24%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.ods-application/vnd.oasis.opendocument.spreadsheet-markers5] PASSED [ 25%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.odp-application/vnd.oasis.opendocument.presentation-markers6] PASSED [ 27%]
+tests/catalog/test_archive_portability.py::test_missing_required_marker[.epub-application/epub+zip-markers7] PASSED [ 29%]
+tests/catalog/test_archive_portability.py::test_legacy_windows_path_api_rejects_forbidden_characters[a?.xml] PASSED [ 31%]
+tests/catalog/test_archive_portability.py::test_legacy_windows_path_api_rejects_forbidden_characters[a*.xml] PASSED [ 33%]
+tests/catalog/test_archive_portability.py::test_legacy_windows_path_api_rejects_forbidden_characters[a<.xml] PASSED [ 35%]
+tests/catalog/test_archive_portability.py::test_legacy_windows_path_api_rejects_forbidden_characters[a>.xml] PASSED [ 37%]
+tests/catalog/test_archive_portability.py::test_legacy_windows_path_api_rejects_forbidden_characters[a".xml] PASSED [ 38%]
+tests/catalog/test_archive_portability.py::test_legacy_windows_path_api_rejects_forbidden_characters[a|.xml] PASSED [ 40%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a?.xml] PASSED [ 42%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a*.xml] PASSED [ 44%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a<.xml] PASSED [ 46%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a>.xml] PASSED [ 48%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a".xml] PASSED [ 50%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a|.xml] PASSED [ 51%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a\x01.xml] PASSED [ 53%]
+tests/catalog/test_archive_portability.py::test_forbidden_member_current_api[a/../b.xml] PASSED [ 55%]
+tests/catalog/test_archive_portability.py::test_path_collisions[entries0] PASSED [ 57%]
+tests/catalog/test_archive_portability.py::test_path_collisions[entries1] PASSED [ 59%]
+tests/catalog/test_archive_portability.py::test_path_collisions[entries2] PASSED [ 61%]
+tests/catalog/test_archive_portability.py::test_path_collisions[entries3] PASSED [ 62%]
+tests/catalog/test_archive_portability.py::test_special_member_rejected[40960] PASSED [ 64%]
+tests/catalog/test_archive_portability.py::test_special_member_rejected[4096] PASSED [ 66%]
+tests/catalog/test_archive_portability.py::test_special_member_rejected[8192] PASSED [ 68%]
+tests/catalog/test_archive_portability.py::test_special_member_rejected[24576] PASSED [ 70%]
+tests/catalog/test_archive_portability.py::test_special_member_rejected[49152] PASSED [ 72%]
+tests/catalog/test_archive_portability.py::test_resource_bound[limit0] PASSED [ 74%]
+tests/catalog/test_archive_portability.py::test_resource_bound[limit1] PASSED [ 75%]
+tests/catalog/test_archive_portability.py::test_resource_bound[limit2] PASSED [ 77%]
+tests/catalog/test_archive_portability.py::test_compressed_mimetype_rejected[.odt-application/vnd.oasis.opendocument.text-markers0] PASSED [ 79%]
+tests/catalog/test_archive_portability.py::test_compressed_mimetype_rejected[.ods-application/vnd.oasis.opendocument.spreadsheet-markers1] PASSED [ 81%]
+tests/catalog/test_archive_portability.py::test_compressed_mimetype_rejected[.odp-application/vnd.oasis.opendocument.presentation-markers2] PASSED [ 83%]
+tests/catalog/test_archive_portability.py::test_compressed_mimetype_rejected[.epub-application/epub+zip-markers3] PASSED [ 85%]
+tests/catalog/test_archive_portability.py::test_unknown_compression_rejected PASSED [ 87%]
+tests/catalog/test_archive_portability.py::test_corrupt_member_crc_rejected PASSED [ 88%]
+tests/catalog/test_archive_portability.py::test_directory_with_payload_rejected PASSED [ 90%]
+tests/catalog/test_archive_portability.py::test_multiple_document_roots_rejected PASSED [ 92%]
+tests/catalog/test_archive_portability.py::test_exact_resource_bounds_are_inclusive PASSED [ 94%]
+tests/catalog/test_archive_portability.py::test_wrong_mimetype_rejected PASSED [ 96%]
+tests/catalog/test_archive_portability.py::test_empty_archive_rejected PASSED [ 98%]
+tests/catalog/test_archive_portability.py::test_non_document_suffix_rejected PASSED [100%]
+
+- generated xml file: /tmp/resonance-e28fef40c29c-review-3e191-tests/carr-ci-95qx1s1g/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s call     tests/catalog/test_archive_portability.py::test_supported_container[.docx-application/vnd.openxmlformats-officedocument.wordprocessingml.document-markers0]
+0.00s call     tests/catalog/test_archive_portability.py::test_corrupt_member_crc_rejected
+0.00s call     tests/catalog/test_archive_portability.py::test_compressed_mimetype_rejected[.odt-application/vnd.oasis.opendocument.text-markers0]
+0.00s call     tests/catalog/test_archive_portability.py::test_compressed_mimetype_rejected[.ods-application/vnd.oasis.opendocument.spreadsheet-markers1]
+0.00s setup    tests/catalog/test_archive_portability.py::test_supported_container[.docx-application/vnd.openxmlformats-officedocument.wordprocessingml.document-markers0]
+============================== 54 passed in 0.08s ==============================
+PASS: tests/catalog/test_archive_portability.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31
+RUN: required suite: tests/e2e/test_desktop_preferences.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cf45c4b417be/qualification-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-e28fef40c29c-current-source-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/audio/test_res03_export_receipt_identity.py::test_source_reuse_and_saved_completion[1-wav] PASSED [  6%]
+tests/audio/test_res03_export_receipt_identity.py::test_source_reuse_and_saved_completion[3-wav] PASSED [ 13%]
+tests/audio/test_res03_export_receipt_identity.py::test_source_reuse_and_saved_completion[2-mp3] PASSED [ 20%]
+tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[missing_measurements] PASSED [ 26%]
+tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[wrong_hash] PASSED [ 33%]
+tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[missing_guard] PASSED [ 40%]
+tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[wrong_decision] PASSED [ 46%]
+tests/audio/test_res03_export_receipt_identity.py::test_changed_json_types_are_not_receipt_identity[quotation_authority-0] PASSED [ 53%]
+tests/audio/test_res03_export_receipt_identity.py::test_changed_json_types_are_not_receipt_identity[quotation_authority-0.0] PASSED [ 60%]
+tests/audio/test_res03_export_receipt_identity.py::test_changed_json_types_are_not_receipt_identity[index-True] PASSED [ 66%]
+tests/audio/test_res03_export_receipt_identity.py::test_changed_json_types_are_not_receipt_identity[index-1.0] PASSED [ 73%]
+tests/audio/test_res03_export_receipt_identity.py::test_changed_json_types_are_not_receipt_identity[count-True] PASSED [ 80%]
+tests/audio/test_res03_export_receipt_identity.py::test_changed_json_types_are_not_receipt_identity[count-1.0] PASSED [ 86%]
+tests/audio/test_res03_export_receipt_identity.py::test_formatting_does_not_change_identity PASSED [ 93%]
+tests/audio/test_res03_export_receipt_identity.py::test_stop_after_verification_does_not_sync_export PASSED [100%]
+
+- generated xml file: /tmp/resonance-e28fef40c29c-review-3e191-tests/carr-ci-blezu9tl/junit.xml -
+============================= slowest 5 durations ==============================
+0.29s call     tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[wrong_decision]
+0.29s call     tests/audio/test_res03_export_receipt_identity.py::test_source_reuse_and_saved_completion[2-mp3]
+0.23s call     tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[wrong_hash]
+0.23s call     tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[missing_measurements]
+0.20s call     tests/audio/test_res03_export_receipt_identity.py::test_mp3_receipt_rejects_missing_or_inconsistent_measurement[missing_guard]
+============================== 15 passed in 1.86s ==============================
+PASS: tests/audio/test_res03_export_receipt_identity.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.20
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cf45c4b417be/qualification-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-e28fef40c29c-current-source-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 35 items
+
+tests/e2e/test_desktop_preferences.py::test_remembered_folder_reopens_the_same_unicode_library PASSED [  2%]
+tests/e2e/test_desktop_preferences.py::test_incomplete_restore_cannot_replace_previous_folder PASSED [  5%]
+tests/e2e/test_desktop_preferences.py::test_failed_settings_publish_keeps_previous_location PASSED [  8%]
+tests/e2e/test_desktop_preferences.py::test_invalid_settings_are_rejected_without_rewriting[{broken] PASSED [ 11%]
+tests/e2e/test_desktop_preferences.py::test_invalid_settings_are_rejected_without_rewriting[{"version": 1, "active_data_dir": "../relative"}] PASSED [ 14%]
+tests/e2e/test_desktop_preferences.py::test_language_is_durable_before_the_first_library_and_survives_location_changes PASSED [ 17%]
+tests/e2e/test_desktop_preferences.py::test_existing_v1_location_is_preserved_when_language_is_first_saved PASSED [ 20%]
+tests/e2e/test_desktop_preferences.py::test_failed_language_publish_keeps_both_previous_preferences PASSED [ 22%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{broken] PASSED [ 25%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":2,"active_data_dir":null,"ui_language":"en","ui_language":"uk","audio_runtime":null}] PASSED [ 28%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":true,"active_data_dir":null}] PASSED [ 31%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":2,"active_data_dir":null,"ui_language":"unknown","audio_runtime":null}] PASSED [ 34%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":3,"active_data_dir":null,"ui_language":"en"}] PASSED [ 37%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[de] PASSED [ 40%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[] PASSED [ 42%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[None] PASSED [ 45%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[True] PASSED [ 48%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[1] PASSED [ 51%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[language5] PASSED [ 54%]
+tests/e2e/test_desktop_preferences.py::test_busy_settings_writer_does_not_drop_either_preference PASSED [ 57%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[None-None] PASSED [ 60%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[None-en] PASSED [ 62%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[None-uk] PASSED [ 65%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[en-None] PASSED [ 68%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[en-en] PASSED [ 71%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[en-uk] PASSED [ 74%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[uk-None] PASSED [ 77%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[uk-en] PASSED [ 80%]
+tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[uk-uk] PASSED [ 82%]
+tests/e2e/test_desktop_preferences.py::test_shipped_command_language_arguments_retain_the_saved_selection[en-False] PASSED [ 85%]
+tests/e2e/test_desktop_preferences.py::test_shipped_command_language_arguments_retain_the_saved_selection[en-True] PASSED [ 88%]
+tests/e2e/test_desktop_preferences.py::test_shipped_command_language_arguments_retain_the_saved_selection[uk-False] PASSED [ 91%]
+tests/e2e/test_desktop_preferences.py::test_shipped_command_language_arguments_retain_the_saved_selection[uk-True] PASSED [ 94%]
+tests/e2e/test_desktop_preferences.py::test_desktop_language_choice_survives_subsequent_ordinary_launches PASSED [ 97%]
+tests/e2e/test_desktop_preferences.py::test_corrupt_language_settings_use_ukrainian_without_discarding_original PASSED [100%]
+
+- generated xml file: /tmp/resonance-e28fef40c29c-review-3e191-tests/carr-ci-p3_wr_1t/junit.xml -
+============================= slowest 5 durations ==============================
+0.07s call     tests/e2e/test_desktop_preferences.py::test_remembered_folder_reopens_the_same_unicode_library
+0.02s call     tests/e2e/test_desktop_preferences.py::test_language_is_durable_before_the_first_library_and_survives_location_changes
+0.01s call     tests/e2e/test_desktop_preferences.py::test_desktop_language_choice_survives_subsequent_ordinary_launches
+0.01s call     tests/e2e/test_desktop_preferences.py::test_desktop_startup_language_precedence_without_rewriting_selection[None-None]
+0.01s call     tests/e2e/test_desktop_preferences.py::test_failed_settings_publish_keeps_previous_location
+============================== 35 passed in 0.47s ==============================
+PASS: tests/e2e/test_desktop_preferences.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+Required suites complete: 5; passed=5; failed=0
