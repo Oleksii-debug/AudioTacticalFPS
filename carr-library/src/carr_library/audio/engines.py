@@ -32,6 +32,8 @@ import wave
 from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file,
                              local_path, offline_environment, read_json, _read_json_snapshot)
 from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
+from .dordiai_process import (OFFLINE_BOOTSTRAP as _DORDIAI_OFFLINE_BOOTSTRAP,
+                              native_russian_policy)
 from .capture_process import start_owned_process, stop_owned_process
 from .models import speech_language
 
@@ -789,20 +791,6 @@ class PiperEngine:
         return target
 
 
-_DORDIAI_OFFLINE_BOOTSTRAP = r'''
-import pathlib, runpy, sys
-worker = pathlib.Path(sys.argv[1])
-def offline_audit(event, args):
-    if event in {'socket.connect', 'socket.connect_ex', 'socket.bind', 'socket.getaddrinfo',
-                 'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'}:
-        raise PermissionError('The local dordiai-voices worker denies network and child-process execution')
-sys.addaudithook(offline_audit)
-sys.path.insert(0, str(worker.parent))
-sys.argv = sys.argv[1:]
-runpy.run_path(str(worker), run_name='__main__')
-'''
-
-
 def _dordiai_renderer(row, request):
     """Bind each PCM chunk to the requested profile and language route.
 
@@ -899,7 +887,7 @@ class DordiaiVoicesEngine:
             raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')
         self.manifest.verify(require_complete=True, cancelled=cancelled)
         return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION,
-                'dordiai_adapter_revision': 2, 'voice': voice,
+                'dordiai_adapter_revision': 2, 'native_process_revision': 1, 'voice': voice,
                 'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
@@ -913,11 +901,14 @@ class DordiaiVoicesEngine:
         target = _output(output)
         # Arguments are the versioned installed worker's fixed interface, not a
         # command supplied by a script, book, scene or model response.
-        command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP,
-                   str(self.worker), str(self.models),
+        command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP]
+        native = native_russian_policy(self.manifest, self.runtime_root, code)
+        if native is not None:
+            command.extend(['--carr-native-russian', json.dumps(native, sort_keys=True)])
+        command.extend([str(self.worker), str(self.models),
                    '--reference-model', str(self.models / 'Holos'),
                    '--references', str(self.references), '--reference-engine', 'holos',
-                   '--preload-language', 'mixed']
+                   '--preload-language', 'mixed'])
         request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,
                    'text': text, 'speed': 2 ** (rate / 10), 'stream': True,
                    'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},
