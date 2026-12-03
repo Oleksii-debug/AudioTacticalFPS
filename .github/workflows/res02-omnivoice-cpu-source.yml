@@ -1,11 +1,11 @@
-name: RES-02 independent OmniVoice CPU producer
+name: RES-02 exact-affinity OmniVoice CPU derivative
 on:
   push:
-    branches: [verification/res02-omnivoice-cpu-source-20261203]
+    branches: [verification/res02-omnivoice-cpu-affinity-20261203]
 permissions:
   contents: read
 concurrency:
-  group: res02-omnivoice-cpu-source-${{ github.ref }}
+  group: res02-omnivoice-cpu-affinity-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   contracts:
@@ -55,11 +55,12 @@ jobs:
               output.write('OMNI_CPU_PYTHON=' + executable.as_posix() + '\n')
               output.write('OMNI_CPU_CONTRACTS=' + evidence.as_posix() + '\n')
           PY
-      - name: Run all 39 portable source contracts
+      - name: Run all 39 original and 10 complete affinity source contracts
         run: |
           set -euo pipefail
           "$OMNI_CPU_PYTHON" -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
           "$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_cpu_producer.py --output "$OMNI_CPU_CONTRACTS/qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/contracts.log"
+          "$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_cpu_affinity.py --output "$OMNI_CPU_CONTRACTS/affinity-qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/affinity-contracts.log"
           state=$(git -C control status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml)
           test -z "$state"
       - name: Preserve actual portable results
@@ -71,7 +72,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   producer:
-    name: Third-party CPU build and native ABI only
+    name: Two exact-affinity DLLs and native ABI/count witnesses
     needs: contracts
     runs-on: windows-2022
     timeout-minutes: 105
@@ -177,7 +178,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $controller = Join-Path $stage 'environment/Scripts/python.exe'
           "OMNI_CPU_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Acquire fixed public tools and build two independent CPU artifacts
+      - name: Build two exact derivatives and require actual ABI and affinity counts
         timeout-minutes: 90
         run: |
           $ErrorActionPreference = 'Stop'

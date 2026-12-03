@@ -32,6 +32,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 from res02_omnivoice_cpu_pe import inspect_file, require_runtime
 from res02_omnivoice_cpu_abi import layout_source, verify_layout
+import res02_omnivoice_cpu_affinity as affinity
 
 PRODUCT_COMMIT = '4fb660975d74a13e4d20b484bfb60d2715fb83b4'
 PRODUCT_TREE = 'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c'
@@ -617,6 +618,7 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
     admitted = verify_repository(source, lock['upstream']['commit'], lock['upstream']['tree'],
                                  gitlinks={'ggml': lock['ggml']['commit']})
     ggml = verify_repository(source / 'ggml', lock['ggml']['commit'], lock['ggml']['tree'])
+    derivative = affinity.prepare_source(source, admitted, git=git)
     env = build_environment(list(tools.values()), GIT, directory, lock['upstream']['source_date_epoch'])
     toolchain, rules = directory / 'toolchain.cmake', directory / 'zig-rules.cmake'
     rules.write_text(platform_rules_text(), encoding='utf-8', newline='\n')
@@ -663,6 +665,26 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
             or observed.get('layout') != layout or observed.get('version') != lock['upstream']['version']):
         raise ValueError('Actual native ABI receipt does not match this artifact.')
     write_json(package / 'native-abi.json', observed)
+    count_log = commands.run(label + '-native-affinity',
+        [sys.executable, '-I', '-B', '-X', 'utf8',
+         str(HERE / 'res02_omnivoice_cpu_affinity.py'), '--dll', str(target),
+         '--layout', str(package / 'abi-layout.json'), '--expect-affinity'],
+        cwd=package, env=env, timeout=30)
+    count = read_json(count_log, 1024**2)
+    if (count.get('kind') != 'omnivoice-native-configured-cpu-count'
+            or count.get('status') != 'AFFINITY_CONTRACT_PASS'
+            or count.get('runtime') != copied or count.get('runtime_after') != copied
+            or type(count.get('native_abi', {}).get('pid')) is not int
+            or count['native_abi']['pid'] <= 0
+            or {key: value for key, value in count['native_abi'].items() if key != 'pid'}
+                != {key: value for key, value in observed.items() if key != 'pid'}
+            or count.get('model_input') != 'ABSENT'
+            or count.get('model_inference') != 'NOT_RUN'):
+        raise ValueError('The actual native thread-count witness differs from this artifact.')
+    write_json(package / 'native-affinity.json', count)
+    write_json(package / 'source-derivative.json', derivative)
+    for filename in ('backend-original.h', 'backend-affinity.h', 'backend-affinity.patch'):
+        copy_file(affinity.DATA / filename, package / filename)
     for file in ('CMakeCache.txt', 'compile_commands.json', 'build.ninja'):
         copy_file(build / file, package / file)
     copy_file(toolchain, package / 'toolchain.cmake')
@@ -670,12 +692,12 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
     copy_file(layout_c, package / 'abi-layout.c')
     copy_file(source / 'LICENSE', package / 'LICENSE-OmniVoice.txt')
     copy_file(source / 'ggml/LICENSE', package / 'LICENSE-ggml.txt')
-    if (verify_repository(source, lock['upstream']['commit'], lock['upstream']['tree'],
-                          gitlinks={'ggml': lock['ggml']['commit']}) != admitted
+    if (affinity.verify_source(source, admitted, git=git) != derivative
             or verify_repository(source / 'ggml', lock['ggml']['commit'], lock['ggml']['tree']) != ggml):
-        raise ValueError('The immutable source clone changed during compilation.')
-    return dict(name=label, source=admitted, ggml=ggml, artifact=copied, image=image,
-                native=observed, command_configuration=configure)
+        raise ValueError('The exact one-file derivative changed during compilation.')
+    return dict(name=label, source=admitted, derivative=derivative, ggml=ggml,
+                artifact=copied, image=image, native=observed, native_affinity=count,
+                command_configuration=configure)
 
 
 def build(args):
@@ -689,6 +711,10 @@ def build(args):
     control, product, identities = source_admission(args.product, args.control_commit)
     upstream = plain(args.upstream, directory=True)
     lock = read_json(LOCK_PATH)
+    derivative = affinity.definition()
+    if lock.get('derivative') != {key: value for key, value in derivative.items()
+                                  if key != 'derived_git_blob'}:
+        raise ValueError('The source lock does not select the exact affinity derivative.')
     upstream_identity = verify_repository(upstream, lock['upstream']['commit'], lock['upstream']['tree'],
                                          gitlinks={'ggml': lock['ggml']['commit']})
     ggml_identity = verify_repository(upstream / 'ggml', lock['ggml']['commit'], lock['ggml']['tree'])
@@ -702,7 +728,7 @@ def build(args):
     deadline = time.monotonic() + args.timeout
     report = dict(schema=1, kind='res02-omnivoice-third-party-cpu-producer',
                   status='IN_PROGRESS', source=identities, upstream=upstream_identity, ggml=ggml_identity,
-                  source_lock=lock, source_lock_sha256=digest(LOCK_PATH),
+                  source_lock=lock, source_lock_sha256=digest(LOCK_PATH), derivative=derivative,
                   controller=dict(executable=sys.executable, executable_sha256=digest(sys.executable),
                                   version=sys.version, platform=platform.platform()),
                   git=dict(path=GIT, sha256=digest(GIT)), application_build_install='NOT_RUN',
