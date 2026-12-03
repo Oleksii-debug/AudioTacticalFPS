@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOURCE_SHA: 34b68a1ea01348eaab619537da1308158777699b
-  SOURCE_PRODUCT_TREE: 4cf78bb3735e0b151f4f31332633c05d364db05d
+  SOURCE_SHA: 715af90a68ed2096db75932fcb9041850b4eebf0
+  SOURCE_PRODUCT_TREE: 022adb1a779931a7f73318d72e9484639c1dc7e4
 
 jobs:
   transferable-research:
@@ -111,6 +111,18 @@ jobs:
           '@
           $syntax | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify native Setup command parsing before acquisition
+        id: setup_cmd_smoke
+        timeout-minutes: 2
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 scripts/windows_setup_cmd_smoke.py --work (Join-Path $env:RES11_WORK 'setup-cmd-smoke') --report (Join-Path $env:RES11_EVIDENCE 'setup-cmd-smoke.json') 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'setup-cmd-smoke.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'setup-cmd-smoke-exit.txt')
+          if ($code -ne 0) { exit $code }
 
       - name: Verify the actual official system prerequisite before acquisition
         timeout-minutes: 2
@@ -475,9 +487,26 @@ jobs:
           finally:
               report['seconds'] = monotonic() - started
               (evidence / 'shipped-setup.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+              print(json.dumps(report, indent=2))
+              help_log = evidence / 'shipped-setup-help.log'
+              help_info = {'file': help_log.name, 'read_status': 'NOT_PRESENT'}
+              try:
+                  if help_log.is_file():
+                      help_hash, help_size, help_tail = hashlib.sha256(), 0, b''
+                      with help_log.open('rb') as stream:
+                          while block := stream.read(65536):
+                              help_hash.update(block)
+                              help_size += len(block)
+                              help_tail = (help_tail + block)[-65536:]
+                      help_info.update(read_status='READ', bytes=help_size,
+                          sha256=help_hash.hexdigest(), shown_bytes=len(help_tail),
+                          truncated=help_size > len(help_tail),
+                          text=help_tail.decode('utf-8', errors='replace'))
+              except OSError as diagnostic_error:
+                  help_info.update(read_status='READ_ERROR', error_type=type(diagnostic_error).__name__)
+              print(json.dumps(help_info, indent=2))
               if (evidence / 'offline-install.log').is_file():
                   print((evidence / 'offline-install.log').read_text(encoding='utf-8', errors='replace'))
-          print(json.dumps(report, indent=2))
           '@
           $setup | & (Join-Path $bundle 'runtime/python.exe') -I -B -X utf8 - 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'shipped-setup.log')
