@@ -89,21 +89,23 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
              'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
     wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
-    native_children = {}
+    logical_children = {}
+    created = []
 
     def move(widget, target, after):
-        siblings = native_children[id(widget._native_parent)]
-        assert widget._native_parent is target._native_parent
+        siblings = logical_children[id(widget._logical_parent)]
+        assert widget._logical_parent is target._logical_parent
         siblings.remove(widget)
         siblings.insert(siblings.index(target) + int(after), widget)
 
     def control(kind, *args, **kwargs):
         widget = Mock()
         widget.GetLabel.return_value = kwargs.get('label', '')
+        created.append(widget)
         if kind not in ('BoxSizer', 'FlexGridSizer'):
-            widget._native_parent = args[0]
-            widget._native_kind = kind
-            native_children.setdefault(id(args[0]), []).append(widget)
+            widget._logical_parent = args[0]
+            widget._control_kind = kind
+            logical_children.setdefault(id(args[0]), []).append(widget)
             widget.MoveBeforeInTabOrder.side_effect = lambda target: move(widget, target, False)
             widget.MoveAfterInTabOrder.side_effect = lambda target: move(widget, target, True)
         return widget
@@ -152,18 +154,22 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
         expected_name = headings[key] if language == 'uk' else key
         # The selected-edition refresh deliberately names the query again.
         assert control.SetName.call_args_list == [call(expected_name)] * (2 if control is p.query else 1)
-    # MSAA reads the preceding native StaticText after tab-order moves, not
-    # wx.Window.SetName. Model that independent Windows contract for all fields.
-    siblings = native_children[id(p)]
+        # Record real constructor order separately from the logical tab model.
+        # Native labels must exist immediately before their corresponding fields.
+        index = next(i for i, item in enumerate(created) if item is control)
+        assert index > 0 and created[index - 1] is p.field_labels[key], key
+    # Model wx logical child/tab order independently of native creation order.
+    # This fake does not observe Windows HWND siblings or MSAA/UIA results.
+    siblings = logical_children[id(p)]
     named_fields = (p.query, p.retrieval, p.result_mode, p.details, p.status,
                     p.collection, *p.filters.values(), p.edition_scope)
     for widget in named_fields:
         index = siblings.index(widget)
         assert index > 0
         label = siblings[index - 1]
-        assert label._native_kind == 'StaticText', widget.SetName.call_args.args[0]
+        assert label._control_kind == 'StaticText', widget.SetName.call_args.args[0]
         assert label.GetLabel() == widget.SetName.call_args.args[0]
-    focusable = [widget for widget in siblings if widget._native_kind != 'StaticText']
+    focusable = [widget for widget in siblings if widget._control_kind != 'StaticText']
     assert focusable[:12] == [p.collection, *p.filters.values(), p.edition_scope,
                               p.clear_edition, p.query, p.advanced_builder,
                               p.retrieval, p.result_mode, p.go]

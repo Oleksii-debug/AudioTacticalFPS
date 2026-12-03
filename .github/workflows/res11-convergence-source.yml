@@ -7,8 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res11-source-${{ github.sha }}
-  cancel-in-progress: false
+  group: res11-source-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   source:
     strategy:
@@ -56,6 +56,9 @@ jobs:
           project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
           deps = project['dependencies'] + project['optional-dependencies']['test']
           subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '--only-binary=:all:', '--no-deps', '--require-hashes',
+              '-r', 'packaging/trusted-client.lock'])
           try:
               metadata.distribution(project['name'])
           except metadata.PackageNotFoundError:
@@ -93,6 +96,16 @@ jobs:
             tests/citations/test_csl.py \
             tests/ui/test_res11_academic_edition.py \
             tests/ui/test_res13_academic_locale.py \
+            tests/ui/test_academic_actions.py \
+            tests/ui/test_academic_export_handler.py \
+            tests/ui/test_academic_library_dialog.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/probe_catalog_insights_actions.py \
+            tests/ui/test_export_destination_approval.py \
+            tests/reader/test_file_export.py \
+            tests/ui/test_search_panel_accessibility.py \
+            tests/ui/test_literal_static_text.py \
+            tests/ui/test_accessibility_provider_values.py \
             tests/search/test_res11_exact_edition.py \
             tests/search/test_federated_pagination.py \
             tests/search/test_federated.py \
@@ -139,6 +152,17 @@ jobs:
             tests/search/test_hybrid_clock_budget.py \
             tests/search/test_thematic_hybrid_handoff.py \
             tests/search/test_thematic_hybrid_fusion.py \
+            tests/acquisition/test_acquisition_cli.py \
+            tests/acquisition/test_acquisition_security.py \
+            tests/acquisition/test_acquisition_workflow.py \
+            tests/acquisition/test_providers.py \
+            tests/ui/test_res13_composed_menu_contract.py \
+            tests/ui/test_res13_interface_language_dialog.py \
+            tests/security/test_schema_transition_health.py \
+            tests/security/test_managed_academic_migration.py \
+            tests/security/test_managed_maintenance_entry.py \
+            tests/security/test_managed_installation.py \
+            tests/ui/test_federated_labels.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

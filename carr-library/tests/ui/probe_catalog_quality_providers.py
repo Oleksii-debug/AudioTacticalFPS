@@ -17,6 +17,36 @@ from ctypes import wintypes
 from tempfile import TemporaryDirectory
 
 
+MAX_VALUE_UNITS = 16384
+
+
+def observe_value(method, action):
+    """Record an optional real provider value without manufacturing a default."""
+    try:
+        value = action()
+    except Exception as exc:
+        code = getattr(exc, 'hresult', None)
+        code = code & 0xFFFFFFFF if isinstance(code, int) else None
+        # E_NOTIMPL, E_NOINTERFACE, DISP_E_MEMBERNOTFOUND, UIA_E_NOTSUPPORTED.
+        unavailable = code in (0x80004001, 0x80004002, 0x80020003, 0x80040204)
+        return {'result': 'UNAVAILABLE' if unavailable else 'ERROR', 'method': method,
+                'type': type(exc).__name__, 'error': str(exc),
+                'hresult': f'0x{code:08x}' if code is not None else None}
+    if value is None:
+        return {'result': 'UNAVAILABLE', 'method': method,
+                'reason': 'The provider returned no value or requested pattern.'}
+    if not isinstance(value, str):
+        return {'result': 'ERROR', 'method': method,
+                'reason': 'The provider value was not text.', 'type': type(value).__name__}
+    units = len(value.encode('utf-16-le', errors='surrogatepass')) // 2
+    if units > MAX_VALUE_UNITS:
+        return {'result': 'ERROR', 'method': method,
+                'reason': 'The provider value exceeded the bounded observation.',
+                'utf16_units': units, 'limit': MAX_VALUE_UNITS, 'value_prefix': value[:256]}
+    return {'result': 'OBSERVED', 'method': method, 'value': value,
+            'complete': True, 'utf16_units': units, 'limit': MAX_VALUE_UNITS}
+
+
 def attempt(action):
     try:
         return {'result': 'OBSERVED', **action()}
@@ -31,8 +61,9 @@ def client(targets):
 
     def init_uia():
         library = comtypes.client.GetModule('UIAutomationCore.dll')
-        return comtypes.client.CreateObject(GUID('{ff48dba4-60ef-4201-aa87-54103eef594e}'),
-                                           interface=library.IUIAutomation)
+        automation = comtypes.client.CreateObject(GUID('{ff48dba4-60ef-4201-aa87-54103eef594e}'),
+                                                  interface=library.IUIAutomation)
+        return library, automation
     def init_msaa():
         library = comtypes.client.GetModule('oleacc.dll')
         interface = library.IAccessible
@@ -42,9 +73,9 @@ def client(targets):
         api.restype = ctypes.c_long
         return interface, api
 
-    uia, msaa, errors = None, None, {}
+    uia_library, uia, msaa, errors = None, None, None, {}
     try:
-        uia = init_uia()
+        uia_library, uia = init_uia()
     except Exception as exc:
         errors['uia'] = f'{type(exc).__name__}: {exc}'
     try:
@@ -52,14 +83,52 @@ def client(targets):
     except Exception as exc:
         errors['msaa'] = f'{type(exc).__name__}: {exc}'
 
-    def uia_read(hwnd):
-        element = uia.ElementFromHandle(hwnd)
-        return {'name': element.CurrentName, 'role': int(element.CurrentControlType),
-                'enabled': bool(element.CurrentIsEnabled),
-                'focusable': bool(element.CurrentIsKeyboardFocusable),
-                'has_focus': bool(element.CurrentHasKeyboardFocus)}
+    def uia_value(element, kind):
+        if kind == 'multiline':
+            # A native MSAA provider may have no UIA TextPattern. Preserve that
+            # observation before asking another real UIA interface for its value.
+            # Only UNAVAILABLE permits the next API; errors and truncated values
+            # remain failures. This route is explicit and leaves old callers alone.
+            attempts = []
+            for requested in ('text', 'value', 'legacy'):
+                observation = uia_value(element, requested)
+                attempts.append(observation)
+                if observation['result'] != 'UNAVAILABLE':
+                    break
+            return {**observation, 'attempts': attempts}
+        patterns = {
+            'text': (10014, 'IUIAutomationTextPattern',
+                     'IUIAutomationTextPattern.DocumentRange.GetText'),
+            'value': (10002, 'IUIAutomationValuePattern',
+                      'IUIAutomationValuePattern.CurrentValue'),
+            'legacy': (10018, 'IUIAutomationLegacyIAccessiblePattern',
+                       'IUIAutomationLegacyIAccessiblePattern.CurrentValue'),
+        }
+        if kind not in patterns:
+            return {'result': 'ERROR', 'reason': 'Unsupported requested value pattern.'}
+        pattern_id, interface_name, method = patterns[kind]
 
-    def msaa_read(hwnd):
+        def read():
+            pointer = element.GetCurrentPattern(pattern_id)
+            if not pointer:
+                return None
+            pattern = pointer.QueryInterface(getattr(uia_library, interface_name))
+            return (pattern.DocumentRange.GetText(MAX_VALUE_UNITS + 1)
+                    if kind == 'text' else pattern.CurrentValue)
+
+        return observe_value(method, read)
+
+    def uia_read(hwnd, value_kind=None):
+        element = uia.ElementFromHandle(hwnd)
+        row = {'name': element.CurrentName, 'role': int(element.CurrentControlType),
+               'enabled': bool(element.CurrentIsEnabled),
+               'focusable': bool(element.CurrentIsKeyboardFocusable),
+               'has_focus': bool(element.CurrentHasKeyboardFocus)}
+        if value_kind is not None:
+            row['value_observation'] = uia_value(element, value_kind)
+        return row
+
+    def msaa_read(hwnd, value_kind=None):
         interface, api = msaa
         acc = ctypes.POINTER(interface)()
         iid = interface._iid_
@@ -69,15 +138,20 @@ def client(targets):
         name = acc.accName[0]
         role = acc.accRole[0]
         state = acc.accState[0]
-        return {'name': name, 'role': role, 'state': state}
+        row = {'name': name, 'role': role, 'state': state}
+        if value_kind is not None:
+            row['value_observation'] = observe_value('IAccessible.accValue(CHILDID_SELF)',
+                                                     lambda: acc.accValue[0])
+        return row
 
     rows = []
     for target in targets:
         hwnd = int(target['hwnd'])
+        value_kind = target.get('value_pattern')
         rows.append({**target,
-            'uia': attempt(lambda: uia_read(hwnd)) if uia is not None
+            'uia': attempt(lambda: uia_read(hwnd, value_kind)) if uia is not None
                    else {'result':'ERROR','error':errors['uia']},
-            'msaa': attempt(lambda: msaa_read(hwnd)) if msaa is not None
+            'msaa': attempt(lambda: msaa_read(hwnd, value_kind)) if msaa is not None
                     else {'result':'ERROR','error':errors['msaa']}})
     print(json.dumps({'client_pid': os.getpid(), 'rows': rows, 'initialization_errors': errors},
                      ensure_ascii=False), flush=True)

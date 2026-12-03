@@ -173,7 +173,7 @@ def main():
             check('Academic menu contains all four integrated actions',
                   sorted(academic_labels) == sorted([
                       'Academic library...',
-                      'DOI lookup and open-access sources...',
+                      'DOI or ISBN lookup and open-access sources...',
                       'Add selected book to academic library',
                       'Compare sources in active topic',
                       'Export research outline with subtopics',

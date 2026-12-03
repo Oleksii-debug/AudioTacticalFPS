@@ -1,0 +1,831 @@
+"""Real NVDA speech/focus acceptance for the real source reader on owned CI.
+
+Run with -I -B on a disposable GitHub-hosted Windows VM after the pinned
+prepare_nvda_acceptance.ps1. This never launches on a user's desktop and never
+replaces an existing NVDA. Both source and installed modes execute production
+LibraryApp, DesktopFrame, ReadingDialog, workers, persistence and key handlers.
+Only the separate observer's passive NVDA extension points provide speech data.
+Physical listening, manual NVDA use and language quality remain NOT_RUN.
+"""
+from argparse import ArgumentParser
+from contextlib import contextmanager
+import ctypes
+from hashlib import sha256
+import importlib.metadata
+import importlib.util
+import json
+import os
+from pathlib import Path, PureWindowsPath
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import sysconfig
+import threading
+import tomllib
+from tempfile import TemporaryDirectory
+from time import monotonic, sleep
+import traceback
+from uuid import uuid4
+import wave
+
+
+CHECKOUT = Path(__file__).resolve().parents[1]
+VERSION = '2026.3.2'
+ASSET_URL = ('https://github.com/nvaccess/nvda/releases/download/'
+             'release-2026.3.2/nvda_2026.3.2.exe')
+ASSET_BYTES = 70215952
+ASSET_SHA256 = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+MAX_TRANSCRIPT_BYTES = 8 * 1024 * 1024
+TIMEOUT = 120
+
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+SCREAM_COMMIT = 'aa11ca9127c52dbd84879547ce6609b4ba02522a'
+SCREAM_PINS = {
+    'Install/driver/x64/Scream.inf': (2467, 'fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c'),
+    'Install/driver/x64/Scream.sys': (37592, '2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1'),
+    'Install/driver/x64/scream.cat': (7270, '7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737'),
+    'LICENSE': (2667, '474efa5ba118453c1f35231db3c3b351f7fbf3575aed105263ddb4e82f8a72b4'),
+}
+
+
+def _receipt_text(value):
+    return type(value) is str and bool(value.strip()) and '\x00' not in value
+
+
+def _receipt_hex(value, length):
+    return type(value) is str and re.fullmatch(r'[0-9a-fA-F]{' + str(length) + r'}', value) is not None
+
+
+def _local_windows_path(value):
+    require(_receipt_text(value), 'A prerequisite path is missing.')
+    path = PureWindowsPath(value)
+    require(path.is_absolute() and re.fullmatch(r'[A-Za-z]:', path.drive) is not None
+            and '..' not in path.parts, 'A prerequisite path must be a local absolute Windows path.')
+    return path
+
+
+def validate_devcon_receipt(devcon, work):
+    """Validate observed provenance; native Authenticode qualification is in PowerShell."""
+    require(type(devcon) is dict and type(devcon.get('schema')) is int
+            and devcon.get('schema') == 1 and devcon.get('selection') == 'installed_wdk_x64',
+            'The audio endpoint must identify the installed WDK DevCon used.')
+    observations = []
+    for phase in ('source', 'copied', 'used'):
+        item = devcon.get(phase)
+        require(type(item) is dict and type(item.get('bytes')) is int
+                and 64 <= item['bytes'] <= 16 * 1024 * 1024 and _receipt_hex(item.get('sha256'), 64)
+                and item.get('machine') == 'x64'
+                and type(item.get('original_filename')) is str
+                and item['original_filename'].lower() == 'devcon.exe'
+                and _receipt_text(item.get('file_version')) and _receipt_text(item.get('product_version')),
+                'DevCon provenance has missing or invalid executable identity.')
+        signature = item.get('signature')
+        require(type(signature) is dict and signature.get('status') == 'Valid'
+                and signature.get('signature_type') in ('Authenticode', 'Catalog')
+                and signature.get('organization') == 'Microsoft Corporation'
+                and _receipt_text(signature.get('subject')) and _receipt_text(signature.get('issuer'))
+                and _receipt_hex(signature.get('thumbprint'), 40),
+                'DevCon provenance lacks an ordinary valid Microsoft signature.')
+        path = _local_windows_path(item.get('path'))
+        if phase == 'source':
+            suffixes = (PureWindowsPath(r'Windows Kits\10\Tools\10.0.26100.0\x64\devcon.exe'),
+                        PureWindowsPath(r'Windows Kits\10\Tools\x64\devcon.exe'))
+            require(any(tuple(part.lower() for part in path.parts[-len(suffix.parts):])
+                        == tuple(part.lower() for part in suffix.parts) for suffix in suffixes),
+                    'DevCon did not come from a bounded installed WDK candidate.')
+        else:
+            require(path == work / 'audio' / 'devcon-x64.exe',
+                    'The copied or used DevCon is outside the owned audio directory.')
+        observations.append({key: value for key, value in item.items() if key != 'path'})
+    require(observations[0] == observations[1] == observations[2],
+            'Installed, copied and used DevCon bytes or signature identity differ.')
+
+
+def validate_audio_receipt(audio, receipt):
+    require(type(audio) is dict, 'A complete native audio prerequisite receipt is required.')
+    expected = dict(schema=1, status='PASS', preparation='ordinary_signed_scream_4.0_driver',
+                    official_source=f'https://github.com/duncanthrax/scream/tree/{SCREAM_COMMIT}',
+                    source_commit=SCREAM_COMMIT, license='MS-PL', initial_state='ABSENT',
+                    destination='127.0.0.1:4010', signing_policy='UNCHANGED', physical_hearing='NOT_RUN')
+    require(all(type(audio.get(key)) is type(value) and audio.get(key) == value
+                for key, value in expected.items()), 'The original Scream preparation contract changed.')
+    require(all(_receipt_text(receipt.get(key)) and audio.get(key) == receipt[key]
+                for key in ('run_id', 'run_attempt')), 'The audio endpoint belongs to another CI attempt.')
+    work = _local_windows_path(audio.get('work_directory'))
+    require(_local_windows_path(receipt['executable']) == work / 'portable' / 'nvda.exe',
+            'NVDA and the audio endpoint must share the exact owned work directory.')
+    files = audio.get('files')
+    expected_files = [dict(source=f'https://raw.githubusercontent.com/duncanthrax/scream/{SCREAM_COMMIT}/{path}',
+                           bytes=size, sha256=digest) for path, (size, digest) in SCREAM_PINS.items()]
+    require(type(files) is list and len(files) == len(expected_files)
+            and all(type(item) is dict and type(item.get('bytes')) is int for item in files)
+            and sorted(files, key=lambda item: str(item.get('source'))) ==
+                sorted(expected_files, key=lambda item: item['source']),
+            'The original pinned Scream driver files or license differ.')
+    signatures = audio.get('signatures')
+    require(type(signatures) is list and len(signatures) == 2
+            and all(type(item) is dict and item.get('status') == 'Valid'
+                    and _receipt_text(item.get('subject')) and _receipt_hex(item.get('thumbprint'), 40)
+                    for item in signatures)
+            and {item.get('file') for item in signatures} == {'Scream.sys', 'scream.cat'},
+            'The original Scream driver and catalog require ordinary valid signatures.')
+    devices = audio.get('device_ids')
+    states = audio.get('device_status')
+    require(type(devices) is list and len(devices) == 1 and _receipt_text(devices[0])
+            and type(states) is list and len(states) == 1 and type(states[0]) is dict
+            and states[0].get('PNPDeviceID') == devices[0]
+            and type(states[0].get('ConfigManagerErrorCode')) is int
+            and states[0]['ConfigManagerErrorCode'] == 0,
+            'The audio endpoint must identify one healthy actual native device.')
+    validate_devcon_receipt(audio.get('devcon'), work)
+
+
+def validate_devcon_files(receipt, runner_temp, program_files_x86):
+    """Recheck the actual copied bytes before starting native acceptance."""
+    audio = receipt['audio_endpoint']
+    used = audio['devcon']['used']
+    path = Path(used['path']).resolve(strict=True)
+    work = Path(audio['work_directory']).resolve(strict=True)
+    require(work.is_relative_to(runner_temp) and path == work / 'audio' / 'devcon-x64.exe'
+            and path.is_file() and path.stat().st_size == used['bytes']
+            and sha256(path.read_bytes()).hexdigest() == used['sha256'],
+            'The owned DevCon executable changed after preparation.')
+    root = PureWindowsPath(program_files_x86) / 'Windows Kits' / '10' / 'Tools'
+    require(PureWindowsPath(audio['devcon']['source']['path']) in
+            (root / '10.0.26100.0' / 'x64' / 'devcon.exe', root / 'x64' / 'devcon.exe'),
+            'The recorded DevCon source is not an installed WDK candidate on this runner.')
+
+
+def validate_runtime_receipt(receipt):
+    require(type(receipt) is dict and type(receipt.get('schema')) is int and receipt.get('schema') == 1,
+            'Use a pinned NVDA runtime receipt with schema 1.')
+    expected = dict(version=VERSION, download_url=ASSET_URL,
+                    download_bytes=ASSET_BYTES, download_sha256=ASSET_SHA256,
+                    preparation='official_create_portable_silent', existing_nvda='ABSENT')
+    require(all(type(receipt.get(key)) is type(value) and receipt.get(key) == value
+                for key, value in expected.items()),
+            'NVDA runtime receipt differs from the exact official release pin.')
+    require(isinstance(receipt.get('executable'), str) and
+            re.fullmatch(r'[0-9a-f]{64}', receipt.get('executable_sha256', '')) is not None,
+            'NVDA runtime receipt must identify the extracted executable.')
+    validate_audio_receipt(receipt.get('audio_endpoint'), receipt)
+    selected_render_endpoint(receipt)
+
+
+def render_capture_support():
+    path = CHECKOUT / 'scripts/nvda_render_capture.py'
+    spec = importlib.util.spec_from_file_location('owned_nvda_render_capture', path)
+    require(spec is not None and spec.loader is not None, 'The source render adapter is absent.')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def selected_render_endpoint(receipt):
+    return render_capture_support().receipt_endpoint(receipt)
+
+
+def create_render_capture(receipt, path):
+    support = render_capture_support()
+    endpoint = support.receipt_endpoint(receipt)
+    return (LoopbackPcmCapture(path) if endpoint is None
+            else support.OwnedWasapiCapture(endpoint, path))
+
+
+def parse_scream_packet(packet):
+    """Parse only the fixed PCM packet format of the pinned real Scream driver."""
+    require(type(packet) is bytes and len(packet) == 1157, 'Invalid Scream PCM packet size.')
+    marker, bits, channels, mask_low, mask_high = packet[:5]
+    multiplier = marker & 127
+    require(1 <= multiplier <= 8 and bits in (16, 24, 32) and 1 <= channels <= 8,
+            'Invalid Scream PCM format.')
+    frame_bytes = (bits // 8) * channels
+    require(1152 % frame_bytes == 0, 'Scream PCM payload is not a complete set of frames.')
+    rate = (44100 if marker & 128 else 48000) * multiplier
+    return (rate, bits, channels, mask_low | mask_high << 8), packet[5:]
+
+
+class LoopbackPcmCapture:
+    """Bounded real render output; never supplies samples or replaces a driver."""
+
+    def __init__(self, path):
+        self.path = path
+        self.stop = threading.Event()
+        self.sock = None
+        self.thread = None
+        self.error = None
+        self.formats = {}
+        self.packet_count = 0
+        self.nonzero_packets = 0
+        self.capture_format = None
+        self.pcm = bytearray()
+
+    def __enter__(self):
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        self.sock.settimeout(.1)
+        try:
+            self.sock.bind(('127.0.0.1', 4010))
+            self.thread = threading.Thread(target=self._receive, name='owned-loopback-pcm')
+            self.thread.start()
+        except BaseException:
+            self.sock.close()
+            raise
+        return self
+
+    def _receive(self):
+        try:
+            while not self.stop.is_set():
+                try:
+                    packet, source = self.sock.recvfrom(8192)
+                except socket.timeout:
+                    continue
+                require(source[0] == '127.0.0.1', 'Audio arrived from outside the owned loopback endpoint.')
+                fmt, data = parse_scream_packet(packet)
+                self.packet_count += 1
+                require(self.packet_count <= 100000, 'The bounded real PCM receiver is full.')
+                self.formats[fmt] = self.formats.get(fmt, 0) + 1
+                self.nonzero_packets += int(any(data))
+                if self.capture_format is None and any(data):
+                    self.capture_format = fmt
+                if fmt == self.capture_format and len(self.pcm) + len(data) <= 2 * 1024 * 1024:
+                    self.pcm.extend(data)
+        except BaseException as exc:
+            self.error = str(exc)
+
+    def __exit__(self, *_):
+        self.stop.set()
+        if self.thread is not None:
+            self.thread.join(timeout=2)
+        self.sock.close()
+        require(self.thread is None or not self.thread.is_alive(),
+                'The owned loopback receiver did not stop.')
+        if self.capture_format is not None and self.pcm:
+            rate, bits, channels, _ = self.capture_format
+            with wave.open(str(self.path), 'wb') as output:
+                output.setnchannels(channels)
+                output.setsampwidth(bits // 8)
+                output.setframerate(rate)
+                output.writeframes(self.pcm)
+
+    def evidence(self):
+        return dict(endpoint='127.0.0.1:4010', packet_count=self.packet_count,
+                    nonzero_packets=self.nonzero_packets, captured_bytes=len(self.pcm),
+                    formats=[dict(rate=f[0], bits=f[1], channels=f[2], channel_mask=f[3], packets=n)
+                             for f, n in sorted(self.formats.items())],
+                    wav_sha256=sha256(self.path.read_bytes()).hexdigest() if self.path.exists() else None,
+                    capture_error=self.error, physical_hearing='NOT_RUN')
+
+
+def read_events(path, *, complete=False):
+    if not path.exists():
+        return []
+    require(path.stat().st_size <= MAX_TRANSCRIPT_BYTES, 'NVDA transcript exceeds its bound.')
+    raw = path.read_bytes()
+    require(len(raw) <= MAX_TRANSCRIPT_BYTES, 'NVDA transcript exceeds its bound.')
+    if raw and not raw.endswith(b'\n'):
+        require(not complete, 'NVDA transcript ends with an incomplete record.')
+        raw = raw.rsplit(b'\n', 1)[0] + b'\n' if b'\n' in raw else b''
+    rows = [json.loads(line) for line in raw.splitlines()]
+    require(len(rows) <= 10000 and all(type(row) is dict and
+            row.get('sequence') == index for index, row in enumerate(rows, start=1)),
+            'NVDA transcript has missing, duplicated or unordered records.')
+    return rows
+
+
+def spoken(rows, after, target_pid, *, text, name=None):
+    """Only a fresh real queued-speech record for the owned process can qualify."""
+    for row in rows:
+        focus = row.get('focus', {})
+        parts = row.get('text')
+        if (row.get('kind') != 'speech' or row.get('sequence', 0) <= after
+                or row.get('target_pid') != target_pid or focus.get('process_id') != target_pid
+                or type(parts) is not list or any(type(part) is not str for part in parts)
+                or (name is not None and focus.get('name') != name)):
+            continue
+        if text in ' '.join(' '.join(parts).split()):
+            return row
+    return None
+
+
+def native_text_matches(actual, expected):
+    # wx and the native edit TextInfo provider use different Windows line-end
+    # representations. Every other source character remains an exact match.
+    return type(actual) is str and actual.replace('\r\n', '\n') == expected.replace('\r\n', '\n')
+
+
+def validate_ready(row, *, pid, target_pid, profile, observer, output_device=None):
+    require(row.get('kind') == 'ready' and row.get('nvda_pid') == pid
+            and row.get('target_pid') == target_pid and row.get('version') == VERSION
+            and row.get('synthesizer') == 'espeak',
+            'The actual owned pinned NVDA with its genuine eSpeak driver did not become ready: '
+            + json.dumps({key: row.get(key) for key in ('kind', 'nvda_pid', 'target_pid',
+                                                       'version', 'synthesizer')}, sort_keys=True))
+    require(Path(row.get('config_path', '')).resolve() == profile.resolve()
+            and Path(row.get('observer_path', '')).resolve() == observer.resolve(),
+            'NVDA did not use this run\'s isolated configuration and passive observer.')
+    require(output_device is None or row.get('configured_output_device') == output_device,
+            'The actual NVDA configuration did not retain the selected literal endpoint ID.')
+
+
+def native_functions():
+    from ctypes import wintypes
+    user = ctypes.WinDLL('user32', use_last_error=True)
+    user.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user.FindWindowW.restype = wintypes.HWND
+    user.GetForegroundWindow.restype = wintypes.HWND
+    user.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    user.PostMessageW.restype = wintypes.BOOL
+    user.IsWindow.argtypes = [wintypes.HWND]
+    user.IsWindow.restype = wintypes.BOOL
+    return user
+
+
+def window_pid(native, hwnd):
+    from ctypes import wintypes
+    pid = wintypes.DWORD()
+    native.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return pid.value
+
+
+
+def shutdown_owned_nvda(process, native, observation):
+    """Close only this verified process window; never send global NVDA quit."""
+    observation.update(status='FAIL', owned_pid=process.pid, forced_termination=False)
+    try:
+        require(process.poll() is None, 'The owned NVDA stopped before controlled shutdown.')
+        hwnd = native.FindWindowW('wxWindowClassNR', 'NVDA')
+        require(hwnd and window_pid(native, hwnd) == process.pid,
+                'Refusing to send quit to an NVDA window not owned by this probe.')
+        observation['window_handle'] = int(hwnd)
+        require(native.PostMessageW(hwnd, 0x0012, 0, 0), 'Could not close the owned NVDA window.')
+        observation['request'] = 'WM_QUIT to owned PID window'
+        process.wait(timeout=15)
+        require(process.returncode == 0, 'Owned NVDA did not shut down successfully.')
+        observation.update(status='PASS', exit_code=process.returncode)
+    finally:
+        if process.poll() is None:
+            observation['forced_termination'] = True
+            process.terminate()
+            process.wait(timeout=10)
+            observation['exit_code'] = process.returncode
+
+
+@contextmanager
+def isolated_product_locations(private):
+    """Keep this process and its child product/NVDA profiles in owned storage."""
+    old = {key: os.environ.get(key) for key in ('APPDATA', 'LOCALAPPDATA')}
+    try:
+        for key in old:
+            path = Path(private) / key.lower()
+            path.mkdir()
+            os.environ[key] = str(path)
+        yield
+    finally:
+        for key, value in old.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def require_no_nvda(native):
+    require(not native.FindWindowW('wxWindowClassNR', 'NVDA'),
+            'An NVDA instance already owns this desktop. No copy will be replaced.')
+    # Also detect a starting copy that has not created its native window yet.
+    command = ("@(Get-CimInstance Win32_Process -Filter \"Name = 'nvda.exe' OR "
+               "Name = 'nvda_noUIAccess.exe' OR Name = 'nvda_slave.exe'\").Count")
+    result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', command],
+                            capture_output=True, text=True, timeout=15, check=True)
+    require(result.stdout.strip() == '0',
+            'An NVDA process already exists. No instance or configuration will be replaced.')
+
+
+def isolated_profile(private, events, *, output_device=None):
+    profile = private / 'nvda-profile'
+    plugin = profile / 'scratchpad/globalPlugins/resonanceAcceptanceObserver.py'
+    plugin.parent.mkdir(parents=True)
+    shutil.copyfile(CHECKOUT / 'scripts/nvda_acceptance_observer.py', plugin)
+    (profile / 'nvda.ini').write_text('''[general]
+language = en
+showWelcomeDialogAtStartup = False
+saveConfigurationOnExit = False
+askToExit = False
+[update]
+askedAllowUsageStats = True
+autoCheck = False
+startupNotification = False
+allowUsageStats = False
+[speech]
+synth = espeak
+[[espeak]]
+rate = 100
+[development]
+enableScratchpadDir = True
+[virtualBuffers]
+autoSayAllOnPageLoad = False
+''' + render_capture_support().profile_audio_section(output_device), encoding='utf-8')
+    environment = dict(os.environ, RESONANCE_NVDA_TARGET_PID=str(os.getpid()),
+                       RESONANCE_NVDA_EVENTS=str(events))
+    return profile, plugin, environment
+
+
+
+def application_identity(mode, *, checkout=CHECKOUT, require_uninstalled=False):
+    """Bind source metadata honestly without requiring an application build."""
+    require(mode in ('source', 'installed'), 'Unknown application qualification mode.')
+    require(type(require_uninstalled) is bool, 'Use an explicit uninstalled-source requirement.')
+    require(not require_uninstalled or mode == 'source',
+            'Installed qualification cannot require an uninstalled application.')
+    name = 'universal-research-library'
+    installed = bool(list(importlib.metadata.distributions(name=name)))
+    if mode == 'installed':
+        require(installed, 'Installed qualification requires the actual application distribution.')
+        version = importlib.metadata.version(name)
+    else:
+        require(not require_uninstalled or not installed,
+                'Source-only NVDA qualification requires the application to remain uninstalled.')
+        project = tomllib.loads((Path(checkout) / 'pyproject.toml').read_text(encoding='utf-8')).get('project')
+        require(type(project) is dict and project.get('name') == name,
+                'Source checkout does not identify the expected application.')
+        version = project.get('version')
+        require(type(version) is str and bool(version.strip()) and len(version) <= 128
+                and '\x00' not in version, 'Source checkout has no explicit application version.')
+    return dict(product_version=version, application_installed=installed,
+                source_uninstalled_required=require_uninstalled)
+
+
+def module_origins(mode, *, required_modules=None):
+    require(mode in ('source', 'installed'), 'Unknown application qualification mode.')
+    sources = {
+        'carr_library': CHECKOUT / 'src/carr_library',
+        'bootstrap': CHECKOUT / 'bootstrap',
+    }
+    installed = Path(sysconfig.get_paths()['purelib'])
+    hashes = {}
+    for name, module in tuple(sys.modules.items()):
+        root_name = name.split('.', 1)[0]
+        if root_name not in sources:
+            continue
+        source = sources[root_name].resolve()
+        expected = source if mode == 'source' else (installed / root_name).resolve()
+        relative = Path(*name.split('.')[1:])
+        filename = getattr(module, '__file__', None)
+        if filename is None:
+            require(list(map(lambda p: Path(p).resolve(), module.__path__)) == [expected / relative],
+                    'Namespace package belongs to another installation: ' + name)
+            continue
+        relative = relative / '__init__.py' if hasattr(module, '__path__') else relative.with_suffix('.py')
+        origin = Path(filename).resolve(strict=True)
+        require(origin == expected / relative, 'Unexpected product module origin: ' + name)
+        digest = sha256(origin.read_bytes()).hexdigest()
+        require(digest == sha256((source / relative).read_bytes()).hexdigest(),
+                'Executed product bytes differ from the selected source: ' + name)
+        hashes[name] = digest
+    if required_modules is None:
+        required_modules = ('bootstrap', 'carr_library.application', 'carr_library.ui.desktop_app',
+                            'carr_library.ui.reading_desk', 'carr_library.ui.reading_shortcuts',
+                            'carr_library.reader.reading_desk', 'carr_library.reader.reading_state')
+    for name in required_modules:
+        require(name in hashes, 'Required production module was not executed: ' + name)
+    return hashes
+
+
+def exercise_reader(private, events, nvda, native, report):
+    import wx
+    from carr_library.application import LibraryApp
+    from carr_library.reader.reading_desk import ReadingDesk
+    from carr_library.reader.reading_state import ReadingState
+    from carr_library.ui.desktop_app import DesktopFrame
+    from carr_library.ui.reading_desk import ReadingActions, ReadingDialog
+
+    require(wx.Platform == '__WXMSW__', 'A real Windows wx build is required.')
+    gui = wx.App(False)
+    loop = wx.GUIEventLoop()
+    activation = wx.EventLoopActivator(loop)
+    simulator = wx.UIActionSimulator()
+    deadline = monotonic() + TIMEOUT
+    failures, observations = [], []
+    frame = reader = None
+    own_pid = os.getpid()
+
+    def healthy():
+        require(nvda.poll() is None, 'The owned NVDA process stopped during the reader workflow.')
+        require(monotonic() < deadline, 'Native NVDA reader acceptance exceeded its deadline.')
+
+    def pump(predicate, seconds=10):
+        end = min(deadline, monotonic() + seconds)
+        while monotonic() < end:
+            gui.Yield()
+            healthy()
+            if predicate():
+                return True
+            wx.MilliSleep(20)
+        return False
+
+    def checkpoint(label, after, text, name=None):
+        found = None
+        def locate():
+            nonlocal found
+            found = spoken(read_events(events), after, own_pid, text=text, name=name)
+            return found is not None
+        require(pump(locate), 'NVDA did not queue the actual ' + label + ': ' + text)
+        observations.append(dict(check=label, sequence=found['sequence'],
+                                 focus=found['focus'], text=found['text']))
+        report['checks'].append(label)
+
+    def mark():
+        rows = read_events(events)
+        return rows[-1]['sequence'] if rows else 0
+
+    def press(key, modifiers=wx.MOD_NONE):
+        focus = wx.Window.FindFocus()
+        owner = wx.GetTopLevelParent(focus) if focus is not None else None
+        require(owner is not None and native.GetForegroundWindow() == owner.GetHandle()
+                and window_pid(native, owner.GetHandle()) == own_pid,
+                'The owned product window must hold foreground focus before any simulated key.')
+        require(simulator.Char(key, modifiers), 'Windows refused the native keyboard event.')
+
+    def at_page(ordinal):
+        return not reader.busy and reader.controller.current is not None and \
+            reader.controller.current.ordinal == ordinal
+
+    nonce = uuid4().hex
+    first = 'First exact source ' + nonce
+    second = 'Second exact source ' + nonce
+    source = first + '. Україна.\f' + second + '. Slovenská citácia.'
+    library = LibraryApp(private / 'library')
+    workspace = library.create_workspace('Synthetic NVDA acceptance library')
+    book = library.add_text(workspace, 'Synthetic screen reader source', source)
+    source_path = library.assets.resolve(book['asset'])
+    source_digest = sha256(source_path.read_bytes()).hexdigest()
+    reading_state = ReadingState(library.root)
+    try:
+        before_main = mark()
+        frame = DesktopFrame(library, ui_language='uk')
+        gui.SetTopWindow(frame)
+        frame.Show()
+        frame.Raise()
+        frame.choice.SetFocus()
+        require(pump(lambda: frame.active is not None and frame.active[0] == workspace
+                     and not frame.working), 'The actual desktop did not open its synthetic library.')
+        checkpoint('Ukrainian main window announced by real NVDA', before_main, 'Резонанс')
+        actions = ReadingActions(frame)
+        scope = actions._scope()
+        reader = ReadingDialog(frame, ReadingDesk(library, workspace, book['edition']),
+                               reading_state, lambda: actions._guard(scope))
+        before_reader = mark()
+
+        def scenario():
+            try:
+                require(pump(lambda: at_page(1) and wx.Window.FindFocus() == reader.text),
+                        'The real reader did not present its first exact source.')
+                require(reader.dialog.IsModal() and not reader.text.IsEditable()
+                        and reader.text.GetValue() == source.split('\f')[0],
+                        'Reader must expose the actual immutable source in its real modal.')
+                checkpoint('first source text announced', before_reader, first,
+                           'Full source page or text segment')
+                source_focus = [row for row in read_events(events) if row.get('kind') == 'focus'
+                                and row.get('focus', {}).get('name') == 'Full source page or text segment'
+                                and row.get('focus', {}).get('process_id') == own_pid]
+                require(source_focus, 'NVDA did not receive a real source-control focus event.')
+                report['checks'].append('real NVDA source-control focus provider')
+
+                before = mark()
+                press(wx.WXK_PAGEDOWN, wx.MOD_CONTROL)
+                require(pump(lambda: at_page(2)), 'Actual Ctrl+PageDown did not navigate the source.')
+                checkpoint('next exact source announced after native shortcut', before, second,
+                           'Full source page or text segment')
+
+                before = mark()
+                press(ord('L'), wx.MOD_CONTROL | wx.MOD_SHIFT)
+                require(pump(lambda: not reader.busy and wx.Window.FindFocus() == reader.location),
+                        'Actual Where am I shortcut did not focus the source location.')
+                checkpoint('source location name announced after native shortcut', before,
+                           'Current source location and verification status',
+                           'Current source location and verification status')
+                location = reader.location.GetValue()
+                require(any(row.get('kind') == 'focus' and row.get('sequence', 0) > before
+                            and native_text_matches(row.get('focus', {}).get('text_info'), location)
+                            for row in read_events(events)),
+                        'NVDA location provider did not expose the real current source location.')
+                report['checks'].append('exact current location exposed by NVDA provider')
+
+                before = mark()
+                press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
+                require(pump(lambda: at_page(1)), 'Actual Ctrl+PageUp did not restore the first source.')
+                checkpoint('previous exact source announced after native shortcut', before, first,
+                           'Full source page or text segment')
+
+                before = mark()
+                press(wx.WXK_TAB)
+                checkpoint('Tab reaches an announced native navigation button', before,
+                           'Previous source location', 'Previous source location')
+                require(wx.Window.FindFocus() == reader.command_buttons['reader.previous'][0],
+                        'Actual Tab did not focus the expected production navigation button.')
+                before = mark()
+                press(wx.WXK_TAB, wx.MOD_SHIFT)
+                require(pump(lambda: wx.Window.FindFocus() == reader.text),
+                        'Actual Shift+Tab did not return to exact source text.')
+                checkpoint('Shift Tab returns to announced exact source', before, first,
+                           'Full source page or text segment')
+                press(wx.WXK_ESCAPE)
+                report['checks'].append('actual Escape closes the production reader')
+            except BaseException:
+                failures.append(traceback.format_exc())
+                reader.close()
+
+        wx.CallLater(200, scenario)
+        reader.show()
+        require(not failures, '\n'.join(failures))
+        require(reader.closed and frame.IsEnabled(), 'Reader Close did not release its native modal owner.')
+        require(sha256(source_path.read_bytes()).hexdigest() == source_digest,
+                'Keyboard reading changed authenticated source bytes.')
+        require(reading_state.resume(workspace, book['edition']).index == 1,
+                'Actual reader did not persist the last accepted source position.')
+        report['checks'].extend(['original source bytes unchanged', 'actual page resume persisted'])
+        report.update(observed_speech=observations, source_sha256=source_digest,
+                      source_nonce=nonce, product_module_sha256=module_origins(report['mode']))
+    finally:
+        if reader is not None and not reader.closed:
+            reader.close()
+        if frame is not None:
+            hwnd = frame.GetHandle()
+            frame.Close()
+            require(pump(lambda: not native.IsWindow(hwnd)), 'Actual desktop Close did not destroy its owned window.')
+        del activation
+
+
+def admit_owned_runtime(nvda_receipt, source_commit):
+    require(sys.platform == 'win32' and os.environ.get('GITHUB_ACTIONS') == 'true'
+            and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
+            and os.environ.get('RUNNER_OS') == 'Windows',
+            'Actual NVDA acceptance is restricted to disposable GitHub-hosted Windows runners.')
+    require(sys.flags.isolated and sys.dont_write_bytecode, 'Run acceptance with Python -I -B.')
+    require(re.fullmatch(r'[0-9a-f]{40}', source_commit) is not None, 'Use an exact source commit.')
+    actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'],
+                                     cwd=CHECKOUT, text=True, timeout=10).strip()
+    require(actual == source_commit, 'The checkout differs from the admitted source commit.')
+    receipt = json.loads(nvda_receipt.read_text(encoding='utf-8-sig'))
+    validate_runtime_receipt(receipt)
+    require(receipt.get('run_id') == os.environ.get('GITHUB_RUN_ID')
+            and receipt.get('run_attempt') == os.environ.get('GITHUB_RUN_ATTEMPT'),
+            'Prepare the official runtime in this exact disposable CI run and attempt.')
+    executable = Path(receipt['executable']).resolve(strict=True)
+    runner_temp = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+    require(executable.is_relative_to(runner_temp) and executable.name.lower() == 'nvda.exe'
+            and sha256(executable.read_bytes()).hexdigest() == receipt['executable_sha256'],
+            'The owned extracted NVDA executable changed or is outside RUNNER_TEMP.')
+    validate_devcon_files(receipt, runner_temp, os.environ['ProgramFiles(x86)'])
+    return receipt, runner_temp, executable
+
+
+def finish_owned_reader(nvda, native, events, report, report_directory, old_locations, primary=None):
+    """Retain the first failure while attempting every owned cleanup action."""
+    errors = []
+    if nvda is not None:
+        try:
+            report['nvda_shutdown'] = {}
+            shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
+            report['checks'].append('only the owned NVDA process shut down normally')
+        except BaseException as error:
+            errors.append(error)
+        try:
+            if nvda.poll() is None:
+                nvda.terminate()
+                nvda.wait(timeout=10)
+        except BaseException as error:
+            errors.append(error)
+    try:
+        if events.exists():
+            shutil.copyfile(events, report_directory / 'nvda-events.ndjson')
+    except BaseException as error:
+        errors.append(error)
+    finally:
+        for key, value in old_locations.items():
+            try:
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+            except BaseException as error:
+                errors.append(error)
+    if errors:
+        report['cleanup_errors'] = [type(error).__name__ + ': ' + str(error) for error in errors]
+        first = primary if primary is not None else errors[0]
+        for error in errors:
+            if error is not first:
+                first.add_note('Owned reader cleanup also failed: ' + str(error))
+        if primary is None:
+            raise first
+
+
+def run(args, report):
+    receipt, runner_temp, executable = admit_owned_runtime(args.nvda_receipt, args.source_commit)
+    endpoint = selected_render_endpoint(receipt)
+    output_device = endpoint['endpoint_id'] if endpoint is not None else None
+    identity = application_identity(args.mode, require_uninstalled=args.require_uninstalled)
+    if args.mode == 'source':
+        sys.path[:0] = [str(CHECKOUT / 'src'), str(CHECKOUT)]
+    importlib.import_module('bootstrap')
+    native = native_functions()
+    require_no_nvda(native)
+    report['nvda_runtime'] = receipt
+    report['selected_render_endpoint'] = endpoint
+    report.update(identity)
+    with TemporaryDirectory(prefix='resonance-nvda-reader-', dir=runner_temp) as temporary:
+        private = Path(temporary)
+        events = private / 'nvda-events.ndjson'
+        profile, observer, environment = isolated_profile(private, events, output_device=output_device)
+        profile_digest = sha256((profile / 'nvda.ini').read_bytes()).hexdigest()
+        # All product preferences/cache locations also belong to this CI run.
+        old_locations = {key: os.environ.get(key) for key in ('APPDATA', 'LOCALAPPDATA')}
+        for key in old_locations:
+            path = private / key.lower()
+            path.mkdir()
+            os.environ[key] = str(path)
+            environment[key] = str(path)
+        nvda = None
+        primary = None
+        try:
+            require_no_nvda(native)
+            nvda = subprocess.Popen([str(executable), '--minimal', '--no-sr-flag',
+                '--config-path', str(profile), '--log-file', str(args.report.parent / 'nvda.log'),
+                '--log-level', '20', '--lang', 'en'], env=environment,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            deadline = monotonic() + 40
+            ready = None
+            while monotonic() < deadline and nvda.poll() is None:
+                ready = next((row for row in read_events(events) if row.get('kind') == 'ready'), None)
+                if ready is not None:
+                    break
+                sleep(.05)
+            require(ready is not None, 'The actual isolated NVDA did not report startup; inspect nvda.log.')
+            report['nvda_startup'] = ready
+            validate_ready(ready, pid=nvda.pid, target_pid=os.getpid(), profile=profile,
+                           observer=observer, output_device=output_device)
+            report.update(nvda_pid=nvda.pid, product_pid=os.getpid(),
+                          nvda_profile_sha256=profile_digest,
+                          observer_sha256=sha256(observer.read_bytes()).hexdigest())
+            report['checks'].append('owned official NVDA and actual eSpeak driver started in fresh profile')
+            capture = create_render_capture(receipt, args.report.parent / 'synthetic-reader-output.wav')
+            try:
+                with capture:
+                    exercise_reader(private, events, nvda, native, report)
+            finally:
+                report['loopback_render_audio'] = capture.evidence()
+            require(capture.error is None and capture.packet_count >= 10
+                    and capture.nonzero_packets >= 10 and capture.path.is_file(),
+                    'The actual product/NVDA workflow did not produce bounded non-silent loopback PCM.')
+            report['checks'].append('real non-silent loopback render PCM recorded during product reading')
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            finish_owned_reader(nvda, native, events, report, args.report.parent,
+                                old_locations, primary)
+        transcript = read_events(events, complete=True)
+        require(transcript and transcript[-1].get('kind') == 'stopped',
+                'The passive NVDA observer did not close its actual transcript.')
+        require(output_device is None
+                or transcript[-1].get('configured_output_device') == output_device,
+                'The actual NVDA configuration changed the selected render endpoint.')
+        report.update(status='PASS', automated_nvda='EXECUTED',
+                      transcript_sha256=sha256(events.read_bytes()).hexdigest(),
+                      transcript_records=len(transcript))
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--nvda-receipt', type=Path, required=True)
+    parser.add_argument('--source-commit', required=True)
+    parser.add_argument('--mode', choices=('source', 'installed'), required=True)
+    parser.add_argument('--require-uninstalled', action='store_true',
+                        help='Require source mode with no installed application distribution.')
+    parser.add_argument('--report', type=Path, required=True)
+    args = parser.parse_args(argv)
+    args.report = args.report.resolve()
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    report = dict(status='FAIL', source_commit=args.source_commit, mode=args.mode, checks=[],
+                  automated_nvda='NOT_RUN', manual_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+                  physical_hearing='NOT_RUN', language_quality='NOT_RUN')
+    try:
+        run(args, report)
+    except Exception:
+        report['error'] = traceback.format_exc()
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps(report, ensure_ascii=False), flush=True)
+    return 0 if report['status'] == 'PASS' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
