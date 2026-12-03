@@ -547,15 +547,21 @@ def _cleanup_probe(monkeypatch):
     return module, traces
 
 
-def _cleanup_native_loops(probe, *, busy=False, close_error=False):
-    """Model wx's active modal loop and its later ShowModal/finally destruction."""
-    queued, closed, errors, active = [], [], [], []
+def _cleanup_native_loops(probe, *, busy=False, close_error=False, deferred_destroy=False):
+    """Model ShowModal return, scheduled top-level Destroy, and its later event."""
+    queued, closed, errors, active, timers = [], [], [], [], []
     wx = SimpleNamespace(EVT_WINDOW_DESTROY=object())
     wx.CallAfter = lambda callback, *args: queued.append(lambda: callback(*args))
+    wx.CallLater = lambda delay, callback: timers.append((delay, callback))
+    wx.GetApp = lambda: SimpleNamespace(
+        IsScheduledForDestruction=lambda window: window.scheduled and not window.deleted)
 
     class CleanupFrame:
         def GetParent(self):
             return None
+
+        def GetHandle(self):
+            return 401
 
         def Close(self):
             assert not active, "The main frame was closed before its modal loops unwound."
@@ -576,10 +582,14 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
         def __init__(self, name, parent):
             self.name, self.parent = name, parent
             self.modal, self.deleted, self.busy = True, False, False
+            self.scheduled = False
             self.handlers, self.close_attempts = [], 0
 
         def GetParent(self):
             return self.parent
+
+        def GetHandle(self):
+            return 402 if self.name == "EngineSettings" else 502
 
         def GetTitle(self):
             return self.name
@@ -588,6 +598,8 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
             return self.deleted
 
         def IsModal(self):
+            if self.deleted:
+                raise RuntimeError("wrapped C/C++ object has been deleted")
             return self.modal
 
         def Bind(self, event_type, handler):
@@ -606,14 +618,19 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
 
         def finish_worker(self):
             assert active[-1] is self
-            self.modal, self.busy = False, False
-            # EndModal returned, but its ShowModal has not unwound yet.
+            self.busy = False
+            # MSW IsModal stays true until ShowModal's scoped state returns.
             queued.append(self.unwind_then_destroy)
 
         def unwind_then_destroy(self):
             assert active.pop() is self
             closed.append(self.name)
-            self.deleted = True
+            self.modal, self.scheduled = False, True
+            if not deferred_destroy:
+                self.complete_destroy()
+
+        def complete_destroy(self):
+            self.deleted, self.scheduled = True, False
             event = CleanupEvent(self)
             for handler in self.handlers:
                 handler(event)
@@ -628,7 +645,28 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
     active.extend((engines, musicgen))
     wx.Dialog = CleanupDialog
     wx.GetTopLevelWindows = lambda: tuple(windows)
+    native_windows = {window.GetHandle(): window for window in windows}
+
+    class CleanupNativeWindows:
+        def IsWindow(self, handle):
+            window = native_windows.get(handle)
+            return window is not None and not getattr(window, "deleted", False)
+
+        def IsWindowEnabled(self, handle):
+            return self.IsWindow(handle) and (not active or native_windows[handle] is active[-1])
+
+        def GetWindow(self, handle, flag):
+            assert flag == 4
+            parent = native_windows[handle].GetParent()
+            return parent.GetHandle() if parent is not None else 0
+
+        def GetWindowThreadProcessId(self, handle, output):
+            assert self.IsWindow(handle)
+            output._obj.value = probe.os.getpid()
+            return 17
+
     cleanup = probe.CleanupOwnedModals(wx, frame, frame.Close, errors.append)
+    cleanup.native_user = CleanupNativeWindows()
 
     def drain():
         for _ in range(20):
@@ -637,9 +675,16 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
             queued.pop(0)()
         raise AssertionError("Owned cleanup did not settle within its finite event sequence.")
 
-    return SimpleNamespace(cleanup=cleanup, wx=wx, frame=frame, engines=engines, musicgen=musicgen,
-        queued=queued, closed=closed, errors=errors, active=active, event_type=CleanupEvent, drain=drain)
+    def tick_timers():
+        current = list(timers)
+        timers.clear()
+        for delay, callback in current:
+            assert delay == 50
+            callback()
 
+    return SimpleNamespace(cleanup=cleanup, wx=wx, frame=frame, engines=engines, musicgen=musicgen,
+        queued=queued, closed=closed, errors=errors, active=active, event_type=CleanupEvent,
+        drain=drain, timers=timers, tick_timers=tick_timers)
 
 class TestCleanupOwnedModalLifecycle:
     def test_cleanup_destroys_inner_before_closing_suspended_parent(self, monkeypatch):
@@ -903,16 +948,22 @@ def _cleanup_with_native_picker(probe, monkeypatch):
         post_result = True
 
         def IsWindow(self, handle):
-            return self.exists if handle == captured["window"] else handle == captured["owner_window"]
+            return self.exists if handle == captured["window"] else parent_windows.IsWindow(handle)
 
         def IsWindowVisible(self, handle):
             assert handle == captured["window"]
             return self.visible
 
         def IsWindowEnabled(self, handle):
-            return self.enabled if handle == captured["window"] else self.owner_enabled
+            if handle == captured["window"]:
+                return self.enabled
+            if handle == captured["owner_window"]:
+                return self.owner_enabled
+            return parent_windows.IsWindowEnabled(handle)
 
         def GetWindowThreadProcessId(self, handle, output):
+            if handle not in (captured["window"], captured["owner_window"]):
+                return parent_windows.GetWindowThreadProcessId(handle, output)
             output._obj.value = (self.process_id if handle == captured["window"]
                                  else self.owner_process_id)
             return 17
@@ -923,8 +974,8 @@ def _cleanup_with_native_picker(probe, monkeypatch):
             return len(self.title)
 
         def GetWindow(self, handle, flag):
-            assert handle == captured["window"] and flag == 4
-            return self.owner
+            assert flag == 4
+            return self.owner if handle == captured["window"] else parent_windows.GetWindow(handle, flag)
 
         def PostMessageW(self, handle, message, first, second):
             closed.append((handle, message, first, second))
@@ -943,6 +994,7 @@ def _cleanup_with_native_picker(probe, monkeypatch):
             state.closed.append("native-picker")
 
     user = NativePickerUser()
+    parent_windows = state.cleanup.native_user
     cleanup = probe.CleanupOwnedModals(state.wx, state.frame, state.frame.Close,
         state.errors.append, native_picker=lambda: observer.active_picker)
     cleanup.native_user = user
@@ -1015,3 +1067,105 @@ def test_cleanup_native_picker_deadline_cannot_advance_suspended_parent(monkeypa
     assert case.posted == [(501, 0x0010, 0, 0)]
     assert case.state.musicgen.close_attempts == case.state.engines.close_attempts == 0
     assert case.state.active[-1] is case.native_loop
+
+
+def test_cleanup_advances_after_actual_showmodal_return_and_scheduled_destroy(monkeypatch):
+    probe, traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.cleanup.request()
+    state.tick_timers()  # EndModal alone is not ShowModal return/finally Destroy.
+    assert state.cleanup.pending is state.musicgen
+    assert state.musicgen.IsModal() is True
+    assert state.musicgen.scheduled is False
+    assert state.engines.close_attempts == 0
+    state.queued.pop(0)()  # ShowModal returns; finally schedules, but does not destroy.
+    assert state.musicgen.scheduled and not state.musicgen.IsModal()
+    assert state.musicgen.IsBeingDeleted() is False
+    state.tick_timers()
+    assert state.cleanup.pending is None
+    assert state.engines.close_attempts == 0  # Parent close belongs to the next event turn.
+    state.drain()
+    assert state.cleanup.pending is state.engines
+    assert state.engines.scheduled and state.engines.IsBeingDeleted() is False
+    state.tick_timers()
+    state.drain()
+    assert state.closed == ["MusicGen", "EngineSettings", "frame"]
+    assert state.errors == [] and state.cleanup.finished is True
+    settled = [values for event, values in traces if event == "cleanup-modal-settled"]
+    assert [value["destruction"] for value in settled] == ["scheduled", "scheduled"]
+
+
+def test_cleanup_late_inner_destroy_and_timer_cannot_clear_busy_outer(monkeypatch):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.engines.busy = True
+    state.cleanup.request()
+    late_inner_poll = state.timers[-1][1]
+    state.queued.pop(0)()
+    state.tick_timers()
+    state.drain()  # The outer Close is vetoed until its own worker settles.
+    assert state.cleanup.pending is state.engines
+    assert state.engines.close_attempts == 1
+    assert state.closed == ["MusicGen"]
+    state.musicgen.complete_destroy()  # Delayed inner event arrives after outer became pending.
+    late_inner_poll()
+    assert state.cleanup.pending is state.engines
+    assert state.engines.close_attempts == 1
+    assert state.closed == ["MusicGen"] and state.queued == []
+    state.engines.finish_worker()
+    state.drain()
+    state.tick_timers()
+    state.drain()
+    assert state.closed == ["MusicGen", "EngineSettings", "frame"]
+    assert state.errors == [] and state.cleanup.finished is True
+
+
+@pytest.mark.parametrize("boundary", ("still-modal", "disabled-owner"))
+def test_cleanup_scheduled_destroy_requires_modal_return_and_enabled_owner(monkeypatch, boundary):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.cleanup.request()
+    user = state.cleanup.native_user
+    original_enabled = user.IsWindowEnabled
+    if boundary == "still-modal":
+        state.musicgen.scheduled = True  # A Destroy request cannot release an active ShowModal.
+        assert state.musicgen.IsModal() is True
+    else:
+        state.queued.pop(0)()
+        owner = state.engines.GetHandle()
+        monkeypatch.setattr(user, "IsWindowEnabled",
+            lambda handle: False if handle == owner else original_enabled(handle))
+        assert state.musicgen.scheduled and not state.musicgen.IsModal()
+    state.tick_timers()
+    assert state.cleanup.pending is state.musicgen
+    assert state.engines.close_attempts == 0 and state.errors == []
+    if boundary == "still-modal":
+        state.queued.pop(0)()
+    else:
+        monkeypatch.setattr(user, "IsWindowEnabled", original_enabled)
+    state.tick_timers()
+    state.drain()
+    state.tick_timers()
+    state.drain()
+    assert state.closed == ["MusicGen", "EngineSettings", "frame"]
+    assert state.cleanup.finished is True and state.errors == []
+
+
+def test_cleanup_live_native_window_does_not_turn_readiness_error_into_destruction(monkeypatch):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.cleanup.request()
+    state.queued.pop(0)()
+    assert state.musicgen.scheduled
+    assert state.cleanup.native_user.IsWindow(state.musicgen.GetHandle())
+
+    def broken_modal_query():
+        raise RuntimeError("Readiness query failed while the native window is alive.")
+
+    monkeypatch.setattr(state.musicgen, "IsModal", broken_modal_query)
+    state.tick_timers()
+    assert state.cleanup.pending is state.musicgen
+    assert state.engines.close_attempts == 0
+    assert state.closed == ["MusicGen"]
+    assert len(state.errors) == 1 and "Readiness query failed" in state.errors[0]
+    assert state.cleanup.finished is False

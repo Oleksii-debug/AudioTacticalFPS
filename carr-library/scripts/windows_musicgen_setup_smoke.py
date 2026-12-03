@@ -218,22 +218,68 @@ class CleanupOwnedModals:
                 return
             depth, _order, window = max(modals, key=lambda row: row[:2])
             self.pending = window
+            user, handle = self._native_api(), int(window.GetHandle())
+            owner = int(user.GetWindow(handle, 4) or 0)
+            require(handle and owner and handle != owner and user.IsWindow(handle)
+                    and user.IsWindow(owner) and user.IsWindowEnabled(handle),
+                    "The pending wx modal has no exact interactive native window and owner.")
+            for target in (handle, owner):
+                pid = wintypes.DWORD()
+                require(user.GetWindowThreadProcessId(target, ctypes.byref(pid))
+                        and pid.value == os.getpid(),
+                        "Refusing wx modal cleanup outside the owned native process.")
+
+            def poll_settlement():
+                if self.pending is not window:
+                    return  # A late inner timer must not clear a newer outer modal.
+                try:
+                    try:
+                        scheduled = bool(self.wx.GetApp().IsScheduledForDestruction(window))
+                        modal = bool(window.IsModal())
+                        completed = False
+                    except RuntimeError:
+                        # A deleted SIP wrapper is useful only with independent
+                        # proof that its captured native window is also gone.
+                        if user.IsWindow(handle):
+                            raise
+                        scheduled, modal, completed = False, False, True
+                    owner_pid = wintypes.DWORD()
+                    require(user.IsWindow(owner)
+                            and user.GetWindowThreadProcessId(owner, ctypes.byref(owner_pid))
+                            and owner_pid.value == os.getpid(),
+                            "The pending wx modal's captured native owner changed.")
+                    if (not modal and (scheduled or completed)
+                            and user.IsWindowEnabled(owner)):
+                        if self.pending is not window:
+                            return
+                        self.pending = None
+                        trace_native_ui("cleanup-modal-settled", depth=depth,
+                            destruction="completed" if completed else "scheduled",
+                            window=handle, owner_window=owner)
+                        self.wx.CallAfter(self.request)
+                        return
+                    # Destroy() can defer the actual event until idle. Poll only
+                    # the existing phase/parent budget; busy-worker time is unchanged.
+                    self.wx.CallLater(50, poll_settlement)
+                except BaseException:
+                    failure = traceback.format_exc()
+                    self.failed(failure)
+                    trace_native_ui("cleanup-error", traceback=failure)
 
             def destroyed(event):
-                if event.GetWindow() is window:
-                    # Product show() destroys the dialog only after ShowModal
-                    # returns. Never close its suspended parent before then.
-                    self.pending = None
-                    trace_native_ui("cleanup-modal-destroyed", depth=depth)
-                    self.wx.CallAfter(self.request)
+                if event.GetWindow() is window and self.pending is window:
+                    trace_native_ui("cleanup-modal-destroy-event", depth=depth)
+                    # The destructor/event must return before checking settlement.
+                    self.wx.CallAfter(poll_settlement)
                 event.Skip()
 
             window.Bind(self.wx.EVT_WINDOW_DESTROY, destroyed)
             trace_native_ui("cleanup-modal-close-requested", depth=depth, title=window.GetTitle())
             accepted = window.Close()
             trace_native_ui("cleanup-modal-close-returned", depth=depth, accepted=bool(accepted))
-            # A busy dialog may veto Close until its actual worker settles.
-            # Its existing lifecycle then destroys it and schedules the parent.
+            # A veto keeps the owned worker and this exact pending modal alive.
+            # Scheduled Destroy + nonmodal + enabled owner proves finally ran.
+            self.wx.CallLater(50, poll_settlement)
         except BaseException:
             failure = traceback.format_exc()
             self.failed(failure)
