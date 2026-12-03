@@ -409,6 +409,9 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(image['imports'], ['kernel32.dll'])
         self.assertEqual(set(image['exports']), pe.EXPECTED_EXPORTS)
         self.assertEqual(image['machine'], 'x86_64')
+        with mock.patch.object(producer, 'command_log_observation') as observation:
+            self.assertIs(producer.require_observed_runtime(image, self.root / 'not-created.json'), image)
+        observation.assert_not_called()
 
     def test_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected(self):
         cases = [bytes(pe_image())[:64]]
@@ -446,6 +449,44 @@ class Boundaries(unittest.TestCase):
         image['exports'].pop('ov_version')
         with self.assertRaisesRegex(ValueError, 'ABI export contract'):
             pe.require_runtime(image)
+        path = self.root / 'pe-observation.json'
+        producer.write_json(path, image)
+        original = path.read_bytes()
+        output = io.StringIO()
+        with mock.patch('sys.stdout', output):
+            with self.assertRaisesRegex(ValueError, 'ABI export contract'):
+                producer.require_observed_runtime(image, path)
+        prefix = 'OMNIVOICE_REJECTED_PE_DIAGNOSTIC '
+        line = output.getvalue()
+        self.assertTrue(line.startswith(prefix))
+        recorded = json.loads(line[len(prefix):])
+        observed = recorded['observation']
+        self.assertEqual(observed['bytes'], len(original))
+        self.assertEqual(observed['sha256'], hashlib.sha256(original).hexdigest())
+        self.assertEqual(observed['text'].encode('utf-8'), original)
+        self.assertEqual(observed['content_status'], 'FULL_UTF8')
+        self.assertEqual(json.loads(observed['text']), image)
+        self.assertEqual(recorded['error_type'], 'ValueError')
+        self.assertEqual(path.read_bytes(), original)
+        for boundary in ('observe', 'print'):
+            with self.subTest(boundary=boundary):
+                first = ValueError('original exact PE refusal')
+                target = (mock.patch.object(producer, 'command_log_observation',
+                                             side_effect=OSError('observer fault'))
+                          if boundary == 'observe'
+                          else mock.patch('builtins.print', side_effect=OSError('print fault')))
+                with mock.patch.object(producer, 'require_runtime', side_effect=first), target:
+                    with self.assertRaises(ValueError) as raised:
+                        producer.require_observed_runtime(image, path)
+                self.assertIs(raised.exception, first)
+                self.assertTrue(any('diagnostic failure' in note for note in first.__notes__))
+        with mock.patch.object(producer, 'MAX_PRIMARY_DIAGNOSTIC', 1), mock.patch('sys.stdout', io.StringIO()) as output:
+            with self.assertRaisesRegex(ValueError, 'ABI export contract'):
+                producer.require_observed_runtime(image, path)
+            bounded = json.loads(output.getvalue()[len(prefix):])['observation']
+        self.assertEqual(bounded['content_status'], 'NOT_EMITTED_SIZE_BOUND')
+        self.assertEqual(bounded['sha256'], hashlib.sha256(original).hexdigest())
+        self.assertNotIn('text', bounded)
 
     def test_dependency_graph_visits_transitive_system_edges_and_cycles(self):
         paths = {name: self.root / name for name in ('libomnivoice.dll', 'kernel32.dll', 'ntdll.dll')}

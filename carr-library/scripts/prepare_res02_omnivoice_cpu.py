@@ -269,6 +269,22 @@ def emit_failed_command_diagnostic(row, stdout, stderr):
           json.dumps(value, ensure_ascii=True, sort_keys=True), flush=True)
 
 
+def require_observed_runtime(image, path):
+    """Retain a rejected image's original bounded metadata in the primary log."""
+    try:
+        return require_runtime(image)
+    except BaseException as first:
+        try:
+            value = dict(schema='res02-omnivoice-rejected-pe-diagnostic/1',
+                         error_type=type(first).__name__, error=str(first),
+                         observation=command_log_observation(path))
+            print('OMNIVOICE_REJECTED_PE_DIAGNOSTIC ' +
+                  json.dumps(value, ensure_ascii=True, sort_keys=True), flush=True)
+        except BaseException as diagnostic:
+            first.add_note('Secondary rejected-PE diagnostic failure: ' + repr(diagnostic))
+        raise
+
+
 class Commands:
     def __init__(self, directory, helpers, deadline, *, minimum_free=512 * 1024**2):
         self.directory, self.helpers, self.deadline = Path(directory), helpers, deadline
@@ -625,7 +641,7 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
     write_json(package / 'artifact-created.json', dict(status='CREATED_NOT_VALIDATED', **copied))
     image = inspect_file(target, exports=True)
     write_json(package / 'pe-observation.json', image)
-    require_runtime(image)
+    require_observed_runtime(image, package / 'pe-observation.json')
     layout_c, layout_exe = directory / 'abi-layout.c', package / 'abi-layout.exe'
     layout_c.write_text(layout_source(), encoding='ascii', newline='\n')
     commands.run(label + '-compile-layout', [str(tools['zig']), 'cc', '-target', 'x86_64-windows-gnu',
