@@ -1,0 +1,278 @@
+"""Portable UI contract: fake wx, real dialog callbacks, no native accessibility claims."""
+import sys
+from types import SimpleNamespace
+import pytest
+from carr_library.audio.models import Clip, Marker, ProductionPlan
+from carr_library.ui.audio_clips import show_clip_editor, FIELDS
+from carr_library.ui.audio_markers import show_marker_editor
+from carr_library.ui.audio_publication import show_publication_options
+
+
+class Widget:
+    def __init__(self, parent=None, id=None, label='', title='', value='', choices=(), **kw):
+        self.parent, self.id, self.label, self.title = parent, id, label, title
+        self.value, self.items, self.name = value, list(choices), ''
+        self.selection, self.enabled, self.focused = -1, True, False
+        self.handlers, self.children = {}, []
+        self.result, self.destroyed, self.escape = None, False, None
+        if hasattr(parent, 'children'):
+            parent.children.append(self)
+
+    def SetName(self, value): self.name = value
+    def SetLabel(self, value): self.label = value
+    def SetSelection(self, value): self.selection = value
+    def GetSelection(self): return self.selection
+    def SetItems(self, value): self.items = list(value)
+    def ChangeValue(self, value): self.value = value
+    def GetValue(self): return self.value
+    def SetMaxLength(self, value): self.maximum = value
+    def SetSizer(self, value): self.sizer = value
+    def SetScrollRate(self, *args): pass
+    def FitInside(self): pass
+    def Enable(self, value): self.enabled = value
+    def SetFocus(self): self.focused = True
+    def SetEscapeId(self, value): self.escape = value
+    def GetParent(self): return self.parent
+    def Bind(self, event, handler, id=None): self.handlers[event, id] = handler
+    def Unbind(self, event, handler=None): self.handlers.pop((event, None), None)
+    def EndModal(self, value): self.result = value
+    def Destroy(self): self.destroyed = True
+    def FindWindow(self, identifier): return next((child for child in self.children if child.id == identifier), None)
+    def CreateStdDialogButtonSizer(self, flags):
+        Widget(self, wx.ID_OK, label='System OK')
+        Widget(self, wx.ID_CANCEL, label='System Cancel')
+        return Sizer()
+
+    def ShowModal(self):
+        callback = self.handlers.get((wx.EVT_SHOW, None))
+        if callback:
+            callback(SimpleNamespace(IsShown=lambda: True, Skip=lambda: None))
+        while wx.pending:
+            func, args = wx.pending.pop(0)
+            func(*args)
+        return wx.ID_CANCEL if self.result is None else self.result
+
+    def click(self, identifier=None):
+        self.handlers[wx.EVT_BUTTON, identifier](None)
+
+
+class Sizer:
+    def __init__(self, *args, **kw): pass
+    def Add(self, *args, **kw): pass
+    def AddGrowableCol(self, *args): pass
+
+
+wx = SimpleNamespace()
+
+
+@pytest.fixture(autouse=True)
+def fake_wx(monkeypatch):
+    wx.pending = []
+    for key in ('Dialog', 'StaticText', 'Choice', 'TextCtrl', 'Button', 'ScrolledWindow'):
+        setattr(wx, key, Widget)
+    wx.BoxSizer = wx.FlexGridSizer = Sizer
+    for i, key in enumerate(('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
+                              'EXPAND', 'ALL', 'ALIGN_CENTER_VERTICAL', 'TE_READONLY', 'TE_MULTILINE',
+                              'ALIGN_RIGHT', 'OK', 'CANCEL', 'VSCROLL', 'LEFT', 'RIGHT')):
+        setattr(wx, key, 1 << i)
+    wx.ID_OK, wx.ID_CANCEL = 100, 101
+    wx.EVT_BUTTON, wx.EVT_CHOICE, wx.EVT_SHOW = 'button', 'choice', 'show'
+    wx.CallAfter = lambda fn, *args: wx.pending.append((fn, args))
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+
+
+def owner(language):
+    return Widget(Widget(SimpleNamespace(ui_language=language)))
+
+
+def marker_plan():
+    # The dialog consumes a validated plan; isolate only this boundary, not marker_values.
+    plan = object.__new__(ProductionPlan)
+    for key, value in dict(input_kind='script', sample_rate=48000,
+                           scenes=(SimpleNamespace(id='scene-a', title='Épisode {1}'),),
+                           markers=(Marker('marker-a', 'scene-a', 0.5, 'Мітка {A}&'),)).items():
+        object.__setattr__(plan, key, value)
+    return plan
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_marker_names_mnemonics_and_unchanged_request(language):
+    plan = marker_plan()
+    seen = []
+    def ready(dialog, fields, buttons, status):
+        seen.append(dialog)
+        assert dialog.title == dialog.name == ('Мітки сцен' if language == 'uk' else 'Scene markers')
+        assert fields['scene'].items == ['1. Épisode {1}']
+        assert fields['scene'].focused
+        assert fields['label'].value == 'Мітка {A}&'
+        assert fields['marker'].items == ['Мітка {A}& — 0.5 ' + ('с' if language == 'uk' else 'seconds')]
+        assert fields['label'].name == ('Назва мітки' if language == 'uk' else 'Marker name')
+        for action, key in [('add', 'A'), ('edit', 'S'), ('remove', 'R')]:
+            button = buttons[action]
+            assert ('&' + key) in button.label and '&' not in button.name
+            if language == 'uk':
+                assert button.label.endswith('(&' + key + ')') and '(' not in button.name
+        fields['label'].ChangeValue('Нова {назва}&')
+        fields['position'].ChangeValue('0.00003')
+        buttons['edit'].click()
+    result = show_marker_editor(owner(language), plan, selected_id='marker-a', on_ready=ready)
+    assert result == {'action':'edit', 'marker_id':'marker-a', 'label':'Нова {назва}&', 'position':1/48000}
+    assert plan.markers[0].label == 'Мітка {A}&' and seen[0].destroyed
+
+
+@pytest.mark.parametrize('position,label,expected', [
+    ('abc','Name','Введіть позицію мітки як скінченне число.'),
+    ('nan','Name','Позиція мітки має бути скінченним числом'),
+    ('-1','Name','Позиція мітки має бути скінченним числом'),
+    ('1','','Назва мітки має містити'),
+    ('1','a\nb','Назва мітки має бути в одному рядку.'),
+    ('1','a\x01b','Назва мітки містить керівний символ.'),
+])
+def test_marker_invalid_form_reports_and_does_not_accept(position, label, expected):
+    def ready(dialog, fields, buttons, status):
+        fields['position'].ChangeValue(position)
+        fields['label'].ChangeValue(label)
+        buttons['add'].click()
+        assert expected in status.value and status.focused and dialog.result is None
+    assert show_marker_editor(owner('uk'), marker_plan(), on_ready=ready) is None
+
+
+@pytest.mark.parametrize('language', ['en','uk'])
+@pytest.mark.parametrize('book_format', ['epub','daisy-2.02'])
+def test_publication_interface_language_independent_of_book_language(language, book_format):
+    seen = []
+    def ready(dialog, fields, status):
+        seen.append(dialog)
+        assert dialog.title == dialog.name == ('Метадані синхронізованої аудіокнижки' if language == 'uk' else 'Synchronized audiobook metadata')
+        assert fields['language'].value == 'sk-SK' and fields['language'].focused
+        assert fields['language'].name == ('Код мови видання' if language == 'uk' else 'Publication language code')
+        assert dialog.escape == wx.ID_CANCEL
+        for identifier, caption in [(wx.ID_OK, 'Підтвердити' if language == 'uk' else 'OK'), (wx.ID_CANCEL, 'Скасувати' if language == 'uk' else 'Cancel')]:
+            button = dialog.FindWindow(identifier)
+            assert button.name == caption
+            assert caption in button.label
+        fields['creator'].ChangeValue('Author {1} & Автор')
+        if book_format == 'daisy-2.02':
+            fields['publisher'].ChangeValue('Vydavateľstvo')
+        else:
+            assert 'publisher' not in fields
+        dialog.click(wx.ID_OK)
+    result = show_publication_options(owner(language), book_format, language='sk-SK', on_ready=ready)
+    expected = {'language':'sk-SK','creator':'Author {1} & Автор'}
+    if book_format == 'daisy-2.02': expected['publisher'] = 'Vydavateľstvo'
+    assert result == expected and seen[0].destroyed
+
+
+@pytest.mark.parametrize('book_format,code,creator,publisher,expected', [
+    ('epub','not a tag','','','Виберіть код мови'),
+    ('epub','uk','a\x01b','','Ім’я автора неможливо'),
+    ('daisy-2.02','zh-Hant','','Publisher','DAISY 2.02 потребує'),
+    ('daisy-2.02','uk','','','Назву видавця неможливо'),
+])
+def test_publication_invalid_form_no_output(book_format, code, creator, publisher, expected):
+    def ready(dialog, fields, status):
+        fields['language'].ChangeValue(code)
+        fields['creator'].ChangeValue(creator)
+        if 'publisher' in fields: fields['publisher'].ChangeValue(publisher)
+        dialog.click(wx.ID_OK)
+        assert dialog.result is None and status.focused and expected in status.value
+    assert show_publication_options(owner('uk'), book_format, on_ready=ready) is None
+
+
+def test_cancel_keeps_original_marker_and_no_publication():
+    plan = marker_plan()
+    assert show_marker_editor(owner('uk'), plan) is None
+    assert plan.markers[0].position == 0.5
+    assert show_publication_options(owner('uk'), 'epub') is None
+
+
+def test_reopen_reads_current_frame_language():
+    root = SimpleNamespace(ui_language='uk')
+    parent = Widget(root)
+    seen = []
+    show_publication_options(parent, 'epub', on_ready=lambda d, *_: seen.append(d.title))
+    root.ui_language = 'en'
+    show_publication_options(parent, 'epub', on_ready=lambda d, *_: seen.append(d.title))
+    assert seen == ['Метадані синхронізованої аудіокнижки','Synchronized audiobook metadata']
+
+
+def test_parent_chain_cycle_or_missing_language_falls_back_to_english():
+    parent = Widget()
+    parent.parent = parent
+    for p in (parent, None, SimpleNamespace(ui_language='sk')):
+        seen = []
+        show_publication_options(p, 'epub', on_ready=lambda d, *_: seen.append(d.title))
+        assert seen == ['Synchronized audiobook metadata']
+
+
+def assert_native_creation_order(control):
+    """The fake records construction, not sizer order or OS accessibility."""
+    children = control.parent.children
+    index = children.index(control)
+    assert index > 0
+    assert control.name
+    assert children[index - 1].label == control.name, (control.name, children[index - 1].label)
+
+
+def clip_plan():
+    clip = Clip('clip-one', 'retained.wav', title='Мікрофон {A}&', duration=.5)
+    return SimpleNamespace(scenes=(SimpleNamespace(
+        id='scene-a', title='Глава {A}&', clips=(clip,), minimum_duration=1),))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind', ['clip', 'marker', 'epub', 'daisy-2.02'])
+def test_res13_native_label_creation_order_and_status(language, kind):
+    seen = []
+    def ready(dialog, controls, *tail):
+        status = tail[-1]
+        seen.append(dialog)
+        for control in controls.values():
+            assert_native_creation_order(control)
+        assert_native_creation_order(status)
+        assert dialog.escape == wx.ID_CANCEL
+        assert status.value
+    if kind == 'clip':
+        result = show_clip_editor(owner(language), clip_plan(),
+                                  selected_id='clip-one', on_ready=ready)
+    elif kind == 'marker':
+        result = show_marker_editor(owner(language), marker_plan(),
+                                    selected_id='marker-a', on_ready=ready)
+    else:
+        result = show_publication_options(owner(language), kind, on_ready=ready)
+    assert result is None and seen[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_res13_clip_fields_and_mnemonics_keep_canonical_edit(language):
+    plan = clip_plan()
+    seen = []
+    def ready(dialog, controls, buttons, status):
+        seen.append(dialog)
+        assert len(controls) == 9 + len(FIELDS)
+        assert controls['scene'].focused
+        assert controls['title'].value == 'Мікрофон {A}&'
+        assert controls['scene'].items == ['Глава {A}&']
+        expected = dict(zip(
+            ('add', 'edit', 'remove', 'move', 'duration', 'preview', 'copy',
+             'cut', 'paste', 'split', 'join', 'consolidate', 'crossfade'),
+            'ASRMDPCTLIJNF'))
+        assert set(buttons) == set(expected)
+        for action, mnemonic in expected.items():
+            caption = buttons[action].label
+            assert caption.count('&') == 1
+            assert caption[caption.index('&') + 1].upper() == mnemonic
+            assert '&' not in buttons[action].name
+        assert not buttons['paste'].enabled
+        controls['title'].ChangeValue('Нова {назва}&')
+        controls['gain_db'].ChangeValue('-6')
+        buttons['edit'].click()
+    result = show_clip_editor(owner(language), plan, selected_id='clip-one',
+                              on_ready=ready)
+    assert result['action'] == 'edit' and result['clip_id'] == 'clip-one'
+    assert result['scene_id'] == 'scene-a'
+    assert result['values']['title'] == 'Нова {назва}&'
+    assert result['values']['gain_db'] == -6
+    assert result['values']['track'] == 'sfx'
+    assert plan.scenes[0].clips[0].title == 'Мікрофон {A}&'
+    assert seen[0].destroyed

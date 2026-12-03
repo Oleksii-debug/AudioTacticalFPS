@@ -1,0 +1,197 @@
+name: RES-07 source qualification
+
+on:
+  pull_request:
+    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff']
+    paths:
+      - 'carr-library/scripts/qualification/res07/**'
+      - 'carr-library/scripts/supplied_asr_v43_bridge.py'
+      - 'carr-library/src/carr_library/**'
+      - 'carr-library/scripts/prepare_supplied_asr.py'
+      - 'carr-library/scripts/windows_transcription_smoke.py'
+      - 'carr-library/tests/storage/*transcription*.py'
+      - 'carr-library/tests/assistant/*transcription*.py'
+      - 'carr-library/tests/ui/*transcription*.py'
+      - 'carr-library/pyproject.toml'
+      - 'carr-library/tests/test_res07_*.py'
+      - '.github/workflows/res07-source-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res07-source-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  process-boundary:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install test tooling only
+        run: |
+          python -m pip install --only-binary=:all: pytest==9.0.2
+      - name: Test live process and metadata boundaries from exact source
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          git rev-parse HEAD:carr-library
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_video_process_limits.py
+      - name: Test production bridge text and segment authority
+        run: |
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_transcript_consistency.py tests/test_res07_worker_metadata.py tests/test_res07_grouped_text_memory.py tests/test_res07_bridge_run.py tests/test_res07_bridge_integrity.py
+      - name: Verify diarization snapshot, RTTM authority and Python audit boundary
+        run: |
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_res07_diarization_preflight.py scripts/qualification/res07/test_run_local_diarization.py scripts/qualification/res07/test_model_snapshot.py scripts/qualification/res07/test_local_diarization_scoring.py scripts/qualification/res07/test_rttm_observation.py
+      - name: Probe Python audit network and write boundaries in fresh processes
+        run: |
+          python -m pytest -q -rs scripts/qualification/res07/test_python_boundary.py
+      - name: Test optimal word-edit trace and pinned batch arithmetic
+        run: |
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py -k 'not real_mov_pcm_video_batch'
+      - name: Test speaker repeatability contracts
+        run: |
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
+      - name: Test declared fixture voice admission and transactional publication
+        run: |
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_voice_admission.py
+      - name: Prepare independent Linux test decoder and synthesizer (not the product runtime)
+        if: runner.os == 'Linux'
+        run: |
+          missing=()
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            missing+=(ffmpeg)
+          fi
+          if ! command -v espeak >/dev/null; then
+            missing+=(espeak)
+          fi
+          if ! command -v espeak-ng >/dev/null; then
+            missing+=(espeak-ng)
+          fi
+          if (( ${#missing[@]} )); then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+          fi
+          dpkg-query -W ffmpeg espeak espeak-ng || true
+      - name: Generate and verify actual synthetic English fixture audio and video
+        if: runner.os == 'Linux'
+        run: |
+          espeak --version
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_corpus.py
+      - name: Generate and verify actual Ukrainian and bilingual synthetic fixture audio
+        if: runner.os == 'Linux'
+        env:
+          RES07_FIXTURE_DESTINATION: ${{ runner.temp }}/res07-uk-evidence/корпус
+        run: |
+          set -o pipefail
+          evidence="$RUNNER_TEMP/res07-uk-evidence"
+          mkdir "$evidence"
+          printf 'source_sha=%s\n' "$RES07_SOURCE_SHA" > "$evidence/source.txt"
+          espeak-ng --version | tee -a "$evidence/source.txt"
+          espeak-ng --voices=uk | tee -a "$evidence/source.txt"
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_multilingual.py | tee "$evidence/pytest.log"
+          test -f "$RES07_FIXTURE_DESTINATION/manifest.json"
+          sha256sum "$RES07_FIXTURE_DESTINATION/manifest.json" >> "$evidence/source.txt"
+      - name: Retain the exact tested synthetic bilingual corpus and source evidence
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-bilingual-fixture-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/res07-uk-evidence/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Test actual Linux video decoding and export comparison
+        if: runner.os == 'Linux'
+        run: |
+          ffmpeg -version
+          ffprobe -version
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_verify_subtitle_exports.py scripts/qualification/res07/test_bridge_video_exports.py
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_batch_observations.py -k real_mov_pcm_video_batch
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'real_video_repeatability or video_corrupt_bytes_rejected'
+
+  production-source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONPATH: 'src'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install source-test dependencies, never the application
+        run: |
+          python -m pip install pytest==9.0.2
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies']])"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          git rev-parse HEAD:carr-library
+      - name: Exercise actual service, input identity, receipts and exports
+        run: |
+          python -m pytest -q -rs tests/test_transcription_service.py tests/test_transcription_receipt.py tests/test_transcription_definition_metadata.py tests/test_res07_runtime_finalization.py tests/test_res07_input_batch.py tests/test_res07_input_control.py tests/test_res07_input_identity.py tests/test_res07_input_selection.py tests/test_res07_input_tree.py tests/test_res07_export_boundaries.py tests/test_res07_export_inventory.py tests/test_res07_receipt_cancel_admission.py tests/test_res07_receipt_namespace.py tests/test_res07_receipt_portability.py
+      - name: Exercise integrated preparer, historical schema and saved CLI regressions
+        if: always()
+        run: |
+          python -m pytest -q -rs tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py
+      - name: Verify smoke fixture and prepared definition authority (no inference)
+        if: always()
+        run: |
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_input_binding.py scripts/qualification/res07/test_product_smoke_matrix.py
+      - name: Exercise actual backup and assistant recovery
+        if: always()
+        run: |
+          python -m pytest -q -rs tests/storage/test_transcription_backup.py tests/storage/test_res12_transcription_admission.py tests/storage/test_res12_transcription_crash_links.py tests/assistant/test_transcription_tool.py tests/assistant/test_res07_assistant_checkpoint.py
+      - name: Exercise accessible presentation lifecycle (synthetic service)
+        if: always()
+        run: |
+          python -m pytest -q -rs tests/ui/test_res07_session_guards.py
+      - name: Prepare Windows native test dependencies
+        if: runner.os == 'Windows'
+        run: |
+          python -m pip install --only-binary=:all: wxPython==4.2.4 comtypes==1.5.0
+      - name: Exercise native Windows controls from exact source
+        if: runner.os == 'Windows'
+        run: |
+          python scripts/windows_transcription_smoke.py --native --source

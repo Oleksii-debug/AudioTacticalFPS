@@ -1,0 +1,1330 @@
+﻿2026-12-02T03:28:50.8902872Z Current runner version: '2.338.2'
+2026-12-02T03:28:50.8943828Z ##[group]Runner Image Provisioner
+2026-12-02T03:28:50.8945704Z Hosted Compute Agent
+2026-12-02T03:28:50.8946695Z Version: 20261111.635
+2026-12-02T03:28:50.8947779Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T03:28:50.8949018Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T03:28:50.8950085Z Worker ID: {50f5de70-54f2-499a-822d-6031b99e8d17}
+2026-12-02T03:28:50.8951272Z Region: northcentralus
+2026-12-02T03:28:50.8952214Z Cloud: Azure
+2026-12-02T03:28:50.8953126Z ##[endgroup]
+2026-12-02T03:28:50.8955363Z ##[group]Operating System
+2026-12-02T03:28:50.8956382Z Microsoft Windows Server 2022
+2026-12-02T03:28:50.8957351Z 10.0.20348
+2026-12-02T03:28:50.8958186Z Datacenter
+2026-12-02T03:28:50.8958942Z ##[endgroup]
+2026-12-02T03:28:50.8959874Z ##[group]Runner Image
+2026-12-02T03:28:50.8960811Z Image: windows-2022
+2026-12-02T03:28:50.8961716Z Version: 20261123.376.1
+2026-12-02T03:28:50.8964906Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-02T03:28:50.8967707Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-02T03:28:50.8969307Z ##[endgroup]
+2026-12-02T03:28:50.8971077Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T03:28:50.8973258Z Contents: read
+2026-12-02T03:28:50.8973907Z Metadata: read
+2026-12-02T03:28:50.8974418Z ##[endgroup]
+2026-12-02T03:28:50.8976556Z Secret source: Actions
+2026-12-02T03:28:50.8977441Z Cache mode: write
+2026-12-02T03:28:50.8978161Z Prepare workflow directory
+2026-12-02T03:28:50.9523798Z Prepare all required actions
+2026-12-02T03:28:50.9603752Z Getting action download info
+2026-12-02T03:28:51.2965707Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-02T03:28:51.4151539Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-02T03:28:51.5470699Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-02T03:28:51.8264487Z Complete job name: windows-bounded-reader
+2026-12-02T03:28:52.0416764Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-02T03:28:52.0419153Z with:
+2026-12-02T03:28:52.0420175Z   ref: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:28:52.0421469Z   path: candidate
+2026-12-02T03:28:52.0422482Z   persist-credentials: false
+2026-12-02T03:28:52.0423598Z   fetch-depth: 1
+2026-12-02T03:28:52.0424698Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:28:52.0433485Z   token: ***
+2026-12-02T03:28:52.0434249Z   ssh-strict: true
+2026-12-02T03:28:52.0435039Z   ssh-user: git
+2026-12-02T03:28:52.0435810Z   clean: true
+2026-12-02T03:28:52.0436635Z   sparse-checkout-cone-mode: true
+2026-12-02T03:28:52.0437584Z   fetch-tags: false
+2026-12-02T03:28:52.0438432Z   show-progress: true
+2026-12-02T03:28:52.0440239Z   lfs: false
+2026-12-02T03:28:52.0441002Z   submodules: false
+2026-12-02T03:28:52.0441810Z   set-safe-directory: true
+2026-12-02T03:28:52.0442719Z   allow-unsafe-pr-checkout: false
+2026-12-02T03:28:52.0444067Z env:
+2026-12-02T03:28:52.0444794Z   PYTHONUTF8: 1
+2026-12-02T03:28:52.0445581Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:28:52.0446431Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:28:52.0447332Z   PYTHONPATH: src;.
+2026-12-02T03:28:52.0448152Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:28:52.0449083Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:28:52.0449901Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:28:52.0450812Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:28:52.0451682Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:28:52.0452569Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:28:52.0453490Z   DO_NOT_TRACK: 1
+2026-12-02T03:28:52.0454249Z   OMP_NUM_THREADS: 1
+2026-12-02T03:28:52.0455055Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:28:52.0458465Z   MKL_NUM_THREADS: 1
+2026-12-02T03:28:52.0459404Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:28:52.0460441Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:28:52.0461754Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:28:52.0463074Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:28:52.0464193Z ##[endgroup]
+2026-12-02T03:28:52.2009794Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:28:52.2012757Z ##[group]Getting Git version info
+2026-12-02T03:28:52.2014201Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate'
+2026-12-02T03:28:52.3054379Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T03:28:52.6674834Z git version 2.56.1.windows.1
+2026-12-02T03:28:52.6715903Z ##[endgroup]
+2026-12-02T03:28:52.6730635Z Temporarily overriding HOME='D:\a\_temp\5fbc5c93-d1ab-4b4a-9c02-ba501c21c992' before making global git config changes
+2026-12-02T03:28:52.6732961Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T03:28:52.6742219Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate
+2026-12-02T03:28:52.7431458Z ##[group]Determining repository object format
+2026-12-02T03:28:52.7433486Z ##[endgroup]
+2026-12-02T03:28:52.7434989Z ##[group]Initializing the repository
+2026-12-02T03:28:52.7443650Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate
+2026-12-02T03:28:52.8169047Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git/
+2026-12-02T03:28:52.8207329Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:28:52.8858069Z ##[endgroup]
+2026-12-02T03:28:52.8860872Z ##[group]Disabling automatic garbage collection
+2026-12-02T03:28:52.8866500Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-02T03:28:52.9301422Z ##[endgroup]
+2026-12-02T03:28:52.9303626Z ##[group]Setting up auth
+2026-12-02T03:28:52.9305331Z Removing SSH command configuration
+2026-12-02T03:28:52.9312937Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T03:28:52.9669891Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T03:28:54.5052213Z Removing HTTP extra header
+2026-12-02T03:28:54.5063261Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T03:28:54.5382246Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T03:28:55.0967722Z Removing includeIf entries pointing to credentials config files
+2026-12-02T03:28:55.0979597Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T03:28:55.1299825Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T03:28:55.6299310Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-02T03:28:55.6623372Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git.path D:\a\_temp\git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:28:55.6947257Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git/worktrees/*.path D:\a\_temp\git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:28:55.7322915Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/candidate/.git.path /github/runner_temp/git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:28:55.7644487Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/candidate/.git/worktrees/*.path /github/runner_temp/git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:28:55.7986539Z ##[endgroup]
+2026-12-02T03:28:55.7987213Z ##[group]Fetching the repository
+2026-12-02T03:28:55.8000147Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:28:57.9661729Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:28:57.9662722Z  * branch            35119fa665f3552558e27afe004fe0be4fde746a -> FETCH_HEAD
+2026-12-02T03:28:57.9703686Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 35119fa665f3552558e27afe004fe0be4fde746a^{object}
+2026-12-02T03:28:58.0065388Z 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:28:58.0097927Z ##[endgroup]
+2026-12-02T03:28:58.0098558Z ##[group]Determining the checkout info
+2026-12-02T03:28:58.0099369Z ##[endgroup]
+2026-12-02T03:28:58.0106878Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-02T03:28:58.0466350Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-02T03:28:58.0769350Z ##[group]Checking out the ref
+2026-12-02T03:28:58.0778022Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:28:58.7051206Z Note: switching to '35119fa665f3552558e27afe004fe0be4fde746a'.
+2026-12-02T03:28:58.7051871Z 
+2026-12-02T03:28:58.7052406Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T03:28:58.7054178Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T03:28:58.7127101Z state without impacting any branches by switching back to a branch.
+2026-12-02T03:28:58.7128449Z 
+2026-12-02T03:28:58.7128718Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T03:28:58.7129949Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T03:28:58.7130400Z 
+2026-12-02T03:28:58.7130614Z   git switch -c <new-branch-name>
+2026-12-02T03:28:58.7130929Z 
+2026-12-02T03:28:58.7131084Z Or undo this operation with:
+2026-12-02T03:28:58.7131354Z 
+2026-12-02T03:28:58.7131486Z   git switch -
+2026-12-02T03:28:58.7131687Z 
+2026-12-02T03:28:58.7132023Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T03:28:58.7132569Z 
+2026-12-02T03:28:58.7133036Z HEAD is now at 35119fa Cover inline-code boundaries in actual multiline footnote previews
+2026-12-02T03:28:58.7195643Z ##[endgroup]
+2026-12-02T03:28:58.7633004Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-02T03:28:58.7923664Z 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:28:58.7960846Z ##[group]Removing auth
+2026-12-02T03:28:58.7961265Z Removing SSH command configuration
+2026-12-02T03:28:58.7970118Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T03:28:58.8289790Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T03:28:59.3693312Z Removing HTTP extra header
+2026-12-02T03:28:59.3702764Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T03:28:59.4022448Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T03:28:59.9309087Z Removing includeIf entries pointing to credentials config files
+2026-12-02T03:28:59.9318268Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T03:28:59.9597961Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git.path
+2026-12-02T03:28:59.9599408Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git/worktrees/*.path
+2026-12-02T03:28:59.9600204Z includeif.gitdir:/github/workspace/candidate/.git.path
+2026-12-02T03:28:59.9600821Z includeif.gitdir:/github/workspace/candidate/.git/worktrees/*.path
+2026-12-02T03:28:59.9638384Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git.path
+2026-12-02T03:28:59.9924319Z D:\a\_temp\git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:28:59.9961376Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git.path D\:\\a\\_temp\\git\-credentials\-912133a0\-ca48\-4755\-a888\-8793a41a01b7\.config
+2026-12-02T03:29:00.0323404Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git/worktrees/*.path
+2026-12-02T03:29:00.0602226Z D:\a\_temp\git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:29:00.0644359Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/candidate/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-912133a0\-ca48\-4755\-a888\-8793a41a01b7\.config
+2026-12-02T03:29:00.0967929Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/candidate/.git.path
+2026-12-02T03:29:00.1247224Z /github/runner_temp/git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:29:00.1284283Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/candidate/.git.path \/github\/runner_temp\/git\-credentials\-912133a0\-ca48\-4755\-a888\-8793a41a01b7\.config
+2026-12-02T03:29:00.1605879Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/candidate/.git/worktrees/*.path
+2026-12-02T03:29:00.1892406Z /github/runner_temp/git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config
+2026-12-02T03:29:00.1929490Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/candidate/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-912133a0\-ca48\-4755\-a888\-8793a41a01b7\.config
+2026-12-02T03:29:00.2287897Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T03:29:00.7598127Z Removing credentials config 'D:\a\_temp\git-credentials-912133a0-ca48-4755-a888-8793a41a01b7.config'
+2026-12-02T03:29:00.7609091Z ##[endgroup]
+2026-12-02T03:29:00.8001821Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-02T03:29:00.8002271Z with:
+2026-12-02T03:29:00.8002496Z   ref: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:00.8002766Z   path: baseline
+2026-12-02T03:29:00.8002973Z   persist-credentials: false
+2026-12-02T03:29:00.8003202Z   fetch-depth: 1
+2026-12-02T03:29:00.8003420Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:29:00.8006113Z   token: ***
+2026-12-02T03:29:00.8006322Z   ssh-strict: true
+2026-12-02T03:29:00.8006528Z   ssh-user: git
+2026-12-02T03:29:00.8006699Z   clean: true
+2026-12-02T03:29:00.8006890Z   sparse-checkout-cone-mode: true
+2026-12-02T03:29:00.8007131Z   fetch-tags: false
+2026-12-02T03:29:00.8007327Z   show-progress: true
+2026-12-02T03:29:00.8007740Z   lfs: false
+2026-12-02T03:29:00.8007923Z   submodules: false
+2026-12-02T03:29:00.8008123Z   set-safe-directory: true
+2026-12-02T03:29:00.8008357Z   allow-unsafe-pr-checkout: false
+2026-12-02T03:29:00.8008637Z env:
+2026-12-02T03:29:00.8008818Z   PYTHONUTF8: 1
+2026-12-02T03:29:00.8009004Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:00.8009213Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:00.8009432Z   PYTHONPATH: src;.
+2026-12-02T03:29:00.8009632Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:00.8009870Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:00.8010058Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:00.8010283Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:00.8010501Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:00.8010721Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:00.8010948Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:00.8011127Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:00.8011320Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:00.8011525Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:00.8011722Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:00.8011999Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:00.8012355Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:00.8012710Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:00.8013009Z ##[endgroup]
+2026-12-02T03:29:00.9189776Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:29:00.9196811Z ##[group]Getting Git version info
+2026-12-02T03:29:00.9197267Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\baseline'
+2026-12-02T03:29:01.0082508Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T03:29:01.0366873Z git version 2.56.1.windows.1
+2026-12-02T03:29:01.0409321Z ##[endgroup]
+2026-12-02T03:29:01.0422262Z Temporarily overriding HOME='D:\a\_temp\36080b5c-17c3-40c7-88d3-adf5f454029d' before making global git config changes
+2026-12-02T03:29:01.0423117Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T03:29:01.0432762Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\baseline
+2026-12-02T03:29:01.0736104Z ##[group]Determining repository object format
+2026-12-02T03:29:01.0738370Z ##[endgroup]
+2026-12-02T03:29:01.0738879Z ##[group]Initializing the repository
+2026-12-02T03:29:01.0747985Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\baseline
+2026-12-02T03:29:01.1106012Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/
+2026-12-02T03:29:01.1145914Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:29:01.1468616Z ##[endgroup]
+2026-12-02T03:29:01.1469022Z ##[group]Disabling automatic garbage collection
+2026-12-02T03:29:01.1478972Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-02T03:29:01.1793299Z ##[endgroup]
+2026-12-02T03:29:01.1793720Z ##[group]Setting up auth
+2026-12-02T03:29:01.1795190Z Removing SSH command configuration
+2026-12-02T03:29:01.1808788Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T03:29:01.2127819Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T03:29:01.7603879Z Removing HTTP extra header
+2026-12-02T03:29:01.7619289Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T03:29:01.7934100Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T03:29:02.3068733Z Removing includeIf entries pointing to credentials config files
+2026-12-02T03:29:02.3079610Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T03:29:02.3443349Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T03:29:02.8860770Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-02T03:29:02.9168398Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path D:\a\_temp\git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:02.9471295Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path D:\a\_temp\git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:02.9784575Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/baseline/.git.path /github/runner_temp/git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:03.0121765Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/baseline/.git/worktrees/*.path /github/runner_temp/git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:03.0428913Z ##[endgroup]
+2026-12-02T03:29:03.0429517Z ##[group]Fetching the repository
+2026-12-02T03:29:03.0441555Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:04.6202670Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-02T03:29:04.6203262Z  * branch            d023ac447c58496088404b4a4f791eadbdd774e4 -> FETCH_HEAD
+2026-12-02T03:29:04.6242140Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet d023ac447c58496088404b4a4f791eadbdd774e4^{object}
+2026-12-02T03:29:04.6528273Z d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:04.6555281Z ##[endgroup]
+2026-12-02T03:29:04.6555925Z ##[group]Determining the checkout info
+2026-12-02T03:29:04.6557660Z ##[endgroup]
+2026-12-02T03:29:04.6567363Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-02T03:29:04.6922965Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-02T03:29:04.7238693Z ##[group]Checking out the ref
+2026-12-02T03:29:04.7248833Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:05.3451864Z Note: switching to 'd023ac447c58496088404b4a4f791eadbdd774e4'.
+2026-12-02T03:29:05.3452551Z 
+2026-12-02T03:29:05.3453236Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T03:29:05.3454090Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T03:29:05.3454836Z state without impacting any branches by switching back to a branch.
+2026-12-02T03:29:05.3455240Z 
+2026-12-02T03:29:05.3456705Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T03:29:05.3457399Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T03:29:05.3457693Z 
+2026-12-02T03:29:05.3457805Z   git switch -c <new-branch-name>
+2026-12-02T03:29:05.3457994Z 
+2026-12-02T03:29:05.3458098Z Or undo this operation with:
+2026-12-02T03:29:05.3458273Z 
+2026-12-02T03:29:05.3458356Z   git switch -
+2026-12-02T03:29:05.3458483Z 
+2026-12-02T03:29:05.3458703Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T03:29:05.3459036Z 
+2026-12-02T03:29:05.3459373Z HEAD is now at d023ac4 Integrate platform sources with localized desktop search and verified backup controls
+2026-12-02T03:29:05.3513215Z ##[endgroup]
+2026-12-02T03:29:05.3854154Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-02T03:29:05.4145770Z d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:05.4181887Z ##[group]Removing auth
+2026-12-02T03:29:05.4182238Z Removing SSH command configuration
+2026-12-02T03:29:05.4191376Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T03:29:05.4516750Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T03:29:06.0290987Z Removing HTTP extra header
+2026-12-02T03:29:06.0301816Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T03:29:06.0627134Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T03:29:06.6049284Z Removing includeIf entries pointing to credentials config files
+2026-12-02T03:29:06.6057450Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T03:29:06.6337437Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path
+2026-12-02T03:29:06.6338796Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path
+2026-12-02T03:29:06.6339597Z includeif.gitdir:/github/workspace/baseline/.git.path
+2026-12-02T03:29:06.6340200Z includeif.gitdir:/github/workspace/baseline/.git/worktrees/*.path
+2026-12-02T03:29:06.6373894Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path
+2026-12-02T03:29:06.6667392Z D:\a\_temp\git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:06.6711514Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git.path D\:\\a\\_temp\\git\-credentials\-d3b7756c\-2fc0\-4bca\-b3fb\-6698e09f0237\.config
+2026-12-02T03:29:06.7023698Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path
+2026-12-02T03:29:06.7309791Z D:\a\_temp\git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:06.7346291Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/baseline/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-d3b7756c\-2fc0\-4bca\-b3fb\-6698e09f0237\.config
+2026-12-02T03:29:06.7659519Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/baseline/.git.path
+2026-12-02T03:29:06.7941992Z /github/runner_temp/git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:06.7977862Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/baseline/.git.path \/github\/runner_temp\/git\-credentials\-d3b7756c\-2fc0\-4bca\-b3fb\-6698e09f0237\.config
+2026-12-02T03:29:06.8299915Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/baseline/.git/worktrees/*.path
+2026-12-02T03:29:06.8579066Z /github/runner_temp/git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config
+2026-12-02T03:29:06.8615040Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/baseline/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d3b7756c\-2fc0\-4bca\-b3fb\-6698e09f0237\.config
+2026-12-02T03:29:06.8936115Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T03:29:07.4174380Z Removing credentials config 'D:\a\_temp\git-credentials-d3b7756c-2fc0-4bca-b3fb-6698e09f0237.config'
+2026-12-02T03:29:07.4184643Z ##[endgroup]
+2026-12-02T03:29:07.4489060Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-02T03:29:07.4489522Z with:
+2026-12-02T03:29:07.4489717Z   python-version: 3.11.9
+2026-12-02T03:29:07.4489945Z   architecture: x64
+2026-12-02T03:29:07.4490150Z   check-latest: false
+2026-12-02T03:29:07.4492704Z   token: ***
+2026-12-02T03:29:07.4493022Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-02T03:29:07.4493400Z   update-environment: true
+2026-12-02T03:29:07.4493625Z   allow-prereleases: false
+2026-12-02T03:29:07.4493836Z   freethreaded: false
+2026-12-02T03:29:07.4494029Z env:
+2026-12-02T03:29:07.4494200Z   PYTHONUTF8: 1
+2026-12-02T03:29:07.4494385Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:07.4494594Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:07.4494813Z   PYTHONPATH: src;.
+2026-12-02T03:29:07.4495012Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:07.4495264Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:07.4495489Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:07.4495714Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:07.4495926Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:07.4496149Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:07.4496374Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:07.4496551Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:07.4496742Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:07.4496939Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:07.4497137Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:07.4497412Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:07.4497773Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:07.4498117Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:07.4498407Z ##[endgroup]
+2026-12-02T03:29:07.5945941Z ##[group]Installed versions
+2026-12-02T03:29:07.5991963Z Successfully set up CPython (3.11.9)
+2026-12-02T03:29:07.5992769Z ##[endgroup]
+2026-12-02T03:29:07.6256811Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-02T03:29:07.6257325Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-02T03:29:07.6257770Z [36;1mNew-Item -ItemType Directory -Force bounded-reader-results | Out-Null[0m
+2026-12-02T03:29:07.6258320Z [36;1m$venv = Join-Path $env:RUNNER_TEMP 'resonance-bounded-reader-venv'[0m
+2026-12-02T03:29:07.6258712Z [36;1mpython -B -m venv $venv[0m
+2026-12-02T03:29:07.6259018Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:07.6259372Z [36;1m$python = Join-Path $venv 'Scripts/python.exe'[0m
+2026-12-02T03:29:07.6260157Z [36;1m& $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object -FilePath bounded-reader-results/dependency-install.txt[0m
+2026-12-02T03:29:07.6260936Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:07.6261643Z [36;1m& $python -B -m pip install --only-binary=:all: pytest==9.0.2 2>&1 | Tee-Object -FilePath bounded-reader-results/dependency-install.txt -Append[0m
+2026-12-02T03:29:07.6262320Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:07.6262857Z [36;1m& $python -B -m pip check 2>&1 | Tee-Object -FilePath bounded-reader-results/dependency-install.txt -Append[0m
+2026-12-02T03:29:07.6263393Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:07.6263687Z [36;1m$proof = @'[0m
+2026-12-02T03:29:07.6263903Z [36;1mfrom hashlib import sha256[0m
+2026-12-02T03:29:07.6264300Z [36;1mimport importlib, importlib.metadata, json, os, pathlib, re, subprocess, sys[0m
+2026-12-02T03:29:07.6264722Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-02T03:29:07.6265013Z [36;1mout = root / 'bounded-reader-results'[0m
+2026-12-02T03:29:07.6265414Z [36;1mexpected, tree = os.environ['EXPECTED_SOURCE'], os.environ['EXPECTED_TREE'][0m
+2026-12-02T03:29:07.6265803Z [36;1mdef git(*args):[0m
+2026-12-02T03:29:07.6266106Z [36;1m    return subprocess.check_output(['git', *args], cwd=root)[0m
+2026-12-02T03:29:07.6266730Z [36;1massert git('rev-parse', 'HEAD').decode().strip() == expected[0m
+2026-12-02T03:29:07.6267144Z [36;1massert git('rev-parse', 'HEAD^{tree}').decode().strip() == tree[0m
+2026-12-02T03:29:07.6267605Z [36;1massert not git('status', '--porcelain', '--untracked-files=no').strip()[0m
+2026-12-02T03:29:07.6268064Z [36;1mselection = ['tests/reader/test_res02_inline_code_spans.py',[0m
+2026-12-02T03:29:07.6268450Z [36;1m             'tests/reader/test_speech_normalization.py',[0m
+2026-12-02T03:29:07.6268813Z [36;1m             'tests/assistant/test_res09_inline_literals.py'][0m
+2026-12-02T03:29:07.6269289Z [36;1m(out / 'test-selection.txt').write_text('\n'.join(selection) + '\n', encoding='utf-8')[0m
+2026-12-02T03:29:07.6269703Z [36;1mmodules = {}[0m
+2026-12-02T03:29:07.6269985Z [36;1mfor name in ('carr_library.reader.speech_normalization',[0m
+2026-12-02T03:29:07.6270418Z [36;1m             'carr_library.assistant.translation_literals',[0m
+2026-12-02T03:29:07.6270838Z [36;1m             'carr_library.assistant.translation_structure'):[0m
+2026-12-02T03:29:07.6271194Z [36;1m    module = importlib.import_module(name)[0m
+2026-12-02T03:29:07.6271554Z [36;1m    path = pathlib.Path(module.__file__).resolve(strict=True)[0m
+2026-12-02T03:29:07.6271954Z [36;1m    relative = path.relative_to(root.resolve()).as_posix()[0m
+2026-12-02T03:29:07.6272341Z [36;1m    assert relative.startswith('src/carr_library/')[0m
+2026-12-02T03:29:07.6272658Z [36;1m    modules[name] = relative[0m
+2026-12-02T03:29:07.6273056Z [36;1mpaths = set(selection) | {'scripts/ci_check.py', 'packaging/windows-cp311.lock'}[0m
+2026-12-02T03:29:07.6273492Z [36;1mpaths.update(modules.values())[0m
+2026-12-02T03:29:07.6273808Z [36;1mfor name, module in list(sys.modules.items()):[0m
+2026-12-02T03:29:07.6274151Z [36;1m    filename = getattr(module, '__file__', None)[0m
+2026-12-02T03:29:07.6276111Z [36;1m    if name.startswith('carr_library.') and filename and filename.endswith('.py'):[0m
+2026-12-02T03:29:07.6276702Z [36;1m        path = pathlib.Path(filename).resolve(strict=True)[0m
+2026-12-02T03:29:07.6277122Z [36;1m        relative = path.relative_to(root.resolve()).as_posix()[0m
+2026-12-02T03:29:07.6277525Z [36;1m        assert relative.startswith('src/carr_library/')[0m
+2026-12-02T03:29:07.6277861Z [36;1m        paths.add(relative)[0m
+2026-12-02T03:29:07.6278104Z [36;1mfiles = {}[0m
+2026-12-02T03:29:07.6278311Z [36;1mfor name in sorted(paths):[0m
+2026-12-02T03:29:07.6278581Z [36;1m    actual = (root / name).read_bytes()[0m
+2026-12-02T03:29:07.6278930Z [36;1m    original = git('show', expected + ':carr-library/' + name)[0m
+2026-12-02T03:29:07.6279288Z [36;1m    assert actual == original, name[0m
+2026-12-02T03:29:07.6279670Z [36;1m    files[name] = {'bytes': len(actual), 'sha256': sha256(actual).hexdigest(),[0m
+2026-12-02T03:29:07.6280213Z [36;1m                   'git_blob': git('rev-parse', expected + ':carr-library/' + name).decode().strip()}[0m
+2026-12-02T03:29:07.6280718Z [36;1mpins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',[0m
+2026-12-02T03:29:07.6281176Z [36;1m            (root / 'packaging/windows-cp311.lock').read_text(encoding='utf-8'), re.M))[0m
+2026-12-02T03:29:07.6281708Z [36;1minstalled = {name: importlib.metadata.version(name) for name in pins}[0m
+2026-12-02T03:29:07.6282138Z [36;1massert len(pins) == 18 and installed == pins[0m
+2026-12-02T03:29:07.6282519Z [36;1massert importlib.metadata.version('pytest') == '9.0.2'[0m
+2026-12-02T03:29:07.6282834Z [36;1mtry:[0m
+2026-12-02T03:29:07.6283138Z [36;1m    importlib.metadata.distribution('universal-research-library')[0m
+2026-12-02T03:29:07.6283587Z [36;1mexcept importlib.metadata.PackageNotFoundError:[0m
+2026-12-02T03:29:07.6283896Z [36;1m    pass[0m
+2026-12-02T03:29:07.6284078Z [36;1melse:[0m
+2026-12-02T03:29:07.6284456Z [36;1m    raise AssertionError('The source-only qualification must not install the application.')[0m
+2026-12-02T03:29:07.6285807Z [36;1mrecord = {'schema': 'resonance-bounded-reader-source-proof/1', 'source_commit': expected,[0m
+2026-12-02T03:29:07.6286403Z [36;1m          'source_tree': tree, 'python': sys.version, 'platform': sys.platform,[0m
+2026-12-02T03:29:07.6286896Z [36;1m          'application_installed': False, 'tracked_checkout_clean': True,[0m
+2026-12-02T03:29:07.6287360Z [36;1m          'selected_suites': selection, 'imported_modules': modules,[0m
+2026-12-02T03:29:07.6287824Z [36;1m          'verified_files': files, 'lock_versions': installed, 'pytest': '9.0.2'}[0m
+2026-12-02T03:29:07.6288447Z [36;1m(out / 'source-proof.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-02T03:29:07.6288989Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-02T03:29:07.6289260Z [36;1m'@[0m
+2026-12-02T03:29:07.6289563Z [36;1m$proof | & $python -B - 2> bounded-reader-results/source-proof-errors.txt[0m
+2026-12-02T03:29:07.6289998Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:07.6290479Z [36;1m"CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-02T03:29:07.6475911Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-02T03:29:07.6476341Z env:
+2026-12-02T03:29:07.6476561Z   PYTHONUTF8: 1
+2026-12-02T03:29:07.6476793Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:07.6477056Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:07.6477321Z   PYTHONPATH: src;.
+2026-12-02T03:29:07.6477580Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:07.6477864Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:07.6478092Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:07.6478356Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:07.6478609Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:07.6478871Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:07.6479143Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:07.6479360Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:07.6480513Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:07.6480870Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:07.6481121Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:07.6481457Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:07.6481888Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:07.6482312Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:07.6482764Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:07.6483307Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-02T03:29:07.6483828Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:07.6484289Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:07.6484758Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:07.6485125Z ##[endgroup]
+2026-12-02T03:29:16.1923516Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-02T03:29:16.3591151Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-02T03:29:16.4901144Z      -------------------------------------- 325.6/325.6 kB 2.5 MB/s eta 0:00:00
+2026-12-02T03:29:16.5218884Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-02T03:29:16.5272719Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-02T03:29:16.6952126Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-02T03:29:16.7000749Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-02T03:29:17.1192511Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-02T03:29:17.1270662Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-02T03:29:17.2140479Z      ---------------------------------------- 4.0/4.0 MB 51.6 MB/s eta 0:00:00
+2026-12-02T03:29:17.5092821Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-02T03:29:17.5163172Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-02T03:29:17.6702869Z      --------------------------------------- 12.6/12.6 MB 73.0 MB/s eta 0:00:00
+2026-12-02T03:29:17.9273382Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-02T03:29:17.9328562Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-02T03:29:18.0237318Z      ---------------------------------------- 7.3/7.3 MB 93.2 MB/s eta 0:00:00
+2026-12-02T03:29:18.1116538Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-02T03:29:18.1166469Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-02T03:29:18.1967050Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-02T03:29:18.2022476Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-02T03:29:18.2366783Z      ------------------------------------- 421.0/421.0 kB 13.3 MB/s eta 0:00:00
+2026-12-02T03:29:18.4123924Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-02T03:29:18.4182465Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-02T03:29:18.4870008Z      ---------------------------------------- 3.9/3.9 MB 61.5 MB/s eta 0:00:00
+2026-12-02T03:29:18.5244965Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-02T03:29:18.5293590Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-02T03:29:18.5565897Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-02T03:29:18.6009832Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-02T03:29:18.6067277Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-02T03:29:18.6336711Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-12-02T03:29:18.6882221Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-02T03:29:18.6947409Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-02T03:29:18.8686088Z      --------------------------------------- 16.5/16.5 MB 72.5 MB/s eta 0:00:00
+2026-12-02T03:29:18.9309008Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-02T03:29:18.9361566Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-02T03:29:18.9630159Z      ---------------------------------------- 50.1/50.1 kB 2.5 MB/s eta 0:00:00
+2026-12-02T03:29:18.9948283Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-02T03:29:18.9993062Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-02T03:29:19.0331270Z      -------------------------------------- 137.5/137.5 kB 4.1 MB/s eta 0:00:00
+2026-12-02T03:29:19.0847225Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-02T03:29:19.0985859Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-02T03:29:19.1282996Z      ------------------------------------- 401.4/401.4 kB 12.2 MB/s eta 0:00:00
+2026-12-02T03:29:19.3819396Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-02T03:29:19.3893963Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-02T03:29:19.4680545Z      ---------------------------------------- 3.8/3.8 MB 48.9 MB/s eta 0:00:00
+2026-12-02T03:29:19.6248666Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-02T03:29:19.6296084Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-02T03:29:19.6654185Z      -------------------------------------- 185.1/185.1 kB 5.6 MB/s eta 0:00:00
+2026-12-02T03:29:19.7027369Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-02T03:29:19.7074617Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-02T03:29:19.7391747Z      ---------------------------------------- 62.6/62.6 kB 1.7 MB/s eta 0:00:00
+2026-12-02T03:29:19.9659524Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-02T03:29:25.9831805Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-02T03:29:27.4977166Z Collecting pytest==9.0.2
+2026-12-02T03:29:27.6707073Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-02T03:29:27.7450197Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-02T03:29:27.7496199Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-02T03:29:27.8298611Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-02T03:29:27.8343292Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-02T03:29:27.8997095Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-02T03:29:27.9055530Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-02T03:29:27.9726390Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-02T03:29:27.9782109Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-02T03:29:28.0528899Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-02T03:29:28.0576375Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-02T03:29:28.1040769Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-02T03:29:28.1674096Z    ---------------------------------------- 374.8/374.8 kB 5.9 MB/s eta 0:00:00
+2026-12-02T03:29:28.1717497Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-02T03:29:28.1983962Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-02T03:29:28.2297099Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-02T03:29:28.2651922Z    ---------------------------------------- 140.0/140.0 kB 4.2 MB/s eta 0:00:00
+2026-12-02T03:29:28.2692373Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-02T03:29:28.2996854Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-02T03:29:28.3426588Z    ---------------------------------------- 1.3/1.3 MB 26.4 MB/s eta 0:00:00
+2026-12-02T03:29:28.4689293Z Installing collected packages: pygments, pluggy, packaging, iniconfig, colorama, pytest
+2026-12-02T03:29:29.7610953Z Successfully installed colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-02T03:29:30.3321451Z No broken requirements found.
+2026-12-02T03:29:32.4810531Z {"application_installed": false, "imported_modules": {"carr_library.assistant.translation_literals": "src/carr_library/assistant/translation_literals.py", "carr_library.assistant.translation_structure": "src/carr_library/assistant/translation_structure.py", "carr_library.reader.speech_normalization": "src/carr_library/reader/speech_normalization.py"}, "lock_versions": {"bibtexparser": "2.1.0", "cffi": "2.1.1", "comtypes": "1.5.0", "cryptography": "50.0.2", "defusedxml": "0.7.1", "filelock": "3.29.0", "lxml": "6.1.3", "numpy": "2.4.6", "pillow": "13.0.0", "platformdirs": "4.10.0", "pycparser": "3.12", "pylatexenc": "2.11", "pypdf": "7.1.1", "pypdfium2": "5.13.0", "python-docx": "1.2.0", "quickjs-ng": "0.18.0.2", "typing-extensions": "4.16.0", "wxpython": "4.2.4"}, "platform": "win32", "pytest": "9.0.2", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "schema": "resonance-bounded-reader-source-proof/1", "selected_suites": ["tests/reader/test_res02_inline_code_spans.py", "tests/reader/test_speech_normalization.py", "tests/assistant/test_res09_inline_literals.py"], "source_commit": "35119fa665f3552558e27afe004fe0be4fde746a", "source_tree": "849cd234f0f6a5d87c6ff835a4230892bdcebce1", "tracked_checkout_clean": true, "verified_files": {"packaging/windows-cp311.lock": {"bytes": 34447, "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b", "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c"}, "scripts/ci_check.py": {"bytes": 17649, "git_blob": "e06f016b4cf92eeedb8d236c6e8f81e52ca48138", "sha256": "1ffee1887d703a74814378aafeaba1d62968f066aaa5f779cd476c751ff99a59"}, "src/carr_library/assistant/__init__.py": {"bytes": 267, "git_blob": "6686f8a0eb25f839ac8a1f9b168b942040552cf0", "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"}, "src/carr_library/assistant/backup_receipt.py": {"bytes": 14483, "git_blob": "13b1fc0d45e180d96db2b75a73e6866094f787d7", "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"}, "src/carr_library/assistant/local_tools.py": {"bytes": 13983, "git_blob": "1b36d8fd93c4bf992893034f2551c7270beffc5e", "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"}, "src/carr_library/assistant/models.py": {"bytes": 10208, "git_blob": "a7ca04dd22ed13df3776f7c5283443a36b36285d", "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"}, "src/carr_library/assistant/planner.py": {"bytes": 5988, "git_blob": "9015668a3c50f467bd99d1267d708936e9150caf", "sha256": "d563219969a32deb195a63e8425189d40a2c39ec0e2b4008a05127f5c39974f0"}, "src/carr_library/assistant/schedule_model.py": {"bytes": 4585, "git_blob": "a96e8fb8acd693165e5bc74e1870c6517477d48c", "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"}, "src/carr_library/assistant/service.py": {"bytes": 37034, "git_blob": "ff9203a0223b673d546b940462882ac9c4a59bdf", "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"}, "src/carr_library/assistant/state.py": {"bytes": 9927, "git_blob": "7475995dda031eeb8ef9eb7683ea62036150d968", "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"}, "src/carr_library/assistant/translation_literals.py": {"bytes": 3429, "git_blob": "5526aba6fc729ea41ff92cb6f1ca78491acd13de", "sha256": "f3e802c71902d4d7f60424e9e4e7e3ce750905124e1d48ead0ba8b46e2899813"}, "src/carr_library/assistant/translation_structure.py": {"bytes": 23987, "git_blob": "b80ef26f790470c7028c19505dafe94fd01fcc82", "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"}, "src/carr_library/assistant/validation.py": {"bytes": 16583, "git_blob": "2c6c9925fd3832212228462bfc447bc197448bdc", "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"}, "src/carr_library/audio/__init__.py": {"bytes": 83, "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50", "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"}, "src/carr_library/audio/jobs.py": {"bytes": 41437, "git_blob": "0e0ceff272696e161ec0ea19bfae43bb7e9f9e59", "sha256": "1b74c60af7a92464bcd71c44d0bb3e69d2b926e1351ea0f37b4b41a708b28e5b"}, "src/carr_library/audio/paths.py": {"bytes": 1191, "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f", "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"}, "src/carr_library/backup_files.py": {"bytes": 4327, "git_blob": "fa2508198d9fcba91f410a909fa7f6f0cc9fcada", "sha256": "56865e367342a44c89b3822dadf7517fe2ad2da4054d6ba426910f3377e68af0"}, "src/carr_library/ingest/writer_guard.py": {"bytes": 4226, "git_blob": "2445a40f97cdb45bd590e64da415a18fae31ce54", "sha256": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c"}, "src/carr_library/native_file_metadata.py": {"bytes": 2292, "git_blob": "148a20112a70b0543d14782061c83a9426246a18", "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"}, "src/carr_library/offline_policy.py": {"bytes": 1534, "git_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5", "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"}, "src/carr_library/reader/legacy_reading.py": {"bytes": 31575, "git_blob": "4febcf8f23e3f5c6d61d0aff58add7d12fcd1916", "sha256": "cbbd321133c1656b732eeee6ab186f96c6aba4c421e3d0161524a091835e4501"}, "src/carr_library/reader/reading_state.py": {"bytes": 21033, "git_blob": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3", "sha256": "6d8aeba239c4e542c8d7b9d7686d57ae1d5352e7bb5594c87892cec2f6ac0f7b"}, "src/carr_library/reader/speech_normalization.py": {"bytes": 37297, "git_blob": "e57fbc0a74e9616639f1c56c4f3153c86fe2ba6d", "sha256": "0e4b7cb47939af0fc964c73085dbb19211b46ef0c85056c5615bc6c44f409b6e"}, "tests/assistant/test_res09_inline_literals.py": {"bytes": 5500, "git_blob": "26955f35e0d05022bea68562b24109caa5e43f7c", "sha256": "79e4bac4b698fe4d23fa77676ec700a0a624e43e49d8a25f45b0d324bc41b742"}, "tests/reader/test_res02_inline_code_spans.py": {"bytes": 6319, "git_blob": "763b82eee0df754003f4d0c7498d677948d8923f", "sha256": "9d5e0a25bc6d9389c6ce536151a7ed308dbe348a43ad8956fb7eb022866fb635"}, "tests/reader/test_speech_normalization.py": {"bytes": 15728, "git_blob": "1bf545afee73e0a15eb19d7c18d86628d51c0546", "sha256": "d07c2ada4478a7a9c877802bae5a6e56156fa04ce04d14078c3325a12172b971"}}}
+2026-12-02T03:29:32.5378577Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-02T03:29:32.5379085Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-02T03:29:32.5379374Z [36;1m$baseline = @'[0m
+2026-12-02T03:29:32.5379611Z [36;1mfrom hashlib import sha256[0m
+2026-12-02T03:29:32.5380117Z [36;1mimport importlib.util, json, os, pathlib, shutil, subprocess, sys, tempfile, xml.etree.ElementTree as ET[0m
+2026-12-02T03:29:32.5380627Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-02T03:29:32.5380907Z [36;1mout = root / 'bounded-reader-results'[0m
+2026-12-02T03:29:32.5381254Z [36;1mbase = root.parents[1] / 'baseline' / 'carr-library'[0m
+2026-12-02T03:29:32.5381607Z [36;1mexpected = os.environ['BASELINE_SOURCE'][0m
+2026-12-02T03:29:32.5382106Z [36;1massert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=base, text=True).strip() == expected[0m
+2026-12-02T03:29:32.5382667Z [36;1mreader = base / 'src/carr_library/reader/speech_normalization.py'[0m
+2026-12-02T03:29:32.5383398Z [36;1moriginal = subprocess.check_output(['git', 'show', expected + ':carr-library/src/carr_library/reader/speech_normalization.py'], cwd=base)[0m
+2026-12-02T03:29:32.5384025Z [36;1massert reader.read_bytes() == original[0m
+2026-12-02T03:29:32.5384542Z [36;1massert sha256(original).hexdigest() == '756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1'[0m
+2026-12-02T03:29:32.5385284Z [36;1mspec = importlib.util.spec_from_file_location('bounded_reader_required_runner', root / 'scripts/ci_check.py')[0m
+2026-12-02T03:29:32.5385830Z [36;1mci = importlib.util.module_from_spec(spec)[0m
+2026-12-02T03:29:32.5386128Z [36;1mspec.loader.exec_module(ci)[0m
+2026-12-02T03:29:32.5386662Z [36;1mwith tempfile.TemporaryDirectory(prefix='bounded-reader-baseline-', dir=os.environ['RUNNER_TEMP']) as temporary:[0m
+2026-12-02T03:29:32.5387225Z [36;1m    temp = pathlib.Path(temporary)[0m
+2026-12-02T03:29:32.5387561Z [36;1m    tests = temp / 'test_bounded_reader_regression.py'[0m
+2026-12-02T03:29:32.5388050Z [36;1m    tests.write_bytes((root / 'tests/reader/test_res02_inline_code_spans.py').read_bytes())[0m
+2026-12-02T03:29:32.5388491Z [36;1m    config = temp / 'pytest.ini'[0m
+2026-12-02T03:29:32.5388803Z [36;1m    config.write_text('[pytest]\n', encoding='utf-8')[0m
+2026-12-02T03:29:32.5389137Z [36;1m    junit = out / 'baseline-junit.xml'[0m
+2026-12-02T03:29:32.5389560Z [36;1m    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(base / 'src'), str(base))),[0m
+2026-12-02T03:29:32.5390141Z [36;1m               PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', EXPECTED_BASE_READER=str(reader.resolve()))[0m
+2026-12-02T03:29:32.5390590Z [36;1m    env.pop('PYTEST_ADDOPTS', None)[0m
+2026-12-02T03:29:32.5390869Z [36;1m    env.pop('PYTEST_PLUGINS', None)[0m
+2026-12-02T03:29:32.5391140Z [36;1m    code = ci.NETWORK_POLICY + """[0m
+2026-12-02T03:29:32.5391409Z [36;1mfrom hashlib import sha256[0m
+2026-12-02T03:29:32.5391662Z [36;1mimport json, os, pathlib, sys[0m
+2026-12-02T03:29:32.5392014Z [36;1mfrom carr_library.reader import speech_normalization as module[0m
+2026-12-02T03:29:32.5392629Z [36;1mpath = pathlib.Path(module.__file__).resolve(strict=True)[0m
+2026-12-02T03:29:32.5393071Z [36;1massert path == pathlib.Path(os.environ['EXPECTED_BASE_READER'])[0m
+2026-12-02T03:29:32.5393693Z [36;1massert sha256(path.read_bytes()).hexdigest() == '756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1'[0m
+2026-12-02T03:29:32.5394505Z [36;1mprint('BASELINE_IMPORT ' + json.dumps({'path_name': path.name, 'sha256': sha256(path.read_bytes()).hexdigest()}), flush=True)[0m
+2026-12-02T03:29:32.5395040Z [36;1mimport pytest[0m
+2026-12-02T03:29:32.5395292Z [36;1mraise SystemExit(pytest.main(sys.argv[1:]))[0m
+2026-12-02T03:29:32.5395569Z [36;1m"""[0m
+2026-12-02T03:29:32.5395869Z [36;1m    command = [sys.executable, '-B', '-c', code, 'offline', '-c', str(config),[0m
+2026-12-02T03:29:32.5397822Z [36;1m               '--confcutdir', str(temp), '-o', 'addopts=', '-o', 'xfail_strict=true', '-vv',[0m
+2026-12-02T03:29:32.5398411Z [36;1m               '--junitxml', str(junit), '--basetemp', str(temp / 'pytest'),[0m
+2026-12-02T03:29:32.5399108Z [36;1m               '-k', 'cancellation_interrupts_inline_index_before_tokenization or deadline_interrupts_inline_index_before_tokenization',[0m
+2026-12-02T03:29:32.5399676Z [36;1m               str(tests)][0m
+2026-12-02T03:29:32.5400022Z [36;1m    status = ci._run_test_process(command, env=env, cwd=base, timeout=30)[0m
+2026-12-02T03:29:32.5400453Z [36;1mcases = list(ET.parse(junit).iter('testcase'))[0m
+2026-12-02T03:29:32.5401017Z [36;1mexpected_names = ({f'test_cancellation_interrupts_inline_index_before_tokenization[{n}]' for n in (12, 650, 1280)}[0m
+2026-12-02T03:29:32.5401748Z [36;1m                  | {f'test_deadline_interrupts_inline_index_before_tokenization[{n}]' for n in (12, 650, 1280)})[0m
+2026-12-02T03:29:32.5402362Z [36;1mreason = 'Ordinary tokenization was reached before the inline-scan checkpoint.'[0m
+2026-12-02T03:29:32.5402964Z [36;1maccepted = (status == 1 and len(cases) == 6 and {case.get('name') for case in cases} == expected_names[0m
+2026-12-02T03:29:32.5403633Z [36;1m            and all(case.find('failure') is not None and case.find('error') is None and case.find('skipped') is None[0m
+2026-12-02T03:29:32.5404241Z [36;1m                    and reason in case.find('failure').get('message', '') for case in cases))[0m
+2026-12-02T03:29:32.5404847Z [36;1mrecord = {'schema': 'resonance-bounded-reader-before-regression/1', 'source_commit': expected,[0m
+2026-12-02T03:29:32.5405544Z [36;1m          'candidate_tests_source': os.environ['EXPECTED_SOURCE'], 'reader_sha256': sha256(original).hexdigest(),[0m
+2026-12-02T03:29:32.5406122Z [36;1m          'pytest_exit': status, 'observed_expected_failures': len(cases),[0m
+2026-12-02T03:29:32.5406849Z [36;1m          'observed_cases': [{'name': case.get('name'), 'message': case.find('failure').get('message', '') if case.find('failure') is not None else ''} for case in cases],[0m
+2026-12-02T03:29:32.5407727Z [36;1m          'expected_failure_message': reason, 'verdict': 'EXPECTED_REGRESSION_OBSERVED' if accepted else 'NOT_CONFIRMED',[0m
+2026-12-02T03:29:32.5408571Z [36;1m          'meaning': 'Six new cancellation/deadline regressions run against the exact old reader; these are not passing application cases.'}[0m
+2026-12-02T03:29:32.5409400Z [36;1m(out / 'baseline-result.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-02T03:29:32.5409929Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-02T03:29:32.5410235Z [36;1mraise SystemExit(0 if accepted else 1)[0m
+2026-12-02T03:29:32.5410493Z [36;1m'@[0m
+2026-12-02T03:29:32.5411075Z [36;1m$baseline | & $env:CARR_SOURCE_PYTHON -B - 2> bounded-reader-results/baseline-errors.txt | Tee-Object -FilePath bounded-reader-results/baseline-tests.txt[0m
+2026-12-02T03:29:32.5411779Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:32.5453498Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-02T03:29:32.5453997Z env:
+2026-12-02T03:29:32.5454177Z   PYTHONUTF8: 1
+2026-12-02T03:29:32.5454378Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:32.5454600Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:32.5454826Z   PYTHONPATH: src;.
+2026-12-02T03:29:32.5455031Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:32.5455266Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:32.5455457Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:32.5455685Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:32.5455887Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:32.5456106Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:32.5456338Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:32.5456519Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:32.5456718Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:32.5456917Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:32.5457102Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:32.5458004Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:32.5458400Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:32.5458766Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:32.5459142Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:32.5459577Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-02T03:29:32.5460003Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:32.5460380Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:32.5460762Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:32.5461211Z   CARR_SOURCE_PYTHON: D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:32.5461586Z ##[endgroup]
+2026-12-02T03:29:33.8311537Z BASELINE_IMPORT {"path_name": "speech_normalization.py", "sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1"}
+2026-12-02T03:29:33.8314963Z ============================= test session starts =============================
+2026-12-02T03:29:33.8318328Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:33.8321015Z cachedir: .pytest_cache
+2026-12-02T03:29:33.8323899Z rootdir: D:\a\_temp\bounded-reader-baseline-i377p2ul
+2026-12-02T03:29:33.8326854Z configfile: pytest.ini
+2026-12-02T03:29:33.8330414Z collecting ... collected 31 items / 25 deselected / 6 selected
+2026-12-02T03:29:33.8333340Z 
+2026-12-02T03:29:33.8337577Z ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_cancellation_interrupts_inline_index_before_tokenization[12] FAILED [ 16%]
+2026-12-02T03:29:33.8358379Z ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_cancellation_interrupts_inline_index_before_tokenization[650] FAILED [ 33%]
+2026-12-02T03:29:33.8360861Z ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_cancellation_interrupts_inline_index_before_tokenization[1280] FAILED [ 50%]
+2026-12-02T03:29:33.8364429Z ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_deadline_interrupts_inline_index_before_tokenization[12] FAILED [ 66%]
+2026-12-02T03:29:33.8367986Z ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_deadline_interrupts_inline_index_before_tokenization[650] FAILED [ 83%]
+2026-12-02T03:29:33.8371593Z ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_deadline_interrupts_inline_index_before_tokenization[1280] FAILED [100%]
+2026-12-02T03:29:33.8374030Z 
+2026-12-02T03:29:33.8376781Z ================================== FAILURES ===================================
+2026-12-02T03:29:33.8379278Z ______ test_cancellation_interrupts_inline_index_before_tokenization[12] ______
+2026-12-02T03:29:33.8381249Z 
+2026-12-02T03:29:33.8384269Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C74CFBF810>
+2026-12-02T03:29:33.8386787Z stop_at = 12
+2026-12-02T03:29:33.8389383Z 
+2026-12-02T03:29:33.8392044Z     @pytest.mark.parametrize('stop_at', [12, 650, 1280])
+2026-12-02T03:29:33.8394823Z     def test_cancellation_interrupts_inline_index_before_tokenization(monkeypatch, stop_at):
+2026-12-02T03:29:33.8397228Z         forbid_ordinary_tokenization(monkeypatch)
+2026-12-02T03:29:33.8399798Z         checks = 0
+2026-12-02T03:29:33.8402344Z         def stop():
+2026-12-02T03:29:33.8405080Z             nonlocal checks
+2026-12-02T03:29:33.8407966Z             checks += 1
+2026-12-02T03:29:33.8410609Z             return checks >= stop_at
+2026-12-02T03:29:33.8414993Z         with pytest.raises(InterruptedError, match='cancelled'):
+2026-12-02T03:29:33.8417784Z >           prepare_speech(unmatched_runs_source(), SpeechOptions(mode='speech',
+2026-12-02T03:29:33.8419455Z                            locale='en-US', numbers=True), cancelled=stop)
+2026-12-02T03:29:33.8422026Z 
+2026-12-02T03:29:33.8424777Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:110: 
+2026-12-02T03:29:33.8427379Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8429906Z src\carr_library\reader\speech_normalization.py:612: in prepare_speech
+2026-12-02T03:29:33.8432117Z     plain(line, offsets[index])
+2026-12-02T03:29:33.8434748Z src\carr_library\reader\speech_normalization.py:510: in plain
+2026-12-02T03:29:33.8437215Z     for match in _TOKEN.finditer(value):
+2026-12-02T03:29:33.8439630Z                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-02T03:29:33.8441889Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8445369Z 
+2026-12-02T03:29:33.8447654Z args = ('Text ` x `` x ``` x ```` x ````` x `````` x ``````` x ```````` x ````````` x `````````` x ``````````` x ````````````...`````````````````````````````````````````````````````````````````````````````````````````````````````````````` x  12',)
+2026-12-02T03:29:33.8449408Z kwargs = {}
+2026-12-02T03:29:33.8452117Z 
+2026-12-02T03:29:33.8454901Z     def unexpected(*args, **kwargs):
+2026-12-02T03:29:33.8456990Z >       pytest.fail('Ordinary tokenization was reached before the inline-scan checkpoint.')
+2026-12-02T03:29:33.8459133Z E       Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8460908Z 
+2026-12-02T03:29:33.8463169Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:97: Failed
+2026-12-02T03:29:33.8465334Z _____ test_cancellation_interrupts_inline_index_before_tokenization[650] ______
+2026-12-02T03:29:33.8467083Z 
+2026-12-02T03:29:33.8469392Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C74CF0BE10>
+2026-12-02T03:29:33.8471331Z stop_at = 650
+2026-12-02T03:29:33.8473180Z 
+2026-12-02T03:29:33.8475336Z     @pytest.mark.parametrize('stop_at', [12, 650, 1280])
+2026-12-02T03:29:33.8477431Z     def test_cancellation_interrupts_inline_index_before_tokenization(monkeypatch, stop_at):
+2026-12-02T03:29:33.8479425Z         forbid_ordinary_tokenization(monkeypatch)
+2026-12-02T03:29:33.8481397Z         checks = 0
+2026-12-02T03:29:33.8483347Z         def stop():
+2026-12-02T03:29:33.8485269Z             nonlocal checks
+2026-12-02T03:29:33.8487237Z             checks += 1
+2026-12-02T03:29:33.8489140Z             return checks >= stop_at
+2026-12-02T03:29:33.8491106Z         with pytest.raises(InterruptedError, match='cancelled'):
+2026-12-02T03:29:33.8493084Z >           prepare_speech(unmatched_runs_source(), SpeechOptions(mode='speech',
+2026-12-02T03:29:33.8495496Z                            locale='en-US', numbers=True), cancelled=stop)
+2026-12-02T03:29:33.8497251Z 
+2026-12-02T03:29:33.8499412Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:110: 
+2026-12-02T03:29:33.8501464Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8503589Z src\carr_library\reader\speech_normalization.py:612: in prepare_speech
+2026-12-02T03:29:33.8505437Z     plain(line, offsets[index])
+2026-12-02T03:29:33.8507679Z src\carr_library\reader\speech_normalization.py:510: in plain
+2026-12-02T03:29:33.8509680Z     for match in _TOKEN.finditer(value):
+2026-12-02T03:29:33.8511700Z                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-02T03:29:33.8513825Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8515552Z 
+2026-12-02T03:29:33.8518097Z args = ('Text ` x `` x ``` x ```` x ````` x `````` x ``````` x ```````` x ````````` x `````````` x ``````````` x ````````````...`````````````````````````````````````````````````````````````````````````````````````````````````````````````` x  12',)
+2026-12-02T03:29:33.8520047Z kwargs = {}
+2026-12-02T03:29:33.8521847Z 
+2026-12-02T03:29:33.8523946Z     def unexpected(*args, **kwargs):
+2026-12-02T03:29:33.8526241Z >       pytest.fail('Ordinary tokenization was reached before the inline-scan checkpoint.')
+2026-12-02T03:29:33.8528069Z E       Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8529873Z 
+2026-12-02T03:29:33.8532322Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:97: Failed
+2026-12-02T03:29:33.8534459Z _____ test_cancellation_interrupts_inline_index_before_tokenization[1280] _____
+2026-12-02T03:29:33.8536268Z 
+2026-12-02T03:29:33.8538528Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C74CE20A10>
+2026-12-02T03:29:33.8540564Z stop_at = 1280
+2026-12-02T03:29:33.8542395Z 
+2026-12-02T03:29:33.8544565Z     @pytest.mark.parametrize('stop_at', [12, 650, 1280])
+2026-12-02T03:29:33.8546628Z     def test_cancellation_interrupts_inline_index_before_tokenization(monkeypatch, stop_at):
+2026-12-02T03:29:33.8548583Z         forbid_ordinary_tokenization(monkeypatch)
+2026-12-02T03:29:33.8550566Z         checks = 0
+2026-12-02T03:29:33.8552530Z         def stop():
+2026-12-02T03:29:33.8554442Z             nonlocal checks
+2026-12-02T03:29:33.8556299Z             checks += 1
+2026-12-02T03:29:33.8558232Z             return checks >= stop_at
+2026-12-02T03:29:33.8560320Z         with pytest.raises(InterruptedError, match='cancelled'):
+2026-12-02T03:29:33.8562373Z >           prepare_speech(unmatched_runs_source(), SpeechOptions(mode='speech',
+2026-12-02T03:29:33.8564539Z                            locale='en-US', numbers=True), cancelled=stop)
+2026-12-02T03:29:33.8566371Z 
+2026-12-02T03:29:33.8568735Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:110: 
+2026-12-02T03:29:33.8570988Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8573203Z src\carr_library\reader\speech_normalization.py:612: in prepare_speech
+2026-12-02T03:29:33.8575238Z     plain(line, offsets[index])
+2026-12-02T03:29:33.8577282Z src\carr_library\reader\speech_normalization.py:510: in plain
+2026-12-02T03:29:33.8579283Z     for match in _TOKEN.finditer(value):
+2026-12-02T03:29:33.8581287Z                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-02T03:29:33.8583331Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8584963Z 
+2026-12-02T03:29:33.8587391Z args = ('Text ` x `` x ``` x ```` x ````` x `````` x ``````` x ```````` x ````````` x `````````` x ``````````` x ````````````...`````````````````````````````````````````````````````````````````````````````````````````````````````````````` x  12',)
+2026-12-02T03:29:33.8589230Z kwargs = {}
+2026-12-02T03:29:33.8591165Z 
+2026-12-02T03:29:33.8593296Z     def unexpected(*args, **kwargs):
+2026-12-02T03:29:33.8595433Z >       pytest.fail('Ordinary tokenization was reached before the inline-scan checkpoint.')
+2026-12-02T03:29:33.8597648Z E       Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8599568Z 
+2026-12-02T03:29:33.8602041Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:97: Failed
+2026-12-02T03:29:33.8604245Z ________ test_deadline_interrupts_inline_index_before_tokenization[12] ________
+2026-12-02T03:29:33.8606154Z 
+2026-12-02T03:29:33.8608599Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C74CE0E290>
+2026-12-02T03:29:33.8610686Z expire_at = 12
+2026-12-02T03:29:33.8612616Z 
+2026-12-02T03:29:33.8614824Z     @pytest.mark.parametrize('expire_at', [12, 650, 1280])
+2026-12-02T03:29:33.8617059Z     def test_deadline_interrupts_inline_index_before_tokenization(monkeypatch, expire_at):
+2026-12-02T03:29:33.8619165Z         forbid_ordinary_tokenization(monkeypatch)
+2026-12-02T03:29:33.8621252Z         ticks = 0
+2026-12-02T03:29:33.8623230Z         def clock():
+2026-12-02T03:29:33.8625176Z             nonlocal ticks
+2026-12-02T03:29:33.8627128Z             ticks += 1
+2026-12-02T03:29:33.8629223Z             return 1_000_000 if ticks >= expire_at else 0
+2026-12-02T03:29:33.8631258Z         monkeypatch.setattr(module, 'perf_counter_ns', clock)
+2026-12-02T03:29:33.8634108Z         with pytest.raises(TimeoutError, match='deadline'):
+2026-12-02T03:29:33.8635687Z >           prepare_speech(unmatched_runs_source(), SpeechOptions(mode='speech',
+2026-12-02T03:29:33.8637766Z                            locale='en-US', numbers=True), timeout=.001)
+2026-12-02T03:29:33.8639576Z 
+2026-12-02T03:29:33.8641913Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:125: 
+2026-12-02T03:29:33.8643926Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8646146Z src\carr_library\reader\speech_normalization.py:612: in prepare_speech
+2026-12-02T03:29:33.8648083Z     plain(line, offsets[index])
+2026-12-02T03:29:33.8650328Z src\carr_library\reader\speech_normalization.py:510: in plain
+2026-12-02T03:29:33.8652985Z     for match in _TOKEN.finditer(value):
+2026-12-02T03:29:33.8655334Z                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-02T03:29:33.8657622Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8659348Z 
+2026-12-02T03:29:33.8661772Z args = ('Text ` x `` x ``` x ```` x ````` x `````` x ``````` x ```````` x ````````` x `````````` x ``````````` x ````````````...`````````````````````````````````````````````````````````````````````````````````````````````````````````````` x  12',)
+2026-12-02T03:29:33.8663527Z kwargs = {}
+2026-12-02T03:29:33.8665317Z 
+2026-12-02T03:29:33.8667462Z     def unexpected(*args, **kwargs):
+2026-12-02T03:29:33.8669638Z >       pytest.fail('Ordinary tokenization was reached before the inline-scan checkpoint.')
+2026-12-02T03:29:33.8671786Z E       Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8673620Z 
+2026-12-02T03:29:33.8676034Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:97: Failed
+2026-12-02T03:29:33.8678195Z _______ test_deadline_interrupts_inline_index_before_tokenization[650] ________
+2026-12-02T03:29:33.8680086Z 
+2026-12-02T03:29:33.8682426Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C74CF5D690>
+2026-12-02T03:29:33.8684421Z expire_at = 650
+2026-12-02T03:29:33.8686265Z 
+2026-12-02T03:29:33.8688506Z     @pytest.mark.parametrize('expire_at', [12, 650, 1280])
+2026-12-02T03:29:33.8690717Z     def test_deadline_interrupts_inline_index_before_tokenization(monkeypatch, expire_at):
+2026-12-02T03:29:33.8692823Z         forbid_ordinary_tokenization(monkeypatch)
+2026-12-02T03:29:33.8694739Z         ticks = 0
+2026-12-02T03:29:33.8696777Z         def clock():
+2026-12-02T03:29:33.8698815Z             nonlocal ticks
+2026-12-02T03:29:33.8700789Z             ticks += 1
+2026-12-02T03:29:33.8702759Z             return 1_000_000 if ticks >= expire_at else 0
+2026-12-02T03:29:33.8704685Z         monkeypatch.setattr(module, 'perf_counter_ns', clock)
+2026-12-02T03:29:33.8706665Z         with pytest.raises(TimeoutError, match='deadline'):
+2026-12-02T03:29:33.8708693Z >           prepare_speech(unmatched_runs_source(), SpeechOptions(mode='speech',
+2026-12-02T03:29:33.8710750Z                            locale='en-US', numbers=True), timeout=.001)
+2026-12-02T03:29:33.8712726Z 
+2026-12-02T03:29:33.8715147Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:125: 
+2026-12-02T03:29:33.8717260Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8719409Z src\carr_library\reader\speech_normalization.py:612: in prepare_speech
+2026-12-02T03:29:33.8721458Z     plain(line, offsets[index])
+2026-12-02T03:29:33.8723487Z src\carr_library\reader\speech_normalization.py:510: in plain
+2026-12-02T03:29:33.8726710Z     for match in _TOKEN.finditer(value):
+2026-12-02T03:29:33.8729680Z                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-02T03:29:33.8732710Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8734388Z 
+2026-12-02T03:29:33.8737036Z args = ('Text ` x `` x ``` x ```` x ````` x `````` x ``````` x ```````` x ````````` x `````````` x ``````````` x ````````````...`````````````````````````````````````````````````````````````````````````````````````````````````````````````` x  12',)
+2026-12-02T03:29:33.8738731Z kwargs = {}
+2026-12-02T03:29:33.8740559Z 
+2026-12-02T03:29:33.8742745Z     def unexpected(*args, **kwargs):
+2026-12-02T03:29:33.8744931Z >       pytest.fail('Ordinary tokenization was reached before the inline-scan checkpoint.')
+2026-12-02T03:29:33.8747127Z E       Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8748910Z 
+2026-12-02T03:29:33.8751398Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:97: Failed
+2026-12-02T03:29:33.8753498Z _______ test_deadline_interrupts_inline_index_before_tokenization[1280] _______
+2026-12-02T03:29:33.8755317Z 
+2026-12-02T03:29:33.8768487Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C74CF34A10>
+2026-12-02T03:29:33.8769444Z expire_at = 1280
+2026-12-02T03:29:33.8769658Z 
+2026-12-02T03:29:33.8770037Z     @pytest.mark.parametrize('expire_at', [12, 650, 1280])
+2026-12-02T03:29:33.8770808Z     def test_deadline_interrupts_inline_index_before_tokenization(monkeypatch, expire_at):
+2026-12-02T03:29:33.8771537Z         forbid_ordinary_tokenization(monkeypatch)
+2026-12-02T03:29:33.8771996Z         ticks = 0
+2026-12-02T03:29:33.8772312Z         def clock():
+2026-12-02T03:29:33.8772643Z             nonlocal ticks
+2026-12-02T03:29:33.8773000Z             ticks += 1
+2026-12-02T03:29:33.8775609Z             return 1_000_000 if ticks >= expire_at else 0
+2026-12-02T03:29:33.8777771Z         monkeypatch.setattr(module, 'perf_counter_ns', clock)
+2026-12-02T03:29:33.8779897Z         with pytest.raises(TimeoutError, match='deadline'):
+2026-12-02T03:29:33.8781881Z >           prepare_speech(unmatched_runs_source(), SpeechOptions(mode='speech',
+2026-12-02T03:29:33.8783822Z                            locale='en-US', numbers=True), timeout=.001)
+2026-12-02T03:29:33.8785499Z 
+2026-12-02T03:29:33.8787781Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:125: 
+2026-12-02T03:29:33.8789827Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8792006Z src\carr_library\reader\speech_normalization.py:612: in prepare_speech
+2026-12-02T03:29:33.8794061Z     plain(line, offsets[index])
+2026-12-02T03:29:33.8796150Z src\carr_library\reader\speech_normalization.py:510: in plain
+2026-12-02T03:29:33.8798051Z     for match in _TOKEN.finditer(value):
+2026-12-02T03:29:33.8799819Z                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-02T03:29:33.8801769Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-02T03:29:33.8803479Z 
+2026-12-02T03:29:33.8805886Z args = ('Text ` x `` x ``` x ```` x ````` x `````` x ``````` x ```````` x ````````` x `````````` x ``````````` x ````````````...`````````````````````````````````````````````````````````````````````````````````````````````````````````````` x  12',)
+2026-12-02T03:29:33.8807664Z kwargs = {}
+2026-12-02T03:29:33.8809384Z 
+2026-12-02T03:29:33.8811649Z     def unexpected(*args, **kwargs):
+2026-12-02T03:29:33.8813711Z >       pytest.fail('Ordinary tokenization was reached before the inline-scan checkpoint.')
+2026-12-02T03:29:33.8815921Z E       Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8817717Z 
+2026-12-02T03:29:33.8820250Z D:\a\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py:97: Failed
+2026-12-02T03:29:33.8822629Z - generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate\carr-library\bounded-reader-results\baseline-junit.xml -
+2026-12-02T03:29:33.8824759Z =========================== short test summary info ===========================
+2026-12-02T03:29:33.8827674Z FAILED ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_cancellation_interrupts_inline_index_before_tokenization[12] - Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8829994Z FAILED ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_cancellation_interrupts_inline_index_before_tokenization[650] - Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8832114Z FAILED ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_cancellation_interrupts_inline_index_before_tokenization[1280] - Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8834174Z FAILED ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_deadline_interrupts_inline_index_before_tokenization[12] - Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8836222Z FAILED ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_deadline_interrupts_inline_index_before_tokenization[650] - Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8838844Z FAILED ..\..\..\..\_temp\bounded-reader-baseline-i377p2ul\test_bounded_reader_regression.py::test_deadline_interrupts_inline_index_before_tokenization[1280] - Failed: Ordinary tokenization was reached before the inline-scan checkpoint.
+2026-12-02T03:29:33.8840319Z ====================== 6 failed, 25 deselected in 0.35s =======================
+2026-12-02T03:29:33.8847581Z {"candidate_tests_source": "35119fa665f3552558e27afe004fe0be4fde746a", "expected_failure_message": "Ordinary tokenization was reached before the inline-scan checkpoint.", "meaning": "Six new cancellation/deadline regressions run against the exact old reader; these are not passing application cases.", "observed_cases": [{"message": "Failed: Ordinary tokenization was reached before the inline-scan checkpoint.", "name": "test_cancellation_interrupts_inline_index_before_tokenization[12]"}, {"message": "Failed: Ordinary tokenization was reached before the inline-scan checkpoint.", "name": "test_cancellation_interrupts_inline_index_before_tokenization[650]"}, {"message": "Failed: Ordinary tokenization was reached before the inline-scan checkpoint.", "name": "test_cancellation_interrupts_inline_index_before_tokenization[1280]"}, {"message": "Failed: Ordinary tokenization was reached before the inline-scan checkpoint.", "name": "test_deadline_interrupts_inline_index_before_tokenization[12]"}, {"message": "Failed: Ordinary tokenization was reached before the inline-scan checkpoint.", "name": "test_deadline_interrupts_inline_index_before_tokenization[650]"}, {"message": "Failed: Ordinary tokenization was reached before the inline-scan checkpoint.", "name": "test_deadline_interrupts_inline_index_before_tokenization[1280]"}], "observed_expected_failures": 6, "pytest_exit": 1, "reader_sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1", "schema": "resonance-bounded-reader-before-regression/1", "source_commit": "d023ac447c58496088404b4a4f791eadbdd774e4", "verdict": "EXPECTED_REGRESSION_OBSERVED"}
+2026-12-02T03:29:33.9574975Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-02T03:29:33.9575439Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-02T03:29:33.9575836Z [36;1m$suites = @(Get-Content bounded-reader-results/test-selection.txt)[0m
+2026-12-02T03:29:33.9576361Z [36;1mif ($suites.Count -ne 3) { throw 'The exact three-suite selection is required.' }[0m
+2026-12-02T03:29:33.9577106Z [36;1m& $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object -FilePath bounded-reader-results/source-tests.txt[0m
+2026-12-02T03:29:33.9577687Z [36;1m$suiteExit = $LASTEXITCODE[0m
+2026-12-02T03:29:33.9577933Z [36;1m$summary = @'[0m
+2026-12-02T03:29:33.9578164Z [36;1mimport json, os, pathlib, re, sys[0m
+2026-12-02T03:29:33.9578475Z [36;1mout = pathlib.Path('bounded-reader-results')[0m
+2026-12-02T03:29:33.9578930Z [36;1mselected = (out / 'test-selection.txt').read_text(encoding='utf-8-sig').splitlines()[0m
+2026-12-02T03:29:33.9579471Z [36;1mlog = (out / 'source-tests.txt').read_text(encoding='utf-8-sig')[0m
+2026-12-02T03:29:33.9580166Z [36;1mpattern = re.compile(r'^(PASS|FAIL): (tests/[^:]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=([0-9.]+)$', re.M)[0m
+2026-12-02T03:29:33.9580904Z [36;1mrows = [dict(suite=path, verdict=verdict, passed=int(passed), failed=int(failed),[0m
+2026-12-02T03:29:33.9581458Z [36;1m             skipped=int(skipped), pytest_exit=int(code), elapsed_seconds=float(elapsed))[0m
+2026-12-02T03:29:33.9582029Z [36;1m        for verdict, path, passed, failed, skipped, code, elapsed in pattern.findall(log)][0m
+2026-12-02T03:29:33.9582540Z [36;1mexpected = {'tests/reader/test_res02_inline_code_spans.py': 31,[0m
+2026-12-02T03:29:33.9582961Z [36;1m            'tests/reader/test_speech_normalization.py': 85,[0m
+2026-12-02T03:29:33.9583348Z [36;1m            'tests/assistant/test_res09_inline_literals.py': 30}[0m
+2026-12-02T03:29:33.9583791Z [36;1mids = re.findall(r'^(tests[\\/].+?) PASSED(?:\s+\[\s*\d+%\])?\s*$', log, re.M)[0m
+2026-12-02T03:29:33.9584176Z [36;1mcode = int(sys.argv[1])[0m
+2026-12-02T03:29:33.9584532Z [36;1maccepted = (code == 0 and len(rows) == len(selected) == len(set(selected)) == 3[0m
+2026-12-02T03:29:33.9585026Z [36;1m            and set(selected) == set(expected) == {row['suite'] for row in rows}[0m
+2026-12-02T03:29:33.9585528Z [36;1m            and all(row['verdict'] == 'PASS' and row['passed'] == expected[row['suite']][0m
+2026-12-02T03:29:33.9586061Z [36;1m                    and row['failed'] == row['skipped'] == row['pytest_exit'] == 0 for row in rows)[0m
+2026-12-02T03:29:33.9586493Z [36;1m            and len(ids) == len(set(ids)) == 146)[0m
+2026-12-02T03:29:33.9587037Z [36;1mrecord = {'schema': 'resonance-bounded-reader-source-result/1', 'source_commit': os.environ['EXPECTED_SOURCE'],[0m
+2026-12-02T03:29:33.9587726Z [36;1m          'canonical_runner_exit': code, 'selected_suites': selected, 'observed_suites': rows,[0m
+2026-12-02T03:29:33.9588353Z [36;1m          'observed_passed': sum(row['passed'] for row in rows), 'distinct_passed_nodeids': len(set(ids)),[0m
+2026-12-02T03:29:33.9589037Z [36;1m          'observed_failed': sum(row['failed'] for row in rows), 'observed_skipped': sum(row['skipped'] for row in rows),[0m
+2026-12-02T03:29:33.9589621Z [36;1m          'verdict': 'PASS' if accepted else 'NOT_PASSED'}[0m
+2026-12-02T03:29:33.9590185Z [36;1m(out / 'source-result.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-02T03:29:33.9590716Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-02T03:29:33.9591029Z [36;1mraise SystemExit(0 if accepted else 1)[0m
+2026-12-02T03:29:33.9591292Z [36;1m'@[0m
+2026-12-02T03:29:33.9591700Z [36;1m$summary | & $env:CARR_SOURCE_PYTHON -B - $suiteExit 2> bounded-reader-results/source-result-errors.txt[0m
+2026-12-02T03:29:33.9592224Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:33.9594061Z [36;1mif ($suiteExit -ne 0) { exit $suiteExit }[0m
+2026-12-02T03:29:33.9634787Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-02T03:29:33.9635131Z env:
+2026-12-02T03:29:33.9635306Z   PYTHONUTF8: 1
+2026-12-02T03:29:33.9635503Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:33.9635726Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:33.9635956Z   PYTHONPATH: src;.
+2026-12-02T03:29:33.9636168Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:33.9636406Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:33.9636598Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:33.9636898Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:33.9637111Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:33.9637335Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:33.9637562Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:33.9637747Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:33.9637950Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:33.9638153Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:33.9638344Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:33.9638626Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:33.9638996Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:33.9639345Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:33.9639738Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:33.9640182Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-02T03:29:33.9640618Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:33.9641008Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:33.9641404Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:33.9641850Z   CARR_SOURCE_PYTHON: D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:33.9642243Z ##[endgroup]
+2026-12-02T03:29:34.4017322Z RUN: required suite: tests/reader/test_res02_inline_code_spans.py
+2026-12-02T03:29:35.1996718Z ============================= test session starts =============================
+2026-12-02T03:29:35.1999384Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:35.2002150Z cachedir: .pytest_cache
+2026-12-02T03:29:35.2004450Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate\carr-library
+2026-12-02T03:29:35.2008057Z configfile: pyproject.toml
+2026-12-02T03:29:35.2010090Z collecting ... collected 31 items
+2026-12-02T03:29:35.2012820Z 
+2026-12-02T03:29:35.2018674Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text `` x ` y 12 `` 5-Text `` x ` y 12 `` five] PASSED [  3%]
+2026-12-02T03:29:35.2021892Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text `a`` 12 ` 3-Text `a`` 12 ` three] PASSED [  6%]
+2026-12-02T03:29:35.2027643Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text ``a`b`` `3` 4-Text ``a`b`` `3` four] PASSED [  9%]
+2026-12-02T03:29:35.2030101Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[before ```x`` 12 ``` 4-before ```x`` 12 ``` four] PASSED [ 12%]
+2026-12-02T03:29:35.2031876Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text ``a``` 12 `` 8-Text ``a``` 12 `` eight] PASSED [ 16%]
+2026-12-02T03:29:35.2034619Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text `12` 5-Text `12` five] PASSED [ 19%]
+2026-12-02T03:29:35.2037250Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[a`x`b 9-a`x`b nine] PASSED [ 22%]
+2026-12-02T03:29:35.2040222Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text ``a ` 1``-Text ``a ` 1``] PASSED [ 25%]
+2026-12-02T03:29:35.2042447Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text `` e.g. & ` 12 `` 5-Text `` e.g. & ` 12 `` five] PASSED [ 29%]
+2026-12-02T03:29:35.2045212Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text `` 12 ` 5-Text `` twelve ` five] PASSED [ 32%]
+2026-12-02T03:29:35.2047589Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text `x\r\ny` 5-Text `x\r\ny` five] PASSED [ 35%]
+2026-12-02T03:29:35.2049004Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[Text ```` 12-Text ```` twelve] PASSED [ 38%]
+2026-12-02T03:29:35.2052172Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_delimiter_length[12 13-twelve thirteen] PASSED [ 41%]
+2026-12-02T03:29:35.2054677Z tests/reader/test_res02_inline_code_spans.py::test_ukrainian_and_english_code_is_literal_in_ukrainian_profile PASSED [ 45%]
+2026-12-02T03:29:35.2056622Z tests/reader/test_res02_inline_code_spans.py::test_inline_code_inside_explicit_read_heading PASSED [ 48%]
+2026-12-02T03:29:35.2059641Z tests/reader/test_res02_inline_code_spans.py::test_bounded_code_scan_preserves_token_priority_and_line_boundaries[Visit https://example.test/a`b 12` 3-Visit https://example.test/a`b twelve` three] PASSED [ 51%]
+2026-12-02T03:29:35.2062792Z tests/reader/test_res02_inline_code_spans.py::test_bounded_code_scan_preserves_token_priority_and_line_boundaries[Text `https://example.test/a`5-Text `https://example.test/a`five] PASSED [ 54%]
+2026-12-02T03:29:35.2066338Z tests/reader/test_res02_inline_code_spans.py::test_bounded_code_scan_preserves_token_priority_and_line_boundaries[Text `https://example.test/a`2`www.test/`3-Text `https://example.test/a`two`www.test/`three] PASSED [ 58%]
+2026-12-02T03:29:35.2069368Z tests/reader/test_res02_inline_code_spans.py::test_bounded_code_scan_preserves_token_priority_and_line_boundaries[Text & `1` & 2-Text ampersand `1` ampersand two] PASSED [ 61%]
+2026-12-02T03:29:35.2072147Z tests/reader/test_res02_inline_code_spans.py::test_bounded_code_scan_preserves_token_priority_and_line_boundaries[Use \\`12` 3-Use \\`12` three] PASSED [ 64%]
+2026-12-02T03:29:35.2074886Z tests/reader/test_res02_inline_code_spans.py::test_bounded_code_scan_preserves_token_priority_and_line_boundaries[Text `12\n5` 3-Text `twelve\nfive` three] PASSED [ 67%]
+2026-12-02T03:29:35.2077378Z tests/reader/test_res02_inline_code_spans.py::test_bounded_code_scan_preserves_token_priority_and_line_boundaries[Text `12\r\n5` 3-Text `twelve\r\nfive` three] PASSED [ 70%]
+2026-12-02T03:29:35.2079687Z tests/reader/test_res02_inline_code_spans.py::test_many_unmatched_runs_keep_exact_source_and_bounded_progress PASSED [ 74%]
+2026-12-02T03:29:35.2081322Z tests/reader/test_res02_inline_code_spans.py::test_cancellation_interrupts_inline_index_before_tokenization[12] PASSED [ 77%]
+2026-12-02T03:29:35.2084081Z tests/reader/test_res02_inline_code_spans.py::test_cancellation_interrupts_inline_index_before_tokenization[650] PASSED [ 80%]
+2026-12-02T03:29:35.2087178Z tests/reader/test_res02_inline_code_spans.py::test_cancellation_interrupts_inline_index_before_tokenization[1280] PASSED [ 83%]
+2026-12-02T03:29:35.2090587Z tests/reader/test_res02_inline_code_spans.py::test_deadline_interrupts_inline_index_before_tokenization[12] PASSED [ 87%]
+2026-12-02T03:29:35.2092343Z tests/reader/test_res02_inline_code_spans.py::test_deadline_interrupts_inline_index_before_tokenization[650] PASSED [ 90%]
+2026-12-02T03:29:35.2096371Z tests/reader/test_res02_inline_code_spans.py::test_deadline_interrupts_inline_index_before_tokenization[1280] PASSED [ 93%]
+2026-12-02T03:29:35.2098010Z tests/reader/test_res02_inline_code_spans.py::test_literal_code_spans_still_consume_the_existing_token_allowance PASSED [ 96%]
+2026-12-02T03:29:35.2100356Z tests/reader/test_res02_inline_code_spans.py::test_explicit_multiline_footnote_does_not_pair_code_across_lines PASSED [100%]
+2026-12-02T03:29:35.2102632Z 
+2026-12-02T03:29:35.2105428Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-f7a90a_1\junit.xml -
+2026-12-02T03:29:35.2107566Z ============================= slowest 5 durations =============================
+2026-12-02T03:29:35.2111179Z 0.07s call     tests/reader/test_res02_inline_code_spans.py::test_many_unmatched_runs_keep_exact_source_and_bounded_progress
+2026-12-02T03:29:35.2113636Z 0.02s call     tests/reader/test_res02_inline_code_spans.py::test_cancellation_interrupts_inline_index_before_tokenization[650]
+2026-12-02T03:29:35.2115225Z 0.02s call     tests/reader/test_res02_inline_code_spans.py::test_deadline_interrupts_inline_index_before_tokenization[650]
+2026-12-02T03:29:35.2118031Z 0.02s call     tests/reader/test_res02_inline_code_spans.py::test_cancellation_interrupts_inline_index_before_tokenization[1280]
+2026-12-02T03:29:35.2120166Z 0.02s call     tests/reader/test_res02_inline_code_spans.py::test_cancellation_interrupts_inline_index_before_tokenization[12]
+2026-12-02T03:29:35.2122890Z ============================= 31 passed in 0.39s ==============================
+2026-12-02T03:29:35.2125798Z PASS: tests/reader/test_res02_inline_code_spans.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.80
+2026-12-02T03:29:35.2126995Z RUN: required suite: tests/reader/test_speech_normalization.py
+2026-12-02T03:29:36.0786391Z ============================= test session starts =============================
+2026-12-02T03:29:36.0788256Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:36.0790111Z cachedir: .pytest_cache
+2026-12-02T03:29:36.0792520Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate\carr-library
+2026-12-02T03:29:36.0794577Z configfile: pyproject.toml
+2026-12-02T03:29:36.0796755Z collecting ... collected 85 items
+2026-12-02T03:29:36.0798578Z 
+2026-12-02T03:29:36.0801405Z tests/reader/test_speech_normalization.py::test_stress_proposal_cannot_change_source_characters_even_with_valid_hashes[\u041f\u0440\u0438\u0432\u0456\u0442!] PASSED [  1%]
+2026-12-02T03:29:36.0803552Z tests/reader/test_speech_normalization.py::test_stress_proposal_cannot_change_source_characters_even_with_valid_hashes[\u041f\u0440\u0301\u0438\u0432\u0456\u0442?] PASSED [  2%]
+2026-12-02T03:29:36.0805673Z tests/reader/test_speech_normalization.py::test_stress_proposal_cannot_change_source_characters_even_with_valid_hashes[\u041f\u0440\u0438\u0432\u0456\u0442?\u0301] PASSED [  3%]
+2026-12-02T03:29:36.0808220Z tests/reader/test_speech_normalization.py::test_stress_proposal_cannot_change_source_characters_even_with_valid_hashes[\u041f\u0440\u0438\u0432\u0456\u0301\u0301\u0442?] PASSED [  4%]
+2026-12-02T03:29:36.0810968Z tests/reader/test_speech_normalization.py::test_verbatim_is_exact_not_normalized_and_never_invents_text[  001\r\n2026-11-27 e.g. 1.25 kg \U0001f600 e\u0301 \u6700\u5f8c\u3002\r\n] PASSED [  5%]
+2026-12-02T03:29:36.0813130Z tests/reader/test_speech_normalization.py::test_verbatim_is_exact_not_normalized_and_never_invents_text[# Title 2\n| Name | Count |\n| --- | --- |\n| A | 12 |\n] PASSED [  7%]
+2026-12-02T03:29:36.0815320Z tests/reader/test_speech_normalization.py::test_verbatim_is_exact_not_normalized_and_never_invents_text[```python\nx=1+2\n```\nNote[^a].\n[^a]: 42] PASSED [  8%]
+2026-12-02T03:29:36.0817367Z tests/reader/test_speech_normalization.py::test_verbatim_is_exact_not_normalized_and_never_invents_text[] PASSED [  9%]
+2026-12-02T03:29:36.0819258Z tests/reader/test_speech_normalization.py::test_explicit_english_cardinals_preserve_existing_separators[0 19 20 21 101-zero nineteen twenty twenty-one one hundred one] PASSED [ 10%]
+2026-12-02T03:29:36.0821329Z tests/reader/test_speech_normalization.py::test_explicit_english_cardinals_preserve_existing_separators[1001; 2000000.-one thousand one; two million.] PASSED [ 11%]
+2026-12-02T03:29:36.0823359Z tests/reader/test_speech_normalization.py::test_explicit_english_cardinals_preserve_existing_separators[-5; +2; 1.05.-minus five; plus two; one point zero five.] PASSED [ 12%]
+2026-12-02T03:29:36.0825963Z tests/reader/test_speech_normalization.py::test_explicit_english_cardinals_preserve_existing_separators[999999999-nine hundred ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine] PASSED [ 14%]
+2026-12-02T03:29:36.0829822Z tests/reader/test_speech_normalization.py::test_explicit_ukrainian_cardinals_and_fraction_precision[21; 1001; 2002.-\u0434\u0432\u0430\u0434\u0446\u044f\u0442\u044c \u043e\u0434\u0438\u043d; \u043e\u0434\u043d\u0430 \u0442\u0438\u0441\u044f\u0447\u0430 \u043e\u0434\u0438\u043d; \u0434\u0432\u0456 \u0442\u0438\u0441\u044f\u0447\u0456 \u0434\u0432\u0430.] PASSED [ 15%]
+2026-12-02T03:29:36.0833519Z tests/reader/test_speech_normalization.py::test_explicit_ukrainian_cardinals_and_fraction_precision[112000; 2000000.-\u0441\u0442\u043e \u0434\u0432\u0430\u043d\u0430\u0434\u0446\u044f\u0442\u044c \u0442\u0438\u0441\u044f\u0447; \u0434\u0432\u0430 \u043c\u0456\u043b\u044c\u0439\u043e\u043d\u0438.] PASSED [ 16%]
+2026-12-02T03:29:36.0837822Z tests/reader/test_speech_normalization.py::test_explicit_ukrainian_cardinals_and_fraction_precision[1,5; 2,01; 0,000005.-\u043e\u0434\u043d\u0430 \u0446\u0456\u043b\u0430 \u043f'\u044f\u0442\u044c \u0434\u0435\u0441\u044f\u0442\u0438\u0445; \u0434\u0432\u0456 \u0446\u0456\u043b\u0438\u0445 \u043e\u0434\u043d\u0430 \u0441\u043e\u0442\u0430; \u043d\u0443\u043b\u044c \u0446\u0456\u043b\u0438\u0445 \u043f'\u044f\u0442\u044c \u043c\u0456\u043b\u044c\u0439\u043e\u043d\u043d\u0438\u0445.] PASSED [ 17%]
+2026-12-02T03:29:36.0842676Z tests/reader/test_speech_normalization.py::test_explicit_ukrainian_cardinals_and_fraction_precision[-12; +32.-\u043c\u0456\u043d\u0443\u0441 \u0434\u0432\u0430\u043d\u0430\u0434\u0446\u044f\u0442\u044c; \u043f\u043b\u044e\u0441 \u0442\u0440\u0438\u0434\u0446\u044f\u0442\u044c \u0434\u0432\u0430.] PASSED [ 18%]
+2026-12-02T03:29:36.0845361Z tests/reader/test_speech_normalization.py::test_leading_zeroes_are_only_read_in_explicit_digit_mode PASSED [ 20%]
+2026-12-02T03:29:36.0847596Z tests/reader/test_speech_normalization.py::test_only_explicit_case_sensitive_units_are_expanded[en-US-1 kg; 2 kg; 1.5 kg; 60 km/h; 2 m\xb2.-one kilogram; two kilograms; one point five kilograms; sixty kilometers per hour; two square meters.] PASSED [ 21%]
+2026-12-02T03:29:36.0852032Z tests/reader/test_speech_normalization.py::test_only_explicit_case_sensitive_units_are_expanded[uk-UA-1 \u043a\u0433; 2 \u043a\u0433; 5 \u043a\u0433; 21 \u043a\u0433.-\u043e\u0434\u0438\u043d \u043a\u0456\u043b\u043e\u0433\u0440\u0430\u043c; \u0434\u0432\u0430 \u043a\u0456\u043b\u043e\u0433\u0440\u0430\u043c\u0438; \u043f'\u044f\u0442\u044c \u043a\u0456\u043b\u043e\u0433\u0440\u0430\u043c\u0456\u0432; \u0434\u0432\u0430\u0434\u0446\u044f\u0442\u044c \u043e\u0434\u0438\u043d \u043a\u0456\u043b\u043e\u0433\u0440\u0430\u043c.] PASSED [ 22%]
+2026-12-02T03:29:36.0857621Z tests/reader/test_speech_normalization.py::test_only_explicit_case_sensitive_units_are_expanded[uk-UA-2 s; 21 \u0445\u0432; 1,5 kg.-\u0434\u0432\u0456 \u0441\u0435\u043a\u0443\u043d\u0434\u0438; \u0434\u0432\u0430\u0434\u0446\u044f\u0442\u044c \u043e\u0434\u043d\u0430 \u0445\u0432\u0438\u043b\u0438\u043d\u0430; \u043e\u0434\u043d\u0430 \u0446\u0456\u043b\u0430 \u043f'\u044f\u0442\u044c \u0434\u0435\u0441\u044f\u0442\u0438\u0445 \u043a\u0456\u043b\u043e\u0433\u0440\u0430\u043c\u0430.] PASSED [ 23%]
+2026-12-02T03:29:36.0861349Z tests/reader/test_speech_normalization.py::test_only_explicit_case_sensitive_units_are_expanded[en-US-25%; -2 \xb0C; 5 GB.-twenty-five percent; minus two degrees Celsius; five gigabytes.] PASSED [ 24%]
+2026-12-02T03:29:36.0863257Z tests/reader/test_speech_normalization.py::test_independent_unit_and_number_choices_do_not_silently_enable_each_other PASSED [ 25%]
+2026-12-02T03:29:36.0865150Z tests/reader/test_speech_normalization.py::test_dates_require_exact_selected_format_and_real_calendar_day[en-US-2026-11-27-iso-November twenty-seventh, year two thousand twenty-six] PASSED [ 27%]
+2026-12-02T03:29:36.0869875Z tests/reader/test_speech_normalization.py::test_dates_require_exact_selected_format_and_real_calendar_day[uk-UA-2026-11-27-iso-\u0434\u0432\u0430\u0434\u0446\u044f\u0442\u044c \u0441\u044c\u043e\u043c\u043e\u0433\u043e \u043b\u0438\u0441\u0442\u043e\u043f\u0430\u0434\u0430, \u0440\u0456\u043a \u0434\u0432\u0456 \u0442\u0438\u0441\u044f\u0447\u0456 \u0434\u0432\u0430\u0434\u0446\u044f\u0442\u044c \u0448\u0456\u0441\u0442\u044c] PASSED [ 28%]
+2026-12-02T03:29:36.0873304Z tests/reader/test_speech_normalization.py::test_dates_require_exact_selected_format_and_real_calendar_day[en-US-02/29/2024-locale-February twenty-ninth, year two thousand twenty-four] PASSED [ 29%]
+2026-12-02T03:29:36.0876360Z tests/reader/test_speech_normalization.py::test_dates_require_exact_selected_format_and_real_calendar_day[uk-UA-29.02.2024-locale-\u0434\u0432\u0430\u0434\u0446\u044f\u0442\u044c \u0434\u0435\u0432\u2019\u044f\u0442\u043e\u0433\u043e \u043b\u044e\u0442\u043e\u0433\u043e, \u0440\u0456\u043a \u0434\u0432\u0456 \u0442\u0438\u0441\u044f\u0447\u0456 \u0434\u0432\u0430\u0434\u0446\u044f\u0442\u044c \u0447\u043e\u0442\u0438\u0440\u0438] PASSED [ 30%]
+2026-12-02T03:29:36.0879082Z tests/reader/test_speech_normalization.py::test_nonselected_or_invalid_date_is_never_partially_read_as_math[2023-02-29] PASSED [ 31%]
+2026-12-02T03:29:36.0880256Z tests/reader/test_speech_normalization.py::test_nonselected_or_invalid_date_is_never_partially_read_as_math[27.11.2026] PASSED [ 32%]
+2026-12-02T03:29:36.0881627Z tests/reader/test_speech_normalization.py::test_nonselected_or_invalid_date_is_never_partially_read_as_math[2026/11/27] PASSED [ 34%]
+2026-12-02T03:29:36.0882708Z tests/reader/test_speech_normalization.py::test_nonselected_or_invalid_date_is_never_partially_read_as_math[1/2/2026] PASSED [ 35%]
+2026-12-02T03:29:36.0884074Z tests/reader/test_speech_normalization.py::test_nonselected_or_invalid_date_is_never_partially_read_as_math[2026-13-01] PASSED [ 36%]
+2026-12-02T03:29:36.0885365Z tests/reader/test_speech_normalization.py::test_date_recognition_is_not_implicitly_enabled_by_numbers PASSED [ 37%]
+2026-12-02T03:29:36.0887245Z tests/reader/test_speech_normalization.py::test_uninterpreted_identifiers_names_code_and_ambiguous_numbers_remain_literal[id007 A12B v1.2.3 127.0.0.1 1e9 a2026-11-27 2foo-12 978-0-12-345678-9] PASSED [ 38%]
+2026-12-02T03:29:36.0889609Z tests/reader/test_speech_normalization.py::test_uninterpreted_identifiers_names_code_and_ambiguous_numbers_remain_literal[https://example.org/a/12?x=5&y=4 user42@example.org] PASSED [ 40%]
+2026-12-02T03:29:36.0892183Z tests/reader/test_speech_normalization.py::test_uninterpreted_identifiers_names_code_and_ambiguous_numbers_remain_literal[`x = 12 + 3` Ren\xe9e \u0141ukasz \u0406\u0432\u0430\u043d \U0001f600 e\u0301] PASSED [ 41%]
+2026-12-02T03:29:36.0895219Z tests/reader/test_speech_normalization.py::test_uninterpreted_identifiers_names_code_and_ambiguous_numbers_remain_literal[1000000000 1.1234567 123456789012345678901234567890] PASSED [ 42%]
+2026-12-02T03:29:36.0897216Z tests/reader/test_speech_normalization.py::test_uninterpreted_identifiers_names_code_and_ambiguous_numbers_remain_literal[1,234 2,500] PASSED [ 43%]
+2026-12-02T03:29:36.0898947Z tests/reader/test_speech_normalization.py::test_decimal_override_is_explicit_and_does_not_guess_from_neighbouring_text PASSED [ 44%]
+2026-12-02T03:29:36.0901145Z tests/reader/test_speech_normalization.py::test_numeric_math_is_spoken_without_evaluation[en-US-2+3=5; 2--3; 2\xd74\u22649-two plus three equals five; two minus minus three; two times four less than or equal to nine] PASSED [ 45%]
+2026-12-02T03:29:36.0903826Z tests/reader/test_speech_normalization.py::test_numeric_math_is_spoken_without_evaluation[uk-UA-2 + 3 = 5-\u0434\u0432\u0430 \u043f\u043b\u044e\u0441 \u0442\u0440\u0438 \u0434\u043e\u0440\u0456\u0432\u043d\u044e\u0454 \u043f'\u044f\u0442\u044c] PASSED [ 47%]
+2026-12-02T03:29:36.0906089Z tests/reader/test_speech_normalization.py::test_math_and_symbols_do_not_infer_missing_terms_or_compute_values PASSED [ 48%]
+2026-12-02T03:29:36.0908077Z tests/reader/test_speech_normalization.py::test_small_locale_abbreviation_list_has_no_title_or_name_guessing[en-US-e.g. 2 items, approx. 3 etc.-for example two items, approximately three et cetera.] PASSED [ 49%]
+2026-12-02T03:29:36.0911486Z tests/reader/test_speech_normalization.py::test_small_locale_abbreviation_list_has_no_title_or_name_guessing[uk-UA-\u043d\u0430\u043f\u0440. 2, \u043f\u0440\u0438\u0431\u043b. 3 \u0456 \u0442. \u0434.-\u043d\u0430\u043f\u0440\u0438\u043a\u043b\u0430\u0434 \u0434\u0432\u0430, \u043f\u0440\u0438\u0431\u043b\u0438\u0437\u043d\u043e \u0442\u0440\u0438 \u0456 \u0442\u0430\u043a \u0434\u0430\u043b\u0456.] PASSED [ 50%]
+2026-12-02T03:29:36.0914097Z tests/reader/test_speech_normalization.py::test_keep_structures_protects_the_whole_block_from_numeric_expansions PASSED [ 51%]
+2026-12-02T03:29:36.0915266Z tests/reader/test_speech_normalization.py::test_structural_read_labels_preserve_cell_values_and_code_content PASSED [ 52%]
+2026-12-02T03:29:36.0916569Z tests/reader/test_speech_normalization.py::test_explicit_skip_removes_only_recognized_structure_and_keeps_line_separation PASSED [ 54%]
+2026-12-02T03:29:36.0918031Z tests/reader/test_speech_normalization.py::test_unknown_or_lossy_structural_forms_refuse_the_complete_proposal[```py\nunclosed-choices0] PASSED [ 55%]
+2026-12-02T03:29:36.0919485Z tests/reader/test_speech_normalization.py::test_unknown_or_lossy_structural_forms_refuse_the_complete_proposal[| A | B |\n| --- | --- |\n| only |\n-choices1] PASSED [ 56%]
+2026-12-02T03:29:36.0921648Z tests/reader/test_speech_normalization.py::test_unknown_or_lossy_structural_forms_refuse_the_complete_proposal[| A | B |\n| --- | --- |\n| a\\|b | c |\n-choices2] PASSED [ 57%]
+2026-12-02T03:29:36.0923655Z tests/reader/test_speech_normalization.py::test_unknown_or_lossy_structural_forms_refuse_the_complete_proposal[| A | B |\n| --- | --- |\n| `x` | c |\n-choices3] PASSED [ 58%]
+2026-12-02T03:29:36.0925249Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs0] PASSED [ 60%]
+2026-12-02T03:29:36.0926300Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs1] PASSED [ 61%]
+2026-12-02T03:29:36.0927567Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs2] PASSED [ 62%]
+2026-12-02T03:29:36.0928598Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs3] PASSED [ 63%]
+2026-12-02T03:29:36.0929845Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs4] PASSED [ 64%]
+2026-12-02T03:29:36.0930900Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs5] PASSED [ 65%]
+2026-12-02T03:29:36.0932078Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs6] PASSED [ 67%]
+2026-12-02T03:29:36.0933253Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs7] PASSED [ 68%]
+2026-12-02T03:29:36.0934406Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs8] PASSED [ 69%]
+2026-12-02T03:29:36.0935658Z tests/reader/test_speech_normalization.py::test_invalid_or_hidden_verbatim_options_are_rejected[kwargs9] PASSED [ 70%]
+2026-12-02T03:29:36.0936806Z tests/reader/test_speech_normalization.py::test_in_memory_preview_cannot_be_rebound_or_silently_edited[output] PASSED [ 71%]
+2026-12-02T03:29:36.0938167Z tests/reader/test_speech_normalization.py::test_in_memory_preview_cannot_be_rebound_or_silently_edited[source] PASSED [ 72%]
+2026-12-02T03:29:36.0939408Z tests/reader/test_speech_normalization.py::test_in_memory_preview_cannot_be_rebound_or_silently_edited[span] PASSED [ 74%]
+2026-12-02T03:29:36.0941493Z tests/reader/test_speech_normalization.py::test_in_memory_preview_cannot_be_rebound_or_silently_edited[digest] PASSED [ 75%]
+2026-12-02T03:29:36.0943043Z tests/reader/test_speech_normalization.py::test_in_memory_preview_cannot_be_rebound_or_silently_edited[overlap] PASSED [ 76%]
+2026-12-02T03:29:36.0944847Z tests/reader/test_speech_normalization.py::test_cancellation_after_real_progress_returns_no_partial_proposal PASSED [ 77%]
+2026-12-02T03:29:36.0947167Z tests/reader/test_speech_normalization.py::test_exact_deadline_and_post_transform_deadline_fail_closed PASSED [ 78%]
+2026-12-02T03:29:36.0948638Z tests/reader/test_speech_normalization.py::test_edit_output_and_token_allowances_never_return_truncated_success PASSED [ 80%]
+2026-12-02T03:29:36.0950059Z tests/reader/test_speech_normalization.py::test_long_uninterpreted_token_does_not_repeat_an_unanchored_email_scan PASSED [ 81%]
+2026-12-02T03:29:36.0951506Z tests/reader/test_speech_normalization.py::test_forged_shared_replacements_are_bounded_before_reconstruction PASSED [ 82%]
+2026-12-02T03:29:36.0952995Z tests/reader/test_speech_normalization.py::test_forged_replacement_invalid_unicode_is_refused_before_publication PASSED [ 83%]
+2026-12-02T03:29:36.0955031Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[12-choices0-number] PASSED [ 84%]
+2026-12-02T03:29:36.0957287Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[2026-11-27-choices1-date] PASSED [ 85%]
+2026-12-02T03:29:36.0958935Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[2 kg-choices2-unit] PASSED [ 87%]
+2026-12-02T03:29:36.0960479Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[2 kg-choices3-unit] PASSED [ 88%]
+2026-12-02T03:29:36.0962070Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[25%-choices4-unit] PASSED [ 89%]
+2026-12-02T03:29:36.0963675Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[e.g. example-choices5-abbreviation] PASSED [ 90%]
+2026-12-02T03:29:36.0965313Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[2+3-choices6-math] PASSED [ 91%]
+2026-12-02T03:29:36.0966915Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[A&B-choices7-symbol] PASSED [ 92%]
+2026-12-02T03:29:36.0968558Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[# Heading 2-choices8-heading] PASSED [ 94%]
+2026-12-02T03:29:36.0970285Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[| A | B |\n| --- | --- |\n| 1 | 2 |-choices9-table] PASSED [ 95%]
+2026-12-02T03:29:36.0971957Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[Text[^a]-choices10-footnote] PASSED [ 96%]
+2026-12-02T03:29:36.0973625Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[[^a]: note-choices11-footnote] PASSED [ 97%]
+2026-12-02T03:29:36.0975332Z tests/reader/test_speech_normalization.py::test_reviewed_edit_requires_its_explicit_profile_choice[```py\nx=2\n```-choices12-code] PASSED [ 98%]
+2026-12-02T03:29:36.0976891Z tests/reader/test_speech_normalization.py::test_symbol_only_does_not_authorize_a_non_percent_quantity_edit PASSED [100%]
+2026-12-02T03:29:36.0977704Z 
+2026-12-02T03:29:36.0978105Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-jstt1kc5\junit.xml -
+2026-12-02T03:29:36.0978908Z ============================= slowest 5 durations =============================
+2026-12-02T03:29:36.0980001Z 0.11s call     tests/reader/test_speech_normalization.py::test_long_uninterpreted_token_does_not_repeat_an_unanchored_email_scan
+2026-12-02T03:29:36.0981696Z 0.05s call     tests/reader/test_speech_normalization.py::test_stress_proposal_cannot_change_source_characters_even_with_valid_hashes[\u041f\u0440\u0438\u0432\u0456\u0442!]
+2026-12-02T03:29:36.0983704Z 0.00s call     tests/reader/test_speech_normalization.py::test_explicit_english_cardinals_preserve_existing_separators[0 19 20 21 101-zero nineteen twenty twenty-one one hundred one]
+2026-12-02T03:29:36.0985825Z 0.00s setup    tests/reader/test_speech_normalization.py::test_stress_proposal_cannot_change_source_characters_even_with_valid_hashes[\u041f\u0440\u0438\u0432\u0456\u0442!]
+2026-12-02T03:29:36.0987702Z 0.00s call     tests/reader/test_speech_normalization.py::test_forged_replacement_invalid_unicode_is_refused_before_publication
+2026-12-02T03:29:36.0988782Z ============================= 85 passed in 0.49s ==============================
+2026-12-02T03:29:36.0989821Z PASS: tests/reader/test_speech_normalization.py: junit_passed=85, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+2026-12-02T03:29:36.0990888Z RUN: required suite: tests/assistant/test_res09_inline_literals.py
+2026-12-02T03:29:36.7421417Z ============================= test session starts =============================
+2026-12-02T03:29:36.7422667Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:36.7423666Z cachedir: .pytest_cache
+2026-12-02T03:29:36.7424262Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate\carr-library
+2026-12-02T03:29:36.7424962Z configfile: pyproject.toml
+2026-12-02T03:29:36.7425399Z collecting ... collected 30 items
+2026-12-02T03:29:36.7425717Z 
+2026-12-02T03:29:36.7427051Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Use `A_B-09` now.-protected0] PASSED [  3%]
+2026-12-02T03:29:36.7428902Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.-protected1] PASSED [  6%]
+2026-12-02T03:29:36.7430732Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read ``a`b`` now.-protected2] PASSED [ 10%]
+2026-12-02T03:29:36.7431912Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read `a` and `b`.-protected3] PASSED [ 13%]
+2026-12-02T03:29:36.7433099Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read `a` \t `b` now.-protected4] PASSED [ 16%]
+2026-12-02T03:29:36.7434251Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a\r\nb` after.-protected5] PASSED [ 20%]
+2026-12-02T03:29:36.7435378Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a\\` after.-protected6] PASSED [ 23%]
+2026-12-02T03:29:36.7436481Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a`\xa0after.-protected7] PASSED [ 26%]
+2026-12-02T03:29:36.7437537Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a`!\n-protected8] PASSED [ 30%]
+2026-12-02T03:29:36.7438612Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before ``a`b`c`` after.-protected9] PASSED [ 33%]
+2026-12-02T03:29:36.7439764Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a``b` after.-protected10] PASSED [ 36%]
+2026-12-02T03:29:36.7440930Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a` / `b` after.-protected11] PASSED [ 40%]
+2026-12-02T03:29:36.7442157Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[plain text] PASSED [ 43%]
+2026-12-02T03:29:36.7443488Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read `unfinished] PASSED [ 46%]
+2026-12-02T03:29:36.7444747Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read ``x`] PASSED [ 50%]
+2026-12-02T03:29:36.7445974Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read \\`x`] PASSED [ 53%]
+2026-12-02T03:29:36.7447216Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read `x``] PASSED [ 56%]
+2026-12-02T03:29:36.7448513Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use `A_B-09` now.] PASSED [ 60%]
+2026-12-02T03:29:36.7451456Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.] PASSED [ 63%]
+2026-12-02T03:29:36.7453458Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use ``a`b`` now.] PASSED [ 66%]
+2026-12-02T03:29:36.7454829Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Before `a` and `b` after.] PASSED [ 70%]
+2026-12-02T03:29:36.7455969Z tests/assistant/test_res09_inline_literals.py::test_plain_text_profile_unchanged PASSED [ 73%]
+2026-12-02T03:29:36.7456896Z tests/assistant/test_res09_inline_literals.py::test_fenced_code_not_reclassified PASSED [ 76%]
+2026-12-02T03:29:36.7457884Z tests/assistant/test_res09_inline_literals.py::test_only_code_is_not_a_translation_operation PASSED [ 80%]
+2026-12-02T03:29:36.7458876Z tests/assistant/test_res09_inline_literals.py::test_cancellation_inside_scanner PASSED [ 83%]
+2026-12-02T03:29:36.7459755Z tests/assistant/test_res09_inline_literals.py::test_bounded_run_inventory PASSED [ 86%]
+2026-12-02T03:29:36.7460799Z tests/assistant/test_res09_inline_literals.py::test_long_literal_is_never_transmitted_even_across_chunks PASSED [ 90%]
+2026-12-02T03:29:36.7461988Z tests/assistant/test_res09_inline_literals.py::test_existing_saved_structure_keeps_its_operation_numbering PASSED [ 93%]
+2026-12-02T03:29:36.7463225Z tests/assistant/test_res09_inline_literals.py::test_new_capture_keeps_source_identity_and_separate_derivative PASSED [ 96%]
+2026-12-02T03:29:36.7464446Z tests/assistant/test_res09_inline_literals.py::test_inline_capture_does_not_change_heading_contract PASSED [100%]
+2026-12-02T03:29:36.7465116Z 
+2026-12-02T03:29:36.7465449Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-v0px2eqt\junit.xml -
+2026-12-02T03:29:36.7466096Z ============================= slowest 5 durations =============================
+2026-12-02T03:29:36.7467110Z 0.03s call     tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use `A_B-09` now.]
+2026-12-02T03:29:36.7468424Z 0.00s setup    tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Use `A_B-09` now.-protected0]
+2026-12-02T03:29:36.7470052Z 0.00s setup    tests/assistant/test_res09_inline_literals.py::test_exact_ranges[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.-protected1]
+2026-12-02T03:29:36.7471698Z 0.00s call     tests/assistant/test_res09_inline_literals.py::test_long_literal_is_never_transmitted_even_across_chunks
+2026-12-02T03:29:36.7472952Z 0.00s call     tests/assistant/test_res09_inline_literals.py::test_new_capture_keeps_source_identity_and_separate_derivative
+2026-12-02T03:29:36.7473862Z ============================= 30 passed in 0.29s ==============================
+2026-12-02T03:29:36.7474803Z PASS: tests/assistant/test_res09_inline_literals.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+2026-12-02T03:29:36.7475742Z Required suites complete: 3; passed=3; failed=0
+2026-12-02T03:29:36.8088198Z {"canonical_runner_exit": 0, "distinct_passed_nodeids": 146, "observed_failed": 0, "observed_passed": 146, "observed_skipped": 0, "observed_suites": [{"elapsed_seconds": 0.8, "failed": 0, "passed": 31, "pytest_exit": 0, "skipped": 0, "suite": "tests/reader/test_res02_inline_code_spans.py", "verdict": "PASS"}, {"elapsed_seconds": 0.89, "failed": 0, "passed": 85, "pytest_exit": 0, "skipped": 0, "suite": "tests/reader/test_speech_normalization.py", "verdict": "PASS"}, {"elapsed_seconds": 0.66, "failed": 0, "passed": 30, "pytest_exit": 0, "skipped": 0, "suite": "tests/assistant/test_res09_inline_literals.py", "verdict": "PASS"}], "schema": "resonance-bounded-reader-source-result/1", "selected_suites": ["tests/reader/test_res02_inline_code_spans.py", "tests/reader/test_speech_normalization.py", "tests/assistant/test_res09_inline_literals.py"], "source_commit": "35119fa665f3552558e27afe004fe0be4fde746a", "verdict": "PASS"}
+2026-12-02T03:29:36.8711746Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-02T03:29:36.8712400Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-02T03:29:36.8712680Z [36;1m$probe = @'[0m
+2026-12-02T03:29:36.8712903Z [36;1mfrom hashlib import sha256[0m
+2026-12-02T03:29:36.8713165Z [36;1mimport json, os, pathlib, time[0m
+2026-12-02T03:29:36.8713673Z [36;1mfrom carr_library.reader.speech_normalization import SpeechOptions, prepare_speech, validate_preview[0m
+2026-12-02T03:29:36.8714299Z [36;1msource = 'Text ' + ''.join(chr(96) * size + ' x ' for size in range(1, 629)) + ' 12'[0m
+2026-12-02T03:29:36.8714688Z [36;1massert len(source) == 199398[0m
+2026-12-02T03:29:36.8715194Z [36;1massert sha256(source.encode()).hexdigest() == '45321f4cd437ca87538bfc9c7e1d1e9383f5e9ccb85000375152daca8386c0c3'[0m
+2026-12-02T03:29:36.8715697Z [36;1mchecks = 0[0m
+2026-12-02T03:29:36.8715906Z [36;1mdef checkpoint():[0m
+2026-12-02T03:29:36.8716125Z [36;1m    global checks[0m
+2026-12-02T03:29:36.8716364Z [36;1m    checks += 1[0m
+2026-12-02T03:29:36.8716579Z [36;1m    assert checks <= 10 * 629[0m
+2026-12-02T03:29:36.8716821Z [36;1m    return False[0m
+2026-12-02T03:29:36.8717092Z [36;1mwall, cpu = time.perf_counter(), time.process_time()[0m
+2026-12-02T03:29:36.8717674Z [36;1mpreview = prepare_speech(source, SpeechOptions(mode='speech', locale='en-US', numbers=True), cancelled=checkpoint)[0m
+2026-12-02T03:29:36.8718294Z [36;1mwall, cpu = time.perf_counter() - wall, time.process_time() - cpu[0m
+2026-12-02T03:29:36.8718780Z [36;1massert preview.source == source and preview.text == source[:-2] + 'twelve'[0m
+2026-12-02T03:29:36.8719213Z [36;1massert len(preview.edits) == 1 and checks >= 628[0m
+2026-12-02T03:29:36.8719527Z [36;1medit = preview.edits[0][0m
+2026-12-02T03:29:36.8719966Z [36;1massert (edit.start, edit.end, edit.before, edit.after) == (len(source)-2, len(source), '12', 'twelve')[0m
+2026-12-02T03:29:36.8720473Z [36;1massert validate_preview(preview) is preview[0m
+2026-12-02T03:29:36.8721046Z [36;1mrecord = {'schema': 'resonance-bounded-reader-actual-probe/1', 'source_commit': os.environ['EXPECTED_SOURCE'],[0m
+2026-12-02T03:29:36.8721740Z [36;1m          'input_characters': len(source), 'input_sha256': sha256(source.encode()).hexdigest(),[0m
+2026-12-02T03:29:36.8722309Z [36;1m          'distinct_unmatched_backtick_widths': 628, 'default_timeout_seconds': 2.0,[0m
+2026-12-02T03:29:36.8722879Z [36;1m          'actual_wall_seconds': wall, 'actual_cpu_seconds': cpu, 'cooperative_checks': checks,[0m
+2026-12-02T03:29:36.8723457Z [36;1m          'source_retained': True, 'validated_preview': True, 'edits': 1, 'verdict': 'PASS'}[0m
+2026-12-02T03:29:36.8724242Z [36;1mpathlib.Path('bounded-reader-results/probe-result.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-02T03:29:36.8724924Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-02T03:29:36.8725202Z [36;1m'@[0m
+2026-12-02T03:29:36.8725546Z [36;1m$probe | & $env:CARR_SOURCE_PYTHON -B - 2> bounded-reader-results/probe-errors.txt[0m
+2026-12-02T03:29:36.8726014Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:36.8766432Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-02T03:29:36.8766770Z env:
+2026-12-02T03:29:36.8766948Z   PYTHONUTF8: 1
+2026-12-02T03:29:36.8767146Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:36.8767364Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:36.8767598Z   PYTHONPATH: src;.
+2026-12-02T03:29:36.8767805Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:36.8768040Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:36.8768234Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:36.8768452Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:36.8768659Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:36.8768879Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:36.8769104Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:36.8769282Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:36.8771372Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:36.8771803Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:36.8772193Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:36.8772480Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:36.8772871Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:36.8773248Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:36.8773640Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:36.8774077Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-02T03:29:36.8774508Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:36.8774898Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:36.8775287Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:36.8775748Z   CARR_SOURCE_PYTHON: D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:36.8776150Z ##[endgroup]
+2026-12-02T03:29:37.4472104Z {"actual_cpu_seconds": 0.046875, "actual_wall_seconds": 0.04995129999997516, "cooperative_checks": 2519, "default_timeout_seconds": 2.0, "distinct_unmatched_backtick_widths": 628, "edits": 1, "input_characters": 199398, "input_sha256": "45321f4cd437ca87538bfc9c7e1d1e9383f5e9ccb85000375152daca8386c0c3", "schema": "resonance-bounded-reader-actual-probe/1", "source_commit": "35119fa665f3552558e27afe004fe0be4fde746a", "source_retained": true, "validated_preview": true, "verdict": "PASS"}
+2026-12-02T03:29:37.5366513Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-02T03:29:37.5367007Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-02T03:29:37.5367295Z [36;1m$receipt = @'[0m
+2026-12-02T03:29:37.5367534Z [36;1mfrom hashlib import sha256[0m
+2026-12-02T03:29:37.5367891Z [36;1mimport importlib.metadata, json, os, pathlib, subprocess[0m
+2026-12-02T03:29:37.5368295Z [36;1mout = pathlib.Path('bounded-reader-results')[0m
+2026-12-02T03:29:37.5368605Z [36;1mdef read(name):[0m
+2026-12-02T03:29:37.5368838Z [36;1m    path = out / name[0m
+2026-12-02T03:29:37.5369254Z [36;1m    return json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else None[0m
+2026-12-02T03:29:37.5369807Z [36;1mexpected, tree = os.environ['EXPECTED_SOURCE'], os.environ['EXPECTED_TREE'][0m
+2026-12-02T03:29:37.5370557Z [36;1mproof, before, suites, probe = (read(name) for name in ('source-proof.json', 'baseline-result.json', 'source-result.json', 'probe-result.json'))[0m
+2026-12-02T03:29:37.5371368Z [36;1mcurrent = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()[0m
+2026-12-02T03:29:37.5371984Z [36;1mcurrent_tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()[0m
+2026-12-02T03:29:37.5372672Z [36;1mclean = not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], text=True).strip()[0m
+2026-12-02T03:29:37.5373250Z [36;1mfiles_ok = bool(proof and proof.get('verified_files') and[0m
+2026-12-02T03:29:37.5373835Z [36;1m    all(pathlib.Path(name).read_bytes() == subprocess.check_output(['git', 'show', expected + ':carr-library/' + name])[0m
+2026-12-02T03:29:37.5374489Z [36;1m        and sha256(pathlib.Path(name).read_bytes()).hexdigest() == item['sha256'][0m
+2026-12-02T03:29:37.5374935Z [36;1m        for name, item in proof['verified_files'].items()))[0m
+2026-12-02T03:29:37.5375377Z [36;1mdependencies_ok = bool(proof and len(proof['lock_versions']) == 18 and[0m
+2026-12-02T03:29:37.5376010Z [36;1m                       all(importlib.metadata.version(name) == version for name, version in proof['lock_versions'].items())[0m
+2026-12-02T03:29:37.5376597Z [36;1m                       and importlib.metadata.version('pytest') == '9.0.2')[0m
+2026-12-02T03:29:37.5377155Z [36;1maccepted = bool(current == expected and current_tree == tree and clean and files_ok and dependencies_ok[0m
+2026-12-02T03:29:37.5377785Z [36;1m                and proof.get('source_commit') == expected and proof.get('source_tree') == tree[0m
+2026-12-02T03:29:37.5378407Z [36;1m                and proof.get('application_installed') is False and proof.get('tracked_checkout_clean') is True[0m
+2026-12-02T03:29:37.5379730Z [36;1m                and before and before.get('source_commit') == os.environ['BASELINE_SOURCE'][0m
+2026-12-02T03:29:37.5380411Z [36;1m                and before.get('candidate_tests_source') == expected and before.get('verdict') == 'EXPECTED_REGRESSION_OBSERVED'[0m
+2026-12-02T03:29:37.5381125Z [36;1m                and before.get('observed_expected_failures') == 6 and before.get('pytest_exit') == 1[0m
+2026-12-02T03:29:37.5381755Z [36;1m                and suites and suites.get('source_commit') == expected and suites.get('verdict') == 'PASS'[0m
+2026-12-02T03:29:37.5382455Z [36;1m                and suites.get('canonical_runner_exit') == 0 and suites.get('selected_suites') == proof.get('selected_suites')[0m
+2026-12-02T03:29:37.5383131Z [36;1m                and suites.get('observed_passed') == suites.get('distinct_passed_nodeids') == 146[0m
+2026-12-02T03:29:37.5383684Z [36;1m                and suites.get('observed_failed') == suites.get('observed_skipped') == 0[0m
+2026-12-02T03:29:37.5384257Z [36;1m                and probe and probe.get('source_commit') == expected and probe.get('verdict') == 'PASS')[0m
+2026-12-02T03:29:37.5384883Z [36;1mfiles = {path.name: {'bytes': path.stat().st_size, 'sha256': sha256(path.read_bytes()).hexdigest()}[0m
+2026-12-02T03:29:37.5387380Z [36;1m         for path in sorted(out.iterdir()) if path.is_file() and path.suffix in ('.json', '.txt', '.xml')[0m
+2026-12-02T03:29:37.5388021Z [36;1m         and path.name != 'qualification-result.json'}[0m
+2026-12-02T03:29:37.5388578Z [36;1mrecord = {'schema': 'resonance-bounded-reader-qualification/1', 'source_commit': expected,[0m
+2026-12-02T03:29:37.5389156Z [36;1m          'source_tree': tree, 'tracked_checkout_clean_after_checks': clean,[0m
+2026-12-02T03:29:37.5389686Z [36;1m          'source_bytes_rechecked': files_ok, 'lock_versions_unchanged': dependencies_ok,[0m
+2026-12-02T03:29:37.5390301Z [36;1m          'expected_before_failures': before.get('observed_expected_failures') if before else None,[0m
+2026-12-02T03:29:37.5390891Z [36;1m          'observed_source_passed': suites.get('observed_passed') if suites else None,[0m
+2026-12-02T03:29:37.5391427Z [36;1m          'observed_source_failed': suites.get('observed_failed') if suites else None,[0m
+2026-12-02T03:29:37.5391983Z [36;1m          'observed_source_skipped': suites.get('observed_skipped') if suites else None,[0m
+2026-12-02T03:29:37.5392597Z [36;1m          'actual_bounded_probe': probe, 'verdict': 'PASS' if accepted else 'NOT_PASSED', 'evidence': files,[0m
+2026-12-02T03:29:37.5393173Z [36;1m          'boundaries': {'application': 'source only; not built or installed',[0m
+2026-12-02T03:29:37.5393653Z [36;1m                         'models': 'NOT_RUN', 'native_gui': 'NOT_RUN', 'nvda': 'NOT_RUN',[0m
+2026-12-02T03:29:37.5394337Z [36;1m                         'full_platform': 'NOT_QUALIFIED', 'baseline_failures': 'expected regression controls, excluded from passing case count'}}[0m
+2026-12-02T03:29:37.5395186Z [36;1m(out / 'qualification-result.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-02T03:29:37.5395742Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-02T03:29:37.5396054Z [36;1mraise SystemExit(0 if accepted else 1)[0m
+2026-12-02T03:29:37.5396322Z [36;1m'@[0m
+2026-12-02T03:29:37.5396721Z [36;1m$receipt | & $env:CARR_SOURCE_PYTHON -B - 2> bounded-reader-results/qualification-result-errors.txt[0m
+2026-12-02T03:29:37.5397238Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-02T03:29:37.5437096Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-02T03:29:37.5437442Z env:
+2026-12-02T03:29:37.5437615Z   PYTHONUTF8: 1
+2026-12-02T03:29:37.5437810Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:37.5438035Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:37.5438270Z   PYTHONPATH: src;.
+2026-12-02T03:29:37.5438620Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:37.5438859Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:37.5439053Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:37.5439277Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:37.5439495Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:37.5439716Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:37.5439944Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:37.5440132Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:37.5440325Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:37.5440531Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:37.5440724Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:37.5440992Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:37.5441353Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:37.5441703Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:37.5442099Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:37.5442545Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-02T03:29:37.5442979Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:37.5443366Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:37.5443755Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:37.5444764Z   CARR_SOURCE_PYTHON: D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:37.5445188Z ##[endgroup]
+2026-12-02T03:29:38.7653250Z {"actual_bounded_probe": {"actual_cpu_seconds": 0.046875, "actual_wall_seconds": 0.04995129999997516, "cooperative_checks": 2519, "default_timeout_seconds": 2.0, "distinct_unmatched_backtick_widths": 628, "edits": 1, "input_characters": 199398, "input_sha256": "45321f4cd437ca87538bfc9c7e1d1e9383f5e9ccb85000375152daca8386c0c3", "schema": "resonance-bounded-reader-actual-probe/1", "source_commit": "35119fa665f3552558e27afe004fe0be4fde746a", "source_retained": true, "validated_preview": true, "verdict": "PASS"}, "boundaries": {"application": "source only; not built or installed", "baseline_failures": "expected regression controls, excluded from passing case count", "full_platform": "NOT_QUALIFIED", "models": "NOT_RUN", "native_gui": "NOT_RUN", "nvda": "NOT_RUN"}, "evidence": {"baseline-errors.txt": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "baseline-junit.xml": {"bytes": 12462, "sha256": "4aac195964df6c5bb268c2d92da851c1ca0b5789b6abf6716b012a6cb39a55d9"}, "baseline-result.json": {"bytes": 1829, "sha256": "e77c57884f3b8dd3774f4e432a078b6a364d03157adc364faa51d96e58ba3f79"}, "baseline-tests.txt": {"bytes": 16046, "sha256": "c2c86ead9ae3902d791e4487ee8cb5f14aa6825b6345849f137ed335733c6714"}, "dependency-install.txt": {"bytes": 5731, "sha256": "52a9d926560e3fa9a7db707a7cc8b7f5633dbc589815094cf3f075fdb0a8a361"}, "probe-errors.txt": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "probe-result.json": {"bytes": 532, "sha256": "904c36255ab1272991965220609cc32e312606dcce6936e0a02c903d395aee5f"}, "qualification-result-errors.txt": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "source-proof-errors.txt": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "source-proof.json": {"bytes": 7372, "sha256": "40b74716cdb524ac3a22bc7259ddf8a47b8f9967a92b42088674c6b90cb969c3"}, "source-result-errors.txt": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "source-result.json": {"bytes": 1173, "sha256": "58bfbf791b3d3f71814acd0e4fadbb933a38727a4ca490fbcbf181da0d0d43aa"}, "source-tests.txt": {"bytes": 28114, "sha256": "e090e10ec2d6ddee02c7a4f18c4f3555a7e79297ff56838973e05ac99060df96"}, "test-selection.txt": {"bytes": 136, "sha256": "d077b3e8c16b701a853417e345d95754ab51e9d71ee279ecdb3fa4ce4ba9f037"}}, "expected_before_failures": 6, "lock_versions_unchanged": true, "observed_source_failed": 0, "observed_source_passed": 146, "observed_source_skipped": 0, "schema": "resonance-bounded-reader-qualification/1", "source_bytes_rechecked": true, "source_commit": "35119fa665f3552558e27afe004fe0be4fde746a", "source_tree": "849cd234f0f6a5d87c6ff835a4230892bdcebce1", "tracked_checkout_clean_after_checks": true, "verdict": "PASS"}
+2026-12-02T03:29:38.8562332Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-02T03:29:38.8562809Z with:
+2026-12-02T03:29:38.8563135Z   name: bounded-reader-35119fa665f3552558e27afe004fe0be4fde746a-46802841572
+2026-12-02T03:29:38.8564030Z   path: candidate/carr-library/bounded-reader-results/*.json
+candidate/carr-library/bounded-reader-results/*.txt
+candidate/carr-library/bounded-reader-results/*.xml
+
+2026-12-02T03:29:38.8564754Z   if-no-files-found: error
+2026-12-02T03:29:38.8564979Z   retention-days: 14
+2026-12-02T03:29:38.8565196Z   compression-level: 6
+2026-12-02T03:29:38.8565402Z   overwrite: false
+2026-12-02T03:29:38.8565607Z   include-hidden-files: false
+2026-12-02T03:29:38.8565853Z   archive: true
+2026-12-02T03:29:38.8566031Z env:
+2026-12-02T03:29:38.8566203Z   PYTHONUTF8: 1
+2026-12-02T03:29:38.8566406Z   PYTHONUNBUFFERED: 1
+2026-12-02T03:29:38.8566635Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-02T03:29:38.8566869Z   PYTHONPATH: src;.
+2026-12-02T03:29:38.8567096Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-02T03:29:38.8567350Z   HF_HUB_OFFLINE: 1
+2026-12-02T03:29:38.8567542Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:38.8567765Z   TRANSFORMERS_OFFLINE: 1
+2026-12-02T03:29:38.8567977Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-02T03:29:38.8568199Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-02T03:29:38.8568428Z   DO_NOT_TRACK: 1
+2026-12-02T03:29:38.8568610Z   OMP_NUM_THREADS: 1
+2026-12-02T03:29:38.8568809Z   OPENBLAS_NUM_THREADS: 1
+2026-12-02T03:29:38.8569013Z   MKL_NUM_THREADS: 1
+2026-12-02T03:29:38.8569203Z   NUMEXPR_NUM_THREADS: 1
+2026-12-02T03:29:38.8569480Z   EXPECTED_SOURCE: 35119fa665f3552558e27afe004fe0be4fde746a
+2026-12-02T03:29:38.8569847Z   EXPECTED_TREE: 849cd234f0f6a5d87c6ff835a4230892bdcebce1
+2026-12-02T03:29:38.8570219Z   BASELINE_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+2026-12-02T03:29:38.8570596Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:38.8571038Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-02T03:29:38.8571477Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:38.8571866Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:38.8572259Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-02T03:29:38.8572718Z   CARR_SOURCE_PYTHON: D:\a\_temp\resonance-bounded-reader-venv\Scripts\python.exe
+2026-12-02T03:29:38.8573102Z ##[endgroup]
+2026-12-02T03:29:39.0291588Z With the provided path, there will be 15 files uploaded
+2026-12-02T03:29:39.0296798Z Artifact name is valid!
+2026-12-02T03:29:39.0298263Z Root directory input is valid!
+2026-12-02T03:29:39.2962441Z Uploading artifact: bounded-reader-35119fa665f3552558e27afe004fe0be4fde746a-46802841572.zip
+2026-12-02T03:29:39.3004906Z Beginning upload of artifact content to blob storage
+2026-12-02T03:29:39.5007274Z Uploaded bytes 16183
+2026-12-02T03:29:39.5375022Z Finished uploading artifact content to blob storage!
+2026-12-02T03:29:39.5376825Z SHA256 digest of uploaded artifact is 0fe82253c5fb23abad3e8aed04da79fc648d72cbd866f1d2951e68c7038679d4
+2026-12-02T03:29:39.5377745Z Finalizing artifact upload
+2026-12-02T03:29:39.9310278Z Artifact bounded-reader-35119fa665f3552558e27afe004fe0be4fde746a-46802841572 successfully finalized. Artifact ID 15567276787
+2026-12-02T03:29:39.9312559Z Artifact bounded-reader-35119fa665f3552558e27afe004fe0be4fde746a-46802841572 has been successfully uploaded! Final size is 16183 bytes. Artifact ID is 15567276787
+2026-12-02T03:29:39.9319336Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46802841572/artifacts/15567276787
+2026-12-02T03:29:39.9603237Z Post job cleanup.
+2026-12-02T03:29:40.1158454Z Post job cleanup.
+2026-12-02T03:29:40.3284531Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T03:29:40.3553870Z git version 2.56.1.windows.1
+2026-12-02T03:29:40.3612988Z Temporarily overriding HOME='D:\a\_temp\4f5a49dd-c1d0-43c4-ab89-ff17211514b7' before making global git config changes
+2026-12-02T03:29:40.3614303Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T03:29:40.3626225Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\baseline
+2026-12-02T03:29:40.3907073Z Removing SSH command configuration
+2026-12-02T03:29:40.3916928Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T03:29:40.4199270Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T03:29:40.8996814Z Removing HTTP extra header
+2026-12-02T03:29:40.9007669Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T03:29:40.9291516Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T03:29:41.4276417Z Removing includeIf entries pointing to credentials config files
+2026-12-02T03:29:41.4287039Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T03:29:41.4567117Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T03:29:41.9386883Z Post job cleanup.
+2026-12-02T03:29:42.1257945Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T03:29:42.1528872Z git version 2.56.1.windows.1
+2026-12-02T03:29:42.1607027Z Temporarily overriding HOME='D:\a\_temp\fa096289-907c-4cb4-9b37-984f67f4197d' before making global git config changes
+2026-12-02T03:29:42.1608262Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T03:29:42.1620656Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\candidate
+2026-12-02T03:29:42.1914296Z Removing SSH command configuration
+2026-12-02T03:29:42.1929974Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T03:29:42.2219366Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T03:29:42.6798413Z Removing HTTP extra header
+2026-12-02T03:29:42.6808442Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T03:29:42.7096535Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T03:29:43.1651524Z Removing includeIf entries pointing to credentials config files
+2026-12-02T03:29:43.1666337Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T03:29:43.1953467Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T03:29:43.6661844Z Cleaning up orphan processes
