@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T08:46:48Z",
+  "updated_utc": "2026-12-03T08:52:34Z",
   "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "consumer_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
   "completed": [
@@ -30,6 +30,20 @@
           "failed": 0,
           "skipped": 0,
           "receipt": "main-qualification-native-commands.json",
+          "same_scope_not_additional_unique_cases": true
+        },
+        {
+          "source": "1ab9658f0d429c21c1381336794394447dd69b18",
+          "run_id": 47045697684,
+          "job_id": 144044796739,
+          "status": "DONE",
+          "passing_cases": 302,
+          "distinct_modules": 10,
+          "native_steps": 13,
+          "source_regression_steps": 1,
+          "failed": 0,
+          "skipped": 0,
+          "receipt": "main-1ab-native-commands.json",
           "same_scope_not_additional_unique_cases": true
         }
       ]
@@ -335,10 +349,11 @@
     {
       "source": "1ab9658f0d429c21c1381336794394447dd69b18",
       "run_id": 47045697684,
-      "status_last_observed": "QUEUED",
-      "observed_utc": "2026-12-03T06:03:30Z",
+      "status_last_observed": "IN_PROGRESS",
+      "observed_utc": "2026-12-03T08:52:34Z",
       "cancelled": false,
-      "reason_not_final": "Shared installed-desktop child encoding corrected in a17; the held-member correction is preserved unchanged."
+      "reason_not_final": "Shared installed-desktop child encoding corrected in a17; the held-member correction is preserved unchanged.",
+      "current_stage": "Native commands SUCCESS; integrated Windows passed supplied-worker contracts and runs shared publication/reader contracts; Linux strict contracts running."
     },
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
@@ -352,10 +367,11 @@
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
       "run_id": 47046994403,
-      "status_last_observed": "QUEUED",
-      "observed_utc": "2026-12-03T06:52:34Z",
+      "status_last_observed": "IN_PROGRESS",
+      "observed_utc": "2026-12-03T08:52:34Z",
       "reason_not_final": "New8178 includes the reviewed product corrections and installed stopped-import regressions.",
-      "cancelled": false
+      "cancelled": false,
+      "current_stage": "Linux strict portable contracts running; other diagnostic jobs remain separate."
     },
     {
       "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",

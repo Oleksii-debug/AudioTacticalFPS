@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "review": "Managed OCR acceptance fixture must use the existing Unicode-safe OCR executor",
+  "status": "ACCEPT_QA_ONLY",
+  "failure": {
+    "source_commit": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+    "run_id": 47046991675,
+    "job_id": 144049103105,
+    "raw_log_blob": "bb79b6669398336968b584092ee71d0bd510a14e",
+    "raw_log_characters": 321646,
+    "existing_failure_record": "9ded159b46668f7f4e30d2aaac0c3b553a6c09a3",
+    "test_blob": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+    "result": "All seven cases failed during their shared fixture's raw subprocess --list-langs call under the Unicode owner bundle path.",
+    "earlier_real_production_check": {
+      "status": "PASS",
+      "engine": "tesseract 5.5.4",
+      "languages": [
+        "eng",
+        "osd",
+        "slk",
+        "ukr"
+      ],
+      "synthetic_recognition": "RESEARCH",
+      "windows_execution": "PASS",
+      "manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c"
+    }
+  },
+  "source_identity": {
+    "current_consumer": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+    "ocr_runtime_blob": "bc939724405ed6611e2567cc649143819baf2985",
+    "ocr_process_blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+    "page_ocr_blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+    "native_runtime_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+    "reviewed_behavior": [
+      "OcrRuntime.command is explicitly a pure model-binding API, not the execution boundary.",
+      "Production check_runtime and page OCR already invoke run_ocr.",
+      "On Windows, informational Unicode model paths are passed as '--tessdata-dir .' with the actual model directory supplied as per-child wide-character cwd.",
+      "normalize_ocr_query_output validates the real reported directory with samefile before restoring the original directory spelling in the report.",
+      "The existing executor retains bounded stdout/stderr, positive finite time checks, nonzero-return rejection and child kill/wait cleanup."
+    ],
+    "runtime_changes": 0
+  },
+  "correction": {
+    "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "blob": "ac3b225ca1e0d33877f18544bc5012f78b7e19d9",
+    "exact_decoded_readback": true,
+    "edits": [
+      "Import time and the existing run_ocr helper.",
+      "Replace only the fixture's direct subprocess listing with run_ocr.",
+      "Keep a single monotonic 15-second deadline; remaining() raises subprocess.TimeoutExpired when exhausted."
+    ],
+    "subprocess_import": "Retained only to construct the explicit TimeoutExpired deadline error; no direct process invocation remains in this test file.",
+    "complete_old_test_bodies_byte_identical": true,
+    "all_other_fixture_model_pins_and_assertions_byte_identical": true,
+    "cases_preserved": 7,
+    "inference_or_inventory_assertions_removed": 0,
+    "exact_inverse_of_three_hunks_equals_original": true
+  },
+  "independently_reviewed": "readiness_audit independently reproduced the complete expected replacement and accepted the exact ac3b225c blob; no native corrected execution was claimed.",
+  "complete_tree_equivalence": {
+    "base": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+    "candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "base_tree": "3c99f57e25d972fb6c1a7faf100ac5ee898f3cac",
+    "candidate_tree": "7ac698fefc7b58d1925c7db669dc284a56ab03ed",
+    "runtime_leaves": 507,
+    "runtime_changes": [],
+    "subtrees": [
+      {
+        "path": "carr-library/packaging",
+        "base": "cc377824e543bae618ea534e84a73997c51a43a6",
+        "candidate": "cc377824e543bae618ea534e84a73997c51a43a6",
+        "exact": true
+      },
+      {
+        "path": "carr-library/bootstrap",
+        "base": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "candidate": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "exact": true
+      }
+    ],
+    "equality": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "base": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+        "candidate": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+        "exact": true
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "base": "bcafbbb86daccf3229f484b87ec5ed0bfa30f9f2",
+        "candidate": "bcafbbb86daccf3229f484b87ec5ed0bfa30f9f2",
+        "exact": true
+      },
+      {
+        "path": "carr-library/README.md",
+        "base": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+        "candidate": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/RUNNING.md",
+        "base": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+        "candidate": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/LOCAL_INSTALL_SETUP_UK.md",
+        "base": "761331358f3aea9d6354966f8d26eae8d4273187",
+        "candidate": "761331358f3aea9d6354966f8d26eae8d4273187",
+        "exact": true
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "base": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+        "candidate": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+        "exact": true
+      }
+    ],
+    "leaf_changes": [
+      {
+        "path": ".github/workflows/res13-nvda-qualification.yml",
+        "before": "abb948ebf860494e6225dfcfffaac2b650b417c6",
+        "after": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd"
+      },
+      {
+        "path": "carr-library/docs/WORK_STATUS_UK.md",
+        "before": "6710cd3b7d437e8a6ba8e1cd11e8b60ca19adb97",
+        "after": "11efbf88092e4e8be41213a7a628fe9d6fc9221f"
+      },
+      {
+        "path": "carr-library/docs/acceptance/product-finish-20261203/execution-ledger.json",
+        "before": "422e9c7a4284981241fa20928fc1084bda43e7b9",
+        "after": "b8e6017c485014c1d1fcbd1bfbae29bf73599b96"
+      },
+      {
+        "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+        "before": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+        "after": "ac3b225ca1e0d33877f18544bc5012f78b7e19d9"
+      },
+      {
+        "path": "carr-library/tests/nvda/ResonanceNvda.py",
+        "before": "86ed7190ee890ff0e850c142ebb794c8a8643b65",
+        "after": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6"
+      },
+      {
+        "path": "carr-library/tests/nvda/fixture_host.py",
+        "before": "42f99689a7ce69a492140921acdda1c3e0c2bcf9",
+        "after": "d584c60df854297b1512548eea3cff5238e054ae"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+        "before": "bf02433ea5e3eb67f12525f1663c2982340e74d2",
+        "after": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1"
+      },
+      {
+        "path": "carr-library/docs/acceptance/product-finish-20261203/audio-final-source-comparison.json",
+        "after": "270072168fe2501a4b05507cfccd2b3cdb4b7d28"
+      },
+      {
+        "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-artifact-diagnostic-original.log",
+        "after": "0c0e0e3d1a9c29424069dff65ee9398cda8c0091"
+      },
+      {
+        "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-caption-root-review.json",
+        "after": "371952112a443b6707165c6bdb2650afae71f2a5"
+      },
+      {
+        "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-caption-source-proof.json",
+        "after": "169a6fcc0e1c0b0b2ee142b1a5a18c89ae959a38"
+      },
+      {
+        "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-original-announcements.json",
+        "after": "5d4253ac6f6f5e2c37664f585d946bec38524aa8"
+      },
+      {
+        "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-original-artifact-diagnosis.json",
+        "after": "d188e09cb3a8ab5396533e20ff50eb3196e99df2"
+      }
+    ],
+    "sealed_guides": [
+      {
+        "path": "carr-library/README.md",
+        "base": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+        "candidate": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/LOCAL_INSTALL_SETUP_UK.md",
+        "base": "761331358f3aea9d6354966f8d26eae8d4273187",
+        "candidate": "761331358f3aea9d6354966f8d26eae8d4273187",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/RUNNING.md",
+        "base": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+        "candidate": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/START_UK.txt",
+        "base": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481",
+        "candidate": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/START_V3_UK.txt",
+        "base": "241dac88715ee332db916de78292f224caa064f6",
+        "candidate": "241dac88715ee332db916de78292f224caa064f6",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/cloud-tasks/README.md",
+        "base": "11b4d2bd129b00ac60169c0ff7b195958884575d",
+        "candidate": "11b4d2bd129b00ac60169c0ff7b195958884575d",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/reference/kx47/README.md",
+        "base": "90905311a06860cef5a23485324d8dbd6d415433",
+        "candidate": "90905311a06860cef5a23485324d8dbd6d415433",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/reference/kx47/studio-fixture/README.md",
+        "base": "1fe3f23166fec971067b91772ec39dbfcfbcff1d",
+        "candidate": "1fe3f23166fec971067b91772ec39dbfcfbcff1d",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/reference/studio-effect-presets/README.md",
+        "base": "d49c32ad6a4f082ca49a330bb78ee6fec30d65a8",
+        "candidate": "d49c32ad6a4f082ca49a330bb78ee6fec30d65a8",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/third_party/canonical-speech/README.md",
+        "base": "3bc56ba82dd3c08333b487e271e1bb936c8c43d2",
+        "candidate": "3bc56ba82dd3c08333b487e271e1bb936c8c43d2",
+        "exact": true
+      }
+    ],
+    "unexplained_leaf_changes": [],
+    "all_other_leaves_unchanged": true
+  },
+  "qualification": {
+    "owner_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "main_source_unchanged": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+    "main_run_unchanged": 47057419232,
+    "corrected_owner_execution": "NOT_RUN at review",
+    "policy": "Existing main bundle path is ASCII; owner-only QA follow-up is sufficient. This correction changes no shipped runtime, packaging, bootstrap, sealed guide or main workflow input.",
+    "local_execution": "NOT_RUN: executor unavailable",
+    "refs_or_runs_created_by_reviewer": false
+  }
+}
