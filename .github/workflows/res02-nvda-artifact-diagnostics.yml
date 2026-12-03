@@ -1,0 +1,51 @@
+name: RES-02 inspect retained synthetic NVDA startup evidence
+
+on:
+  push:
+    branches: ['resonance/res02-nvda-artifact-diagnostics-20261203']
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect-existing-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact previously retained NVDA artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15670418211/zip > "$RUNNER_TEMP/nvda-evidence.zip"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import zipfile
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "nvda-evidence.zip"
+          if path.stat().st_size != 11747:
+              raise SystemExit("The retained artifact size differs from its upload receipt.")
+          if hashlib.sha256(path.read_bytes()).hexdigest() != "5debda3ad774242d131c8156ae3466a8897b43001ed05cee7075fd22f1f72101":
+              raise SystemExit("The retained artifact hash differs from its upload receipt.")
+          with zipfile.ZipFile(path) as evidence:
+              for mode in ("source", "installed"):
+                  result_path = mode + "/result.json"
+                  info = evidence.getinfo(result_path)
+                  if info.file_size > 100000:
+                      raise SystemExit("Oversized synthetic result.")
+                  result = json.loads(evidence.read(result_path))
+                  if result.get("source_commit") != "599cfe69bcca79d5dc55044069f5355f03f44f8b":
+                      raise SystemExit("Unexpected source revision.")
+                  print(json.dumps({"diagnostic": result_path, "result": result}, ensure_ascii=False))
+                  for leaf in ("nvda-events.ndjson", "nvda.log"):
+                      member = mode + "/" + leaf
+                      info = evidence.getinfo(member)
+                      if info.file_size > 1000000:
+                          raise SystemExit("Oversized synthetic diagnostic.")
+                      lines = evidence.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                      print(json.dumps({"diagnostic": member, "tail": lines[-100:]}, ensure_ascii=False))
+          PY
