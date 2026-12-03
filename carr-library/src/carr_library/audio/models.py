@@ -325,6 +325,14 @@ class Clip:
         if self.track not in CLIP_TRACKS:
             raise ValueError('Choose a sound-effects, ambience, music or microphone track.')
         text(self.title, 'Clip title', 500, empty=True)
+        # Both values are emitted into a single structured script directive.
+        for value, label in ((self.asset, 'Clip asset'), (self.title, 'Clip title')):
+            if value and value.splitlines() != [value]:
+                raise ValueError(f'{label} must fit on one script line.')
+        try:
+            self.title.encode('utf-8')
+        except UnicodeError as exc:
+            raise ValueError('Clip title must contain valid Unicode characters.') from exc
 
 
 MUSIC_GENRES = ('ambient', 'cinematic', 'classical', 'electronic')

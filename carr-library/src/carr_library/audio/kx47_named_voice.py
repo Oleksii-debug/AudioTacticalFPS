@@ -12,7 +12,7 @@ from .kx47_voice_profile import (
     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
 )
-from .model_manifest import digest_file, local_path
+from .model_manifest import LocalModelManifest, digest_file, local_path
 from .models import digest, text
 from .openvoice_npz import check_embedding
 
@@ -187,6 +187,13 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             raise EngineUnavailable('The OpenVoice runtime changed during profile preparation.')
         if digest_file(pending / _PROFILE, cancelled=cancelled, max_bytes=MAX_PROFILE_BYTES) != checksum:
             raise EngineUnavailable('The private OpenVoice embedding changed during profile preparation.')
+        # Direct callers must receive the reviewed manifest too, not only
+        # callers that subsequently register its intended SHA. Re-admit the
+        # complete private stage after carrier/runtime review has settled.
+        prepared = LocalModelManifest.load(pending / 'manifest.json', engine=ENGINE,
+                                           expected_sha256=manifest_sha)
+        prepared.verify(require_complete=True, require_unlinked=True,
+                        max_asset_bytes=MAX_PROFILE_BYTES, cancelled=cancelled)
         if cancelled():
             raise InterruptedError('OpenVoice profile preparation cancelled.')
         publish_noreplace(pending, destination, cancelled=cancelled)

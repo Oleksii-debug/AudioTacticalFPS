@@ -1,6 +1,7 @@
 """Deterministic publication races; native OpenVoice inference is not exercised."""
 import hashlib
 import json
+import os
 from struct import pack
 from zipfile import ZipFile
 from pathlib import Path
@@ -56,8 +57,11 @@ def context(tmp_path, monkeypatch):
         target.write_bytes(embedding.read_bytes())
         return {'sha256': sha(target)}
 
+    original_write = named.atomic_json
+
     def write(path, data):
-        path.write_text(json.dumps(data), encoding='utf-8')
+        # Preserve the production serialization and its intended SHA receipt.
+        original_write(path, data)
         calls.append(('manifest', None))
         if state.fault == 'runtime':
             model.write_bytes(b'modified model')
@@ -67,6 +71,18 @@ def context(tmp_path, monkeypatch):
             (path.parent / named._PROFILE).write_bytes(b'modified embedding')
         elif state.fault == 'stop':
             state.stopped = True
+        elif state.fault in ('name', 'license'):
+            changed = json.loads(path.read_text(encoding='utf-8'))
+            changed['model_id' if state.fault == 'name' else 'license'] = 'Unreviewed replacement'
+            original_write(path, changed)
+        elif state.fault == 'whitespace':
+            path.write_bytes(path.read_bytes() + b' ')
+        elif state.fault == 'extra-file':
+            (path.parent / 'unreviewed.bin').write_bytes(b'extra')
+        elif state.fault in ('linked-manifest', 'linked-embedding'):
+            asset = path if state.fault == 'linked-manifest' else path.parent / named._PROFILE
+            # Same bytes but no longer an independently owned private asset.
+            os.link(asset, tmp_path / 'outside-link')
 
     def publish(source, target, *, cancelled):
         calls.append(('publish', None))
@@ -129,3 +145,18 @@ def test_unchanged_profile_publishes_exact_embedding(context, route, languages):
     assert sha(result.parent / named._PROFILE) == sha(context.embedding)
     assert context.calls.count(('publish', None)) == 1
     assert manifest['settings']['owner_authorized'] is True
+
+
+@pytest.mark.parametrize('route', ['import', 'create'])
+@pytest.mark.parametrize('fault', ['name', 'license', 'whitespace', 'extra-file',
+                                    'linked-manifest', 'linked-embedding'])
+def test_direct_preparation_rejects_unreviewed_private_stage(context, route, fault):
+    from carr_library.audio.model_manifest import ModelManifestError
+    before = context.embedding.read_bytes()
+    context.state.fault = fault
+    with pytest.raises(ModelManifestError):
+        context.run(route)
+    assert ('publish', None) not in context.calls
+    assert not context.destination.exists()
+    assert context.embedding.read_bytes() == before
+    assert not list(context.tmp.glob('.kx47-named-voice-*'))

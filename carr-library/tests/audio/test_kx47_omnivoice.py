@@ -227,3 +227,101 @@ def test_prepared_omnivoice_stage_retains_intended_receipt(
     assert manifest.settings['device'] == device
     assert manifest.settings['languages'] == ['ja', 'pl']
     assert not list(tmp_path.glob('.omnivoice-profile-*'))
+
+
+@pytest.mark.parametrize('name', ['sample.wav', 'sample.txt'])
+@pytest.mark.parametrize('phase', ['after-copy', 'worker', 'worker-restore'])
+def test_synthesis_rejects_staged_reference_substitution(enrolled, tmp_path, monkeypatch, name, phase):
+    registry, voice, _ = enrolled
+    originals = {p.name: p.read_bytes() for p in (tmp_path / 'profile').iterdir()}
+    real_copy = omni._copy_input
+    called = []
+
+    def mutate(path, restore=False):
+        original = path.read_bytes()
+        changed = original[:-1] + bytes([original[-1] ^ 1])
+        path.write_bytes(changed)
+        if restore:
+            path.write_bytes(original)
+
+    def copy(source, destination, **kwargs):
+        result = real_copy(source, destination, **kwargs)
+        if phase == 'after-copy' and destination.name == 'sample.txt':
+            mutate(destination.parent / name)
+        return result
+
+    def worker(command, *, cwd, output, **kwargs):
+        called.append(True)
+        if phase != 'after-copy':
+            mutate(cwd / name, restore=phase == 'worker-restore')
+        write_wave(output, seconds=1)
+
+    monkeypatch.setattr(omni, '_copy_input', copy)
+    monkeypatch.setattr(omni, '_run', worker)
+    target = tmp_path / 'rejected.wav'
+    with pytest.raises((OSError, RuntimeError, ValueError)):
+        registry.synthesize('Cześć.', target, voice=voice, language='pl')
+    assert bool(called) == (phase != 'after-copy')
+    assert not target.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
+    assert {p.name: p.read_bytes() for p in (tmp_path / 'profile').iterdir()} == originals
+
+
+@pytest.mark.parametrize('volume', [0, .5, 1])
+@pytest.mark.parametrize('phase', ['registry-readmission', 'publication'])
+def test_synthesis_rejects_substituted_admitted_output(enrolled, tmp_path, monkeypatch, volume, phase):
+    registry, voice, _ = enrolled
+    real_selected = omni.OmniVoiceEngine._selected
+    real_publish = omni.publish_noreplace
+    changed = []
+
+    def worker(command, *, output, **kwargs):
+        write_wave(output, seconds=1)
+
+    def substitute(path):
+        changed.append(path.name)
+        replacement = path.with_suffix('.substitute')
+        write_wave(replacement, seconds=1)
+        with wave.open(str(replacement), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x22\x33' * 24000)
+        replacement.replace(path)
+
+    def selected(self, *args, **kwargs):
+        result = real_selected(self, *args, **kwargs)
+        if phase == 'registry-readmission':
+            stages = list(tmp_path.glob('.omnivoice-render-*'))
+            if stages:
+                output = stages[0] / ('gain.wav' if volume < 1 else 'speech.wav')
+                if output.exists():
+                    substitute(output)
+        return result
+
+    def publish(source, destination, **kwargs):
+        if phase == 'publication' and source.name in ('gain.wav', 'speech.wav'):
+            substitute(source)
+        return real_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    monkeypatch.setattr(omni.OmniVoiceEngine, '_selected', selected)
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    target = tmp_path / 'rejected.wav'
+    with pytest.raises((OSError, RuntimeError, ValueError)):
+        registry.synthesize('Cześć.', target, voice=voice, language='pl', volume=volume)
+    assert changed
+    assert not target.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('volume', [0, .5, 1])
+def test_synthesis_keeps_exact_unchanged_output(enrolled, tmp_path, monkeypatch, volume):
+    registry, voice, _ = enrolled
+    def worker(command, *, output, **kwargs):
+        write_wave(output, seconds=1)
+    monkeypatch.setattr(omni, '_run', worker)
+    target = tmp_path / 'accepted.wav'
+    registry.synthesize('Cześć.', target, voice=voice, language='pl', volume=volume)
+    with wave.open(str(target), 'rb') as stream:
+        assert stream.getnframes() == 24000
+        assert stream.readframes(1) == round(0x1211 * volume).to_bytes(2, 'little', signed=True)
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
