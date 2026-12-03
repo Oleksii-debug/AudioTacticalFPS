@@ -561,6 +561,13 @@ jobs:
           & $env:CARR_PYTHON -I -B -c "import os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_CI_OCR_DIR'])); runtime.require_languages('eng+ukr+slk',orientation=True); print('Verified prepared OCR runtime admitted for strict native source cases.')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
+            'tests/ui/test_res01_kx47_enrollment_localization.py',
+            'tests/ui/test_res02_narration_editor_localization.py',
+            'tests/ui/test_dialogue_take_language.py',
+            'tests/ui/test_voice_corpus_dialog_language.py',
+            'tests/ui/test_catalog_insights_language.py',
+            'tests/audio/test_res01_dialog_manifest_authority.py',
+            'tests/audio/test_res01_named_manifest_authority.py',
             'tests/audio/test_audio_runtime.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
@@ -1263,7 +1270,19 @@ jobs:
           import pytest
           # Keep the shared workflow list intact while exercising the additive
           # contents reader in this same installed-package/native-runtime process.
-          contents_suites = ['tests/reader/test_ebook_contents.py',
+          contents_suites = [
+                            'tests/ui/test_res01_kx47_enrollment_localization.py',
+                            'tests/ui/test_res02_narration_editor_localization.py',
+                            'tests/ui/test_dialogue_take_language.py',
+                            'tests/ui/test_voice_corpus_dialog_language.py',
+                            'tests/ui/test_catalog_insights_language.py',
+                            'tests/audio/test_res01_dialog_manifest_authority.py',
+                            'tests/audio/test_res01_named_manifest_authority.py',
+                            'tests/ui/test_pronunciation_preview.py',
+                            'tests/ui/test_ebook_reader.py',
+                            'tests/ui/test_reading_import.py',
+                            'tests/ui/test_research_actions.py',
+                            'tests/reader/test_ebook_contents.py',
                             'tests/test_transcription_receipt.py',
                             'tests/test_transcription_service.py',
                             'tests/test_transcription_cli.py',
@@ -1772,6 +1791,16 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 3 \
+            tests/ui/test_res01_kx47_enrollment_localization.py \
+            tests/ui/test_res02_narration_editor_localization.py \
+            tests/ui/test_dialogue_take_language.py \
+            tests/ui/test_voice_corpus_dialog_language.py \
+            tests/ui/test_catalog_insights_language.py \
+            tests/audio/test_res01_dialog_manifest_authority.py \
+            tests/audio/test_res01_named_manifest_authority.py \
+            tests/ui/test_productivity.py \
+            tests/ui/test_ebook_reader.py \
+            tests/ui/test_research_actions.py \
             tests/test_transcription_receipt.py \
             tests/test_transcription_service.py \
             tests/test_transcription_cli.py \
