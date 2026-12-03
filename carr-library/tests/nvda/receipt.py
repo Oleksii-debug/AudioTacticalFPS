@@ -88,7 +88,18 @@ def validate_case(case):
             "Missing live native HWND/process identity")
     require(type(identity.get("owner_name")) is str and
             identity["owner_name"].startswith("Resonance synthetic owner "), "Missing synthetic owner identity")
-    require(case.get("fixture_exit") == 0, "Fixture did not exit successfully")
+    require(positive_integer(case.get("launcher_pid")),
+            "Missing owned fixture launcher identity")
+    require(type(identity.get("nonce")) is str and
+            re.fullmatch("[0-9a-f]{32}", identity["nonce"]) is not None and
+            identity["owner_name"] == "Resonance synthetic owner " + identity["nonce"],
+            "Fixture owner is not bound to the fresh launch nonce")
+    require(case.get("fixture_job_membership") is True and
+            case.get("fixture_job_cleanup") == "CONFIRMED",
+            "Fixture membership or full owned Job cleanup was not confirmed")
+    require(type(case.get("fixture_launcher_exit")) is int and
+            case["fixture_launcher_exit"] == 0 and type(case.get("fixture_exit")) is int and
+            case["fixture_exit"] == 0, "Fixture did not exit successfully")
     rows = case.get("observations")
     require(type(rows) is list and [row.get("step") for row in rows] == list(STEPS),
             "Missing, duplicate or reordered NVDA observations")

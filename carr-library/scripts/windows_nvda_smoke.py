@@ -19,6 +19,7 @@ import sys
 import threading
 from time import monotonic, sleep
 import traceback
+from uuid import uuid4
 
 
 CHECKOUT = Path(__file__).resolve().parents[1]
@@ -101,12 +102,19 @@ def app_child(args, report):
     from carr_library.ui.search_labels import search_caption
     root = source_identity(args.source_commit)
     private = args.child_root.resolve(strict=True)
+    owner_probe = load_script('scripts/windows_fixture_ownership.py')
+    owner_probe.atomic_state(private / 'fixture-ready.json',
+                             dict(pid=os.getpid(), nonce=args.child_nonce))
     ready = private / 'start.json'
     deadline = monotonic() + 70
     while not ready.exists():
         require(monotonic() < deadline, 'NVDA did not authorize the app start in time.')
         sleep(.1)
-    nvda_pid = json.loads(ready.read_text(encoding='utf-8'))['nvda_pid']
+    authorization = owner_probe.read_state(ready)
+    require(authorization.get('nonce') == args.child_nonce and
+            authorization.get('app_pid') == os.getpid(),
+            'The NVDA start authorization belongs to another owned fixture.')
+    nvda_pid = authorization['nvda_pid']
     events_path = private / 'nvda-events.jsonl'
     settings = private / 'preferences/settings.json'
     original_preference_file = preferences.preference_file
@@ -268,7 +276,10 @@ def app_child(args, report):
 
 
 def run_language(args, output, language):
-    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    owner_probe = load_script('scripts/windows_fixture_ownership.py')
+    ownership, ownership_origins = owner_probe.installed_owner(CHECKOUT)
+    start_owned_process = ownership.start_owned_process
+    stop_owned_process = ownership.stop_owned_process
     private = output / language
     private.mkdir()
     config = private / 'nvda-profile'
@@ -291,11 +302,24 @@ def run_language(args, output, language):
     try:
         for name in ('app-process.log', 'nvda-process.log'):
             streams.append((private / name).open('wb'))
-        app = start_owned_process([sys.executable, '-I', '-B', str(Path(__file__).resolve()),
+        nonce = uuid4().hex
+        app = start_owned_process([sys.executable, '-I', '-B', '-X', 'utf8',
+            str(Path(__file__).resolve()),
             '--source-commit', args.source_commit, '--output', str(private),
-            '--child-root', str(private), '--language', language],
+            '--child-root', str(private), '--language', language, '--child-nonce', nonce],
             cwd=str(CHECKOUT), env=environment, stdout=streams[0], stderr=streams[0])
-        environment.update(RESONANCE_NVDA_TARGET_PID=str(app.pid),
+        identity_path = private / 'fixture-ready.json'
+        deadline = monotonic() + 40
+        while not identity_path.is_file():
+            require(app.poll() is None, 'The owned app exited before publishing its fixture identity.')
+            require(monotonic() < deadline, 'The owned app did not publish its fixture identity.')
+            sleep(.05)
+        app_pid = owner_probe.admit_fixture_state(
+            app, owner_probe.read_state(identity_path), nonce=nonce)
+        write_json(private / 'process-ownership.json',
+                   dict(app_launcher_pid=int(app.pid), app_pid=app_pid, nonce=nonce,
+                        native_job_membership=True, ownership_origins=ownership_origins))
+        environment.update(RESONANCE_NVDA_TARGET_PID=str(app_pid),
             RESONANCE_NVDA_EVENTS=str(private / 'nvda-events.jsonl'),
             RESONANCE_NVDA_STOP=str(private / 'stop-nvda'))
         nvda = start_owned_process([str(args.nvda_exe), '--minimal', '--config-path=' + str(config),
@@ -310,16 +334,30 @@ def run_language(args, output, language):
                             if row.get('kind') == 'observer_ready'), None)
             if receipt is None:
                 sleep(.1)
-        require(receipt.get('version') == PIN['version'] and receipt['nvda_pid'] == nvda.pid
-                and receipt['target_pid'] == app.pid and receipt.get('synthesizer') == 'espeak',
+        nvda_pid = owner_probe.admit_live_member(nvda, receipt['nvda_pid'])
+        owner_probe.require_live_member(app, app_pid)
+        require(receipt.get('version') == PIN['version']
+                and receipt['target_pid'] == app_pid and receipt.get('synthesizer') == 'espeak',
                 'The actual owned NVDA version or active speech synthesizer is unexpected.')
-        write_json(private / 'start.json', dict(nvda_pid=nvda.pid))
+        owner_probe.atomic_state(private / 'start.json',
+                                 dict(nvda_pid=nvda_pid, app_pid=app_pid, nonce=nonce))
         require(app.wait(timeout=200) == 0, 'The installed keyboard/NVDA child failed; inspect its report.')
+        require(owner_probe.completed_member_exit(app, app_pid) == 0,
+                'The admitted GUI interpreter did not exit successfully.')
         result = json.loads((private / 'result.json').read_text(encoding='utf-8'))
-        require(result.get('status') == 'PASS', 'The installed child did not report PASS.')
+        require(result.get('status') == 'PASS' and result.get('app_pid') == app_pid
+                and result.get('nvda_pid') == nvda_pid,
+                'The installed child report differs from the admitted native processes.')
         (private / 'stop-nvda').touch()
         require(nvda.wait(timeout=20) == 0, 'The owned NVDA process did not exit ordinarily.')
-        result.update(nvda_runtime=receipt, nvda_ordinary_exit='PASS')
+        require(owner_probe.completed_member_exit(nvda, nvda_pid) == 0,
+                'The admitted NVDA observer process did not exit successfully.')
+        stop_owned_process(app)
+        stop_owned_process(nvda)
+        result.update(nvda_runtime=receipt, nvda_ordinary_exit='PASS',
+                      app_launcher_pid=int(app.pid), nvda_launcher_pid=int(nvda.pid),
+                      fixture_nonce=nonce, native_job_membership='PASS',
+                      owned_families_quiescent='PASS')
         write_json(private / 'result.json', result)
         return result
     finally:
@@ -342,6 +380,7 @@ def main(argv=None):
     parser.add_argument('--source-commit', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--child-root', type=Path)
+    parser.add_argument('--child-nonce')
     parser.add_argument('--language', choices=('en', 'uk'))
     args = parser.parse_args(argv)
     if sys.platform != 'win32':
@@ -353,8 +392,10 @@ def main(argv=None):
     output_owned = args.child_root is not None
     try:
         if args.child_root:
-            require(args.language is not None and args.output.resolve() == args.child_root.resolve(),
-                    'The internal child output must stay inside its private directory.')
+            require(args.language is not None and args.output.resolve() == args.child_root.resolve()
+                    and type(args.child_nonce) is str
+                    and re.fullmatch('[0-9a-f]{32}', args.child_nonce) is not None,
+                    'The internal child requires its private output and fresh launch nonce.')
             app_child(args, report)
         else:
             source_identity(args.source_commit)

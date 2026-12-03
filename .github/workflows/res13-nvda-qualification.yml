@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - resonance/nvda-real-20261203
+      - carr/fix-nvda-owned-fixture-20261203
       - resonance/product-finish-20261202
       - carr/v3-acceptance-final-product-20261203
 
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   actual-nvda:
     name: Windows / actual NVDA / installed literature controls EN and UK
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 25
     defaults:
       run:
@@ -62,6 +63,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'NVDA installation is restricted to this disposable hosted job.' }
           New-Item -ItemType Directory -Force $env:RESONANCE_NVDA_RESULTS | Out-Null
+          @{ requested_image='windows-2025'; image_os=$env:ImageOS; image_version=$env:ImageVersion; os_version=[Environment]::OSVersion.Version.ToString(); source=$env:RESONANCE_NVDA_SOURCE_SHA } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $env:RESONANCE_NVDA_RESULTS 'runner-image.json')
           $head = (git rev-parse HEAD).Trim()
           if ($head -ne $env:RESONANCE_NVDA_SOURCE_SHA) { throw 'Application source identity mismatch.' }
           $environment = Join-Path $env:RUNNER_TEMP 'res13-nvda-app'
@@ -73,11 +75,38 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -m pip install --no-build-isolation --no-deps .
+          $wheels = Join-Path $env:RUNNER_TEMP 'res13-exact-application-wheel'
+          New-Item -ItemType Directory $wheels | Out-Null
+          & $python -m pip wheel --no-build-isolation --no-deps . --wheel-dir $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $application = @(Get-ChildItem -LiteralPath $wheels -Filter 'universal_research_library-*.whl')
+          if ($application.Count -ne 1) { throw 'Expected one exact first-party wheel.' }
+          $verify = @'
+          import importlib.util, json, pathlib, sys
+          path = pathlib.Path('packaging/source_wheel.py').resolve()
+          spec = importlib.util.spec_from_file_location('exact_nvda_application', path)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          result = module.verify_application_wheel(pathlib.Path(sys.argv[1]),
+              pathlib.Path.cwd().parent, sys.argv[2])
+          print(json.dumps(result, sort_keys=True))
+          '@
+          $verify | & $python -I -B - $application[0].FullName $env:RESONANCE_NVDA_SOURCE_SHA | Tee-Object (Join-Path $env:RESONANCE_NVDA_RESULTS 'application-wheel.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $digest = (Get-FileHash -Algorithm SHA256 $application[0].FullName).Hash.ToLowerInvariant()
+          $lock = Join-Path $wheels 'application.lock'
+          $uri = ([System.Uri]$application[0].FullName).AbsoluteUri
+          "$uri --hash=sha256:$digest" | Set-Content -Encoding utf8 $lock
+          "RESONANCE_NVDA_APPLICATION_WHEEL=$($application[0].FullName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RESONANCE_NVDA_APPLICATION_SHA256=$digest" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RESONANCE_NVDA_APPLICATION_LOCK=$lock" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $python -m pip install --no-index --no-deps --only-binary=:all: --require-hashes -r $lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B tests/ui/test_res13_nvda_receipt_admission.py 2>&1 | Tee-Object (Join-Path $env:RESONANCE_NVDA_RESULTS 'receipt-admission.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B tests/ui/test_nvda_process_ownership.py 2>&1 | Tee-Object (Join-Path $env:RESONANCE_NVDA_RESULTS 'process-ownership-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Set up the NVDA harness Python
@@ -87,7 +116,7 @@ jobs:
           python-version: '3.13'
           architecture: x64
 
-      - name: Prepare only the upstream pinned Robot dependencies
+      - name: Prepare pinned Robot dependencies and the exact first-party ownership helpers
         run: |
           $ErrorActionPreference = 'Stop'
           $environment = Join-Path $env:RUNNER_TEMP 'res13-nvda-robot'
@@ -96,6 +125,9 @@ jobs:
           $python = Join-Path $environment 'Scripts/python.exe'
           "RESONANCE_NVDA_ROBOT_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           & $python -m pip install --only-binary=:all: --require-hashes -r carr-library/tests/nvda/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -Algorithm SHA256 $env:RESONANCE_NVDA_APPLICATION_WHEEL).Hash.ToLowerInvariant() -ne $env:RESONANCE_NVDA_APPLICATION_SHA256) { throw 'The exact first-party ownership wheel changed.' }
+          & $python -m pip install --no-index --no-deps --only-binary=:all: --require-hashes -r $env:RESONANCE_NVDA_APPLICATION_LOCK
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify the official source and release before disposable installation

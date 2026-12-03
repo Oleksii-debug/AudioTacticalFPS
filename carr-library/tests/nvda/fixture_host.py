@@ -59,6 +59,7 @@ def main():
     owner.SetFocus()
     state = {
         "schema": "resonance-nvda-fixture/1", "pid": os.getpid(),
+        "nonce": options.nonce,
         "language": options.language, "phase": "starting",
         "installed_origins": origins, "wx_version": wx.version(), "python": sys.version,
         "fixture_sha256": hashlib.sha256(fixture_path.read_bytes()).hexdigest(),

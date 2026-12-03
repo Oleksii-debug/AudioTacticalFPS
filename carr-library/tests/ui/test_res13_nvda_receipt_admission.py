@@ -25,7 +25,7 @@ def valid_report():
     for language in ("en", "uk"):
         identity = dict(pid=9000, dialog_hwnd=1000, frame_hwnd=2000,
                         check_hwnd=1100, choice_hwnd=1200, owner_hwnd=2100,
-                        owner_name="Resonance synthetic owner unit-fixture")
+                        nonce="f" * 32, owner_name="Resonance synthetic owner " + "f" * 32)
         rows = []
         for number, step in enumerate(receipt.STEPS):
             before = focus(control=1200 if step == "shift_tab" else 1100)
@@ -48,7 +48,9 @@ def valid_report():
             rows.append(row)
         report["cases"].append({
             "status": "PASS", "language": language, "identity": identity,
-            "fixture_exit": 0, "observations": rows,
+            "fixture_exit": 0, "fixture_launcher_exit": 0, "launcher_pid": 8999,
+            "fixture_job_membership": True, "fixture_job_cleanup": "CONFIRMED",
+            "observations": rows,
             "nvda_server": {"pid": 8000, "address": "127.0.0.1", "port": 8270, "exe_sha256": "b" * 64},
             "installed_origins": {name: {"matched_checkout": True, "outside_checkout": True}
                 for name in ("carr_library.ui.literature_matrix", "carr_library.ui.studio_dialog_language")},
@@ -148,6 +150,28 @@ class NvdaReceiptAdmission(unittest.TestCase):
         value = valid_report()
         value["cases"][0]["status"] = "FAIL"
         self.rejects(value)
+
+
+    def test_redirector_launcher_can_differ_only_with_bound_job_evidence(self):
+        value = valid_report()
+        self.assertNotEqual(value["cases"][0]["launcher_pid"],
+                            value["cases"][0]["identity"]["pid"])
+        self.assertIsNotNone(receipt.validate_report(value, SOURCE))
+        for key, wrong in (("launcher_pid", True), ("launcher_pid", 0),
+                           ("fixture_job_membership", False),
+                           ("fixture_job_cleanup", "UNCONFIRMED"),
+                           ("fixture_launcher_exit", 1), ("fixture_exit", False)):
+            with self.subTest(key=key, wrong=wrong):
+                value = valid_report()
+                value["cases"][0][key] = wrong
+                self.rejects(value)
+
+    def test_fixture_owner_cannot_reuse_another_launch_nonce(self):
+        for nonce in ("", "x" * 32, "e" * 32, None):
+            with self.subTest(nonce=nonce):
+                value = valid_report()
+                value["cases"][0]["identity"]["nonce"] = nonce
+                self.rejects(value)
 
 
 if __name__ == "__main__":

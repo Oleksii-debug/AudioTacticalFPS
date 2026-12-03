@@ -1,5 +1,6 @@
 """Small application adapter for the unmodified upstream NVDA Robot harness."""
 import ctypes
+import importlib.util
 from ctypes import wintypes
 import json
 import os
@@ -42,6 +43,8 @@ class ResonanceNvda:
             "cases": [], **LIMITATIONS,
         }
         self.host = None
+        self.fixture_pid = None
+        self.nonce = None
         self.case = None
         self.streams = []
 
@@ -51,6 +54,12 @@ class ResonanceNvda:
         if re.fullmatch(r"[0-9a-f]{40}", self.source) is None:
             raise AssertionError("Missing exact tested application source")
         self.output.mkdir(parents=True, exist_ok=True)
+        helper_path = self.project / "scripts/windows_fixture_ownership.py"
+        spec = importlib.util.spec_from_file_location("_nvda_owned_fixture", helper_path)
+        self.process_owner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.process_owner)
+        self.ownership, origins = self.process_owner.installed_owner(self.project)
+        self.report["ownership_origins"] = origins
         self.user32 = ctypes.WinDLL("user32", use_last_error=True)
         self.user32.GetForegroundWindow.restype = wintypes.HWND
         self.user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
@@ -132,12 +141,12 @@ try {
             if self.host.poll() is not None:
                 raise RuntimeError("Native fixture exited before phase " + phase)
             if self.state_path.is_file():
-                value = json.loads(self.state_path.read_text(encoding="utf-8"))
+                value = self.process_owner.read_state(self.state_path)
                 if value.get("phase") == "failed":
                     raise RuntimeError(value.get("error", "Native fixture failed"))
                 if value.get("phase") == phase:
-                    if value.get("pid") != self.host.pid:
-                        raise AssertionError("Fixture state belongs to another process")
+                    self.fixture_pid = self.process_owner.admit_fixture_state(
+                        self.host, value, nonce=self.nonce, expected_pid=self.fixture_pid)
                     return value
             time.sleep(0.05)
         raise TimeoutError("Native fixture did not reach phase " + phase)
@@ -147,8 +156,9 @@ try {
         last = None
         while time.monotonic() < deadline:
             try:
+                self.process_owner.require_live_member(self.host, self.fixture_pid)
                 last = self._focus()
-                validate_focus(last, pid=self.host.pid, root=root, control=control)
+                validate_focus(last, pid=self.fixture_pid, root=root, control=control)
                 return last
             except (AssertionError, OSError):
                 time.sleep(0.05)
@@ -190,20 +200,25 @@ try {
         directory.mkdir(exist_ok=False)
         self.state_path, self.stop_path = directory / "state.json", directory / "stop"
         self.streams = [
-            (directory / "stdout.txt").open("w", encoding="utf-8"),
-            (directory / "stderr.txt").open("w", encoding="utf-8"),
+            (directory / "stdout.txt").open("wb"),
+            (directory / "stderr.txt").open("wb"),
         ]
         self.case = {"language": language, "status": "FAIL", "observations": [],
                      "nvda_server": self._server_identity()}
         self.report["cases"].append(self.case)
-        self.host = subprocess.Popen(
-            [str(self.app_python), "-I", "-B", str(self.project / "tests/nvda/fixture_host.py"),
+        self.fixture_pid = None
+        self.nonce = uuid4().hex
+        self.host = self.ownership.start_owned_process(
+            [str(self.app_python), "-I", "-B", "-X", "utf8",
+             str(self.project / "tests/nvda/fixture_host.py"),
              "--project", str(self.project), "--state", str(self.state_path),
-             "--stop", str(self.stop_path), "--language", language, "--nonce", uuid4().hex],
+             "--stop", str(self.stop_path), "--language", language, "--nonce", self.nonce],
             stdout=self.streams[0], stderr=self.streams[1])
+        self.case["launcher_pid"] = int(self.host.pid)
         state = self._wait_state("ready")
         self.case["identity"] = {key: state[key] for key in
-            ("pid", "dialog_hwnd", "frame_hwnd", "owner_hwnd", "check_hwnd", "choice_hwnd", "owner_name")}
+            ("pid", "nonce", "dialog_hwnd", "frame_hwnd", "owner_hwnd", "check_hwnd", "choice_hwnd", "owner_name")}
+        self.case["fixture_job_membership"] = True
         self.case["installed_origins"] = state["installed_origins"]
         self.case["fixture_sha256"] = state["fixture_sha256"]
         self.case["app_python"] = state["python"]
@@ -234,16 +249,26 @@ try {
                 try:
                     code = self.host.wait(timeout=12)
                 except subprocess.TimeoutExpired:
-                    self.host.terminate()
-                    self.host.wait(timeout=5)
+                    self.ownership.stop_owned_process(self.host)
                     raise AssertionError("Owned fixture needed forced termination")
-                self.case["fixture_exit"] = code
+                self.case["fixture_launcher_exit"] = code
                 if code != 0:
-                    raise AssertionError("Owned fixture exited with code " + str(code))
+                    raise AssertionError("Owned fixture launcher exited with code " + str(code))
+                if self.fixture_pid is not None:
+                    actual = self.process_owner.completed_member_exit(self.host, self.fixture_pid)
+                    self.case["fixture_exit"] = actual
+                    if actual != 0:
+                        raise AssertionError("Admitted fixture exited with code " + str(actual))
         except Exception as error:
             errors.append(str(error))
         finally:
-            self.host = None
+            if self.host is not None:
+                # The existing synchronous owner retains every process handle
+                # and these logs until the complete Job is confirmed quiet.
+                self.ownership.stop_owned_process(self.host)
+                self.case["fixture_job_cleanup"] = "CONFIRMED"
+                self.host = None
+            self.fixture_pid = None
             for stream in self.streams:
                 stream.close()
             self.streams = []
