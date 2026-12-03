@@ -1,0 +1,217 @@
+name: Full frozen EN UK Qwen translation
+run-name: Full64 stock Qwen / APP52d8 / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/qwen-full64-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-qwen-full64.yml
+      - carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py
+      - carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-qwen-full64-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  actual:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact repository bytes on Windows
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Check committed source and parse both qualification helpers
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-evidence'
+          if (Test-Path -LiteralPath $evidence) { throw 'Evidence output must be new.' }
+          New-Item -ItemType Directory $evidence | Out-Null
+          "QWEN_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $check = @'
+          import ast, hashlib, json, pathlib, subprocess, sys
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          qualification, application = root/'qualification', root/'application'
+          app = '52d8e377992ac68c86cf598cdc3f69d15e66c726'
+          tree = 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
+          def git(path, *args):
+              return subprocess.check_output(['git','--no-replace-objects','-C',str(path),*args],timeout=20)
+          assert git(application,'rev-parse','HEAD').decode().strip() == app
+          assert git(application,'rev-parse','HEAD^{tree}').decode().strip() == tree
+          assert git(qualification,'rev-parse','HEAD').decode().strip() == sys.argv[2]
+          records = {}
+          for checkout, commit, relative in (
+              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'),
+              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),
+              (application,app,'carr-library/packaging/setup_local_model.py'),
+              (application,app,'carr-library/scripts/res09_qwen_runtime_probe.py'),
+              (application,app,'carr-library/scripts/res09_quality_cases.py'),
+              (application,app,'carr-library/scripts/res09_local_runtime_probe.py'),
+              (application,app,'carr-library/scripts/verify_windows_loopback_boundary.py'),
+              (application,app,'carr-library/packaging/qwen-setup/source-lock.json')):
+              path = checkout/relative
+              raw = path.read_bytes()
+              assert raw == git(checkout,'show',commit+':'+relative)
+              if path.suffix == '.py':
+                  ast.parse(raw.decode('utf-8'),filename=str(path),feature_version=(3,11))
+                  compile(raw,str(path),'exec')
+              records[checkout.name+'/'+relative] = dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+          output = dict(status='PASS',application_commit=app,application_tree=tree,files=records,
+                        model_acquisition='NOT_RUN',runtime='NOT_RUN')
+          pathlib.Path(sys.argv[3]).write_bytes((json.dumps(output,sort_keys=True,indent=2)+'\n').encode())
+          print(json.dumps(output,sort_keys=True))
+          '@
+          $check | & python -I -B -X utf8 - $env:GITHUB_WORKSPACE $env:GITHUB_SHA "$evidence/source-preflight.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source or Python3.11 syntax failed.' }
+          $tokens = $null
+          $errors = $null
+          $ps = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'
+          [System.Management.Automation.Language.Parser]::ParseFile($ps,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw 'PowerShell parser rejected the exact boundary helper.' }
+      - name: Reuse the exact shipped CPython and locked source dependencies
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location (Join-Path $env:GITHUB_WORKSPACE 'application')
+          $lock = Get-Content 'carr-library/packaging/windows-python.json' -Raw | ConvertFrom-Json
+          $stage = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-controller'
+          if (Test-Path -LiteralPath $stage) { throw 'Controller staging must be new.' }
+          New-Item -ItemType Directory $stage | Out-Null
+          $archive = Join-Path $stage 'python.tar.gz'
+          Invoke-WebRequest -Uri $lock.download.url -OutFile $archive -TimeoutSec 300
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.download.sha256) { throw 'Pinned CPython archive checksum differs.' }
+          $extract = @'
+          import hashlib,json,pathlib,sys,tarfile
+          root=pathlib.Path(sys.argv[1])
+          lock=json.loads(pathlib.Path('carr-library/packaging/windows-python.json').read_bytes())
+          assert (lock['download']['major'],lock['download']['minor'],lock['download']['patch']) == (3,11,18)
+          archive=root/'python.tar.gz'
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == lock['download']['sha256']
+          with tarfile.open(archive,'r:gz') as source:
+              members=source.getmembers()
+              assert len(members)<=50000 and sum(item.size for item in members)<=512*1024**2
+              for item in members:
+                  parts=pathlib.Path(item.name).parts
+                  assert parts and parts[0]=='python' and '..' not in parts
+                  assert item.isfile() or item.isdir()
+              source.extractall(root/'expanded',filter='data')
+          print(json.dumps(lock,sort_keys=True))
+          '@
+          $extract | & python -I -B -X utf8 - $stage 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/shipped-python.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned interpreter extraction failed.' }
+          $base = Join-Path $stage 'expanded/python/python.exe'
+          & $base -I -B -X utf8 -c "import sys; assert sys.version_info[:3] == (3,11,18); print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'The controller is not exact3.11.18.' }
+          & $base -I -B -X utf8 -m venv (Join-Path $stage 'environment')
+          if ($LASTEXITCODE -ne 0) { throw 'Owned source environment creation failed.' }
+          $python = Join-Path $stage 'environment/Scripts/python.exe'
+          "QWEN_CONTROLLER=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r carr-library/packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Exact18 locked source dependencies failed.' }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: pytest==9.0.2 packaging==26.4 installer==0.7.0
+          if ($LASTEXITCODE -ne 0) { throw 'Existing source-test tooling failed.' }
+          & $python -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Source environment dependency closure failed.' }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content "$env:QWEN_EVIDENCE/source-environment-packages.json" -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency inventory failed.' }
+      - name: Run complete original setup and loopback-adapter contracts
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library')
+          & $env:QWEN_CONTROLLER -I -B -X utf8 scripts/test_windows_loopback_boundary.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/numeric-boundary-contracts.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete18 numeric boundary contracts failed.' }
+          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/original-source-contracts.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete source module failed or skipped.' }
+      - name: Prepare only the exact already selected Qwen7B and b6000 assets
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tool = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'
+          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool prepare --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen64-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/preparation-controller.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The unchanged stock exact-asset preparation failed.' }
+      - name: Run all64 unchanged cases with native loopback-only boundary
+        timeout-minutes: 60
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tool = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'
+          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool run --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen64-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/runtime-controller.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete stock application matrix or owned cleanup failed; retain original output.' }
+      - name: Settle only this qualification's remaining firewall state
+        if: always()
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $config = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-evidence/run/firewall-config.json'
+          if (Test-Path -LiteralPath $config -PathType Leaf) {
+            & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1" -Action Cleanup -Config $config
+          }
+      - name: Preserve bounded primary evidence without model payloads
+        if: always()
+        timeout-minutes: 3
+        run: |
+          $inventory = @'
+          import hashlib,json,pathlib,stat,sys
+          root=pathlib.Path(sys.argv[1])
+          rows=[]
+          if root.is_dir():
+              for path in sorted(root.rglob('*')):
+                  info=path.lstat()
+                  assert not path.is_symlink() and not getattr(info,'st_file_attributes',0)&0x400
+                  if path.is_dir(): continue
+                  assert stat.S_ISREG(info.st_mode) and info.st_nlink==1
+                  rows.append(dict(path=path.relative_to(root).as_posix(),bytes=info.st_size,
+                                   sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+          assert len(rows)<=2048 and sum(row['bytes'] for row in rows)<=64*1024**2
+          value=dict(scope='Public frozen corpus and qualification evidence; no model payload',files=rows)
+          (root/'evidence-inventory.json').write_bytes((json.dumps(value,indent=2,sort_keys=True)+'\n').encode())
+          for relative in ('prepare/qualification.json','run/qualification.json'):
+              path=root/relative
+              if path.is_file():
+                  value=json.loads(path.read_bytes())
+                  print(json.dumps(dict(report=relative,status=value['status'],error=value.get('error'),
+                      application_commit=value['application_commit'],quality_rows=value.get('quality_rows'),
+                      translation_posts=value.get('translation_posts'),linguistic_quality='NOT_REVIEWED'),
+                      sort_keys=True))
+          '@
+          $inventory | & python -I -B -X utf8 - "$env:RUNNER_TEMP/resonance-qwen64-evidence"
+          if ($LASTEXITCODE -ne 0) { throw 'Evidence inventory failed.' }
+      - name: Retain original source contracts and all64 public translations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-qwen-full64-52d8-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/resonance-qwen64-evidence/
+            application/carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 14
