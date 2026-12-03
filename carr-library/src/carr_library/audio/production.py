@@ -743,13 +743,15 @@ def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     return result
 
 
-def _verify_output_snapshots(snapshots):
+def _verify_output_snapshots(snapshots, *, cancelled=lambda: False):
     # Reopen using the original identity and compare Windows native change
     # time as well as stat. Do not retain one descriptor per chapter.
     for path, identity, native_time in snapshots:
+        check_cancelled(cancelled)
         with verified_reader(path, expected_identity=identity) as stream:
             if stream_change_time(stream) != native_time:
                 raise RuntimeError('A completed production artifact changed during verification.')
+    check_cancelled(cancelled)
 
 
 def _stem_inventory_matches(plan, result, cancelled):
@@ -949,7 +951,7 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         check_cancelled(cancelled)
         if remaining:
             return None
-        _verify_output_snapshots(snapshots)
+        _verify_output_snapshots(snapshots, cancelled=cancelled)
         check_cancelled(cancelled)
         if file_identity(directory.lstat()) != directory_identity:
             return None
