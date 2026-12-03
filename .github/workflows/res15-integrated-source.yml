@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - resonance/res15-res11-res13-909-6a400ab
+      - resonance/res15-957-939-vault-ebae42e
+      - resonance/res15-reconcile-50c9fc8
+      - resonance/res15-reconcile-317a94c-office
 
 permissions:
   contents: read
@@ -53,6 +56,11 @@ jobs:
           # Reuse the canonical Windows source-test PDF fixture version.
           # Test dependency only, not a product-profile dependency.
           python -m pip install --only-binary=:all: reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Real XLSX generation is a required test fixture, not a product dependency.
+          python -m pip install --only-binary=:all: openpyxl==3.1.5 et-xmlfile==2.0.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import docx, openpyxl; from importlib.metadata import version; assert version('python-docx') == '1.2.0'; assert version('openpyxl') == '3.1.5'; assert version('et-xmlfile') == '2.0.0'"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -105,6 +113,25 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py tests/reader/test_res02_reader_lifecycle.py tests/reader/test_res02_live_transport.py tests/e2e/test_live_reader_flite.py tests/reader/test_res02_inline_code_spans.py 2>&1 | Tee-Object res15-source-results/reader.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reconciled assistant authority, office stream and OCR execution
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_response_envelope.py tests/assistant/test_res06_unicode_scalar_boundary.py tests/assistant/test_res06_proposal_review_source.py tests/assistant/test_res06_final_model_review.py tests/assistant/test_res06_final_review_admission.py tests/catalog/test_office_intake.py tests/catalog/test_registration.py tests/catalog/test_res10_office_exact_stream.py tests/extract/test_ocr_execution_capture.py tests/extract/test_ocr_staging_execution_contract.py tests/extract/test_res10_ocr_staging_identity.py 2>&1 | Tee-Object res15-source-results/reconciliation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current installer bytecode and exact lock fixture (source only)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py tests/packaging/test_install_bytecode.py 2>&1 | Tee-Object res15-source-results/installer-fixture.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current vault admission and native Windows credential round trip
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          python -B -m pytest --noconftest -q tests/security/test_res14_vault_blob_admission.py tests/security/test_windows_vault.py --junitxml=res15-source-results/vault.xml 2>&1 | Tee-Object res15-source-results/vault.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m pytest --noconftest -q tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests --junitxml=res15-source-results/inventory.xml 2>&1 | Tee-Object res15-source-results/inventory.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -151,6 +178,10 @@ jobs:
         run: |
           set -o pipefail
           python -B scripts/ci_check.py tests/ingest/test_retained_assets_recovery.py tests/ingest/test_retained_assets_posix_permissions.py 2>&1 | tee res15-linux-results/retention.txt
+      - name: Current vault admission and inventory
+        run: |
+          set -o pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B -m pytest --noconftest -q tests/security/test_res14_vault_blob_admission.py tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests --junitxml=res15-linux-results/vault-inventory.xml 2>&1 | tee res15-linux-results/vault-inventory.txt
       - name: Preserve POSIX evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
