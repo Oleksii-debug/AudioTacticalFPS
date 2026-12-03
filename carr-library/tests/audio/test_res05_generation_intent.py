@@ -211,6 +211,17 @@ def test_completion_announces_actual_midi_companion(monkeypatch, sound, engine, 
     ('manifest', 'manifest.json/.'), ('manifest', 'manifest.json/'),
     ('manifest', 'manifest.json/..'), ('manifest', 'manifest.json\\.'),
     ('manifest', 'manifest.json\\'),
+    ('target', 'PRN.wav'), ('manifest', 'aux.json'),
+    ('target', 'NUL.wav'), ('manifest', 'CONIN$.json'),
+    ('target', 'CONOUT$.wav'), ('target', 'COM1.wav'),
+    ('manifest', 'lpt9.json'), ('target', 'COM¹.wav'),
+    ('manifest', 'LPT².json'), ('target', 'LPT³.wav'),
+    ('target', 'out.wav.'), ('target', 'out.wav '),
+    ('manifest', 'manifest.json\t'), ('target', 'out?.wav'),
+    ('target', 'out*.wav'), ('target', 'out|.wav'),
+    ('target', 'out".wav'), ('target', 'out<.wav'),
+    ('target', 'out>.wav'), ('target', 'out\x00.wav'),
+    ('target', 'out\ud800.wav'),
 ])
 def test_raw_generation_picker_refuses_ambiguous_terminal_name(monkeypatch, boundary, raw):
     h = Harness(monkeypatch)
