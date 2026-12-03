@@ -203,7 +203,8 @@ def run(args, report):
                     pump(lambda expected=expected: wx.Window.FindFocus() is expected)
                 report['checks'].append('native Tab and Shift+Tab preserve results details status and close order')
                 press(wx.WXK_ESCAPE)
-                pump(lambda: not view.window.IsModal())
+                # On MSW, IsModal stays true until ShowModal unwinds after this
+                # callback returns. The outer call and watchdog verify closure.
             except BaseException:
                 failures.append(traceback.format_exc())
                 if view._window_alive and view.window.IsModal():
