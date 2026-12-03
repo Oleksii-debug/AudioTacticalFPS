@@ -11,7 +11,8 @@ import tempfile
 import time
 import wave
 
-from score_observation import MAX_ANNOTATION, annotation, check, read_bound, score
+from score_observation import (MAX_ANNOTATION, annotation, check, read_bound, score,
+                               decode_qualification_json)
 
 MAX_FIXTURE = 64 * 1024**2
 MAX_DECODED_PCM = 64 * 1024**2
@@ -195,7 +196,7 @@ def _decode_snapshot(source, ffmpeg, probe, verified, cancelled):
                 decoded_gapless_accuracy='NOT_CERTIFIED')
 
 
-def _probe_json(raw):
+def _probe_json(raw, *, cancelled=lambda: False):
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -207,13 +208,10 @@ def _probe_json(raw):
     def reject_constant(value):
         raise ValueError('Unexpected non-finite probe number.')
 
-    value = json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
-    # Also reject overflowed scientific notation (e.g. 1e309), not just NaN tokens.
-    try:
-        json.dumps(value, allow_nan=False, ensure_ascii=False).encode('utf-8')
-    except (ValueError, UnicodeError) as exc:
-        raise ValueError('Unexpected non-finite or invalid Unicode probe value.') from exc
-    return value
+    # Use the same UTF-8, depth, finite-number and cancellation admission as
+    # the other RES-07 qualification inputs before interpreting metadata.
+    return decode_qualification_json(raw, object_pairs_hook=unique,
+                                     parse_constant=reject_constant, cancelled=cancelled)
 
 
 def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
@@ -224,7 +222,7 @@ def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
         command = [str(ffprobe), '-v', 'error', *MOV_OPTIONS,
                    '-show_entries', 'stream=index,codec_type,codec_name,start_pts,duration_ts,time_base,sample_rate,channels',
                    '-of', 'json', '-i', str(source)]
-        probe = _probe_json(_run(command, cancelled, 'FFprobe'))
+        probe = _probe_json(_run(command, cancelled, 'FFprobe'), cancelled=cancelled)
         verified = timeline(probe)
         if ffmpeg is not None:
             verified.update(_decode_snapshot(source, ffmpeg, probe, verified, cancelled))

@@ -4,6 +4,8 @@ import json
 import wave
 
 import pytest
+import rttm_observation as rttm_module
+import score_pcm_observation as pcm_module
 from rttm_observation import rttm_observation
 from score_pcm_observation import score_pcm
 
@@ -99,3 +101,122 @@ def test_stereo_rejected(case):
         stream.writeframes(b'\0\0\0\0' * 16000)
     with pytest.raises(ValueError, match='mono'):
         convert(row())
+
+
+@pytest.fixture
+def media(tmp_path):
+    path = tmp_path / 'голос.wav'
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(bytes(32000))
+    return path
+
+
+@pytest.fixture
+def observations(media, tmp_path):
+    ref, hyp = tmp_path / 'ref.json', tmp_path / 'hyp.json'
+    base = dict(schema='res07-observation-v1', origin='synthetic_control',
+                duration_ms=1000, media_sha256=digest(media),
+                text='Привіт world', cues=None, speakers=None)
+    ref.write_text(json.dumps(dict(base, role='reference')), encoding='utf-8')
+    hyp.write_text(json.dumps(dict(base, role='hypothesis', text='Привіт hello')), encoding='utf-8')
+    return media, ref, hyp
+
+
+@pytest.mark.parametrize('depth', [33, 1500])
+def test_pcm_depth_rejected_before_decoder_and_media(observations, monkeypatch, depth):
+    _, ref, _ = observations
+    raw = ref.read_bytes()
+    ref.write_bytes(raw[:-1] + b',"unused":' + b'[' * depth + b'0' + b']' * depth + b'}')
+    def forbidden(*args, **kwargs):
+        pytest.fail('over-depth input reached JSON decoder or PCM verification')
+    monkeypatch.setattr(json, 'loads', forbidden)
+    monkeypatch.setattr(pcm_module, 'verify_pcm_observation', forbidden)
+    with pytest.raises(ValueError, match='nested too deeply'):
+        pcm_module.score_pcm(*observations)
+
+
+@pytest.mark.parametrize('suffix', [b',"role":"reference"}', b',"unused":NaN}',
+                                    b',"unused":1e309}', b',"unused":"\\ud800"}'])
+def test_pcm_invalid_hints_rejected_before_media(observations, monkeypatch, suffix):
+    _, ref, _ = observations
+    ref.write_bytes(ref.read_bytes()[:-1] + suffix)
+    monkeypatch.setattr(pcm_module, 'verify_pcm_observation',
+                        lambda *a, **k: pytest.fail('invalid hints reached PCM verification'))
+    with pytest.raises(ValueError):
+        pcm_module.score_pcm(*observations)
+
+
+def test_pcm_cancelled_after_read_before_decoder(observations, monkeypatch):
+    real = pcm_module.read_bound
+    stopped = False
+    def read(*args, **kwargs):
+        nonlocal stopped
+        result = real(*args, **kwargs)
+        stopped = True
+        return result
+    monkeypatch.setattr(pcm_module, 'read_bound', read)
+    monkeypatch.setattr(json, 'loads', lambda *a, **k: pytest.fail('cancelled input decoded'))
+    with pytest.raises(InterruptedError):
+        pcm_module.score_pcm(*observations, cancelled=lambda: stopped)
+
+
+def test_pcm_valid_multilingual_metrics(observations):
+    report = pcm_module.score_pcm(*observations)
+    assert report['pcm_verification']['frames'] == 16000
+    assert report['metrics']['wer']['result']['word_error_rate'] == .5
+    assert report['inference'] == 'NOT_RUN'
+
+
+@pytest.fixture
+def convert(media, tmp_path):
+    path = tmp_path / 'source.rttm'
+    def run(raw, **overrides):
+        path.write_bytes(raw)
+        options = dict(expected_media_sha256=digest(media), expected_rttm_sha256=digest(path),
+                       duration_ms=1000, recording_id='sample', role='reference',
+                       origin='synthetic_control')
+        options.update(overrides)
+        return rttm_module.rttm_observation(media, path, **options)
+    return run
+
+
+ROW = 'SPEAKER sample 1 0.000 0.800 <NA> <NA> Мовець <NA> <NA>'.encode()
+
+
+@pytest.mark.parametrize('raw', [b'\r', b'\r\r\n', b' \t\r\r\n', ROW + b'\r',
+                                 ROW + b'\r\r\n', b' ' * 1025 + b'\n',
+                                 b'\t' * 4098, b'\x00\n', b'\xc2\x85\n'])
+def test_rttm_malformed_silence_or_rows_rejected(convert, raw):
+    with pytest.raises(ValueError):
+        convert(raw)
+
+
+@pytest.mark.parametrize('ending', [b'', b'\n', b'\r\n'])
+def test_rttm_valid_multilingual_rows(convert, ending):
+    assert convert(ROW + ending)['speakers'] == [dict(speaker='Мовець', start_ms=0, end_ms=800)]
+
+
+@pytest.mark.parametrize('raw', [b'', b'\n', b'\r\n', b' \t\r\n\n', b' ' * 1024 + b'\n'])
+def test_rttm_valid_silence(convert, raw):
+    assert convert(raw)['speakers'] == []
+
+
+def test_rttm_cancelled_after_read_before_decode(convert, monkeypatch):
+    real = rttm_module.read_bound
+    stopped = False
+    def read(*args, **kwargs):
+        nonlocal stopped
+        result = real(*args, **kwargs)
+        stopped = True
+        return result
+    monkeypatch.setattr(rttm_module, 'read_bound', read)
+    with pytest.raises(InterruptedError):
+        convert(b'\xff', cancelled=lambda: stopped)
+
+
+def test_rttm_overlapping_labels_retained(convert):
+    second = 'SPEAKER sample 1 0.400 0.600 <NA> <NA> Other <NA> <NA>'.encode()
+    assert convert(ROW + b'\r\n' + second)['speakers'] == [
+        dict(speaker='Мовець', start_ms=0, end_ms=800),
+        dict(speaker='Other', start_ms=400, end_ms=1000)]
