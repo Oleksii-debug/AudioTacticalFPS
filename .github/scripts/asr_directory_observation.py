@@ -69,6 +69,19 @@ def original_navigation_ready(foreground, focus, chooser, address):
     return foreground == chooser and focus != address
 
 
+def wait_observation(predicate, label, *, seconds=20, soft=False, clock=time.monotonic):
+    """Let queued native input run before testing its resulting state."""
+    deadline = clock() + seconds
+    yield  # The real GUI helper also yields one event-loop turn for every wait.
+    while not predicate():
+        if clock() >= deadline:
+            if soft:
+                return False
+            raise TimeoutError(label)
+        yield
+    return True
+
+
 def checked_selection(value, expected, identity):
     actual = Path(value).resolve(strict=True)
     if actual != expected:
@@ -198,15 +211,7 @@ def run(arguments, report, persist):
             raise RuntimeError("Windows refused the actual native key.")
         row["keys"].append({"key": int(code), "modifiers": int(modifiers), "hwnd": int(owner)})
 
-    def wait(predicate, label, *, seconds=20, soft=False):
-        deadline = time.monotonic() + seconds
-        while not predicate():
-            if time.monotonic() >= deadline:
-                if soft:
-                    return False
-                raise TimeoutError(label)
-            yield
-        return True
+    wait = wait_observation
 
     def invoke(index):
         row = {"index": index + 1, "status": "FAIL", "snapshots": [], "keys": [], "errors": [],
@@ -311,6 +316,11 @@ def run(arguments, report, persist):
             except BaseException:
                 row["errors"].append(traceback.format_exc()[-8192:])
                 try:
+                    if state["handle"] and native.user.IsWindow(state["handle"]):
+                        snapshot("first_failure_before_cleanup")
+                except BaseException:
+                    row["errors"].append(traceback.format_exc()[-8192:])
+                try:
                     cancel_owned()
                 except BaseException:
                     row["errors"].append(traceback.format_exc()[-8192:])
@@ -400,6 +410,35 @@ class DirectoryObservationContracts(unittest.TestCase):
                               "style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)")
         return "class TranscriptionDialog:\n def select_recognition_package(self):\n  picker = " + call + "\n"
 
+    def test_wait_yields_before_inspecting_a_queued_native_result(self):
+        calls = []
+        steps = wait_observation(lambda: calls.append("observed") or True, "native input")
+        self.assertIsNone(next(steps))
+        self.assertEqual(calls, [])
+        with self.assertRaises(StopIteration) as finished:
+            next(steps)
+        self.assertIs(finished.exception.value, True)
+        self.assertEqual(calls, ["observed"])
+
+    def test_initial_event_turn_does_not_extend_the_original_soft_deadline(self):
+        clock = [0.0]
+        steps = wait_observation(lambda: False, "native directory navigation finished",
+                                 soft=True, clock=lambda: clock[0])
+        next(steps)
+        clock[0] = 20.0
+        with self.assertRaises(StopIteration) as finished:
+            next(steps)
+        self.assertIs(finished.exception.value, False)
+
+    def test_initial_event_turn_does_not_hide_a_required_wait_failure(self):
+        clock = [0.0]
+        steps = wait_observation(lambda: False, "exact native directory address",
+                                 clock=lambda: clock[0])
+        next(steps)
+        clock[0] = 20.0
+        with self.assertRaisesRegex(TimeoutError, "exact native directory address"):
+            next(steps)
+
     def test_original_oracle_retains_same_address_focus_failure(self):
         self.assertFalse(original_navigation_ready(10, 20, 10, 20))
 
@@ -479,7 +518,7 @@ def main():
     if arguments.selftest:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(DirectoryObservationContracts)
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-        if result.testsRun != 12 or not result.wasSuccessful() or result.skipped:
+        if result.testsRun != 15 or not result.wasSuccessful() or result.skipped:
             raise SystemExit(1)
         return
     if any(value is None for value in (arguments.product, arguments.utility, arguments.work, arguments.output)):
