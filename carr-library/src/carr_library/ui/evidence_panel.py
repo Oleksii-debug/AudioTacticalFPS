@@ -12,25 +12,32 @@ class EvidencePanel(wx.Panel):
         self.workspace, self.topic, self.transaction = workspace, topic, transaction
         self.rows = ()
         self.displayed = None
+        layout = wx.BoxSizer(wx.VERTICAL)
+        # MSW associates native controls with their preceding static sibling.
+        layout.Add(wx.StaticText(self, label='Saved evidence'))
         self.items = wx.ListBox(self, style=wx.LB_SINGLE)
         self.items.SetName('Saved evidence')
-        self.page_choice = wx.Choice(self)
-        self.page_choice.SetName('Evidence source page or segment')
-        self.quote = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.citation = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.note = wx.TextCtrl(self, style=wx.TE_MULTILINE)
-        self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
-        layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(self.items, 1, wx.EXPAND)
         layout.Add(wx.StaticText(self, label='Evidence source page or segment'))
+        self.page_choice = wx.Choice(self)
+        self.page_choice.SetName('Evidence source page or segment')
         layout.Add(self.page_choice, 0, wx.EXPAND)
-        for label, control in [('Exact quotation (read only)', self.quote),
-                               ('Source citation (read only)', self.citation),
-                               ('Research note (editable)', self.note),
-                               ('Evidence operation status', self.status)]:
-            control.SetName(label)
-            layout.Add(wx.StaticText(self, label=label))
-            layout.Add(control, 1 if control is not self.status else 0, wx.EXPAND)
+        layout.Add(wx.StaticText(self, label='Exact quotation (read only)'))
+        self.quote = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.quote.SetName('Exact quotation (read only)')
+        layout.Add(self.quote, 1, wx.EXPAND)
+        layout.Add(wx.StaticText(self, label='Source citation (read only)'))
+        self.citation = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.citation.SetName('Source citation (read only)')
+        layout.Add(self.citation, 1, wx.EXPAND)
+        layout.Add(wx.StaticText(self, label='Research note (editable)'))
+        self.note = wx.TextCtrl(self, style=wx.TE_MULTILINE)
+        self.note.SetName('Research note (editable)')
+        layout.Add(self.note, 1, wx.EXPAND)
+        layout.Add(wx.StaticText(self, label='Evidence operation status'))
+        self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
+        self.status.SetName('Evidence operation status')
+        layout.Add(self.status, 0, wx.EXPAND)
         for label, handler in [('Save note', self.save_note),
                                ('Refresh evidence (discard unsaved note)', self.refresh)]:
             button = wx.Button(self, label=label)
