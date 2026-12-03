@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "kind": "res02-omnivoice-reader-native-asset-provenance",
+  "observed_utc": "2026-12-03T08:28:34Z",
+  "result": "EXACT_NATIVE_DLL_SOURCE_NOT_LOCATED_IN_INSPECTED_SOURCES",
+  "product": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+    "tree": "8c323afbca5249e9065c9db45b605db93c450c3b",
+    "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+    "adapter_path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+    "adapter_blob": "f4cba19b6fbbfa1a88856f6dd9acd9015a45afed"
+  },
+  "reader_candidate": {
+    "source_commit": "668720d58c7273068b413c3a82abffd53c575dd1",
+    "script_blob": "4b0fde887ddb828b15625efe98871f0252ea2ca2",
+    "test_blob": "51711b95a62a998a9e6f881a581accd7a2c59acf",
+    "independent_source_review": "NO_CONCRETE_BLOCKER_FOUND",
+    "portable_methods": 25,
+    "parse": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "native_reader": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "application_build_install": "NOT_RUN"
+  },
+  "existing_studio": {
+    "documentation": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1/carr-library/docs/KX47_OMNIVOICE_STUDIO_UK.md",
+    "commits": [
+      {
+        "sha": "72e6a5c066e3ed791d8d97134aefd65510379d12",
+        "skip_ci": true,
+        "actions_run_count": 0,
+        "publishes_native_toolkit": false
+      },
+      {
+        "sha": "71a940707148872f419d45c23ad601c65d120db3",
+        "skip_ci": true,
+        "actions_run_count": 0,
+        "publishes_native_toolkit": false
+      }
+    ],
+    "interpretation": "Historical local Studio inference evidence is not an acquisition artifact or reader qualification."
+  },
+  "owner_snapshot": {
+    "repository": "Oleksii-debug/kx-47",
+    "commit": "00010261552b7868d61de503fd56a00a26b69d3b",
+    "prefix": "handoff/resonance",
+    "recursive_tree_truncated": false,
+    "dll_or_gguf_entries": 0,
+    "readme_blob": "839c55413f5de66befd508d34544642e4a825cc5",
+    "runtime_doc_blob": "d78f5f66d89c5777b6be5e920a33ddf62c54429a",
+    "declaration": "Binary/model archives and private references/profiles remain local; OmniVoiceCpp / OmniVoiceVulkan are local tools.",
+    "private_recording_or_profile_contents_accessed": false
+  },
+  "upstream": {
+    "repository": "ServeurpersoCom/omnivoice.cpp",
+    "commit": "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4",
+    "recursive_tree_truncated": false,
+    "tree_entries": 122,
+    "workflow_files": 0,
+    "releases": 0,
+    "actions_runs": 0,
+    "release_api": "https://api.github.com/repos/ServeurpersoCom/omnivoice.cpp/releases?per_page=30",
+    "actions_api": "https://api.github.com/repos/ServeurpersoCom/omnivoice.cpp/actions/runs?per_page=20",
+    "interpretation": "Source identity alone does not identify the existing pinned DLL bytes; no substitute build was attempted."
+  },
+  "repository_release_inventory": {
+    "application_releases": 0,
+    "owner_evidence_releases": 13,
+    "native_toolkit_asset_found": false,
+    "downloaded_binary_or_model_assets": false
+  },
+  "public_weights": {
+    "repository": "Serveurperso/OmniVoice-GGUF",
+    "revision": "361609388ae572a820d085185bbbe2a2aac4b30e",
+    "metadata_only": true,
+    "license_admission_unchanged": true,
+    "files": [
+      {
+        "path": "Моделі/GGUF/omnivoice-base-Q4_K_M.gguf",
+        "sha256": "4836ba5affcb83c04d08b3e96b6e48ac839947ee3864188739807b68e0e159c6",
+        "bytes": 407485216,
+        "pointer": "https://huggingface.co/Serveurperso/OmniVoice-GGUF/raw/361609388ae572a820d085185bbbe2a2aac4b30e/omnivoice-base-Q4_K_M.gguf"
+      },
+      {
+        "path": "Моделі/GGUF/omnivoice-tokenizer-Q4_K_M.gguf",
+        "sha256": "988fc32bc699bce361c44e9af8383be9811960441f293eb5ab4ec6bf6386378d",
+        "bytes": 252474112,
+        "pointer": "https://huggingface.co/Serveurperso/OmniVoice-GGUF/raw/361609388ae572a820d085185bbbe2a2aac4b30e/omnivoice-tokenizer-Q4_K_M.gguf"
+      }
+    ]
+  },
+  "missing_native_payload": [
+    {
+      "path": "Інструменти/OmniVoiceVulkan/libomnivoice.dll",
+      "sha256": "2af9aac5a9047904ca2917724133917e75739dfcfdea5cb7d6a908f8b338abc9"
+    },
+    {
+      "path": "Інструменти/OmniVoiceVulkan/libc++.dll",
+      "sha256": "a0f7544c848fd671657423163220de50c2cd3ade55344a30846679759a795d0e"
+    },
+    {
+      "path": "Інструменти/OmniVoiceVulkan/libunwind.dll",
+      "sha256": "609c7eec28fb7e53c49b6d9affd5c0332c2997824a1eb8ba064dbaf2013140c4"
+    }
+  ],
+  "next_input": "An explicitly provided existing exact toolkit or binary-only package supplying these three bytes; no private voice/profile/configuration is required.",
+  "limits": [
+    "A missing locator in this bounded audit is not proof that no matching copy exists elsewhere.",
+    "No runtime download, native rebuild, application build/install or heavy workflow was performed.",
+    "Historical Studio evidence is not relabeled as a reader result."
+  ]
+}

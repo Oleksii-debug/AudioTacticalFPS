@@ -66,6 +66,41 @@ model revision 0f820d155f56c1eff931a0089e248431b2194181, whose exact model card
 declares CC0. The setup retains its own engine/dependency notices. This receiver
 does not change those terms or establish redistribution clearance.
 
+## Exact native acquisition requirement
+
+The read-only provenance audit is retained in
+[evidence/res02-omnivoice-reader-20261203/native-asset-provenance.json](evidence/res02-omnivoice-reader-20261203/native-asset-provenance.json).
+It inspected the source-linked Studio commits, the approved owner snapshot,
+available release metadata and the upstream source repository. The documented
+native Studio results are local evidence: commits
+72e6a5c066e3ed791d8d97134aefd65510379d12 and
+71a940707148872f419d45c23ad601c65d120db3 both contain the skip-CI marker, have no
+GitHub Actions runs, and publish no native toolkit. The current dedicated
+OmniVoice workflow qualifies source contracts. It does not acquire these DLLs.
+The upstream release list and Actions run list are empty; its exact source tree
+contains no workflow. No matching native bundle was located in the inspected
+AudioTacticalFPS releases or the 13 KX evidence releases. This bounded inspection
+does not claim that no copy exists elsewhere.
+
+The minimum missing native payload consists of these three regular files under
+the explicitly supplied toolkit root. Their required directory is
+`Інструменти/OmniVoiceVulkan/`; the expected SHA256 values are fixed above.
+
+| Relative path under toolkit | Required SHA256 |
+| --- | --- |
+| Інструменти/OmniVoiceVulkan/libomnivoice.dll | 2af9aac5a9047904ca2917724133917e75739dfcfdea5cb7d6a908f8b338abc9 |
+| Інструменти/OmniVoiceVulkan/libc++.dll | a0f7544c848fd671657423163220de50c2cd3ade55344a30846679759a795d0e |
+| Інструменти/OmniVoiceVulkan/libunwind.dll | 609c7eec28fb7e53c49b6d9affd5c0332c2997824a1eb8ba064dbaf2013140c4 |
+
+An admitted existing toolkit or a separately provided binary-only package must
+supply those exact bytes, the already pinned loader/catalog and exact public
+GGUFs. The toolkit's existing `.venv-host/Scripts/python.exe` must also pass the
+unchanged runtime checks. No saved voice, recording, transcript, private profile
+or local configuration is needed: this receiver generates its own reference.
+An archive URL, archive hash or inferred toolchain build is not invented in place
+of the missing source. A newly rebuilt DLL would be a separate runtime admission
+change and is outside this receiver.
+
 ## Reader behavior covered
 
 The fixed two-sentence Ukrainian book includes explicit stress marks and CRLF.
