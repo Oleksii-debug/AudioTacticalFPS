@@ -173,17 +173,36 @@ def verify_initial_synthesis(calls, voice):
 
 
 def check_plan(plan, script, voice, *, edited=False):
-    from carr_library.audio.models import Line
-    used = tuple(role for role in plan.roles if role.name in plan.synthesis_roles)
-    lines = tuple(event for scene in plan.scenes for event in scene.events if isinstance(event, Line))
-    require(plan.original_script == script and plan.input_kind == 'script'
-            and plan.output_format == 'wav' and plan.sample_rate == 24000
-            and plan.export_stems is True and plan.disk_budget_bytes == BUDGET,
+    """Independently verify the complete intentionally dry, two-line fixture."""
+    from carr_library.audio.models import Line, Pause, Role
+
+    require(script == script_for(voice, edited=edited)
+            and plan.original_script == script and plan.input_kind == 'script'
+            and plan.title == TITLE and plan.output_format == 'wav'
+            and plan.sample_rate == 24000 and plan.export_stems is True
+            and plan.disk_budget_bytes == BUDGET,
             'The typed plan changed the authored scene or output settings.')
-    require(len(used) == 1 and used[0].name == 'Narrator' and used[0].voice == voice
-            and used[0].language == LANGUAGE and len(lines) == 2
-            and tuple(line.text for line in lines) == (FIRST, EDITED if edited else SECOND),
-            'The typed plan changed the selected voice, language or spoken text.')
+    require(plan.roles == (Role('Narrator', voice=voice, language=LANGUAGE,
+                                pan=0.0, rate=0, pitch=0, volume=1.0, effects=()),),
+            'The typed plan changed the selected voice, language or role controls.')
+    require(len(plan.scenes) == 1 and not plan.markers
+            and not plan.master_effects and plan.master_mix == 1.0,
+            'The typed plan changed the chapter count, markers or master processing.')
+    scene = plan.scenes[0]
+    require(scene.title == 'Бібліотека' and scene.music is None
+            and not scene.clips and scene.minimum_duration == 0.0,
+            'The typed plan changed the chapter, background, clips or minimum duration.')
+    require(tuple(type(event) for event in scene.events) == (Line, Pause, Line),
+            'The typed plan changed the event sequence.')
+    first, pause, second = scene.events
+    require(pause.seconds == 0.1,
+            'The typed plan changed the explicit pause duration.')
+    for line, expected in zip((first, second), (FIRST, EDITED if edited else SECOND), strict=True):
+        require(line.role == 'Narrator' and line.text == expected and not line.literal
+                and line.source_start is None and line.source_end is None
+                and line.selected_take is None and line.delivery is None
+                and line.language is None,
+                'The typed plan changed the spoken text, line role or delivery controls.')
 
 
 def open_typed_plan(service, reviewed, scope, script, voice, root, registry, ffmpeg, *,
