@@ -204,7 +204,7 @@ def test_observed_slot_disappears_before_native_probe(tmp_path, monkeypatch, wit
         return original_acquire(lock)
 
     monkeypatch.setattr(NativeLock, 'acquire', disappear)
-    with pytest.raises(ResourceStateError, match='disappeared during recovery'):
+    with pytest.raises(ResourceStateError) as error:
         if route == 'snapshot':
             owner.snapshot()
         else:
@@ -212,6 +212,7 @@ def test_observed_slot_disappears_before_native_probe(tmp_path, monkeypatch, wit
                 pytest.fail('A missing observed slot cannot authorize another operation.')
     assert removed, 'fault injection did not reach the native recovery probe'
     assert not os.path.lexists(path), 'recovery recreated a missing slot'
+    assert 'disappeared during recovery' in str(error.value)
     assert broker._slot_identity(detached) == original_identity
     if with_receipt:
         assert receipt.read_bytes() == before
