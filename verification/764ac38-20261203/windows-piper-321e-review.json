@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "kind": "read-only Windows Piper route review",
+  "reviewed_candidate": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "reviewed_tree": "fab8f6de108a486cbcf605a5114daa3b135181da",
+  "observed_at_utc": "2026-12-03T05:34:00Z",
+  "unchanged_files": [
+    {
+      "path": "carr-library/scripts/prepare_piper_studio_runtime.py",
+      "blob": "e7a5da286fb1e5ba07b8cf6472544b4ddf193db3"
+    },
+    {
+      "path": "carr-library/scripts/qualify_piper_studio.py",
+      "blob": "0eb8870fec4163b0a4e50228afb8fe3e1822d427"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6"
+    },
+    {
+      "path": ".github/workflows/res04-studio-source.yml",
+      "blob": "030ab1dc92783eb6b20657043d964595649afc2f"
+    }
+  ],
+  "comparison_source": "321e686e6071ca73c017a0ea73fde20dce522b6b",
+  "previous_actual_windows": {
+    "run_id": 47004604734,
+    "job_id": 143906198586,
+    "conclusion": "success",
+    "head_sha": "321e686e6071ca73c017a0ea73fde20dce522b6b",
+    "raw_job_log_blob": "cab8654cc85db96dff7e6e2ba117433105dd3be2",
+    "directly_observed_phases": [
+      "2026-12-03T01:08:20.1202853Z register_and_discover: PASS\r",
+      "2026-12-03T01:08:20.6606363Z unsupported_mixed_text_rejected: PASS\r",
+      "2026-12-03T01:08:20.7328489Z save_and_reopen_exact_scene: PASS\r",
+      "2026-12-03T01:08:39.2151035Z real_three_speaker_bilingual_render: PASS\r",
+      "2026-12-03T01:08:42.5521429Z completed_render_reuse: PASS\r",
+      "2026-12-03T01:08:56.0193080Z selective_real_speech_rerender: PASS\r",
+      "2026-12-03T01:09:01.7647379Z backup_restore_and_cache_reuse: PASS\r"
+    ],
+    "scope": "Earlier exact-source Windows run, not a 374 or installed-product result. Artifact frame counts quoted by PR were not independently downloaded in this read-only review."
+  },
+  "windows_asset": {
+    "name": "piper_windows_amd64.zip",
+    "bytes": 22477236,
+    "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+    "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
+    "same_approved_model_sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+    "dependency_mode": "Standalone executable; no Piper Python package required.",
+    "current_local_windows_asset_availability": "NOT_INSPECTED: executor unavailable; Linux-approved assets remain separately recorded."
+  },
+  "ffmpeg": {
+    "version": "9.1",
+    "required_flite": true,
+    "ffprobe_included": true,
+    "ffprobe_bytes": 230862848,
+    "ffprobe_sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+  },
+  "current_gap": {
+    "asset_pin_missing": false,
+    "main_workflow_invokes_preparer_or_qualifier": false,
+    "dedicated_workflow_trigger_matches_root": false,
+    "dedicated_push_branch": "resonance/res04-product-*",
+    "dedicated_pr_base": "resonance/res15-topic-projection-36f7022",
+    "main_firewall_additions_needed_for_this_route": [
+      "prepared private piper.exe",
+      "selected FFmpeg sibling ffprobe.exe"
+    ],
+    "execution": "Prepare exact assets before the existing offline boundary; use exact installed app interpreter only with existing wheel/source verification and native-runtime activation. Retain a new output and source/module identity checks.",
+    "kernel_offline": "Linux-only flag must be omitted on Windows; enabled verified exact-program outbound firewall rules are a separate Windows observation."
+  },
+  "limits": [
+    "No downloads or code/workflow/ref modifications performed.",
+    "Current Windows Piper execution and installed Piper qualification remain NOT_RUN.",
+    "Unchanged harness intentionally records no installed-application claim; an outer installed-origin/wheel verification is required for that separate scope."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "resonance-studio-native-caption-review/1",
+  "source_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "path": "carr-library/src/carr_library/ui/audio_studio.py",
+  "base_blob": "d25931cb4536c98783d90a32d82e1317c807b44c",
+  "candidate_blob": "3a2c7959f3b4957117805f830df706460d00c3fd",
+  "inserted_lines": 4,
+  "removed_lines": 0,
+  "inverse_exact": true,
+  "remote_readback_exact": true,
+  "changed_controls": [
+    "differences",
+    "plan_text"
+  ],
+  "changes": "Add only each existing translated caption as an adjacent nonfocusable StaticText before its corresponding native TextCtrl.",
+  "preserved": "Every original line remains unchanged, including both multiline/read-only styles, SetName text, callbacks, sizing, focusable control creation order and initial focus.",
+  "translations_blob": "092ebabb394bd162a6c96ff03c59b109ed7cb53d",
+  "native_label_source_proof": "b7180774fc7ef38b66881723854f748c7e53113a",
+  "independent_review": "/root/release_state: no concrete source blocker; confirms exact four inserted lines and existing UK/EN keys.",
+  "existing_relevant_checks": [
+    "tests/ui/test_studio_control_language.py",
+    "tests/ui/test_audio_studio.py",
+    "scripts/windows_audio_smoke.py"
+  ],
+  "native_evidence_gap": "Existing wx GetName assertions do not establish the two MSAA names. Actual NVDA Studio observation remains required.",
+  "compile": "NOT_RUN",
+  "native_nvda": "NOT_RUN"
+}

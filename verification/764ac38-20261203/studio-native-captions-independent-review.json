@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "scope": "Independent source review of two Audio Studio native label additions",
+  "source_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "path": "carr-library/src/carr_library/ui/audio_studio.py",
+  "base_blob": "d25931cb4536c98783d90a32d82e1317c807b44c",
+  "candidate_blob": "3a2c7959f3b4957117805f830df706460d00c3fd",
+  "labels_blob": "092ebabb394bd162a6c96ff03c59b109ed7cb53d",
+  "result": "NO_CONCRETE_SOURCE_BLOCKER_FOUND",
+  "exact_delta": [
+    {
+      "baseLine": 878,
+      "candidateLine": 878,
+      "removed": [],
+      "added": [
+        "        prep_layout.Add(wx.StaticText(preparation_page, label=_studio_text(self,",
+        "            'Reading-copy changes; original source remains unchanged')), 0, wx.ALL, 5)"
+      ],
+      "contextBefore": [
+        "                               ('Undo preparation edit', self.undo), ('Redo preparation edit', self.redo),",
+        "                               ('Read immutable original', self.show_original), ('Export reading copy', self.export_copy)):",
+        "            self._button(preparation_page, prep_buttons, label, handler)",
+        "        prep_layout.Add(prep_buttons, 0, wx.EXPAND | wx.ALL, 5)"
+      ],
+      "contextAfter": [
+        "        self.differences = wx.TextCtrl(preparation_page, style=wx.TE_MULTILINE | wx.TE_READONLY)",
+        "        self.differences.SetName(_studio_text(self, 'Reading-copy changes; original source remains unchanged'))",
+        "        prep_layout.Add(self.differences, 1, wx.EXPAND | wx.ALL, 5)",
+        "        preparation_page.SetSizer(prep_layout)"
+      ]
+    },
+    {
+      "baseLine": 893,
+      "candidateLine": 895,
+      "removed": [],
+      "added": [
+        "        prod_layout.Add(wx.StaticText(production_page, label=_studio_text(self,",
+        "            'Production plan; exact roles, directions and local output')), 0, wx.ALL, 5)"
+      ],
+      "contextBefore": [
+        "        prod_layout.Add(output_row, 0, wx.ALL, 5)",
+        "        self.runtime = wx.StaticText(production_page, label=_runtime_description(controller.ffmpeg))",
+        "        self.runtime.SetName(_studio_text(self, 'Local FFmpeg runtime path'))",
+        "        prod_layout.Add(self.runtime, 0, wx.ALL, 5)"
+      ],
+      "contextAfter": [
+        "        self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)",
+        "        self.plan_text.SetName(_studio_text(self, 'Production plan; exact roles, directions and local output'))",
+        "        prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)",
+        "        production_buttons = wx.WrapSizer(wx.HORIZONTAL)"
+      ]
+    }
+  ],
+  "findings": [
+    "Exactly four added source lines; all original lines remain in their original order.",
+    "Each translated StaticText is created immediately before its corresponding native TextCtrl under the same page parent.",
+    "Both label keys already exist in the current Ukrainian dictionary and match the existing SetName keys exactly.",
+    "Existing multiline/read-only styles, focusable control creation order, callbacks and sizer use are unchanged.",
+    "The change supplies native static-label adjacency for the previously unlabeled reading-copy field and prevents the plan field inheriting the FFmpeg runtime caption."
+  ],
+  "observer_reuse": {
+    "observer_blob": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+    "research_harness_blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+    "current_studio_coverage": "NOT_PRESENT",
+    "supported_existing_mechanisms": [
+      "owned application process filter",
+      "native focus name/role/window handle",
+      "actual generated speech",
+      "bounded native keyboard and foreground checks"
+    ],
+    "possible_narrow_extension": "Append one real Studio-open/native navigation phase to the existing sequence and require the two translated announcements in the existing publisher admission.",
+    "implemented": false
+  },
+  "boundaries": {
+    "python_compile": "NOT_RUN",
+    "focused_tests": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "nvda_generated_speech": "NOT_RUN"
+  }
+}

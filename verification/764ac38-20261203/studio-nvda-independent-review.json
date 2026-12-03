@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "base_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+  "base_blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+  "candidate_blob": "dab76233f452588f2724d0a5c087c9416fb2be0e",
+  "studio_candidate_blob": "3a2c7959f3b4957117805f830df706460d00c3fd",
+  "labels_blob": "092ebabb394bd162a6c96ff03c59b109ed7cb53d",
+  "io_parser_blob": "b9194239baba22968aaaa1727cb6c6064573af52",
+  "event_observer_blob": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+  "inverse_restores_base": true,
+  "inverseChecks": [
+    {
+      "candidateLine": 475,
+      "hits": 1
+    },
+    {
+      "candidateLine": 269,
+      "hits": 1
+    },
+    {
+      "candidateLine": 166,
+      "hits": 1
+    },
+    {
+      "candidateLine": 154,
+      "hits": 1
+    },
+    {
+      "candidateLine": 148,
+      "hits": 1
+    },
+    {
+      "candidateLine": 22,
+      "hits": 1
+    }
+  ],
+  "original_speech_calls": 12,
+  "original_speech_call_lines_preserved": true,
+  "findings": [
+    "The six reversible changes add128 lines and replace only the explicit module-origin tuple to include audio_studio and studio_labels.",
+    "The existing research sequence and all12 speech calls remain intact; no new SetFocus or direct production action invocation is introduced.",
+    "The real Ctrl+Alt+A action constructs an ordinary AudioStudioDialog; the named notebook, plan, differences, status and Reload local voices controls exist under current source.",
+    "Both newly labelled fields and the existing status field remain multiline/read-only native text controls; F6 uses the current production page-selection accelerator.",
+    "The actual local discovery wait uses the existing control-enabled state before native focus navigation; no synthesis, model preparation or acquisition is requested.",
+    "Native Tab is bounded by32 controls, a seen-handle cycle guard, visible/enabled target admission, foreground ownership and existing per-wait/global deadlines.",
+    "Insert+Tab releases Insert in finally; the existing IO12 log parser requires a fresh real NVDA input marker before accepting speech.",
+    "Each observation binds actual wx/native focus HWND and application PID, exact translated name, owned NVDA PID/synth and fresh generated-event/log ranges.",
+    "Normal Escape must return to the unchanged note, workspace/topic and original source bytes; existing process and modal cleanup remain in place."
+  ],
+  "required_integration": [
+    "Seal the added IO observer helper alongside the existing harness/plugin.",
+    "Require the two added installed module origins.",
+    "Require and independently rederive all three plan/differences/status observations from retained IO log and generated events."
+  ],
+  "conclusion": "NO_CONCRETE_SOURCE_API_BLOCKER_FOUND",
+  "boundaries": {
+    "python_compile": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "actual_studio_keyboard": "NOT_RUN",
+    "actual_nvda_generated_speech": "NOT_RUN",
+    "source_or_refs_changed": false
+  }
+}

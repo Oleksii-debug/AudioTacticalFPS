@@ -1,0 +1,55 @@
+{
+  "schema": "resonance-studio-nvda-workflow-transform/1",
+  "base_workflow_blob": "612b6615fb870c1f43173f0bc8bb4db0a037fc44",
+  "helper_path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+  "helper_base_blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+  "helper_candidate_blob": "dab76233f452588f2724d0a5c087c9416fb2be0e",
+  "production_caption_blob": "3a2c7959f3b4957117805f830df706460d00c3fd",
+  "transformations": [
+    {
+      "label": "Bind reused IO observer before and after native execution",
+      "before": "              inputs.append(script.with_name('nvda_capture_plugin.py'))\n",
+      "after": "              inputs.append(script.with_name('nvda_capture_plugin.py'))\n              inputs.append(project / 'scripts/windows_installed_nvda_smoke.py')\n"
+    },
+    {
+      "label": "Require exact installed Studio and translation module origins",
+      "before": "                          'carr_library.ui.federated_search': project / 'src/carr_library/ui/federated_search.py'}\n",
+      "after": "                          'carr_library.ui.federated_search': project / 'src/carr_library/ui/federated_search.py',\n                          'carr_library.ui.audio_studio': project / 'src/carr_library/ui/audio_studio.py',\n                          'carr_library.ui.studio_labels': project / 'src/carr_library/ui/studio_labels.py'}\n"
+    },
+    {
+      "label": "Add exact IO observer to delivery helper inventory",
+      "before": "                      expected_helpers.add('tests/ui/nvda_capture_plugin.py')\n",
+      "after": "                      expected_helpers.add('tests/ui/nvda_capture_plugin.py')\n                      expected_helpers.add('scripts/windows_installed_nvda_smoke.py')\n"
+    },
+    {
+      "label": "Bind report IO observer bytes to exact observed helper",
+      "before": "                              binding['helper_sha256']['tests/ui/nvda_capture_plugin.py'],\n",
+      "after": "                              binding['helper_sha256']['tests/ui/nvda_capture_plugin.py'] and\n                              report.get('io_observer_sha256') == binding['helper_sha256']['scripts/windows_installed_nvda_smoke.py'],\n"
+    },
+    {
+      "label": "Independently rederive every Studio observation from retained IO and native-focus events",
+      "before": "                      paths.extend(path for path in report_path.parent.rglob('*')\n",
+      "after": "                      # Admit the three real Studio fields separately; preserve all research announcements.\n                      import runpy\n                      studio_required = {\n                          'plan': ('Production plan; exact roles, directions and local output'\n                                   if language == 'en' else 'План виробництва; точні ролі, вказівки й локальний результат'),\n                          'differences': ('Reading-copy changes; original source remains unchanged'\n                                          if language == 'en' else 'Зміни копії для читання; оригінальне джерело незмінне'),\n                          'status': ('Audio Studio status and render progress'\n                                     if language == 'en' else 'Стан аудіостудії та перебіг рендерингу')}\n                      studio_navigation = {'plan': 'F6 + Tab', 'differences': 'Ctrl+Shift+Tab + Tab', 'status': 'Tab'}\n                      studio = report.get('studio_observations', [])\n                      require([item.get('control') for item in studio] == list(studio_required) and\n                              'Studio keyboard observation preserves the original unsaved note and source' in report.get('checks', []),\n                              'Both locales must complete all Studio fields and return to the unchanged research note.')\n                      io_observer = runpy.run_path(str(project / 'scripts/windows_installed_nvda_smoke.py'))\n                      io_raw = io_observer['read_log'](report_path.parent / 'nvda.log')\n                      previous_log_end, previous_sequence = 0, 0\n                      for observed in studio:\n                          key = observed['control']\n                          caption = studio_required[key]\n                          start, end = observed.get('log_start'), observed.get('log_end')\n                          require(type(start) is int and type(end) is int and\n                                  previous_log_end <= start < end <= len(io_raw),\n                                  'Studio NVDA IO-log ranges must be fresh, ordered and retained.')\n                          actual_speech = io_observer['captured_speech'](io_raw[start:end])\n                          require(observed.get('ui_language') == language and\n                                  observed.get('expected_name') == caption and\n                                  observed.get('navigation') == studio_navigation[key] and\n                                  observed.get('query') == 'NVDA+Tab' and\n                                  observed.get('native_focus') == observed.get('foreground_owner') == 'PASS' and\n                                  observed.get('app_pid') == binding['application_pid'] and\n                                  type(observed.get('hwnd')) is int and observed['hwnd'] > 0 and\n                                  type(observed.get('dialog_hwnd')) is int and observed['dialog_hwnd'] > 0 and\n                                  observed['hwnd'] != observed['dialog_hwnd'] and\n                                  observed.get('speech') == actual_speech and\n                                  any(caption in text for text in actual_speech),\n                                  'A Studio name must follow actual NVDA+Tab on its native owned field.')\n                          numbers = observed.get('sequences', [])\n                          require(numbers and all(type(number) is int for number in numbers) and\n                                  numbers == sorted(set(numbers)) and numbers[0] > previous_sequence,\n                                  'Studio native observer sequences must be fresh and ordered.')\n                          rows = [by_sequence[number] for number in numbers]\n                          require(all(row.get('kind') == 'generated_speech' and\n                                      row.get('synth') == 'silence' and\n                                      row.get('focus', {}).get('process_id') == binding['application_pid'] and\n                                      row.get('focus', {}).get('window_handle') == observed['hwnd'] and\n                                      row.get('focus', {}).get('name') == caption for row in rows) and\n                                  observed.get('actual_text') == [row['text'] for row in rows] and\n                                  any(caption in row['text'] for row in rows),\n                                  'The same Studio announcement must match the owned NVDA native focus object.')\n                          previous_log_end, previous_sequence = end, numbers[-1]\n                      paths.extend(path for path in report_path.parent.rglob('*')\n"
+    },
+    {
+      "label": "Retain actual Studio scope alongside existing research scope",
+      "before": "                          scope='native Search Center, selection, original context, verified copy and unsaved-note return',\n",
+      "after": "                          scope='native Search Center, selection, original context, verified copy, unsaved-note return and Studio plan, differences and status',\n"
+    },
+    {
+      "label": "Seal all three Studio observations without replacing any research announcement",
+      "before": "                          speech_assertions=assertions,\n",
+      "after": "                          speech_assertions=assertions, studio_observations=studio,\n"
+    }
+  ],
+  "inverse_exact": true,
+  "existing_research_speech_assertions_unchanged": 12,
+  "new_studio_observation_order": [
+    "plan",
+    "differences",
+    "status"
+  ],
+  "compile": "NOT_RUN",
+  "powershell_execution": "NOT_RUN",
+  "native_execution": "NOT_RUN"
+}
