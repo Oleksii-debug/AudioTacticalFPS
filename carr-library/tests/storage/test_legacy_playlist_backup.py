@@ -13,6 +13,7 @@ from carr_library.audio.legacy_playlist_state import (
 from carr_library.backup_historical import (
     DIRECTORY, validate_manifest, validate_state_tree, _validate_queue)
 from carr_library.library_backup import create_backup, verify_backup, restore_backup
+from .test_legacy_state_portability import historical_catalog_v5, assert_v5_snapshot
 
 
 def _raw(value):
@@ -33,9 +34,11 @@ def _seal(folder, value):
 
 
 def _archive(tmp_path, *, width=2):
-    app = LibraryApp(tmp_path / 'source library')
-    folder = tmp_path / 'legacy backup'
-    create_backup(app, folder)
+    with historical_catalog_v5():
+        app = LibraryApp(tmp_path / 'source library')
+        folder = tmp_path / 'legacy backup'
+        create_backup(app, folder)
+    assert_v5_snapshot(app, folder)
     metadata = json.loads((folder / 'manifest.json').read_bytes())
     assert metadata['version'] == 2
     selected = tmp_path / 'source.wav'

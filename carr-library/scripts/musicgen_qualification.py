@@ -16,6 +16,7 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import resource
@@ -440,6 +441,28 @@ def make_manifest(args):
           "actual_musicgen_inference": "NOT_RUN"})
 
 
+def measure_generated_pcm(path, *, ffmpeg, expected_sha):
+    """Use the production measurements on the sealed two-second qualification WAV."""
+    from carr_library.audio.ffmpeg import measure_loudness, measure_peak
+    if digest(path) != expected_sha:
+        raise ValueError("The generated PCM does not match the published provenance.")
+    peak = measure_peak(path)
+    if (peak["frames"], peak["sample_rate"], peak["channels"]) != (96000, 48000, 1):
+        raise ValueError("The measured PCM geometry differs from the qualification contract.")
+    if not 0 < peak["peak"] < 1 or peak["clipped"]:
+        raise ValueError("The qualification audio is silent or sample-clipped.")
+    loudness = measure_loudness(path, ffmpeg=ffmpeg)
+    if digest(path) != expected_sha:
+        raise ValueError("The generated PCM changed during measurement.")
+    for key in ("integrated_lufs", "true_peak_dbfs", "loudness_range_lu"):
+        value = loudness[key]
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError("The qualification loudness measurement is not finite: " + key)
+    if loudness["true_peak_dbfs"] >= 0:
+        raise ValueError("The qualification audio exceeds the true-peak ceiling.")
+    return {"peak_pcm16": round(peak["peak"] * 32768), **loudness}
+
+
 def render(args):
     model_manifest, music = source_modules(args)
     if args.output is None or args.output.is_relative_to(args.root):
@@ -483,11 +506,19 @@ def render(args):
             result["provenance"]["engine"] != "musicgen" or result["midi"] is not None):
         raise ValueError("The adapter did not return genuine nonzero neural output provenance.")
     inventory = manifest.verify(require_complete=True)
-    source_paths = ("audio/music.py", "audio/model_manifest.py", "audio/engines.py")
+    render_elapsed = time.monotonic() - started
+    child_peak_rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    measurement_started = time.monotonic()
+    measurement = measure_generated_pcm(result["path"], ffmpeg=ffmpeg,
+                                        expected_sha=result["provenance"]["sha256"])
+    if measurement["peak_pcm16"] != peak:
+        raise ValueError("The two independent sample-peak measurements disagree.")
+    source_paths = ("audio/music.py", "audio/model_manifest.py", "audio/engines.py", "audio/ffmpeg.py")
     emit({"status": "PASS", "actual_musicgen_inference": "PASS", "duration_seconds": 2,
-          "frames": 96000, "sample_rate": 48000, "peak_pcm16": peak,
-          "audio_sha256": digest(result["path"]), "elapsed_seconds": round(time.monotonic() - started, 3),
-          "child_peak_rss_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+          "frames": 96000, "sample_rate": 48000, **measurement,
+          "audio_sha256": digest(result["path"]), "elapsed_seconds": round(render_elapsed, 3),
+          "measurement_elapsed_seconds": round(time.monotonic() - measurement_started, 3),
+          "child_peak_rss_kib": child_peak_rss,
           "device": "cpu", "cpu_count": os.cpu_count(), "inventory": inventory,
           "code_sha256": {p: digest(args.source_root / "src" / "carr_library" / p) for p in source_paths},
           "source_revision": AUDIOCRAFT_REVISION, "model_revision": MODEL_REVISION,
