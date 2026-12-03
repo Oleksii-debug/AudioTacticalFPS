@@ -1,6 +1,8 @@
 """Seal and exercise the exact private V4.3 worker on an explicitly Linux runtime.
 
 No source/model substitution and no Windows qualification is performed here.
+Runtime/preparer pins remain frozen. Each run binds the actual installed wheel
+to its explicitly selected clean application-source checkout independently.
 Keep all arguments, generated manifests and evidence outside public Git.
 """
 from __future__ import annotations
@@ -14,16 +16,15 @@ from carr_library.audio.jobs import verified_reader, regular_file, file_identity
 from carr_library.audio.model_manifest import LocalModelManifest, _complete_inventory, _digest_snapshot, local_path
 from carr_library.transcription_quality import review_recognized_words
 
-spec = importlib.util.spec_from_file_location(
-    "private_linux_runtime_preparation", Path(__file__).with_name("prepare_private_linux_runtime.py"))
-helper = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(helper)
 SOURCE = "da31db140372d516362a42b0d638c6a2b9514fd3"
 ORIGINAL_SIZE = 37974
 ORIGINAL_SHA = "1df2a1694b35bdf69dab614f91f1e8dea99716dfb039182ef5b83ca5ccb46ec9"
 PREPARED_SHA = "992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08"
 PROTOCOL = "supplied-whisper-v43-hardened-1"
 BRIDGE = "carr-library/scripts/supplied_asr_v43_bridge.py"
+PREPARATION_SHA256 = "6078d9ec1d176e4f9e2abdc834940e5e1edccb585fc605fa0845ace4ede642df"
+SOURCE_WHEEL = "carr-library/packaging/source_wheel.py"
+SOURCE_WHEEL_SHA256 = "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
 
 def snapshot(path, maximum):
     path = local_path(path)
@@ -35,6 +36,20 @@ def snapshot(path, maximum):
     if len(raw) != before.st_size or len(raw) > maximum:
         raise ValueError("Private input changed or exceeded its allowance.")
     return raw
+
+def reviewed_module(name, path, expected):
+    """Execute only the same bounded helper bytes whose identity was reviewed."""
+    path = local_path(path)
+    raw = snapshot(path, 256 * 1024)
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("A qualification helper differs from its reviewed source identity.")
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    exec(compile(raw, str(path), "exec"), module.__dict__)
+    return module
+
+helper = reviewed_module("private_linux_runtime_preparation",
+    Path(__file__).with_name("prepare_private_linux_runtime.py"), PREPARATION_SHA256)
 
 def write_bytes(path, raw):
     with path.open("xb") as stream:
@@ -81,12 +96,49 @@ def current_size(root):
                 raise ValueError("The actual private workspace exceeds its1.4GB allowance.")
     return total
 
-def installed_application(wheel, expected):
+def source_git(repository, *arguments):
+    executable = shutil.which("git")
+    if not executable:
+        raise ValueError("The existing Git executable is required.")
+    result = helper.run_process(
+        [str(Path(executable).resolve(strict=True)), "--no-replace-objects",
+         "-C", str(repository), *arguments],
+        env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL=""),
+        owned_tree=True, budget=helper.AudioBudget(timeout=30, max_log_bytes=2 * 1024**2))
+    return result.stdout
+
+def require_application_checkout(repository, source_commit):
+    if not re.fullmatch("[0-9a-f]{40}", source_commit):
+        raise ValueError("Supply the exact full application source commit.")
+    root = source_git(repository, "rev-parse", "--show-toplevel").decode("utf-8").strip()
+    head = source_git(repository, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    if (local_path(root) != repository or head != source_commit
+            or source_git(repository, "status", "--porcelain=v1", "--untracked-files=all")):
+        raise ValueError("Use a clean checkout at the selected exact application source commit.")
+
+def application_source_proof(wheel, expected, repository, source_commit):
+    repository = local_path(repository)
+    require_application_checkout(repository, source_commit)
+    frozen = helper.git_bytes(repository, SOURCE_WHEEL)
+    selected = source_git(repository, "show", source_commit + ":" + SOURCE_WHEEL)
+    if (hashlib.sha256(frozen).hexdigest() != SOURCE_WHEEL_SHA256 or selected != frozen):
+        raise ValueError("The selected candidate changes the reviewed source-wheel verifier.")
+    verifier = reviewed_module("private_linux_application_source_wheel",
+                               repository / SOURCE_WHEEL, SOURCE_WHEEL_SHA256)
+    proof = verifier.verify_application_wheel(wheel, repository, source_commit)
+    if (proof["source_commit"] != source_commit or proof["wheel_sha256"] != expected
+            or not re.fullmatch("[0-9a-f]{40}", proof["source_tree"])):
+        raise ValueError("The final application wheel is not bound to the selected source.")
+    require_application_checkout(repository, source_commit)
+    return proof
+
+def installed_application(wheel, expected, repository, source_commit):
     if not re.fullmatch("[0-9a-f]{64}", expected):
         raise ValueError("Supply the independently recorded final application wheel SHA256.")
     raw = snapshot(wheel, 64 * 1024**2)
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError("The application wheel differs from its selected final identity.")
+    source_proof = application_source_proof(wheel, expected, repository, source_commit)
     package = Path(carr_library.__file__).resolve(strict=True).parent
     if not package.is_relative_to(Path(sys.prefix).resolve(strict=True)) or "site-packages" not in package.parts:
         raise ValueError("The harness must use the actual installed final application.")
@@ -123,7 +175,9 @@ def installed_application(wheel, expected):
             actual.add((Path(directory) / name).relative_to(package).as_posix())
     if actual != set(records):
         raise ValueError("Installed application package has additional or missing members.")
-    return dict(wheel_sha256=expected, package_root=str(package), files=len(records),
+    return dict(source_commit=source_proof["source_commit"], source_tree=source_proof["source_tree"],
+                source_wheel_proof=source_proof, source_wheel_verifier_sha256=SOURCE_WHEEL_SHA256,
+                wheel_sha256=expected, package_root=str(package), files=len(records),
                 package_inventory_sha256=hashlib.sha256(
                     json.dumps(records, sort_keys=True, separators=(",",":")).encode()).hexdigest())
 
@@ -199,7 +253,9 @@ class BoundedText(io.StringIO):
 def run(args):
     work, companion = work_paths(args.work)
     pins = constants(args.repo)
-    app = installed_application(args.application_wheel, args.application_sha256)
+    app = installed_application(args.application_wheel, args.application_sha256,
+                                args.repo, args.application_source_commit)
+    app["frozen_boundary_source_commit"] = SOURCE
     app["source_bound_files"] = []
     for relative in ("transcription_cli.py","transcription_service.py","transcription_receipt.py",
                      "audio/model_manifest.py","audio/capture_process.py"):
@@ -252,7 +308,8 @@ def run(args):
         if code != expected:
             raise RuntimeError("The actual installed CLI returned an unexpected result: " + arguments[0])
         return json.loads(output.getvalue()) if output.getvalue().strip() else None, errors.getvalue()
-    report = dict(status="RUNNING", source_commit=SOURCE, application=app,
+    report = dict(status="RUNNING", application_source_commit=app["source_commit"],
+        application_source_tree=app["source_tree"], runtime_source_commit=SOURCE, application=app,
         platform=sys.platform, manifest_sha256=manifest.manifest_sha256,
         original_worker_sha256=ORIGINAL_SHA, prepared_worker_sha256=PREPARED_SHA,
         selected_model=pins["MODEL_REPOSITORY"], selected_revision=pins["MODEL_REVISION"],
@@ -354,7 +411,7 @@ def run(args):
         helper.write_json(evidence / "qualification.json", report)
         raise
     helper.write_json(evidence / "qualification.json", report)
-    print(json.dumps({key:report[key] for key in ("status","scope","source_commit","manifest_sha256",
+    print(json.dumps({key:report[key] for key in ("status","scope","application_source_commit","application_source_tree","runtime_source_commit","manifest_sha256",
         "completion_sha256","supplied_worker_execution","windows_execution","elapsed_seconds")},indent=2))
 
 def main():
@@ -371,6 +428,7 @@ def main():
         else:
             command.add_argument("--application-wheel",type=Path,required=True)
             command.add_argument("--application-sha256",required=True)
+            command.add_argument("--application-source-commit",required=True)
             command.add_argument("--runtime-sha256",required=True)
     args = parser.parse_args()
     return seal(args) if args.command == "seal" else run(args)
