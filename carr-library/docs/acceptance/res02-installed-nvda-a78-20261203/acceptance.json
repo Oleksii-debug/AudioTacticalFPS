@@ -1,0 +1,116 @@
+{
+  "schema": "resonance-acceptance-index/1",
+  "source_commit": "a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7",
+  "source_tree": "01de4eee91ee45b61a3ccdebb9dc5a9507fef14a",
+  "workflow_run": 47038165796,
+  "workflow_job": 144019518582,
+  "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47038165796",
+  "workflow_status": "FAIL",
+  "nvda_status": "FAIL",
+  "ui_language": "en",
+  "completed_checks": [
+    {
+      "name": "NVDA observes the initial search field",
+      "result": "PASS"
+    },
+    {
+      "name": "Tab reaches advanced-query button",
+      "result": "PASS"
+    },
+    {
+      "name": "Shift+Tab returns to the search edit",
+      "result": "PASS"
+    },
+    {
+      "name": "F1 opens the main keyboard guide",
+      "result": "PASS"
+    },
+    {
+      "name": "Escape closes the main guide",
+      "result": "PASS"
+    },
+    {
+      "name": "Ctrl+R opens the real book chooser",
+      "result": "PASS"
+    },
+    {
+      "name": "Enter opens the selected source reader",
+      "result": "PASS"
+    },
+    {
+      "name": "Ctrl+G opens reading position",
+      "result": "PASS"
+    }
+  ],
+  "failed_action": "First write_text('0') in Invalid reading position remains accessible",
+  "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 335, in tick\n    current = next(scenarios)\n              ^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 227, in scenario\n    yield do(\"Invalid reading position remains accessible\",\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 196, in do\n    action()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 228, in <lambda>\n    lambda: (keys(\"CTRL\", \"A\"), write_text(\"0\"), keys(\"ENTER\")),\n                                ^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 187, in write_text\n    if not value.isascii() or not simulator.Text(value):\n                                  ^^^^^^^^^^^^^^^^^^^^^\nTypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'\n",
+  "installed_module_record_and_source": "PASS",
+  "fixture": {
+    "workspace": "8f2d64d43cef432f99e0a8e8c2cb637b",
+    "primary_edition": "nvda-acceptance-01",
+    "chooser_order": [
+      "nvda-acceptance-01",
+      "nvda-acceptance-02"
+    ],
+    "selected_catalog_edition": null
+  },
+  "not_run": [
+    "Remaining English reader and Search Center steps",
+    "Ukrainian iteration in this run",
+    "Manual NVDA listening, physical keyboard/audio and Braille"
+  ],
+  "raw_artifact_members": {
+    "status": "PENDING_ARCHIVE",
+    "reason": "Executor disconnected before reading the three original NVDA members. They are retained in the root agent's SHA-verified original ZIP; no member bytes have been reconstructed from stdout.",
+    "members": [
+      "installed-nvda-en/result.json",
+      "installed-nvda-en/nvda-observations.jsonl",
+      "installed-nvda-en/nvda.log"
+    ]
+  },
+  "original_artifact": {
+    "id": 15694057859,
+    "name": "res14-owner-local-package-evidence-a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7",
+    "size_in_bytes": 3250310,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15694057859",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15694057859/zip",
+    "expired": false,
+    "created_at": "2026-12-03T07:09:04Z",
+    "expires_at": "2026-12-10T07:09:03Z",
+    "updated_at": "2026-12-03T07:09:04Z",
+    "digest": "sha256:ad35d3a39d4a3da072d70eb2534bc1159ff5de968c48636a0987c8370ba94396",
+    "workflow_run": {
+      "id": 47038165796,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res14-owner-local-search-labels-20261203",
+      "head_sha": "a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7"
+    }
+  },
+  "reviewed_followup": {
+    "commit": "ddc791a4ab570c35ef10052428a0cd8567b7ba97",
+    "change": "Pass explicitly guarded ASCII bytes to wx.UIActionSimulator.Text; all other probe bytes and all production modules are unchanged.",
+    "corrected_native_execution": "NOT_RUN",
+    "owner_workflow_run": 47056221092
+  },
+  "files": [
+    {
+      "name": "owner-job.log",
+      "kind": "Exact original decoded GitHub job-log tool content",
+      "bytes": 597965,
+      "git_blob": "31406cebfec41d27d48e1482b0a7b249f35408a4"
+    },
+    {
+      "name": "workflow-run.json",
+      "kind": "Exact fetched GitHub workflow-run JSON text",
+      "bytes": 14180,
+      "git_blob": "0a0ea45abcd862748e70402762b4bbd20c37241e"
+    },
+    {
+      "name": "artifact-metadata.json",
+      "kind": "Observed GitHub artifact metadata, serialized without changing values",
+      "bytes": 945,
+      "git_blob": "e7bfd770ee403a8f92f08da306a11c12e1403989"
+    }
+  ]
+}
