@@ -221,6 +221,29 @@ def _parser():
     export_edit = commands.add_parser('export-edit', help='Export an explicitly selected reading project as UTF-8')
     export_edit.add_argument('project_id')
     export_edit.add_argument('--output', type=Path, required=True)
+    subtitle_project = commands.add_parser('subtitle-project', help='Create an editable timed copy of a verified JSON output')
+    subtitle_project.add_argument('job_id')
+    subtitle_project.add_argument('--source-output', required=True)
+    subtitle_project.add_argument('--output', type=Path, required=True)
+    for name in ('subtitle-show', 'subtitle-update', 'subtitle-speakers', 'subtitle-export'):
+        command = commands.add_parser(name, help='Work with a saved timed subtitle project without an engine')
+        command.add_argument('--project', type=Path, required=True)
+        if name != 'subtitle-show':
+            command.add_argument('--output', type=Path, required=True,
+                                 help='New project file, or new directory for subtitle-export')
+        if name == 'subtitle-show':
+            command.add_argument('--query', help='Find text or a speaker label in the timed cues')
+        elif name == 'subtitle-update':
+            command.add_argument('--cue-id', required=True)
+            command.add_argument('--text-file', type=Path)
+            command.add_argument('--start', help='HH:MM:SS.mmm')
+            command.add_argument('--end', help='HH:MM:SS.mmm')
+            command.add_argument('--speaker', action='append')
+            command.add_argument('--clear-speakers', action='store_true')
+        elif name == 'subtitle-speakers':
+            command.add_argument('--observation', type=Path, required=True)
+        else:
+            command.add_argument('--format', dest='formats', action='append', choices=_FORMATS)
     return parser
 
 
@@ -242,6 +265,12 @@ def _validate_arguments(parser, args):
             parser.error(str(error))
     if getattr(args, 'formats', None) is not None and len(set(args.formats)) != len(args.formats):
         parser.error('Choose each output format once.')
+    if args.command == 'subtitle-update':
+        if args.speaker is not None and args.clear_speakers:
+            parser.error('Choose --speaker or --clear-speakers, not both.')
+        if not any((args.text_file is not None, args.start is not None, args.end is not None,
+                    args.speaker is not None, args.clear_speakers)):
+            parser.error('Choose at least one cue edit.')
 
 
 @installed_entrypoint()
@@ -332,6 +361,38 @@ def main(argv=None):
             elif args.command == 'export':
                 from .transcription_exports import export_results
                 result = export_results(service, job_id, args.output, formats=args.formats, cancelled=cancelled)
+            elif args.command.startswith('subtitle-'):
+                from . import transcription_subtitles as subtitles
+                if args.command == 'subtitle-project':
+                    project = subtitles.from_verified(service, job_id, args.source_output, cancelled=cancelled)
+                else:
+                    project, _ = subtitles.load_project(args.project, cancelled=cancelled)
+                if args.command == 'subtitle-show':
+                    if args.query is None:
+                        result = project
+                    else:
+                        result = dict(project_id=project['id'], matches=[row for row in project['cues']
+                            if args.query.casefold() in row['text'].casefold()
+                            or any(args.query.casefold() in label.casefold() for label in row['speakers'])])
+                elif args.command == 'subtitle-export':
+                    result = subtitles.export_project(project, args.output, private_root=root,
+                        formats=tuple(args.formats) if args.formats is not None else subtitles.FORMATS,
+                        cancelled=cancelled)
+                else:
+                    if args.command == 'subtitle-speakers':
+                        project = subtitles.import_speakers(project, args.observation, cancelled=cancelled)
+                    elif args.command == 'subtitle-update':
+                        index = next((i for i, row in enumerate(project['cues']) if row['id'] == args.cue_id), None)
+                        if index is None:
+                            raise ValueError('Choose an existing stable cue ID from subtitle-show.')
+                        cue = project['cues'][index]
+                        project = subtitles.revise_cue(project, index,
+                            text=cue['text'] if args.text_file is None else _edit_text(args.text_file, cancelled).replace('\r\n', '\n').replace('\r', '\n'),
+                            start_ms=cue['start_ms'] if args.start is None else subtitles.parse_timestamp(args.start),
+                            end_ms=cue['end_ms'] if args.end is None else subtitles.parse_timestamp(args.end),
+                            speakers=[] if args.clear_speakers else cue['speakers'] if args.speaker is None else args.speaker)
+                    result = subtitles.save_project(project, args.output, private_root=root, cancelled=cancelled)
+                    result.update(status='saved', project_id=project['id'], edited=True)
             else:
                 from .reader.narration import NarrationStore, protect_original_path
                 from .research.export_file import write_export

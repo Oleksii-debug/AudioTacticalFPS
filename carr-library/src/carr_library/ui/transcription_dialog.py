@@ -303,6 +303,8 @@ class TranscriptionDialog:
                 ('prepare', '&Prepare retained inputs'), ('start', '&Start prepared job'),
                 ('pause', 'Pa&use'), ('resume', 'R&esume'), ('stop', 'S&top'),
                 ('verify', 'Verify &outputs'), ('reading', 'Edit reading &copy'),
+                ('subtitles', 'Edit timed su&btitles...'),
+                ('subtitle_open', 'Open s&aved subtitle project...'),
                 ('export', 'E&xport verified outputs...'),
                 ('compare', 'Compare expected &words...'), ('close', 'C&lose')):
             button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=label)
@@ -320,7 +322,8 @@ class TranscriptionDialog:
             new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,
             prepare=self.prepare, start=self.start, pause=self.pause, resume=self.resume,
             stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading,
-            export=self.export, compare=self.compare_words, close=self.close)
+            export=self.export, compare=self.compare_words, subtitles=self.subtitles,
+            subtitle_open=self.open_subtitles, close=self.close)
         for name, handler in handlers.items():
             self.buttons[name].Bind(self.wx.EVT_BUTTON, handler)
         self.jobs_list.Bind(self.wx.EVT_LISTBOX, lambda event: self.controls())
@@ -352,7 +355,7 @@ class TranscriptionDialog:
         self.buttons['remove'].Enable(editable and self.source_list.GetSelection() >= 0)
         for name in ('manifest', 'profiles', 'engine_settings'):
             self.buttons[name].Enable(idle)
-        for name in ('new', 'refresh', 'historical'):
+        for name in ('new', 'refresh', 'historical', 'subtitle_open'):
             self.buttons[name].Enable(idle)
         self.jobs_list.Enable(idle)
         self.buttons['load'].Enable(idle and self.jobs_list.GetSelection() >= 0)
@@ -360,6 +363,10 @@ class TranscriptionDialog:
         self.buttons['start'].Enable(idle and self.current_job is not None and bool(self.manifest_path))
         self.buttons['verify'].Enable(idle and self.current_job is not None)
         self.buttons['reading'].Enable(idle and self.summary is not None and self.outputs.GetSelection() >= 0)
+        selected = self.outputs.GetSelection()
+        self.buttons['subtitles'].Enable(idle and self.summary is not None
+            and 0 <= selected < len(self.summary['outputs'])
+            and self.summary['outputs'][selected]['format'] == 'json')
         self.buttons['export'].Enable(idle and self.summary is not None and bool(self.summary['outputs']))
         self.buttons['compare'].Enable(idle and self._selected_text_for_comparison() is not None)
         running = self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set()
@@ -659,6 +666,48 @@ class TranscriptionDialog:
         self.session.submit('Opening a verified transcript as a reading copy',
             lambda: self.service.reading_copy(identity, relative, cancelled=self.session.stopped),
             open_copy, kind='reading')
+
+    def open_subtitles(self, event=None):
+        if self.session.busy:
+            return
+        from ..transcription_subtitles import load_project
+        wx = self.wx
+        picker = wx.FileDialog(self.dialog, 'Open saved timed subtitle project',
+            wildcard='JSON files (*.json)|*.json', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            path = Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
+        finally:
+            picker.Destroy()
+        if path is None:
+            return
+        def opened(result):
+            from .transcription_subtitle_editor import SubtitleDialog
+            self.session.guard()
+            project, digest = result
+            editor = SubtitleDialog(self.dialog, project, frame=self.frame,
+                private_root=self.root, guard=self.session.guard)
+            editor.controller.accept_open(path, (project, digest))
+            editor.show()
+        self.session.submit('Opening saved timed subtitles',
+            lambda: load_project(path, cancelled=self.session.stopped), opened, kind='subtitles')
+
+    def subtitles(self, event=None):
+        index = self.outputs.GetSelection()
+        if (self.session.busy or self.current_job is None or self.summary is None
+                or not 0 <= index < len(self.summary['outputs'])
+                or self.summary['outputs'][index]['format'] != 'json'):
+            self.report('Verify and select one JSON transcript to edit timed subtitles.')
+            return
+        from ..transcription_subtitles import from_verified
+        identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        def opened(project):
+            from .transcription_subtitle_editor import open_subtitle_editor
+            self.session.guard()
+            open_subtitle_editor(self.dialog, project, frame=self.frame,
+                private_root=self.root, guard=self.session.guard)
+        self.session.submit('Opening timed transcript segments',
+            lambda: from_verified(self.service, identity, relative, cancelled=self.session.stopped),
+            opened, kind='subtitles')
 
     def export(self, event=None):
         if self.session.busy or self.current_job is None or self.summary is None:

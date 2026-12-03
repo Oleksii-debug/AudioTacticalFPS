@@ -225,6 +225,34 @@ def test_partial_unsealed_results_do_not_prevent_preserving_the_owned_source(tmp
     assert not (moved / partial.relative_to(job)).exists()
 
 
+def test_terminal_diagnostics_survive_full_backup_and_relocated_history(tmp_path):
+    app, job, definition, _, _ = prepared(tmp_path)
+    failed = dict(schema=SCHEMA, state='failed', run_id=RUN_ID,
+        updated='2026-12-03T00:00:00+00:00', exit_code=-9,
+        termination=dict(phase='running', reason='worker_exit', exit_observation='before_cleanup'))
+    stopped = dict(schema=SCHEMA, state='cancelled', run_id='3' * 32,
+        updated='2026-12-02T00:00:00+00:00', exit_code=130,
+        termination=dict(phase='running', reason='worker_stopped', exit_observation='before_cleanup'))
+    legacy = dict(schema=SCHEMA, state='failed', run_id='5' * 32,
+        updated='2026-12-01T00:00:00+00:00', exit_code=None)
+    records = {
+        'execution.json': failed,
+        'history/' + '4' * 32 + '/execution.json': stopped,
+        'history/' + '6' * 32 + '/execution.json': legacy,
+    }
+    expected = {relative: write_json(job / relative, value) for relative, value in records.items()}
+    archive = tmp_path / 'backup'
+    digest = create_backup(app, archive)
+    restored = restore_backup(archive, tmp_path / 'relocated', digest)
+    moved = restored / 'transcription-jobs' / IDENTITY
+    validate_state_tree(None, restored)
+    for relative, raw in expected.items():
+        assert (moved / relative).read_bytes() == raw
+    assert read_definition(moved) == definition
+    with pytest.raises((ValueError, FileNotFoundError)):
+        verify_saved_completion(moved, definition)
+
+
 @pytest.mark.parametrize('run_scoped', [False, True])
 def test_current_and_historical_execution_bytes_are_preserved_without_reactivation(tmp_path, run_scoped):
     app, job, definition, _, models = prepared(tmp_path)
