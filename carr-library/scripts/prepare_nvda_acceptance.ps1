@@ -286,7 +286,7 @@ $size = 70215952
 $digest = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
 $null = New-Item -ItemType Directory -Path $work
 $null = New-Item -ItemType Directory -Force -Path $EvidenceDirectory
-if ($AudioDriver -ceq 'vbcable-pack46-x64') { Initialize-OwnedVbCableEndpoint }
+if ($AudioDriver -eq 'vbcable-pack46-x64') { Initialize-OwnedVbCableEndpoint }
 else { Initialize-OwnedAudioEndpoint }
 $renderCapture = Get-OwnedRenderCapture $PythonExecutable
 Assert-NoNvdaProcess

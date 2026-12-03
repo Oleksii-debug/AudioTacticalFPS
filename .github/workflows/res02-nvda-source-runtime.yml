@@ -108,9 +108,9 @@ jobs:
           & $python -I -B -X utf8 -m pip list --format=json | Set-Content nvda-source-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Require complete receipt and source origin refusal tests
+      - name: Require complete receipt source origin and owned command refusal tests
         id: contracts
-        timeout-minutes: 2
+        timeout-minutes: 4
         run: |
           @'
           import json
@@ -120,7 +120,8 @@ jobs:
           loader = unittest.TestLoader()
           modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
                      "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
-                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py")
+                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
+                     "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py")
           for pattern in modules:
               suite.addTests(loader.discover("tests/ui", pattern=pattern))
           result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -132,9 +133,16 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 106 and result.wasSuccessful()
+          assert result.testsRun == 134 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require guarded driver producer extraction ownership and cleanup contracts
+        id: driver_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -NonInteractive -File tests/ui/test_vbcable_audio.ps1 2>&1 | Tee-Object nvda-source-results/vbcable-source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require complete source reader and search regressions
         id: product_contracts
@@ -177,17 +185,17 @@ jobs:
           }
       - name: Qualify the actual installed signed WDK tool and held copy
         id: native_contracts
-        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.driver_contracts.outcome == 'success' }}
         timeout-minutes: 2
         run: |
           pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/devcon-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Prepare owned signed audio and official portable NVDA
+      - name: Prepare guarded ordinary signed VBCABLE and official portable NVDA
         id: prepare
-        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.driver_contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
         timeout-minutes: 8
         run: |
-          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON 2>&1 | Tee-Object nvda-source-results/preparation.txt
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -AudioDriver vbcable-pack46-x64 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real NVDA speech native keys focus and non-silent render output
         id: source
@@ -239,6 +247,27 @@ jobs:
                 Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-source-results' $leaf)
               }
             }
+            $retained = Join-Path 'nvda-source-results' 'vbcable-prerequisites'
+            New-Item -ItemType Directory -Force -Path $retained | Out-Null
+            $commands = @('vbcable-kernel-0', 'vbcable-kernel-1', 'vbcable-kernel-2', 'vbcable-kernel-3',
+                          'vbcable-install', 'vbcable-remove-device', 'vbcable-delete-package')
+            foreach ($command in $commands) {
+              foreach ($suffix in @('.log', '.log.stderr', '.log.request.json', '.log.process.json')) {
+                $leaf = $command + $suffix
+                $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+                if (Test-Path -LiteralPath $path -PathType Leaf) {
+                  Copy-Item -LiteralPath $path -Destination (Join-Path $retained $leaf)
+                }
+              }
+            }
+            $original = Join-Path $env:NVDA_SOURCE_WORK 'audio/VBCABLE_Driver_Pack46.zip'
+            if (Test-Path -LiteralPath $original -PathType Leaf) {
+              Copy-Item -LiteralPath $original -Destination (Join-Path $retained 'VBCABLE_Driver_Pack46.zip')
+            }
+            $pending = Join-Path $env:NVDA_SOURCE_WORK 'vbcable-cleanup-pending.json'
+            if (Test-Path -LiteralPath $pending -PathType Leaf) {
+              Copy-Item -LiteralPath $pending -Destination (Join-Path $retained 'vbcable-cleanup-pending.json')
+            }
           }
           if ($code -ne 0) { exit $code }
       - name: Preserve every outcome and require the full source scenario with owned cleanup
@@ -247,6 +276,7 @@ jobs:
           IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
           DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
           CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          DRIVER_CONTRACTS_OUTCOME: ${{ steps.driver_contracts.outcome }}
           PRODUCT_CONTRACTS_OUTCOME: ${{ steps.product_contracts.outcome }}
           NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
           READER_PROVIDERS_OUTCOME: ${{ steps.reader_providers.outcome }}
@@ -263,6 +293,7 @@ jobs:
             source_identity = $env:IDENTITY_OUTCOME
             dependency_runtime = $env:DEPENDENCIES_OUTCOME
             source_contracts = $env:CONTRACTS_OUTCOME
+            guarded_driver_source_contracts = $env:DRIVER_CONTRACTS_OUTCOME
             product_source_regressions = $env:PRODUCT_CONTRACTS_OUTCOME
             native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME
             actual_reader_providers = $env:READER_PROVIDERS_OUTCOME
@@ -280,11 +311,16 @@ jobs:
             language_quality = 'NOT_RUN'
           }
           $outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-source-results/outcomes.json
-          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:PRODUCT_CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:READER_PROVIDERS_OUTCOME, $env:RESEARCH_PROVIDERS_OUTCOME, $env:PREPARATION_OUTCOME, $env:SOURCE_OUTCOME, $env:RESEARCH_OUTCOME, $env:CLEANUP_OUTCOME)) {
+          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:DRIVER_CONTRACTS_OUTCOME, $env:PRODUCT_CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:READER_PROVIDERS_OUTCOME, $env:RESEARCH_PROVIDERS_OUTCOME, $env:PREPARATION_OUTCOME, $env:SOURCE_OUTCOME, $env:RESEARCH_OUTCOME, $env:CLEANUP_OUTCOME)) {
             if ($gate -cne 'success') { throw 'A required source NVDA or cleanup gate did not pass.' }
           }
           $audio = Get-Content -LiteralPath nvda-source-results/nvda-audio.json -Raw | ConvertFrom-Json
-          if ($audio.status -cne 'PASS' -or $audio.cleanup -cne 'PASS') { throw 'Actual audio preparation and owned cleanup are both required.' }
+          if ($audio.status -cne 'PASS' -or $audio.cleanup -cne 'PASS' -or
+              $audio.preparation -cne 'ordinary_signed_vbcable_pack46_x64_driver' -or
+              $audio.kernel_policy_status -cne 'PASS' -or $audio.capture_backend -cne 'wasapi-loopback' -or
+              $audio.trust_store_changes -cne 'NOT_RUN' -or $audio.default_audio_route_changes -cne 'NOT_RUN') {
+            throw 'Current ordinary VBCABLE admission, real WASAPI and exact owned cleanup are all required.'
+          }
           $source = Get-Content -LiteralPath nvda-source-results/source/result.json -Raw | ConvertFrom-Json
           if ($source.status -cne 'PASS' -or $source.automated_nvda -cne 'EXECUTED' -or $source.mode -cne 'source' -or $source.source_commit -cne $env:EXPECTED_SOURCE -or $source.application_installed -cne $false -or $source.source_uninstalled_required -cne $true) {
             throw 'Actual NVDA must qualify this exact uninstalled source.'
@@ -295,11 +331,34 @@ jobs:
           import json
           import os
           from pathlib import Path
+          import importlib.util
 
           root = Path(".").resolve(strict=True)
           results = root / "nvda-source-results"
           expected = os.environ["EXPECTED_SOURCE"]
           assert not list(metadata.distributions(name="universal-research-library"))
+          spec = importlib.util.spec_from_file_location("final_owned_runtime_admission", root / "scripts/windows_nvda_reader_smoke.py")
+          admission = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(admission)
+          prepared = json.loads((results / "nvda-runtime.json").read_text(encoding="utf-8-sig"))
+          admission.validate_runtime_receipt(prepared)
+          cable = admission.vbcable_support()
+          original = results / "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip"
+          assert original.stat().st_size == cable.ARCHIVE_BYTES
+          assert sha256(original.read_bytes()).hexdigest() == cable.ARCHIVE_SHA256
+          audio_receipt = json.loads((results / "nvda-audio.json").read_text(encoding="utf-8-sig"))
+          assert audio_receipt["source_commit"] == expected
+          assert audio_receipt["run_id"] == os.environ["GITHUB_RUN_ID"]
+          assert audio_receipt["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+          assert audio_receipt["cleanup"] == "PASS"
+          for record in [row["result"] for row in audio_receipt["kernel_verifications"]] + [
+                  audio_receipt["installation"], audio_receipt["device_removal"], audio_receipt["package_removal"]]:
+              assert record["exit_code"] == 0 and record["owner"]["owned_family_cleanup"] == "SETTLED"
+              assert record["owner"]["source_commit"] == expected
+              for file in (record["stdout"], record["stderr"], record["owner"]["request"], record["owner"]["receipt"]):
+                  retained = results / "vbcable-prerequisites" / Path(file["path"]).name
+                  assert retained.stat().st_size == file["bytes"]
+                  assert sha256(retained.read_bytes()).hexdigest() == file["sha256"]
           required = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
                       "carr_library.ui.federated_search"}
           def require_bound_wasapi(report, directory, receipt, startup, transcript):

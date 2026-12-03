@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
+from threading import Event
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -115,20 +116,34 @@ class OwnedSourceBoundaryTests(unittest.TestCase):
 
     def test_pending_cleanup_is_settled_before_the_first_failure_is_returned(self):
         process, values, files = bridge.source_support()
-        owner = SimpleNamespace()
+        owner = SimpleNamespace(quiescent_event=Event())
         first = values.AudioCleanupPending("primary native cleanup failure", cleanup_owner=owner)
+        calls = []
+        def complete_only_second_wait(error):
+            calls.append(error)
+            if len(calls) == 1:
+                self.assertFalse(owner.quiescent_event.is_set())
+                self.assertFalse(hasattr(first, "_prerequisite_family_cleanup"))
+            else:
+                owner.quiescent_event.set()
         with patch.object(process, "run_process", side_effect=first), \
-             patch.object(process, "wait_for_cleanup") as settle:
+             patch.object(process, "wait_for_cleanup", side_effect=complete_only_second_wait) as settle:
             with self.assertRaises(values.AudioCleanupPending) as observed:
                 bridge.execute_command([sys.executable, "-c", "pass"], ROOT, 1)
         self.assertIs(observed.exception, first)
-        settle.assert_called_once_with(first)
+        self.assertEqual(settle.call_count, 2)
+        self.assertEqual(calls, [first, first])
+        self.assertEqual(first._prerequisite_family_cleanup, "SETTLED")
 
     def test_secondary_cleanup_exception_does_not_replace_the_first_failure(self):
         process, values, files = bridge.source_support()
-        first = values.AudioCleanupPending("primary owned error", cleanup_owner=object())
+        owner = SimpleNamespace(quiescent_event=Event())
+        first = values.AudioCleanupPending("primary owned error", cleanup_owner=owner)
+        def settle_then_report_interrupt(error):
+            owner.quiescent_event.set()
+            raise RuntimeError("secondary settlement error")
         with patch.object(process, "run_process", side_effect=first), \
-             patch.object(process, "wait_for_cleanup", side_effect=RuntimeError("secondary settlement error")):
+             patch.object(process, "wait_for_cleanup", side_effect=settle_then_report_interrupt):
             with self.assertRaises(values.AudioCleanupPending) as observed:
                 bridge.execute_command([sys.executable, "-c", "pass"], ROOT, 1)
         self.assertIs(observed.exception, first)

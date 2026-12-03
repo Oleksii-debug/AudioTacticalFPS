@@ -32,8 +32,13 @@ Git source and the uninstalled application condition. It reuses the existing
 `audio.capture_process.run_process` with an owned family, bounded AudioBudget
 and diagnostic nonzero exits. It settles retained cleanup before completion.
 PowerShell reads regular result files, never inherited stdout/stderr pipes.
-The verifier/member locks remain held through completion. The outer owner has
-a command deadline plus 15 seconds reserved for cleanup; a timeout is failure.
+The verifier/member locks remain held through completion. The command budget remains the operation deadline. A separate parent diagnostic
+deadline records failure after a further 15 seconds, while retaining the bridge
+and all caller-held file locks until a current-source settlement witness arrives.
+Late settlement does not erase that failure. An exited bridge without a witness
+remains an explicit retained pending owner; later driver cleanup refuses its
+marker. The disposable workflow bound can end that failed scenario but is never
+reported as native family settlement.
 
 ## Native ownership and capture
 
@@ -65,11 +70,7 @@ audio, NVDA speech, physical listening or manual acceptance.
 From carr-library:
 
 ```text
-python -I -B -X utf8 scripts/ci_check.py \
-  tests/ui/test_nvda_acceptance_evidence.py \
-  tests/ui/test_nvda_wasapi_binding.py \
-  tests/ui/test_nvda_vbcable_receipt.py \
-  tests/ui/test_windows_prerequisite_command.py
+python -I -B -X utf8 scripts/ci_check.py tests/ui/test_nvda_acceptance_evidence.py tests/ui/test_nvda_wasapi_binding.py tests/ui/test_nvda_vbcable_receipt.py tests/ui/test_windows_prerequisite_command.py
 pwsh -NoProfile -NonInteractive -File tests/ui/test_vbcable_audio.ps1
 ```
 

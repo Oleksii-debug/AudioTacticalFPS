@@ -41,7 +41,7 @@ foreach ($key in @('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'GITHUB_SHA', 'SystemR
 $env:GITHUB_RUN_ID = 'synthetic-contract-run'
 $env:GITHUB_RUN_ATTEMPT = '1'
 $env:GITHUB_SHA = '1111111111111111111111111111111111111111'
-$env:SystemRoot = 'C:\Windows'
+$env:SystemRoot = Join-Path $script:temporary 'Windows-fixture'
 
 # The following functions are the explicit native/download/process boundaries.
 # File creation, hash checks, file handles, plan construction, ordering,
@@ -366,8 +366,92 @@ try {
         Assert-True ($observed.Exception.ToString().Contains('close failure first')) 'First close-only failure retained'
         Assert-Equal 'first|second' ($script:releaseTrace -join '|') 'Later close still attempted'
     }
-    Assert-Equal 13 $script:passed 'Exact source contract count'
-    Write-Output 'PASS: 13 source-only VBCABLE producer contracts; driver trust/install/audio/NVDA NOT_RUN.'
+    Invoke-Contract 'The parent retains real file locks beyond a deadline until exact settlement and still returns failure' {
+        Reset-Scenario
+        $script:bridgeFixture = Join-Path $script:work 'bridge.py'
+        $script:requestFixture = Join-Path $script:work 'vbcable-install.log.request.json'
+        $script:responseFixture = Join-Path $script:work 'vbcable-install.log.process.json'
+        [IO.File]::WriteAllText($script:bridgeFixture, 'unexecuted source identity fixture')
+        [IO.File]::WriteAllText($script:requestFixture, '{"owned":"synthetic request"}')
+        $lockedPath = Join-Path $script:work 'held-member.sys'
+        [IO.File]::WriteAllText($lockedPath, 'unexecuted member')
+        $script:heldMember = [IO.File]::Open($lockedPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+        $script:waitObservations = 0
+        $child = [pscustomobject]@{}
+        $child | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value {
+            param([int]$Milliseconds)
+            Start-Sleep -Milliseconds 40
+            $script:waitObservations += 1
+            Assert-True $script:heldMember.CanRead 'Parent member lock must remain owned'
+            if ($script:waitObservations -eq 2) {
+                $marker = [IO.File]::ReadAllText((Join-Path $script:work 'vbcable-cleanup-pending.json')) | ConvertFrom-Json
+                Assert-Equal 'PENDING' $marker.status 'Deadline records failure without dropping the owner'
+            }
+            if ($script:waitObservations -lt 4) { return $false }
+            $report = [ordered]@{ schema = 1; kind = 'carr-owned-prerequisite-command'; status = 'COMPLETE'
+                source_commit = $env:GITHUB_SHA; owned_family_cleanup = 'SETTLED'
+                request_sha256 = (Get-VbCableFile $script:requestFixture).sha256
+                script_sha256 = (Get-VbCableFile $script:bridgeFixture).sha256 }
+            [IO.File]::WriteAllText($script:responseFixture, (ConvertTo-Json -InputObject $report))
+            return $true
+        }
+        $oldWarning = $WarningPreference
+        try {
+            $WarningPreference = 'SilentlyContinue'
+            $observed = Wait-VbCableSettlement $child $script:responseFixture $script:requestFixture $script:bridgeFixture .02
+            Assert-True ($null -ne $observed.Failure) 'Late settlement must preserve the original deadline failure'
+            Assert-True ($observed.Failure.Exception -is [TimeoutException]) 'Original deadline error retained'
+            Assert-Equal 4 $script:waitObservations 'No early exit while native ownership remains pending'
+            Assert-True $script:heldMember.CanRead 'Caller still owns its lock at the settlement boundary'
+            $marker = [IO.File]::ReadAllText((Join-Path $script:work 'vbcable-cleanup-pending.json')) | ConvertFrom-Json
+            Assert-Equal 'SETTLED' $marker.status 'Only the actual witness clears retained cleanup'
+        } finally { $WarningPreference = $oldWarning; $script:heldMember.Dispose() }
+    }
+    Invoke-Contract 'An exited bridge without its settlement witness cannot release the parent scope' {
+        Reset-Scenario
+        $script:bridgeFixture = Join-Path $script:work 'bridge.py'
+        $script:requestFixture = Join-Path $script:work 'vbcable-install.log.request.json'
+        $script:responseFixture = Join-Path $script:work 'vbcable-install.log.process.json'
+        [IO.File]::WriteAllText($script:bridgeFixture, 'unexecuted source identity fixture')
+        [IO.File]::WriteAllText($script:requestFixture, '{"owned":"synthetic request"}')
+        $script:waitObservations = 0
+        $child = [pscustomobject]@{}
+        $child | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value {
+            param([int]$Milliseconds)
+            $script:waitObservations += 1
+            if ($script:waitObservations -eq 2) {
+                $marker = [IO.File]::ReadAllText((Join-Path $script:work 'vbcable-cleanup-pending.json')) | ConvertFrom-Json
+                Assert-Equal 'PENDING' $marker.status 'PID exit cannot clear pending native ownership'
+                $report = [ordered]@{ schema = 1; kind = 'carr-owned-prerequisite-command'; status = 'FAIL'
+                    source_commit = $env:GITHUB_SHA; owned_family_cleanup = 'SETTLED'
+                    request_sha256 = (Get-VbCableFile $script:requestFixture).sha256
+                    script_sha256 = (Get-VbCableFile $script:bridgeFixture).sha256 }
+                [IO.File]::WriteAllText($script:responseFixture, (ConvertTo-Json -InputObject $report))
+            }
+            return $true
+        }
+        $oldWarning = $WarningPreference
+        try {
+            $WarningPreference = 'SilentlyContinue'
+            $observed = Wait-VbCableSettlement $child $script:responseFixture $script:requestFixture $script:bridgeFixture 1
+            Assert-Equal 2 $script:waitObservations 'Wait continues past leader exit without a witness'
+            Assert-True ($null -ne $observed.Failure) 'Missing completion proof remains a failure'
+            Assert-Equal 'FAIL' $observed.Settlement.Response.status 'Failed command settlement is not command success'
+        } finally { $WarningPreference = $oldWarning }
+    }
+    Invoke-Contract 'Pending native ownership blocks every later driver cleanup action' {
+        Reset-Scenario
+        Initialize-OwnedVbCableEndpoint | Out-Null
+        $receipt = Copy-TestObject $script:saved
+        $script:commands.Clear()
+        [IO.File]::WriteAllText((Join-Path $script:work 'vbcable-cleanup-pending.json'),
+            (ConvertTo-Json -InputObject ([ordered]@{ schema = 1; status = 'PENDING'; source_commit = $env:GITHUB_SHA
+                run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT; work_directory = $script:work })))
+        Assert-Throws { Remove-OwnedVbCableEndpoint $receipt } 'Pending native ownership reached cleanup'
+        Assert-Equal 0 $script:commands.Count 'No removal while native family settlement is unconfirmed'
+    }
+    Assert-Equal 16 $script:passed 'Exact source contract count'
+    Write-Output 'PASS: 16 source-only VBCABLE producer contracts; driver trust/install/audio/NVDA NOT_RUN.'
 } finally {
     foreach ($key in $oldEnvironment.Keys) { [Environment]::SetEnvironmentVariable($key, $oldEnvironment[$key]) }
     Microsoft.PowerShell.Management\Remove-Item -LiteralPath $script:temporary -Recurse -Force

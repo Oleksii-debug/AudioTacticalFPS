@@ -163,6 +163,80 @@ function Get-VbCableVerificationPlan([string]$InfText) {
         }
     )
 }
+function Set-VbCableOwnerState([string]$RequestPath, [string]$Status, [string]$Reason) {
+    $marker = Join-Path $work 'vbcable-cleanup-pending.json'
+    $value = [ordered]@{
+        schema = 1; status = $Status; source_commit = $env:GITHUB_SHA
+        run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT
+        work_directory = $work; request = (Get-VbCableFile $RequestPath); reason = $Reason
+    }
+    $temporary = $marker + '.' + [Guid]::NewGuid().ToString('N')
+    try {
+        [IO.File]::WriteAllText($temporary, (ConvertTo-Json -InputObject $value -Depth 5), [Text.UTF8Encoding]::new($false))
+        [IO.File]::Move($temporary, $marker, $true)
+    } finally {
+        if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary }
+    }
+}
+function Get-VbCableSettlement([string]$ResponsePath, [string]$RequestPath, [string]$Bridge) {
+    $file = Get-VbCableFile $ResponsePath
+    if ($file.bytes -gt 65536) { throw 'The owned prerequisite bridge receipt exceeds its bound.' }
+    $response = [IO.File]::ReadAllText($ResponsePath) | ConvertFrom-Json
+    if ($response.schema -ne 1 -or $response.kind -cne 'carr-owned-prerequisite-command' -or
+        $response.status -cnotin @('COMPLETE', 'FAIL') -or $response.source_commit -cne $env:GITHUB_SHA -or
+        $response.request_sha256 -cne (Get-VbCableFile $RequestPath).sha256 -or
+        $response.script_sha256 -cne (Get-VbCableFile $Bridge).sha256 -or
+        ($response.owned_family_cleanup -cne 'SETTLED' -and
+            -not ($response.status -ceq 'FAIL' -and $response.owned_family_cleanup -ceq 'NOT_STARTED'))) {
+        throw 'The current-source bridge has not witnessed its exact command family settling.'
+    }
+    [pscustomobject]@{ Response = $response; File = $file }
+}
+function Wait-VbCableSettlement($Child, [string]$ResponsePath, [string]$RequestPath,
+                                [string]$Bridge, [double]$DiagnosticSeconds) {
+    if (-not [double]::IsFinite($DiagnosticSeconds) -or $DiagnosticSeconds -le 0 -or $DiagnosticSeconds -gt 90) {
+        throw 'Invalid owned prerequisite diagnostic deadline.'
+    }
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $firstFailure = $null; $pendingRecorded = $false
+    while ($true) {
+        $exited = $false
+        try { $exited = $Child.WaitForExit(100) }
+        catch { if ($null -eq $firstFailure) { $firstFailure = $_ } }
+        if ($exited) {
+            $settlement = $null
+            try { $settlement = Get-VbCableSettlement $ResponsePath $RequestPath $Bridge }
+            catch { if ($null -eq $firstFailure) { $firstFailure = $_ } }
+            if ($null -ne $settlement) {
+                if ($pendingRecorded) {
+                    # Failure remains failure after a late settlement. This
+                    # marker allows later exact cleanup only after the witness.
+                    Set-VbCableOwnerState $RequestPath 'SETTLED' $firstFailure.Exception.Message
+                }
+                return [pscustomobject]@{ Settlement = $settlement; Failure = $firstFailure }
+            }
+        }
+        if ($watch.Elapsed.TotalSeconds -ge $DiagnosticSeconds -and $null -eq $firstFailure) {
+            try { throw [TimeoutException]::new('The owned prerequisite exceeded its diagnostic deadline; its native cleanup is retained.') }
+            catch { $firstFailure = $_ }
+        }
+        if ($null -ne $firstFailure -and -not $pendingRecorded) {
+            Write-Warning ('Retaining the bridge and prerequisite file locks until exact native settlement: ' + $firstFailure.Exception.Message)
+            try {
+                Set-VbCableOwnerState $RequestPath 'PENDING' $firstFailure.Exception.Message
+                $pendingRecorded = $true
+            } catch {
+                # A failure to record a marker cannot release the live owner.
+                Write-Warning ('The retained-owner marker could not be saved: ' + $_.Exception.Message)
+            }
+        }
+        # The shared command budget is the operation timeout. A retained cleanup
+        # may outlive it, exactly as AudioCleanupPending requires. Never kill the
+        # bridge or infer family completion from its PID exit. The disposable CI
+        # job bound may end this failed scenario without a settlement claim.
+        if ($exited) { Start-Sleep -Milliseconds 100 }
+    }
+}
 function Invoke-VbCableProcess([string]$Executable, [string[]]$Arguments, [string]$LogPath, [int]$Seconds = 30) {
     if ($Seconds -lt 1 -or $Seconds -gt 60) { throw 'Unexpected owned command deadline.' }
     $python = [IO.Path]::GetFullPath($PythonExecutable)
@@ -191,23 +265,18 @@ function Invoke-VbCableProcess([string]$Executable, [string[]]$Arguments, [strin
         $start.ArgumentList.Add($argument)
     }
     $child = [Diagnostics.Process]::new(); $child.StartInfo = $start
-    $started = $false; $primary = $null
+    $started = $false; $settled = $false; $primary = $null
     try {
         if (-not $child.Start()) { throw 'The owned prerequisite bridge did not start.' }
         $started = $true
-        # Shared run_process supplies the command budget. This outer allowance
-        # reserves bounded time for its retained family/stream cleanup.
-        if (-not $child.WaitForExit(($Seconds + 15) * 1000)) { throw 'The owned prerequisite bridge exceeded its cleanup allowance.' }
-        if ($child.ExitCode -ne 0) { throw "The owned prerequisite bridge failed: $($child.ExitCode)" }
-        $responseFile = Get-VbCableFile $responsePath
-        if ($responseFile.bytes -gt 65536) { throw 'The owned prerequisite bridge receipt exceeds its bound.' }
-        $response = [IO.File]::ReadAllText($responsePath) | ConvertFrom-Json
-        if ($response.schema -ne 1 -or $response.kind -cne 'carr-owned-prerequisite-command' -or
-            $response.status -cne 'COMPLETE' -or $response.source_commit -cne $env:GITHUB_SHA -or
-            $response.request_sha256 -cne (Get-VbCableFile $requestPath).sha256 -or
-            $response.script_sha256 -cne (Get-VbCableFile $bridge).sha256 -or
-            $response.owned_family_cleanup -cne 'SETTLED') {
-            throw 'The owned prerequisite bridge did not prove current-source completion and cleanup.'
+        $completion = Wait-VbCableSettlement $child $responsePath $requestPath $bridge ($Seconds + 15)
+        $settled = $true
+        $response = $completion.Settlement.Response
+        $responseFile = $completion.Settlement.File
+        if ($null -ne $completion.Failure) { throw $completion.Failure }
+        if ($child.ExitCode -ne 0 -or $response.status -cne 'COMPLETE') {
+            $detail = if ($null -ne $response.PSObject.Properties['error']) { [string]$response.error } else { 'No successful bridge exit.' }
+            throw ('The owned prerequisite command failed after confirmed settlement: ' + $detail)
         }
         foreach ($entry in @($response.stdout, $response.stderr)) {
             $actual = Get-VbCableFile $entry.path
@@ -224,20 +293,14 @@ function Invoke-VbCableProcess([string]$Executable, [string[]]$Arguments, [strin
                 receipt = $responseFile; owned_family_cleanup = $response.owned_family_cleanup } }
     } catch { $primary = $_; throw }
     finally {
-        $terminationFailure = $null
-        try {
-            if ($started -and -not $child.HasExited) {
-                $child.Kill($true)
-                if (-not $child.WaitForExit(5000)) { throw 'The owned prerequisite bridge remains alive after its deadline.' }
-            }
-        } catch { $terminationFailure = $_ }
-        $retained = if ($null -ne $primary) { $primary } else { $terminationFailure }
-        if ($null -ne $primary -and $null -ne $terminationFailure) {
-            $primary.Exception.Data['VBCABLE_PROCESS_CLEANUP_ERROR'] = $terminationFailure.Exception.ToString()
-            Write-Warning ('Owned process cleanup also failed: ' + $terminationFailure.Exception.Message)
+        if ($started -and -not $settled) {
+            # An unexpected parent-side exception also retains the exact owner.
+            # This cannot unwind the caller's locked tool/member scope early.
+            $completion = Wait-VbCableSettlement $child $responsePath $requestPath $bridge ($Seconds + 15)
+            $settled = $true
+            if ($null -eq $primary -and $null -ne $completion.Failure) { $primary = $completion.Failure }
         }
-        Close-VbCableResources @($child) $retained
-        if ($null -eq $primary -and $null -ne $terminationFailure) { throw $terminationFailure }
+        Close-VbCableResources @($child) $primary
     }
 }
 function Open-VbCableSignTool {
@@ -599,6 +662,75 @@ function Remove-OwnedVbCableEndpoint($Receipt) {
         $Receipt.work_directory -cne $work -or $Receipt.initial_state -cne 'ABSENT' -or
         -not ($Receipt.install_started -is [bool])) {
         throw 'Refusing VBCABLE cleanup without exact current-run ownership.'
+    }
+    $pending = Join-Path $work 'vbcable-cleanup-pending.json'
+    if (Test-Path -LiteralPath $pending -PathType Leaf) {
+        $state = [IO.File]::ReadAllText($pending) | ConvertFrom-Json
+        if ($state.schema -ne 1 -or $state.status -cne 'SETTLED' -or
+            $state.source_commit -cne $env:GITHUB_SHA -or $state.run_id -cne $env:GITHUB_RUN_ID -or
+            $state.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or $state.work_directory -cne $work) {
+            throw 'An exact native command owner remains unconfirmed; retaining its device and package.'
+        }
+        $request = Get-VbCableFile $state.request.path
+        if ($request.path -cne $state.request.path -or $request.bytes -ne $state.request.bytes -or
+            $request.sha256 -cne $state.request.sha256 -or
+            [IO.Path]::GetDirectoryName($request.path) -cne $work -or
+            [IO.Path]::GetFileName($request.path) -cnotmatch '^vbcable-(kernel-[0-3]|install|remove-device|delete-package)\.log\.request\.json    $primary = $null
+    try {
+        if (-not $Receipt.install_started) {
+            Assert-VbCableAbsent (Get-VbCableInventory)
+            $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS_NO_INSTALL' -Force
+            return
+        }
+        if ($null -eq $Receipt.ownership -or @($Receipt.device_ids).Count -ne 1 -or
+            $Receipt.device_ids[0] -cne $Receipt.ownership.device_id -or
+            @($Receipt.initial_device_ids) -ccontains $Receipt.ownership.device_id) {
+            throw 'The partial installation has no complete new-device ownership; retaining it.'
+        }
+        $owned = $Receipt.ownership
+        $actual = Get-VbCableOwnership $owned.device_id -AllowUnhealthy
+        Assert-VbCableOwnershipEqual $owned $actual
+        Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
+        $pnputil = Join-Path $env:SystemRoot 'System32\pnputil.exe'
+        $removed = Invoke-VbCableProcess $pnputil @('/remove-device', $owned.device_id) (Join-Path $work 'vbcable-remove-device.log') 30
+        $Receipt | Add-Member -NotePropertyName device_removal -NotePropertyValue $removed -Force
+        if ($removed.exit_code -ne 0 -or
+            @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPDeviceID -ceq $owned.device_id }).Count -ne 0) {
+            throw 'The exact owned VBCABLE device was not removed normally.'
+        }
+        # Recheck package bytes after device removal, then ask Windows to delete
+        # this one published INF without /force, /uninstall, wildcard or reboot.
+        $package = Get-VbCablePackageEvidence $owned.package.published_inf
+        if ((ConvertTo-Json -InputObject $package -Depth 8 -Compress) -cne
+            (ConvertTo-Json -InputObject $owned.package -Depth 8 -Compress)) { throw 'The owned package changed during cleanup.' }
+        Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
+        $deleted = Invoke-VbCableProcess $pnputil @('/delete-driver', $owned.package.published_inf) (Join-Path $work 'vbcable-delete-package.log') 30
+        $Receipt | Add-Member -NotePropertyName package_removal -NotePropertyValue $deleted -Force
+        if ($deleted.exit_code -ne 0 -or
+            @(Get-WindowsDriver -Online | Where-Object { $_.Driver -ceq $owned.package.published_inf }).Count -ne 0 -or
+            (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME') -or
+            (Test-Path -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $owned.driver_key))) {
+            throw 'The exact owned service, software key or package remains; no cleanup PASS is claimed.'
+        }
+        $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS' -Force
+    } catch {
+        $primary = $_
+        $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'FAIL' -Force
+        $Receipt | Add-Member -NotePropertyName cleanup_error -NotePropertyValue $_.Exception.ToString() -Force
+        throw
+    } finally {
+        try { Save-AudioReceipt $Receipt }
+        catch {
+            if ($null -eq $primary) { throw }
+            Write-Warning ('Saving owned cleanup failure also failed: ' + $_.Exception.Message)
+        }
+    }
+}
+) {
+            throw 'The retained cleanup marker no longer identifies its exact owned command.'
+        }
+        $response = $request.path.Substring(0, $request.path.Length - '.request.json'.Length) + '.process.json'
+        $null = Get-VbCableSettlement $response $request.path (Join-Path $PSScriptRoot 'windows_prerequisite_command.py')
     }
     $primary = $null
     try {

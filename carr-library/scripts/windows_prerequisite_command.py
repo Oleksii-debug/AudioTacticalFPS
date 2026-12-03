@@ -58,27 +58,48 @@ def source_support():
 
 
 def execute_command(command, directory, seconds):
-    require(type(seconds) is int and 1 <= seconds <= 60, "Use a bounded prerequisite command deadline.")
-    require(type(command) is list and 1 <= len(command) <= 32
-            and all(type(value) is str and "\x00" not in value and len(value) <= 4096 for value in command)
-            and Path(command[0]).is_absolute(), "Use one explicit bounded native command vector.")
-    process, values, source_files = source_support()
+    try:
+        require(type(seconds) is int and 1 <= seconds <= 60, "Use a bounded prerequisite command deadline.")
+        require(type(command) is list and 1 <= len(command) <= 32
+                and all(type(value) is str and "\x00" not in value and len(value) <= 4096 for value in command)
+                and Path(command[0]).is_absolute(), "Use one explicit bounded native command vector.")
+        process, values, source_files = source_support()
+    except BaseException as first:
+        first._prerequisite_family_cleanup = "NOT_STARTED"
+        raise
     try:
         result = process.run_process(
             command, cwd=directory, env=os.environ.copy(),
             budget=values.AudioBudget(timeout=seconds, max_log_bytes=MAX_LOG),
             owned_tree=True, allow_failure=True)
     except values.AudioCleanupPending as first:
-        # Retain the exact existing cleanup owner. No result can be written
-        # while a native family or its diagnostic stream is still owned.
-        try:
-            process.wait_for_cleanup(first)
-        except BaseException as cleanup:
-            first.add_note("Owned prerequisite cleanup also raised: " + repr(cleanup))
+        # A deadline is not permission to discard the native member handles.
+        # Keep the exact shared owner alive until its real quiescent event.
+        noted = set()
+        while not first.cleanup_owner.quiescent_event.is_set():
+            try:
+                process.wait_for_cleanup(first)
+            except BaseException as cleanup:
+                note = "Owned prerequisite cleanup also raised: " + repr(cleanup)
+                if note not in noted:
+                    first.add_note(note)
+                    noted.add(note)
+                if not first.cleanup_owner.quiescent_event.is_set():
+                    first.cleanup_owner.quiescent_event.wait(.05)
+        first._prerequisite_family_cleanup = "SETTLED"
         raise
-    require(type(result.returncode) is int and type(result.stdout) is bytes and type(result.stderr) is bytes
-            and len(result.stdout) <= MAX_LOG and len(result.stderr) <= MAX_LOG,
-            "The owned runner returned incomplete or unbounded native output.")
+    except BaseException as first:
+        # run_process returns a retained AudioCleanupPending owner whenever
+        # its finally cannot confirm cleanup; any other exit has settled it.
+        first._prerequisite_family_cleanup = "SETTLED"
+        raise
+    try:
+        require(type(result.returncode) is int and type(result.stdout) is bytes and type(result.stderr) is bytes
+                and len(result.stdout) <= MAX_LOG and len(result.stderr) <= MAX_LOG,
+                "The owned runner returned incomplete or unbounded native output.")
+    except BaseException as first:
+        first._prerequisite_family_cleanup = "SETTLED"
+        raise
     return result, source_files
 
 
@@ -138,6 +159,7 @@ def main(argv=None):
                   owned_family_cleanup="NOT_CONFIRMED", source_files=[])
     try:
         result, files = execute_command([request["executable"], *request["arguments"]], work, request["timeout"])
+        report.update(source_files=files, owned_family_cleanup="SETTLED")
         write_bytes(log, result.stdout)
         error_log = Path(str(log) + ".stderr")
         write_bytes(error_log, result.stderr)
@@ -145,6 +167,7 @@ def main(argv=None):
                       stdout=file_record(log), stderr=file_record(error_log),
                       source_files=files, owned_family_cleanup="SETTLED")
     except BaseException as first:
+        report["owned_family_cleanup"] = getattr(first, "_prerequisite_family_cleanup", report["owned_family_cleanup"])
         report["error"] = "".join(traceback.format_exception(first))
         try:
             write_bytes(response, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
