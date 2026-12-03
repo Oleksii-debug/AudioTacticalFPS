@@ -131,7 +131,7 @@ jobs:
           process_path = evidence / 'process.json'
           process = json.loads(process_path.read_text(encoding='utf-8')) if process_path.is_file() else {}
           unique = {(case.get('classname'), case.get('name')) for case in cases}
-          passed = (len(helper) == 37 and len(cases) == len(unique) and not bad
+          passed = (len(helper) == 38 and len(cases) == len(unique) and not bad
                     and process.get('exit_code') == 0 and process.get('timed_out') is False)
           report = {'status': 'PASS' if passed else 'FAIL', 'source_sha': os.environ['SOURCE_SHA'],
                     'helper_cases': len(helper), 'all_cases': len(cases), 'failed_or_skipped': bad,
