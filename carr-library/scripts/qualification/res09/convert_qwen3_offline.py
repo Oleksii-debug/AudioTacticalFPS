@@ -175,6 +175,77 @@ def vf_module_origin(module, prefix, installed, data):
             "native_extension": audited_origin(filename, prefix, installed, data)}
 
 
+def fileless_metadata(data, installed_inventory):
+    """Bounded inert stock-module metadata; this never grants origin admission."""
+    expected = {"torch", "numpy", "transformers", "safetensors", "tokenizers", "sentencepiece",
+                "huggingface_hub", "jinja2", "yaml", "tqdm", "packaging", "regex", "fsspec",
+                "sympy", "networkx", "requests", "certifi", "urllib3", "charset_normalizer", "idna", "filelock"}
+    prefix = Path(sys.prefix).resolve(strict=True)
+    installed = {Path(item["path"]).as_posix(): item for item in installed_inventory["installed_files"]}
+    files, rows = {}, []
+    def text(value):
+        require(isinstance(value, str) and len(value) <= 512, "Module metadata string exceeds its bound.")
+        return value
+    def source_file(value):
+        if not isinstance(value, str) or not value:
+            return None
+        path = Path(value).resolve(strict=True)
+        if not path.is_relative_to(prefix):
+            return "OUTSIDE_INSTALLED_PREFIX"
+        key = path.relative_to(prefix).as_posix()
+        if key not in files:
+            require(len(files) < 128, "Module metadata file inventory exceeds its bound.")
+            observed = {"path": str(path), "bytes": data.regular(path).st_size, "sha256": data.digest(path)}
+            original = installed.get(key)
+            observed["original_wheel"] = original
+            observed["matches_original_wheel"] = (original is not None
+                and observed["bytes"] == original["bytes"] and observed["sha256"] == original["sha256"])
+            files[key] = observed
+        return key
+    for name, module in sorted(sys.modules.items()):
+        top = name.split(".")[0]
+        if top not in expected and top != "gguf" and not name.startswith("google.protobuf"):
+            continue
+        if not isinstance(module, types.ModuleType) or vars(module).get("__file__"):
+            continue
+        require(len(rows) < 256, "Module metadata inventory exceeds its bound.")
+        cls = type(module)
+        row = {"name": text(name), "type_module": text(cls.__module__),
+               "type_name": text(cls.__qualname__), "registered": sys.modules.get(name) is module,
+               "namespace_paths": [], "parents": [], "methods": {}}
+        for value in vars(module).get("__path__", ()):
+            require(len(row["namespace_paths"]) < 16, "Namespace metadata exceeds its bound.")
+            path = Path(value).resolve(strict=True)
+            row["namespace_paths"].append(str(path) if path.is_relative_to(prefix) else "OUTSIDE_INSTALLED_PREFIX")
+        class_module = sys.modules.get(cls.__module__)
+        row["class_module_file"] = source_file(vars(class_module).get("__file__")) if isinstance(class_module, types.ModuleType) else None
+        for member in ("__init__", "__getattr__"):
+            method = vars(cls).get(member)
+            if isinstance(method, types.FunctionType):
+                row["methods"][member] = {"module": text(method.__module__),
+                    "source_file": source_file(method.__code__.co_filename),
+                    "line": method.__code__.co_firstlineno}
+        current_name, current = name, module
+        for _ in range(8):
+            if "." not in current_name:
+                break
+            parent_name, _, leaf = current_name.rpartition(".")
+            parent = sys.modules.get(parent_name)
+            is_module = isinstance(parent, types.ModuleType)
+            row["parents"].append({"name": text(parent_name), "module": is_module,
+                "direct_binding": is_module and vars(parent).get(leaf) is current,
+                "current_registered": sys.modules.get(current_name) is current,
+                "file": source_file(vars(parent).get("__file__")) if is_module else None})
+            if not is_module:
+                break
+            current_name, current = parent_name, parent
+        rows.append(row)
+    value = {"scope": "DIAGNOSTIC_METADATA_ONLY_NO_ADMISSION", "rows": rows, "files": files}
+    require(len(json.dumps(value, ensure_ascii=True).encode("ascii")) <= 256 * 1024,
+            "Complete module metadata exceeds its bound.")
+    return value
+
+
 def origins(upstream, data, installed_inventory):
     expected = {"torch", "numpy", "transformers", "safetensors", "tokenizers", "sentencepiece",
                 "huggingface_hub", "jinja2", "yaml", "tqdm", "packaging", "regex", "fsspec",
@@ -377,6 +448,8 @@ def main():
         args.metadata_sha256 = METADATA_SHA256
         report["installed_before"] = data.audit(args, wheels)
         namespace, report["framework_preflight"] = frameworks(args.upstream)
+        report["fileless_module_metadata"] = fileless_metadata(data, report["installed_before"])
+        print(json.dumps({"stock_fileless_module_metadata": report["fileless_module_metadata"]}, ensure_ascii=True), flush=True)
         report["loaded_origins_before"] = origins(args.upstream, data, report["installed_before"])
         if args.mode == "convert":
             report["conversion"] = convert(args, namespace, metadata, assets, data)

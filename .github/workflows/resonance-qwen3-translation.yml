@@ -1,8 +1,8 @@
-name: Official Qwen3 stock conversion
+name: Qwen3 stock-origin ABI diagnostic
 
 on:
   push:
-    branches: ["resonance/qwen3-translation-20261203-764ac38"]
+    branches: ["resonance/qwen3-origin-diagnostic-20261203-764ac38"]
   workflow_dispatch:
 
 permissions:
@@ -11,9 +11,9 @@ permissions:
 jobs:
   conversion:
     runs-on: ubuntu-24.04
-    timeout-minutes: 190
+    timeout-minutes: 60
     permissions:
-      contents: write
+      contents: read
     defaults:
       run:
         working-directory: qualification
@@ -68,10 +68,10 @@ jobs:
               "carr-library/scripts/qualification/res09/qwen3-input-metadata.json":"727b238dce7c21bc41f8adad551002d0ec6e55bc",
               "carr-library/scripts/qualification/res09/qwen3-conversion-wheels.lock":"d0a47e3a0e33ed8806ebafbf76712fa8853df672",
               "carr-library/scripts/qualification/res09/prepare_qwen3_conversion.py":"11a5f5076f458813138895a463f3c5464fcd7ccc",
-              "carr-library/scripts/qualification/res09/convert_qwen3_offline.py":"c8f7bf827e78d432939e3e82a4850a4184a26e8a",
-              "carr-library/scripts/qualification/res09/own_qwen3_conversion.py":"c34e06c3a5938aa02c43f368ab2bc620c3d409ee",
+              "carr-library/scripts/qualification/res09/convert_qwen3_offline.py":"fc363f607ee9b095769b7e0c596d2f0fc4822c3f",
+              "carr-library/scripts/qualification/res09/own_qwen3_conversion.py":"4dcab8a84514c00031cda1213b1bed857355cd2b",
               "carr-library/scripts/qualification/res09/namespace_qwen3.py":"face0b8695b00551051d5a84f2e891c667ca4357",
-              "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py":"a2743354c9269e2a90d004ec09687ae35cb0947b",
+              "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py":"0cccac8f617421b233c4f73d39ae13b07ab5d351",
               "carr-library/tests/packaging/test_qwen3_conversion.py":"ce730309d17f7dc2cc1a01830a5ee2f2bb9fd0da",
           }
           workflow = ".github/workflows/resonance-qwen3-translation.yml"
@@ -141,50 +141,6 @@ jobs:
             --metadata "$helper/qwen3-input-metadata.json" --wheels "$Q3_ROOT/wheels" --host-netns "$host_netns" \
             --receipt "$Q3_EVIDENCE/abi-owner.json" --child-receipt "$Q3_EVIDENCE/abi-child.json" \
             --log "$Q3_EVIDENCE/abi.log" --scratch "$Q3_ROOT/abi-scratch"
-      - name: Acquire exactly the thirteen official model data files under measured space admission
-        timeout-minutes: 65
-        run: |
-          set -euo pipefail
-          helper="$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09"
-          python -I -B -X utf8 "$helper/prepare_qwen3_conversion.py" acquire \
-            --metadata "$helper/qwen3-input-metadata.json" --metadata-sha256 "$Q3_METADATA_SHA" \
-            --phase model --output "$Q3_ROOT/official-model" --receipt "$Q3_EVIDENCE/model-acquisition.json" 2>&1
-      - name: Convert the unchanged official safetensors directly to bounded native Q8 shards offline
-        timeout-minutes: 32
-        run: |
-          set -euo pipefail
-          helper="$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09"
-          host_netns="$(readlink /proc/self/ns/net)"
-          sudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_qwen3.py" \
-            "$(id -u)" "$(id -g)" "$host_netns" "$Q3_BOOTSTRAP" "$helper/own_qwen3_conversion.py" \
-            convert --python "$Q3_ROOT/venv/bin/python" --upstream "$GITHUB_WORKSPACE/upstream" \
-            --metadata "$helper/qwen3-input-metadata.json" --wheels "$Q3_ROOT/wheels" --host-netns "$host_netns" \
-            --receipt "$Q3_EVIDENCE/conversion-owner.json" --child-receipt "$Q3_EVIDENCE/conversion-child.json" \
-            --log "$Q3_EVIDENCE/conversion.log" --scratch "$Q3_ROOT/conversion-scratch" \
-            --inputs "$Q3_ROOT/official-model" --output "$Q3_ROOT/converted"
-      - name: Rehash and move the converted inputs without a second model copy
-        timeout-minutes: 8
-        run: |
-          set -euo pipefail
-          helper="$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09"
-          python -I -B -X utf8 "$helper/retain_qwen3_conversion.py" \
-            --metadata "$helper/qwen3-input-metadata.json" \
-            --owner-receipt "$Q3_EVIDENCE/conversion-owner.json" --child-receipt "$Q3_EVIDENCE/conversion-child.json" \
-            --converted "$Q3_ROOT/converted" --official-model "$Q3_ROOT/official-model" \
-            --output "$Q3_ROOT/private-inputs" --receipt "$Q3_EVIDENCE/private-input-retention.json" \
-            --qualification-commit "$GITHUB_SHA"
-          git diff --exit-code HEAD --
-      - name: Retain converted inputs privately pending actual Windows quality qualification
-        timeout-minutes: 18
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py \
-            --repository "$GITHUB_REPOSITORY" --application-repository Oleksii-debug/AudioTacticalFPS \
-            --application-commit "$Q3_APPLICATION" --artifact-dir "$Q3_ROOT/private-inputs" \
-            --manifest "$Q3_ROOT/private-inputs/private-handoff-manifest.json" \
-            --receipt "$Q3_EVIDENCE/private-input-publication.json"
       - name: Retain public source and execution evidence without any model or wheel payload
         if: always() && env.Q3_EVIDENCE != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
