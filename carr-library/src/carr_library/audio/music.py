@@ -343,7 +343,7 @@ print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
 
 
 @contextmanager
-def _musicgen_context(previous, directory, cancelled):
+def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
     """Give older isolated Python workers a bounded canonical PCM16 context."""
     if previous is None:
         yield None
@@ -359,6 +359,29 @@ def _musicgen_context(previous, directory, cancelled):
     with tempfile.TemporaryDirectory(prefix='.musicgen-context-', dir=directory) as temporary:
         context = Path(temporary) / 'previous.wav'
         identity = file_identity(regular_file(previous))
+        if expected_sha256 is not None:
+            # Bind the actual context bytes to the accepted checkpoint hash.
+            # A generated parent is at most 25 seconds of mono PCM16 at 96 kHz.
+            # Copy and hash the same descriptor, then parse only the private copy.
+            if identity[2] > 8 * 1024**2:
+                raise ValueError('MusicGen continuation checkpoint exceeds its byte budget.')
+            snapshot = Path(temporary) / 'checkpoint.wav'
+            digest = hashlib.sha256()
+            with verified_reader(previous, expected_identity=identity) as source, snapshot.open('xb') as target:
+                remaining = identity[2]
+                while remaining:
+                    check()
+                    block = source.read(min(remaining, 65536))
+                    if not block:
+                        raise ValueError('MusicGen continuation checkpoint was truncated.')
+                    digest.update(block)
+                    target.write(block)
+                    remaining -= len(block)
+            check()
+            if digest.hexdigest() != expected_sha256:
+                raise ValueError('MusicGen continuation checkpoint does not match the accepted parent hash.')
+            previous = snapshot
+            identity = file_identity(regular_file(previous))
         # Bind the header and copy to the same admitted file, not just its name.
         info = wav_info(previous, expected_identity=identity)
         if info.channels != 1:
@@ -376,12 +399,14 @@ def _musicgen_context(previous, directory, cancelled):
                         raise ValueError('MusicGen continuation context was truncated.')
                     target.write(block)
                     remaining -= len(block)
+        if expected_sha256 is not None:
+            snapshot.unlink()
         check()
         yield context
 
 
 def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
-                          manifest, previous, cancelled, description='', direction=None):
+                          manifest, previous, cancelled, description='', direction=None, previous_sha256=None):
     options = manifest.settings
     if options.get('source_revision') != MUSICGEN_SOURCE:
         raise ModelManifestError('Pin the reviewed AudioCraft source revision in the model profile.')
@@ -413,7 +438,7 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
                    'duration': frame_count / sample_rate, 'previous': None,
                    'prompt': prompt, 'output': str(raw)}
         check = lambda: _stage_budget(stage, cancelled)
-        with _musicgen_context(previous, stage, cancelled) as context:
+        with _musicgen_context(previous, stage, cancelled, expected_sha256=previous_sha256) as context:
             request['previous'] = str(context) if context is not None else None
             if check():
                 raise InterruptedError('Music generation cancelled before worker launch.')
@@ -1045,6 +1070,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
         settings['musicgen_receipt_revision'] = 2
+        # Preserve short single-chunk identities; old multi-chunk contexts
+        # were not bound to the exact accepted parent bytes.
+        if frames > sample_rate * 25:
+            settings['musicgen_context_revision'] = 1
     # ACE-Step receipts and minimum generated duration are also validated now.
     # Reject legacy checkpoints without deleting their audio or state.
     elif engine == 'ace-step':
@@ -1163,7 +1192,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         verify_accepted_chunk(number - 1)
                     _render_musicgen_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         mood=mood, tempo=tempo, seed=(seed + number) % (2**63), gain=gain, ffmpeg=binary,
-                        manifest=model, previous=previous, cancelled=cancelled, **prompt_arguments, **direction_options)
+                        manifest=model, previous=previous, cancelled=cancelled,
+                        previous_sha256=previous_digest, **prompt_arguments, **direction_options)
                 from .jobs import RenderCancelled, file_identity, sha256_file
                 partial_identity = file_identity(regular_file(partial))
                 info = _wave_frames(partial)

@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Complete 26+34 JSON reader ownership source modules on fresh CPython 3.11.9 Windows and Linux",
+  "application_commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+  "application_tree": "078d8a32a0f6df88dbb72e3aa7cf1a84dfce8d1e",
+  "controller_commit": "b2c826a4822a0637702fa08fa00363683ca98641",
+  "controller_tree": "b1e89935570e89ffc86cab9fbbe75a2e360b37c1",
+  "run": {
+    "id": 47174555536,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47174555536",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 144496740662,
+        "name": "CPython 3.11.9 fresh venv - ubuntu-24.04",
+        "conclusion": "success"
+      },
+      {
+        "id": 144496741393,
+        "name": "CPython 3.11.9 fresh venv - windows-2022",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "actual_results": [
+    {
+      "platform": "windows",
+      "original_result": {
+        "status": "PASS",
+        "source_commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+        "source_tree": "078d8a32a0f6df88dbb72e3aa7cf1a84dfce8d1e",
+        "platform": "win32",
+        "source": {
+          "suites": {
+            "tests/audio/test_job_integrity.py": {
+              "passed": 26,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0
+            },
+            "tests/storage/test_state_json_reader.py": {
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0
+            }
+          },
+          "passed_cases": 60,
+          "failed_cases": 0,
+          "skipped_cases": 0,
+          "original_failed_cases": [
+            {
+              "node": "tests/audio/test_job_integrity.py::test_json_read_stays_bounded_when_file_grows_after_stat",
+              "executions": 1,
+              "status": "PASS"
+            },
+            {
+              "node": "tests/storage/test_state_json_reader.py::test_in_place_mutation_during_read_is_rejected_before_json_decoding",
+              "executions": 1,
+              "status": "PASS"
+            }
+          ],
+          "evidence": "Original strict ci_check stdout; temporary JUnit was consumed and removed by ci_check."
+        },
+        "venv_process_route": {
+          "owned_launcher_pid": 7272,
+          "actual_interpreter_pid": 1268,
+          "redirector_child_observed": true,
+          "family_quiescent": true
+        },
+        "tracked_source_unchanged": true,
+        "error": null,
+        "source_readback_error": null
+      },
+      "original_job_log": {
+        "bytes": 43020,
+        "sha256": "eebd26b6dff3b39f226e8b7e3fdebd14fc7223801659a9a69aebcbef02d6b342"
+      }
+    },
+    {
+      "platform": "linux",
+      "original_result": {
+        "status": "PASS",
+        "source_commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+        "source_tree": "078d8a32a0f6df88dbb72e3aa7cf1a84dfce8d1e",
+        "platform": "linux",
+        "source": {
+          "suites": {
+            "tests/audio/test_job_integrity.py": {
+              "passed": 26,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0
+            },
+            "tests/storage/test_state_json_reader.py": {
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0
+            }
+          },
+          "passed_cases": 60,
+          "failed_cases": 0,
+          "skipped_cases": 0,
+          "original_failed_cases": [
+            {
+              "node": "tests/audio/test_job_integrity.py::test_json_read_stays_bounded_when_file_grows_after_stat",
+              "executions": 1,
+              "status": "PASS"
+            },
+            {
+              "node": "tests/storage/test_state_json_reader.py::test_in_place_mutation_during_read_is_rejected_before_json_decoding",
+              "executions": 1,
+              "status": "PASS"
+            }
+          ],
+          "evidence": "Original strict ci_check stdout; temporary JUnit was consumed and removed by ci_check."
+        },
+        "venv_process_route": {
+          "owned_launcher_pid": 2844,
+          "actual_interpreter_pid": 2844,
+          "redirector_child_observed": false,
+          "family_quiescent": true
+        },
+        "tracked_source_unchanged": true,
+        "error": null,
+        "source_readback_error": null
+      },
+      "original_job_log": {
+        "bytes": 45048,
+        "sha256": "f6b2750a8b4e196590a976f7422cbabc20ae9187cfcf773d218a6779670793a8"
+      }
+    }
+  ],
+  "source_boundaries": {
+    "corrected_fixtures": [
+      "carr-library/tests/audio/test_job_integrity.py",
+      "carr-library/tests/storage/test_state_json_reader.py"
+    ],
+    "production_jobs_blob": "d542630569f30541e30fa628e3f3435fb19f746f",
+    "production_changed": false,
+    "original_mutation_assertions_preserved": true,
+    "added_close_assertion": true,
+    "source_changed_during_execution": false,
+    "modules_per_os": 2,
+    "passed_per_os": 60,
+    "failed_per_os": 0,
+    "skipped_per_os": 0
+  },
+  "retained_original_artifacts": [
+    {
+      "id": 15762780874,
+      "name": "json-reader-owner-windows-2022-47174555536",
+      "bytes": 588666,
+      "sha256": "2aa59e9bf385a7ad586a134b4438969ed8146e5b6b6f84c0ec198ae5c1122218",
+      "expired": false,
+      "independent_archive_byte_read": "NOT_PERFORMED_BY_THIS_RECEIPT"
+    },
+    {
+      "id": 15759889195,
+      "name": "json-reader-owner-ubuntu-24.04-47174555536",
+      "bytes": 588495,
+      "sha256": "9e411f748223cd1e2a6afd97dbac3a4db6d9144a94decc8941a43bfe72212e7e",
+      "expired": false,
+      "independent_archive_byte_read": "NOT_PERFORMED_BY_THIS_RECEIPT"
+    }
+  ],
+  "evidence_boundary": "Original complete job logs and exact terminal controller results were independently read. The immutable controller parsed ordinary strict ci_check output and required both original failing node IDs once, all 26+34 cases, zero adverse counts and exit0. Original ci_check stdout and complete source snapshots are retained in the listed original Actions artifacts; artifact bytes are not claimed independently decoded here.",
+  "not_run": [
+    "installed application qualification",
+    "desktop/NVDA",
+    "models or inference",
+    "new 270-case rerun"
+  ],
+  "independent_source_review_blob": "1756eedf0926283d709e4c2aec0ea5e485fb5329"
+}

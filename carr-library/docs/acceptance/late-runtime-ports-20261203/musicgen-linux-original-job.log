@@ -1,0 +1,1157 @@
+﻿2026-12-03T17:24:24.2644764Z Current runner version: '2.338.2'
+2026-12-03T17:24:24.2669588Z ##[group]Runner Image Provisioner
+2026-12-03T17:24:24.2670543Z Hosted Compute Agent
+2026-12-03T17:24:24.2671061Z Version: 20261111.635
+2026-12-03T17:24:24.2671759Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T17:24:24.2672501Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T17:24:24.2673151Z Worker ID: {8dd546d3-8946-4f49-ae92-c85e0c713adf}
+2026-12-03T17:24:24.2673864Z Region: eastus2
+2026-12-03T17:24:24.2674341Z Cloud: Azure
+2026-12-03T17:24:24.2674806Z ##[endgroup]
+2026-12-03T17:24:24.2675915Z ##[group]Operating System
+2026-12-03T17:24:24.2676517Z Ubuntu
+2026-12-03T17:24:24.2677004Z 24.04.5
+2026-12-03T17:24:24.2677464Z LTS
+2026-12-03T17:24:24.2677900Z ##[endgroup]
+2026-12-03T17:24:24.2678440Z ##[group]Runner Image
+2026-12-03T17:24:24.2678998Z Image: ubuntu-24.04
+2026-12-03T17:24:24.2679472Z Version: 20261122.23.1
+2026-12-03T17:24:24.2680625Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T17:24:24.2682229Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T17:24:24.2683094Z ##[endgroup]
+2026-12-03T17:24:24.2684105Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T17:24:24.2685936Z Contents: read
+2026-12-03T17:24:24.2686417Z Metadata: read
+2026-12-03T17:24:24.2687024Z ##[endgroup]
+2026-12-03T17:24:24.2688775Z Secret source: Actions
+2026-12-03T17:24:24.2689669Z Cache mode: write
+2026-12-03T17:24:24.2690589Z Prepare workflow directory
+2026-12-03T17:24:24.3133746Z Prepare all required actions
+2026-12-03T17:24:24.3199057Z Getting action download info
+2026-12-03T17:24:24.6259107Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T17:24:24.7003909Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T17:24:24.8156240Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T17:24:24.9716152Z Complete job name: linux-source
+2026-12-03T17:24:25.0243240Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T17:24:25.0243776Z with:
+2026-12-03T17:24:25.0244039Z   ref: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:25.0244403Z   persist-credentials: false
+2026-12-03T17:24:25.0244699Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:24:25.0246850Z   token: ***
+2026-12-03T17:24:25.0247083Z   ssh-strict: true
+2026-12-03T17:24:25.0247331Z   ssh-user: git
+2026-12-03T17:24:25.0247562Z   clean: true
+2026-12-03T17:24:25.0247806Z   sparse-checkout-cone-mode: true
+2026-12-03T17:24:25.0248090Z   fetch-depth: 1
+2026-12-03T17:24:25.0248328Z   fetch-tags: false
+2026-12-03T17:24:25.0248573Z   show-progress: true
+2026-12-03T17:24:25.0248819Z   lfs: false
+2026-12-03T17:24:25.0249047Z   submodules: false
+2026-12-03T17:24:25.0249314Z   set-safe-directory: true
+2026-12-03T17:24:25.0249597Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:24:25.0249942Z env:
+2026-12-03T17:24:25.0250244Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:25.0250594Z   PYTHONUTF8: 1
+2026-12-03T17:24:25.0250837Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:24:25.0251104Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:24:25.0251489Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:24:25.0251777Z   OMP_NUM_THREADS: 1
+2026-12-03T17:24:25.0252028Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T17:24:25.0252288Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:24:25.0252535Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:24:25.0252791Z   DO_NOT_TRACK: 1
+2026-12-03T17:24:25.0253027Z ##[endgroup]
+2026-12-03T17:24:25.2104587Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:24:25.2105801Z ##[group]Getting Git version info
+2026-12-03T17:24:25.2106434Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T17:24:25.2107580Z [command]/usr/bin/git version
+2026-12-03T17:24:25.2201254Z git version 2.56.1
+2026-12-03T17:24:25.2216297Z ##[endgroup]
+2026-12-03T17:24:25.2228666Z Temporarily overriding HOME='/home/runner/work/_temp/9829afe7-ec28-48f6-b13e-a32c14eb45e6' before making global git config changes
+2026-12-03T17:24:25.2229930Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:24:25.2234648Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T17:24:25.2281752Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T17:24:25.2284222Z ##[group]Determining repository object format
+2026-12-03T17:24:25.2285546Z ##[endgroup]
+2026-12-03T17:24:25.2286139Z ##[group]Initializing the repository
+2026-12-03T17:24:25.2289646Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T17:24:25.2395479Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T17:24:25.2396506Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T17:24:25.2397304Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T17:24:25.2397856Z hint: call:
+2026-12-03T17:24:25.2398084Z hint:
+2026-12-03T17:24:25.2398401Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T17:24:25.2398740Z hint:
+2026-12-03T17:24:25.2399058Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T17:24:25.2399580Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T17:24:25.2400013Z hint:
+2026-12-03T17:24:25.2400241Z hint: 	git branch -m <name>
+2026-12-03T17:24:25.2400498Z hint:
+2026-12-03T17:24:25.2400851Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T17:24:25.2401840Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T17:24:25.2419456Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:24:25.2476778Z ##[endgroup]
+2026-12-03T17:24:25.2477812Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:24:25.2481822Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T17:24:25.2539304Z ##[endgroup]
+2026-12-03T17:24:25.2539983Z ##[group]Setting up auth
+2026-12-03T17:24:25.2540473Z Removing SSH command configuration
+2026-12-03T17:24:25.2544381Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:24:25.2581763Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:24:25.2912014Z Removing HTTP extra header
+2026-12-03T17:24:25.2917012Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:24:25.2958951Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:24:25.3177752Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:24:25.3182788Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:24:25.3225769Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:24:25.3436375Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T17:24:25.3482419Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:25.3522939Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:25.3560360Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:25.3600510Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:25.3639324Z ##[endgroup]
+2026-12-03T17:24:25.3639938Z ##[group]Fetching the repository
+2026-12-03T17:24:25.3644512Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:27.9207028Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:24:27.9224798Z  * branch            0144c8d4076aefb1131d2e90cd44f82a34a7bbba -> FETCH_HEAD
+2026-12-03T17:24:27.9227031Z [command]/usr/bin/git rev-parse --verify --quiet 0144c8d4076aefb1131d2e90cd44f82a34a7bbba^{object}
+2026-12-03T17:24:27.9256259Z 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:27.9261083Z ##[endgroup]
+2026-12-03T17:24:27.9261954Z ##[group]Determining the checkout info
+2026-12-03T17:24:27.9262714Z ##[endgroup]
+2026-12-03T17:24:27.9266525Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T17:24:27.9405341Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:24:27.9448780Z ##[group]Checking out the ref
+2026-12-03T17:24:27.9451885Z [command]/usr/bin/git checkout --progress --force 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:28.2168650Z Note: switching to '0144c8d4076aefb1131d2e90cd44f82a34a7bbba'.
+2026-12-03T17:24:28.2169646Z 
+2026-12-03T17:24:28.2170555Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:24:28.2171207Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:24:28.2172002Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:24:28.2172304Z 
+2026-12-03T17:24:28.2172846Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:24:28.2173376Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:24:28.2173688Z 
+2026-12-03T17:24:28.2173853Z   git switch -c <new-branch-name>
+2026-12-03T17:24:28.2174082Z 
+2026-12-03T17:24:28.2174297Z Or undo this operation with:
+2026-12-03T17:24:28.2174487Z 
+2026-12-03T17:24:28.2174628Z   git switch -
+2026-12-03T17:24:28.2174800Z 
+2026-12-03T17:24:28.2175056Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:24:28.2175382Z 
+2026-12-03T17:24:28.2175717Z HEAD is now at 0144c8d RES-05: qualify the exact parent-hash candidate with existing Windows/Linux jobs
+2026-12-03T17:24:28.2187718Z ##[endgroup]
+2026-12-03T17:24:28.2239411Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T17:24:28.2275040Z 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:28.2282750Z ##[group]Removing auth
+2026-12-03T17:24:28.2283165Z Removing SSH command configuration
+2026-12-03T17:24:28.2285554Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:24:28.2325348Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:24:28.2526734Z Removing HTTP extra header
+2026-12-03T17:24:28.2529269Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:24:28.2569950Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:24:28.2770694Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:24:28.2773382Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:24:28.2809012Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T17:24:28.2809833Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T17:24:28.2810328Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:24:28.2810730Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:24:28.2821956Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T17:24:28.2855097Z /home/runner/work/_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:28.2864184Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3f9e3a7e\-eeb5\-4ed8\-8dbc\-fabaa7cc24c6\.config
+2026-12-03T17:24:28.2911494Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T17:24:28.2946901Z /home/runner/work/_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:28.3028423Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3f9e3a7e\-eeb5\-4ed8\-8dbc\-fabaa7cc24c6\.config
+2026-12-03T17:24:28.3030830Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:24:28.3035368Z /github/runner_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:28.3040558Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-3f9e3a7e\-eeb5\-4ed8\-8dbc\-fabaa7cc24c6\.config
+2026-12-03T17:24:28.3083661Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:24:28.3116232Z /github/runner_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config
+2026-12-03T17:24:28.3121700Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3f9e3a7e\-eeb5\-4ed8\-8dbc\-fabaa7cc24c6\.config
+2026-12-03T17:24:28.3163912Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:24:28.3369955Z Removing credentials config '/home/runner/work/_temp/git-credentials-3f9e3a7e-eeb5-4ed8-8dbc-fabaa7cc24c6.config'
+2026-12-03T17:24:28.3377952Z ##[endgroup]
+2026-12-03T17:24:28.3592727Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T17:24:28.3593117Z with:
+2026-12-03T17:24:28.3593358Z   python-version: 3.11
+2026-12-03T17:24:28.3593607Z   check-latest: false
+2026-12-03T17:24:28.3595186Z   token: ***
+2026-12-03T17:24:28.3595492Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T17:24:28.3595848Z   update-environment: true
+2026-12-03T17:24:28.3596109Z   allow-prereleases: false
+2026-12-03T17:24:28.3596363Z   freethreaded: false
+2026-12-03T17:24:28.3596605Z env:
+2026-12-03T17:24:28.3596872Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:28.3597182Z   PYTHONUTF8: 1
+2026-12-03T17:24:28.3597418Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:24:28.3597688Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:24:28.3597955Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:24:28.3598218Z   OMP_NUM_THREADS: 1
+2026-12-03T17:24:28.3598461Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T17:24:28.3598747Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:24:28.3598985Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:24:28.3599225Z   DO_NOT_TRACK: 1
+2026-12-03T17:24:28.3599452Z ##[endgroup]
+2026-12-03T17:24:28.4419291Z ##[group]Installed versions
+2026-12-03T17:24:28.4469065Z Successfully set up CPython (3.11.18)
+2026-12-03T17:24:28.4469687Z ##[endgroup]
+2026-12-03T17:24:28.4640234Z ##[group]Run set -euo pipefail
+2026-12-03T17:24:28.4640800Z [36;1mset -euo pipefail[0m
+2026-12-03T17:24:28.4641205Z [36;1mmkdir -p res05-linux-results[0m
+2026-12-03T17:24:28.4641896Z [36;1mgit rev-parse HEAD > res05-linux-results/tested-commit.txt[0m
+2026-12-03T17:24:28.4642542Z [36;1mpython - <<'PY'[0m
+2026-12-03T17:24:28.4643023Z [36;1mimport sys, subprocess, tomllib[0m
+2026-12-03T17:24:28.4643521Z [36;1mfrom pathlib import Path[0m
+2026-12-03T17:24:28.4644054Z [36;1mp = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-03T17:24:28.4645014Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])[0m
+2026-12-03T17:24:28.4645809Z [36;1mPY[0m
+2026-12-03T17:24:28.4646149Z [36;1mpython -m pip check[0m
+2026-12-03T17:24:28.4646679Z [36;1mpython -m pip list --format=json > res05-linux-results/dependencies.json[0m
+2026-12-03T17:24:28.4647264Z [36;1mif ! command -v ffmpeg; then[0m
+2026-12-03T17:24:28.4647672Z [36;1m  sudo apt-get update -q[0m
+2026-12-03T17:24:28.4648127Z [36;1m  sudo apt-get install -y --no-install-recommends ffmpeg[0m
+2026-12-03T17:24:28.4648582Z [36;1mfi[0m
+2026-12-03T17:24:28.4648987Z [36;1mffmpeg -version > res05-linux-results/ffmpeg-version.txt[0m
+2026-12-03T17:24:28.4649602Z [36;1msha256sum "$(command -v ffmpeg)" > res05-linux-results/ffmpeg-sha256.txt[0m
+2026-12-03T17:24:28.4649977Z [36;1mecho "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"[0m
+2026-12-03T17:24:28.4650600Z [36;1mecho "PYTHONPATH=$PWD/src:$PWD" >> "$GITHUB_ENV"[0m
+2026-12-03T17:24:28.4713104Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:24:28.4713552Z env:
+2026-12-03T17:24:28.4713840Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:28.4714137Z   PYTHONUTF8: 1
+2026-12-03T17:24:28.4714390Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:24:28.4714647Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:24:28.4714901Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:24:28.4715231Z   OMP_NUM_THREADS: 1
+2026-12-03T17:24:28.4715458Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T17:24:28.4715686Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:24:28.4715909Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:24:28.4716137Z   DO_NOT_TRACK: 1
+2026-12-03T17:24:28.4716394Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:24:28.4716847Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T17:24:28.4717196Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:24:28.4717525Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:24:28.4717845Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:24:28.4718173Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T17:24:28.4718546Z ##[endgroup]
+2026-12-03T17:24:29.1337296Z Collecting pypdf==7.1.1
+2026-12-03T17:24:29.1947356Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T17:24:29.2720274Z Collecting pypdfium2==5.13.0
+2026-12-03T17:24:29.2794728Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T17:24:29.3098329Z Collecting python-docx==1.2.0
+2026-12-03T17:24:29.3171986Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T17:24:29.3352472Z Collecting platformdirs==4.10.0
+2026-12-03T17:24:29.3426594Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T17:24:29.3720476Z Collecting filelock==3.29.0
+2026-12-03T17:24:29.3798737Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T17:24:29.4953489Z Collecting Pillow==13.0.0
+2026-12-03T17:24:29.5030485Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T17:24:29.5244274Z Collecting defusedxml==0.7.1
+2026-12-03T17:24:29.5323188Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T17:24:29.5476663Z Collecting bibtexparser==2.1.0
+2026-12-03T17:24:29.5690606Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T17:24:29.5828557Z Collecting pylatexenc==2.11
+2026-12-03T17:24:29.5898328Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T17:24:29.6070641Z Collecting quickjs-ng==0.18.0.2
+2026-12-03T17:24:29.6159844Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T17:24:29.6350831Z Collecting pytest==9.0.2
+2026-12-03T17:24:29.6425173Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T17:24:29.6739054Z Collecting beautifulsoup4<5,>=4.12
+2026-12-03T17:24:29.6822547Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-03T17:24:29.6967460Z Collecting openpyxl<4,>=3.1
+2026-12-03T17:24:29.7042728Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T17:24:29.7197232Z Collecting packaging<27,>=25
+2026-12-03T17:24:29.7277308Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T17:24:29.7569568Z Collecting huggingface-hub==1.16.1
+2026-12-03T17:24:29.7644264Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-03T17:24:29.8622578Z Collecting reportlab==4.4.9
+2026-12-03T17:24:29.8699518Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T17:24:29.8864674Z Collecting pytesseract==0.3.13
+2026-12-03T17:24:29.8950390Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-03T17:24:30.2137931Z Collecting rapidfuzz==3.14.6
+2026-12-03T17:24:30.2214115Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-12-03T17:24:30.2414366Z Collecting nltk==3.9.2
+2026-12-03T17:24:30.2483484Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-03T17:24:30.2895419Z Collecting zstandard==0.25.0
+2026-12-03T17:24:30.2967176Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-12-03T17:24:30.4024711Z Collecting cryptography==50.0.2
+2026-12-03T17:24:30.4096697Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-03T17:24:30.5918559Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-03T17:24:30.5992309Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-03T17:24:30.6235452Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-03T17:24:30.6312738Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T17:24:30.6464516Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T17:24:30.6542349Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T17:24:30.6690911Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T17:24:30.6763360Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T17:24:30.6969351Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T17:24:30.7077050Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T17:24:30.7246595Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1)
+2026-12-03T17:24:30.7349502Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-03T17:24:30.7844670Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1)
+2026-12-03T17:24:30.7921282Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-03T17:24:30.8084503Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1)
+2026-12-03T17:24:30.8158604Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T17:24:30.8454435Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1)
+2026-12-03T17:24:30.8527867Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-03T17:24:30.8724533Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1)
+2026-12-03T17:24:30.8801001Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-03T17:24:30.9059516Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1)
+2026-12-03T17:24:30.9132075Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-03T17:24:31.0655568Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T17:24:31.0733382Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T17:24:31.1025444Z Collecting click (from nltk==3.9.2)
+2026-12-03T17:24:31.1096076Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T17:24:31.1256433Z Collecting joblib (from nltk==3.9.2)
+2026-12-03T17:24:31.1346537Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-03T17:24:31.4428558Z Collecting regex>=2021.8.3 (from nltk==3.9.2)
+2026-12-03T17:24:31.4528720Z   Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-03T17:24:31.5140864Z Collecting cffi>=2.0.0 (from cryptography==50.0.2)
+2026-12-03T17:24:31.5213712Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-03T17:24:31.5376350Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12)
+2026-12-03T17:24:31.5536263Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-03T17:24:31.5733555Z Collecting et-xmlfile (from openpyxl<4,>=3.1)
+2026-12-03T17:24:31.5809974Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T17:24:31.5967883Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.6036786Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-03T17:24:31.6190137Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.6257801Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T17:24:31.6401497Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.6470482Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-03T17:24:31.6611074Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.6679123Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-03T17:24:31.6803181Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.6871758Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-03T17:24:31.7120107Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2)
+2026-12-03T17:24:31.7190726Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-03T17:24:31.7794755Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.7868875Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-03T17:24:31.8134279Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.8200140Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T17:24:31.8397877Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.8470974Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-03T17:24:31.8714312Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.8784967Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-03T17:24:31.8904954Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:31.8976166Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-03T17:24:32.4046430Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:32.4119626Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-03T17:24:32.4264245Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:32.4335403Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T17:24:32.4524449Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:32.4593124Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T17:24:32.4737671Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T17:24:32.4806921Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-03T17:24:32.5032346Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2)
+2026-12-03T17:24:32.5103725Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T17:24:32.5210496Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T17:24:32.7526899Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 32.5 MB/s  0:00:00
+2026-12-03T17:24:32.7601951Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T17:24:32.7725345Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T17:24:32.8218713Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 74.9 MB/s  0:00:00
+2026-12-03T17:24:32.8299685Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T17:24:32.8399414Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T17:24:32.8484644Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T17:24:32.8571533Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T17:24:32.8656110Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T17:24:32.8742894Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T17:24:32.8859023Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T17:24:32.9114626Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 97.9 MB/s  0:00:00
+2026-12-03T17:24:32.9186992Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T17:24:32.9294965Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T17:24:32.9353487Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 109.0 MB/s  0:00:00
+2026-12-03T17:24:32.9467290Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T17:24:32.9710028Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 75.8 MB/s  0:00:00
+2026-12-03T17:24:32.9798173Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-03T17:24:32.9925583Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-12-03T17:24:33.0210731Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 110.2 MB/s  0:00:00
+2026-12-03T17:24:33.0351816Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-03T17:24:33.0467202Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 137.4 MB/s  0:00:00
+2026-12-03T17:24:33.0542222Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-12-03T17:24:33.1213521Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 81.5 MB/s  0:00:00
+2026-12-03T17:24:33.1286230Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T17:24:33.1611584Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 147.5 MB/s  0:00:00
+2026-12-03T17:24:33.1685032Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-03T17:24:33.1773774Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T17:24:33.1861797Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T17:24:33.1956713Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-03T17:24:33.2309442Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 121.0 MB/s  0:00:00
+2026-12-03T17:24:33.2385555Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-03T17:24:33.2493497Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T17:24:33.2580120Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T17:24:33.2777920Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T17:24:33.2865830Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T17:24:33.2953470Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T17:24:33.3035814Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T17:24:33.3119058Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-03T17:24:33.3513559Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 134.2 MB/s  0:00:00
+2026-12-03T17:24:33.3588179Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T17:24:33.3640205Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 274.4 MB/s  0:00:00
+2026-12-03T17:24:33.3712963Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-03T17:24:33.3754666Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 212.3 MB/s  0:00:00
+2026-12-03T17:24:33.3829782Z Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (814 kB)
+2026-12-03T17:24:33.3875681Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.3/814.3 kB 191.7 MB/s  0:00:00
+2026-12-03T17:24:33.3945979Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-03T17:24:33.4031152Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T17:24:33.4115787Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T17:24:33.4377505Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T17:24:33.4467154Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T17:24:33.4563315Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-03T17:24:33.4706069Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 158.9 MB/s  0:00:00
+2026-12-03T17:24:33.4777046Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T17:24:33.4862375Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T17:24:33.4953681Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T17:24:33.5040946Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T17:24:33.5129366Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T17:24:33.5380554Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T17:24:33.5486092Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T17:24:33.5579770Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T17:24:33.5673337Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T17:24:33.5769003Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T17:24:33.5960860Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T17:24:33.6052339Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-03T17:24:33.6141035Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T17:24:33.6246642Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-03T17:24:33.6346710Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-03T17:24:33.6440872Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T17:24:33.8212387Z Installing collected packages: pylatexenc, zstandard, typing_extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-12-03T17:24:37.8178981Z 
+2026-12-03T17:24:37.8220857Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 zstandard-0.25.0
+2026-12-03T17:24:38.3879455Z No broken requirements found.
+2026-12-03T17:24:38.6167950Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-03T17:24:38.6452734Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-03T17:24:38.6533448Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-03T17:24:38.6582723Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-03T17:24:38.6583654Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-03T17:24:38.6762731Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-03T17:24:38.7486138Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1510 kB]
+2026-12-03T17:24:38.7619950Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [323 kB]
+2026-12-03T17:24:38.7634551Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1728 kB]
+2026-12-03T17:24:38.7697345Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [348 kB]
+2026-12-03T17:24:38.7718830Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2010 kB]
+2026-12-03T17:24:38.7812017Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [455 kB]
+2026-12-03T17:24:38.7832758Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [59.6 kB]
+2026-12-03T17:24:38.7839111Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.1 kB]
+2026-12-03T17:24:38.8005658Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-03T17:24:38.8415120Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1263 kB]
+2026-12-03T17:24:38.8845424Z Get:24 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [888 kB]
+2026-12-03T17:24:38.8887571Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [250 kB]
+2026-12-03T17:24:38.8890594Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1256 kB]
+2026-12-03T17:24:38.8935183Z Get:25 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [811 kB]
+2026-12-03T17:24:38.8952095Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [256 kB]
+2026-12-03T17:24:38.8967155Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1915 kB]
+2026-12-03T17:24:38.9047500Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [435 kB]
+2026-12-03T17:24:38.9065779Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [45.5 kB]
+2026-12-03T17:24:38.9072616Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [12.9 kB]
+2026-12-03T17:24:42.6127170Z Fetched 14.0 MB in 1s (13.2 MB/s)
+2026-12-03T17:24:43.6113911Z Reading package lists...
+2026-12-03T17:24:43.6451237Z Reading package lists...
+2026-12-03T17:24:43.9030876Z Building dependency tree...
+2026-12-03T17:24:43.9037309Z Reading state information...
+2026-12-03T17:24:44.0910767Z The following additional packages will be installed:
+2026-12-03T17:24:44.0911785Z   libass9 libasyncns0 libavc1394-0 libavcodec60 libavdevice60 libavfilter9
+2026-12-03T17:24:44.0912415Z   libavformat60 libavutil58 libblas3 libbluray2 libbs2b0 libcaca0
+2026-12-03T17:24:44.0913053Z   libcdio-cdda2t64 libcdio-paranoia2t64 libcdio19t64 libchromaprint1 libcjson1
+2026-12-03T17:24:44.0913691Z   libcodec2-1.2 libdav1d7 libdc1394-25 libdecor-0-0 libflac12t64 libflite1
+2026-12-03T17:24:44.0914225Z   libgme0 libgsm1 libhwy1t64 libiec61883-0 libjack-jackd2-0 libjxl0.7
+2026-12-03T17:24:44.0914771Z   liblapack3 liblilv-0-0 libmbedcrypto7t64 libmp3lame0 libmpg123-0t64
+2026-12-03T17:24:44.0915445Z   libmysofa1 libopenal-data libopenal1 libopenmpt0t64 libopus0 libplacebo338
+2026-12-03T17:24:44.0916128Z   libpocketsphinx3 libpostproc57 libpulse0 librav1e0 libraw1394-11 librist4
+2026-12-03T17:24:44.0916778Z   librsvg2-2 librubberband2 libsamplerate0 libsdl2-2.0-0 libserd-0-0 libshine3
+2026-12-03T17:24:44.0917434Z   libsndfile1 libsndio7.0 libsord-0-0 libsoxr0 libspeex1 libsphinxbase3t64
+2026-12-03T17:24:44.0918044Z   libsratom-0-0 libsrt1.5-gnutls libssh-4 libssh-gcrypt-4 libsvtav1enc1d1
+2026-12-03T17:24:44.0918672Z   libswresample4 libswscale7 libtheora0 libtwolame0 libudfread0 libunibreak5
+2026-12-03T17:24:44.0919241Z   libva-drm2 libva-x11-2 libva2 libvdpau1 libvidstab1.1 libvorbisenc2 libvpl2
+2026-12-03T17:24:44.0919810Z   libvpx9 libx264-164 libx265-199 libxcb-shape0 libxv1 libxvidcore4 libzimg2
+2026-12-03T17:24:44.0920328Z   libzix-0-0 libzvbi-common libzvbi0t64 ocl-icd-libopencl1
+2026-12-03T17:24:44.0929336Z Suggested packages:
+2026-12-03T17:24:44.0929636Z   ffmpeg-doc libcuda1 libnvcuvid1 libnvidia-encode1 libbluray-bdj jackd2
+2026-12-03T17:24:44.0930065Z   libportaudio2 opus-tools pulseaudio libraw1394-doc librsvg2-bin serdi sndiod
+2026-12-03T17:24:44.0930306Z   sordi speex opencl-icd
+2026-12-03T17:24:44.0930438Z Recommended packages:
+2026-12-03T17:24:44.0930607Z   libaacs0 default-libdecor-0-plugin-1 | libdecor-0-plugin-1
+2026-12-03T17:24:44.0930841Z   pocketsphinx-en-us librsvg2-common va-driver-all | va-driver
+2026-12-03T17:24:44.0931040Z   vdpau-driver-all | vdpau-driver
+2026-12-03T17:24:44.1286303Z The following NEW packages will be installed:
+2026-12-03T17:24:44.1287167Z   ffmpeg libass9 libasyncns0 libavc1394-0 libavcodec60 libavdevice60
+2026-12-03T17:24:44.1287711Z   libavfilter9 libavformat60 libavutil58 libblas3 libbluray2 libbs2b0 libcaca0
+2026-12-03T17:24:44.1288287Z   libcdio-cdda2t64 libcdio-paranoia2t64 libcdio19t64 libchromaprint1 libcjson1
+2026-12-03T17:24:44.1288823Z   libcodec2-1.2 libdav1d7 libdc1394-25 libdecor-0-0 libflac12t64 libflite1
+2026-12-03T17:24:44.1289824Z   libgme0 libgsm1 libhwy1t64 libiec61883-0 libjack-jackd2-0 libjxl0.7
+2026-12-03T17:24:44.1290495Z   liblapack3 liblilv-0-0 libmbedcrypto7t64 libmp3lame0 libmpg123-0t64
+2026-12-03T17:24:44.1291006Z   libmysofa1 libopenal-data libopenal1 libopenmpt0t64 libopus0 libplacebo338
+2026-12-03T17:24:44.1291699Z   libpocketsphinx3 libpostproc57 libpulse0 librav1e0 libraw1394-11 librist4
+2026-12-03T17:24:44.1293430Z   librsvg2-2 librubberband2 libsamplerate0 libsdl2-2.0-0 libserd-0-0 libshine3
+2026-12-03T17:24:44.1293954Z   libsndfile1 libsndio7.0 libsord-0-0 libsoxr0 libspeex1 libsphinxbase3t64
+2026-12-03T17:24:44.1294445Z   libsratom-0-0 libsrt1.5-gnutls libssh-gcrypt-4 libsvtav1enc1d1
+2026-12-03T17:24:44.1294937Z   libswresample4 libswscale7 libtheora0 libtwolame0 libudfread0 libunibreak5
+2026-12-03T17:24:44.1295473Z   libva-drm2 libva-x11-2 libva2 libvdpau1 libvidstab1.1 libvorbisenc2 libvpl2
+2026-12-03T17:24:44.1296000Z   libvpx9 libx264-164 libx265-199 libxcb-shape0 libxv1 libxvidcore4 libzimg2
+2026-12-03T17:24:44.1299231Z   libzix-0-0 libzvbi-common libzvbi0t64 ocl-icd-libopencl1
+2026-12-03T17:24:44.1310604Z The following packages will be upgraded:
+2026-12-03T17:24:44.1314529Z   libssh-4
+2026-12-03T17:24:44.1538276Z 1 upgraded, 87 newly installed, 0 to remove and 83 not upgraded.
+2026-12-03T17:24:44.1538690Z Need to get 63.0 MB of archives.
+2026-12-03T17:24:44.1538984Z After this operation, 173 MB of additional disk space will be used.
+2026-12-03T17:24:44.1539333Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-03T17:24:44.1791494Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libva2 amd64 2.20.0-2ubuntu0.2 [66.4 kB]
+2026-12-03T17:24:44.2048358Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libva-drm2 amd64 2.20.0-2ubuntu0.2 [7124 B]
+2026-12-03T17:24:44.2090204Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libva-x11-2 amd64 2.20.0-2ubuntu0.2 [12.0 kB]
+2026-12-03T17:24:44.2159798Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libvdpau1 amd64 1.5-2build1 [27.8 kB]
+2026-12-03T17:24:44.2266926Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libvpl2 amd64 2023.3.0-1build1 [99.8 kB]
+2026-12-03T17:24:44.2622703Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 ocl-icd-libopencl1 amd64 2.3.2-1build1 [38.5 kB]
+2026-12-03T17:24:44.2786834Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libavutil58 amd64 7:6.1.1-3ubuntu5 [401 kB]
+2026-12-03T17:24:44.4209624Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libcodec2-1.2 amd64 1.2.0-2build1 [8998 kB]
+2026-12-03T17:24:47.5404436Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libdav1d7 amd64 1.4.1-1build1 [604 kB]
+2026-12-03T17:24:47.7347662Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libgsm1 amd64 1.0.22-1build1 [27.8 kB]
+2026-12-03T17:24:47.7450846Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libhwy1t64 amd64 1.0.7-8.1build1 [584 kB]
+2026-12-03T17:24:47.9411025Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libjxl0.7 amd64 0.7.0-10.2ubuntu6.1 [1001 kB]
+2026-12-03T17:24:48.2677488Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libmp3lame0 amd64 3.100-6build1 [142 kB]
+2026-12-03T17:24:48.3159511Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libopus0 amd64 1.4-1build1 [208 kB]
+2026-12-03T17:24:48.3864968Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 librav1e0 amd64 0.7.1-2 [1022 kB]
+2026-12-03T17:24:48.7917554Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 librsvg2-2 amd64 2.58.0+dfsg-1ubuntu0.1 [2141 kB]
+2026-12-03T17:24:49.4873584Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libshine3 amd64 3.1.1-2build1 [23.2 kB]
+2026-12-03T17:24:49.4960394Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libspeex1 amd64 1.2.1-2ubuntu2.24.04.2 [59.8 kB]
+2026-12-03T17:24:49.5602392Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libsvtav1enc1d1 amd64 1.7.0+dfsg-2build1 [2425 kB]
+2026-12-03T17:24:50.3256506Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libsoxr0 amd64 0.1.3-4build3 [80.0 kB]
+2026-12-03T17:24:50.3515598Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libswresample4 amd64 7:6.1.1-3ubuntu5 [63.8 kB]
+2026-12-03T17:24:50.3720109Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libtheora0 amd64 1.1.1+dfsg.1-16.1build3 [211 kB]
+2026-12-03T17:24:50.4383654Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libtwolame0 amd64 0.4.0-2build3 [52.3 kB]
+2026-12-03T17:24:50.4553248Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libvorbisenc2 amd64 1.3.7-1build3 [80.8 kB]
+2026-12-03T17:24:50.4826367Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libvpx9 amd64 1.14.0-1ubuntu2.3 [1143 kB]
+2026-12-03T17:24:50.8362854Z Get:27 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libx264-164 amd64 2:0.164.3108+git31e19f9-1 [604 kB]
+2026-12-03T17:24:51.0150552Z Get:28 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libx265-199 amd64 3.5-2build1 [1226 kB]
+2026-12-03T17:24:51.3712542Z Get:29 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libxvidcore4 amd64 2:1.3.7-1build1 [219 kB]
+2026-12-03T17:24:51.4374931Z Get:30 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libzvbi-common all 0.2.42-2 [42.4 kB]
+2026-12-03T17:24:51.5282840Z Get:31 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libzvbi0t64 amd64 0.2.42-2 [261 kB]
+2026-12-03T17:24:51.6288799Z Get:32 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libavcodec60 amd64 7:6.1.1-3ubuntu5 [5851 kB]
+2026-12-03T17:24:53.2007623Z Get:33 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libraw1394-11 amd64 2.1.2-2build3 [26.2 kB]
+2026-12-03T17:24:53.2113641Z Get:34 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libavc1394-0 amd64 0.5.4-5build3 [15.4 kB]
+2026-12-03T17:24:53.2176904Z Get:35 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libunibreak5 amd64 5.1-2build1 [25.0 kB]
+2026-12-03T17:24:53.2271934Z Get:36 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libass9 amd64 1:0.17.1-2build1 [104 kB]
+2026-12-03T17:24:53.2607099Z Get:37 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libudfread0 amd64 1.1.2-1build1 [19.0 kB]
+2026-12-03T17:24:53.2671286Z Get:38 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libbluray2 amd64 1:1.3.4-1build1 [159 kB]
+2026-12-03T17:24:53.3590686Z Get:39 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libchromaprint1 amd64 1.5.1-5 [30.5 kB]
+2026-12-03T17:24:53.3688119Z Get:40 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libgme0 amd64 0.6.3-7build1 [134 kB]
+2026-12-03T17:24:53.4061529Z Get:41 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpg123-0t64 amd64 1.32.5-1ubuntu1.1 [169 kB]
+2026-12-03T17:24:53.4549789Z Get:42 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libopenmpt0t64 amd64 0.7.3-1.1build3 [647 kB]
+2026-12-03T17:24:53.6410326Z Get:43 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libcjson1 amd64 1.7.17-1 [24.8 kB]
+2026-12-03T17:24:53.6517194Z Get:44 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libmbedcrypto7t64 amd64 2.28.8-1 [209 kB]
+2026-12-03T17:24:53.7140742Z Get:45 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 librist4 amd64 0.2.10+dfsg-2 [74.9 kB]
+2026-12-03T17:24:53.7383593Z Get:46 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libsrt1.5-gnutls amd64 1.5.3-1build2 [316 kB]
+2026-12-03T17:24:53.8289926Z Get:47 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libssh-gcrypt-4 amd64 0.10.6-2ubuntu0.6 [227 kB]
+2026-12-03T17:24:53.8971618Z Get:48 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libavformat60 amd64 7:6.1.1-3ubuntu5 [1153 kB]
+2026-12-03T17:24:54.2161090Z Get:49 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libbs2b0 amd64 3.1.0+dfsg-7build1 [10.6 kB]
+2026-12-03T17:24:54.2206942Z Get:50 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libflite1 amd64 2.2-6build3 [13.6 MB]
+2026-12-03T17:24:58.4426785Z Get:51 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libserd-0-0 amd64 0.32.2-1 [43.6 kB]
+2026-12-03T17:24:58.4584252Z Get:52 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libzix-0-0 amd64 0.4.2-2build1 [23.6 kB]
+2026-12-03T17:24:58.4677882Z Get:53 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libsord-0-0 amd64 0.16.16-2build1 [15.8 kB]
+2026-12-03T17:24:58.4744867Z Get:54 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libsratom-0-0 amd64 0.6.16-1build1 [17.3 kB]
+2026-12-03T17:24:58.4823933Z Get:55 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 liblilv-0-0 amd64 0.24.22-1build1 [41.0 kB]
+2026-12-03T17:24:58.4990367Z Get:56 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libmysofa1 amd64 1.3.2+dfsg-2ubuntu2 [1158 kB]
+2026-12-03T17:24:58.8606154Z Get:57 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libplacebo338 amd64 6.338.2-2build1 [2654 kB]
+2026-12-03T17:24:59.7825872Z Get:58 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libblas3 amd64 3.12.0-3build1.1 [238 kB]
+2026-12-03T17:24:59.8542099Z Get:59 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 liblapack3 amd64 3.12.0-3build1.1 [2646 kB]
+2026-12-03T17:25:00.7195836Z Get:60 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libasyncns0 amd64 0.8-6build4 [11.3 kB]
+2026-12-03T17:25:00.7247255Z Get:61 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libflac12t64 amd64 1.4.3+ds-2.1ubuntu2 [197 kB]
+2026-12-03T17:25:00.7858598Z Get:62 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsndfile1 amd64 1.2.2-1ubuntu5.24.04.2 [209 kB]
+2026-12-03T17:25:00.8492303Z Get:63 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpulse0 amd64 1:16.1+dfsg1-2ubuntu10.1 [292 kB]
+2026-12-03T17:25:00.9332552Z Get:64 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libsphinxbase3t64 amd64 0.8+5prealpha+1-17build2 [126 kB]
+2026-12-03T17:25:00.9725096Z Get:65 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libpocketsphinx3 amd64 0.8.0+real5prealpha+1-15ubuntu5 [133 kB]
+2026-12-03T17:25:01.0174603Z Get:66 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libpostproc57 amd64 7:6.1.1-3ubuntu5 [49.9 kB]
+2026-12-03T17:25:01.0353249Z Get:67 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libsamplerate0 amd64 0.2.2-4build1 [1344 kB]
+2026-12-03T17:25:01.5147109Z Get:68 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 librubberband2 amd64 3.3.0+dfsg-2build1 [130 kB]
+2026-12-03T17:25:01.5608919Z Get:69 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libswscale7 amd64 7:6.1.1-3ubuntu5 [193 kB]
+2026-12-03T17:25:01.6275770Z Get:70 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libvidstab1.1 amd64 1.1.0-2build1 [38.5 kB]
+2026-12-03T17:25:01.6423163Z Get:71 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libzimg2 amd64 3.0.5+ds1-1build1 [254 kB]
+2026-12-03T17:25:01.7327396Z Get:72 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libavfilter9 amd64 7:6.1.1-3ubuntu5 [4235 kB]
+2026-12-03T17:25:03.2204760Z Get:73 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcaca0 amd64 0.99.beta20-4ubuntu0.2 [209 kB]
+2026-12-03T17:25:03.2944416Z Get:74 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcdio19t64 amd64 2.1.0-4.1ubuntu1.2 [62.4 kB]
+2026-12-03T17:25:03.3192921Z Get:75 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libcdio-cdda2t64 amd64 10.2+2.0.1-1.1build2 [16.5 kB]
+2026-12-03T17:25:03.3708651Z Get:76 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libcdio-paranoia2t64 amd64 10.2+2.0.1-1.1build2 [16.6 kB]
+2026-12-03T17:25:03.3795399Z Get:77 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libdc1394-25 amd64 2.2.6-4build1 [90.1 kB]
+2026-12-03T17:25:03.4234842Z Get:78 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libiec61883-0 amd64 1.2.0-6build1 [24.5 kB]
+2026-12-03T17:25:03.4364185Z Get:79 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjack-jackd2-0 amd64 1.9.21~dfsg-3ubuntu3 [289 kB]
+2026-12-03T17:25:03.5532351Z Get:80 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libopenal-data all 1:1.23.1-4build1 [161 kB]
+2026-12-03T17:25:03.6174612Z Get:81 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libsndio7.0 amd64 1.9.0-0.3build3 [29.6 kB]
+2026-12-03T17:25:03.6305339Z Get:82 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libopenal1 amd64 1:1.23.1-4build1 [540 kB]
+2026-12-03T17:25:03.8155201Z Get:83 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libdecor-0-0 amd64 0.2.2-1build2 [16.5 kB]
+2026-12-03T17:25:03.8289862Z Get:84 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsdl2-2.0-0 amd64 2.30.0+dfsg-1ubuntu3.1 [686 kB]
+2026-12-03T17:25:04.0416737Z Get:85 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-shape0 amd64 1.15-1ubuntu2 [6100 B]
+2026-12-03T17:25:04.0453725Z Get:86 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxv1 amd64 2:1.0.11-1.1build1 [10.7 kB]
+2026-12-03T17:25:04.0505718Z Get:87 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libavdevice60 amd64 7:6.1.1-3ubuntu5 [82.3 kB]
+2026-12-03T17:25:04.0786940Z Get:88 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 ffmpeg amd64 7:6.1.1-3ubuntu5 [1879 kB]
+2026-12-03T17:25:04.6728180Z Get:89 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libssh-4 amd64 0.10.6-2ubuntu0.6 [191 kB]
+2026-12-03T17:25:05.0061843Z Fetched 63.0 MB in 21s (3062 kB/s)
+2026-12-03T17:25:05.0327350Z Selecting previously unselected package libva2:amd64.
+2026-12-03T17:25:05.0516296Z (Reading database ... 
+2026-12-03T17:25:05.0516952Z (Reading database ... 5%
+2026-12-03T17:25:05.0517131Z (Reading database ... 10%
+2026-12-03T17:25:05.0517281Z (Reading database ... 15%
+2026-12-03T17:25:05.0517414Z (Reading database ... 20%
+2026-12-03T17:25:05.0517587Z (Reading database ... 25%
+2026-12-03T17:25:05.0517740Z (Reading database ... 30%
+2026-12-03T17:25:05.0517879Z (Reading database ... 35%
+2026-12-03T17:25:05.0518008Z (Reading database ... 40%
+2026-12-03T17:25:05.0518137Z (Reading database ... 45%
+2026-12-03T17:25:05.0518269Z (Reading database ... 50%
+2026-12-03T17:25:05.0545488Z (Reading database ... 55%
+2026-12-03T17:25:05.1533329Z (Reading database ... 60%
+2026-12-03T17:25:05.2469662Z (Reading database ... 65%
+2026-12-03T17:25:05.3606135Z (Reading database ... 70%
+2026-12-03T17:25:05.5478412Z (Reading database ... 75%
+2026-12-03T17:25:05.7231725Z (Reading database ... 80%
+2026-12-03T17:25:05.8030921Z (Reading database ... 85%
+2026-12-03T17:25:05.9083801Z (Reading database ... 90%
+2026-12-03T17:25:06.0249964Z (Reading database ... 95%
+2026-12-03T17:25:06.0250251Z (Reading database ... 100%
+2026-12-03T17:25:06.0250556Z (Reading database ... 217196 files and directories currently installed.)
+2026-12-03T17:25:06.0289323Z Preparing to unpack .../00-libva2_2.20.0-2ubuntu0.2_amd64.deb ...
+2026-12-03T17:25:06.0314743Z Unpacking libva2:amd64 (2.20.0-2ubuntu0.2) ...
+2026-12-03T17:25:06.0567539Z Selecting previously unselected package libva-drm2:amd64.
+2026-12-03T17:25:06.0680208Z Preparing to unpack .../01-libva-drm2_2.20.0-2ubuntu0.2_amd64.deb ...
+2026-12-03T17:25:06.0773736Z Unpacking libva-drm2:amd64 (2.20.0-2ubuntu0.2) ...
+2026-12-03T17:25:06.0995672Z Selecting previously unselected package libva-x11-2:amd64.
+2026-12-03T17:25:06.1108730Z Preparing to unpack .../02-libva-x11-2_2.20.0-2ubuntu0.2_amd64.deb ...
+2026-12-03T17:25:06.1116828Z Unpacking libva-x11-2:amd64 (2.20.0-2ubuntu0.2) ...
+2026-12-03T17:25:06.1338257Z Selecting previously unselected package libvdpau1:amd64.
+2026-12-03T17:25:06.1450224Z Preparing to unpack .../03-libvdpau1_1.5-2build1_amd64.deb ...
+2026-12-03T17:25:06.1457734Z Unpacking libvdpau1:amd64 (1.5-2build1) ...
+2026-12-03T17:25:06.1677633Z Selecting previously unselected package libvpl2.
+2026-12-03T17:25:06.1788787Z Preparing to unpack .../04-libvpl2_2023.3.0-1build1_amd64.deb ...
+2026-12-03T17:25:06.1797570Z Unpacking libvpl2 (2023.3.0-1build1) ...
+2026-12-03T17:25:06.2026746Z Selecting previously unselected package ocl-icd-libopencl1:amd64.
+2026-12-03T17:25:06.2139250Z Preparing to unpack .../05-ocl-icd-libopencl1_2.3.2-1build1_amd64.deb ...
+2026-12-03T17:25:06.2148388Z Unpacking ocl-icd-libopencl1:amd64 (2.3.2-1build1) ...
+2026-12-03T17:25:06.2563651Z Selecting previously unselected package libavutil58:amd64.
+2026-12-03T17:25:06.2680892Z Preparing to unpack .../06-libavutil58_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:06.2689453Z Unpacking libavutil58:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:06.2946327Z Selecting previously unselected package libcodec2-1.2:amd64.
+2026-12-03T17:25:06.3059785Z Preparing to unpack .../07-libcodec2-1.2_1.2.0-2build1_amd64.deb ...
+2026-12-03T17:25:06.3072064Z Unpacking libcodec2-1.2:amd64 (1.2.0-2build1) ...
+2026-12-03T17:25:06.4575948Z Selecting previously unselected package libdav1d7:amd64.
+2026-12-03T17:25:06.4690179Z Preparing to unpack .../08-libdav1d7_1.4.1-1build1_amd64.deb ...
+2026-12-03T17:25:06.4700032Z Unpacking libdav1d7:amd64 (1.4.1-1build1) ...
+2026-12-03T17:25:06.4969091Z Selecting previously unselected package libgsm1:amd64.
+2026-12-03T17:25:06.5082036Z Preparing to unpack .../09-libgsm1_1.0.22-1build1_amd64.deb ...
+2026-12-03T17:25:06.5090379Z Unpacking libgsm1:amd64 (1.0.22-1build1) ...
+2026-12-03T17:25:06.5311983Z Selecting previously unselected package libhwy1t64:amd64.
+2026-12-03T17:25:06.5425449Z Preparing to unpack .../10-libhwy1t64_1.0.7-8.1build1_amd64.deb ...
+2026-12-03T17:25:06.5433699Z Unpacking libhwy1t64:amd64 (1.0.7-8.1build1) ...
+2026-12-03T17:25:06.5772230Z Selecting previously unselected package libjxl0.7:amd64.
+2026-12-03T17:25:06.5886137Z Preparing to unpack .../11-libjxl0.7_0.7.0-10.2ubuntu6.1_amd64.deb ...
+2026-12-03T17:25:06.5893049Z Unpacking libjxl0.7:amd64 (0.7.0-10.2ubuntu6.1) ...
+2026-12-03T17:25:06.6273605Z Selecting previously unselected package libmp3lame0:amd64.
+2026-12-03T17:25:06.6387448Z Preparing to unpack .../12-libmp3lame0_3.100-6build1_amd64.deb ...
+2026-12-03T17:25:06.6395297Z Unpacking libmp3lame0:amd64 (3.100-6build1) ...
+2026-12-03T17:25:06.6625460Z Selecting previously unselected package libopus0:amd64.
+2026-12-03T17:25:06.6740028Z Preparing to unpack .../13-libopus0_1.4-1build1_amd64.deb ...
+2026-12-03T17:25:06.6747083Z Unpacking libopus0:amd64 (1.4-1build1) ...
+2026-12-03T17:25:06.6974342Z Selecting previously unselected package librav1e0:amd64.
+2026-12-03T17:25:06.7086346Z Preparing to unpack .../14-librav1e0_0.7.1-2_amd64.deb ...
+2026-12-03T17:25:06.7095073Z Unpacking librav1e0:amd64 (0.7.1-2) ...
+2026-12-03T17:25:06.7662465Z Selecting previously unselected package librsvg2-2:amd64.
+2026-12-03T17:25:06.7775839Z Preparing to unpack .../15-librsvg2-2_2.58.0+dfsg-1ubuntu0.1_amd64.deb ...
+2026-12-03T17:25:06.7783331Z Unpacking librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+2026-12-03T17:25:06.8471939Z Selecting previously unselected package libshine3:amd64.
+2026-12-03T17:25:06.8585477Z Preparing to unpack .../16-libshine3_3.1.1-2build1_amd64.deb ...
+2026-12-03T17:25:06.8592072Z Unpacking libshine3:amd64 (3.1.1-2build1) ...
+2026-12-03T17:25:06.8799695Z Selecting previously unselected package libspeex1:amd64.
+2026-12-03T17:25:06.8913351Z Preparing to unpack .../17-libspeex1_1.2.1-2ubuntu2.24.04.2_amd64.deb ...
+2026-12-03T17:25:06.9004213Z Unpacking libspeex1:amd64 (1.2.1-2ubuntu2.24.04.2) ...
+2026-12-03T17:25:06.9254115Z Selecting previously unselected package libsvtav1enc1d1:amd64.
+2026-12-03T17:25:06.9365647Z Preparing to unpack .../18-libsvtav1enc1d1_1.7.0+dfsg-2build1_amd64.deb ...
+2026-12-03T17:25:06.9372198Z Unpacking libsvtav1enc1d1:amd64 (1.7.0+dfsg-2build1) ...
+2026-12-03T17:25:07.0060442Z Selecting previously unselected package libsoxr0:amd64.
+2026-12-03T17:25:07.0211638Z Preparing to unpack .../19-libsoxr0_0.1.3-4build3_amd64.deb ...
+2026-12-03T17:25:07.0217900Z Unpacking libsoxr0:amd64 (0.1.3-4build3) ...
+2026-12-03T17:25:07.0613076Z Selecting previously unselected package libswresample4:amd64.
+2026-12-03T17:25:07.0728017Z Preparing to unpack .../20-libswresample4_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:07.0734675Z Unpacking libswresample4:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:07.0949915Z Selecting previously unselected package libtheora0:amd64.
+2026-12-03T17:25:07.1061619Z Preparing to unpack .../21-libtheora0_1.1.1+dfsg.1-16.1build3_amd64.deb ...
+2026-12-03T17:25:07.1068137Z Unpacking libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...
+2026-12-03T17:25:07.1299142Z Selecting previously unselected package libtwolame0:amd64.
+2026-12-03T17:25:07.1411945Z Preparing to unpack .../22-libtwolame0_0.4.0-2build3_amd64.deb ...
+2026-12-03T17:25:07.1418709Z Unpacking libtwolame0:amd64 (0.4.0-2build3) ...
+2026-12-03T17:25:07.1630981Z Selecting previously unselected package libvorbisenc2:amd64.
+2026-12-03T17:25:07.1741458Z Preparing to unpack .../23-libvorbisenc2_1.3.7-1build3_amd64.deb ...
+2026-12-03T17:25:07.1747622Z Unpacking libvorbisenc2:amd64 (1.3.7-1build3) ...
+2026-12-03T17:25:07.2026395Z Selecting previously unselected package libvpx9:amd64.
+2026-12-03T17:25:07.2145106Z Preparing to unpack .../24-libvpx9_1.14.0-1ubuntu2.3_amd64.deb ...
+2026-12-03T17:25:07.2202100Z Unpacking libvpx9:amd64 (1.14.0-1ubuntu2.3) ...
+2026-12-03T17:25:07.2557563Z Selecting previously unselected package libx264-164:amd64.
+2026-12-03T17:25:07.2667017Z Preparing to unpack .../25-libx264-164_2%3a0.164.3108+git31e19f9-1_amd64.deb ...
+2026-12-03T17:25:07.2673078Z Unpacking libx264-164:amd64 (2:0.164.3108+git31e19f9-1) ...
+2026-12-03T17:25:07.2974300Z Selecting previously unselected package libx265-199:amd64.
+2026-12-03T17:25:07.3083468Z Preparing to unpack .../26-libx265-199_3.5-2build1_amd64.deb ...
+2026-12-03T17:25:07.3089937Z Unpacking libx265-199:amd64 (3.5-2build1) ...
+2026-12-03T17:25:07.4464476Z Selecting previously unselected package libxvidcore4:amd64.
+2026-12-03T17:25:07.4575761Z Preparing to unpack .../27-libxvidcore4_2%3a1.3.7-1build1_amd64.deb ...
+2026-12-03T17:25:07.4583374Z Unpacking libxvidcore4:amd64 (2:1.3.7-1build1) ...
+2026-12-03T17:25:07.4808134Z Selecting previously unselected package libzvbi-common.
+2026-12-03T17:25:07.4923605Z Preparing to unpack .../28-libzvbi-common_0.2.42-2_all.deb ...
+2026-12-03T17:25:07.4931271Z Unpacking libzvbi-common (0.2.42-2) ...
+2026-12-03T17:25:07.5197179Z Selecting previously unselected package libzvbi0t64:amd64.
+2026-12-03T17:25:07.5310701Z Preparing to unpack .../29-libzvbi0t64_0.2.42-2_amd64.deb ...
+2026-12-03T17:25:07.5316741Z Unpacking libzvbi0t64:amd64 (0.2.42-2) ...
+2026-12-03T17:25:07.5566643Z Selecting previously unselected package libavcodec60:amd64.
+2026-12-03T17:25:07.5678449Z Preparing to unpack .../30-libavcodec60_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:07.5684771Z Unpacking libavcodec60:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:07.7060117Z Selecting previously unselected package libraw1394-11:amd64.
+2026-12-03T17:25:07.7173011Z Preparing to unpack .../31-libraw1394-11_2.1.2-2build3_amd64.deb ...
+2026-12-03T17:25:07.7179502Z Unpacking libraw1394-11:amd64 (2.1.2-2build3) ...
+2026-12-03T17:25:07.7502467Z Selecting previously unselected package libavc1394-0:amd64.
+2026-12-03T17:25:07.7615129Z Preparing to unpack .../32-libavc1394-0_0.5.4-5build3_amd64.deb ...
+2026-12-03T17:25:07.7622019Z Unpacking libavc1394-0:amd64 (0.5.4-5build3) ...
+2026-12-03T17:25:07.7826372Z Selecting previously unselected package libunibreak5:amd64.
+2026-12-03T17:25:07.7939594Z Preparing to unpack .../33-libunibreak5_5.1-2build1_amd64.deb ...
+2026-12-03T17:25:07.7946297Z Unpacking libunibreak5:amd64 (5.1-2build1) ...
+2026-12-03T17:25:07.8158275Z Selecting previously unselected package libass9:amd64.
+2026-12-03T17:25:07.8270772Z Preparing to unpack .../34-libass9_1%3a0.17.1-2build1_amd64.deb ...
+2026-12-03T17:25:07.8277752Z Unpacking libass9:amd64 (1:0.17.1-2build1) ...
+2026-12-03T17:25:07.8494817Z Selecting previously unselected package libudfread0:amd64.
+2026-12-03T17:25:07.8608503Z Preparing to unpack .../35-libudfread0_1.1.2-1build1_amd64.deb ...
+2026-12-03T17:25:07.8615053Z Unpacking libudfread0:amd64 (1.1.2-1build1) ...
+2026-12-03T17:25:07.8826744Z Selecting previously unselected package libbluray2:amd64.
+2026-12-03T17:25:07.8943844Z Preparing to unpack .../36-libbluray2_1%3a1.3.4-1build1_amd64.deb ...
+2026-12-03T17:25:07.8950167Z Unpacking libbluray2:amd64 (1:1.3.4-1build1) ...
+2026-12-03T17:25:07.9179769Z Selecting previously unselected package libchromaprint1:amd64.
+2026-12-03T17:25:07.9298939Z Preparing to unpack .../37-libchromaprint1_1.5.1-5_amd64.deb ...
+2026-12-03T17:25:07.9304795Z Unpacking libchromaprint1:amd64 (1.5.1-5) ...
+2026-12-03T17:25:07.9521257Z Selecting previously unselected package libgme0:amd64.
+2026-12-03T17:25:07.9633019Z Preparing to unpack .../38-libgme0_0.6.3-7build1_amd64.deb ...
+2026-12-03T17:25:07.9639743Z Unpacking libgme0:amd64 (0.6.3-7build1) ...
+2026-12-03T17:25:07.9860076Z Selecting previously unselected package libmpg123-0t64:amd64.
+2026-12-03T17:25:07.9972724Z Preparing to unpack .../39-libmpg123-0t64_1.32.5-1ubuntu1.1_amd64.deb ...
+2026-12-03T17:25:07.9979340Z Unpacking libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+2026-12-03T17:25:08.3133334Z Selecting previously unselected package libopenmpt0t64:amd64.
+2026-12-03T17:25:08.3247744Z Preparing to unpack .../40-libopenmpt0t64_0.7.3-1.1build3_amd64.deb ...
+2026-12-03T17:25:08.3542020Z Unpacking libopenmpt0t64:amd64 (0.7.3-1.1build3) ...
+2026-12-03T17:25:08.4332586Z Selecting previously unselected package libcjson1:amd64.
+2026-12-03T17:25:08.4448796Z Preparing to unpack .../41-libcjson1_1.7.17-1_amd64.deb ...
+2026-12-03T17:25:08.4635747Z Unpacking libcjson1:amd64 (1.7.17-1) ...
+2026-12-03T17:25:08.6731858Z Selecting previously unselected package libmbedcrypto7t64:amd64.
+2026-12-03T17:25:08.6849637Z Preparing to unpack .../42-libmbedcrypto7t64_2.28.8-1_amd64.deb ...
+2026-12-03T17:25:08.7329483Z Unpacking libmbedcrypto7t64:amd64 (2.28.8-1) ...
+2026-12-03T17:25:08.8424799Z Selecting previously unselected package librist4:amd64.
+2026-12-03T17:25:08.8543526Z Preparing to unpack .../43-librist4_0.2.10+dfsg-2_amd64.deb ...
+2026-12-03T17:25:08.8632884Z Unpacking librist4:amd64 (0.2.10+dfsg-2) ...
+2026-12-03T17:25:08.9334904Z Selecting previously unselected package libsrt1.5-gnutls:amd64.
+2026-12-03T17:25:08.9460426Z Preparing to unpack .../44-libsrt1.5-gnutls_1.5.3-1build2_amd64.deb ...
+2026-12-03T17:25:08.9524298Z Unpacking libsrt1.5-gnutls:amd64 (1.5.3-1build2) ...
+2026-12-03T17:25:09.0424739Z Selecting previously unselected package libssh-gcrypt-4:amd64.
+2026-12-03T17:25:09.0544267Z Preparing to unpack .../45-libssh-gcrypt-4_0.10.6-2ubuntu0.6_amd64.deb ...
+2026-12-03T17:25:09.0620988Z Unpacking libssh-gcrypt-4:amd64 (0.10.6-2ubuntu0.6) ...
+2026-12-03T17:25:09.2133856Z Selecting previously unselected package libavformat60:amd64.
+2026-12-03T17:25:09.2258961Z Preparing to unpack .../46-libavformat60_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:09.2319687Z Unpacking libavformat60:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:09.8026097Z Selecting previously unselected package libbs2b0:amd64.
+2026-12-03T17:25:09.8141763Z Preparing to unpack .../47-libbs2b0_3.1.0+dfsg-7build1_amd64.deb ...
+2026-12-03T17:25:09.8149336Z Unpacking libbs2b0:amd64 (3.1.0+dfsg-7build1) ...
+2026-12-03T17:25:09.8493917Z Selecting previously unselected package libflite1:amd64.
+2026-12-03T17:25:09.8607386Z Preparing to unpack .../48-libflite1_2.2-6build3_amd64.deb ...
+2026-12-03T17:25:09.8614814Z Unpacking libflite1:amd64 (2.2-6build3) ...
+2026-12-03T17:25:10.0275378Z Selecting previously unselected package libserd-0-0:amd64.
+2026-12-03T17:25:10.0390294Z Preparing to unpack .../49-libserd-0-0_0.32.2-1_amd64.deb ...
+2026-12-03T17:25:10.0397156Z Unpacking libserd-0-0:amd64 (0.32.2-1) ...
+2026-12-03T17:25:10.0614982Z Selecting previously unselected package libzix-0-0:amd64.
+2026-12-03T17:25:10.0729314Z Preparing to unpack .../50-libzix-0-0_0.4.2-2build1_amd64.deb ...
+2026-12-03T17:25:10.0735629Z Unpacking libzix-0-0:amd64 (0.4.2-2build1) ...
+2026-12-03T17:25:10.0955118Z Selecting previously unselected package libsord-0-0:amd64.
+2026-12-03T17:25:10.1072207Z Preparing to unpack .../51-libsord-0-0_0.16.16-2build1_amd64.deb ...
+2026-12-03T17:25:10.1080017Z Unpacking libsord-0-0:amd64 (0.16.16-2build1) ...
+2026-12-03T17:25:10.1303591Z Selecting previously unselected package libsratom-0-0:amd64.
+2026-12-03T17:25:10.1419785Z Preparing to unpack .../52-libsratom-0-0_0.6.16-1build1_amd64.deb ...
+2026-12-03T17:25:10.1497202Z Unpacking libsratom-0-0:amd64 (0.6.16-1build1) ...
+2026-12-03T17:25:10.1867210Z Selecting previously unselected package liblilv-0-0:amd64.
+2026-12-03T17:25:10.1982103Z Preparing to unpack .../53-liblilv-0-0_0.24.22-1build1_amd64.deb ...
+2026-12-03T17:25:10.1989102Z Unpacking liblilv-0-0:amd64 (0.24.22-1build1) ...
+2026-12-03T17:25:10.2208308Z Selecting previously unselected package libmysofa1:amd64.
+2026-12-03T17:25:10.2322770Z Preparing to unpack .../54-libmysofa1_1.3.2+dfsg-2ubuntu2_amd64.deb ...
+2026-12-03T17:25:10.2329318Z Unpacking libmysofa1:amd64 (1.3.2+dfsg-2ubuntu2) ...
+2026-12-03T17:25:10.2575529Z Selecting previously unselected package libplacebo338:amd64.
+2026-12-03T17:25:10.2691276Z Preparing to unpack .../55-libplacebo338_6.338.2-2build1_amd64.deb ...
+2026-12-03T17:25:10.2698460Z Unpacking libplacebo338:amd64 (6.338.2-2build1) ...
+2026-12-03T17:25:10.3683860Z Selecting previously unselected package libblas3:amd64.
+2026-12-03T17:25:10.3799806Z Preparing to unpack .../56-libblas3_3.12.0-3build1.1_amd64.deb ...
+2026-12-03T17:25:10.3840742Z Unpacking libblas3:amd64 (3.12.0-3build1.1) ...
+2026-12-03T17:25:10.4081724Z Selecting previously unselected package liblapack3:amd64.
+2026-12-03T17:25:10.4197190Z Preparing to unpack .../57-liblapack3_3.12.0-3build1.1_amd64.deb ...
+2026-12-03T17:25:10.4238630Z Unpacking liblapack3:amd64 (3.12.0-3build1.1) ...
+2026-12-03T17:25:10.5112155Z Selecting previously unselected package libasyncns0:amd64.
+2026-12-03T17:25:10.5226153Z Preparing to unpack .../58-libasyncns0_0.8-6build4_amd64.deb ...
+2026-12-03T17:25:10.5233600Z Unpacking libasyncns0:amd64 (0.8-6build4) ...
+2026-12-03T17:25:10.5451271Z Selecting previously unselected package libflac12t64:amd64.
+2026-12-03T17:25:10.5566552Z Preparing to unpack .../59-libflac12t64_1.4.3+ds-2.1ubuntu2_amd64.deb ...
+2026-12-03T17:25:10.5573671Z Unpacking libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+2026-12-03T17:25:10.5805966Z Selecting previously unselected package libsndfile1:amd64.
+2026-12-03T17:25:10.5919391Z Preparing to unpack .../60-libsndfile1_1.2.2-1ubuntu5.24.04.2_amd64.deb ...
+2026-12-03T17:25:10.5926002Z Unpacking libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.2) ...
+2026-12-03T17:25:10.6180906Z Selecting previously unselected package libpulse0:amd64.
+2026-12-03T17:25:10.6296285Z Preparing to unpack .../61-libpulse0_1%3a16.1+dfsg1-2ubuntu10.1_amd64.deb ...
+2026-12-03T17:25:10.6373193Z Unpacking libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+2026-12-03T17:25:10.6703014Z Selecting previously unselected package libsphinxbase3t64:amd64.
+2026-12-03T17:25:10.6821704Z Preparing to unpack .../62-libsphinxbase3t64_0.8+5prealpha+1-17build2_amd64.deb ...
+2026-12-03T17:25:10.6828632Z Unpacking libsphinxbase3t64:amd64 (0.8+5prealpha+1-17build2) ...
+2026-12-03T17:25:10.7066143Z Selecting previously unselected package libpocketsphinx3:amd64.
+2026-12-03T17:25:10.7187412Z Preparing to unpack .../63-libpocketsphinx3_0.8.0+real5prealpha+1-15ubuntu5_amd64.deb ...
+2026-12-03T17:25:10.7193781Z Unpacking libpocketsphinx3:amd64 (0.8.0+real5prealpha+1-15ubuntu5) ...
+2026-12-03T17:25:10.7423450Z Selecting previously unselected package libpostproc57:amd64.
+2026-12-03T17:25:10.7540076Z Preparing to unpack .../64-libpostproc57_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:10.7548417Z Unpacking libpostproc57:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:10.7890167Z Selecting previously unselected package libsamplerate0:amd64.
+2026-12-03T17:25:10.8012205Z Preparing to unpack .../65-libsamplerate0_0.2.2-4build1_amd64.deb ...
+2026-12-03T17:25:10.8018725Z Unpacking libsamplerate0:amd64 (0.2.2-4build1) ...
+2026-12-03T17:25:10.8376880Z Selecting previously unselected package librubberband2:amd64.
+2026-12-03T17:25:10.8494474Z Preparing to unpack .../66-librubberband2_3.3.0+dfsg-2build1_amd64.deb ...
+2026-12-03T17:25:10.8501193Z Unpacking librubberband2:amd64 (3.3.0+dfsg-2build1) ...
+2026-12-03T17:25:10.8737303Z Selecting previously unselected package libswscale7:amd64.
+2026-12-03T17:25:10.8856311Z Preparing to unpack .../67-libswscale7_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:10.8864115Z Unpacking libswscale7:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:10.9108745Z Selecting previously unselected package libvidstab1.1:amd64.
+2026-12-03T17:25:10.9226377Z Preparing to unpack .../68-libvidstab1.1_1.1.0-2build1_amd64.deb ...
+2026-12-03T17:25:10.9233908Z Unpacking libvidstab1.1:amd64 (1.1.0-2build1) ...
+2026-12-03T17:25:10.9455822Z Selecting previously unselected package libzimg2:amd64.
+2026-12-03T17:25:10.9573776Z Preparing to unpack .../69-libzimg2_3.0.5+ds1-1build1_amd64.deb ...
+2026-12-03T17:25:10.9580269Z Unpacking libzimg2:amd64 (3.0.5+ds1-1build1) ...
+2026-12-03T17:25:11.0043746Z Selecting previously unselected package libavfilter9:amd64.
+2026-12-03T17:25:11.0161321Z Preparing to unpack .../70-libavfilter9_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:11.0168749Z Unpacking libavfilter9:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:11.1392947Z Selecting previously unselected package libcaca0:amd64.
+2026-12-03T17:25:11.1512167Z Preparing to unpack .../71-libcaca0_0.99.beta20-4ubuntu0.2_amd64.deb ...
+2026-12-03T17:25:11.1519641Z Unpacking libcaca0:amd64 (0.99.beta20-4ubuntu0.2) ...
+2026-12-03T17:25:11.1769309Z Selecting previously unselected package libcdio19t64:amd64.
+2026-12-03T17:25:11.1886262Z Preparing to unpack .../72-libcdio19t64_2.1.0-4.1ubuntu1.2_amd64.deb ...
+2026-12-03T17:25:11.1892983Z Unpacking libcdio19t64:amd64 (2.1.0-4.1ubuntu1.2) ...
+2026-12-03T17:25:11.2119368Z Selecting previously unselected package libcdio-cdda2t64:amd64.
+2026-12-03T17:25:11.2236902Z Preparing to unpack .../73-libcdio-cdda2t64_10.2+2.0.1-1.1build2_amd64.deb ...
+2026-12-03T17:25:11.2243921Z Unpacking libcdio-cdda2t64:amd64 (10.2+2.0.1-1.1build2) ...
+2026-12-03T17:25:11.2484116Z Selecting previously unselected package libcdio-paranoia2t64:amd64.
+2026-12-03T17:25:11.2603328Z Preparing to unpack .../74-libcdio-paranoia2t64_10.2+2.0.1-1.1build2_amd64.deb ...
+2026-12-03T17:25:11.2611260Z Unpacking libcdio-paranoia2t64:amd64 (10.2+2.0.1-1.1build2) ...
+2026-12-03T17:25:11.2913504Z Selecting previously unselected package libdc1394-25:amd64.
+2026-12-03T17:25:11.3034138Z Preparing to unpack .../75-libdc1394-25_2.2.6-4build1_amd64.deb ...
+2026-12-03T17:25:11.3043539Z Unpacking libdc1394-25:amd64 (2.2.6-4build1) ...
+2026-12-03T17:25:11.3292613Z Selecting previously unselected package libiec61883-0:amd64.
+2026-12-03T17:25:11.3413035Z Preparing to unpack .../76-libiec61883-0_1.2.0-6build1_amd64.deb ...
+2026-12-03T17:25:11.3422304Z Unpacking libiec61883-0:amd64 (1.2.0-6build1) ...
+2026-12-03T17:25:11.3657277Z Selecting previously unselected package libjack-jackd2-0:amd64.
+2026-12-03T17:25:11.3777339Z Preparing to unpack .../77-libjack-jackd2-0_1.9.21~dfsg-3ubuntu3_amd64.deb ...
+2026-12-03T17:25:11.3784698Z Unpacking libjack-jackd2-0:amd64 (1.9.21~dfsg-3ubuntu3) ...
+2026-12-03T17:25:11.4042151Z Selecting previously unselected package libopenal-data.
+2026-12-03T17:25:11.4162247Z Preparing to unpack .../78-libopenal-data_1%3a1.23.1-4build1_all.deb ...
+2026-12-03T17:25:11.4168994Z Unpacking libopenal-data (1:1.23.1-4build1) ...
+2026-12-03T17:25:11.4548555Z Selecting previously unselected package libsndio7.0:amd64.
+2026-12-03T17:25:11.4663666Z Preparing to unpack .../79-libsndio7.0_1.9.0-0.3build3_amd64.deb ...
+2026-12-03T17:25:11.4670451Z Unpacking libsndio7.0:amd64 (1.9.0-0.3build3) ...
+2026-12-03T17:25:11.4901585Z Selecting previously unselected package libopenal1:amd64.
+2026-12-03T17:25:11.5017501Z Preparing to unpack .../80-libopenal1_1%3a1.23.1-4build1_amd64.deb ...
+2026-12-03T17:25:11.5025016Z Unpacking libopenal1:amd64 (1:1.23.1-4build1) ...
+2026-12-03T17:25:11.5297479Z Selecting previously unselected package libdecor-0-0:amd64.
+2026-12-03T17:25:11.5414491Z Preparing to unpack .../81-libdecor-0-0_0.2.2-1build2_amd64.deb ...
+2026-12-03T17:25:11.5421915Z Unpacking libdecor-0-0:amd64 (0.2.2-1build2) ...
+2026-12-03T17:25:11.5653247Z Selecting previously unselected package libsdl2-2.0-0:amd64.
+2026-12-03T17:25:11.5772054Z Preparing to unpack .../82-libsdl2-2.0-0_2.30.0+dfsg-1ubuntu3.1_amd64.deb ...
+2026-12-03T17:25:11.5779076Z Unpacking libsdl2-2.0-0:amd64 (2.30.0+dfsg-1ubuntu3.1) ...
+2026-12-03T17:25:11.6598754Z Selecting previously unselected package libxcb-shape0:amd64.
+2026-12-03T17:25:11.6717787Z Preparing to unpack .../83-libxcb-shape0_1.15-1ubuntu2_amd64.deb ...
+2026-12-03T17:25:11.6724475Z Unpacking libxcb-shape0:amd64 (1.15-1ubuntu2) ...
+2026-12-03T17:25:11.6949271Z Selecting previously unselected package libxv1:amd64.
+2026-12-03T17:25:11.7070774Z Preparing to unpack .../84-libxv1_2%3a1.0.11-1.1build1_amd64.deb ...
+2026-12-03T17:25:11.7078159Z Unpacking libxv1:amd64 (2:1.0.11-1.1build1) ...
+2026-12-03T17:25:11.7310076Z Selecting previously unselected package libavdevice60:amd64.
+2026-12-03T17:25:11.7430446Z Preparing to unpack .../85-libavdevice60_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:11.7500573Z Unpacking libavdevice60:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:11.7735740Z Selecting previously unselected package ffmpeg.
+2026-12-03T17:25:11.7855727Z Preparing to unpack .../86-ffmpeg_7%3a6.1.1-3ubuntu5_amd64.deb ...
+2026-12-03T17:25:11.7862942Z Unpacking ffmpeg (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:11.8357998Z Preparing to unpack .../87-libssh-4_0.10.6-2ubuntu0.6_amd64.deb ...
+2026-12-03T17:25:11.8378233Z Unpacking libssh-4:amd64 (0.10.6-2ubuntu0.6) over (0.10.6-2ubuntu0.5) ...
+2026-12-03T17:25:11.8815165Z Setting up libgme0:amd64 (0.6.3-7build1) ...
+2026-12-03T17:25:11.8836145Z Setting up libchromaprint1:amd64 (1.5.1-5) ...
+2026-12-03T17:25:11.8851723Z Setting up libssh-gcrypt-4:amd64 (0.10.6-2ubuntu0.6) ...
+2026-12-03T17:25:11.8873322Z Setting up libhwy1t64:amd64 (1.0.7-8.1build1) ...
+2026-12-03T17:25:11.8888830Z Setting up libudfread0:amd64 (1.1.2-1build1) ...
+2026-12-03T17:25:11.8903906Z Setting up libraw1394-11:amd64 (2.1.2-2build3) ...
+2026-12-03T17:25:11.9115543Z Setting up libspeex1:amd64 (1.2.1-2ubuntu2.24.04.2) ...
+2026-12-03T17:25:11.9132258Z Setting up libshine3:amd64 (3.1.1-2build1) ...
+2026-12-03T17:25:11.9146110Z Setting up libcaca0:amd64 (0.99.beta20-4ubuntu0.2) ...
+2026-12-03T17:25:11.9163536Z Setting up libvpl2 (2023.3.0-1build1) ...
+2026-12-03T17:25:11.9177045Z Setting up libx264-164:amd64 (2:0.164.3108+git31e19f9-1) ...
+2026-12-03T17:25:11.9193000Z Setting up libtwolame0:amd64 (0.4.0-2build3) ...
+2026-12-03T17:25:11.9208972Z Setting up libmbedcrypto7t64:amd64 (2.28.8-1) ...
+2026-12-03T17:25:11.9222768Z Setting up libgsm1:amd64 (1.0.22-1build1) ...
+2026-12-03T17:25:11.9238713Z Setting up libsoxr0:amd64 (0.1.3-4build3) ...
+2026-12-03T17:25:11.9254817Z Setting up libzix-0-0:amd64 (0.4.2-2build1) ...
+2026-12-03T17:25:11.9268882Z Setting up libcodec2-1.2:amd64 (1.2.0-2build1) ...
+2026-12-03T17:25:11.9286928Z Setting up libmysofa1:amd64 (1.3.2+dfsg-2ubuntu2) ...
+2026-12-03T17:25:11.9301128Z Setting up libxcb-shape0:amd64 (1.15-1ubuntu2) ...
+2026-12-03T17:25:11.9317616Z Setting up libcdio19t64:amd64 (2.1.0-4.1ubuntu1.2) ...
+2026-12-03T17:25:11.9333999Z Setting up libsvtav1enc1d1:amd64 (1.7.0+dfsg-2build1) ...
+2026-12-03T17:25:11.9348138Z Setting up libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+2026-12-03T17:25:11.9364242Z Setting up libcjson1:amd64 (1.7.17-1) ...
+2026-12-03T17:25:11.9379868Z Setting up libxvidcore4:amd64 (2:1.3.7-1build1) ...
+2026-12-03T17:25:11.9396761Z Setting up librav1e0:amd64 (0.7.1-2) ...
+2026-12-03T17:25:11.9411102Z Setting up libcdio-cdda2t64:amd64 (10.2+2.0.1-1.1build2) ...
+2026-12-03T17:25:11.9425413Z Setting up librist4:amd64 (0.2.10+dfsg-2) ...
+2026-12-03T17:25:11.9441072Z Setting up librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+2026-12-03T17:25:11.9454255Z Setting up libblas3:amd64 (3.12.0-3build1.1) ...
+2026-12-03T17:25:11.9507984Z update-alternatives: using /usr/lib/x86_64-linux-gnu/blas/libblas.so.3 to provide /usr/lib/x86_64-linux-gnu/libblas.so.3 (libblas.so.3-x86_64-linux-gnu) in auto mode
+2026-12-03T17:25:11.9528865Z Setting up libplacebo338:amd64 (6.338.2-2build1) ...
+2026-12-03T17:25:11.9543410Z Setting up libva2:amd64 (2.20.0-2ubuntu0.2) ...
+2026-12-03T17:25:11.9558417Z Setting up libopus0:amd64 (1.4-1build1) ...
+2026-12-03T17:25:11.9575214Z Setting up libcdio-paranoia2t64:amd64 (10.2+2.0.1-1.1build2) ...
+2026-12-03T17:25:11.9589137Z Setting up libdc1394-25:amd64 (2.2.6-4build1) ...
+2026-12-03T17:25:11.9606155Z Setting up libxv1:amd64 (2:1.0.11-1.1build1) ...
+2026-12-03T17:25:11.9625295Z Setting up libunibreak5:amd64 (5.1-2build1) ...
+2026-12-03T17:25:11.9641128Z Setting up libjxl0.7:amd64 (0.7.0-10.2ubuntu6.1) ...
+2026-12-03T17:25:11.9657056Z Setting up libssh-4:amd64 (0.10.6-2ubuntu0.6) ...
+2026-12-03T17:25:11.9671176Z Setting up libx265-199:amd64 (3.5-2build1) ...
+2026-12-03T17:25:11.9687518Z Setting up libsndio7.0:amd64 (1.9.0-0.3build3) ...
+2026-12-03T17:25:11.9702682Z Setting up libvidstab1.1:amd64 (1.1.0-2build1) ...
+2026-12-03T17:25:11.9716566Z Setting up libvpx9:amd64 (1.14.0-1ubuntu2.3) ...
+2026-12-03T17:25:11.9732896Z Setting up libsrt1.5-gnutls:amd64 (1.5.3-1build2) ...
+2026-12-03T17:25:11.9746591Z Setting up libflite1:amd64 (2.2-6build3) ...
+2026-12-03T17:25:11.9759755Z Setting up libdav1d7:amd64 (1.4.1-1build1) ...
+2026-12-03T17:25:11.9774431Z Setting up libva-drm2:amd64 (2.20.0-2ubuntu0.2) ...
+2026-12-03T17:25:11.9787742Z Setting up ocl-icd-libopencl1:amd64 (2.3.2-1build1) ...
+2026-12-03T17:25:11.9803319Z Setting up libasyncns0:amd64 (0.8-6build4) ...
+2026-12-03T17:25:11.9816879Z Setting up libvdpau1:amd64 (1.5-2build1) ...
+2026-12-03T17:25:11.9835746Z Setting up libbs2b0:amd64 (3.1.0+dfsg-7build1) ...
+2026-12-03T17:25:11.9852725Z Setting up libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...
+2026-12-03T17:25:11.9866165Z Setting up libdecor-0-0:amd64 (0.2.2-1build2) ...
+2026-12-03T17:25:11.9884105Z Setting up libzimg2:amd64 (3.0.5+ds1-1build1) ...
+2026-12-03T17:25:11.9898052Z Setting up libopenal-data (1:1.23.1-4build1) ...
+2026-12-03T17:25:11.9918146Z Setting up libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+2026-12-03T17:25:11.9933425Z Setting up libbluray2:amd64 (1:1.3.4-1build1) ...
+2026-12-03T17:25:11.9947005Z Setting up libsamplerate0:amd64 (0.2.2-4build1) ...
+2026-12-03T17:25:11.9962729Z Setting up libva-x11-2:amd64 (2.20.0-2ubuntu0.2) ...
+2026-12-03T17:25:11.9980753Z Setting up libopenmpt0t64:amd64 (0.7.3-1.1build3) ...
+2026-12-03T17:25:11.9999288Z Setting up libzvbi-common (0.2.42-2) ...
+2026-12-03T17:25:12.0015322Z Setting up libmp3lame0:amd64 (3.100-6build1) ...
+2026-12-03T17:25:12.0035549Z Setting up libvorbisenc2:amd64 (1.3.7-1build3) ...
+2026-12-03T17:25:12.0054127Z Setting up libiec61883-0:amd64 (1.2.0-6build1) ...
+2026-12-03T17:25:12.0070313Z Setting up libserd-0-0:amd64 (0.32.2-1) ...
+2026-12-03T17:25:12.0090750Z Setting up libavc1394-0:amd64 (0.5.4-5build3) ...
+2026-12-03T17:25:12.0107966Z Setting up liblapack3:amd64 (3.12.0-3build1.1) ...
+2026-12-03T17:25:12.0159017Z update-alternatives: using /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3 to provide /usr/lib/x86_64-linux-gnu/liblapack.so.3 (liblapack.so.3-x86_64-linux-gnu) in auto mode
+2026-12-03T17:25:12.0178072Z Setting up libzvbi0t64:amd64 (0.2.42-2) ...
+2026-12-03T17:25:12.0197808Z Setting up libavutil58:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.0216082Z Setting up libopenal1:amd64 (1:1.23.1-4build1) ...
+2026-12-03T17:25:12.0233495Z Setting up libass9:amd64 (1:0.17.1-2build1) ...
+2026-12-03T17:25:12.0252112Z Setting up libswresample4:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.0270758Z Setting up libavcodec60:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.0288521Z Setting up librubberband2:amd64 (3.3.0+dfsg-2build1) ...
+2026-12-03T17:25:12.0308368Z Setting up libjack-jackd2-0:amd64 (1.9.21~dfsg-3ubuntu3) ...
+2026-12-03T17:25:12.0326019Z Setting up libsord-0-0:amd64 (0.16.16-2build1) ...
+2026-12-03T17:25:12.0343079Z Setting up libpostproc57:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.0360201Z Setting up libsratom-0-0:amd64 (0.6.16-1build1) ...
+2026-12-03T17:25:12.0379627Z Setting up libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.2) ...
+2026-12-03T17:25:12.0394999Z Setting up liblilv-0-0:amd64 (0.24.22-1build1) ...
+2026-12-03T17:25:12.0414539Z Setting up libswscale7:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.0431902Z Setting up libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+2026-12-03T17:25:12.0499792Z Setting up libavformat60:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.0710890Z Setting up libsphinxbase3t64:amd64 (0.8+5prealpha+1-17build2) ...
+2026-12-03T17:25:12.1123638Z Setting up libsdl2-2.0-0:amd64 (2.30.0+dfsg-1ubuntu3.1) ...
+2026-12-03T17:25:12.1141964Z Setting up libpocketsphinx3:amd64 (0.8.0+real5prealpha+1-15ubuntu5) ...
+2026-12-03T17:25:12.1158960Z Setting up libavfilter9:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.1174019Z Setting up libavdevice60:amd64 (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.1192629Z Setting up ffmpeg (7:6.1.1-3ubuntu5) ...
+2026-12-03T17:25:12.1214682Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-03T17:25:12.1237007Z Not building database; man-db/auto-update is not 'true'.
+2026-12-03T17:25:12.1250748Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-03T17:25:12.7656060Z 
+2026-12-03T17:25:12.7656606Z Running kernel seems to be up-to-date.
+2026-12-03T17:25:12.7656851Z 
+2026-12-03T17:25:12.7803750Z Restarting services...
+2026-12-03T17:25:12.7804098Z  systemctl restart packagekit.service php8.3-fpm.service
+2026-12-03T17:25:12.8819716Z 
+2026-12-03T17:25:12.8820870Z No containers need to be restarted.
+2026-12-03T17:25:12.8821150Z 
+2026-12-03T17:25:12.8821745Z No user sessions are running outdated binaries.
+2026-12-03T17:25:12.8822013Z 
+2026-12-03T17:25:12.8822461Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-03T17:25:14.2054666Z ##[group]Run set -euo pipefail
+2026-12-03T17:25:14.2054869Z [36;1mset -euo pipefail[0m
+2026-12-03T17:25:14.2055020Z [36;1mpython - <<'PY'[0m
+2026-12-03T17:25:14.2055216Z [36;1mimport hashlib, importlib, importlib.metadata, json, os, subprocess[0m
+2026-12-03T17:25:14.2055436Z [36;1mfrom pathlib import Path[0m
+2026-12-03T17:25:14.2055712Z [36;1massert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == os.environ['RES05_TESTED_SHA'][0m
+2026-12-03T17:25:14.2056109Z [36;1massert not list(importlib.metadata.distributions(name='universal-research-library'))[0m
+2026-12-03T17:25:14.2056359Z [36;1mresult={}[0m
+2026-12-03T17:25:14.2056658Z [36;1mfor module in ('carr_library.audio.music','carr_library.ui.audio_generation','carr_library.audio.jobs','carr_library.audio.ffmpeg'):[0m
+2026-12-03T17:25:14.2057057Z [36;1m    path=Path(importlib.import_module(module).__file__).resolve()[0m
+2026-12-03T17:25:14.2057336Z [36;1m    rel=path.relative_to(Path.cwd().resolve()).as_posix()[0m
+2026-12-03T17:25:14.2057531Z [36;1m    assert rel.startswith('src/')[0m
+2026-12-03T17:25:14.2057689Z [36;1m    data=path.read_bytes()[0m
+2026-12-03T17:25:14.2057954Z [36;1m    assert data==subprocess.check_output(['git','show',os.environ['RES05_TESTED_SHA']+':carr-library/'+rel])[0m
+2026-12-03T17:25:14.2058283Z [36;1m    result[module]={'path':rel,'sha256':hashlib.sha256(data).hexdigest()}[0m
+2026-12-03T17:25:14.2058622Z [36;1mPath('res05-linux-results/source-identity.json').write_text(json.dumps(result,indent=2))[0m
+2026-12-03T17:25:14.2058872Z [36;1mPY[0m
+2026-12-03T17:25:14.2095721Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:25:14.2095928Z env:
+2026-12-03T17:25:14.2096086Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:25:14.2096268Z   PYTHONUTF8: 1
+2026-12-03T17:25:14.2096385Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:25:14.2096522Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:25:14.2096676Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:25:14.2096826Z   OMP_NUM_THREADS: 1
+2026-12-03T17:25:14.2096968Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T17:25:14.2097296Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:25:14.2097426Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:25:14.2097560Z   DO_NOT_TRACK: 1
+2026-12-03T17:25:14.2097726Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.2097997Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T17:25:14.2098276Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.2098506Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.2098735Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.2098954Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T17:25:14.2099161Z   CARR_FFMPEG: /usr/bin/ffmpeg
+2026-12-03T17:25:14.2099551Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T17:25:14.2099950Z ##[endgroup]
+2026-12-03T17:25:14.4640528Z ##[group]Run set -o pipefail
+2026-12-03T17:25:14.4640742Z [36;1mset -o pipefail[0m
+2026-12-03T17:25:14.4642019Z [36;1mpython -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | tee res05-linux-results/donor.txt[0m
+2026-12-03T17:25:14.4678070Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:25:14.4678265Z env:
+2026-12-03T17:25:14.4678420Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:25:14.4678752Z   PYTHONUTF8: 1
+2026-12-03T17:25:14.4679057Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:25:14.4679427Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:25:14.4679665Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:25:14.4679943Z   OMP_NUM_THREADS: 1
+2026-12-03T17:25:14.4680158Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T17:25:14.4680382Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:25:14.4690009Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:25:14.4690150Z   DO_NOT_TRACK: 1
+2026-12-03T17:25:14.4690300Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.4690548Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T17:25:14.4690801Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.4691013Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.4691220Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:14.4691518Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T17:25:14.4691700Z   CARR_FFMPEG: /usr/bin/ffmpeg
+2026-12-03T17:25:14.4692046Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T17:25:14.4692406Z ##[endgroup]
+2026-12-03T17:25:15.7332112Z ........................................................................ [  6%]
+2026-12-03T17:25:16.6318462Z ........................................................................ [ 13%]
+2026-12-03T17:25:17.6306769Z ........................................................................ [ 19%]
+2026-12-03T17:25:18.0049770Z ........................................................................ [ 26%]
+2026-12-03T17:25:19.1435035Z ........................................................................ [ 32%]
+2026-12-03T17:25:19.2942338Z ........................................................................ [ 39%]
+2026-12-03T17:25:19.5002672Z ........................................................................ [ 45%]
+2026-12-03T17:25:19.5730136Z ........................................................................ [ 52%]
+2026-12-03T17:25:19.7468152Z ........................................................................ [ 58%]
+2026-12-03T17:25:20.1588595Z ........................................................................ [ 65%]
+2026-12-03T17:25:27.9836969Z ........................................................................ [ 71%]
+2026-12-03T17:25:28.0180924Z ........................................................................ [ 78%]
+2026-12-03T17:25:30.2652318Z ........................................................................ [ 85%]
+2026-12-03T17:25:30.5338539Z ........................................................................ [ 91%]
+2026-12-03T17:25:30.7054213Z ........................................................................ [ 98%]
+2026-12-03T17:25:31.4929617Z .....................                                                    [100%]
+2026-12-03T17:25:31.4931831Z 1101 passed in 16.72s
+2026-12-03T17:25:31.7388034Z ##[group]Run set -o pipefail
+2026-12-03T17:25:31.7388245Z [36;1mset -o pipefail[0m
+2026-12-03T17:25:31.7390705Z [36;1mpython -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/recovery.xml tests/audio/test_music.py tests/audio/test_res05_sfx_seed_geometry.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_res05_cue_crash_recovery.py tests/audio/test_res05_chunk_flush_boundary.py tests/audio/test_res05_music_runtime_flush.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_acestep_duration.py tests/audio/test_res05_acestep_real_conversion.py tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_composed_pipeline.py tests/audio/test_res05_composed_render_final.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_cue_receipt_boundary.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_cli_config_isolation.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_music_adapters.py tests/audio/test_model_manifest.py tests/audio/test_master_loudness.py tests/audio/test_master_cache_loudness.py tests/audio/test_res05_encoded_production.py 2>&1 | tee res05-linux-results/recovery.txt[0m
+2026-12-03T17:25:31.7428952Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:25:31.7429147Z env:
+2026-12-03T17:25:31.7429302Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:25:31.7429489Z   PYTHONUTF8: 1
+2026-12-03T17:25:31.7429612Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:25:31.7429747Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:25:31.7429895Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:25:31.7430046Z   OMP_NUM_THREADS: 1
+2026-12-03T17:25:31.7430171Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T17:25:31.7430297Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:25:31.7430461Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:25:31.7430584Z   DO_NOT_TRACK: 1
+2026-12-03T17:25:31.7430732Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:31.7430968Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T17:25:31.7431198Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:31.7431492Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:31.7431771Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:25:31.7431988Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T17:25:31.7432173Z   CARR_FFMPEG: /usr/bin/ffmpeg
+2026-12-03T17:25:31.7432512Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T17:25:31.7432860Z ##[endgroup]
+2026-12-03T17:25:42.8171795Z ........................................................................ [ 10%]
+2026-12-03T17:25:54.5564673Z ........................................................................ [ 20%]
+2026-12-03T17:26:09.8148793Z ........................................................................ [ 30%]
+2026-12-03T17:26:10.2520767Z ........................................................................ [ 40%]
+2026-12-03T17:26:19.8522945Z ........................................................................ [ 50%]
+2026-12-03T17:26:23.4822672Z ........................................................................ [ 60%]
+2026-12-03T17:26:24.2750363Z ........................................................................ [ 70%]
+2026-12-03T17:26:24.4889485Z ........................................................................ [ 81%]
+2026-12-03T17:26:26.7305887Z .......................................................ss............... [ 91%]
+2026-12-03T17:26:40.0450007Z ..............................................................           [100%]
+2026-12-03T17:26:40.0450550Z =============================== warnings summary ===============================
+2026-12-03T17:26:40.0451214Z tests/audio/test_model_manifest.py::test_complete_torch_sized_runtime_inventory_and_mutation
+2026-12-03T17:26:40.0452100Z   tests/audio/test_model_manifest.py:137: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+2026-12-03T17:26:40.0452808Z     def test_complete_torch_sized_runtime_inventory_and_mutation(tmp_path, record_property):
+2026-12-03T17:26:40.0453133Z 
+2026-12-03T17:26:40.0453340Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-03T17:26:40.0453790Z =========================== short test summary info ============================
+2026-12-03T17:26:40.0454338Z SKIPPED [1] tests/audio/test_music_adapters.py:60: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.
+2026-12-03T17:26:40.0455067Z SKIPPED [1] tests/audio/test_music_adapters.py:89: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.
+2026-12-03T17:26:40.0462391Z 708 passed, 2 skipped, 1 warning in 68.15s (0:01:08)
+2026-12-03T17:26:40.2230024Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T17:26:40.2230269Z with:
+2026-12-03T17:26:40.2230447Z   name: res05-linux-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:26:40.2230674Z   path: carr-library/res05-linux-results/
+2026-12-03T17:26:40.2230836Z   if-no-files-found: warn
+2026-12-03T17:26:40.2230972Z   retention-days: 7
+2026-12-03T17:26:40.2231092Z   compression-level: 6
+2026-12-03T17:26:40.2231235Z   overwrite: false
+2026-12-03T17:26:40.2231559Z   include-hidden-files: false
+2026-12-03T17:26:40.2231732Z   archive: true
+2026-12-03T17:26:40.2231849Z env:
+2026-12-03T17:26:40.2231993Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:26:40.2232179Z   PYTHONUTF8: 1
+2026-12-03T17:26:40.2232296Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:26:40.2232431Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:26:40.2232594Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:26:40.2232738Z   OMP_NUM_THREADS: 1
+2026-12-03T17:26:40.2232900Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T17:26:40.2233029Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:26:40.2233150Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:26:40.2233276Z   DO_NOT_TRACK: 1
+2026-12-03T17:26:40.2233427Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:26:40.2233673Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T17:26:40.2233910Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:26:40.2234128Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:26:40.2234342Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T17:26:40.2234558Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T17:26:40.2234749Z   CARR_FFMPEG: /usr/bin/ffmpeg
+2026-12-03T17:26:40.2235101Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T17:26:40.2235607Z ##[endgroup]
+2026-12-03T17:26:40.3390283Z With the provided path, there will be 9 files uploaded
+2026-12-03T17:26:40.3394726Z Artifact name is valid!
+2026-12-03T17:26:40.3395032Z Root directory input is valid!
+2026-12-03T17:26:40.5943628Z Uploading artifact: res05-linux-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba.zip
+2026-12-03T17:26:40.5969159Z Beginning upload of artifact content to blob storage
+2026-12-03T17:26:40.7053840Z Uploaded bytes 18593
+2026-12-03T17:26:40.7232745Z Finished uploading artifact content to blob storage!
+2026-12-03T17:26:40.7233385Z SHA256 digest of uploaded artifact is 6031a26ecb31512351a412132753330c26669cdee578c0979d24bd760033392a
+2026-12-03T17:26:40.7233689Z Finalizing artifact upload
+2026-12-03T17:26:41.2514948Z Artifact res05-linux-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba successfully finalized. Artifact ID 15753074216
+2026-12-03T17:26:41.2516011Z Artifact res05-linux-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba has been successfully uploaded! Final size is 18593 bytes. Artifact ID is 15753074216
+2026-12-03T17:26:41.2518417Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47161814253/artifacts/15753074216
+2026-12-03T17:26:41.2695792Z Post job cleanup.
+2026-12-03T17:26:41.3744217Z Post job cleanup.
+2026-12-03T17:26:41.4436697Z [command]/usr/bin/git version
+2026-12-03T17:26:41.4505866Z git version 2.56.1
+2026-12-03T17:26:41.4531282Z Temporarily overriding HOME='/home/runner/work/_temp/ab30c0e7-f29a-4c3a-900f-1bd63fc4d97d' before making global git config changes
+2026-12-03T17:26:41.4532097Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:26:41.4535571Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T17:26:41.4574679Z Removing SSH command configuration
+2026-12-03T17:26:41.4580772Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:26:41.4616886Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:26:41.4857465Z Removing HTTP extra header
+2026-12-03T17:26:41.4863052Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:26:41.4903274Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:26:41.5146171Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:26:41.5152812Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:26:41.5209603Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:26:41.5570928Z Cleaning up orphan processes

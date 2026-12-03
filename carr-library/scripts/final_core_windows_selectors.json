@@ -104,7 +104,9 @@
     "tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission",
     "tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner",
     "tests/audio/test_omnivoice_cpu_runtime.py",
-    "tests/packaging/test_omnivoice_cpu_setup.py"
+    "tests/packaging/test_omnivoice_cpu_setup.py",
+    "tests/audio/test_res05_musicgen_context.py",
+    "tests/ui/test_res13_job_control_state.py"
   ],
   "installed": [
     "tests/audio/test_res03_marker_receipt.py",
@@ -186,7 +188,8 @@
     "tests/test_res12_retained_lease_slots.py::test_live_slot_without_record_fails_closed",
     "tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission",
     "tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner",
-    "tests/audio/test_omnivoice_cpu_runtime.py"
+    "tests/audio/test_omnivoice_cpu_runtime.py",
+    "tests/ui/test_res13_job_control_state.py"
   ],
   "installed_media": [
     "tests/audio/test_res04_loudness_measurement.py",
@@ -205,7 +208,9 @@
     "tests/audio/test_res08_vorbis_pages.py",
     "tests/test_res08_mp3_count_conversion.py",
     "tests/test_res08_mp3_frame_count.py",
-    "tests/test_res08_ogg_continuation.py"
+    "tests/test_res08_ogg_continuation.py",
+    "tests/audio/test_res05_musicgen_context.py",
+    "tests/audio/test_res05_neural_checkpoint_revision.py"
   ],
   "windows_counterparts": [
     {
@@ -396,7 +401,10 @@
     "tests/test_res12_per_lease_release_race.py": "1806157bec613b6c1656f606d8fd29aebf0a404b",
     "tests/test_res12_retained_lease_slots.py": "e149eaeb0b3396e7da8949d92f3439f76f976c26",
     "tests/audio/test_omnivoice_cpu_runtime.py": "8af0a089184f276c035c2a3dbd5134fb2f48681c",
-    "tests/packaging/test_omnivoice_cpu_setup.py": "31ab554d7b2e73fa2cb822c274887766a5e1e1ef"
+    "tests/packaging/test_omnivoice_cpu_setup.py": "31ab554d7b2e73fa2cb822c274887766a5e1e1ef",
+    "tests/audio/test_res05_musicgen_context.py": "c4a375f840b5fbe413f4a77125927749534e655e",
+    "tests/audio/test_res05_neural_checkpoint_revision.py": "831b6fb6806a9f59ab0d39da261268bc746ebb15",
+    "tests/ui/test_res13_job_control_state.py": "12ec76c69317c97279f9b3593f7848ad7ead5f09"
   },
   "preconditions": {
     "source_media": "Existing pinned FFmpeg preparation; PATH discovery must equal CARR_CI_AUDIO_DIR/ffmpeg.exe and ffprobe.exe.",
