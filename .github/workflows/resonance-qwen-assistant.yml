@@ -198,7 +198,7 @@ jobs:
           & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 tests/e2e/test_res06_local_llm_wait.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/cold-planner-transport-contracts.txt"
           if ($LASTEXITCODE -ne 0) { throw 'A complete cold-model, cancellation, ledger or original transport module failed or skipped.' }
       - name: Prepare only the exact already selected Qwen7B and b6000 assets
-        timeout-minutes: 20
+        timeout-minutes: 35
         run: |
           $ErrorActionPreference = 'Stop'
           $tool = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qualify_qwen_assistant.py'

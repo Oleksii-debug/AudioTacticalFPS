@@ -44,7 +44,7 @@ PINNED = {
     "src/carr_library/assistant/studio_handoff.py": "703a79fa37b4d5475c71349780830f918cbee886",
     "scripts/verify_windows_loopback_boundary.py": "cea373c7fb71aafbcc00292198a592bc0d88ffa9",
 }
-PREPARE_SECONDS = 900
+PREPARE_SECONDS = 1800
 RUN_SECONDS = 3000
 MAX_EVIDENCE_BYTES = 64 * 1024**2
 
