@@ -323,7 +323,7 @@ def test_direct_proposal_requires_its_own_exact_review(case, monkeypatch, varian
 
     def post(self, selected, route, payload, headers, **options):
         instruction = json.loads(json.loads(payload)['messages'][0]['content'].split(
-            'USER INSTRUCTION JSON:\\n', 1)[1])['instruction']
+            'USER INSTRUCTION JSON:\n', 1)[1])['instruction']
         assert 'explicitly requests direct local production' in instruction
         assert 'Propose exactly one audio.produce' in instruction
         calls.append(payload)

@@ -605,6 +605,114 @@ def test_migration_selection_cannot_reinterpret_a_version_one_journal(configured
     assert version(d.app.database) == 6
 
 
+
+def _committed_before_final_journal(value, monkeypatch):
+    """Cut after real protected commit and program readiness, before the last record."""
+    actual_write = ManagedUpdateTransaction._write
+
+    def interrupted(transaction, record, phase):
+        if phase == 'complete':
+            raise OSError('Interrupted after committed B became runnable.')
+        return actual_write(transaction, record, phase)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ManagedUpdateTransaction, '_write', interrupted)
+        with pytest.raises(OSError, match='committed B became runnable'):
+            invoke(value)
+    d = value.data
+    assert d.anchor.load().sequence == 2
+    assert maintenance.marker(d.root)['state'] == 'complete'
+    assert (d.root / 'app/version.txt').read_text() == '3.2.0'
+    assert _record(value)['phase'] == 'health-checked'
+    assert version(d.app.database) == 6
+
+
+@pytest.mark.parametrize('journal_mode', ['DELETE', 'WAL'])
+def test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources(
+        legacy, monkeypatch, journal_mode):
+    value, d = legacy, legacy.data
+    _committed_before_final_journal(value, monkeypatch)
+    # The ordinary current application can now run. Its later accepted data is
+    # not required to equal the old migration-default catalog or source graph.
+    current = LibraryApp(d.app.root)
+    current.rename_workspace(d.workspace, 'Later B workspace', 'New private workspace notes.')
+    with current.write(d.workspace) as db:
+        reference = AcademicLibrary(db, d.workspace).update(
+            value.reference_id, edition='Третє, виправлене',
+            notes='Later B private bibliography notes — retain exactly.')
+    imported = current.add_text(d.workspace, 'Later B retained source',
+                                'A new immutable source created after protected commit.')
+    assert imported['state'] == 'complete'
+    with closing(sqlite3.connect(current.database)) as db:
+        assert db.execute('PRAGMA journal_mode=' + journal_mode).fetchone()[0] == journal_mode.lower()
+    assert not any(Path(str(current.database) + suffix).exists()
+                   for suffix in ('-wal', '-shm', '-journal'))
+    original_database = current.database.read_bytes()
+    original_sources = {path.name: path.read_bytes() for path in current.assets_dir.iterdir()}
+    committed = d.anchor.load()
+
+    def no_old_program(*args, **kwargs):
+        pytest.fail('Protected B recovery must never restore the old program or invert V6 data.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(d.adapter, 'restore', no_old_program)
+        patch.setattr(migration, 'inverse', no_old_program)
+        assert invoke(value, 'recover')['status'] == 'complete'
+        assert invoke(value, 'recover')['status'] == 'complete'
+    assert _record(value)['phase'] == 'complete'
+    assert d.anchor.load() == committed
+    assert maintenance.marker(d.root)['state'] == 'complete'
+    assert current.database.read_bytes() == original_database
+    assert {path.name: path.read_bytes() for path in current.assets_dir.iterdir()} == original_sources
+    # Observe recovery's sidecars before test-owned SQLite reads: even a
+    # closed mode=ro WAL connection can leave its own empty -wal and -shm.
+    assert not any(Path(str(current.database) + suffix).exists()
+                   for suffix in ('-wal', '-shm', '-journal'))
+    assert version(current.database) == 6
+    with current.read(d.workspace) as db:
+        assert AcademicLibrary(db, d.workspace).get(value.reference_id) == reference
+        assert db.execute('SELECT description FROM workspace_meta WHERE workspace=?',
+                          (d.workspace,)).fetchone()[0] == 'New private workspace notes.'
+    close = getattr(current, 'close_search', None)
+    if close is not None:
+        assert close() is True
+
+
+@pytest.mark.parametrize('changed', ['health', 'schema', 'program', 'anchor'])
+def test_committed_runnable_b_recovery_refuses_invalid_state_without_data_reversal(
+        legacy, monkeypatch, changed):
+    value, d = legacy, legacy.data
+    _committed_before_final_journal(value, monkeypatch)
+    with d.app.write(d.workspace) as db:
+        AcademicLibrary(db, d.workspace).update(
+            value.reference_id, edition='Retained B edition', notes='Retained B private notes.')
+    if changed == 'health':
+        d.adapter.failure = 'health'
+    elif changed == 'schema':
+        with closing(sqlite3.connect(d.app.database)) as db:
+            db.execute('PRAGMA user_version=5')
+    elif changed == 'program':
+        with (d.root / 'app/version.txt').open('a') as stream:
+            stream.write(' foreign modification')
+    else:
+        atomic_write(value.anchor_path, Anchor(99, 'e'*64, d.anchor.load().max_utc).encode())
+    current_database = d.app.database.read_bytes()
+    current_anchor = d.anchor.load()
+
+    def no_old_program(*args, **kwargs):
+        pytest.fail('Rejected committed recovery must retain B and every current database byte.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(d.adapter, 'restore', no_old_program)
+        patch.setattr(migration, 'inverse', no_old_program)
+        with pytest.raises((TrustError, ValueError, RuntimeError)):
+            invoke(value, 'recover')
+    assert d.app.database.read_bytes() == current_database
+    assert d.anchor.load() == current_anchor
+    assert maintenance.marker(d.root)['state'] == 'complete'
+    assert (d.root / 'app/version.txt').read_text().startswith('3.2.0')
+    assert _record(value)['phase'] == 'health-checked'
+
 def test_completed_receipt_allows_real_user_edits_and_next_same_schema_update(legacy, tmp_path):
     import io
     from zipfile import ZipFile, ZIP_DEFLATED
