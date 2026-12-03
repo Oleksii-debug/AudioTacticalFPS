@@ -100,6 +100,8 @@ python -B -m carr_library.transcription_cli --data-dir "<private library>" runti
 
 Inspection does not register or execute the runtime. Registration requires the exact inspected SHA-256 and preserves the existing explicit review boundary. The initial companion declares CPU, int8 and transcription, with the model and languages from the reviewed model document.
 
+The upstream [CTranslate2 installation requirements](https://opennmt.net/CTranslate2/installation) include the Visual C++ runtime on Windows. Verify the exact native DLL closure on a clean target before claiming a self-contained native runtime. A complete file inventory does not establish that an external Windows prerequisite is installed. Provision additional runtime files through the reviewed installer process and applicable permissions, then include app-local additions in a newly sealed companion. This builder does not invoke a Visual C++ installer.
+
 Run actual target-Windows imports and a real transcription through the registered profile, then verify every requested output through the existing completion receipt. Cancellation/restart, long and batch inputs, automatic language detection and requested subtitle/export formats retain their own acceptance gates. Record their actual results against the complete runtime manifest SHA-256; do not promote `PREPARED` to an execution or release claim.
 
 ## Public regression tests
