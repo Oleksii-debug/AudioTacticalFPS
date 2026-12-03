@@ -1,4 +1,4 @@
-"""Collect exact original OmniVoice configure diagnostics; never execute build inputs."""
+"""Collect exact original OmniVoice PE rejection diagnostics; never execute build inputs."""
 from __future__ import annotations
 import hashlib
 import importlib.metadata
@@ -16,14 +16,14 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = 47112079785
-JOB = 144276123366
-ARTIFACT = 15723917810
-SOURCE = "69b78a401864a01bdd46ab78bce096c3f81fc579"
+RUN = 47125857571
+JOB = 144322229227
+ARTIFACT = 15733195671
+SOURCE = "e7ef705b8a4a5a4247c96a8458c93bfa9723d0fa"
 BRANCH = "verification/res02-omnivoice-cpu-source-20261203"
 PRODUCT = "4fb660975d74a13e4d20b484bfb60d2715fb83b4"
-ARCHIVE_SHA256 = "0e37193478337db78e11866ccf1002332ddcde22e14c63b79cf01d3694a002a9"
-ARCHIVE_BYTES = 1574829
+ARCHIVE_SHA256 = "61216b750561091ae281caeda89ed0d8d507a5fd7130cfec2a03b6cf35b07978"
+ARCHIVE_BYTES = 2653732
 ARTIFACT_NAME = "res02-omnivoice-cpu-observations-" + SOURCE
 PREFIX = "omnivoice-cpu-observations/"
 DEADLINE = time.monotonic() + 180
@@ -146,9 +146,11 @@ def main():
                 require(len(payload) == item.file_size, "Original member size changed.")
                 inventory.append(dict(path=item.filename, bytes=len(payload),
                     sha256=hashlib.sha256(payload).hexdigest(), crc_verified=True))
-                if item.filename == PREFIX + "qualification.json" or (
+                if item.filename in {PREFIX + "qualification.json",
+                                      PREFIX + "build-a/pe-observation.json",
+                                      PREFIX + "build-a/artifact-created.json"} or (
                         item.filename.startswith(PREFIX + "commands/")
-                        and re.fullmatch(r"\d{2}-build-a-configure\.(?:json|stdout\.log|stderr\.log)",
+                        and re.fullmatch(r"\d{2}-build-a-(?:configure|compile)\.(?:json|stdout\.log|stderr\.log)",
                                          name.name)):
                     maximum = 16 * 1024**2 if item.filename == PREFIX + "qualification.json" else 512 * 1024
                     require(len(payload) <= maximum, "Original selected diagnostic is oversized: " + item.filename)
@@ -163,25 +165,44 @@ def main():
                 and qualification["builds"] == [],
                 "Original failed qualification does not identify this producer boundary.")
         rows = qualification["commands"]
-        failed = [row for row in rows if row["status"] == "FAIL"]
-        require(len(failed) == 1 and failed[0] == rows[-1]
-                and failed[0]["label"] == "build-a-configure"
-                and type(failed[0]["exit_code"]) is int and failed[0]["exit_code"] == 1
-                and all(row["status"] == "PASS" and row["exit_code"] == 0 for row in rows[:-1]),
-                "The original command sequence is not the observed first configure failure.")
-        command = failed[0]
-        stdout, stderr = command["stdout"], command["stderr"]
-        require(re.fullmatch(r"\d{2}-build-a-configure\.stdout\.log", stdout)
-                and stderr == stdout.replace(".stdout.log", ".stderr.log"),
-                "The original failed command diagnostic paths changed.")
-        receipt = stdout.replace(".stdout.log", ".json")
-        required = {PREFIX + "qualification.json"} | {
-            PREFIX + "commands/" + name for name in (stdout, stderr, receipt)}
-        require(set(payloads) == required, "The four exact original diagnostic members are incomplete.")
-        require(json.loads(payloads[PREFIX + "commands/" + receipt].decode("utf-8")) == command,
-                "Original command receipt differs from the original qualification.")
+        require(rows and all(row["status"] == "PASS" and type(row["exit_code"]) is int
+                             and row["exit_code"] == 0 for row in rows)
+                and rows[-1]["label"] == "build-a-compile"
+                and qualification["error"] ==
+                    "ValueError: The built runtime does not have the reviewed x64 DLL/ABI export contract.",
+                "The original command sequence is not the observed post-build PE refusal.")
+        required = {PREFIX + "qualification.json", PREFIX + "build-a/pe-observation.json",
+                    PREFIX + "build-a/artifact-created.json"}
+        commands = []
+        for label in ("build-a-configure", "build-a-compile"):
+            matching = [row for row in rows if row["label"] == label]
+            require(len(matching) == 1, "The exact original configure/compile command is ambiguous.")
+            command = matching[0]
+            stdout, stderr = command["stdout"], command["stderr"]
+            require(re.fullmatch(r"\d{2}-" + label + r"\.stdout\.log", stdout)
+                    and stderr == stdout.replace(".stdout.log", ".stderr.log"),
+                    "The original successful command diagnostic paths changed.")
+            receipt = stdout.replace(".stdout.log", ".json")
+            selected = {PREFIX + "commands/" + name for name in (stdout, stderr, receipt)}
+            required.update(selected)
+            require(selected <= set(payloads)
+                    and json.loads(payloads[PREFIX + "commands/" + receipt].decode("utf-8")) == command,
+                    "Original command receipt differs from the original qualification.")
+            commands.append(command)
+        require(set(payloads) == required, "The nine exact original diagnostic members are incomplete.")
+        created = json.loads(payloads[PREFIX + "build-a/artifact-created.json"].decode("utf-8"))
+        image = json.loads(payloads[PREFIX + "build-a/pe-observation.json"].decode("utf-8"))
+        binary = [item for item in inventory if item["path"] == PREFIX + "build-a/libomnivoice.dll"]
+        require(len(binary) == 1 and created["status"] == "CREATED_NOT_VALIDATED"
+                and created["bytes"] == binary[0]["bytes"] == image["bytes"]
+                and created["sha256"] == binary[0]["sha256"] == image["sha256"]
+                and image["name"] == "libomnivoice.dll" and image["schema"] == 1,
+                "Original observed PE metadata does not identify the retained original DLL bytes.")
         report["members"] = inventory
-        report["original_failed_command"] = command
+        report["original_successful_build_commands"] = commands
+        report["original_rejection"] = qualification["error"]
+        report["original_pe_observation"] = image
+        report["original_artifact_created"] = created
         report["original_status"] = qualification["status"]
         for path in sorted(payloads):
             payload = payloads[path]

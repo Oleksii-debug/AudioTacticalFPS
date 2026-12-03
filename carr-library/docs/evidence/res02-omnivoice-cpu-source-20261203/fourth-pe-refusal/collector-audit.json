@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "kind": "original-omnivoice-post-build-pe-refusal-collection",
+  "source_commit": "e7ef705b8a4a5a4247c96a8458c93bfa9723d0fa",
+  "run": 47125857571,
+  "native_job": 144322229227,
+  "artifact": 15733195671,
+  "archive_bytes": 2653732,
+  "archive_sha256": "61216b750561091ae281caeda89ed0d8d507a5fd7130cfec2a03b6cf35b07978",
+  "status": "COLLECTOR_SOURCE_NOT_EXECUTED",
+  "original_status": "FAIL_AFTER_FIRST_DLL_BUILD",
+  "known_boundary": "build_one wrote original pe-observation.json then require_runtime refused its original DLL/export contract; predicate not yet observed",
+  "source_contracts": {
+    "linux": {
+      "job": 144321924077,
+      "tests": 39,
+      "status": "PASS",
+      "python": "3.11.18"
+    },
+    "windows": {
+      "job": 144321923545,
+      "tests": 39,
+      "status": "PASS",
+      "python": "3.11.9"
+    }
+  },
+  "original_logs": {
+    "native": {
+      "bytes": 79206,
+      "sha256": "db5d779058c9b27cf1af5f79c7d9e61754134e6e8ede117d6ab74d524270c6bd"
+    },
+    "windows": {
+      "bytes": 36810,
+      "sha256": "5e833416014ede6486be61d1d272804a72cb8d619470a1f634c476da2b75f3de"
+    },
+    "linux": {
+      "bytes": 36752,
+      "sha256": "2599a4ab30fa17bf691b5792cd1c321546b6b1236bfec6fd6f31be8464593063"
+    }
+  },
+  "collector": "Read only original fixed full ZIP, no executable import/load/build/model/installation. Select original qualification, PE metadata, created-artifact metadata, and original successful configure/compile logs/receipts. Binary hash cross-check only.",
+  "workflow": "Exact inherited cb0 workflow unchanged; same fixed diagnostics branch only."
+}
