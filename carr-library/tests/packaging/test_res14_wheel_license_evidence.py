@@ -1097,3 +1097,20 @@ def test_bounded_final_wheel_recheck(fixture, monkeypatch, mutation):
         error = "wheel bytes changed" if mutation == "same-size" else "audit byte budget"
         with pytest.raises(ValueError, match=error):
             audit.audit(lock, sbom, wheels)
+
+
+
+def test_preflight_does_not_materialize_unbounded_directory(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    @contextmanager
+    def scandir(path):
+        assert path == tmp_path
+        def entries():
+            for n in range(3):
+                yield SimpleNamespace(path=str(tmp_path / str(n)))
+            pytest.fail("unbounded directory enumeration")
+        yield entries()
+    monkeypatch.setattr(audit.os, "scandir", scandir)
+    with pytest.raises(ValueError, match="inventory is incomplete or excessive"):
+        audit._wheelhouse_entries(tmp_path, 2)
