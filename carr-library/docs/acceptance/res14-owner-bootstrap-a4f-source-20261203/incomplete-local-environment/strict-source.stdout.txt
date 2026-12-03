@@ -1,0 +1,492 @@
+RUN: required suite: tests/packaging/test_owner_bootstrap.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-e28-owner-bootstrap-source-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e28fef40c29c/owner-bootstrap-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 63 items
+
+tests/packaging/test_owner_bootstrap.py::test_default_is_read_only_without_loading_inputs_or_downloading PASSED [  1%]
+tests/packaging/test_owner_bootstrap.py::test_complete_source_only_package_and_generated_launcher_are_bound PASSED [  3%]
+tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[setup_owner.py] PASSED [  4%]
+tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[owner-bootstrap-tools.json] PASSED [  6%]
+tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[OWNER_SETUP.txt] PASSED [  7%]
+tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[core-bundle-manifest.json] PASSED [  9%]
+tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[universal_research_library-1.0-py3-none-any.whl] PASSED [ 11%]
+tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[SetupResonance.cmd] PASSED [ 12%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[missing] PASSED [ 14%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[extra] PASSED [ 15%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[boolean-schema] PASSED [ 17%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[foreign-repo] PASSED [ 19%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-core] PASSED [ 20%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-local] PASSED [ 22%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-tools] PASSED [ 23%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[bad-commit] PASSED [ 25%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[bad-bootstrap] PASSED [ 26%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[native-payload] PASSED [ 28%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[boolean-size] PASSED [ 30%]
+tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[unsafe-name] PASSED [ 31%]
+tests/packaging/test_owner_bootstrap.py::test_wrong_bootstrap_source_refuses_to_act_as_package_entrypoint PASSED [ 33%]
+tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[http://github.com/file] PASSED [ 34%]
+tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://foreign.invalid/file] PASSED [ 36%]
+tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://user@github.com/file] PASSED [ 38%]
+tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://github.com:444/file] PASSED [ 39%]
+tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://github.com/file#fragment] PASSED [ 41%]
+tests/packaging/test_owner_bootstrap.py::test_private_signed_release_asset_redirect_remains_usable PASSED [ 42%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[../outside] PASSED [ 44%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[/absolute] PASSED [ 46%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/../escape] PASSED [ 47%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd\\git.exe] PASSED [ 49%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/NUL] PASSED [ 50%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/alias. ] PASSED [ 52%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/file:stream] PASSED [ 53%]
+tests/packaging/test_owner_bootstrap.py::test_git_extraction_retains_original_licenses_without_executing PASSED [ 55%]
+tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[case-alias] PASSED [ 57%]
+tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[symlink] PASSED [ 58%]
+tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[oversize] PASSED [ 60%]
+tests/packaging/test_owner_bootstrap.py::test_environment_is_child_only_and_drops_ambient_credentials_and_python PASSED [ 61%]
+tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[existing] PASSED [ 63%]
+tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[package-child] PASSED [ 65%]
+tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[work-child] PASSED [ 66%]
+tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[parent] PASSED [ 68%]
+tests/packaging/test_owner_bootstrap.py::test_owned_child_is_stopped_before_diagnostics_are_released[False] PASSED [ 69%]
+tests/packaging/test_owner_bootstrap.py::test_owned_child_is_stopped_before_diagnostics_are_released[True] PASSED [ 71%]
+tests/packaging/test_owner_bootstrap.py::test_launcher_uses_only_system_first_stage_and_never_weakens_policy PASSED [ 73%]
+tests/packaging/test_owner_bootstrap.py::test_generator_loading_staged_admission_preserves_exact_inventory PASSED [ 74%]
+tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library ERROR [ 76%]
+tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[False] ERROR [ 77%]
+tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[True] ERROR [ 79%]
+tests/packaging/test_owner_bootstrap.py::test_invalid_existing_owner_voice_is_reported_without_replacing_user_choice ERROR [ 80%]
+tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[False] ERROR [ 82%]
+tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[True] ERROR [ 84%]
+tests/packaging/test_owner_bootstrap.py::test_owner_voice_cannot_register_into_temporary_setup_data ERROR [ 85%]
+tests/packaging/test_owner_bootstrap.py::test_piper_crt_is_complete_deterministic_and_preserves_originals ERROR [ 87%]
+tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[model] ERROR [ 88%]
+tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[dll] ERROR [ 90%]
+tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[notice] ERROR [ 92%]
+tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[extra] ERROR [ 93%]
+tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_preserves_quoted_percent_and_unicode_paths PASSED [ 95%]
+tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[different-parent] PASSED [ 96%]
+tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[quote] PASSED [ 98%]
+tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[newline] PASSED [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at setup of test_new_owner_voice_preserves_other_profile_and_existing_library _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_new_owner_voice_preserves0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1586482450>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[False] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_same_owner_voice_preserve0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f15865f6060>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[True] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_same_owner_voice_preserve1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f158632c8c0>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_invalid_existing_owner_voice_is_reported_without_replacing_user_choice _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_invalid_existing_owner_vo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f158632e270>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[False] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_owner_voice_uses_the_same0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1586317c20>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[True] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_owner_voice_uses_the_same1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1586314560>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_owner_voice_cannot_register_into_temporary_setup_data _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_owner_voice_cannot_regist0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f158632f620>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_piper_crt_is_complete_deterministic_and_preserves_originals _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_piper_crt_is_complete_det0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1586482570>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[model] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_piper_crt_rejects_changed0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f15865f46e0>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[dll] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_piper_crt_rejects_changed1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1586314500>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[notice] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_piper_crt_rejects_changed2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1586320650>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+_ ERROR at setup of test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[extra] _
+
+tmp_path = PosixPath('/tmp/carr-ci-kyq6gisk/pytest/test_piper_crt_rejects_changed3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f15863221e0>
+
+    @pytest.fixture
+    def voice_fixture(tmp_path, monkeypatch):
+        # Reuse the project's inert manifest fixtures and its real atomic store.
+        # These bytes never run and are not an inference/installation receipt.
+        path = ROOT / "tests/audio/test_engine_profiles.py"
+        spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+        existing = importlib.util.module_from_spec(spec)
+>       spec.loader.exec_module(existing)
+
+tests/packaging/test_owner_bootstrap.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Local registrations/admission; synthetic assets never execute as engines."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    from unittest.mock import Mock
+    
+>   from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+
+tests/audio/test_engine_profiles.py:8: ModuleNotFoundError
+------------- generated xml file: /tmp/carr-ci-kyq6gisk/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.29s call     tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[oversize]
+0.10s setup    tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library
+0.01s call     tests/packaging/test_owner_bootstrap.py::test_generator_loading_staged_admission_preserves_exact_inventory
+0.01s setup    tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[foreign-repo]
+0.01s setup    tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[bad-bootstrap]
+=========================== short test summary info ============================
+ERROR tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[False] - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[True] - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_invalid_existing_owner_voice_is_reported_without_replacing_user_choice - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[False] - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[True] - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_owner_voice_cannot_register_into_temporary_setup_data - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_piper_crt_is_complete_deterministic_and_preserves_originals - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[model] - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[dll] - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[notice] - ModuleNotFoundError: No module named 'filelock'
+ERROR tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[extra] - ModuleNotFoundError: No module named 'filelock'
+======================== 51 passed, 12 errors in 1.11s =========================
+FAIL: tests/packaging/test_owner_bootstrap.py: junit_passed=51, failed=12, skipped=0, pytest_exit=1, elapsed_seconds=1.88
+Required suites complete: 1; passed=0; failed=1
