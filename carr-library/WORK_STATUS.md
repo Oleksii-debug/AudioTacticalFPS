@@ -328,3 +328,10 @@ DONE тут стосується зазначеної виконаної роб�
 | IN_PROGRESS | Повна наступна збірка, CORE M та owner bundle | Підготовлений source 411ca97c не опубліковано і не прийнято: він очікує виправлення негативного cleanup. Product branch досі 60d; CARR run 47142675146 завершився CANCELLED із власними native/integrated FAIL. Потрібні нове повне приймання, справжній кваліфікований CORE M, private join 77/15 і комплект із 17 файлів. |
 
 Усі первинні FAIL збережено. Зміни торкаються перевірок і тестів; production app, model pins та повні release gates не послаблено.
+
+## 3 грудня 2026 — виправлення відкладеного wx Destroy готове до фактичного прогону
+
+- DONE: probe `e46b5749cc540b70f942ec3ddef98eb0b1303926` очікує scheduled destruction, завершення modal loop і повернення доступності точному власнику; запізнілі події та таймери не можуть завершити інше pending-вікно. [Точна зміна](acceptance/whole-product-20261203-0f16/native-picker-wx-cleanup-delta.json), [root review](acceptance/whole-product-20261203-0f16/native-picker-wx-cleanup-root-review.json), [незалежні перевірки](acceptance/whole-product-20261203-0f16/native-picker-wx-cleanup-catalog-review.json).
+- DONE: збережено всі 36 попередніх test bodies / 56 cases; додано 5 змістовних регресій. Повний модуль має 61 очікуваний випадок, разом із незміненими 46 MADLAD — 107. Native activation/cancellation та чинні phase/parent deadlines незмінні.
+- IN_PROGRESS: [фактичний Windows preflight 47163221053](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47163221053) для `f5ba93abc3aba62d3e778be0a2e16d10f520d712`. Для приймання потрібні всі 107 source cases і всі 6 реальних native modes. Source review не замінює виконання.
+- NOT_RUN: повне приймання підготовленого successor `b2da9689c0b75ed9e1bcd51e2a0b2da182340a1f`. Проти 60d змінено рівно три файли QA/tests; production app і release workflows незмінні. Фінальні CORE M, private 77/15 та owner bundle залишаються UNBOUND.

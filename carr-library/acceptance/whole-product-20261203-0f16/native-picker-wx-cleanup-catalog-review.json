@@ -1,0 +1,91 @@
+{
+  "schema": "res05-deferred-wx-modal-cleanup-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_failure": {
+    "run_id": 47159227839,
+    "job_id": 144441724857,
+    "source_commit": "5e39e194300fa662b4c4c4b2a7f8cf43a18bff52",
+    "original_outcome": "b514e9532c7dff6a7b3ed20a43218ea609d3db9a",
+    "full_raw": "5fffcd1097ce31347695d14e41e6b00d26c3d26a",
+    "confirmed": "Real file picker cancelled and settled; inner ShowModal returned ID_CANCEL and inner Destroy call was logged; outer remained modal, without helper destruction-event advance. The old raw does not measure IsScheduledForDestruction."
+  },
+  "files": {
+    "probe": {
+      "baseline": "5cd24296820f5418d28149b881dcf392dc51469a",
+      "blob": "e46b5749cc540b70f942ec3ddef98eb0b1303926",
+      "bytes": 60456,
+      "sha256": "0f950db75aa264d3f6760c6fff688980a0de5eee6eaf1db71a90dd75b8358de1"
+    },
+    "tests": {
+      "baseline": "3f51876a6cedb164ce3acd93ea1d407cdb081469",
+      "blob": "4948907a7efd8a547589745b738bbb462e7d4846",
+      "bytes": 51600,
+      "sha256": "e0bab3b04dc3d6f7752e4fe90a5934ed9834081cff5a9583c4001ee9a38f9857"
+    },
+    "harness": {
+      "baseline": "416866d9df5ace8bceecb24b4f95593353b2c90f",
+      "blob": "e4b45d6d1506a2243c6e31a2707dca82c3c0c46e",
+      "bytes": 17229,
+      "sha256": "2c88199d433c27794d5a7efbc08510a6e103f90e9d064e6bce699070923e5cb4"
+    }
+  },
+  "exact_checks": {
+    "probe_one_unique_wx_close_block": true,
+    "all_native_picker_tracking_activation_cancel_bytes_unchanged": true,
+    "previous_test_function_bodies": 36,
+    "previous_test_function_bodies_all_exact": true,
+    "previous_cases": 56,
+    "new_test_functions": 4,
+    "new_cases": 5,
+    "expected_helper_module_cases": 61,
+    "unchanged_madlad_cases": 46,
+    "expected_total_source_cases": 107,
+    "harness_only_helper_pin_reverse": true,
+    "harness_all_six_native_cases_unchanged": true,
+    "workflow_unchanged": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc"
+  },
+  "behavior_review": [
+    "Capture exact pending wx HWND/native owner and verify both owned process IDs before Close.",
+    "Advance only after actual app scheduled-destruction marker with nonmodal state and enabled captured owned parent, or unusable deleted wrapper with independently absent captured HWND and the same owned parent.",
+    "Destroyed events accelerate the same settlement poll; every timer checks self.pending identity before reading or clearing. A late inner event/timer cannot clear a newer outer pending modal.",
+    "The next outer request is scheduled on a later GUI event turn. Worker veto remains pending within the unchanged overall budget; no new timeout or forced EndModal added.",
+    "Original test bodies/assertions preserved; fixture adds actual boundary APIs and separates ShowModal return, deferred Destroy and later destroy event.",
+    "New cases cover missing destroy event, late inner event/timer with busy outer, scheduled-but-still-modal refusal, disabled-owner refusal and arbitrary readiness RuntimeError while captured HWND still exists."
+  ],
+  "primary_sources": {
+    "wx_commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "files": {
+      "toplv": {
+        "blob": "a8b06470aaba7aa02800f177a84a7fb744474375",
+        "bytes": 17225,
+        "sha256": "472a01f906a103a545cbce5308423a5192ab052e71a3957ada5a2ad558c37aa3"
+      },
+      "appbase": {
+        "blob": "4c30c5fd3de955d8e59340d4fe1c940301f87cbf",
+        "bytes": 40978,
+        "sha256": "f421c017a11823326402ed646c58f4fe61acef9ff018ebe312a8bcf608354686"
+      },
+      "appheader": {
+        "blob": "7b80f7b505f8d3ce38e358627eba4097bb0dd694",
+        "bytes": 52754,
+        "sha256": "ce58264756e5c42b1f94e49855ec9d1f1e8b339db2f0df56cf9267887f2a7451"
+      }
+    },
+    "urls": [
+      "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/src/common/toplvcmn.cpp",
+      "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/src/common/appbase.cpp",
+      "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/interface/wx/app.h"
+    ],
+    "source_fact": "Top-level Destroy appends to wxPendingDelete; IsScheduledForDestruction queries that list. Actual event can be deferred. These primary facts are separate from old raw observations."
+  },
+  "validation": {
+    "compile": "NOT_RUN",
+    "new_107_source_cases": "NOT_RUN",
+    "corrected_six_native_cases": "NOT_RUN",
+    "installed_musicgen": "NOT_RUN",
+    "whole_product": "NOT_QUALIFIED"
+  },
+  "refs_changed": [],
+  "runs_scheduled": []
+}

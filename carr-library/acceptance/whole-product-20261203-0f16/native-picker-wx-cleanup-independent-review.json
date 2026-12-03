@@ -1,0 +1,109 @@
+{
+  "schema": "res05-deferred-wx-modal-cleanup-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "reviewed_at_utc": "2026-12-03 17:31:17 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "paths": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "baseline": "5cd24296820f5418d28149b881dcf392dc51469a",
+      "candidate": "e46b5749cc540b70f942ec3ddef98eb0b1303926"
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "candidate": "4948907a7efd8a547589745b738bbb462e7d4846",
+      "baseline_case_count": 56,
+      "candidate_case_count": 61
+    }
+  },
+  "change_map": "c3233716838c0621e869074cc5ac5dc8075c62b2",
+  "evidence": {
+    "failed_native_preflight_run": 47159227839,
+    "raw_blob": "5fffcd1097ce31347695d14e41e6b00d26c3d26a",
+    "scope": "Actual Open/Save/Folder/serial chain passed; cleanup-file stalled after finally Destroy() was called, without a recorded destruction callback. cleanup-folder was not run.",
+    "primary_analysis_blob": "6de97aaeee93eb6fdad3e6034e6d4ddc593f098e",
+    "wxpython": "4.2.4",
+    "wxwidgets_commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "primary_sources": [
+      {
+        "path": "src/common/toplvcmn.cpp",
+        "blob": "a8b06470aaba7aa02800f177a84a7fb744474375",
+        "fact": "Top-level Destroy may append to wxPendingDelete, hide, and return before the destructor/event."
+      },
+      {
+        "path": "src/common/appbase.cpp",
+        "blob": "4c30c5fd3de955d8e59340d4fe1c940301f87cbf",
+        "fact": "IsScheduledForDestruction checks membership in wxPendingDelete."
+      },
+      {
+        "path": "include/wx/msw/dialog.h",
+        "blob": "ce9e534e0223875c476ffb614b8749a79f8f549d",
+        "fact": "IsModal is m_modalData != NULL; the ShowModal scoped state is released when the call returns."
+      },
+      {
+        "path": "src/msw/dialog.cpp",
+        "blob": "c835076db58f96fd8e902edaff143baba2675f27",
+        "fact": "ShowModal owns the scoped modal-data object."
+      },
+      {
+        "path": "src/common/wincmn.cpp",
+        "blob": "203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+        "fact": "IsBeingDeleted alone does not check pending top-level destruction."
+      },
+      {
+        "repository": "wxWidgets/Phoenix",
+        "path": "etg/app.py",
+        "blob": "8e34ae876ac588376430ac343914fe970365a9df",
+        "fact": "Public wxAppConsole API includes the scheduling predicate in the exact wxPython tag."
+      }
+    ],
+    "primary_url_prefix": "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/"
+  },
+  "independent_checks": {
+    "same_prefix_before_pending": true,
+    "same_suffix_from_NativeControls": true,
+    "old_native_picker_state_machine_unchanged": true,
+    "existing_test_bodies": {
+      "oldFunctions": 36,
+      "newFunctions": 40,
+      "allOldBodiesByteEqual": true,
+      "added": [
+        "def test_cleanup_advances_after_actual_showmodal_return_and_scheduled_destroy(monkeypatch):",
+        "def test_cleanup_late_inner_destroy_and_timer_cannot_clear_busy_outer(monkeypatch):",
+        "def test_cleanup_scheduled_destroy_requires_modal_return_and_enabled_owner(monkeypatch, boundary):",
+        "def test_cleanup_live_native_window_does_not_turn_readiness_error_into_destruction(monkeypatch):"
+      ]
+    },
+    "old_source_lines": 997,
+    "new_source_lines": 1043
+  },
+  "findings": [
+    "Read the complete CleanupOwnedModals candidate and its exact diff against the reviewed 5cd baseline.",
+    "The captured modal and native owner both require live own-process HWNDs before Close. Hidden final frame is allowed; visibility is not an invented requirement.",
+    "Advance requires not IsModal and IsScheduledForDestruction, plus the captured owner's current own-process identity and enabled state.",
+    "A RuntimeError from a deleted wrapper is accepted only if its captured native HWND is independently absent; a live HWND preserves the error.",
+    "Successful settlement clears only the exact pending object and schedules the next parent request with CallAfter, never closing a suspended outer loop inline.",
+    "Both delayed destruction events and timer callbacks check pending object identity before mutation; an old inner callback cannot clear a newer outer pending modal.",
+    "Busy/veto retains the pending object and existing parent deadline; no new deadline, forced destruction, callback invocation, or acceptance relaxation is introduced.",
+    "Existing native picker cleanup and NativeControls/positive picker/input logic remain byte-identical.",
+    "All 36 pre-existing test function bodies are byte-identical. Four new methods include one two-value parameterization, adding five cases for 61. Together with unchanged MADLAD 46 cases, the prepared diagnostic expects 107.",
+    "The added cases cover deferred scheduled destruction before the actual event, late inner event/timer while outer is busy, still-modal and disabled-owner boundaries, and a readiness RuntimeError while the native HWND remains alive."
+  ],
+  "blockers": [],
+  "execution": {
+    "compile": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "corrected_native_preflight": "NOT_RUN",
+    "installed_product": "NOT_RUN"
+  },
+  "limitations": [
+    "This approves source semantics only. The original failed preflight remains FAIL.",
+    "Actual six-mode helper acceptance is required before the full product source is advanced.",
+    "No model, installer, or final application qualification claim is created."
+  ],
+  "mutations": {
+    "git_blob_only": true,
+    "refs": false,
+    "workflow_runs": false,
+    "application_source": false
+  }
+}
