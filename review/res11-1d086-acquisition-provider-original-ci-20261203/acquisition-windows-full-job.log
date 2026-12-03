@@ -1,0 +1,1455 @@
+﻿2026-12-03T09:20:31.8207831Z Current runner version: '2.338.2'
+2026-12-03T09:20:31.8232426Z ##[group]Runner Image Provisioner
+2026-12-03T09:20:31.8233204Z Hosted Compute Agent
+2026-12-03T09:20:31.8233787Z Version: 20261111.635
+2026-12-03T09:20:31.8234380Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T09:20:31.8235059Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T09:20:31.8235698Z Worker ID: {17b4a074-a208-4d61-ab86-6791374a3fc5}
+2026-12-03T09:20:31.8236366Z Region: eastus
+2026-12-03T09:20:31.8236852Z Cloud: Azure
+2026-12-03T09:20:31.8237343Z ##[endgroup]
+2026-12-03T09:20:31.8238640Z ##[group]Operating System
+2026-12-03T09:20:31.8239275Z Microsoft Windows Server 2022
+2026-12-03T09:20:31.8239927Z 10.0.20348
+2026-12-03T09:20:31.8240429Z Datacenter
+2026-12-03T09:20:31.8240887Z ##[endgroup]
+2026-12-03T09:20:31.8241361Z ##[group]Runner Image
+2026-12-03T09:20:31.8241904Z Image: windows-2022
+2026-12-03T09:20:31.8242413Z Version: 20261129.381.1
+2026-12-03T09:20:31.8244247Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T09:20:31.8245726Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T09:20:31.8246658Z ##[endgroup]
+2026-12-03T09:20:31.8247676Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T09:20:31.8249475Z Contents: read
+2026-12-03T09:20:31.8250059Z Metadata: read
+2026-12-03T09:20:31.8250594Z ##[endgroup]
+2026-12-03T09:20:31.8252723Z Secret source: Actions
+2026-12-03T09:20:31.8253601Z Cache mode: write
+2026-12-03T09:20:31.8254262Z Prepare workflow directory
+2026-12-03T09:20:31.8945883Z Prepare all required actions
+2026-12-03T09:20:31.9051773Z Getting action download info
+2026-12-03T09:20:32.2396056Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T09:20:32.3506548Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T09:20:32.4911205Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T09:20:32.7000951Z Complete job name: source (windows-2022)
+2026-12-03T09:20:32.8465654Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T09:20:32.8466629Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T09:20:32.8487087Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T09:20:32.8488208Z env:
+2026-12-03T09:20:32.8488644Z   PYTHONUTF8: 1
+2026-12-03T09:20:32.8489110Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:20:32.8489651Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:20:32.8490196Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:20:32.8490780Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:20:32.8491320Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:20:32.8491801Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:20:32.8492351Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:20:32.8492922Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:20:32.8493393Z   DO_NOT_TRACK: 1
+2026-12-03T09:20:32.8493956Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:32.8494628Z ##[endgroup]
+2026-12-03T09:20:34.7708250Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T09:20:34.7709869Z with:
+2026-12-03T09:20:34.7710759Z   ref: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:34.7711987Z   persist-credentials: false
+2026-12-03T09:20:34.7713104Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:20:34.7722850Z   token: ***
+2026-12-03T09:20:34.7723684Z   ssh-strict: true
+2026-12-03T09:20:34.7724531Z   ssh-user: git
+2026-12-03T09:20:34.7725345Z   clean: true
+2026-12-03T09:20:34.7726232Z   sparse-checkout-cone-mode: true
+2026-12-03T09:20:34.7727287Z   fetch-depth: 1
+2026-12-03T09:20:34.7728134Z   fetch-tags: false
+2026-12-03T09:20:34.7729002Z   show-progress: true
+2026-12-03T09:20:34.7729870Z   lfs: false
+2026-12-03T09:20:34.7732800Z   submodules: false
+2026-12-03T09:20:34.7733732Z   set-safe-directory: true
+2026-12-03T09:20:34.7734770Z   allow-unsafe-pr-checkout: false
+2026-12-03T09:20:34.7735838Z env:
+2026-12-03T09:20:34.7736653Z   PYTHONUTF8: 1
+2026-12-03T09:20:34.7737531Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:20:34.7738484Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:20:34.7739581Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:20:34.7740703Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:20:34.7741792Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:20:34.7742688Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:20:34.7743727Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:20:34.7744791Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:20:34.7745712Z   DO_NOT_TRACK: 1
+2026-12-03T09:20:34.7746783Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:34.7748079Z ##[endgroup]
+2026-12-03T09:20:34.9462044Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:20:34.9465816Z ##[group]Getting Git version info
+2026-12-03T09:20:34.9467886Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:20:35.0444269Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:20:35.0781080Z git version 2.56.1.windows.1
+2026-12-03T09:20:35.0826354Z ##[endgroup]
+2026-12-03T09:20:35.0835910Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\29e17425-a9db-429e-a278-e66f77cf2470\.gitconfig'
+2026-12-03T09:20:35.0856367Z Temporarily overriding HOME='D:\a\_temp\29e17425-a9db-429e-a278-e66f77cf2470' before making global git config changes
+2026-12-03T09:20:35.0859093Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:20:35.0867133Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:20:35.1147718Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:20:35.1151906Z ##[group]Determining repository object format
+2026-12-03T09:20:35.1154880Z ##[endgroup]
+2026-12-03T09:20:35.1157194Z ##[group]Initializing the repository
+2026-12-03T09:20:35.1164677Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:20:35.1901644Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T09:20:35.1939683Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:20:35.2544940Z ##[endgroup]
+2026-12-03T09:20:35.2546501Z ##[group]Disabling automatic garbage collection
+2026-12-03T09:20:35.2553003Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T09:20:35.2837965Z ##[endgroup]
+2026-12-03T09:20:35.2840179Z ##[group]Setting up auth
+2026-12-03T09:20:35.2841808Z Removing SSH command configuration
+2026-12-03T09:20:35.2849590Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:20:35.3134101Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:20:36.9171810Z Removing HTTP extra header
+2026-12-03T09:20:36.9183902Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:20:36.9473528Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:20:37.4171547Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:20:37.4182887Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:20:37.4468976Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:20:37.9178761Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T09:20:37.9481452Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:37.9770119Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:38.0104571Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:38.0393817Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:38.0691154Z ##[endgroup]
+2026-12-03T09:20:38.0691573Z ##[group]Fetching the repository
+2026-12-03T09:20:38.0702812Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:40.4034573Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:20:40.4035315Z  * branch            1d086c5204eb47d405c037ca39333d9cc2460060 -> FETCH_HEAD
+2026-12-03T09:20:40.4084479Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 1d086c5204eb47d405c037ca39333d9cc2460060^{object}
+2026-12-03T09:20:40.4420155Z 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:40.4447374Z ##[endgroup]
+2026-12-03T09:20:40.4448044Z ##[group]Determining the checkout info
+2026-12-03T09:20:40.4449401Z ##[endgroup]
+2026-12-03T09:20:40.4458019Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T09:20:40.4875362Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T09:20:40.5163789Z ##[group]Checking out the ref
+2026-12-03T09:20:40.5172198Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:41.3404491Z Note: switching to '1d086c5204eb47d405c037ca39333d9cc2460060'.
+2026-12-03T09:20:41.3404987Z 
+2026-12-03T09:20:41.3405221Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T09:20:41.3405716Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T09:20:41.3406854Z state without impacting any branches by switching back to a branch.
+2026-12-03T09:20:41.3407365Z 
+2026-12-03T09:20:41.3407643Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T09:20:41.3408393Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T09:20:41.3408863Z 
+2026-12-03T09:20:41.3409048Z   git switch -c <new-branch-name>
+2026-12-03T09:20:41.3409371Z 
+2026-12-03T09:20:41.3410740Z Or undo this operation with:
+2026-12-03T09:20:41.3411082Z 
+2026-12-03T09:20:41.3411219Z   git switch -
+2026-12-03T09:20:41.3411418Z 
+2026-12-03T09:20:41.3411780Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T09:20:41.3412310Z 
+2026-12-03T09:20:41.3412876Z HEAD is now at 1d086c5 Include the actual PDF fixture dependency in isolated Windows acquisition qualification
+2026-12-03T09:20:41.3525316Z ##[endgroup]
+2026-12-03T09:20:41.3956009Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T09:20:41.4234521Z 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:41.4266466Z ##[group]Removing auth
+2026-12-03T09:20:41.4266756Z Removing SSH command configuration
+2026-12-03T09:20:41.4276096Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:20:41.4563181Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:20:41.9223749Z Removing HTTP extra header
+2026-12-03T09:20:41.9239811Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:20:41.9541474Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:20:42.4251400Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:20:42.4259232Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:20:42.4623351Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:20:42.4624931Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:20:42.4625676Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:20:42.4626326Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:20:42.4658364Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:20:42.4931901Z D:\a\_temp\git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:42.4971647Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-b8c0be62\-7357\-4269\-9de7\-60be64040b83\.config
+2026-12-03T09:20:42.5271131Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:20:42.5523422Z D:\a\_temp\git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:42.5558105Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-b8c0be62\-7357\-4269\-9de7\-60be64040b83\.config
+2026-12-03T09:20:42.5840311Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:20:42.6092028Z /github/runner_temp/git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:42.6123634Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b8c0be62\-7357\-4269\-9de7\-60be64040b83\.config
+2026-12-03T09:20:42.6405464Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:20:42.6657280Z /github/runner_temp/git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config
+2026-12-03T09:20:42.6689891Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b8c0be62\-7357\-4269\-9de7\-60be64040b83\.config
+2026-12-03T09:20:42.6973832Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:20:43.1438001Z Removing credentials config 'D:\a\_temp\git-credentials-b8c0be62-7357-4269-9de7-60be64040b83.config'
+2026-12-03T09:20:43.1448627Z ##[endgroup]
+2026-12-03T09:20:43.1744729Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T09:20:43.1745194Z with:
+2026-12-03T09:20:43.1745380Z   python-version: 3.11
+2026-12-03T09:20:43.1745601Z   architecture: x64
+2026-12-03T09:20:43.1745994Z   check-latest: false
+2026-12-03T09:20:43.1748760Z   token: ***
+2026-12-03T09:20:43.1749075Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T09:20:43.1749453Z   update-environment: true
+2026-12-03T09:20:43.1750076Z   allow-prereleases: false
+2026-12-03T09:20:43.1750386Z   freethreaded: false
+2026-12-03T09:20:43.1750570Z env:
+2026-12-03T09:20:43.1750730Z   PYTHONUTF8: 1
+2026-12-03T09:20:43.1750909Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:20:43.1751119Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:20:43.1751348Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:20:43.1751590Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:20:43.1751808Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:20:43.1752023Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:20:43.1752240Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:20:43.1752462Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:20:43.1752652Z   DO_NOT_TRACK: 1
+2026-12-03T09:20:43.1752888Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:43.1753191Z ##[endgroup]
+2026-12-03T09:20:43.3103888Z ##[group]Installed versions
+2026-12-03T09:20:43.3294206Z Successfully set up CPython (3.11.9)
+2026-12-03T09:20:43.3294856Z ##[endgroup]
+2026-12-03T09:20:43.3524234Z ##[group]Run set -euo pipefail
+2026-12-03T09:20:43.3524690Z [36;1mset -euo pipefail[0m
+2026-12-03T09:20:43.3525011Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-03T09:20:43.3525327Z [36;1mimport json[0m
+2026-12-03T09:20:43.3525558Z [36;1mimport os[0m
+2026-12-03T09:20:43.3525806Z [36;1mfrom pathlib import Path[0m
+2026-12-03T09:20:43.3526109Z [36;1mimport subprocess[0m
+2026-12-03T09:20:43.3526359Z [36;1mimport sys[0m
+2026-12-03T09:20:43.3526572Z [36;1m[0m
+2026-12-03T09:20:43.3526872Z [36;1mresult = Path("acquisition-source-results")[0m
+2026-12-03T09:20:43.3527249Z [36;1mresult.mkdir(exist_ok=False)[0m
+2026-12-03T09:20:43.3527855Z [36;1msource = subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "HEAD"], text=True).strip()[0m
+2026-12-03T09:20:43.3528467Z [36;1massert source == os.environ["EXPECTED_SOURCE"][0m
+2026-12-03T09:20:43.3528887Z [36;1m(result / "tested-commit.txt").write_text(source + "\n", encoding="utf-8")[0m
+2026-12-03T09:20:43.3529578Z [36;1mtree = subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "HEAD:carr-library/src"], text=True).strip()[0m
+2026-12-03T09:20:43.3530222Z [36;1m(result / "source-tree.txt").write_text(tree + "\n", encoding="utf-8")[0m
+2026-12-03T09:20:43.3530703Z [36;1msuffix = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"][0m
+2026-12-03T09:20:43.3531235Z [36;1mruntime = Path(os.environ["RUNNER_TEMP"]) / ("res11-acquisition-python-" + suffix)[0m
+2026-12-03T09:20:43.3531672Z [36;1massert not runtime.exists()[0m
+2026-12-03T09:20:43.3532107Z [36;1msubprocess.check_call([sys.executable, "-I", "-B", "-X", "utf8", "-m", "venv", str(runtime)])[0m
+2026-12-03T09:20:43.3532692Z [36;1mexecutable = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")[0m
+2026-12-03T09:20:43.3533137Z [36;1massert executable.is_file()[0m
+2026-12-03T09:20:43.3533540Z [36;1mwith Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as output:[0m
+2026-12-03T09:20:43.3534135Z [36;1m    output.write("ACQUISITION_PYTHON=" + str(executable) + "\n")[0m
+2026-12-03T09:20:43.3534541Z [36;1m(result / "scope.json").write_text(json.dumps(dict([0m
+2026-12-03T09:20:43.3534960Z [36;1m    source_commit=source, source_tree=tree, application_build="NOT_RUN",[0m
+2026-12-03T09:20:43.3535467Z [36;1m    application_install="NOT_RUN", provider_network="SYNTHETIC_HTTP_BOUNDARY",[0m
+2026-12-03T09:20:43.3536004Z [36;1m    physical_keyboard="NOT_RUN", nvda="NOT_RUN"), indent=2) + "\n", encoding="utf-8")[0m
+2026-12-03T09:20:43.3536389Z [36;1mPY[0m
+2026-12-03T09:20:43.3594754Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T09:20:43.3595201Z env:
+2026-12-03T09:20:43.3595400Z   PYTHONUTF8: 1
+2026-12-03T09:20:43.3596350Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:20:43.3596573Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:20:43.3596817Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:20:43.3597070Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:20:43.3597293Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:20:43.3597481Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:20:43.3597698Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:20:43.3597920Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:20:43.3598110Z   DO_NOT_TRACK: 1
+2026-12-03T09:20:43.3598346Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:43.3598724Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:43.3599182Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:20:43.3599614Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:43.3600002Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:43.3600399Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:43.3600703Z ##[endgroup]
+2026-12-03T09:20:49.6834945Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:20:49.6835364Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:20:49.6835967Z [36;1m& $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T09:20:49.6836578Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:20:49.6837234Z [36;1m& $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-03T09:20:49.6837874Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:20:49.6838474Z [36;1m& $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3[0m
+2026-12-03T09:20:49.6839128Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:20:49.6992949Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:20:49.6993368Z env:
+2026-12-03T09:20:49.6993552Z   PYTHONUTF8: 1
+2026-12-03T09:20:49.6993755Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:20:49.6993972Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:20:49.6994217Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:20:49.6994484Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:20:49.6994728Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:20:49.6994926Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:20:49.6995160Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:20:49.6995403Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:20:49.6995606Z   DO_NOT_TRACK: 1
+2026-12-03T09:20:49.6995862Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:20:49.6996290Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:49.6996772Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:20:49.6997264Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:49.6997719Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:49.6998179Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:20:49.6998729Z   ACQUISITION_PYTHON: D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:20:49.6999192Z ##[endgroup]
+2026-12-03T09:20:51.3132191Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T09:20:51.4888002Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T09:20:51.5946848Z      -------------------------------------- 325.6/325.6 kB 4.0 MB/s eta 0:00:00
+2026-12-03T09:20:51.6253418Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T09:20:51.6303203Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T09:20:51.7315872Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T09:20:51.7366154Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T09:20:52.0963964Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T09:20:52.1038681Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T09:20:52.1783914Z      ---------------------------------------- 4.0/4.0 MB 50.9 MB/s eta 0:00:00
+2026-12-03T09:20:52.4514534Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T09:20:52.4595905Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T09:20:52.5839767Z      --------------------------------------- 12.6/12.6 MB 92.9 MB/s eta 0:00:00
+2026-12-03T09:20:52.8241883Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T09:20:52.8297375Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T09:20:52.9031337Z      ---------------------------------------- 7.3/7.3 MB 117.2 MB/s eta 0:00:00
+2026-12-03T09:20:52.9529432Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T09:20:52.9580059Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T09:20:53.0185031Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T09:20:53.0233239Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T09:20:53.0469421Z      ------------------------------------- 421.0/421.0 kB 25.7 MB/s eta 0:00:00
+2026-12-03T09:20:53.2046353Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T09:20:53.2115784Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T09:20:53.2647243Z      ---------------------------------------- 3.9/3.9 MB 82.5 MB/s eta 0:00:00
+2026-12-03T09:20:53.2928682Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T09:20:53.2977015Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T09:20:53.3182564Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-03T09:20:53.3467971Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T09:20:53.3515599Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T09:20:53.3707112Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-12-03T09:20:53.4183276Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T09:20:53.4239514Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T09:20:53.5820644Z      --------------------------------------- 16.5/16.5 MB 72.5 MB/s eta 0:00:00
+2026-12-03T09:20:53.6268197Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T09:20:53.6317114Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T09:20:53.6537817Z      ---------------------------------------- 50.1/50.1 kB 2.7 MB/s eta 0:00:00
+2026-12-03T09:20:53.6879504Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T09:20:53.6937495Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T09:20:53.7151995Z      -------------------------------------- 137.5/137.5 kB 8.0 MB/s eta 0:00:00
+2026-12-03T09:20:53.7486946Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T09:20:53.7569576Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T09:20:53.7784810Z      ------------------------------------- 401.4/401.4 kB 26.1 MB/s eta 0:00:00
+2026-12-03T09:20:54.0140464Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T09:20:54.0212087Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T09:20:54.0951224Z      ---------------------------------------- 3.8/3.8 MB 60.5 MB/s eta 0:00:00
+2026-12-03T09:20:54.2451814Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T09:20:54.2516743Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T09:20:54.2713045Z      ------------------------------------- 185.1/185.1 kB 11.7 MB/s eta 0:00:00
+2026-12-03T09:20:54.2925399Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T09:20:54.3007208Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T09:20:54.3164550Z      ---------------------------------------- 62.6/62.6 kB ? eta 0:00:00
+2026-12-03T09:20:54.5287809Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T09:21:00.3819919Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T09:21:01.9093650Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T09:21:02.0750450Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T09:21:02.1978469Z      -------------------------------------- 374.8/374.8 kB 3.3 MB/s eta 0:00:00
+2026-12-03T09:21:02.2240255Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T09:21:02.2290692Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T09:21:02.2638323Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T09:21:02.2682605Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T09:21:02.3256187Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T09:21:02.3302992Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T09:21:02.3624892Z      ---------------------------------------- 1.3/1.3 MB 40.0 MB/s eta 0:00:00
+2026-12-03T09:21:02.3887532Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T09:21:02.3968198Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T09:21:02.5623028Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T09:21:02.5678857Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T09:21:02.5950099Z      ------------------------------------- 876.3/876.3 kB 27.9 MB/s eta 0:00:00
+2026-12-03T09:21:02.6316284Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T09:21:02.6361860Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T09:21:02.6822461Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T09:21:02.6868089Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T09:21:02.7044058Z      -------------------------------------- 140.0/140.0 kB 8.1 MB/s eta 0:00:00
+2026-12-03T09:21:02.9090875Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T09:21:02.9092004Z   Attempting uninstall: setuptools
+2026-12-03T09:21:02.9187647Z     Found existing installation: setuptools 65.5.0
+2026-12-03T09:21:02.9759079Z     Uninstalling setuptools-65.5.0:
+2026-12-03T09:21:03.0581688Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T09:21:05.0626351Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T09:21:06.5508753Z Collecting reportlab==4.4.9
+2026-12-03T09:21:06.7326686Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T09:21:06.9348425Z Collecting charset-normalizer==3.5.3
+2026-12-03T09:21:06.9446862Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T09:21:07.0228220Z      -------------------------------------- 44.2/44.2 kB 538.7 kB/s eta 0:00:00
+2026-12-03T09:21:07.0352431Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T09:21:07.1151130Z    ---------------------------------------- 2.0/2.0 MB 24.9 MB/s eta 0:00:00
+2026-12-03T09:21:07.1224209Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T09:21:07.1504532Z    --------------------------------------- 212.9/212.9 kB 13.5 MB/s eta 0:00:00
+2026-12-03T09:21:07.1745474Z Installing collected packages: reportlab, charset-normalizer
+2026-12-03T09:21:07.9125997Z Successfully installed charset-normalizer-3.5.3 reportlab-4.4.9
+2026-12-03T09:21:08.1033314Z ##[group]Run set -euo pipefail
+2026-12-03T09:21:08.1033740Z [36;1mset -euo pipefail[0m
+2026-12-03T09:21:08.1034133Z [36;1mpython -I -B -X utf8 - <<'PY' 2>&1 | tee acquisition-source-results/runtime.txt[0m
+2026-12-03T09:21:08.1034531Z [36;1mimport os[0m
+2026-12-03T09:21:08.1034753Z [36;1mfrom pathlib import Path[0m
+2026-12-03T09:21:08.1034998Z [36;1mimport subprocess[0m
+2026-12-03T09:21:08.1035273Z [36;1mexecutable = os.environ["ACQUISITION_PYTHON"][0m
+2026-12-03T09:21:08.1035736Z [36;1msubprocess.check_call([executable, "-I", "-B", "-X", "utf8", "-m", "pip", "check"])[0m
+2026-12-03T09:21:08.1036378Z [36;1mpackages = subprocess.check_output([executable, "-I", "-B", "-X", "utf8", "-m", "pip", "list", "--format=json"])[0m
+2026-12-03T09:21:08.1037022Z [36;1mPath("acquisition-source-results/dependencies.json").write_bytes(packages)[0m
+2026-12-03T09:21:08.1037425Z [36;1mproof = """[0m
+2026-12-03T09:21:08.1037679Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-03T09:21:08.1037952Z [36;1mimport json[0m
+2026-12-03T09:21:08.1038147Z [36;1mfrom pathlib import Path[0m
+2026-12-03T09:21:08.1038379Z [36;1mimport platform[0m
+2026-12-03T09:21:08.1038571Z [36;1mimport sys[0m
+2026-12-03T09:21:08.1038781Z [36;1mroot = Path(".").resolve(strict=True)[0m
+2026-12-03T09:21:08.1039121Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode[0m
+2026-12-03T09:21:08.1039629Z [36;1massert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'[0m
+2026-12-03T09:21:08.1040208Z [36;1massert not list(metadata.distributions(name="universal-research-library"))[0m
+2026-12-03T09:21:08.1040650Z [36;1msys.path[:0] = [str(root / "src"), str(root)][0m
+2026-12-03T09:21:08.1040931Z [36;1mimport bootstrap[0m
+2026-12-03T09:21:08.1041141Z [36;1mimport carr_library[0m
+2026-12-03T09:21:08.1041487Z [36;1massert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"[0m
+2026-12-03T09:21:08.1042038Z [36;1massert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"[0m
+2026-12-03T09:21:08.1042627Z [36;1mresult = dict(python=sys.version, operating_system=platform.platform(),[0m
+2026-12-03T09:21:08.1043193Z [36;1m              source=str(root), application_installed=False, application_build="NOT_RUN")[0m
+2026-12-03T09:21:08.1043629Z [36;1mif sys.platform == "win32":[0m
+2026-12-03T09:21:08.1043935Z [36;1m    assert metadata.version('reportlab') == '4.4.9'[0m
+2026-12-03T09:21:08.1044362Z [36;1m    assert metadata.version('charset-normalizer') == '3.5.3'[0m
+2026-12-03T09:21:08.1044792Z [36;1m    from reportlab.pdfgen.canvas import Canvas[0m
+2026-12-03T09:21:08.1045083Z [36;1m    import wx[0m
+2026-12-03T09:21:08.1045284Z [36;1m    import comtypes[0m
+2026-12-03T09:21:08.1045507Z [36;1m    result["wx"] = wx.version()[0m
+2026-12-03T09:21:08.1045797Z [36;1m    result["comtypes"] = comtypes.__version__[0m
+2026-12-03T09:21:08.1046106Z [36;1mprint(json.dumps(result), flush=True)[0m
+2026-12-03T09:21:08.1046359Z [36;1m"""[0m
+2026-12-03T09:21:08.1046536Z [36;1mimport textwrap[0m
+2026-12-03T09:21:08.1046956Z [36;1mresult = subprocess.check_output([executable, "-I", "-B", "-X", "utf8", "-c", textwrap.dedent(proof)])[0m
+2026-12-03T09:21:08.1047571Z [36;1mPath("acquisition-source-results/source-runtime.json").write_bytes(result)[0m
+2026-12-03T09:21:08.1048800Z [36;1mprint(result.decode("utf-8"), end="")[0m
+2026-12-03T09:21:08.1049061Z [36;1mPY[0m
+2026-12-03T09:21:08.1062369Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T09:21:08.1062760Z env:
+2026-12-03T09:21:08.1062927Z   PYTHONUTF8: 1
+2026-12-03T09:21:08.1063114Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:21:08.1063323Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:21:08.1063554Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:21:08.1063823Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:21:08.1064055Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:21:08.1066552Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:21:08.1066884Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:21:08.1067139Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:21:08.1067351Z   DO_NOT_TRACK: 1
+2026-12-03T09:21:08.1067606Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:21:08.1068005Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:08.1068451Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:21:08.1068883Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:08.1069289Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:08.1069692Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:08.1070171Z   ACQUISITION_PYTHON: D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:08.1070589Z ##[endgroup]
+2026-12-03T09:21:08.6942617Z No broken requirements found.
+2026-12-03T09:21:09.4614380Z {"python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "operating_system": "Windows-10-10.0.20348-SP0", "source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library", "application_installed": false, "application_build": "NOT_RUN", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "comtypes": "1.5.0"}
+2026-12-03T09:21:09.4617256Z 
+2026-12-03T09:21:09.5077915Z ##[group]Run set -euo pipefail
+2026-12-03T09:21:09.5078933Z [36;1mset -euo pipefail[0m
+2026-12-03T09:21:09.5079395Z [36;1mpython -I -B -X utf8 - <<'PY' 2>&1 | tee acquisition-source-results/complete-source-modules.txt[0m
+2026-12-03T09:21:09.5079863Z [36;1mimport json[0m
+2026-12-03T09:21:09.5080053Z [36;1mimport os[0m
+2026-12-03T09:21:09.5080256Z [36;1mfrom pathlib import Path[0m
+2026-12-03T09:21:09.5080499Z [36;1mimport subprocess[0m
+2026-12-03T09:21:09.5080707Z [36;1mimport sys[0m
+2026-12-03T09:21:09.5080886Z [36;1mmodules = [[0m
+2026-12-03T09:21:09.5081116Z [36;1m    "tests/acquisition/test_providers.py",[0m
+2026-12-03T09:21:09.5081456Z [36;1m    "tests/acquisition/test_acquisition_security.py",[0m
+2026-12-03T09:21:09.5081812Z [36;1m    "tests/acquisition/test_acquisition_workflow.py",[0m
+2026-12-03T09:21:09.5082154Z [36;1m    "tests/acquisition/test_acquisition_cli.py",[0m
+2026-12-03T09:21:09.5082552Z [36;1m    "tests/ui/test_res13_academic_native_label_order.py",[0m
+2026-12-03T09:21:09.5082900Z [36;1m    "tests/ui/test_literal_static_text.py",[0m
+2026-12-03T09:21:09.5083222Z [36;1m    "tests/ui/test_res13_composed_menu_contract.py",[0m
+2026-12-03T09:21:09.5083576Z [36;1m    "tests/ui/test_res13_main_menu_caption_coverage.py",[0m
+2026-12-03T09:21:09.5083904Z [36;1m    "tests/ui/test_keyboard_manager.py",[0m
+2026-12-03T09:21:09.5084223Z [36;1m    "tests/storage/test_legacy_state_portability.py",[0m
+2026-12-03T09:21:09.5084521Z [36;1m][0m
+2026-12-03T09:21:09.5084694Z [36;1mif sys.platform == "win32":[0m
+2026-12-03T09:21:09.5085138Z [36;1m    modules.extend(["tests/ui/test_keyboard_labels.py", "tests/ui/test_native_acquisition.py"])[0m
+2026-12-03T09:21:09.5085772Z [36;1mPath("acquisition-source-results/module-inventory.json").write_text([0m
+2026-12-03T09:21:09.5086246Z [36;1m    json.dumps(dict(modules=modules, module_count=len(modules),[0m
+2026-12-03T09:21:09.5086648Z [36;1m                    complete_modules=True, node_selection=False,[0m
+2026-12-03T09:21:09.5087243Z [36;1m                    skips_allowed=False, expected_failures_allowed=False),[0m
+2026-12-03T09:21:09.5087623Z [36;1m               indent=2) + "\n", encoding="utf-8")[0m
+2026-12-03T09:21:09.5088151Z [36;1mcommand = [os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "scripts/ci_check.py", "--jobs", "2", *modules][0m
+2026-12-03T09:21:09.5088705Z [36;1mprint(json.dumps(dict(command=command)), flush=True)[0m
+2026-12-03T09:21:09.5089052Z [36;1mraise SystemExit(subprocess.call(command))[0m
+2026-12-03T09:21:09.5089318Z [36;1mPY[0m
+2026-12-03T09:21:09.5102648Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T09:21:09.5103032Z env:
+2026-12-03T09:21:09.5103203Z   PYTHONUTF8: 1
+2026-12-03T09:21:09.5103403Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:21:09.5103618Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:21:09.5103852Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:21:09.5104117Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:21:09.5104342Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:21:09.5104539Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:21:09.5104762Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:21:09.5104988Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:21:09.5105180Z   DO_NOT_TRACK: 1
+2026-12-03T09:21:09.5105426Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:21:09.5105808Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:09.5106264Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:21:09.5106706Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:09.5107092Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:09.5107489Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:09.5107968Z   ACQUISITION_PYTHON: D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:09.5109917Z ##[endgroup]
+2026-12-03T09:21:09.6021004Z {"command": ["D:\\a\\_temp\\res11-acquisition-python-47054062348-1\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "scripts/ci_check.py", "--jobs", "2", "tests/acquisition/test_providers.py", "tests/acquisition/test_acquisition_security.py", "tests/acquisition/test_acquisition_workflow.py", "tests/acquisition/test_acquisition_cli.py", "tests/ui/test_res13_academic_native_label_order.py", "tests/ui/test_literal_static_text.py", "tests/ui/test_res13_composed_menu_contract.py", "tests/ui/test_res13_main_menu_caption_coverage.py", "tests/ui/test_keyboard_manager.py", "tests/storage/test_legacy_state_portability.py", "tests/ui/test_keyboard_labels.py", "tests/ui/test_native_acquisition.py"]}
+2026-12-03T09:21:09.6955075Z RUN: required suite: tests/acquisition/test_providers.py
+2026-12-03T09:21:09.6955760Z RUN: required suite: tests/acquisition/test_acquisition_security.py
+2026-12-03T09:21:10.8545396Z ============================= test session starts =============================
+2026-12-03T09:21:10.8546728Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:10.8552279Z cachedir: .pytest_cache
+2026-12-03T09:21:10.8552888Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:10.8553508Z configfile: pyproject.toml
+2026-12-03T09:21:10.8553912Z collecting ... collected 155 items
+2026-12-03T09:21:10.8554207Z 
+2026-12-03T09:21:10.8554950Z tests/acquisition/test_providers.py::test_crossref_order_unicode_publication_date_and_exact_raw_provenance PASSED [  0%]
+2026-12-03T09:21:10.8556536Z tests/acquisition/test_providers.py::test_crossref_does_not_infer_rights_or_copy_version_specific_license PASSED [  1%]
+2026-12-03T09:21:10.8558086Z tests/acquisition/test_providers.py::test_crossref_multiple_titles_and_invalid_isbn_are_explicit_not_silent PASSED [  1%]
+2026-12-03T09:21:10.8560491Z tests/acquisition/test_providers.py::test_missing_fields_are_empty_without_fabricating_authors_year_or_title PASSED [  2%]
+2026-12-03T09:21:10.8562435Z tests/acquisition/test_providers.py::test_publication_year_falls_back_only_to_an_actual_publication_date[published] PASSED [  3%]
+2026-12-03T09:21:10.8564407Z tests/acquisition/test_providers.py::test_publication_year_falls_back_only_to_an_actual_publication_date[published-print] PASSED [  3%]
+2026-12-03T09:21:10.8566065Z tests/acquisition/test_providers.py::test_publication_year_falls_back_only_to_an_actual_publication_date[published-online] PASSED [  4%]
+2026-12-03T09:21:10.8567796Z tests/acquisition/test_providers.py::test_registration_date_cannot_stand_in_for_missing_publication_year PASSED [  5%]
+2026-12-03T09:21:10.8568783Z tests/acquisition/test_providers.py::test_doi_uses_catalog_normalization_without_unicode_case_equivalence[ DOI:10.1234/ABC -10.1234/abc] PASSED [  5%]
+2026-12-03T09:21:10.8569918Z tests/acquisition/test_providers.py::test_doi_uses_catalog_normalization_without_unicode_case_equivalence[https://doi.org/10.1234%2FABC%25-10.1234/abc%] PASSED [  6%]
+2026-12-03T09:21:10.8570994Z tests/acquisition/test_providers.py::test_doi_uses_catalog_normalization_without_unicode_case_equivalence[10.1234/\xc4A-10.1234/\xc4a] PASSED [  7%]
+2026-12-03T09:21:10.8571987Z tests/acquisition/test_providers.py::test_doi_uses_catalog_normalization_without_unicode_case_equivalence[10.1234/\xe4A-10.1234/\xe4a] PASSED [  7%]
+2026-12-03T09:21:10.8572977Z tests/acquisition/test_providers.py::test_doi_uses_catalog_normalization_without_unicode_case_equivalence[10.1234/ABC%25-10.1234/abc%25] PASSED [  8%]
+2026-12-03T09:21:10.8573743Z tests/acquisition/test_providers.py::test_invalid_doi_is_rejected[] PASSED [  9%]
+2026-12-03T09:21:10.8574325Z tests/acquisition/test_providers.py::test_invalid_doi_is_rejected[None] PASSED [  9%]
+2026-12-03T09:21:10.8574927Z tests/acquisition/test_providers.py::test_invalid_doi_is_rejected[not-a-doi] PASSED [ 10%]
+2026-12-03T09:21:10.8576690Z tests/acquisition/test_providers.py::test_invalid_doi_is_rejected[https://doi.org/10.1/x?token=secret] PASSED [ 10%]
+2026-12-03T09:21:10.8578838Z tests/acquisition/test_providers.py::test_invalid_doi_is_rejected[***doi.org/10.1/x] PASSED [ 11%]
+2026-12-03T09:21:10.8580189Z tests/acquisition/test_providers.py::test_invalid_doi_is_rejected[https://doi.org/10.1/x#fragment] PASSED [ 12%]
+2026-12-03T09:21:10.8581720Z tests/acquisition/test_providers.py::test_exact_doi_mismatch_never_becomes_a_preview[parse_crossref-record0] PASSED [ 12%]
+2026-12-03T09:21:10.8583298Z tests/acquisition/test_providers.py::test_exact_doi_mismatch_never_becomes_a_preview[parse_unpaywall-record1] PASSED [ 13%]
+2026-12-03T09:21:10.8584881Z tests/acquisition/test_providers.py::test_exact_doi_mismatch_never_becomes_a_preview[parse_europe_pmc-record2] PASSED [ 14%]
+2026-12-03T09:21:10.8586428Z tests/acquisition/test_providers.py::test_non_ascii_doi_case_is_not_collapsed_to_another_identifier PASSED [ 14%]
+2026-12-03T09:21:10.8587964Z tests/acquisition/test_providers.py::test_unpaywall_reports_active_location_dedupes_best_and_excludes_embargoes PASSED [ 15%]
+2026-12-03T09:21:10.8589424Z tests/acquisition/test_providers.py::test_open_access_does_not_invent_a_license[None] PASSED [ 16%]
+2026-12-03T09:21:10.8590645Z tests/acquisition/test_providers.py::test_open_access_does_not_invent_a_license[] PASSED [ 16%]
+2026-12-03T09:21:10.8591927Z tests/acquisition/test_providers.py::test_open_access_does_not_invent_a_license[implied-oa] PASSED [ 17%]
+2026-12-03T09:21:10.8593400Z tests/acquisition/test_providers.py::test_unpaywall_rejects_invalid_or_contradictory_open_access_flags[false] PASSED [ 18%]
+2026-12-03T09:21:10.8594977Z tests/acquisition/test_providers.py::test_unpaywall_rejects_invalid_or_contradictory_open_access_flags[0] PASSED [ 18%]
+2026-12-03T09:21:10.8596565Z tests/acquisition/test_providers.py::test_unpaywall_rejects_invalid_or_contradictory_open_access_flags[None] PASSED [ 19%]
+2026-12-03T09:21:10.8598151Z tests/acquisition/test_providers.py::test_unpaywall_rejects_invalid_or_contradictory_open_access_flags[False] PASSED [ 20%]
+2026-12-03T09:21:10.8599944Z tests/acquisition/test_providers.py::test_unpaywall_closed_record_is_valid_metadata_without_sources PASSED [ 20%]
+2026-12-03T09:21:10.8601410Z tests/acquisition/test_providers.py::test_europe_pmc_selects_exact_second_record_not_first_search_hit PASSED [ 21%]
+2026-12-03T09:21:10.8602602Z tests/acquisition/test_providers.py::test_europe_pmc_distinguishes_free_subscription_and_unknown_from_oa PASSED [ 21%]
+2026-12-03T09:21:10.8603738Z tests/acquisition/test_providers.py::test_europe_pmc_does_not_invent_pdf_links_from_pmcid_or_has_pdf PASSED [ 22%]
+2026-12-03T09:21:10.8605723Z tests/acquisition/test_providers.py::test_europe_pmc_refuses_truncation_no_match_and_ambiguous_versions[record0] PASSED [ 23%]
+2026-12-03T09:21:10.8607899Z tests/acquisition/test_providers.py::test_europe_pmc_refuses_truncation_no_match_and_ambiguous_versions[record1] PASSED [ 23%]
+2026-12-03T09:21:10.8609523Z tests/acquisition/test_providers.py::test_europe_pmc_refuses_truncation_no_match_and_ambiguous_versions[record2] PASSED [ 24%]
+2026-12-03T09:21:10.8611114Z tests/acquisition/test_providers.py::test_europe_pmc_refuses_truncation_no_match_and_ambiguous_versions[record3] PASSED [ 25%]
+2026-12-03T09:21:10.8612739Z tests/acquisition/test_providers.py::test_request_endpoints_escape_doi_and_keep_contact_address_out_of_repr PASSED [ 25%]
+2026-12-03T09:21:10.8614509Z tests/acquisition/test_providers.py::test_europe_pmc_query_escapes_lucene_quotes_and_limits_full_core_results PASSED [ 26%]
+2026-12-03T09:21:10.8615989Z tests/acquisition/test_providers.py::test_no_lookup_without_literal_per_call_consent[False] PASSED [ 27%]
+2026-12-03T09:21:10.8617267Z tests/acquisition/test_providers.py::test_no_lookup_without_literal_per_call_consent[0] PASSED [ 27%]
+2026-12-03T09:21:10.8618561Z tests/acquisition/test_providers.py::test_no_lookup_without_literal_per_call_consent[1] PASSED [ 28%]
+2026-12-03T09:21:10.8620042Z tests/acquisition/test_providers.py::test_no_lookup_without_literal_per_call_consent[yes] PASSED [ 29%]
+2026-12-03T09:21:10.8621335Z tests/acquisition/test_providers.py::test_no_lookup_without_literal_per_call_consent[true] PASSED [ 29%]
+2026-12-03T09:21:10.8622611Z tests/acquisition/test_providers.py::test_no_lookup_without_literal_per_call_consent[None] PASSED [ 30%]
+2026-12-03T09:21:10.8623913Z tests/acquisition/test_providers.py::test_no_lookup_without_literal_per_call_consent[consent6] PASSED [ 30%]
+2026-12-03T09:21:10.8625380Z tests/acquisition/test_providers.py::test_lookup_calls_only_selected_provider_once_and_passes_cancellation PASSED [ 31%]
+2026-12-03T09:21:10.8626836Z tests/acquisition/test_providers.py::test_unpaywall_requires_user_contact_before_transport PASSED [ 32%]
+2026-12-03T09:21:10.8628298Z tests/acquisition/test_providers.py::test_provider_contact_rejects_invalid_input_without_echoing_it[bad] PASSED [ 32%]
+2026-12-03T09:21:10.8629948Z tests/acquisition/test_providers.py::test_provider_contact_rejects_invalid_input_without_echoing_it[user@example.org\n] PASSED [ 33%]
+2026-12-03T09:21:10.8631728Z tests/acquisition/test_providers.py::test_provider_contact_rejects_invalid_input_without_echoing_it[user name@example.org] PASSED [ 34%]
+2026-12-03T09:21:10.8633404Z tests/acquisition/test_providers.py::test_provider_contact_rejects_invalid_input_without_echoing_it[1] PASSED [ 34%]
+2026-12-03T09:21:10.8634938Z tests/acquisition/test_providers.py::test_provider_contact_rejects_invalid_input_without_echoing_it[None] PASSED [ 35%]
+2026-12-03T09:21:10.8636493Z tests/acquisition/test_providers.py::test_cancellation_before_or_after_transport_never_returns_a_preview PASSED [ 36%]
+2026-12-03T09:21:10.8638353Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[http://repository.example/paper.pdf] PASSED [ 36%]
+2026-12-03T09:21:10.8640127Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[file:///etc/passwd] PASSED [ 37%]
+2026-12-03T09:21:10.8642329Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[***repository.example/paper.pdf] PASSED [ 38%]
+2026-12-03T09:21:10.8644253Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://127.0.0.1/paper.pdf] PASSED [ 38%]
+2026-12-03T09:21:10.8646010Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://[::1]/paper.pdf] PASSED [ 39%]
+2026-12-03T09:21:10.8647770Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://localhost/paper.pdf] PASSED [ 40%]
+2026-12-03T09:21:10.8649779Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://storage.internal/paper.pdf] PASSED [ 40%]
+2026-12-03T09:21:10.8651684Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://repository.example:8443/paper.pdf] PASSED [ 41%]
+2026-12-03T09:21:10.8653899Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://repository.example/paper.pdf?access_token=secret] PASSED [ 41%]
+2026-12-03T09:21:10.8656093Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://repository.example/paper.pdf?X-Amz-Signature=secret] PASSED [ 42%]
+2026-12-03T09:21:10.8658306Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://repository.example/paper.pdf?api_key=secret] PASSED [ 43%]
+2026-12-03T09:21:10.8660388Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://repository.example/paper.pdf#private] PASSED [ 43%]
+2026-12-03T09:21:10.8662353Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://repository.example/paper%0aInjected.pdf] PASSED [ 44%]
+2026-12-03T09:21:10.8664607Z tests/acquisition/test_providers.py::test_unsafe_source_links_are_rejected_and_never_echoed[https://repository.example/paper.pdf\n] PASSED [ 45%]
+2026-12-03T09:21:10.8666316Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[] PASSED [ 45%]
+2026-12-03T09:21:10.8667676Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[\xff] PASSED [ 46%]
+2026-12-03T09:21:10.8669047Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[[]] PASSED [ 47%]
+2026-12-03T09:21:10.8670461Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[{"a":1,"a":2}] PASSED [ 47%]
+2026-12-03T09:21:10.8671906Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[{"a":NaN}] PASSED [ 48%]
+2026-12-03T09:21:10.8673382Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[{"a":Infinity}] PASSED [ 49%]
+2026-12-03T09:21:10.8674860Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[{not JSON}] PASSED [ 49%]
+2026-12-03T09:21:10.8676546Z tests/acquisition/test_providers.py::test_malformed_or_ambiguous_json_is_not_accepted[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] PASSED [ 50%]
+2026-12-03T09:21:10.8678216Z tests/acquisition/test_providers.py::test_exact_response_limit_is_checked_before_json_decoding PASSED [ 50%]
+2026-12-03T09:21:10.8679712Z tests/acquisition/test_providers.py::test_excess_or_wrong_type_metadata_is_rejected_instead_of_truncated[changes0] PASSED [ 51%]
+2026-12-03T09:21:10.8681361Z tests/acquisition/test_providers.py::test_excess_or_wrong_type_metadata_is_rejected_instead_of_truncated[changes1] PASSED [ 52%]
+2026-12-03T09:21:10.8682971Z tests/acquisition/test_providers.py::test_excess_or_wrong_type_metadata_is_rejected_instead_of_truncated[changes2] PASSED [ 52%]
+2026-12-03T09:21:10.8684588Z tests/acquisition/test_providers.py::test_excess_or_wrong_type_metadata_is_rejected_instead_of_truncated[changes3] PASSED [ 53%]
+2026-12-03T09:21:10.8686444Z tests/acquisition/test_providers.py::test_excess_or_wrong_type_metadata_is_rejected_instead_of_truncated[changes4] PASSED [ 54%]
+2026-12-03T09:21:10.8688050Z tests/acquisition/test_providers.py::test_excess_or_wrong_type_metadata_is_rejected_instead_of_truncated[changes5] PASSED [ 54%]
+2026-12-03T09:21:10.8689675Z tests/acquisition/test_providers.py::test_excess_or_wrong_type_metadata_is_rejected_instead_of_truncated[changes6] PASSED [ 55%]
+2026-12-03T09:21:10.8691300Z tests/acquisition/test_providers.py::test_dataclasses_are_deeply_immutable_and_digest_binds_exact_bytes PASSED [ 56%]
+2026-12-03T09:21:10.8692909Z tests/acquisition/test_providers.py::test_location_identity_binds_all_permission_and_version_claims PASSED [ 56%]
+2026-12-03T09:21:10.8694695Z tests/acquisition/test_providers.py::test_provider_request_does_not_allow_unrelated_host_or_arbitrary_queries PASSED [ 57%]
+2026-12-03T09:21:10.8696461Z tests/acquisition/test_providers.py::test_metadata_controls_are_rejected_before_preview_or_catalog_apply[\x80] PASSED [ 58%]
+2026-12-03T09:21:10.8698255Z tests/acquisition/test_providers.py::test_metadata_controls_are_rejected_before_preview_or_catalog_apply[\u202e] PASSED [ 58%]
+2026-12-03T09:21:10.8700564Z tests/acquisition/test_providers.py::test_metadata_controls_are_rejected_before_preview_or_catalog_apply[\u2066] PASSED [ 59%]
+2026-12-03T09:21:10.8702328Z tests/acquisition/test_providers.py::test_metadata_controls_are_rejected_before_preview_or_catalog_apply[\u2028] PASSED [ 60%]
+2026-12-03T09:21:10.8704059Z tests/acquisition/test_providers.py::test_metadata_controls_are_rejected_before_preview_or_catalog_apply[\ud800] PASSED [ 60%]
+2026-12-03T09:21:10.8705536Z tests/acquisition/test_providers.py::test_normal_rtl_unicode_names_remain_unchanged PASSED [ 61%]
+2026-12-03T09:21:10.8707075Z tests/acquisition/test_providers.py::test_isbn_lookup_uses_the_existing_checksum_and_equivalence_key[ISBN-10: 0-306-40615-2] PASSED [ 61%]
+2026-12-03T09:21:10.8709737Z tests/acquisition/test_providers.py::test_isbn_lookup_uses_the_existing_checksum_and_equivalence_key[978-0-306-40615-7] PASSED [ 62%]
+2026-12-03T09:21:10.8711578Z tests/acquisition/test_providers.py::test_isbn_lookup_uses_the_existing_checksum_and_equivalence_key[ 9780306406157 ] PASSED [ 63%]
+2026-12-03T09:21:10.8713239Z tests/acquisition/test_providers.py::test_isbn_lookup_uses_the_existing_checksum_and_equivalence_key[0306406152] PASSED [ 63%]
+2026-12-03T09:21:10.8715130Z tests/acquisition/test_providers.py::test_isbn_work_list_keeps_each_real_doi_and_exact_raw_response_without_book_or_rights_inference PASSED [ 64%]
+2026-12-03T09:21:10.8716990Z tests/acquisition/test_providers.py::test_isbn_empty_and_bounded_first_page_do_not_claim_an_exhaustive_book_database PASSED [ 65%]
+2026-12-03T09:21:10.8718809Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[wrong-type] PASSED [ 65%]
+2026-12-03T09:21:10.8735147Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[boolean-count] PASSED [ 66%]
+2026-12-03T09:21:10.8737039Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[negative-count] PASSED [ 67%]
+2026-12-03T09:21:10.8738906Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[missing-items] PASSED [ 67%]
+2026-12-03T09:21:10.8740672Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[partial-page] PASSED [ 68%]
+2026-12-03T09:21:10.8742435Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[excess-items] PASSED [ 69%]
+2026-12-03T09:21:10.8744235Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[duplicate-doi] PASSED [ 69%]
+2026-12-03T09:21:10.8746012Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[missing-doi] PASSED [ 70%]
+2026-12-03T09:21:10.8748005Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[invalid-doi] PASSED [ 70%]
+2026-12-03T09:21:10.8749871Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[wrong-isbn] PASSED [ 71%]
+2026-12-03T09:21:10.8751656Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[missing-isbn] PASSED [ 72%]
+2026-12-03T09:21:10.8753477Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[bad-checksum] PASSED [ 72%]
+2026-12-03T09:21:10.8755379Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[boolean-page-size] PASSED [ 73%]
+2026-12-03T09:21:10.8757291Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[changed-page-size] PASSED [ 74%]
+2026-12-03T09:21:10.8759101Z tests/acquisition/test_providers.py::test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity[not-ok] PASSED [ 74%]
+2026-12-03T09:21:10.8760765Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query0] PASSED [ 75%]
+2026-12-03T09:21:10.8762410Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query1] PASSED [ 76%]
+2026-12-03T09:21:10.8764042Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query2] PASSED [ 76%]
+2026-12-03T09:21:10.8765732Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query3] PASSED [ 77%]
+2026-12-03T09:21:10.8767359Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query4] PASSED [ 78%]
+2026-12-03T09:21:10.8769095Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query5] PASSED [ 78%]
+2026-12-03T09:21:10.8770649Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query6] PASSED [ 79%]
+2026-12-03T09:21:10.8772253Z tests/acquisition/test_providers.py::test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter[query7] PASSED [ 80%]
+2026-12-03T09:21:10.8773899Z tests/acquisition/test_providers.py::test_isbn_cancellation_during_actual_second_record_keeps_no_partial_result PASSED [ 80%]
+2026-12-03T09:21:10.8775315Z tests/acquisition/test_providers.py::test_isbn_lookup_denial_precedes_the_transport[False] PASSED [ 81%]
+2026-12-03T09:21:10.8776565Z tests/acquisition/test_providers.py::test_isbn_lookup_denial_precedes_the_transport[None] PASSED [ 81%]
+2026-12-03T09:21:10.8777767Z tests/acquisition/test_providers.py::test_isbn_lookup_denial_precedes_the_transport[1] PASSED [ 82%]
+2026-12-03T09:21:10.8778983Z tests/acquisition/test_providers.py::test_isbn_lookup_denial_precedes_the_transport[true] PASSED [ 83%]
+2026-12-03T09:21:10.8780220Z tests/acquisition/test_providers.py::test_openalex_exact_raw_order_extent_and_per_copy_claims PASSED [ 83%]
+2026-12-03T09:21:10.8781629Z tests/acquisition/test_providers.py::test_openalex_missing_fields_and_closed_copies_do_not_inherit_open_rights PASSED [ 84%]
+2026-12-03T09:21:10.8783296Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[different-doi] PASSED [ 85%]
+2026-12-03T09:21:10.8784957Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[invalid-id] PASSED [ 85%]
+2026-12-03T09:21:10.8786621Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[authors-truncated] PASSED [ 86%]
+2026-12-03T09:21:10.8788402Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[too-many-authors] PASSED [ 87%]
+2026-12-03T09:21:10.8790424Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[too-many-locations] PASSED [ 87%]
+2026-12-03T09:21:10.8792342Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[incomplete-locations] PASSED [ 88%]
+2026-12-03T09:21:10.8794278Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[boolean-location-count] PASSED [ 89%]
+2026-12-03T09:21:10.8796141Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[false-best-oa] PASSED [ 89%]
+2026-12-03T09:21:10.8797912Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[string-oa] PASSED [ 90%]
+2026-12-03T09:21:10.8799679Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[boolean-year] PASSED [ 90%]
+2026-12-03T09:21:10.8801493Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[invalid-title] PASSED [ 91%]
+2026-12-03T09:21:10.8803293Z tests/acquisition/test_providers.py::test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata[invalid-status] PASSED [ 92%]
+2026-12-03T09:21:10.8805030Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[duplicate] PASSED [ 92%]
+2026-12-03T09:21:10.8806711Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[negative] PASSED [ 93%]
+2026-12-03T09:21:10.8808412Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[boolean] PASSED [ 94%]
+2026-12-03T09:21:10.8810058Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[gap] PASSED [ 94%]
+2026-12-03T09:21:10.8811966Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[oversized-position] PASSED [ 95%]
+2026-12-03T09:21:10.8813673Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[not-a-list] PASSED [ 96%]
+2026-12-03T09:21:10.8815348Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[empty-position-list] PASSED [ 96%]
+2026-12-03T09:21:10.8817064Z tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[excessive-output] PASSED [ 97%]
+2026-12-03T09:21:10.8818765Z tests/acquisition/test_providers.py::test_openalex_unsafe_urls_and_missing_license_remain_explicit_claims PASSED [ 98%]
+2026-12-03T09:21:10.8820457Z tests/acquisition/test_providers.py::test_openalex_cancel_during_actual_abstract_reconstruction_never_returns_preview PASSED [ 98%]
+2026-12-03T09:21:10.8822200Z tests/acquisition/test_providers.py::test_openalex_keyless_exact_request_cannot_become_search_or_credential_request PASSED [ 99%]
+2026-12-03T09:21:10.8823860Z tests/acquisition/test_providers.py::test_openalex_conflicting_copy_claims_are_never_coalesced_by_url PASSED [100%]
+2026-12-03T09:21:10.8824715Z 
+2026-12-03T09:21:10.8825182Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-58uktrne\junit.xml -
+2026-12-03T09:21:10.8826095Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:10.8827307Z 0.02s call     tests/acquisition/test_providers.py::test_openalex_abstract_positions_are_complete_typed_and_bounded[excessive-output]
+2026-12-03T09:21:10.8828836Z 0.01s call     tests/acquisition/test_providers.py::test_exact_response_limit_is_checked_before_json_decoding
+2026-12-03T09:21:10.8830332Z 0.00s call     tests/acquisition/test_providers.py::test_isbn_empty_and_bounded_first_page_do_not_claim_an_exhaustive_book_database
+2026-12-03T09:21:10.8831975Z 0.00s call     tests/acquisition/test_providers.py::test_crossref_order_unicode_publication_date_and_exact_raw_provenance
+2026-12-03T09:21:10.8834865Z 0.00s call     tests/acquisition/test_providers.py::test_openalex_exact_raw_order_extent_and_per_copy_claims
+2026-12-03T09:21:10.8835842Z ============================= 155 passed in 0.65s =============================
+2026-12-03T09:21:10.8836941Z PASS: tests/acquisition/test_providers.py: junit_passed=155, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16
+2026-12-03T09:21:10.8838130Z RUN: required suite: tests/acquisition/test_acquisition_workflow.py
+2026-12-03T09:21:15.3839410Z ============================= test session starts =============================
+2026-12-03T09:21:15.3840913Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:15.3841844Z cachedir: .pytest_cache
+2026-12-03T09:21:15.3842338Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:15.3842924Z configfile: pyproject.toml
+2026-12-03T09:21:15.3843278Z collecting ... collected 87 items
+2026-12-03T09:21:15.3843460Z 
+2026-12-03T09:21:15.3843925Z tests/acquisition/test_acquisition_security.py::test_default_denial_happens_before_dns_opener_or_url_interpretation PASSED [  1%]
+2026-12-03T09:21:15.3844823Z tests/acquisition/test_acquisition_security.py::test_permission_requires_an_actual_boolean[1] PASSED [  2%]
+2026-12-03T09:21:15.3845606Z tests/acquisition/test_acquisition_security.py::test_permission_requires_an_actual_boolean[0] PASSED [  3%]
+2026-12-03T09:21:15.3846377Z tests/acquisition/test_acquisition_security.py::test_permission_requires_an_actual_boolean[yes] PASSED [  4%]
+2026-12-03T09:21:15.3847187Z tests/acquisition/test_acquisition_security.py::test_permission_requires_an_actual_boolean[false] PASSED [  5%]
+2026-12-03T09:21:15.3847979Z tests/acquisition/test_acquisition_security.py::test_permission_requires_an_actual_boolean[None] PASSED [  6%]
+2026-12-03T09:21:15.3848978Z tests/acquisition/test_acquisition_security.py::test_permission_requires_an_actual_boolean[allowed5] PASSED [  8%]
+2026-12-03T09:21:15.3849802Z tests/acquisition/test_acquisition_security.py::test_permission_requires_an_actual_boolean[allowed6] PASSED [  9%]
+2026-12-03T09:21:15.3851222Z tests/acquisition/test_acquisition_security.py::test_metadata_and_document_download_are_separate_permissions PASSED [ 10%]
+2026-12-03T09:21:15.3852325Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[http://api.crossref.org/works/10.1234/synthetic] PASSED [ 11%]
+2026-12-03T09:21:15.3853500Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[//api.crossref.org/works/10.1234/synthetic] PASSED [ 12%]
+2026-12-03T09:21:15.3854547Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[file:///etc/passwd] PASSED [ 13%]
+2026-12-03T09:21:15.3855559Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[ftp://api.crossref.org/source] PASSED [ 14%]
+2026-12-03T09:21:15.3857713Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[***api.crossref.org/source] PASSED [ 16%]
+2026-12-03T09:21:15.3859492Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[https://api.crossref.org:80/source] PASSED [ 17%]
+2026-12-03T09:21:15.3861372Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[https://api.crossref.org:444/source] PASSED [ 18%]
+2026-12-03T09:21:15.3863357Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[https://api.crossref.org/source#private-fragment] PASSED [ 19%]
+2026-12-03T09:21:15.3865618Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[https://api.crossref.org.evil.invalid/source] PASSED [ 20%]
+2026-12-03T09:21:15.3867990Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[https://evil.invalid/source] PASSED [ 21%]
+2026-12-03T09:21:15.3869966Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[\r\nhttps://api.crossref.org/source] PASSED [ 22%]
+2026-12-03T09:21:15.3872117Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[https://api.crossref.org/source\r\nInjected: value] PASSED [ 24%]
+2026-12-03T09:21:15.3874264Z tests/acquisition/test_acquisition_security.py::test_invalid_or_unapproved_url_rejected_before_dns[https://api.crossref.org/part\tpart] PASSED [ 25%]
+2026-12-03T09:21:15.3876065Z tests/acquisition/test_acquisition_security.py::test_valid_https_url_preserves_encoded_path_and_only_approved_origin PASSED [ 26%]
+2026-12-03T09:21:15.3877780Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[127.0.0.1] PASSED [ 27%]
+2026-12-03T09:21:15.3879501Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[10.1.2.3] PASSED [ 28%]
+2026-12-03T09:21:15.3881185Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[172.16.0.1] PASSED [ 29%]
+2026-12-03T09:21:15.3882928Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[192.168.1.1] PASSED [ 31%]
+2026-12-03T09:21:15.3884726Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[169.254.169.254] PASSED [ 32%]
+2026-12-03T09:21:15.3886073Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[0.0.0.0] PASSED [ 33%]
+2026-12-03T09:21:15.3887010Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[224.0.0.1] PASSED [ 34%]
+2026-12-03T09:21:15.3888761Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[100.64.0.1] PASSED [ 35%]
+2026-12-03T09:21:15.3889866Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[198.18.0.1] PASSED [ 36%]
+2026-12-03T09:21:15.3890794Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[192.0.2.1] PASSED [ 37%]
+2026-12-03T09:21:15.3891708Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[::] PASSED [ 39%]
+2026-12-03T09:21:15.3892589Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[::1] PASSED [ 40%]
+2026-12-03T09:21:15.3893492Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[fc00::1] PASSED [ 41%]
+2026-12-03T09:21:15.3894919Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[fe80::1] PASSED [ 42%]
+2026-12-03T09:21:15.3895848Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[ff02::1] PASSED [ 43%]
+2026-12-03T09:21:15.3896798Z tests/acquisition/test_acquisition_security.py::test_any_nonpublic_dns_answer_rejects_entire_destination[::ffff:127.0.0.1] PASSED [ 44%]
+2026-12-03T09:21:15.3897717Z tests/acquisition/test_acquisition_security.py::test_empty_dns_response_fails_without_opening_transport PASSED [ 45%]
+2026-12-03T09:21:15.3898605Z tests/acquisition/test_acquisition_security.py::test_public_addresses_are_resolved_once_and_passed_to_pinned_opener PASSED [ 47%]
+2026-12-03T09:21:15.3899535Z tests/acquisition/test_acquisition_security.py::test_redirect_to_unapproved_host_is_rejected_without_looking_it_up PASSED [ 48%]
+2026-12-03T09:21:15.3900492Z tests/acquisition/test_acquisition_security.py::test_approved_redirect_is_revalidated_and_provenance_records_final_url PASSED [ 49%]
+2026-12-03T09:21:15.3901556Z tests/acquisition/test_acquisition_security.py::test_redirects_cannot_create_an_unbounded_request_chain PASSED [ 50%]
+2026-12-03T09:21:15.3902492Z tests/acquisition/test_acquisition_security.py::test_metadata_rejects_unexpected_type_encoding_and_invalid_length[headers0] PASSED [ 51%]
+2026-12-03T09:21:15.3903507Z tests/acquisition/test_acquisition_security.py::test_metadata_rejects_unexpected_type_encoding_and_invalid_length[headers1] PASSED [ 52%]
+2026-12-03T09:21:15.3904502Z tests/acquisition/test_acquisition_security.py::test_metadata_rejects_unexpected_type_encoding_and_invalid_length[headers2] PASSED [ 54%]
+2026-12-03T09:21:15.3905489Z tests/acquisition/test_acquisition_security.py::test_metadata_rejects_unexpected_type_encoding_and_invalid_length[headers3] PASSED [ 55%]
+2026-12-03T09:21:15.3906476Z tests/acquisition/test_acquisition_security.py::test_metadata_rejects_unexpected_type_encoding_and_invalid_length[headers4] PASSED [ 56%]
+2026-12-03T09:21:15.3907462Z tests/acquisition/test_acquisition_security.py::test_metadata_rejects_unexpected_type_encoding_and_invalid_length[headers5] PASSED [ 57%]
+2026-12-03T09:21:15.3908760Z tests/acquisition/test_acquisition_security.py::test_content_length_mismatch_is_not_reported_as_complete[1] PASSED [ 58%]
+2026-12-03T09:21:15.3909669Z tests/acquisition/test_acquisition_security.py::test_content_length_mismatch_is_not_reported_as_complete[5] PASSED [ 59%]
+2026-12-03T09:21:15.3910579Z tests/acquisition/test_acquisition_security.py::test_utf8_byte_limit_is_exact_and_unknown_length_cannot_bypass_it PASSED [ 60%]
+2026-12-03T09:21:15.3911493Z tests/acquisition/test_acquisition_security.py::test_download_measures_actual_bytes_and_has_no_citation_authority PASSED [ 62%]
+2026-12-03T09:21:15.3912403Z tests/acquisition/test_acquisition_security.py::test_cancellation_precedes_dns_and_stops_a_partly_read_response PASSED [ 63%]
+2026-12-03T09:21:15.3913291Z tests/acquisition/test_acquisition_security.py::test_deadline_covers_reading_and_is_not_reset_for_each_chunk PASSED [ 64%]
+2026-12-03T09:21:15.3914357Z tests/acquisition/test_acquisition_security.py::test_errors_do_not_expose_credentials_contact_information_or_remote_body[dns] PASSED [ 65%]
+2026-12-03T09:21:15.3915401Z tests/acquisition/test_acquisition_security.py::test_errors_do_not_expose_credentials_contact_information_or_remote_body[opener] PASSED [ 66%]
+2026-12-03T09:21:15.3916438Z tests/acquisition/test_acquisition_security.py::test_errors_do_not_expose_credentials_contact_information_or_remote_body[status] PASSED [ 67%]
+2026-12-03T09:21:15.3917436Z tests/acquisition/test_acquisition_security.py::test_opted_in_acquisition_preserves_global_offline_and_telemetry_policy PASSED [ 68%]
+2026-12-03T09:21:15.3918409Z tests/acquisition/test_acquisition_security.py::test_request_budget_is_shared_across_transfers_and_denies_before_next_dns PASSED [ 70%]
+2026-12-03T09:21:15.3919488Z tests/acquisition/test_acquisition_security.py::test_actual_worker_bootstraps_from_active_package_without_network_or_payload PASSED [ 71%]
+2026-12-03T09:21:15.3921017Z tests/acquisition/test_acquisition_security.py::test_default_pinned_tls_context_requires_certificate_and_hostname_verification PASSED [ 72%]
+2026-12-03T09:21:15.3922081Z tests/acquisition/test_acquisition_security.py::test_real_child_deadline_terminates_blocked_network_work_and_cleans_payload[hang] PASSED [ 73%]
+2026-12-03T09:21:15.3923190Z tests/acquisition/test_acquisition_security.py::test_real_child_deadline_terminates_blocked_network_work_and_cleans_payload[ignore_terminate] PASSED [ 74%]
+2026-12-03T09:21:15.3924278Z tests/acquisition/test_acquisition_security.py::test_real_child_cancellation_stops_a_running_transfer_before_any_output PASSED [ 75%]
+2026-12-03T09:21:15.3925977Z tests/acquisition/test_acquisition_security.py::test_real_child_unverified_payload_is_not_copied_to_download_sink[wrong_digest] PASSED [ 77%]
+2026-12-03T09:21:15.3927827Z tests/acquisition/test_acquisition_security.py::test_real_child_unverified_payload_is_not_copied_to_download_sink[wrong_size] PASSED [ 78%]
+2026-12-03T09:21:15.3929775Z tests/acquisition/test_acquisition_security.py::test_real_child_unverified_payload_is_not_copied_to_download_sink[foreign_url] PASSED [ 79%]
+2026-12-03T09:21:15.3931516Z tests/acquisition/test_acquisition_security.py::test_real_child_unverified_payload_is_not_copied_to_download_sink[stderr] PASSED [ 80%]
+2026-12-03T09:21:15.3933261Z tests/acquisition/test_acquisition_security.py::test_real_child_verified_payload_has_exact_digest_and_leaves_no_staging PASSED [ 81%]
+2026-12-03T09:21:15.3934992Z tests/acquisition/test_acquisition_security.py::test_real_child_payload_changed_after_verification_cannot_complete[same_size] PASSED [ 82%]
+2026-12-03T09:21:15.3936691Z tests/acquisition/test_acquisition_security.py::test_real_child_payload_changed_after_verification_cannot_complete[replacement] PASSED [ 83%]
+2026-12-03T09:21:15.3938389Z tests/acquisition/test_acquisition_security.py::test_real_child_payload_changed_after_verification_cannot_complete[growth] PASSED [ 85%]
+2026-12-03T09:21:15.3939765Z tests/acquisition/test_acquisition_security.py::test_real_child_payload_changed_after_verification_cannot_complete[truncation] PASSED [ 86%]
+2026-12-03T09:21:15.3940745Z tests/acquisition/test_acquisition_security.py::test_real_child_transfers_preserve_the_cumulative_request_budget PASSED [ 87%]
+2026-12-03T09:21:15.3941871Z tests/acquisition/test_acquisition_security.py::test_completion_marker_cannot_publish_mutable_staging_aliases PASSED [ 88%]
+2026-12-03T09:21:15.3942926Z tests/acquisition/test_acquisition_security.py::test_isbn_uses_the_actual_scoped_dns_http_boundary_and_one_fixed_query PASSED [ 89%]
+2026-12-03T09:21:15.3943912Z tests/acquisition/test_acquisition_security.py::test_isbn_still_requires_the_exact_crossref_host_before_any_socket_boundary PASSED [ 90%]
+2026-12-03T09:21:15.3944905Z tests/acquisition/test_acquisition_security.py::test_isbn_redirect_cannot_follow_an_unapproved_metadata_or_download_host PASSED [ 91%]
+2026-12-03T09:21:15.3946284Z tests/acquisition/test_acquisition_security.py::test_isbn_real_response_cancellation_closes_the_boundary_without_followup PASSED [ 93%]
+2026-12-03T09:21:15.3948074Z tests/acquisition/test_acquisition_security.py::test_openalex_uses_the_actual_public_pinned_http_boundary_without_keys PASSED [ 94%]
+2026-12-03T09:21:15.3949914Z tests/acquisition/test_acquisition_security.py::test_openalex_does_not_broaden_metadata_permissions_or_wait_budgets[unapproved-host] PASSED [ 95%]
+2026-12-03T09:21:15.3951816Z tests/acquisition/test_acquisition_security.py::test_openalex_does_not_broaden_metadata_permissions_or_wait_budgets[foreign-redirect] PASSED [ 96%]
+2026-12-03T09:21:15.3953833Z tests/acquisition/test_acquisition_security.py::test_openalex_does_not_broaden_metadata_permissions_or_wait_budgets[rate-limit] PASSED [ 97%]
+2026-12-03T09:21:15.3955686Z tests/acquisition/test_acquisition_security.py::test_openalex_does_not_broaden_metadata_permissions_or_wait_budgets[deadline] PASSED [ 98%]
+2026-12-03T09:21:15.3957500Z tests/acquisition/test_acquisition_security.py::test_openalex_does_not_broaden_metadata_permissions_or_wait_budgets[cancel] PASSED [100%]
+2026-12-03T09:21:15.3958451Z 
+2026-12-03T09:21:15.3958885Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-uvzh7e2o\junit.xml -
+2026-12-03T09:21:15.3959763Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:15.3961102Z 1.09s call     tests/acquisition/test_acquisition_security.py::test_real_child_deadline_terminates_blocked_network_work_and_cleans_payload[hang]
+2026-12-03T09:21:15.3963089Z 1.09s call     tests/acquisition/test_acquisition_security.py::test_real_child_deadline_terminates_blocked_network_work_and_cleans_payload[ignore_terminate]
+2026-12-03T09:21:15.3964806Z 0.91s call     tests/acquisition/test_acquisition_security.py::test_real_child_transfers_preserve_the_cumulative_request_budget
+2026-12-03T09:21:15.3966182Z 0.44s call     tests/acquisition/test_acquisition_security.py::test_completion_marker_cannot_publish_mutable_staging_aliases
+2026-12-03T09:21:15.3967951Z 0.19s call     tests/acquisition/test_acquisition_security.py::test_default_pinned_tls_context_requires_certificate_and_hostname_verification
+2026-12-03T09:21:15.3969219Z ============================= 87 passed in 5.16s ==============================
+2026-12-03T09:21:15.3995732Z PASS: tests/acquisition/test_acquisition_security.py: junit_passed=87, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.69
+2026-12-03T09:21:15.3997002Z RUN: required suite: tests/acquisition/test_acquisition_cli.py
+2026-12-03T09:21:16.2601124Z ============================= test session starts =============================
+2026-12-03T09:21:16.2602423Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:16.2603429Z cachedir: .pytest_cache
+2026-12-03T09:21:16.2603959Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:16.2604649Z configfile: pyproject.toml
+2026-12-03T09:21:16.2605093Z collecting ... collected 40 items
+2026-12-03T09:21:16.2605648Z 
+2026-12-03T09:21:16.2606863Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments0] PASSED [  2%]
+2026-12-03T09:21:16.2608292Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments1] PASSED [  5%]
+2026-12-03T09:21:16.2609346Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments2] PASSED [  7%]
+2026-12-03T09:21:16.2610325Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments3] PASSED [ 10%]
+2026-12-03T09:21:16.2611330Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments4] PASSED [ 12%]
+2026-12-03T09:21:16.2613047Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments5] PASSED [ 15%]
+2026-12-03T09:21:16.2614146Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments6] PASSED [ 17%]
+2026-12-03T09:21:16.2615136Z tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments7] PASSED [ 20%]
+2026-12-03T09:21:16.2616047Z tests/acquisition/test_acquisition_cli.py::test_document_formats_is_offline_and_does_not_open_a_library PASSED [ 22%]
+2026-12-03T09:21:16.2616996Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments0] PASSED [ 25%]
+2026-12-03T09:21:16.2618080Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments1] PASSED [ 27%]
+2026-12-03T09:21:16.2619139Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments2] PASSED [ 30%]
+2026-12-03T09:21:16.2620498Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments3] PASSED [ 32%]
+2026-12-03T09:21:16.2621532Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments4] PASSED [ 35%]
+2026-12-03T09:21:16.2622554Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments5] PASSED [ 37%]
+2026-12-03T09:21:16.2623590Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments6] PASSED [ 40%]
+2026-12-03T09:21:16.2624632Z tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments7] PASSED [ 42%]
+2026-12-03T09:21:16.2625605Z tests/acquisition/test_acquisition_cli.py::test_cli_preview_outputs_no_raw_payload_or_contact_email PASSED [ 45%]
+2026-12-03T09:21:16.2626674Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments0] PASSED [ 47%]
+2026-12-03T09:21:16.2627698Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments1] PASSED [ 50%]
+2026-12-03T09:21:16.2628723Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments2] PASSED [ 52%]
+2026-12-03T09:21:16.2629734Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments3] PASSED [ 55%]
+2026-12-03T09:21:16.2630738Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments4] PASSED [ 57%]
+2026-12-03T09:21:16.2631752Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments5] PASSED [ 60%]
+2026-12-03T09:21:16.2632980Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments6] PASSED [ 62%]
+2026-12-03T09:21:16.2634355Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments7] PASSED [ 65%]
+2026-12-03T09:21:16.2636103Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments8] PASSED [ 67%]
+2026-12-03T09:21:16.2637136Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments9] PASSED [ 70%]
+2026-12-03T09:21:16.2638155Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_invalid_or_ambiguous_request_never_opens_library_or_network[arguments10] PASSED [ 72%]
+2026-12-03T09:21:16.2639295Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_readonly_list_uses_no_implicit_doi_lookup_or_raw_payload PASSED [ 75%]
+2026-12-03T09:21:16.2640179Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_saves_only_the_explicit_exact_current_result PASSED [ 77%]
+2026-12-03T09:21:16.2641100Z tests/acquisition/test_acquisition_cli.py::test_isbn_cli_missing_selected_doi_refuses_without_saving_or_substituting_first_result PASSED [ 80%]
+2026-12-03T09:21:16.2642079Z tests/acquisition/test_acquisition_cli.py::test_openalex_cli_choice_uses_the_existing_explicit_arguments_and_preview PASSED [ 82%]
+2026-12-03T09:21:16.2643007Z tests/acquisition/test_acquisition_cli.py::test_openalex_cli_missing_consent_still_precedes_any_library_or_network PASSED [ 85%]
+2026-12-03T09:21:16.2643921Z tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[doi-ascii] PASSED [ 87%]
+2026-12-03T09:21:16.2644838Z tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[doi-cp1252] PASSED [ 90%]
+2026-12-03T09:21:16.2646039Z tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-ascii] PASSED [ 92%]
+2026-12-03T09:21:16.2647023Z tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-cp1252] PASSED [ 95%]
+2026-12-03T09:21:16.2648002Z tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-ascii] PASSED [ 97%]
+2026-12-03T09:21:16.2649011Z tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[isbn-selected-cp1252] PASSED [100%]
+2026-12-03T09:21:16.2649564Z 
+2026-12-03T09:21:16.2649812Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-_cyoesax\junit.xml -
+2026-12-03T09:21:16.2650293Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:16.2650967Z 0.14s call     tests/acquisition/test_acquisition_cli.py::test_missing_or_ambiguous_consent_is_rejected_before_app_or_network[arguments0]
+2026-12-03T09:21:16.2651999Z 0.04s call     tests/acquisition/test_acquisition_cli.py::test_cli_preview_outputs_no_raw_payload_or_contact_email
+2026-12-03T09:21:16.2652780Z 0.01s call     tests/acquisition/test_acquisition_cli.py::test_document_formats_is_offline_and_does_not_open_a_library
+2026-12-03T09:21:16.2653678Z 0.01s call     tests/acquisition/test_acquisition_cli.py::test_combined_document_and_acquisition_operations_fail_before_any_action[arguments3]
+2026-12-03T09:21:16.2654614Z 0.01s call     tests/acquisition/test_acquisition_cli.py::test_cli_unicode_metadata_survives_strict_redirected_console[doi-ascii]
+2026-12-03T09:21:16.2655234Z ============================= 40 passed in 0.46s ==============================
+2026-12-03T09:21:16.2655840Z PASS: tests/acquisition/test_acquisition_cli.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.86
+2026-12-03T09:21:16.2656490Z RUN: required suite: tests/ui/test_res13_academic_native_label_order.py
+2026-12-03T09:21:16.9978064Z ============================= test session starts =============================
+2026-12-03T09:21:16.9989945Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:16.9994644Z cachedir: .pytest_cache
+2026-12-03T09:21:17.0017301Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:17.0025778Z configfile: pyproject.toml
+2026-12-03T09:21:17.0044888Z collecting ... collected 15 items
+2026-12-03T09:21:17.0047063Z 
+2026-12-03T09:21:17.0048580Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Reference save status-self.status] PASSED [  6%]
+2026-12-03T09:21:17.0051084Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-References to import; Space selects or clears an entry-self.entries] PASSED [ 13%]
+2026-12-03T09:21:17.0053851Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Import preview details and warnings-self.details] PASSED [ 20%]
+2026-12-03T09:21:17.0056294Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Bibliography import status-self.status] PASSED [ 26%]
+2026-12-03T09:21:17.0058594Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Academic references-self.references] PASSED [ 33%]
+2026-12-03T09:21:17.0060879Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Selected reference details-self.details] PASSED [ 40%]
+2026-12-03T09:21:17.0063043Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Academic library status-self.status] PASSED [ 46%]
+2026-12-03T09:21:17.0065299Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[acquisition_dialog.py-DOI or DOI resolver link-self.doi] PASSED [ 53%]
+2026-12-03T09:21:17.0067425Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[acquisition_dialog.py-Your email for Unpaywall-self.email] PASSED [ 60%]
+2026-12-03T09:21:17.0069786Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[acquisition_dialog.py-Complete DOI metadata and provider provenance preview-self.metadata_preview] PASSED [ 66%]
+2026-12-03T09:21:17.0072278Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[acquisition_dialog.py-Metadata update target-selected] PASSED [ 73%]
+2026-12-03T09:21:17.0076232Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[acquisition_dialog.py-Source URL, version, license and access claims-self.source_preview] PASSED [ 80%]
+2026-12-03T09:21:17.0078795Z tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[acquisition_dialog.py-DOI/ISBN acquisition status-self.status] PASSED [ 86%]
+2026-12-03T09:21:17.0080624Z tests/ui/test_res13_academic_native_label_order.py::test_factory_constructs_control_after_static_label[label_control] PASSED [ 93%]
+2026-12-03T09:21:17.0082162Z tests/ui/test_res13_academic_native_label_order.py::test_factory_constructs_control_after_static_label[filter_control] PASSED [100%]
+2026-12-03T09:21:17.0083065Z 
+2026-12-03T09:21:17.0083502Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-8etzutcu\junit.xml -
+2026-12-03T09:21:17.0084048Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:17.0084724Z 0.02s call     tests/ui/test_res13_academic_native_label_order.py::test_factory_constructs_control_after_static_label[filter_control]
+2026-12-03T09:21:17.0085791Z 0.02s call     tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Academic library status-self.status]
+2026-12-03T09:21:17.0087131Z 0.02s call     tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-References to import; Space selects or clears an entry-self.entries]
+2026-12-03T09:21:17.0088503Z 0.02s call     tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Import preview details and warnings-self.details]
+2026-12-03T09:21:17.0089729Z 0.02s call     tests/ui/test_res13_academic_native_label_order.py::test_native_label_precedes_creation[academic_library_dialog.py-Reference save status-self.status]
+2026-12-03T09:21:17.0090497Z ============================= 15 passed in 0.36s ==============================
+2026-12-03T09:21:17.0091138Z PASS: tests/ui/test_res13_academic_native_label_order.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.73
+2026-12-03T09:21:17.0092006Z RUN: required suite: tests/ui/test_literal_static_text.py
+2026-12-03T09:21:17.5417845Z ============================= test session starts =============================
+2026-12-03T09:21:17.5419266Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:17.5421374Z cachedir: .pytest_cache
+2026-12-03T09:21:17.5422147Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:17.5422876Z configfile: pyproject.toml
+2026-12-03T09:21:17.5423389Z collecting ... collected 23 items
+2026-12-03T09:21:17.5423781Z 
+2026-12-03T09:21:17.5425210Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\u041e\u0434\u043d\u0430\u043a\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430 \u2014 Prame\u0148 & AT&T] PASSED [  4%]
+2026-12-03T09:21:17.5427776Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[AT&T & Q&&A & {title}] PASSED [  8%]
+2026-12-03T09:21:17.5429903Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[Leading &A; second &B; trailing &] PASSED [ 13%]
+2026-12-03T09:21:17.5432369Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\U0001f600 & \U0001d11e & \u0414\u0436\u0435\u0440\u0435\u043b\u043e] PASSED [ 17%]
+2026-12-03T09:21:17.5434491Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[&] PASSED [ 21%]
+2026-12-03T09:21:17.5436216Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[] PASSED [ 26%]
+2026-12-03T09:21:17.5437946Z tests/ui/test_literal_static_text.py::test_same_native_label_is_updated_and_reset_without_replacing_or_reordering_it PASSED [ 30%]
+2026-12-03T09:21:17.5439627Z tests/ui/test_literal_static_text.py::test_mismatched_complete_native_text_is_an_error_not_a_fallback PASSED [ 34%]
+2026-12-03T09:21:17.5441549Z tests/ui/test_literal_static_text.py::test_native_style_and_operation_failures_are_not_hidden PASSED [ 39%]
+2026-12-03T09:21:17.5443071Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[owner] PASSED [ 43%]
+2026-12-03T09:21:17.5444708Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[change_style] PASSED [ 47%]
+2026-12-03T09:21:17.5446361Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[change_text] PASSED [ 52%]
+2026-12-03T09:21:17.5447995Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[read_text] PASSED [ 56%]
+2026-12-03T09:21:17.5449509Z tests/ui/test_literal_static_text.py::test_other_ports_keep_the_existing_wx_literal_behavior PASSED [ 60%]
+2026-12-03T09:21:17.5451044Z tests/ui/test_literal_static_text.py::test_control_doubles_never_become_claimed_native_windows PASSED [ 65%]
+2026-12-03T09:21:17.5452668Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[None] PASSED [ 69%]
+2026-12-03T09:21:17.5454551Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[1] PASSED [ 73%]
+2026-12-03T09:21:17.5456353Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[NUL\x00title] PASSED [ 78%]
+2026-12-03T09:21:17.5458167Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[\ud800] PASSED [ 82%]
+2026-12-03T09:21:17.5460750Z tests/ui/test_literal_static_text.py::test_native_wrapper_accepts_only_owned_static_on_the_current_ui_thread PASSED [ 86%]
+2026-12-03T09:21:17.5462384Z tests/ui/test_literal_static_text.py::test_native_zero_result_is_checked_with_real_last_error_contract PASSED [ 91%]
+2026-12-03T09:21:17.5464399Z tests/ui/test_literal_static_text.py::test_style_refresh_preserves_size_position_order_and_activation PASSED [ 95%]
+2026-12-03T09:21:17.5466132Z tests/ui/test_literal_static_text.py::test_native_readback_uses_complete_utf16_length_and_rejects_truncation PASSED [100%]
+2026-12-03T09:21:17.5467183Z 
+2026-12-03T09:21:17.5467761Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rpx5ldia\junit.xml -
+2026-12-03T09:21:17.5468803Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:17.5470726Z 0.00s call     tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\u041e\u0434\u043d\u0430\u043a\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430 \u2014 Prame\u0148 & AT&T]
+2026-12-03T09:21:17.5473185Z 0.00s setup    tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[NUL\x00title]
+2026-12-03T09:21:17.5475623Z 0.00s setup    tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\u041e\u0434\u043d\u0430\u043a\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430 \u2014 Prame\u0148 & AT&T]
+2026-12-03T09:21:17.5478119Z 0.00s setup    tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[AT&T & Q&&A & {title}]
+2026-12-03T09:21:17.5479982Z 0.00s call     tests/ui/test_literal_static_text.py::test_native_readback_uses_complete_utf16_length_and_rejects_truncation
+2026-12-03T09:21:17.5481275Z ============================= 23 passed in 0.17s ==============================
+2026-12-03T09:21:17.5482488Z PASS: tests/ui/test_literal_static_text.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+2026-12-03T09:21:17.5483799Z RUN: required suite: tests/ui/test_res13_composed_menu_contract.py
+2026-12-03T09:21:18.3723366Z ============================= test session starts =============================
+2026-12-03T09:21:18.3724445Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:18.3725015Z cachedir: .pytest_cache
+2026-12-03T09:21:18.3725311Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:18.3725651Z configfile: pyproject.toml
+2026-12-03T09:21:18.3725881Z collecting ... collected 12 items
+2026-12-03T09:21:18.3726042Z 
+2026-12-03T09:21:18.3727185Z tests/ui/test_res13_composed_menu_contract.py::test_locale_roundtrip_preserves_live_nested_command_contract[Rename or describe library-\u041f\u0435\u0440\u0435\u0439\u043c\u0435\u043d\u0443\u0432\u0430\u0442\u0438 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0443 \u0430\u0431\u043e \u0437\u043c\u0456\u043d\u0438\u0442\u0438 \u043e\u043f\u0438\u0441] PASSED [  8%]
+2026-12-03T09:21:18.3729646Z tests/ui/test_res13_composed_menu_contract.py::test_locale_roundtrip_preserves_live_nested_command_contract[DOI or ISBN lookup and open-access sources...-\u041f\u043e\u0448\u0443\u043a \u0437\u0430 DOI \u0430\u0431\u043e ISBN \u0456 \u0434\u0436\u0435\u0440\u0435\u043b\u0430 \u0443 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u043e\u043c\u0443 \u0434\u043e\u0441\u0442\u0443\u043f\u0456...] PASSED [ 16%]
+2026-12-03T09:21:18.3731900Z tests/ui/test_res13_composed_menu_contract.py::test_locale_roundtrip_preserves_live_nested_command_contract[Resume interrupted import-\u041f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438 \u043f\u0435\u0440\u0435\u0440\u0432\u0430\u043d\u0438\u0439 \u0456\u043c\u043f\u043e\u0440\u0442] PASSED [ 25%]
+2026-12-03T09:21:18.3733916Z tests/ui/test_res13_composed_menu_contract.py::test_locale_roundtrip_preserves_live_nested_command_contract[Edit selected book metadata-\u0420\u0435\u0434\u0430\u0433\u0443\u0432\u0430\u0442\u0438 \u043c\u0435\u0442\u0430\u0434\u0430\u043d\u0456 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0457 \u043a\u043d\u0438\u0436\u043a\u0438] PASSED [ 33%]
+2026-12-03T09:21:18.3737050Z tests/ui/test_res13_composed_menu_contract.py::test_locale_roundtrip_preserves_live_nested_command_contract[Edit selected evidence tags-\u0420\u0435\u0434\u0430\u0433\u0443\u0432\u0430\u0442\u0438 \u043c\u0456\u0442\u043a\u0438 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0434\u0436\u0435\u0440\u0435\u043b\u044c\u043d\u043e\u0433\u043e \u0441\u0432\u0456\u0434\u0447\u0435\u043d\u043d\u044f] PASSED [ 41%]
+2026-12-03T09:21:18.3738850Z tests/ui/test_res13_composed_menu_contract.py::test_identifier_lookup_caption_preserves_old_saved_command_identity PASSED [ 50%]
+2026-12-03T09:21:18.3740141Z tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_path_migrates_only_to_the_exact_live_registered_command[True-keybindings] PASSED [ 58%]
+2026-12-03T09:21:18.3742195Z tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_path_migrates_only_to_the_exact_live_registered_command[True-canonical] PASSED [ 66%]
+2026-12-03T09:21:18.3743989Z tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_path_migrates_only_to_the_exact_live_registered_command[False-keybindings] PASSED [ 75%]
+2026-12-03T09:21:18.3745083Z tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_path_migrates_only_to_the_exact_live_registered_command[False-canonical] PASSED [ 83%]
+2026-12-03T09:21:18.3746139Z tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_alias_keeps_original_default_and_unique_target_requirements[changed_original] PASSED [ 91%]
+2026-12-03T09:21:18.3747205Z tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_alias_keeps_original_default_and_unique_target_requirements[duplicate_alias] PASSED [100%]
+2026-12-03T09:21:18.3747791Z 
+2026-12-03T09:21:18.3748031Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-xnnnb9qo\junit.xml -
+2026-12-03T09:21:18.3748500Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:18.3749130Z 0.05s call     tests/ui/test_res13_composed_menu_contract.py::test_identifier_lookup_caption_preserves_old_saved_command_identity
+2026-12-03T09:21:18.3750231Z 0.03s call     tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_path_migrates_only_to_the_exact_live_registered_command[True-keybindings]
+2026-12-03T09:21:18.3751252Z 0.03s call     tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_path_migrates_only_to_the_exact_live_registered_command[True-canonical]
+2026-12-03T09:21:18.3752286Z 0.01s call     tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_alias_keeps_original_default_and_unique_target_requirements[duplicate_alias]
+2026-12-03T09:21:18.3753321Z 0.01s call     tests/ui/test_res13_composed_menu_contract.py::test_historical_lookup_path_migrates_only_to_the_exact_live_registered_command[False-keybindings]
+2026-12-03T09:21:18.3754008Z ============================= 12 passed in 0.45s ==============================
+2026-12-03T09:21:18.3754617Z PASS: tests/ui/test_res13_composed_menu_contract.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.84
+2026-12-03T09:21:18.3899197Z RUN: required suite: tests/ui/test_res13_main_menu_caption_coverage.py
+2026-12-03T09:21:18.8951870Z ============================= test session starts =============================
+2026-12-03T09:21:18.8953053Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:18.8954029Z cachedir: .pytest_cache
+2026-12-03T09:21:18.8954509Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:18.8955078Z configfile: pyproject.toml
+2026-12-03T09:21:18.8955444Z collecting ... collected 1 item
+2026-12-03T09:21:18.8955707Z 
+2026-12-03T09:21:18.8956368Z tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption PASSED [100%]
+2026-12-03T09:21:18.8957177Z 
+2026-12-03T09:21:18.8957599Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-plk7e_06\junit.xml -
+2026-12-03T09:21:18.8958685Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:18.8959649Z 0.03s call     tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption
+2026-12-03T09:21:18.8960947Z 0.00s setup    tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption
+2026-12-03T09:21:18.8962339Z 0.00s teardown tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption
+2026-12-03T09:21:18.8963294Z ============================== 1 passed in 0.15s ==============================
+2026-12-03T09:21:18.8964275Z PASS: tests/ui/test_res13_main_menu_caption_coverage.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+2026-12-03T09:21:18.8965278Z RUN: required suite: tests/ui/test_keyboard_manager.py
+2026-12-03T09:21:20.8531702Z ============================= test session starts =============================
+2026-12-03T09:21:20.8533880Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:20.8534967Z cachedir: .pytest_cache
+2026-12-03T09:21:20.8535518Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:20.8536149Z configfile: pyproject.toml
+2026-12-03T09:21:20.8536589Z collecting ... collected 44 items
+2026-12-03T09:21:20.8536886Z 
+2026-12-03T09:21:20.8537529Z tests/ui/test_keyboard_manager.py::test_keymap_export_keeps_file_changed_during_validation[new] PASSED [  2%]
+2026-12-03T09:21:20.8539046Z tests/ui/test_keyboard_manager.py::test_keymap_export_keeps_file_changed_during_validation[confirmed-existing] PASSED [  4%]
+2026-12-03T09:21:20.8540442Z tests/ui/test_keyboard_manager.py::test_apply_and_reopen_preserve_semantic_bindings_and_menu_display PASSED [  6%]
+2026-12-03T09:21:20.8541372Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid0] PASSED [  9%]
+2026-12-03T09:21:20.8542564Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid1] PASSED [ 11%]
+2026-12-03T09:21:20.8543781Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid2] PASSED [ 13%]
+2026-12-03T09:21:20.8544710Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid3] PASSED [ 15%]
+2026-12-03T09:21:20.8545535Z tests/ui/test_keyboard_manager.py::test_native_parser_failure_happens_before_any_change PASSED [ 18%]
+2026-12-03T09:21:20.8546272Z tests/ui/test_keyboard_manager.py::test_storage_failure_does_not_change_live_or_saved_bindings PASSED [ 20%]
+2026-12-03T09:21:20.8547247Z tests/ui/test_keyboard_manager.py::test_native_apply_failure_on_first_save_does_not_create_a_settings_file PASSED [ 22%]
+2026-12-03T09:21:20.8548104Z tests/ui/test_keyboard_manager.py::test_native_apply_failure_cannot_commit_then_require_a_second_disk_write PASSED [ 25%]
+2026-12-03T09:21:20.8549058Z tests/ui/test_keyboard_manager.py::test_rejected_extension_registration_does_not_leave_partial_command_or_binding[wrong-context] PASSED [ 27%]
+2026-12-03T09:21:20.8550266Z tests/ui/test_keyboard_manager.py::test_rejected_extension_registration_does_not_leave_partial_command_or_binding[detached-menu] PASSED [ 29%]
+2026-12-03T09:21:20.8551425Z tests/ui/test_keyboard_manager.py::test_rejected_extension_registration_does_not_leave_partial_command_or_binding[live-conflict] PASSED [ 31%]
+2026-12-03T09:21:20.8552447Z tests/ui/test_keyboard_manager.py::test_explicit_late_command_registration_is_discoverable_and_rebindable PASSED [ 34%]
+2026-12-03T09:21:20.8553348Z tests/ui/test_keyboard_manager.py::test_startup_saved_binding_conflicting_with_new_unmanaged_menu_uses_safe_defaults PASSED [ 36%]
+2026-12-03T09:21:20.8554424Z tests/ui/test_keyboard_manager.py::test_startup_default_collision_is_unassigned_with_notice_and_no_disk_write PASSED [ 38%]
+2026-12-03T09:21:20.8555197Z tests/ui/test_keyboard_manager.py::test_unknown_menu_shortcut_is_a_real_conflict PASSED [ 40%]
+2026-12-03T09:21:20.8555852Z tests/ui/test_keyboard_manager.py::test_disabled_native_item_or_parent_is_unavailable PASSED [ 43%]
+2026-12-03T09:21:20.8556599Z tests/ui/test_keyboard_manager.py::test_root_change_loads_the_new_folders_map_without_overwriting_either PASSED [ 45%]
+2026-12-03T09:21:20.8557428Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{broken] PASSED [ 47%]
+2026-12-03T09:21:20.8558450Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{"version":1,"bindings":{"unknown.command":"Ctrl+J"}}] PASSED [ 50%]
+2026-12-03T09:21:20.8559631Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{"version":1,"bindings":{"library.import":"Ctrl+N"}}] PASSED [ 52%]
+2026-12-03T09:21:20.8560822Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{"version":1,"bindings":{"library.import":"Ctrl+C"}}] PASSED [ 54%]
+2026-12-03T09:21:20.8561715Z tests/ui/test_keyboard_manager.py::test_valid_import_is_only_a_draft_until_save PASSED [ 56%]
+2026-12-03T09:21:20.8562426Z tests/ui/test_keyboard_manager.py::test_settings_open_before_root_change_cannot_save_into_new_library PASSED [ 59%]
+2026-12-03T09:21:20.8563264Z tests/ui/test_keyboard_manager.py::test_pending_saved_module_map_activates_only_after_all_command_ids_are_known PASSED [ 61%]
+2026-12-03T09:21:20.8564163Z tests/ui/test_keyboard_manager.py::test_native_registration_failure_rolls_back_registry_bindings_and_active_profile PASSED [ 63%]
+2026-12-03T09:21:20.8565032Z tests/ui/test_keyboard_manager.py::test_failed_registration_cannot_partly_activate_a_pending_saved_map PASSED [ 65%]
+2026-12-03T09:21:20.8565883Z tests/ui/test_keyboard_manager.py::test_inserted_top_level_menu_does_not_change_enablement_of_registered_command PASSED [ 68%]
+2026-12-03T09:21:20.8566866Z tests/ui/test_keyboard_manager.py::test_registration_queued_before_installation_preserves_saved_module_profile PASSED [ 70%]
+2026-12-03T09:21:20.8567688Z tests/ui/test_keyboard_manager.py::test_legacy_menu_map_migrates_once_without_changing_original PASSED [ 72%]
+2026-12-03T09:21:20.8568557Z tests/ui/test_keyboard_manager.py::test_incompatible_legacy_map_preserves_bytes_and_current_defaults[Removed/Command-Ctrl+K] PASSED [ 75%]
+2026-12-03T09:21:20.8569568Z tests/ui/test_keyboard_manager.py::test_incompatible_legacy_map_preserves_bytes_and_current_defaults[Library/Import books-Ctrl+N] PASSED [ 77%]
+2026-12-03T09:21:20.8570531Z tests/ui/test_keyboard_manager.py::test_canonical_menu_preferences_migrate_by_current_path_and_original_default PASSED [ 79%]
+2026-12-03T09:21:20.8571483Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides0-originals0] PASSED [ 81%]
+2026-12-03T09:21:20.8572486Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides1-originals1] PASSED [ 84%]
+2026-12-03T09:21:20.8573477Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides2-originals2] PASSED [ 86%]
+2026-12-03T09:21:20.8574466Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides3-originals3] PASSED [ 88%]
+2026-12-03T09:21:20.8575343Z tests/ui/test_keyboard_manager.py::test_migration_rechecks_canonical_source_under_its_native_lock PASSED [ 90%]
+2026-12-03T09:21:20.8576120Z tests/ui/test_keyboard_manager.py::test_canonical_migration_does_not_overwrite_late_current_settings PASSED [ 93%]
+2026-12-03T09:21:20.8576934Z tests/ui/test_keyboard_manager.py::test_two_older_formats_require_review_instead_of_guessing_which_to_keep PASSED [ 95%]
+2026-12-03T09:21:20.8577854Z tests/ui/test_keyboard_manager.py::test_canonical_menu_paths_keep_escaped_ampersands_and_nested_menu_identity PASSED [ 97%]
+2026-12-03T09:21:20.8578680Z tests/ui/test_keyboard_manager.py::test_change_library_migrates_canonical_map_and_keeps_original PASSED [100%]
+2026-12-03T09:21:20.8579130Z 
+2026-12-03T09:21:20.8579399Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-nk0t4tjg\junit.xml -
+2026-12-03T09:21:20.8579898Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:20.8580520Z 0.08s call     tests/ui/test_keyboard_manager.py::test_canonical_menu_preferences_migrate_by_current_path_and_original_default
+2026-12-03T09:21:20.8581304Z 0.06s call     tests/ui/test_keyboard_manager.py::test_valid_import_is_only_a_draft_until_save
+2026-12-03T09:21:20.8582201Z 0.06s call     tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{"version":1,"bindings":{"library.import":"Ctrl+C"}}]
+2026-12-03T09:21:20.8583762Z 0.06s call     tests/ui/test_keyboard_manager.py::test_pending_saved_module_map_activates_only_after_all_command_ids_are_known
+2026-12-03T09:21:20.8585238Z 0.06s call     tests/ui/test_keyboard_manager.py::test_legacy_menu_map_migrates_once_without_changing_original
+2026-12-03T09:21:20.8586249Z ============================= 44 passed in 1.57s ==============================
+2026-12-03T09:21:20.9000199Z PASS: tests/ui/test_keyboard_manager.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.01
+2026-12-03T09:21:20.9000892Z RUN: required suite: tests/storage/test_legacy_state_portability.py
+2026-12-03T09:21:24.3952890Z ============================= test session starts =============================
+2026-12-03T09:21:24.3954762Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:24.3955754Z cachedir: .pytest_cache
+2026-12-03T09:21:24.3956243Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:24.3956843Z configfile: pyproject.toml
+2026-12-03T09:21:24.3957530Z collecting ... collected 28 items
+2026-12-03T09:21:24.3957812Z 
+2026-12-03T09:21:24.3958571Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_portable_path_collisions[names0] PASSED [  3%]
+2026-12-03T09:21:24.3960191Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_portable_path_collisions[names1] PASSED [  7%]
+2026-12-03T09:21:24.3961789Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_portable_path_collisions[names2] PASSED [ 10%]
+2026-12-03T09:21:24.3963421Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_portable_path_collisions[names3] PASSED [ 14%]
+2026-12-03T09:21:24.3965060Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_portable_path_collisions[names4] PASSED [ 17%]
+2026-12-03T09:21:24.3966746Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_portable_path_collisions[names5] PASSED [ 21%]
+2026-12-03T09:21:24.3968507Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[.] PASSED [ 25%]
+2026-12-03T09:21:24.3970325Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[draft?.json] PASSED [ 28%]
+2026-12-03T09:21:24.3972314Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[draft*.json] PASSED [ 32%]
+2026-12-03T09:21:24.3974276Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[draft".json] PASSED [ 35%]
+2026-12-03T09:21:24.3976232Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[draft<.json] PASSED [ 39%]
+2026-12-03T09:21:24.3978353Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[draft>.json] PASSED [ 42%]
+2026-12-03T09:21:24.3980379Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[folder/part|one.json] PASSED [ 46%]
+2026-12-03T09:21:24.3982430Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[folder\\part.json] PASSED [ 50%]
+2026-12-03T09:21:24.3984393Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[COM\xb9.json] PASSED [ 53%]
+2026-12-03T09:21:24.3986348Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[folder/LPT\xb2.json] PASSED [ 57%]
+2026-12-03T09:21:24.3988325Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[com\xb3.txt] PASSED [ 60%]
+2026-12-03T09:21:24.3990193Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[CONIN$] PASSED [ 64%]
+2026-12-03T09:21:24.3992088Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[conout$.json] PASSED [ 67%]
+2026-12-03T09:21:24.3993976Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[AUX .json] PASSED [ 71%]
+2026-12-03T09:21:24.3995931Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[folder/NUL.txt] PASSED [ 75%]
+2026-12-03T09:21:24.3997253Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[folder/ending. ] PASSED [ 78%]
+2026-12-03T09:21:24.3998382Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[../escaped] PASSED [ 82%]
+2026-12-03T09:21:24.3999715Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[/absolute] PASSED [ 85%]
+2026-12-03T09:21:24.4000799Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_nonportable_names_before_filesystem_use[C:/absolute] PASSED [ 89%]
+2026-12-03T09:21:24.4001823Z tests/storage/test_legacy_state_portability.py::test_historical_manifest_keeps_unicode_siblings_and_exact_byte_budgets PASSED [ 92%]
+2026-12-03T09:21:24.4002785Z tests/storage/test_legacy_state_portability.py::test_portable_historical_state_restores_and_rebacks_exact_inert_bytes PASSED [ 96%]
+2026-12-03T09:21:24.4003749Z tests/storage/test_legacy_state_portability.py::test_invalid_historical_manifest_is_rejected_without_restore_publication PASSED [100%]
+2026-12-03T09:21:24.4004286Z 
+2026-12-03T09:21:24.4004545Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-gedc9ozo\junit.xml -
+2026-12-03T09:21:24.4005052Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:24.4005718Z 1.88s call     tests/storage/test_legacy_state_portability.py::test_portable_historical_state_restores_and_rebacks_exact_inert_bytes
+2026-12-03T09:21:24.4006656Z 0.50s call     tests/storage/test_legacy_state_portability.py::test_invalid_historical_manifest_is_rejected_without_restore_publication
+2026-12-03T09:21:24.4007580Z 0.01s call     tests/storage/test_legacy_state_portability.py::test_historical_manifest_rejects_portable_path_collisions[names2]
+2026-12-03T09:21:24.4008497Z 0.00s setup    tests/storage/test_legacy_state_portability.py::test_invalid_historical_manifest_is_rejected_without_restore_publication
+2026-12-03T09:21:24.4010070Z 0.00s setup    tests/storage/test_legacy_state_portability.py::test_portable_historical_state_restores_and_rebacks_exact_inert_bytes
+2026-12-03T09:21:24.4011241Z ============================= 28 passed in 3.09s ==============================
+2026-12-03T09:21:24.4012575Z PASS: tests/storage/test_legacy_state_portability.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.49
+2026-12-03T09:21:24.4013692Z RUN: required suite: tests/ui/test_keyboard_labels.py
+2026-12-03T09:21:24.9447813Z ============================= test session starts =============================
+2026-12-03T09:21:24.9449247Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:24.9450301Z cachedir: .pytest_cache
+2026-12-03T09:21:24.9450799Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:24.9451422Z configfile: pyproject.toml
+2026-12-03T09:21:24.9451836Z collecting ... collected 41 items
+2026-12-03T09:21:24.9452131Z 
+2026-12-03T09:21:24.9452949Z tests/acquisition/test_acquisition_workflow.py::test_lookup_requires_consent_and_never_reads_or_transmits_private_source PASSED [  2%]
+2026-12-03T09:21:24.9454724Z tests/acquisition/test_acquisition_workflow.py::test_reference_saves_full_metadata_deduplicates_and_survives_backup PASSED [  4%]
+2026-12-03T09:21:24.9456452Z tests/acquisition/test_acquisition_workflow.py::test_stale_forged_other_library_and_archived_preview_cannot_write PASSED [  7%]
+2026-12-03T09:21:24.9458056Z tests/acquisition/test_acquisition_workflow.py::test_metadata_update_preserves_original_and_historical_evidence PASSED [  9%]
+2026-12-03T09:21:24.9459466Z tests/acquisition/test_acquisition_workflow.py::test_cancelled_reference_save_rolls_back PASSED [ 12%]
+2026-12-03T09:21:24.9460867Z tests/acquisition/test_acquisition_workflow.py::test_download_needs_separate_permission_and_new_folder PASSED [ 14%]
+2026-12-03T09:21:24.9462292Z tests/acquisition/test_acquisition_workflow.py::test_real_pdf_download_import_receipt_dedup_and_backup PASSED [ 17%]
+2026-12-03T09:21:24.9463813Z tests/acquisition/test_acquisition_workflow.py::test_cancellation_after_transfer_does_not_publish_or_import PASSED [ 19%]
+2026-12-03T09:21:24.9465417Z tests/acquisition/test_acquisition_workflow.py::test_revoked_scope_during_transfer_does_not_publish_or_import PASSED [ 21%]
+2026-12-03T09:21:24.9467326Z tests/acquisition/test_acquisition_workflow.py::test_failed_import_keeps_verified_download_with_truthful_partial_result PASSED [ 24%]
+2026-12-03T09:21:24.9469012Z tests/acquisition/test_acquisition_workflow.py::test_corrupt_retained_original_is_not_accepted_as_duplicate PASSED [ 26%]
+2026-12-03T09:21:24.9470534Z tests/acquisition/test_acquisition_workflow.py::test_unverified_access_claim_cannot_download PASSED [ 29%]
+2026-12-03T09:21:24.9472034Z tests/acquisition/test_acquisition_workflow.py::test_download_publication_on_filesystem_without_hardlinks PASSED [ 31%]
+2026-12-03T09:21:24.9473818Z tests/acquisition/test_acquisition_workflow.py::test_copy_publication_fallback_never_overwrites_and_cancels_cleanly PASSED [ 34%]
+2026-12-03T09:21:24.9475580Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[CON.research.pdf] PASSED [ 36%]
+2026-12-03T09:21:24.9477464Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[PRN.paper.backup] PASSED [ 39%]
+2026-12-03T09:21:24.9479273Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[NUL.metadata.json] PASSED [ 41%]
+2026-12-03T09:21:24.9481130Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[COM1.research.pdf] PASSED [ 43%]
+2026-12-03T09:21:24.9482980Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[LPT9.research.pdf] PASSED [ 46%]
+2026-12-03T09:21:24.9484768Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[COM\xb9] PASSED [ 48%]
+2026-12-03T09:21:24.9486459Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[LPT\xb2] PASSED [ 51%]
+2026-12-03T09:21:24.9488400Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[CONIN$] PASSED [ 53%]
+2026-12-03T09:21:24.9490158Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[CONOUT$.paper] PASSED [ 56%]
+2026-12-03T09:21:24.9491922Z tests/acquisition/test_acquisition_workflow.py::test_nonportable_download_name_is_rejected_before_transfer[invalid\ud800] PASSED [ 58%]
+2026-12-03T09:21:24.9493788Z tests/acquisition/test_acquisition_workflow.py::test_changed_download_cannot_publish_a_successful_receipt[before_move-document.pdf] PASSED [ 60%]
+2026-12-03T09:21:24.9495778Z tests/acquisition/test_acquisition_workflow.py::test_changed_download_cannot_publish_a_successful_receipt[before_move-provenance.json] PASSED [ 63%]
+2026-12-03T09:21:24.9497782Z tests/acquisition/test_acquisition_workflow.py::test_changed_download_cannot_publish_a_successful_receipt[before_completion-document.pdf] PASSED [ 65%]
+2026-12-03T09:21:24.9499871Z tests/acquisition/test_acquisition_workflow.py::test_changed_download_cannot_publish_a_successful_receipt[before_completion-provenance.json] PASSED [ 68%]
+2026-12-03T09:21:24.9501779Z tests/acquisition/test_acquisition_workflow.py::test_failed_download_cleanup_preserves_a_replacement_file[document.pdf] PASSED [ 70%]
+2026-12-03T09:21:24.9503566Z tests/acquisition/test_acquisition_workflow.py::test_failed_download_cleanup_preserves_a_replacement_file[provenance.json] PASSED [ 73%]
+2026-12-03T09:21:24.9505320Z tests/acquisition/test_acquisition_workflow.py::test_post_completion_flush_failure_keeps_the_verified_download PASSED [ 75%]
+2026-12-03T09:21:24.9507069Z tests/acquisition/test_acquisition_workflow.py::test_isbn_lookup_is_explicit_and_selected_reference_uses_current_doi_authority PASSED [ 78%]
+2026-12-03T09:21:24.9508957Z tests/acquisition/test_acquisition_workflow.py::test_isbn_chapter_and_book_previews_keep_forged_other_workspace_and_rights_refusals PASSED [ 80%]
+2026-12-03T09:21:24.9511972Z tests/acquisition/test_acquisition_workflow.py::test_all_ten_large_raw_isbn_previews_remain_live_within_the_existing_token_byte_budget PASSED [ 82%]
+2026-12-03T09:21:24.9513879Z tests/acquisition/test_acquisition_workflow.py::test_isbn_cancelled_or_mismatching_response_cannot_register_a_partial_preview PASSED [ 85%]
+2026-12-03T09:21:24.9515575Z tests/acquisition/test_acquisition_workflow.py::test_isbn_and_doi_share_the_existing_single_lookup_owner PASSED [ 87%]
+2026-12-03T09:21:24.9517323Z tests/acquisition/test_acquisition_workflow.py::test_isbn_preview_inventory_is_atomic_when_permission_changes_at_publication[cancel] PASSED [ 90%]
+2026-12-03T09:21:24.9519261Z tests/acquisition/test_acquisition_workflow.py::test_isbn_preview_inventory_is_atomic_when_permission_changes_at_publication[archive] PASSED [ 92%]
+2026-12-03T09:21:24.9521072Z tests/acquisition/test_acquisition_workflow.py::test_openalex_uses_existing_consent_scope_cache_and_four_provider_budget PASSED [ 95%]
+2026-12-03T09:21:24.9522871Z tests/acquisition/test_acquisition_workflow.py::test_openalex_selected_pdf_uses_existing_rights_import_and_provenance PASSED [ 97%]
+2026-12-03T09:21:24.9524708Z tests/acquisition/test_acquisition_workflow.py::test_openalex_is_never_queried_by_default_and_wrong_main_doi_cannot_publish_a_preview PASSED [100%]
+2026-12-03T09:21:24.9525781Z 
+2026-12-03T09:21:24.9526222Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-bspbri_e\junit.xml -
+2026-12-03T09:21:24.9527124Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:24.9528213Z 3.46s call     tests/acquisition/test_acquisition_workflow.py::test_real_pdf_download_import_receipt_dedup_and_backup
+2026-12-03T09:21:24.9529717Z 1.75s call     tests/acquisition/test_acquisition_workflow.py::test_corrupt_retained_original_is_not_accepted_as_duplicate
+2026-12-03T09:21:24.9531299Z 1.53s call     tests/acquisition/test_acquisition_workflow.py::test_openalex_selected_pdf_uses_existing_rights_import_and_provenance
+2026-12-03T09:21:24.9533178Z 0.53s call     tests/acquisition/test_acquisition_workflow.py::test_reference_saves_full_metadata_deduplicates_and_survives_backup
+2026-12-03T09:21:24.9535046Z 0.38s call     tests/acquisition/test_acquisition_workflow.py::test_all_ten_large_raw_isbn_previews_remain_live_within_the_existing_token_byte_budget
+2026-12-03T09:21:24.9536357Z ============================= 41 passed in 13.67s =============================
+2026-12-03T09:21:25.0229034Z PASS: tests/acquisition/test_acquisition_workflow.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.16
+2026-12-03T09:21:25.0230294Z RUN: required suite: tests/ui/test_native_acquisition.py
+2026-12-03T09:21:26.7431127Z ============================= test session starts =============================
+2026-12-03T09:21:26.7432444Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:26.7433568Z cachedir: .pytest_cache
+2026-12-03T09:21:26.7434141Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:26.7434770Z configfile: pyproject.toml
+2026-12-03T09:21:26.7435197Z collecting ... collected 21 items
+2026-12-03T09:21:26.7435494Z 
+2026-12-03T09:21:26.7435968Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk] PASSED [  4%]
+2026-12-03T09:21:26.7437040Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en] PASSED [  9%]
+2026-12-03T09:21:26.7438092Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[sk-en] PASSED [ 14%]
+2026-12-03T09:21:26.7439197Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[None-en] PASSED [ 19%]
+2026-12-03T09:21:26.7440354Z tests/ui/test_keyboard_labels.py::test_standalone_manager_defaults_to_english PASSED [ 23%]
+2026-12-03T09:21:26.7442051Z tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[uk-\u041d\u043e\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0430] PASSED [ 28%]
+2026-12-03T09:21:26.7444112Z tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[en-New library] PASSED [ 33%]
+2026-12-03T09:21:26.7445463Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[\u043d\u043e\u0432\u0430] PASSED [ 38%]
+2026-12-03T09:21:26.7446804Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[NEW LIB] PASSED [ 42%]
+2026-12-03T09:21:26.7448035Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[ ctrl+n ] PASSED [ 47%]
+2026-12-03T09:21:26.7449188Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[] PASSED [ 52%]
+2026-12-03T09:21:26.7450270Z tests/ui/test_keyboard_labels.py::test_search_does_not_return_unrelated_command PASSED [ 57%]
+2026-12-03T09:21:26.7451386Z tests/ui/test_keyboard_labels.py::test_reader_command_and_unknown_fallback PASSED [ 61%]
+2026-12-03T09:21:26.7453008Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Command context-\u041a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043a\u043e\u043c\u0430\u043d\u0434\u0438] PASSED [ 66%]
+2026-12-03T09:21:26.7454894Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Cancel-\u0421\u043a\u0430\u0441\u0443\u0432\u0430\u0442\u0438] PASSED [ 71%]
+2026-12-03T09:21:26.7456584Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Not assigned-\u041d\u0435 \u043f\u0440\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043e] PASSED [ 76%]
+2026-12-03T09:21:26.7458569Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Command availability-\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u0456\u0441\u0442\u044c \u043a\u043e\u043c\u0430\u043d\u0434\u0438] PASSED [ 80%]
+2026-12-03T09:21:26.7460834Z tests/ui/test_keyboard_labels.py::test_dialog_labels[&Run command-\u0412\u0438\u043a\u043e\u043d\u0430\u0442\u0438 \u043a\u043e\u043c\u0430\u043d\u0434\u0443 (&R)] PASSED [ 85%]
+2026-12-03T09:21:26.7463012Z tests/ui/test_keyboard_labels.py::test_dialog_labels[unavailable-\u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e] PASSED [ 90%]
+2026-12-03T09:21:26.7464507Z tests/ui/test_keyboard_labels.py::test_unknown_diagnostic_is_not_discarded PASSED [ 95%]
+2026-12-03T09:21:26.7465667Z tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher PASSED [100%]
+2026-12-03T09:21:26.7466401Z 
+2026-12-03T09:21:26.7466828Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-naz5r8ng\junit.xml -
+2026-12-03T09:21:26.7467670Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:26.7468578Z 1.67s call     tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher
+2026-12-03T09:21:26.7469761Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher
+2026-12-03T09:21:26.7470871Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk]
+2026-12-03T09:21:26.7472465Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[uk-\u041d\u043e\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0430]
+2026-12-03T09:21:26.7474043Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en]
+2026-12-03T09:21:26.7474893Z ============================= 21 passed in 1.87s ==============================
+2026-12-03T09:21:26.7475903Z PASS: tests/ui/test_keyboard_labels.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.36
+2026-12-03T09:21:29.2298647Z ============================= test session starts =============================
+2026-12-03T09:21:29.2301243Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:29.2302517Z cachedir: .pytest_cache
+2026-12-03T09:21:29.2303077Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T09:21:29.2303709Z configfile: pyproject.toml
+2026-12-03T09:21:29.2304146Z collecting ... collected 112 items
+2026-12-03T09:21:29.2304788Z 
+2026-12-03T09:21:29.2305462Z tests/ui/test_native_acquisition.py::test_initial_controls_are_named_focused_and_offline_without_jobs PASSED [  0%]
+2026-12-03T09:21:29.2307132Z tests/ui/test_native_acquisition.py::test_lookup_validation_never_submits_unauthorized_request[offline-Enable online access] PASSED [  1%]
+2026-12-03T09:21:29.2308913Z tests/ui/test_native_acquisition.py::test_lookup_validation_never_submits_unauthorized_request[missing_doi-Enter a DOI] PASSED [  2%]
+2026-12-03T09:21:29.2310732Z tests/ui/test_native_acquisition.py::test_lookup_validation_never_submits_unauthorized_request[no_provider-Choose at least one] PASSED [  3%]
+2026-12-03T09:21:29.2312638Z tests/ui/test_native_acquisition.py::test_lookup_validation_never_submits_unauthorized_request[missing_email-Enter your email] PASSED [  4%]
+2026-12-03T09:21:29.2314381Z tests/ui/test_native_acquisition.py::test_lookup_worker_forwards_only_explicit_doi_providers_email_and_scope PASSED [  5%]
+2026-12-03T09:21:29.2315859Z tests/ui/test_native_acquisition.py::test_email_is_not_sent_when_unpaywall_is_unselected PASSED [  6%]
+2026-12-03T09:21:29.2317237Z tests/ui/test_native_acquisition.py::test_cancelled_lookup_never_displays_late_result[before_worker] PASSED [  7%]
+2026-12-03T09:21:29.2318687Z tests/ui/test_native_acquisition.py::test_cancelled_lookup_never_displays_late_result[during_worker] PASSED [  8%]
+2026-12-03T09:21:29.2320147Z tests/ui/test_native_acquisition.py::test_cancelled_lookup_never_displays_late_result[before_callback] PASSED [  8%]
+2026-12-03T09:21:29.2321489Z tests/ui/test_native_acquisition.py::test_consent_can_be_revoked_during_network_work PASSED [  9%]
+2026-12-03T09:21:29.2322904Z tests/ui/test_native_acquisition.py::test_changed_scope_or_request_blocks_worker_and_stale_callback[workspace] PASSED [ 10%]
+2026-12-03T09:21:29.2324474Z tests/ui/test_native_acquisition.py::test_changed_scope_or_request_blocks_worker_and_stale_callback[topic] PASSED [ 11%]
+2026-12-03T09:21:29.2326245Z tests/ui/test_native_acquisition.py::test_changed_scope_or_request_blocks_worker_and_stale_callback[library] PASSED [ 12%]
+2026-12-03T09:21:29.2327825Z tests/ui/test_native_acquisition.py::test_changed_scope_or_request_blocks_worker_and_stale_callback[closing] PASSED [ 13%]
+2026-12-03T09:21:29.2329355Z tests/ui/test_native_acquisition.py::test_changed_scope_or_request_blocks_worker_and_stale_callback[doi] PASSED [ 14%]
+2026-12-03T09:21:29.2330682Z tests/ui/test_native_acquisition.py::test_crossworkspace_result_is_not_accepted PASSED [ 15%]
+2026-12-03T09:21:29.2331926Z tests/ui/test_native_acquisition.py::test_incomplete_native_text_display_disables_actions PASSED [ 16%]
+2026-12-03T09:21:29.2333316Z tests/ui/test_native_acquisition.py::test_oversized_preview_is_explicitly_rejected_without_truncation PASSED [ 16%]
+2026-12-03T09:21:29.2334831Z tests/ui/test_native_acquisition.py::test_editing_doi_or_provider_discards_old_preview_and_rights PASSED [ 17%]
+2026-12-03T09:21:29.2336237Z tests/ui/test_native_acquisition.py::test_save_reference_is_local_after_online_consent_is_revoked PASSED [ 18%]
+2026-12-03T09:21:29.2337677Z tests/ui/test_native_acquisition.py::test_apply_preserves_exact_book_snapshot_and_requires_confirmation PASSED [ 19%]
+2026-12-03T09:21:29.2339129Z tests/ui/test_native_acquisition.py::test_apply_confirmation_explains_missing_fields_preserved PASSED [ 20%]
+2026-12-03T09:21:29.2340476Z tests/ui/test_native_acquisition.py::test_apply_rejects_changed_selected_identity[before] PASSED [ 21%]
+2026-12-03T09:21:29.2341889Z tests/ui/test_native_acquisition.py::test_apply_rejects_changed_selected_identity[during_confirmation] PASSED [ 22%]
+2026-12-03T09:21:29.2343444Z tests/ui/test_native_acquisition.py::test_service_stale_metadata_error_keeps_preview_and_does_not_report_success PASSED [ 23%]
+2026-12-03T09:21:29.2344953Z tests/ui/test_native_acquisition.py::test_source_preview_clearly_distinguishes_provider_claims PASSED [ 24%]
+2026-12-03T09:21:29.2346350Z tests/ui/test_native_acquisition.py::test_complete_preview_accepts_actual_frozen_provider_models PASSED [ 25%]
+2026-12-03T09:21:29.2347921Z tests/ui/test_native_acquisition.py::test_incomplete_source_display_does_not_enable_download PASSED [ 25%]
+2026-12-03T09:21:29.2349343Z tests/ui/test_native_acquisition.py::test_pdf_without_provider_open_access_claim_is_metadata_only[False] PASSED [ 26%]
+2026-12-03T09:21:29.2350840Z tests/ui/test_native_acquisition.py::test_pdf_without_provider_open_access_claim_is_metadata_only[None] PASSED [ 27%]
+2026-12-03T09:21:29.2352323Z tests/ui/test_native_acquisition.py::test_download_checks_before_opening_destination_dialog[online] PASSED [ 28%]
+2026-12-03T09:21:29.2353784Z tests/ui/test_native_acquisition.py::test_download_checks_before_opening_destination_dialog[rights] PASSED [ 29%]
+2026-12-03T09:21:29.2355241Z tests/ui/test_native_acquisition.py::test_download_checks_before_opening_destination_dialog[source] PASSED [ 30%]
+2026-12-03T09:21:29.2356672Z tests/ui/test_native_acquisition.py::test_download_checks_before_opening_destination_dialog[pdf] PASSED [ 31%]
+2026-12-03T09:21:29.2358133Z tests/ui/test_native_acquisition.py::test_download_checks_before_opening_destination_dialog[collection] PASSED [ 32%]
+2026-12-03T09:21:29.2359604Z tests/ui/test_native_acquisition.py::test_download_passes_exact_candidate_index_and_chosen_new_folder PASSED [ 33%]
+2026-12-03T09:21:29.2361203Z tests/ui/test_native_acquisition.py::test_cancel_destination_never_requests_or_imports_source[folder] PASSED [ 33%]
+2026-12-03T09:21:29.2362674Z tests/ui/test_native_acquisition.py::test_cancel_destination_never_requests_or_imports_source[name] PASSED [ 34%]
+2026-12-03T09:21:29.2364119Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[../escape] PASSED [ 35%]
+2026-12-03T09:21:29.2365584Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[folder/file] PASSED [ 36%]
+2026-12-03T09:21:29.2367272Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[folder\\file] PASSED [ 37%]
+2026-12-03T09:21:29.2368784Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[bad:name] PASSED [ 38%]
+2026-12-03T09:21:29.2370217Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[folder.] PASSED [ 39%]
+2026-12-03T09:21:29.2371701Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[folder ] PASSED [ 40%]
+2026-12-03T09:21:29.2373069Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[] PASSED [ 41%]
+2026-12-03T09:21:29.2375717Z tests/ui/test_native_acquisition.py::test_invalid_destination_name_never_submits_download[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 41%]
+2026-12-03T09:21:29.2378341Z tests/ui/test_native_acquisition.py::test_destination_prompt_changes_are_revalidated[workspace] PASSED [ 42%]
+2026-12-03T09:21:29.2379761Z tests/ui/test_native_acquisition.py::test_destination_prompt_changes_are_revalidated[topic] PASSED [ 43%]
+2026-12-03T09:21:29.2381107Z tests/ui/test_native_acquisition.py::test_destination_prompt_changes_are_revalidated[rights] PASSED [ 44%]
+2026-12-03T09:21:29.2382454Z tests/ui/test_native_acquisition.py::test_destination_prompt_changes_are_revalidated[online] PASSED [ 45%]
+2026-12-03T09:21:29.2383799Z tests/ui/test_native_acquisition.py::test_destination_prompt_changes_are_revalidated[source] PASSED [ 46%]
+2026-12-03T09:21:29.2385164Z tests/ui/test_native_acquisition.py::test_destination_prompt_changes_are_revalidated[collection] PASSED [ 47%]
+2026-12-03T09:21:29.2386688Z tests/ui/test_native_acquisition.py::test_destination_prompt_changes_are_revalidated[preview] PASSED [ 48%]
+2026-12-03T09:21:29.2388279Z tests/ui/test_native_acquisition.py::test_missing_sources_and_no_selected_book_still_allow_bibliographic_save PASSED [ 49%]
+2026-12-03T09:21:29.2389900Z tests/ui/test_native_acquisition.py::test_rejected_job_submission_recovers_controls PASSED [ 50%]
+2026-12-03T09:21:29.2391538Z tests/ui/test_native_acquisition.py::test_cancel_after_completed_mutation_reports_actual_result PASSED [ 50%]
+2026-12-03T09:21:29.2393116Z tests/ui/test_native_acquisition.py::test_close_cancels_then_ends_modal_after_worker_callback PASSED [ 51%]
+2026-12-03T09:21:29.2394547Z tests/ui/test_native_acquisition.py::test_disposal_blocks_callbacks_into_destroyed_dialog PASSED [ 52%]
+2026-12-03T09:21:29.2396053Z tests/ui/test_native_acquisition.py::test_wrapper_uses_fresh_selected_edition_without_automatic_network PASSED [ 53%]
+2026-12-03T09:21:29.2397685Z tests/ui/test_native_acquisition.py::test_wrapper_refreshes_only_original_scope_after_mutation[False] PASSED [ 54%]
+2026-12-03T09:21:29.2414819Z tests/ui/test_native_acquisition.py::test_wrapper_refreshes_only_original_scope_after_mutation[True] PASSED [ 55%]
+2026-12-03T09:21:29.2416363Z tests/ui/test_native_acquisition.py::test_real_application_lookup_save_apply_from_dialog_preserves_source PASSED [ 56%]
+2026-12-03T09:21:29.2417948Z tests/ui/test_native_acquisition.py::test_real_metadata_apply_cancelled_after_writer_acquisition_does_not_commit PASSED [ 57%]
+2026-12-03T09:21:29.2419441Z tests/ui/test_native_acquisition.py::test_windows_native_dialog_async_lookup_focus_and_close PASSED [ 58%]
+2026-12-03T09:21:29.2420946Z tests/ui/test_native_acquisition.py::test_ukrainian_initial_dialog_keeps_doi_consent_off_and_provider_identity PASSED [ 58%]
+2026-12-03T09:21:29.2422451Z tests/ui/test_native_acquisition.py::test_ukrainian_doi_status_keeps_job_identity_and_metadata PASSED [ 59%]
+2026-12-03T09:21:29.2423979Z tests/ui/test_native_acquisition.py::test_res13_doi_preview_localizes_labels_without_translating_provider_payload[en] PASSED [ 60%]
+2026-12-03T09:21:29.2425690Z tests/ui/test_native_acquisition.py::test_res13_doi_preview_localizes_labels_without_translating_provider_payload[uk] PASSED [ 61%]
+2026-12-03T09:21:29.2428343Z tests/ui/test_native_acquisition.py::test_res13_ukrainian_source_claim_is_not_promoted_to_permission[True-\u0422\u0430\u043a, \u0437\u0430 \u0434\u0430\u043d\u0438\u043c\u0438 \u043f\u043e\u0441\u0442\u0430\u0447\u0430\u043b\u044c\u043d\u0438\u043a\u0430] PASSED [ 62%]
+2026-12-03T09:21:29.2430836Z tests/ui/test_native_acquisition.py::test_res13_ukrainian_source_claim_is_not_promoted_to_permission[False-\u041d\u0456] PASSED [ 63%]
+2026-12-03T09:21:29.2432767Z tests/ui/test_native_acquisition.py::test_res13_ukrainian_source_claim_is_not_promoted_to_permission[None-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u043e] PASSED [ 64%]
+2026-12-03T09:21:29.2434638Z tests/ui/test_native_acquisition.py::test_res13_ukrainian_metadata_confirmation_preserves_title_and_default_no PASSED [ 65%]
+2026-12-03T09:21:29.2436267Z tests/ui/test_native_acquisition.py::test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults PASSED [ 66%]
+2026-12-03T09:21:29.2437949Z tests/ui/test_native_acquisition.py::test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save PASSED [ 66%]
+2026-12-03T09:21:29.2439551Z tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent[isbn] PASSED [ 67%]
+2026-12-03T09:21:29.2441089Z tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent[topic] PASSED [ 68%]
+2026-12-03T09:21:29.2442662Z tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent[consent] PASSED [ 69%]
+2026-12-03T09:21:29.2444240Z tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent[close] PASSED [ 70%]
+2026-12-03T09:21:29.2445793Z tests/ui/test_native_acquisition.py::test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review PASSED [ 71%]
+2026-12-03T09:21:29.2447385Z tests/ui/test_native_acquisition.py::test_windows_native_isbn_choice_keeps_explicit_selection_focus_and_same_worker PASSED [ 72%]
+2026-12-03T09:21:29.2449961Z tests/ui/test_native_acquisition.py::test_isbn_actual_constructor_creates_matching_labels_before_native_controls[en-ISBN-10 or ISBN-13 for exact Crossref lookup-Crossref ISBN matches; choose a deposited DOI to review] PASSED [ 73%]
+2026-12-03T09:21:29.2454557Z tests/ui/test_native_acquisition.py::test_isbn_actual_constructor_creates_matching_labels_before_native_controls[uk-ISBN-10 \u0430\u0431\u043e ISBN-13 \u0434\u043b\u044f \u0442\u043e\u0447\u043d\u043e\u0433\u043e \u043f\u043e\u0448\u0443\u043a\u0443 \u0432 Crossref-\u0417\u0431\u0456\u0433\u0438 ISBN \u0443 Crossref; \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0437\u0430\u0440\u0435\u0454\u0441\u0442\u0440\u043e\u0432\u0430\u043d\u0438\u0439 DOI \u0434\u043b\u044f \u043f\u0435\u0440\u0435\u0433\u043b\u044f\u0434\u0443] PASSED [ 74%]
+2026-12-03T09:21:29.2457181Z tests/ui/test_native_acquisition.py::test_isbn_result_status_localizes_only_interface_and_requires_explicit_choice[en] PASSED [ 75%]
+2026-12-03T09:21:29.2458241Z tests/ui/test_native_acquisition.py::test_isbn_result_status_localizes_only_interface_and_requires_explicit_choice[uk] PASSED [ 75%]
+2026-12-03T09:21:29.2459272Z tests/ui/test_native_acquisition.py::test_isbn_pending_reply_is_revoked_by_existing_request_and_scope_controls[doi] PASSED [ 76%]
+2026-12-03T09:21:29.2460301Z tests/ui/test_native_acquisition.py::test_isbn_pending_reply_is_revoked_by_existing_request_and_scope_controls[provider] PASSED [ 77%]
+2026-12-03T09:21:29.2461327Z tests/ui/test_native_acquisition.py::test_isbn_pending_reply_is_revoked_by_existing_request_and_scope_controls[email] PASSED [ 78%]
+2026-12-03T09:21:29.2462341Z tests/ui/test_native_acquisition.py::test_isbn_pending_reply_is_revoked_by_existing_request_and_scope_controls[library] PASSED [ 79%]
+2026-12-03T09:21:29.2463396Z tests/ui/test_native_acquisition.py::test_isbn_pending_reply_is_revoked_by_existing_request_and_scope_controls[collection] PASSED [ 80%]
+2026-12-03T09:21:29.2464573Z tests/ui/test_native_acquisition.py::test_isbn_candidate_consent_revocation_keeps_only_already_reviewed_local_metadata PASSED [ 81%]
+2026-12-03T09:21:29.2465604Z tests/ui/test_native_acquisition.py::test_isbn_incomplete_or_reentrant_result_list_never_authorizes_a_selection[items] PASSED [ 82%]
+2026-12-03T09:21:29.2466627Z tests/ui/test_native_acquisition.py::test_isbn_incomplete_or_reentrant_result_list_never_authorizes_a_selection[status] PASSED [ 83%]
+2026-12-03T09:21:29.2467669Z tests/ui/test_native_acquisition.py::test_isbn_incomplete_or_reentrant_result_list_never_authorizes_a_selection[generation] PASSED [ 83%]
+2026-12-03T09:21:29.2468709Z tests/ui/test_native_acquisition.py::test_job_has_one_terminal_settlement_even_when_host_delivers_twice[False-success] PASSED [ 84%]
+2026-12-03T09:21:29.2469721Z tests/ui/test_native_acquisition.py::test_job_has_one_terminal_settlement_even_when_host_delivers_twice[False-failure] PASSED [ 85%]
+2026-12-03T09:21:29.2470720Z tests/ui/test_native_acquisition.py::test_job_has_one_terminal_settlement_even_when_host_delivers_twice[True-success] PASSED [ 86%]
+2026-12-03T09:21:29.2471717Z tests/ui/test_native_acquisition.py::test_job_has_one_terminal_settlement_even_when_host_delivers_twice[True-failure] PASSED [ 87%]
+2026-12-03T09:21:29.2472634Z tests/ui/test_native_acquisition.py::test_synchronous_terminal_callback_then_host_exception_does_not_overwrite_result PASSED [ 88%]
+2026-12-03T09:21:29.2473525Z tests/ui/test_native_acquisition.py::test_doi_incomplete_presentation_never_publishes_an_actionable_preview[source_items] PASSED [ 89%]
+2026-12-03T09:21:29.2474438Z tests/ui/test_native_acquisition.py::test_doi_incomplete_presentation_never_publishes_an_actionable_preview[source_text] PASSED [ 90%]
+2026-12-03T09:21:29.2475304Z tests/ui/test_native_acquisition.py::test_doi_incomplete_presentation_never_publishes_an_actionable_preview[tabs] PASSED [ 91%]
+2026-12-03T09:21:29.2476148Z tests/ui/test_native_acquisition.py::test_doi_incomplete_presentation_never_publishes_an_actionable_preview[focus] PASSED [ 91%]
+2026-12-03T09:21:29.2477115Z tests/ui/test_native_acquisition.py::test_doi_incomplete_presentation_never_publishes_an_actionable_preview[generation] PASSED [ 92%]
+2026-12-03T09:21:29.2478007Z tests/ui/test_native_acquisition.py::test_reentrant_action_during_complete_presentation_cannot_start_a_second_job PASSED [ 93%]
+2026-12-03T09:21:29.2478835Z tests/ui/test_native_acquisition.py::test_isbn_response_identity_and_empty_state_do_not_select_a_record[empty] PASSED [ 94%]
+2026-12-03T09:21:29.2479660Z tests/ui/test_native_acquisition.py::test_isbn_response_identity_and_empty_state_do_not_select_a_record[other_isbn] PASSED [ 95%]
+2026-12-03T09:21:29.2480511Z tests/ui/test_native_acquisition.py::test_isbn_response_identity_and_empty_state_do_not_select_a_record[other_workspace] PASSED [ 96%]
+2026-12-03T09:21:29.2481436Z tests/ui/test_native_acquisition.py::test_native_choice_default_selection_is_cleared_before_authorizing_isbn_results PASSED [ 97%]
+2026-12-03T09:21:29.2482358Z tests/ui/test_native_acquisition.py::test_openalex_checkbox_is_passive_optional_and_uses_existing_explicit_consent[en-Query OpenAlex] PASSED [ 98%]
+2026-12-03T09:21:29.2483464Z tests/ui/test_native_acquisition.py::test_openalex_checkbox_is_passive_optional_and_uses_existing_explicit_consent[uk-\u0417\u0430\u043f\u0438\u0442 \u0434\u043e OpenAlex] PASSED [ 99%]
+2026-12-03T09:21:29.2484428Z tests/ui/test_native_acquisition.py::test_changing_openalex_choice_revokes_a_queued_doi_preview PASSED [100%]
+2026-12-03T09:21:29.2484847Z 
+2026-12-03T09:21:29.2485098Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-vkoib2uk\junit.xml -
+2026-12-03T09:21:29.2485577Z ============================= slowest 5 durations =============================
+2026-12-03T09:21:29.2486159Z 0.47s call     tests/ui/test_native_acquisition.py::test_real_application_lookup_save_apply_from_dialog_preserves_source
+2026-12-03T09:21:29.2486965Z 0.22s call     tests/ui/test_native_acquisition.py::test_real_metadata_apply_cancelled_after_writer_acquisition_does_not_commit
+2026-12-03T09:21:29.2487793Z 0.18s call     tests/ui/test_native_acquisition.py::test_windows_native_dialog_async_lookup_focus_and_close
+2026-12-03T09:21:29.2488604Z 0.12s call     tests/ui/test_native_acquisition.py::test_windows_native_isbn_choice_keeps_explicit_selection_focus_and_same_worker
+2026-12-03T09:21:29.2489367Z 0.04s call     tests/ui/test_native_acquisition.py::test_complete_preview_accepts_actual_frozen_provider_models
+2026-12-03T09:21:29.2489896Z ============================= 112 passed in 3.76s =============================
+2026-12-03T09:21:29.2767808Z PASS: tests/ui/test_native_acquisition.py: junit_passed=112, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.26
+2026-12-03T09:21:29.2768843Z Required suites complete: 12; passed=12; failed=0
+2026-12-03T09:21:29.3225638Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:21:29.3226114Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:21:29.3226492Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-03T09:21:29.3226854Z [36;1m$outcomes = @()[0m
+2026-12-03T09:21:29.3227105Z [36;1mforeach ($language in @('en', 'uk')) {[0m
+2026-12-03T09:21:29.3227371Z [36;1m  $code = 1[0m
+2026-12-03T09:21:29.3227566Z [36;1m  $exception = $null[0m
+2026-12-03T09:21:29.3227874Z [36;1m  $log = "acquisition-source-results/native-$language.txt"[0m
+2026-12-03T09:21:29.3228198Z [36;1m  try {[0m
+2026-12-03T09:21:29.3229098Z [36;1m    & $env:ACQUISITION_PYTHON -I -B -X utf8 tests/ui/native_acquisition_isbn_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "acquisition-source-results/native-$language.json" --timeout 90 2>&1 | Tee-Object $log[0m
+2026-12-03T09:21:29.3230057Z [36;1m    $code = $LASTEXITCODE[0m
+2026-12-03T09:21:29.3230455Z [36;1m  } catch {[0m
+2026-12-03T09:21:29.3230690Z [36;1m    $exception = $_.Exception.ToString()[0m
+2026-12-03T09:21:29.3231026Z [36;1m    $exception | Tee-Object -FilePath $log -Append[0m
+2026-12-03T09:21:29.3231325Z [36;1m  }[0m
+2026-12-03T09:21:29.3231910Z [36;1m  $outcomes += [ordered]@{ language = $language; exit_code = $code; exception = $exception; log = $log }[0m
+2026-12-03T09:21:29.3232366Z [36;1m}[0m
+2026-12-03T09:21:29.3232840Z [36;1m$outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 acquisition-source-results/native-outcomes.json[0m
+2026-12-03T09:21:29.3233639Z [36;1mif ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {[0m
+2026-12-03T09:21:29.3234341Z [36;1m  throw 'Both complete native acquisition flows must pass; both outcomes are retained.'[0m
+2026-12-03T09:21:29.3234753Z [36;1m}[0m
+2026-12-03T09:21:29.3275626Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:21:29.3275970Z env:
+2026-12-03T09:21:29.3276133Z   PYTHONUTF8: 1
+2026-12-03T09:21:29.3276316Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:21:29.3276525Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:21:29.3276752Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:21:29.3277000Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:21:29.3277221Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:21:29.3277415Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:21:29.3277639Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:21:29.3277865Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:21:29.3278060Z   DO_NOT_TRACK: 1
+2026-12-03T09:21:29.3278301Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:21:29.3278686Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:29.3279121Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:21:29.3279545Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:29.3279933Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:29.3280319Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:29.3280793Z   ACQUISITION_PYTHON: D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:29.3281204Z ##[endgroup]
+2026-12-03T09:21:31.4158609Z {"status": "FAIL", "source_commit": "1d086c5204eb47d405c037ca39333d9cc2460060", "language": "en", "checks": ["opening the actual dialog performs no network request", "existing Crossref-only DOI defaults and offline consent remain exact"], "keyboard_events": [{"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}], "native_providers": [], "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "application_install": "NOT_RUN", "provider_network": "SYNTHETIC_HTTP_BOUNDARY", "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 389, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 322, in run\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 50, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 205, in scenario\n    require(simulator.Text(ISBN_INPUT), 'Windows refused native ISBN text input.')\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'\n\n"}
+2026-12-03T09:21:33.2160544Z {"status": "FAIL", "source_commit": "1d086c5204eb47d405c037ca39333d9cc2460060", "language": "uk", "checks": ["opening the actual dialog performs no network request", "existing Crossref-only DOI defaults and offline consent remain exact"], "keyboard_events": [{"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}, {"key": 9, "modifiers": 0}], "native_providers": [], "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "application_install": "NOT_RUN", "provider_network": "SYNTHETIC_HTTP_BOUNDARY", "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 389, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 322, in run\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 50, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_acquisition_isbn_smoke.py\", line 205, in scenario\n    require(simulator.Text(ISBN_INPUT), 'Windows refused native ISBN text input.')\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'\n\n"}
+2026-12-03T09:21:33.5194029Z [31;1mException: [0mD:\a\_temp\f6098f6c-2692-4e77-8def-59868dc8f2f6.ps1:20[0m
+2026-12-03T09:21:33.5194812Z [31;1m[0m[36;1mLine |[0m
+2026-12-03T09:21:33.5195776Z [31;1m[0m[36;1m[36;1m  20 | [0m   [36;1mthrow 'Both complete native acquisition flows must pass; both outco[0m …[0m
+2026-12-03T09:21:33.5196935Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-03T09:21:33.5198092Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mBoth complete native acquisition flows must pass; both outcomes are retained.[0m
+2026-12-03T09:21:33.5665992Z ##[error]Process completed with exit code 1.
+2026-12-03T09:21:33.5806200Z ##[group]Run set -euo pipefail
+2026-12-03T09:21:33.5806600Z [36;1mset -euo pipefail[0m
+2026-12-03T09:21:33.5806880Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-03T09:21:33.5807187Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-03T09:21:33.5807479Z [36;1mimport json[0m
+2026-12-03T09:21:33.5807678Z [36;1mimport os[0m
+2026-12-03T09:21:33.5807886Z [36;1mfrom pathlib import Path[0m
+2026-12-03T09:21:33.5808133Z [36;1mimport subprocess[0m
+2026-12-03T09:21:33.5808408Z [36;1mresult = Path("acquisition-source-results")[0m
+2026-12-03T09:21:33.5808778Z [36;1mresult.mkdir(exist_ok=True)[0m
+2026-12-03T09:21:33.5809072Z [36;1mwindows = os.environ["RUNNER_OS"] == "Windows"[0m
+2026-12-03T09:21:33.5809470Z [36;1moutcomes = dict(source_commit=os.environ["EXPECTED_SOURCE"],[0m
+2026-12-03T09:21:33.5809855Z [36;1m    identity=os.environ["IDENTITY_OUTCOME"],[0m
+2026-12-03T09:21:33.5810358Z [36;1m    dependencies=os.environ["WINDOWS_DEPENDENCIES" if windows else "LINUX_DEPENDENCIES"],[0m
+2026-12-03T09:21:33.5810991Z [36;1m    runtime=os.environ["RUNTIME_OUTCOME"], complete_modules=os.environ["CONTRACTS_OUTCOME"],[0m
+2026-12-03T09:21:33.5811632Z [36;1m    native_windows_both_locales=os.environ["NATIVE_OUTCOME"] if windows else "NOT_APPLICABLE",[0m
+2026-12-03T09:21:33.5812220Z [36;1m    application_build="NOT_RUN", application_install="NOT_RUN", nvda="NOT_RUN",[0m
+2026-12-03T09:21:33.5812755Z [36;1m    physical_keyboard="NOT_RUN", provider_network="SYNTHETIC_HTTP_BOUNDARY")[0m
+2026-12-03T09:21:33.5813339Z [36;1m(result / "outcomes.json").write_text(json.dumps(outcomes, indent=2) + "\n", encoding="utf-8")[0m
+2026-12-03T09:21:33.5813904Z [36;1mfor gate in ("identity", "dependencies", "runtime", "complete_modules"):[0m
+2026-12-03T09:21:33.5814355Z [36;1m    assert outcomes[gate] == "success", (gate, outcomes[gate])[0m
+2026-12-03T09:21:33.5814871Z [36;1msubprocess.check_call([os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "-c",[0m
+2026-12-03T09:21:33.5815549Z [36;1m    "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"])[0m
+2026-12-03T09:21:33.5816232Z [36;1mif windows:[0m
+2026-12-03T09:21:33.5816527Z [36;1m    assert outcomes["native_windows_both_locales"] == "success"[0m
+2026-12-03T09:21:33.5816878Z [36;1m    for language in ("en", "uk"):[0m
+2026-12-03T09:21:33.5817311Z [36;1m        native = json.loads((result / ("native-" + language + ".json")).read_text(encoding="utf-8"))[0m
+2026-12-03T09:21:33.5817939Z [36;1m        assert native["status"] == "PASS" and native["source_commit"] == outcomes["source_commit"][0m
+2026-12-03T09:21:33.5818584Z [36;1m        assert native["language"] == language and native["provider_network"] == "SYNTHETIC_HTTP_BOUNDARY"[0m
+2026-12-03T09:21:33.5819128Z [36;1m        assert len(native["native_providers"]) == 3[0m
+2026-12-03T09:21:33.5819553Z [36;1m        assert all(row["status"] == "PASS" for row in native["native_providers"])[0m
+2026-12-03T09:21:33.5820124Z [36;1m        assert [request["provider"] for request in native["requests"]] == ["crossref", "openalex"][0m
+2026-12-03T09:21:33.5820738Z [36;1msubprocess.check_call(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD",[0m
+2026-12-03T09:21:33.5821310Z [36;1m                       "--", "src", "bootstrap", "scripts", "tests", "packaging", "pyproject.toml"])[0m
+2026-12-03T09:21:33.5821761Z [36;1mprint(json.dumps(outcomes), flush=True)[0m
+2026-12-03T09:21:33.5822032Z [36;1mPY[0m
+2026-12-03T09:21:33.5835257Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T09:21:33.5835635Z env:
+2026-12-03T09:21:33.5835799Z   PYTHONUTF8: 1
+2026-12-03T09:21:33.5835986Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:21:33.5836192Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:21:33.5836426Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:21:33.5836673Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:21:33.5836896Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:21:33.5838647Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:21:33.5838948Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:21:33.5839213Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:21:33.5839414Z   DO_NOT_TRACK: 1
+2026-12-03T09:21:33.5839663Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:21:33.5840052Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.5840487Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:21:33.5840923Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.5841311Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.5841705Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.5842196Z   ACQUISITION_PYTHON: D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:33.5842629Z   IDENTITY_OUTCOME: success
+2026-12-03T09:21:33.5842855Z   LINUX_DEPENDENCIES: skipped
+2026-12-03T09:21:33.5843089Z   WINDOWS_DEPENDENCIES: success
+2026-12-03T09:21:33.5843309Z   RUNTIME_OUTCOME: success
+2026-12-03T09:21:33.5843520Z   CONTRACTS_OUTCOME: success
+2026-12-03T09:21:33.5843725Z   NATIVE_OUTCOME: failure
+2026-12-03T09:21:33.5843920Z ##[endgroup]
+2026-12-03T09:21:33.7709967Z Traceback (most recent call last):
+2026-12-03T09:21:33.7715554Z   File "<stdin>", line 22, in <module>
+2026-12-03T09:21:33.7715928Z AssertionError
+2026-12-03T09:21:33.7835518Z ##[error]Process completed with exit code 1.
+2026-12-03T09:21:33.7985883Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T09:21:33.7986341Z with:
+2026-12-03T09:21:33.7986723Z   name: res11-acquisition-source-windows-2022-1d086c5204eb47d405c037ca39333d9cc2460060-1
+2026-12-03T09:21:33.7987220Z   path: carr-library/acquisition-source-results/
+2026-12-03T09:21:33.7987516Z   if-no-files-found: error
+2026-12-03T09:21:33.7987722Z   retention-days: 7
+2026-12-03T09:21:33.7987911Z   compression-level: 6
+2026-12-03T09:21:33.7988102Z   overwrite: false
+2026-12-03T09:21:33.7988286Z   include-hidden-files: false
+2026-12-03T09:21:33.7988698Z   archive: true
+2026-12-03T09:21:33.7988868Z env:
+2026-12-03T09:21:33.7989018Z   PYTHONUTF8: 1
+2026-12-03T09:21:33.7989193Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:21:33.7989394Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:21:33.7989622Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:21:33.7989865Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:21:33.7990111Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:21:33.7990295Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:21:33.7990512Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T09:21:33.7990735Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:21:33.7990923Z   DO_NOT_TRACK: 1
+2026-12-03T09:21:33.7991165Z   EXPECTED_SOURCE: 1d086c5204eb47d405c037ca39333d9cc2460060
+2026-12-03T09:21:33.7991545Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.7991980Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:21:33.7992406Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.7992793Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.7993182Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:21:33.7993666Z   ACQUISITION_PYTHON: D:\a\_temp\res11-acquisition-python-47054062348-1\Scripts\python.exe
+2026-12-03T09:21:33.7994077Z ##[endgroup]
+2026-12-03T09:21:33.9702830Z With the provided path, there will be 14 files uploaded
+2026-12-03T09:21:33.9708916Z Artifact name is valid!
+2026-12-03T09:21:33.9710916Z Root directory input is valid!
+2026-12-03T09:21:34.1665939Z Uploading artifact: res11-acquisition-source-windows-2022-1d086c5204eb47d405c037ca39333d9cc2460060-1.zip
+2026-12-03T09:21:34.1714642Z Beginning upload of artifact content to blob storage
+2026-12-03T09:21:34.3012264Z Uploaded bytes 19599
+2026-12-03T09:21:34.3175113Z Finished uploading artifact content to blob storage!
+2026-12-03T09:21:34.3176748Z SHA256 digest of uploaded artifact is 0075b13e5a16814ae927507bca1dc740323a7415c8e041205e895d1b5e9d48da
+2026-12-03T09:21:34.3177658Z Finalizing artifact upload
+2026-12-03T09:21:34.7468096Z Artifact res11-acquisition-source-windows-2022-1d086c5204eb47d405c037ca39333d9cc2460060-1 successfully finalized. Artifact ID 15704590072
+2026-12-03T09:21:34.7469637Z Artifact res11-acquisition-source-windows-2022-1d086c5204eb47d405c037ca39333d9cc2460060-1 has been successfully uploaded! Final size is 19599 bytes. Artifact ID is 15704590072
+2026-12-03T09:21:34.7474469Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47054062348/artifacts/15704590072
+2026-12-03T09:21:34.7782811Z Post job cleanup.
+2026-12-03T09:21:34.9691072Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:21:35.0116082Z git version 2.56.1.windows.1
+2026-12-03T09:21:35.0175945Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\15617824-b9f5-4617-abe8-f6eee70d8511\.gitconfig'
+2026-12-03T09:21:35.0200635Z Temporarily overriding HOME='D:\a\_temp\15617824-b9f5-4617-abe8-f6eee70d8511' before making global git config changes
+2026-12-03T09:21:35.0202062Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:21:35.0216827Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:21:35.0504008Z Removing SSH command configuration
+2026-12-03T09:21:35.0514082Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:21:35.0806844Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:21:35.5445181Z Removing HTTP extra header
+2026-12-03T09:21:35.5455341Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:21:35.5739210Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:21:36.0448326Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:21:36.0459177Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:21:36.0754227Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:21:36.5636491Z Cleaning up orphan processes
