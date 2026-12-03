@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 pytest==8.4.2
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 pytest==9.0.2
           python -m pip install --no-build-isolation .
           python -m pip check
           python -m py_compile scripts/zotero_interoperability_smoke.py

@@ -52,6 +52,45 @@ def git_head(path):
         ["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
 
 
+
+def literal_metadata_roundtrip(root, output, report):
+    """Preserve literal punctuation through the actual upstream note parsers."""
+    app = LibraryApp(root)
+    workspace = app.create_workspace("Literal bibliography metadata")
+    editions = ('Друге  {видання}', 'Третє "видання" \\ revised')
+    volume = 'II \\ path "$" & ~ ^ _ # %'
+    for number, edition in enumerate(editions):
+        imported = app.add_text(workspace, "Literal metadata source",
+            "Independent retained source " + str(number), authors=("Олена",),
+            language="uk", edition=edition, volume=volume)
+        require(imported["state"] == "complete", "Literal source did not import.")
+    for format in ("csl-json", "ris", "bibtex"):
+        payload = app.export_bibliography(workspace, format=format)
+        (output / ("literal-export." + format)).write_text(payload, encoding="utf-8")
+        imported_text, _headers = post("/import", payload)
+        (output / ("literal-zotero-import-" + format + ".json")).write_text(
+            imported_text, encoding="utf-8")
+        items = json.loads(imported_text)
+        require(type(items) is list and len(items) == 2,
+                "Literal metadata changed the number of actual Zotero items.")
+        require(len({item["key"] for item in items}) == 2,
+                "Literal metadata merged distinct editions.")
+        return_format = "ris" if format == "bibtex" else "csl-json"
+        translator = "ris" if return_format == "ris" else "csljson"
+        returned, _headers = post("/export?format=" + translator,
+                                 json.dumps(items, ensure_ascii=False), "application/json")
+        (output / ("literal-zotero-returned-" + format + "." + return_format)).write_text(
+            returned, encoding="utf-8")
+        hints = preview_references(returned.encode("utf-8"), format=return_format)
+        require(len(hints) == 2 and {h.editions for h in hints} == {(value,) for value in editions},
+                "Actual Zotero changed literal edition punctuation: " + format)
+        require(all(h.volumes == (volume,) and h.titles == ("Literal metadata source",)
+                    and h.languages == ("uk",) and "Олена" in h.authors
+                    and not h.metadata_verified for h in hints),
+                "Actual Zotero lost literal metadata or changed source admission: " + format)
+        report["checks"].append(format + " actual literal edition and volume return")
+
+
 def probe(server_root, source_root, output):
     import carr_library
     installed = Path(carr_library.__file__).resolve().parent
@@ -207,6 +246,7 @@ def probe(server_root, source_root, output):
                 require(after == manifest_before, "External interchange altered retained library files.")
                 report["checks"].extend(["retained originals unchanged", "saved citations unchanged",
                                          "private notes excluded", "workspace and collection scope"])
+                literal_metadata_roundtrip(Path(work) / "literal-library", output, report)
                 report["status"] = "PASS"
         except Exception as error:
             report["status"] = "FAIL"

@@ -15,7 +15,7 @@ import sqlite3
 import unicodedata
 
 from .membership import Catalog, _identity, _metadata
-from .bibliographic_metadata import encode_metadata
+from .bibliographic_metadata import encode_metadata, encode_bibtex_metadata
 from .read_views import EditionView, _snapshot, browse_editions
 from ..research.evidence_export import _bibtex_text, _encoded
 from ..research._vendor_rispy.writer import RisWriter, dumps as ris_dumps
@@ -162,9 +162,9 @@ def _bibtex(row, source_id):
         # nor commas in a stored name imply additional people or name parts.
         authors = ' and '.join('{' + _bibtex_text(name) + '}' for name in row.authors)
         lines.append(f'  author = {{{authors}}},')
-    note = encode_metadata(row.edition, row.volume)
+    note = encode_bibtex_metadata(row.edition, row.volume)
     if note is not None:
-        lines.append(f'  note = {{{_bibtex_text(note)}}},')
+        lines.append(f'  note = {{{note}}},')
     lines.append('}')
     return '\n'.join(lines) + '\n'
 
