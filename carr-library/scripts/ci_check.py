@@ -302,12 +302,27 @@ else:
     onnxruntime.disable_telemetry_events()
 
 import pytest
+from collections import Counter
 
 class RejectExpectedFailures:
     seen = False
 
+    def __init__(self):
+        self.selected = Counter()
+        self.completed = Counter()
+
+    def pytest_collection_finish(self, session):
+        self.selected = Counter(item.nodeid for item in session.items)
+
     def pytest_runtest_logreport(self, report):
-        if hasattr(report, 'wasxfail'):
+        # Subtest reports are not independent lifecycle phases.
+        if report.passed and type(report) is pytest.TestReport:
+            self.completed[(report.nodeid, report.when)] += 1
+        if hasattr(report, 'wasxfail') or report.failed or report.skipped:
+            self.seen = True
+
+    def pytest_collectreport(self, report):
+        if report.failed or report.skipped:
             self.seen = True
 
     def pytest_deselected(self, items):
@@ -316,8 +331,13 @@ class RejectExpectedFailures:
 
 policy = RejectExpectedFailures()
 status = pytest.main(sys.argv[1:], plugins=[policy])
+expected = Counter((nodeid, phase) for nodeid in policy.selected.elements()
+                   for phase in ('setup', 'call', 'teardown'))
+if status == pytest.ExitCode.OK and (not expected or expected != policy.completed):
+    print('FAIL: missing required test execution', flush=True)
+    status = pytest.ExitCode.TESTS_FAILED
 if policy.seen:
-    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)
+    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection', flush=True)
     if status == pytest.ExitCode.OK:
         status = pytest.ExitCode.TESTS_FAILED
 raise SystemExit(status)
