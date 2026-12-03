@@ -213,7 +213,10 @@ def run(args):
     native.PostMessageW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
     native.PostMessageW.restype = wintypes.BOOL
     input_checks = []
-    old_locations = {key: os.environ.get(key) for key in ("APPDATA", "LOCALAPPDATA")}
+    # platformdirs 4.10 queries the native shell by default; its explicit
+    # overrides isolate product preferences as well as environment-based caches.
+    old_locations = {key: os.environ.get(key) for key in (
+        "APPDATA", "LOCALAPPDATA", "WIN_PD_OVERRIDE_APPDATA", "WIN_PD_OVERRIDE_LOCAL_APPDATA")}
     for key in old_locations:
         location = private / key.lower()
         location.mkdir()
