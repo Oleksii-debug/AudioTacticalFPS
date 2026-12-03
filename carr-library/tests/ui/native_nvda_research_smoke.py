@@ -23,6 +23,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import threading
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 import traceback
@@ -282,6 +283,52 @@ def main():
 
         def fail(reason):
             failures.append(reason)
+            waiting = state.pop("studio_wait", None)
+            if waiting is not None:
+                # Read-only failure evidence: no widget action, source text or frame locals.
+                try:
+                    studio, reload_voices = waiting
+                    native_api.GetFocus.argtypes = []
+                    native_api.GetFocus.restype = ctypes.c_void_p
+                    focus_handle = int(native_api.GetFocus() or 0)
+                    front_handle = int(foreground() or 0)
+                    wx_focus = wx.Window.FindFocus()
+                    observation = {
+                        "app_pid": os.getpid(), "dialog_hwnd": int(studio.GetHandle()),
+                        "dialog_enabled": bool(studio.IsEnabled()),
+                        "dialog_intrinsic_enabled": bool(studio.IsThisEnabled()),
+                        "reload_hwnd": int(reload_voices.GetHandle()),
+                        "reload_enabled": bool(reload_voices.IsEnabled()),
+                        "reload_intrinsic_enabled": bool(reload_voices.IsThisEnabled()),
+                        "foreground_hwnd": front_handle,
+                        "foreground_pid": io_observer["owner_pid"](native_api, front_handle),
+                        "native_focus_hwnd": focus_handle,
+                        "native_focus_pid": io_observer["owner_pid"](native_api, focus_handle),
+                        "wx_focus_hwnd": int(wx_focus.GetHandle()) if wx_focus is not None else 0,
+                        "worker_stacks": [],
+                    }
+                    package_root = Path(studio_module.__file__).resolve().parents[1]
+                    frames = sys._current_frames()
+                    workers = [thread for thread in threading.enumerate()
+                               if thread.name.startswith("audio-studio")]
+                    observation["worker_thread_count"] = len(workers)
+                    for thread in workers[:16]:
+                        locations = []
+                        current = frames.get(thread.ident)
+                        while current is not None and len(locations) < 24:
+                            filename = Path(current.f_code.co_filename)
+                            module = (filename.relative_to(package_root).as_posix()
+                                      if filename.is_relative_to(package_root) else filename.name)
+                            locations.append({"module": module, "function": current.f_code.co_name,
+                                              "line": current.f_lineno})
+                            current = current.f_back
+                        observation["worker_stacks"].append({
+                            "thread_name": thread.name[:80], "thread_id": thread.ident,
+                            "locations": locations, "truncated": current is not None,
+                        })
+                    report["studio_wait_diagnostics"] = observation
+                except Exception as error:
+                    report["studio_wait_diagnostics"] = {"capture_error": type(error).__name__}
             _stop_native_probe(wx, gui, timers)
 
         class ProbeApp(wx.App):
@@ -595,9 +642,11 @@ def main():
                 differences = named(studio, studio_caption("Reading-copy changes; original source remains unchanged"))
                 status = named(studio, studio_caption("Audio Studio status and render progress"))
                 reload_voices = named(studio, studio_caption("Reload local voices"))
+                state["studio_wait"] = (studio, reload_voices)
                 yield from wait(lambda: reload_voices.IsEnabled()
                                 and foreground() == studio.GetHandle(),
                                 "Studio local voice discovery is idle", 20)
+                state.pop("studio_wait", None)
                 press(wx.WXK_F6)
                 yield from wait(lambda: book.GetSelection() == 2, "F6 selects the Production page")
                 yield from studio_tab_to(studio, plan, "production plan")

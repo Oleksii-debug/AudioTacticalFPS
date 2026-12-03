@@ -1,5 +1,5 @@
 name: Resonance current installed native accessibility
-run-name: Native accessibility / 4baf6f7 / ${{ github.sha }}
+run-name: Native accessibility / 52d8e37 / ${{ github.sha }}
 on:
   push:
     branches: [resonance/native-accessibility-20261203-764ac38]
@@ -47,7 +47,7 @@ jobs:
       - name: Check out the unchanged application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4baf6f77044a8d543aa19d3d614dc580b2733e49
+          ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
           path: application
           persist-credentials: false
       - name: Set up native x64 CPython
@@ -58,7 +58,7 @@ jobs:
       - name: Verify the exact application and parse qualification PowerShell
         run: |
           $source = (git --no-replace-objects rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $source -ne '4baf6f77044a8d543aa19d3d614dc580b2733e49') { throw 'Application source mismatch.' }
+          if ($LASTEXITCODE -ne 0 -or $source -ne '52d8e377992ac68c86cf598cdc3f69d15e66c726') { throw 'Application source mismatch.' }
           $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
           $script = Join-Path $qualification 'scripts/qualify_native_accessibility.ps1'
           $tokens = $null
@@ -158,9 +158,9 @@ jobs:
           application = pathlib.Path.cwd().resolve(strict=True)
           bindings = (
               (application, 'tests/ui/native_nvda_research_smoke.py',
-               '649ca044e57965024721318da300786da3506e0f'),
-              (qualification, 'tests/ui/native_nvda_research_smoke.py',
                '6ff36f7772d4b38ef5239602bfcde8496776c9eb'),
+              (qualification, 'tests/ui/native_nvda_research_smoke.py',
+               'f51b0afdb7dab4a2e406b6a5c0da9b400868492b'),
               (qualification, 'tests/ui/test_native_nvda_text_reading.py',
                '752a94b0c2dbec3bcc93347e7dab6bdd6221bd96'),
           )
@@ -197,14 +197,14 @@ jobs:
           $checkModalSources = @'
           import hashlib, json, pathlib, subprocess, sys
           root = pathlib.Path.cwd().resolve(strict=True)
-          assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == '4baf6f77044a8d543aa19d3d614dc580b2733e49'
-          assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '7581182d88e8318c7b8e4c81443e53fe69991da7'
+          assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == '52d8e377992ac68c86cf598cdc3f69d15e66c726'
+          assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
           subprocess.run(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--'], check=True, timeout=10)
           expected = {
               'src/carr_library/ui/job_control_state.py': '3fb70317bfde8bbf64145f4a235459a13e1e1fad',
               'tests/ui/test_res13_job_control_state.py': '1661e6a3fceed90d44d3645bc0f330a9024a78c6',
-              'src/carr_library/ui/desktop_app.py': 'bbf9d76e489d4223727d9ebb87eae1bc2b6937f9',
-              'scripts/ci_check.py': '1dbe916f0a915bc60e405c68296e4f17c41d027b',
+              'src/carr_library/ui/desktop_app.py': 'fbd9ad6fd89619c39674e27bbe05fb7d4e350647',
+              'scripts/ci_check.py': '5dc6c08d9903be0b5523982cd8291008e7acea3a',
           }
           rows = {}
           for relative, wanted in expected.items():
@@ -215,7 +215,7 @@ jobs:
           sys.path.insert(0, str(root / 'src'))
           import carr_library
           assert pathlib.Path(carr_library.__file__).resolve(strict=True) == root / 'src/carr_library/__init__.py'
-          report = dict(status='PASS', source_commit='4baf6f77044a8d543aa19d3d614dc580b2733e49', source_tree='7581182d88e8318c7b8e4c81443e53fe69991da7',
+          report = dict(status='PASS', source_commit='52d8e377992ac68c86cf598cdc3f69d15e66c726', source_tree='c9abece6d9dd8a49a3280aff2ab9ad623427b492',
                         python=sys.executable, package_origin=carr_library.__file__, files=rows,
                         scope='source contracts; actual native verification remains separately required')
           target = root / 'ci-results' / ('native-modal-source-' + sys.argv[1] + '.json')
@@ -312,7 +312,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-native-accessibility-4baf6f7-${{ github.run_id }}-${{ github.run_attempt }}
+          name: resonance-native-accessibility-52d8e37-${{ github.run_id }}-${{ github.run_attempt }}
           path: application/carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7

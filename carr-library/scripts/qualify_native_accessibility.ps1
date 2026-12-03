@@ -1,7 +1,7 @@
-# This file is qualification tooling. The application checkout remains exact 4baf6f7.
+# This file is qualification tooling. The application checkout remains exact 52d8e37.
 $ErrorActionPreference = 'Stop'
 $source = (git --no-replace-objects rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or $source -ne '4baf6f77044a8d543aa19d3d614dc580b2733e49') { throw 'Use the exact 4baf6f7 application checkout.' }
+if ($LASTEXITCODE -ne 0 -or $source -ne '52d8e377992ac68c86cf598cdc3f69d15e66c726') { throw 'Use the exact 52d8e37 application checkout.' }
 $applicationCheckout = (Get-Location).Path
 $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
 $qualificationCommit = (git --no-replace-objects -C $qualification rev-parse HEAD).Trim()
@@ -29,9 +29,9 @@ commit = sys.argv[2]
 target = pathlib.Path(sys.argv[3]).resolve()
 assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode
 assert sys.version_info[:2] == (3, 11)
-assert commit == '4baf6f77044a8d543aa19d3d614dc580b2733e49'
+assert commit == '52d8e377992ac68c86cf598cdc3f69d15e66c726'
 assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == commit
-assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '7581182d88e8318c7b8e4c81443e53fe69991da7'
+assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
 manifest_bytes = (bundle / 'bundle-manifest.json').read_bytes()
 manifest = json.loads(manifest_bytes)
 assert manifest['source_commit'] == commit
@@ -43,7 +43,7 @@ verifier = project / 'packaging/source_wheel.py'
 proof = runpy.run_path(str(verifier))['verify_application_wheel'](wheel, project.parent, commit)
 assert proof['source_commit'] == commit
 assert proof['wheel_sha256'] == manifest['files'][wheels[0]]
-assert proof['source_tree'] == manifest['source_tree'] == '7581182d88e8318c7b8e4c81443e53fe69991da7'
+assert proof['source_tree'] == manifest['source_tree'] == 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
 proof.update(status='PASS', wheel_relative=wheels[0],
              manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
              verifier_sha256=hashlib.sha256(verifier.read_bytes()).hexdigest())
@@ -65,9 +65,9 @@ assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecod
 assert pathlib.Path(sys.prefix).resolve(strict=True) == (bundle / '.venv').resolve(strict=True)
 assert pathlib.Path(sys.executable).resolve(strict=True) == (bundle / '.venv/Scripts/python.exe').resolve(strict=True)
 assert (bundle / '.venv/.installation-complete').is_file()
-assert commit == '4baf6f77044a8d543aa19d3d614dc580b2733e49'
+assert commit == '52d8e377992ac68c86cf598cdc3f69d15e66c726'
 assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == commit
-assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '7581182d88e8318c7b8e4c81443e53fe69991da7'
+assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
 import carr_library, bootstrap
 site = (bundle / '.venv/Lib/site-packages').resolve(strict=True)
 origins = {name: pathlib.Path(module.__file__).resolve(strict=True).parent
@@ -77,7 +77,7 @@ assert str(project / 'src') not in sys.path and str(project) not in sys.path
 checker = runpy.run_path(str(project / 'scripts/ci_check.py'))
 identity = {}
 exec(checker['INSTALLED_IDENTITY'], identity)
-assert identity['verify_packaged_python'](project, origins) == 457
+assert identity['verify_packaged_python'](project, origins) == 474
 manifest_bytes = (bundle / 'bundle-manifest.json').read_bytes()
 manifest = json.loads(manifest_bytes)
 assert manifest['source_commit'] == commit
@@ -91,13 +91,13 @@ assert proof['wheel_relative'] == wheels[0]
 assert proof['manifest_sha256'] == hashlib.sha256(manifest_bytes).hexdigest()
 assert proof['verifier_sha256'] == hashlib.sha256((project / 'packaging/source_wheel.py').read_bytes()).hexdigest()
 assert proof['wheel_sha256'] == hashlib.sha256(wheel.read_bytes()).hexdigest() == manifest['files'][wheels[0]]
-assert proof['source_tree'] == manifest['source_tree'] == '7581182d88e8318c7b8e4c81443e53fe69991da7'
+assert proof['source_tree'] == manifest['source_tree'] == 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
 distribution = importlib.metadata.distribution('universal-research-library')
 assert pathlib.Path(distribution.locate_file('')).resolve(strict=True) == site
 count = 0
 with zipfile.ZipFile(wheel) as archive:
     members = [info for info in archive.infolist() if not info.is_dir()]
-    assert len(members) == len({info.filename for info in members})
+    assert len(members) == len({info.filename for info in members}) == 563
     for info in members:
         if info.filename.endswith('.dist-info/RECORD'):
             continue
@@ -105,11 +105,11 @@ with zipfile.ZipFile(wheel) as archive:
         assert installed.is_relative_to(site)
         assert installed.read_bytes() == archive.read(info.filename), info.filename
         count += 1
-assert count == 544
+assert count == 562
 result = dict(status='PASS', source_commit=commit, source_tree=proof['source_tree'],
               wheel_sha256=proof['wheel_sha256'], manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
               source_wheel_proof_sha256=hashlib.sha256(proof_bytes).hexdigest(),
-              installed_python_files=457, installed_wheel_members=count,
+              installed_python_files=474, installed_wheel_members=count, archive_wheel_members=len(members),
               python=sys.executable, prefix=sys.prefix, isolated=True,
               package_origins={name: str(path) for name, path in origins.items()},
               profile='Existing sealed core native accessibility qualification; not full55 or installer lifecycle acceptance.')
@@ -187,7 +187,7 @@ if (subprocess.check_output(['git', '--no-replace-objects', '-C', str(qualificat
                              'rev-parse', 'HEAD'], text=True, timeout=10).strip() != qualification_commit
         or subprocess.check_output(['git', '--no-replace-objects', '-C', str(project),
                                     'rev-parse', 'HEAD'], text=True, timeout=10).strip() != commit
-        or commit != '4baf6f77044a8d543aa19d3d614dc580b2733e49'):
+        or commit != '52d8e377992ac68c86cf598cdc3f69d15e66c726'):
     raise ValueError('Native qualification checkout identities changed.')
 modes = {'native_res11_academic_edition_smoke.py': 'academic_edition',
          'native_nvda_research_smoke.py': 'nvda_research'}
@@ -210,7 +210,7 @@ input_specs = [
 if mode == 'nvda_research':
     input_specs += [
         ('tests/ui/native_nvda_research_smoke.py',
-         '6ff36f7772d4b38ef5239602bfcde8496776c9eb', '649ca044e57965024721318da300786da3506e0f'),
+         'f51b0afdb7dab4a2e406b6a5c0da9b400868492b', '6ff36f7772d4b38ef5239602bfcde8496776c9eb'),
         ('tests/ui/nvda_capture_plugin.py',
          '81461ceb09294396ce7ccbc39954719a38c2ab31', '81461ceb09294396ce7ccbc39954719a38c2ab31'),
         ('scripts/windows_installed_nvda_smoke.py',
@@ -317,7 +317,7 @@ print('PASS: exact installed research bytes remained unchanged before and after 
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   if ((Get-FileHash -LiteralPath $sourceProofAfter -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sourceProofHash) { throw 'Exact committed source-wheel verification changed during native observation.' }
   if ((Get-FileHash -LiteralPath $sourceProof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sourceProofHash) { throw 'The source-wheel proof changed during native observation.' }
-  @{ status='PASS'; source_commit=$source; profile='existing sealed core'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; desktop='PASS'; installed_transcription_uia_msaa_tab='PASS'; installed_nvda_landing='PASS'; installed_nvda_research_studio_en_uk='PASS'; source_voice_corpus_uia_msaa_tab='PASS'; installed_python_files=457; installed_wheel_members=544; actual_model_inference='NOT_RUN'; human_listening='NOT_RUN'; physical_keyboard='NOT_RUN'; full55_bundle='NOT_RUN'; installer_lifecycle='NOT_RUN'; public_distribution='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-accessibility-qualification.json
+  @{ status='PASS'; source_commit=$source; profile='existing sealed core'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; desktop='PASS'; installed_transcription_uia_msaa_tab='PASS'; installed_nvda_landing='PASS'; installed_nvda_research_studio_en_uk='PASS'; source_voice_corpus_uia_msaa_tab='PASS'; installed_python_files=474; installed_wheel_members=562; archive_wheel_members=563; actual_model_inference='NOT_RUN'; human_listening='NOT_RUN'; physical_keyboard='NOT_RUN'; full55_bundle='NOT_RUN'; installer_lifecycle='NOT_RUN'; public_distribution='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-accessibility-qualification.json
 } finally {
   foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
   foreach ($profile in $profilesBefore) {
