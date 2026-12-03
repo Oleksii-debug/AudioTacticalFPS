@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "kind": "actual_nvda_baseline_failure_applicability",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_commit": "53a68504be0acc1474ecbf9995435963ab456497",
+  "current_commit": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+  "conclusion": "The observed copyright-as-ComboBox-name failure is bound to the pre-fix 53 source. Current f3 already contains the minimal preceding-caption correction. No further production change follows from this historical failure; current native qualification remains pending.",
+  "source_versions": {
+    "carr-library/src/carr_library/ui/workspace_shell.py": {
+      "53a68504be0acc1474ecbf9995435963ab456497": {
+        "git_blob": "454e1986500ad9e886a22111f46613a55169e3fa",
+        "bytes": 15022,
+        "sha256": "36c92e95caed1a8c84c2c505040fea2b6bc816511b0f1d80e0c7e4f151bf936f"
+      },
+      "f3db684e293f0568d367c6f5820b4aa93d75ecd5": {
+        "git_blob": "a81111687b9d416eed238d525f72ed645c896500",
+        "bytes": 15401,
+        "sha256": "db100e7691698be77a68da2ce3328911dc48941e88152c7f14ae75839d339283"
+      }
+    },
+    "carr-library/scripts/windows_installed_nvda_smoke.py": {
+      "53a68504be0acc1474ecbf9995435963ab456497": {
+        "git_blob": "b9194239baba22968aaaa1727cb6c6064573af52",
+        "bytes": 27393,
+        "sha256": "d4486003727ea074fab9488331f06946b16289dba870babab1f49f686d6b3bc6"
+      },
+      "f3db684e293f0568d367c6f5820b4aa93d75ecd5": {
+        "git_blob": "b9194239baba22968aaaa1727cb6c6064573af52",
+        "bytes": 27393,
+        "sha256": "d4486003727ea074fab9488331f06946b16289dba870babab1f49f686d6b3bc6"
+      }
+    },
+    "carr-library/tests/ui/probe_workspace_shell.py": {
+      "53a68504be0acc1474ecbf9995435963ab456497": {
+        "git_blob": "5d0d46877b1c4b117d62298f2bc694aa7c064051",
+        "bytes": 16060,
+        "sha256": "d6158be262fe940553a34dc331cec7e1eef6705453a26ee6f9cf3d17e54283eb"
+      },
+      "f3db684e293f0568d367c6f5820b4aa93d75ecd5": {
+        "git_blob": "36cc8174d24dbaec2768a2ab15fd55f2e76bd9bb",
+        "bytes": 17681,
+        "sha256": "d147e253b4a04edaa229eaf99140a66dcb24c23fb200c18c6c6564ec8c9123d4"
+      }
+    }
+  },
+  "landing_diff": "diff --git a/carr-library/src/carr_library/ui/workspace_shell.py b/carr-library/src/carr_library/ui/workspace_shell.py\nindex 454e1986..a8111168 100644\n--- a/carr-library/src/carr_library/ui/workspace_shell.py\n+++ b/carr-library/src/carr_library/ui/workspace_shell.py\n@@ -62,9 +62,10 @@ class WorkspaceFrame(wx.Frame):\n         self.citation_credit = wx.StaticText(self.host, label=ATTRIBUTION)\n         self.citation_credit.SetName('Citation processor attribution. ' + ATTRIBUTION.replace('\\n', ' '))\n         self.layout.Add(self.citation_credit, 0, wx.EXPAND)\n+        # Native MSAA names use the preceding static label in sibling order.\n+        self.scope_caption = wx.StaticText(self.host, label='Library and research topic')\n         self.choice = wx.Choice(self.host)\n         self.choice.SetName('Library and research topic')\n-        self.scope_caption = wx.StaticText(self.host, label='Library and research topic')\n         self.layout.Add(self.scope_caption)\n         self.layout.Add(self.choice, 0, wx.EXPAND)\n         self._shell_buttons = []\n@@ -75,7 +76,10 @@ class WorkspaceFrame(wx.Frame):\n             button.SetName(label)\n             self._shell_buttons.append((button, label))\n             self.layout.Add(button)\n-        self.status = wx.TextCtrl(self.host, style=wx.TE_READONLY)\n+        self.status_caption = wx.StaticText(self.host, label='Library operation status')\n+        self.layout.Add(self.status_caption)\n+        # wxMSW excludes single-line read-only fields from native Tab traversal.\n+        self.status = wx.TextCtrl(self.host, style=wx.TE_READONLY | wx.TE_MULTILINE)\n         self.status.SetName('Library operation status')\n         self.layout.Add(self.status, 0, wx.EXPAND)\n         self.Bind(wx.EVT_CLOSE, self.on_close)\n@@ -105,6 +109,7 @@ class WorkspaceFrame(wx.Frame):\n                     self.choice.SetString(index, label)\n             if self.choice.GetSelection() != selected:\n                 self.choice.SetSelection(selected)\n+        self.status_caption.SetLabel(tr('Library operation status'))\n         self.status.SetName(tr('Library operation status'))\n         self.citation_credit.SetName(tr('Citation processor attribution. ') + ATTRIBUTION.replace('\\n', ' '))\n         for button, label in self._shell_buttons:\n",
+  "actual_nvda_excerpt": "IO - speech.speech.speak (08:25:55.943) - MainThread (2536):\nSpeaking [LangChangeCommand ('uk'), '(c) Frank Bennett\\nciteproc-js implements the Citation Style Language\\nhttps://citationstyles.org/', 'комбінований список', 'згорнуто', CancellableSpeech (still valid)]\nIO - inputCore.InputManager.executeGesture (08:25:56.617) - winInputHook (5944):\nInput: kb(desktop):NVDA+tab\nIO - speech.speech.speak (08:25:56.620) - MainThread (2536):\nSpeaking [LangChangeCommand ('uk'), '(c) Frank Bennett\\nciteproc-js implements the Citation Style Language\\nhttps://citationstyles.org/', 'комбінований список', 'у фокусі', 'згорнуто']",
+  "original_report_status": "FAIL",
+  "original_report_source_commit": "53a68504be0acc1474ecbf9995435963ab456497",
+  "verified_artifact_review": {
+    "artifact": 15698614349,
+    "run": 47030633924,
+    "job": 143994333486,
+    "archive_sha256": "69a1fb21ad95b0c162391561967ea5023f7b45ece887bec42d5ffac6d7a2feb7",
+    "bytes": 3511998,
+    "member_hashes": {
+      "full-transfer-nvda-application-process.log": "9f9c87bb431af917e1e909ef310c3cd7a4c466d18e271cbbe78e63ed84185461",
+      "full-transfer-nvda-nvda.log": "cb65abf5cbfa977c6171f52a55348dd31d7b609c0635f47b0df6c17f8b246430",
+      "full-transfer-nvda.json": "2a3fd7124e9164a5801e67f59f074a64fe9b8bec996bebad7ba4e2dd100d1359"
+    },
+    "original_status": "FAIL",
+    "artifact_members_read_and_verified": true
+  },
+  "primary_sources": [
+    {
+      "repository": "nvaccess/nvda",
+      "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+      "path": "source/NVDAObjects/IAccessible/__init__.py",
+      "blob": "49f635710e6be76fa423b441a7c76169ea00cd80",
+      "location": "IAccessible._get_name, lines961-977",
+      "finding": "The combo accessible name is obtained from IAccessibleObject.accName(IAccessibleChildID). The special case suppresses only an editable child name, not the ComboBox name."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+      "path": "src/msw/choice.cpp",
+      "blob": "72616faa81cd61336f1ffa34d08c251c476e4115",
+      "location": "wxChoice::Create and MSWGetStyle",
+      "finding": "wxChoice creates a native COMBOBOX HWND with CBS_DROPDOWNLIST."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+      "path": "src/msw/stattext.cpp",
+      "blob": "21453507a4832aa5e421f37870ae8954cb1f4b7f",
+      "location": "wxStaticText::Create",
+      "finding": "wxStaticText creates a native STATIC HWND and sets its real label."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+      "path": "include/wx/window.h",
+      "blob": "d7283458b1dd06356e629793aae0e362658c9938",
+      "location": "SetName and CreateAccessible/GetOrCreateAccessible",
+      "finding": "SetName stores wx metadata. The default accessible factory returns null, retaining system-provided accessibility when no custom object is installed."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+      "path": "src/msw/window.cpp",
+      "blob": "44530f7f990b2905e59d29276db0338eed0c31e3",
+      "location": "WM_GETOBJECT",
+      "finding": "The wx path returns a custom accessible object only when GetOrCreateAccessible is non-null."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/providing-the-name-property",
+      "finding": "Microsoft documents reverse native sibling lookup using GetWindow/GW_HWNDPREV for a control label, stopping at a STATIC or group/tab boundary; sizer placement alone is not the label association."
+    }
+  ],
+  "existing_current_regressions": {
+    "path": "carr-library/tests/ui/probe_workspace_shell.py",
+    "blob": "36cc8174d24dbaec2768a2ab15fd55f2e76bd9bb",
+    "tests": [
+      "test_landing_labels_precede_controls_across_languages",
+      "test_read_only_status_is_multiline_for_native_tab_navigation"
+    ],
+    "scope": "Existing headless regressions assert immediate native-construction ordering, unchanged focusable order, and exact EN/UK/EN caption changes. They are not MSAA or NVDA acceptance."
+  },
+  "existing_native_gate": {
+    "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+    "blob": "b9194239baba22968aaaa1727cb6c6064573af52",
+    "scope": "Five existing actual Ukrainian focus/speech observations, including initial Choice and native Tab/Shift+Tab to status. The helper is byte-identical to the failed baseline; expected speech, ownership checks and deadlines remain strict.",
+    "current_result": "NOT_RUN in this investigation"
+  },
+  "prior_source_diagnosis_blob": "422a2ee3a1ca7c0d2be32a4478932ea2f8fdd130",
+  "changes_made": [],
+  "new_tests_executed": false,
+  "timeout_changes": false
+}

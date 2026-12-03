@@ -1,0 +1,45 @@
+RUN: required suite: tests/ui/test_audio_native_probe_policy.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /resonance-final-f3-764ac38-r3/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[edit] PASSED [  3%]
+tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[move] PASSED [  7%]
+tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[duration] PASSED [ 11%]
+tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[remove] PASSED [ 15%]
+tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[preview] PASSED [ 19%]
+tests/ui/test_audio_native_probe_policy.py::test_clip_probe_waits_for_modal_and_focus_without_reentrant_yield[cancel] PASSED [ 23%]
+tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[epub-False] PASSED [ 26%]
+tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[daisy-2.02-False] PASSED [ 30%]
+tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[epub-True] PASSED [ 34%]
+tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_dispatch-event was not handled-clip] PASSED [ 38%]
+tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_dispatch-event was not handled-metadata] PASSED [ 42%]
+tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_acceptance-Synthetic native validation-clip] PASSED [ 46%]
+tests/ui/test_audio_native_probe_policy.py::test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbacks[reject_acceptance-Synthetic native validation-metadata] PASSED [ 50%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_accepts_static_caption_instead_of_wx_name PASSED [ 53%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[initialization] PASSED [ 57%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[uia_error] PASSED [ 61%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[msaa_error] PASSED [ 65%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[other_pid] PASSED [ 69%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[other_hwnd] PASSED [ 73%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[other_caption] PASSED [ 76%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[missing_target] PASSED [ 80%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[extra_target] PASSED [ 84%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[disabled_uia] PASSED [ 88%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[disabled_msaa] PASSED [ 92%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[untyped_state] PASSED [ 96%]
+tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[forged_expected_caption] PASSED [100%]
+
+- generated xml file: /tmp/resonance-native-policy-f3-etfxfbhw/carr-ci-kdrk_2px/junit.xml -
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_audio_native_probe_policy.py::test_metadata_probe_waits_for_modal_and_focus_without_reentrant_yield[epub-False]
+0.00s call     tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_accepts_static_caption_instead_of_wx_name
+0.00s call     tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[disabled_uia]
+0.00s call     tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[msaa_error]
+0.00s call     tests/ui/test_audio_native_probe_policy.py::test_native_provider_contract_rejects_diagnostic_or_unbound_observation[uia_error]
+============================== 26 passed in 0.22s ==============================
+PASS: tests/ui/test_audio_native_probe_policy.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+Required suites complete: 1; passed=1; failed=0

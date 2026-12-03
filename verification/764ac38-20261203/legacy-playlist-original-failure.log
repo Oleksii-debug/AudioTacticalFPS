@@ -1,0 +1,85 @@
+RUN: required suite: tests/audio/test_legacy_playlist.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /resonance-legacy-fixture-f3-764ac38-r3/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_legacy_playlist.py::test_review_import_and_current_store_use_exact_originals_without_starting_audio PASSED [  4%]
+tests/audio/test_legacy_playlist.py::test_current_broker_is_used_for_private_staging_not_a_second_policy PASSED [  9%]
+tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[saved-queue] PASSED [ 14%]
+tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[original-pcm] PASSED [ 19%]
+tests/audio/test_legacy_playlist.py::test_cancellation_at_final_publication_keeps_source_and_existing_projects PASSED [ 23%]
+tests/audio/test_legacy_playlist.py::test_postmove_failure_retains_one_exact_project_and_acknowledges_its_identity PASSED [ 28%]
+tests/audio/test_legacy_playlist.py::test_new_project_collision_never_replaces_an_existing_directory PASSED [ 33%]
+tests/audio/test_legacy_playlist.py::test_backups_preserve_raw_queue_and_originals_even_after_current_queue_is_cleared PASSED [ 38%]
+tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm8] PASSED [ 42%]
+tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm24] PASSED [ 47%]
+tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm32] PASSED [ 52%]
+tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device FAILED [ 57%]
+tests/audio/test_legacy_playlist.py::test_actual_original_change_after_copy_with_restored_mtime_is_refused PASSED [ 61%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[document] PASSED [ 66%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[provenance] PASSED [ 71%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[queue] PASSED [ 76%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[pcm] PASSED [ 80%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[extra-member] PASSED [ 85%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[same-byte-replacement] PASSED [ 90%]
+tests/audio/test_legacy_playlist.py::test_empty_imported_queue_keeps_provenance_through_exact_project_snapshot PASSED [ 95%]
+tests/audio/test_legacy_playlist.py::test_last_publication_boundary_has_no_external_callback_after_any_staged_pin PASSED [100%]
+
+=================================== FAILURES ===================================
+__ test_archived_queue_import_never_needs_old_absolute_root_or_source_device ___
+
+tmp_path = PosixPath('/tmp/carr-ci-38g7shwn/pytest/test_archived_queue_import_nev0')
+
+    def test_archived_queue_import_never_needs_old_absolute_root_or_source_device(tmp_path):
+        app, source, original, old = _fixture(tmp_path)
+        archive = tmp_path / 'canonical backup'
+        create_backup(app, archive)
+        metadata = json.loads((archive / 'manifest.json').read_bytes())
+        entries = []
+        for name in (NAME, old['items'][0]['filename']):
+            path = archive / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            raw = (source / name).read_bytes()
+            path.write_bytes(raw)
+            entries.append(dict(filename=name, size_bytes=len(raw), sha256=sha256(raw).hexdigest()))
+        metadata.update(version=4, generated_audio_included=False, sidecars=entries)
+        raw = _encode(metadata)
+        (archive / 'manifest.json').write_bytes(raw)
+        pin = sha256(raw).hexdigest()
+>       restored = restore_backup(archive, tmp_path / 'restored legacy', pin)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_legacy_playlist.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/library_backup.py:1738: in restore_backup
+    manifest = _read_manifest(source, expected_manifest_sha256,
+src/carr_library/library_backup.py:1445: in _read_manifest
+    _validate_historical_manifest(manifest)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+manifest = {'assets': [], 'database': {'filename': 'library.sqlite', 'sha256': '4419db689d07bd328ef8dc4a25d0868c9a33ceebbe152e8d7aed0d1ea43533b8', 'size_bytes': 262144}, 'generated_audio_included': False, 'kind': 'carr-library', ...}
+
+    def validate_manifest(manifest, *, max_files=MAX_STATE_FILES, max_bytes=MAX_TYPED_ARCHIVE_BYTES):
+        layout = manifest_layout(manifest)
+        if (layout is None or manifest['kind'] != 'carr-library'
+                or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)
+                or type(manifest['generated_audio_included']) is not bool):
+>           raise ValueError('Unsupported historical state manifest.')
+E           ValueError: Unsupported historical state manifest.
+
+src/carr_library/backup_historical.py:86: ValueError
+------------- generated xml file: /tmp/carr-ci-38g7shwn/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.40s call     tests/audio/test_legacy_playlist.py::test_backups_preserve_raw_queue_and_originals_even_after_current_queue_is_cleared
+0.20s call     tests/audio/test_legacy_playlist.py::test_review_import_and_current_store_use_exact_originals_without_starting_audio
+0.14s call     tests/audio/test_legacy_playlist.py::test_new_project_collision_never_replaces_an_existing_directory
+0.14s call     tests/audio/test_legacy_playlist.py::test_current_broker_is_used_for_private_staging_not_a_second_policy
+0.13s call     tests/audio/test_legacy_playlist.py::test_postmove_failure_retains_one_exact_project_and_acknowledges_its_identity
+=========================== short test summary info ============================
+FAILED tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device - ValueError: Unsupported historical state manifest.
+========================= 1 failed, 20 passed in 3.08s =========================
+FAIL: tests/audio/test_legacy_playlist.py: junit_passed=20, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=3.42
+Required suites complete: 1; passed=0; failed=1

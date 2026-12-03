@@ -1,0 +1,69 @@
+{
+  "path": "/workspace/scratch/764ac38e8fce/final-evidence/legacy-playlist-f3-20261203.zip",
+  "bytes": 63672,
+  "sha256": "a19a8c79b38e0fca3da7964539024a5a3e6e84a6f3683f5a1219073fd92c9e65",
+  "members": 9,
+  "receipt": {
+    "schema": "resonance-legacy-playlist-fixture-qualification-v1",
+    "base_commit": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+    "baseline_blob": "482510e974f83995c0b207a6c131591358896a5c",
+    "candidate_blob": "c17b8045bdce9c900609d1b6881565c5e02a000d",
+    "transformation_proof_blob": "1e3369ce34bc9d5606057e679fc8f1ed1f594123",
+    "baseline": {
+      "head": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+      "phase": "unchanged-baseline",
+      "suite": "tests/audio/test_legacy_playlist.py",
+      "command": [
+        "/workspace/scratch/060ec3625a11/venv/bin/python",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/ci_check.py",
+        "tests/audio/test_legacy_playlist.py"
+      ],
+      "returncode": 1,
+      "elapsed_seconds": 3.49,
+      "source_unchanged": true,
+      "tracked_inputs": 537,
+      "expected_observed_failure": true,
+      "log_sha256": "bdeeb05b29dcba0810458e0d6fb028dc7c52e1ec95173500c5811b6c475baf73"
+    },
+    "after": {
+      "head": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+      "phase": "one-test-fixture-correction",
+      "candidate_blob": "c17b8045bdce9c900609d1b6881565c5e02a000d",
+      "changed_paths": [
+        "tests/audio/test_legacy_playlist.py"
+      ],
+      "suite": "tests/audio/test_legacy_playlist.py",
+      "command": [
+        "/workspace/scratch/060ec3625a11/venv/bin/python",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/ci_check.py",
+        "tests/audio/test_legacy_playlist.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 3.745,
+      "strict_full_module_pass": true,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "source_unchanged_during_run": true,
+      "tracked_inputs": 537,
+      "production_and_helpers_unchanged_from_baseline": true,
+      "log_sha256": "88671492aa18c427b910575222ae6c274947571aec8dc445ddd3bbb15b0ba618"
+    },
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "platform": "Linux",
+    "execution": "existing strict scripts/ci_check.py, full21-case module, offline policy and owned process cleanup unchanged",
+    "production_changed": false,
+    "windows_result": "NOT_RUN for this candidate; original374 failure retained separately",
+    "junit_retention": "The unchanged checker parsed and deleted its temporary JUnit reports; complete raw logs and exact strict counts are retained."
+  },
+  "remote_blob": "62b015c27e632cd8d07a95d03299dda57084adfc",
+  "remote_acknowledged_exact_git_object": true,
+  "binary_readback": "NOT_AVAILABLE; GitHub Fetch rejected binary content as non-UTF8. Local complete ZIP re-read, per-member comparison, SHA256 and Git object SHA were verified."
+}

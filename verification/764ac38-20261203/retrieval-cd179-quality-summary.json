@@ -1,0 +1,235 @@
+{
+  "source_commit": "cd17990dba256cd2e2b15e6b8849153cef34ad46",
+  "source_tree": "4e861351af74d5d26a778a0afaf708d4fea0bc73",
+  "wheel_sha256": "5d19b2d164b09c9f8a874ea97f22e165d8d7865f237eaaec10ffd6e71c1dca8f",
+  "execution": "PASS",
+  "quality_qualification": "NOT_DECIDED",
+  "gold_independence": "NOT_ESTABLISHED_BY_HARNESS",
+  "native_egress": "NOT_MEASURED",
+  "paired_axis_rank_identity": "MATCH",
+  "elapsed_seconds": 27.347774966001452,
+  "cases": {
+    "gold": {
+      "documents": 24,
+      "queries": 24,
+      "semantic_metrics": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "ndcg": 1.0,
+        "negative_false_positive_rate": 0.6666666666666666
+      },
+      "relevant_at_5": 54,
+      "gold_relevant": 54,
+      "negative_with_results": 4,
+      "negative_queries": 6,
+      "source_evidence": {
+        "thematic": {
+          "status": "NOT_EXERCISED",
+          "verified_hits": 0,
+          "cases_with_hits": 0
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 144,
+          "cases_with_hits": 22
+        }
+      },
+      "same_nontiming_rankings_metrics_as_historical_f19": true,
+      "by_language": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 1,
+          "p50_ms": 29.146909500923357,
+          "p95_ms": 35.79025200087926
+        },
+        "sk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 1,
+          "p50_ms": 28.35107250029978,
+          "p95_ms": 33.62401900085388
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 33.2120910006779,
+          "p95_ms": 344.35966800083406
+        }
+      },
+      "harness_sha256": "308fecc8bf2a37713cc104de5643a88a3c5dc1055cdfbce807addbea800b5c51",
+      "module_sha256": {
+        "carr_library.application": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+        "carr_library.search.thematic": "f5a22e056a29c273677a31653f75ecd8b651a91d9de844ca4656b3a2bbe07df3",
+        "carr_library.semantic": "3781b2ae99a822c527e462f3defb69eb8c8b18bb6cd359267e9ea4f5e973471a",
+        "carr_library.semantic_cache": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+        "carr_library.search.semantic_windows": "dd3bf7fc736d3fc4ce044cfc6c46c38e267a89823cbe75c76cb74c0cacb5843f",
+        "carr_library.search.semantic_prominence": "442d3df093c49ae25178f56d268fe5d83e1b5735052120615a9921cb29413eea"
+      }
+    },
+    "holdout-topic": {
+      "documents": 27,
+      "queries": 27,
+      "semantic_metrics": {
+        "positive_queries": 18,
+        "negative_queries": 9,
+        "recall": 0.9814814814814815,
+        "mrr": 0.9722222222222222,
+        "precision": 0.5888888888888889,
+        "ndcg": 0.9603362827503005,
+        "negative_false_positive_rate": 0.3333333333333333
+      },
+      "relevant_at_5": 53,
+      "gold_relevant": 54,
+      "negative_with_results": 3,
+      "negative_queries": 9,
+      "source_evidence": {
+        "thematic": {
+          "status": "NOT_EXERCISED",
+          "verified_hits": 0,
+          "cases_with_hits": 0
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 173,
+          "cases_with_hits": 21
+        }
+      },
+      "same_nontiming_rankings_metrics_as_historical_f19": true,
+      "by_language": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 3,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 0.9789155698373087,
+          "negative_false_positive_rate": 0.3333333333333333,
+          "p50_ms": 32.438021000416484,
+          "p95_ms": 53.75659600031213
+        },
+        "sk": {
+          "positive_queries": 6,
+          "negative_queries": 3,
+          "recall": 0.9444444444444444,
+          "mrr": 1.0,
+          "precision": 0.5666666666666667,
+          "ndcg": 0.9554714367462985,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 34.17636400263291,
+          "p95_ms": 41.177021001203684
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 3,
+          "recall": 1.0,
+          "mrr": 0.9166666666666666,
+          "precision": 0.6,
+          "ndcg": 0.9466218416672942,
+          "negative_false_positive_rate": 0.6666666666666666,
+          "p50_ms": 29.333763999602525,
+          "p95_ms": 515.5205760020181
+        }
+      },
+      "harness_sha256": "308fecc8bf2a37713cc104de5643a88a3c5dc1055cdfbce807addbea800b5c51",
+      "module_sha256": {
+        "carr_library.application": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+        "carr_library.search.thematic": "f5a22e056a29c273677a31653f75ecd8b651a91d9de844ca4656b3a2bbe07df3",
+        "carr_library.semantic": "3781b2ae99a822c527e462f3defb69eb8c8b18bb6cd359267e9ea4f5e973471a",
+        "carr_library.semantic_cache": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+        "carr_library.search.semantic_windows": "dd3bf7fc736d3fc4ce044cfc6c46c38e267a89823cbe75c76cb74c0cacb5843f",
+        "carr_library.search.semantic_prominence": "442d3df093c49ae25178f56d268fe5d83e1b5735052120615a9921cb29413eea"
+      }
+    },
+    "holdout-answer": {
+      "documents": 27,
+      "queries": 27,
+      "semantic_metrics": {
+        "positive_queries": 9,
+        "negative_queries": 18,
+        "recall": 0.9444444444444444,
+        "mrr": 0.8333333333333334,
+        "precision": 0.3777777777777778,
+        "ndcg": 0.8459052436406065,
+        "negative_false_positive_rate": 0.6666666666666666
+      },
+      "relevant_at_5": 17,
+      "gold_relevant": 18,
+      "negative_with_results": 12,
+      "negative_queries": 18,
+      "source_evidence": {
+        "thematic": {
+          "status": "NOT_EXERCISED",
+          "verified_hits": 0,
+          "cases_with_hits": 0
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 173,
+          "cases_with_hits": 21
+        }
+      },
+      "same_nontiming_rankings_metrics_as_historical_f19": true,
+      "by_language": {
+        "en": {
+          "positive_queries": 3,
+          "negative_queries": 6,
+          "recall": 1.0,
+          "mrr": 0.6666666666666666,
+          "precision": 0.4,
+          "ndcg": 0.7956176024115139,
+          "negative_false_positive_rate": 0.6666666666666666,
+          "p50_ms": 31.970515003195032,
+          "p95_ms": 39.85524200106738
+        },
+        "sk": {
+          "positive_queries": 3,
+          "negative_queries": 6,
+          "recall": 0.8333333333333334,
+          "mrr": 0.8333333333333334,
+          "precision": 0.33333333333333337,
+          "ndcg": 0.7420981285103055,
+          "negative_false_positive_rate": 0.5,
+          "p50_ms": 32.23117600282421,
+          "p95_ms": 38.66307700081961
+        },
+        "uk": {
+          "positive_queries": 3,
+          "negative_queries": 6,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0.8333333333333334,
+          "p50_ms": 29.277691999595845,
+          "p95_ms": 431.2504049994459
+        }
+      },
+      "harness_sha256": "308fecc8bf2a37713cc104de5643a88a3c5dc1055cdfbce807addbea800b5c51",
+      "module_sha256": {
+        "carr_library.application": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+        "carr_library.search.thematic": "f5a22e056a29c273677a31653f75ecd8b651a91d9de844ca4656b3a2bbe07df3",
+        "carr_library.semantic": "3781b2ae99a822c527e462f3defb69eb8c8b18bb6cd359267e9ea4f5e973471a",
+        "carr_library.semantic_cache": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+        "carr_library.search.semantic_windows": "dd3bf7fc736d3fc4ce044cfc6c46c38e267a89823cbe75c76cb74c0cacb5843f",
+        "carr_library.search.semantic_prominence": "442d3df093c49ae25178f56d268fe5d83e1b5735052120615a9921cb29413eea"
+      }
+    }
+  }
+}

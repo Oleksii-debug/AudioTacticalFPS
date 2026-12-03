@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "kind": "publication-plan-conflict-and-current-schema-repair",
+  "status": "PASS",
+  "base_source_commit": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+  "base_source_tree": "1ed927f66a93d9b5c4d9407874ec8551d83b45c7",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "old_blob": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551",
+      "new_blob": "adac75e1b50328d903c700ac9de39b6706e6e7f8",
+      "bytes": 109128,
+      "sha256": "2742d91b6f93aa8e9b4b88e28abffc3001572a82ce97a3eb32be7938b06d4e88"
+    },
+    {
+      "path": "carr-library/tests/audio/test_publication.py",
+      "old_blob": "49f87048069e89d612b607db3b37760fe7cb7d4a",
+      "new_blob": "14f75f67bb7f3d98fd287d63184adad15bd581bc",
+      "bytes": 19209,
+      "sha256": "94093037ef4c3cca856d6d09f35f5f568e6454ffbaf8c0350df4b290827fb682"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "old_blob": "10a2209c4081fa18da9b3f9e0b6de623b4a58e0a",
+      "new_blob": "241ecfd76de48ec6d850cdf3a9f4dec74e5e0599",
+      "bytes": 5931,
+      "sha256": "9b2a4a02a52edac807c9f6ffd33b3b5eb177ad6f1f513e50a8c4e4aa20e46445"
+    }
+  ],
+  "patch_sha256": "e4a7a6ab922b2a8f6ae9e9dc932ed4d7561b13111c7113781ad177d419fdd88a",
+  "baseline": {
+    "status": "FAIL",
+    "source_commit": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+    "source_tree": "1ed927f66a93d9b5c4d9407874ec8551d83b45c7",
+    "source_root": "/resonance-publication-f3-764ac38-gnbkx1m2/source",
+    "source_status_before": "",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "interpreter": "/resonance-publication-f3-764ac38-gnbkx1m2/env/bin/python",
+    "required_modules": [
+      "tests/ingest/test_publication_config_compatibility.py",
+      "tests/audio/test_publication.py"
+    ],
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "root_free_bytes": 4982824960,
+    "reports": {
+      "tests/ingest/test_publication_config_compatibility.py": {
+        "passed": 13,
+        "failed": 1,
+        "skipped": 0,
+        "cases": 14,
+        "sha256": "95e5c5fa8bd5fc8571d2375ed2ced6760d346fdd5af9f9c984024f6a462607ca",
+        "failed_cases": [
+          "test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority"
+        ]
+      },
+      "tests/audio/test_publication.py": {
+        "passed": 22,
+        "failed": 1,
+        "skipped": 0,
+        "cases": 23,
+        "sha256": "04e4cf9e920da7656eacbdd5098445283e95d6510d1a2749380af977f31def0f",
+        "failed_cases": [
+          "test_conflicting_complete_plan_binding_is_never_silently_repaired"
+        ]
+      }
+    },
+    "windows": "NOT_RUN",
+    "donor_mutations": false,
+    "network_acquisition": false,
+    "source_bytes_unchanged": true,
+    "source_status_after": "",
+    "source_head_after": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+    "totals": {
+      "passed": 35,
+      "failed": 2,
+      "skipped": 0,
+      "cases": 37
+    },
+    "gate_exit": 1,
+    "elapsed_seconds": 19.38979577200007
+  },
+  "candidate": {
+    "status": "PASS",
+    "source_commit": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+    "source_tree": "1ed927f66a93d9b5c4d9407874ec8551d83b45c7",
+    "source_root": "/resonance-publication-f3-764ac38-gnbkx1m2/source",
+    "source_status_before": "M carr-library/src/carr_library/audio/production.py\n M carr-library/tests/audio/test_publication.py\n M carr-library/tests/ingest/test_publication_config_compatibility.py",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "interpreter": "/resonance-publication-f3-764ac38-gnbkx1m2/env/bin/python",
+    "required_modules": [
+      "tests/ingest/test_publication_config_compatibility.py",
+      "tests/audio/test_publication.py",
+      "tests/audio/test_res03_receipt_provenance.py",
+      "tests/audio/test_res03_completion_receipt.py",
+      "tests/audio/test_res04_completed_output_set.py",
+      "tests/audio/test_res04_strict_completion_stop.py"
+    ],
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "root_free_bytes": 4981903360,
+    "reports": {
+      "tests/ingest/test_publication_config_compatibility.py": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "cases": 14,
+        "sha256": "14669d90035abf30f1c7a5e5003f3d51f7ccb778f5b82ddfdc0398371050231f",
+        "failed_cases": []
+      },
+      "tests/audio/test_publication.py": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "cases": 26,
+        "sha256": "feb8e5df3d57bd930932b9d28cdcb612c5aa2fb33411f4a7921c391104e8a90e",
+        "failed_cases": []
+      },
+      "tests/audio/test_res03_receipt_provenance.py": {
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0,
+        "cases": 130,
+        "sha256": "03760b8c4f67a15ea34bdaf1b48dfc7f30e7d465cdd8b4c31c5efa8b083ae808",
+        "failed_cases": []
+      },
+      "tests/audio/test_res03_completion_receipt.py": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "cases": 21,
+        "sha256": "551f5c67c2d702405d73bfd131ef0eeea52476b5869778adf480e45b681759c5",
+        "failed_cases": []
+      },
+      "tests/audio/test_res04_completed_output_set.py": {
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "cases": 70,
+        "sha256": "2009f1577fd9f72153dbd14bab0459a9170fcf363c132c465d99eefe23255a81",
+        "failed_cases": []
+      },
+      "tests/audio/test_res04_strict_completion_stop.py": {
+        "passed": 104,
+        "failed": 0,
+        "skipped": 0,
+        "cases": 104,
+        "sha256": "2c74bab22e9beeaba3845d4c2a80d873cfa5ab3d29b13d0967a2a7d03f040e52",
+        "failed_cases": []
+      }
+    },
+    "windows": "NOT_RUN",
+    "donor_mutations": false,
+    "network_acquisition": false,
+    "source_bytes_unchanged": true,
+    "source_status_after": "M carr-library/src/carr_library/audio/production.py\n M carr-library/tests/audio/test_publication.py\n M carr-library/tests/ingest/test_publication_config_compatibility.py",
+    "source_head_after": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+    "totals": {
+      "passed": 365,
+      "failed": 0,
+      "skipped": 0,
+      "cases": 365
+    },
+    "gate_exit": 0,
+    "elapsed_seconds": 28.124524851999013
+  },
+  "remote_baseline": {
+    "source_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+    "run_id": 47039454083,
+    "windows_job": 144023812669,
+    "windows_raw_blob": "d81cc4dbc9f810b19e107f6bd4b275cf549b85f3",
+    "linux_job": 144023812764,
+    "linux_raw_blob": "adbf6fd141fc06b3cbeea0bd2a78101aacad0de4"
+  },
+  "scope": [
+    "Preserve the explicitly conflicting same-run typed-plan completion instead of quarantining and silently recreating it.",
+    "Retain default strict verifier None behavior for invalid provenance and all existing artifact checks.",
+    "Cancellation still wins after reading the conflicting receipt.",
+    "Compare newly created backups to the central current schema while preserving complete legacy-seven-field and published-receipt restore assertions."
+  ],
+  "windows": "NOT_RUN",
+  "full_product": "IN_PROGRESS",
+  "new_model_downloads": false,
+  "donor_mutations": false
+}

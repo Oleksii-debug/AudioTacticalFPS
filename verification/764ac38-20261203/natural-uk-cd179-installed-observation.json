@@ -1,0 +1,158 @@
+{
+  "schema": "resonance-installed-natural-uk-independent-review/1",
+  "status": "PASS_PRODUCT_EXECUTION_AND_EXPORTS",
+  "source_commit": "cd17990dba256cd2e2b15e6b8849153cef34ad46",
+  "source_tree": "4e861351af74d5d26a778a0afaf708d4fea0bc73",
+  "wheel_sha256": "5d19b2d164b09c9f8a874ea97f22e165d8d7865f237eaaec10ffd6e71c1dca8f",
+  "installed_python_files": 457,
+  "installed_non_record_members": 544,
+  "installed_before_after_identical": true,
+  "runtime_manifest_sha256": "79ee60765db14cd1f089cf2342419db6d05eb6c62864572a1e03b810af1f1d91",
+  "runtime_files": 4196,
+  "runtime_before_after_identical": true,
+  "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+  "reference_cases_sha256": "102adaaa36f9ec8496777cd20b5434662f5185d14017f9a2f82c949efe810935",
+  "original_natural_artifact_id": 15683647247,
+  "original_natural_artifact_sha256": "1695f6c757f7af854b8886a4db65d8adcf56a90f07aed2970a83e391c8379a9d",
+  "attribution": {
+    "acquisition": {
+      "bytes": 510536923,
+      "file": "fleurs-uk-test.parquet",
+      "sha256": "6b495a04bc8c630f978f6e3ec071bd08d00958ea7bce524eec90a0b5105b1049",
+      "source_url": "https://huggingface.co/datasets/google/fleurs/resolve/fdd74f7cdf01fc7641ab3072b6a38d364b3667f6/uk_ua/test-00000-of-00001.parquet"
+    },
+    "commit_url": "https://huggingface.co/datasets/google/fleurs/commit/fdd74f7cdf01fc7641ab3072b6a38d364b3667f6",
+    "creators": "Google and the FLEURS authors/contributors",
+    "dataset": "Google FLEURS",
+    "dataset_card": "https://huggingface.co/datasets/google/fleurs",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "modification": "audio bytes extracted without alteration; only three rows retained",
+    "paper": "https://arxiv.org/abs/2205.12446",
+    "reference_field": "transcription",
+    "revision": "fdd74f7cdf01fc7641ab3072b6a38d364b3667f6",
+    "selection": "first three physical rows, indices 0, 1, 2",
+    "source_file": "uk_ua/test-00000-of-00001.parquet"
+  },
+  "inference_defaults": {
+    "beam_size": 1,
+    "compute_type": "int8",
+    "condition_on_previous_text": true,
+    "device": "cpu",
+    "include_headers": false,
+    "model": "small",
+    "multilingual": false,
+    "parallel_files": 1,
+    "task": "transcribe",
+    "translation_target": "en",
+    "vad_filter": true
+  },
+  "mode_selections": [
+    "uk",
+    "auto"
+  ],
+  "export_formats": [
+    "txt",
+    "srt",
+    "vtt",
+    "json"
+  ],
+  "actual_published_exports_rehashed": 24,
+  "both_complete_product_archives_reread": true,
+  "final_job_execution_config_status_completion_snapshots_match_archives": true,
+  "mode_results": {
+    "uk": {
+      "exported_files": 12,
+      "rows": 3,
+      "all_detected_uk": true,
+      "elapsed_seconds": 24.10558397600107,
+      "report_sha256": "e13463518238787f28a7aa3b5987670fdcc11111910b9480115b9511bde726f1",
+      "product_archive": {
+        "name": "natural-uk-product.zip",
+        "bytes": 1247151,
+        "sha256": "b69b9243b255bbbfd3d0117ed9ba6f396de291564b96dab0c31c5c8e8bd9f649",
+        "files": 41,
+        "source_bytes": 1572925
+      },
+      "reference_words": 43,
+      "word_errors": 7,
+      "substitutions": 5,
+      "deletions": 2,
+      "insertions": 0,
+      "word_error_rate": 0.16279069767441862
+    },
+    "auto": {
+      "exported_files": 12,
+      "rows": 3,
+      "all_detected_uk": true,
+      "elapsed_seconds": 34.65161079199606,
+      "report_sha256": "d7a0a286a64f9a7f8120905cbacf0252615a0219611ff59e1a8f35d1617fce17",
+      "product_archive": {
+        "name": "natural-auto-product.zip",
+        "bytes": 1247196,
+        "sha256": "2874ef7553c3098ed5d55854cd81e8d44191540a3a3dcf3f6fcb240b6bd3704c",
+        "files": 41,
+        "source_bytes": 1572944
+      },
+      "reference_words": 43,
+      "word_errors": 7,
+      "substitutions": 5,
+      "deletions": 2,
+      "insertions": 0,
+      "word_error_rate": 0.16279069767441862
+    }
+  },
+  "same_recognized_text_both_modes": true,
+  "kernel_network_deny_both_modes": true,
+  "owned_process_cleanup_complete": true,
+  "elapsed_seconds": 66.9846475680024,
+  "completed_utc": "2026-12-03T09:13:38.441577+00:00",
+  "telemetry": {
+    "resource_snapshots": 129,
+    "owner_process_observed": true,
+    "native_descendant_limits_cpu_rss": "UNOBSERVED: host task/children files absent; no native PID admitted by original observer",
+    "native_stdout_spool": "UNOBSERVED",
+    "job_file_diagnostics": "ALL_CREATED_RECORDS_RETAINED_AND_INDEPENDENTLY_VERIFIED",
+    "worker_logs_not_created": {
+      "uk": [
+        "logs/progress.log",
+        "logs/failed.log"
+      ],
+      "auto": [
+        "logs/progress.log",
+        "logs/failed.log"
+      ]
+    },
+    "progress": "RETAINED in job status snapshots, mode reports and child stdout",
+    "prior_exit_minus9_cause": "UNKNOWN; no historical worker execution records or retrospective cause inference"
+  },
+  "limitations": {
+    "three_rows_not_full_corpus": true,
+    "historical_windows_direct_probe": "COMPARISON_ONLY_DIFFERENT_EXECUTION_PATH_AND_SETTINGS",
+    "human_listening": "NOT_RUN",
+    "Windows_current": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "acoustic_quality": "NOT_QUALIFIED"
+  },
+  "qualification_sha256": "5cb9b8d6d907b7a7d20f922e87fc4cfe93d0b1e81e1fa7382c798a28c1836745",
+  "source_wrappers": {
+    "owned_diagnostics.py": "6054419e334f67992897ac995779a34c96e116b65a66f1a2a8d19f518abc6363",
+    "run_natural_child.py": "1b00c8f6235544de7c9b7676d3206a3ee51ae8abfada655271a09f6570a150ed",
+    "run_natural_owner.py": "594d2c663233a48a83c11a1776c7878e3fbae2c95d3da257369cb74e69c4060e"
+  },
+  "complete_evidence_packet": {
+    "path": "/workspace/scratch/764ac38e8fce/final-evidence/natural-uk-installed-cd179/natural-uk-installed-cd179-complete-evidence.zip",
+    "bytes": 2533985,
+    "sha256": "4386cc8ab78002cab7f78b169af814626f44e07767cb6190001094c9741caf6f",
+    "files": 41,
+    "library_file_id": "libfile_4baf5bd0734c81919204027941863a90"
+  },
+  "later_observer_fix": {
+    "status": "NON_MODEL_PROBE_ONLY_NOT_USED_IN_THIS_NATURAL_RUN",
+    "library_file_id": "libfile_f08917fa15488191880d853f5fc1a455",
+    "bytes": 11967,
+    "sha256": "0ca36c945782c45ae899a70cb11109f50806790850053de18df0eebc1d10c361",
+    "observer_sha256": "9cdb6bfa5c81ff849fb3aee9b2f9cc485235d6f85e19190dbfeab1a6d65a8677",
+    "launch_hook_sha256": "26b8cd8f2326cdb3fb068285ad7ddb0d3968be7b070b726ac997bf2ce25daf1a"
+  }
+}
