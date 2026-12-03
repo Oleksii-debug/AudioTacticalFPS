@@ -69,6 +69,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/ui/test_academic_actions.py \
+            tests/ui/test_academic_export_handler.py \
+            tests/ui/test_academic_library_dialog.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/probe_catalog_insights_actions.py \
+            tests/ui/test_export_destination_approval.py \
+            tests/reader/test_file_export.py \
             tests/search/test_res11_exact_edition.py \
             tests/search/test_federated_pagination.py \
             tests/search/test_federated.py \
