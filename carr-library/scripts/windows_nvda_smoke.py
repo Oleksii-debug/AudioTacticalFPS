@@ -240,9 +240,11 @@ def app_child(args, report):
             wx.CallLater(500, wx.GetApp().ExitMainLoop)
 
     def await_loop():
-        import wx
         while not stop.wait(.05):
-            if wx.GetApp() is not None:
+            # Let the real entrypoint activate bundled native DLLs and import
+            # wx on its main thread before this observer queues any work.
+            wx = sys.modules.get('wx')
+            if wx is not None and callable(getattr(wx, 'GetApp', None)) and wx.GetApp() is not None:
                 wx.CallAfter(tick)
                 return
 
