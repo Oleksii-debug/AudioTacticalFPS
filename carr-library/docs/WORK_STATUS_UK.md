@@ -214,3 +214,18 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 |---|---|---|---|
 | `DONE` | Зведену реалізацію, відновлення й перевірений комплект прийнято у канонічну гілку | [PR №1442 — MERGED](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1442), merge `8b475f8a547011bfbe0a9108bcd87791d7060c0f` | Звичайне злиття з перевіркою точного head `b81c665`; код застосунку збігається з перевіреним і зібраним `b0a14fea`. Первинні 1 041 offline / 97 loopback PASS, складання та незалежні перевірки наведені вище. Цей запис закриває виконану source/assembly роботу; фінальні Windows/NVDA/model-native gates залишаються окремими. |
 | `DONE` | Виправлено область ініціалізації тимчасового каталогу first-party збірки | Fix `b81c6650763e5ed874e2201698c1acc3f22e32f0`; [первинні відмови та точне виправлення](acceptance/first-party-workflow-env-20261203/receipt.json) | Початкові runs `47045560927` і `47045559407` мали 0 jobs: job-level env не допускає `runner`. Оригінал відхилено actionlint 1.7.7; виправлення проходить без зауважень, чотири Bash scripts і два Python heredocs синтаксично перевірено. Змінено лише workflow; весь `carr-library` subtree незмінний. Повторну реальну збірку запитано push у чинну composition-гілку; її результат не підмінено локальним lint. |
+
+
+## MusicGen cbf9769 — виконане source-приймання контролера
+
+| Статус | Робота | Ревізія й докази | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Переносимість MusicGen qualification controller: interpreter/inventory, UTF-8 і кероване завершення процесу | Source `cbf9769313fdc7f3c8fe6bbccba104ed70aa72cd`; [первинні команда, журнали та незалежна звірка](acceptance/musicgen-controller-portability-20261203/README_UK.md) | **15 Linux/source PASS**: 8 нових controller + 7 наявних measurement із реальним FFmpeg; 0 FAIL/SKIP, 0,875 с unittest / 1,026 с повна команда. Усі три виконані source-хеші точно відповідають опублікованій ревізії; п’ять первинних файлів збережено побайтово. Windows fixtures не є Windows execution; реальний Windows interpreter/MSVC/runtime, MusicGen inference і слухова якість тут **NOT_RUN**. Наступна окрема дія — Windows runtime/native перевірка. |
+
+
+## 3 грудня 2026 — пакет вихідного коду AudioCraft
+
+| Статус | Робота | Ревізія й докази | Відкрита пов’язана дія |
+|---|---|---|---|
+| `DONE` | Окремий repacker незміненого AudioCraft: точні Git-об’єкти, власна назва дистрибуції, явні 27 залежностей, bounded output і повний RECORD | [a686629](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a68662959044528ede0c0ff53834f7c0d830bde8); [оригінальні журнали та незалежний огляд](acceptance/audiocraft-inference-wheel-20261203/README_UK.md). Остаточні 12 PASS, 0 FAIL/SKIP; strict core metadata PASS після збереженого початкового metadata FAIL | Справжній worker import без PESQ і Windows runtime — `NOT_RUN` у цьому checkpoint |
+| `DONE` | Фактичне складання й незалежна перевірка source-only wheel з exact upstream `896ec7c47f5e5d1e5aa1e4b260c4405328bf009d` | [Квитанція](acceptance/audiocraft-inference-wheel-20261203/independent-review.json): 135 незмінених файлів, 142 ZIP/RECORD записи, exact tree `5d0a93d140b19c73053d8ea4d22b699a7ddb8a90`, MIT notice, 326875 B, SHA-256 `66a44d4db974eb051570a42a3cf92d48f2b9d40045fb30c0fba6789593878f41`. У Git додано лише текстові докази | Нативна генерація, Windows-приймання і готовий споживчий MusicGen-компонент — `NOT_RUN`; умови розповсюдження зовнішнього runtime тут не встановлено |
