@@ -31,10 +31,12 @@ resources and again before a result is accepted. The post-wait registration
 must be the original registration, and execution uses the newly admitted
 runtime. The fixed first-party worker uses an explicit local interpreter and
 models, CPU int8, one to four reserved threads, and the existing bounded source
-spans. It forbids outbound Python networking and descendant execution.
+spans. The same fixed endpoint is reserved through the broker's existing device
+lease, so concurrent requests cannot race to bind that port. It forbids outbound Python networking and descendant execution.
 
-Before any selected text is sent, the parent authenticates the owned worker by
-an HMAC challenge. The exact authenticated TCP connection carries the request;
+Before any selected text is sent, parent and worker authenticate each other by
+a fresh, domain-separated `client:`/`server:` HMAC challenge. An unapproved
+local caller cannot invoke inference merely by querying the identity route. The exact authenticated TCP connection carries the request;
 automatic reconnection is disabled. An occupied port, mismatched proof, exited
 worker, cancellation or changed registration is a refusal. Owned process-family
 cleanup completes before temporary data and the resource lease are released.
@@ -87,6 +89,10 @@ diagnostic. No quality verdict follows from manifest or process tests.
   publication. The candidate now compares registrations before launch and uses
   the post-wait runtime; a regression fixture proves that changing it starts
   neither process nor source transmission.
+- Additional independent review tightened the handshake to require proof from
+  the client before granting a connection access to inference. Actual TCP
+  fixtures pipeline a model request after missing, wrong or malformed proof
+  and require refusal without any model invocation.
 - Local execution for this change: `NOT_RUN`. The shared executor became
   unavailable during candidate dependency installation. No local pass is
   claimed from the preceding product revision.

@@ -292,11 +292,18 @@ def serve(paths, port, *, ready_token=None, threads=4):
             if not self.admitted():
                 self.reply(404, {'error': 'unknown route'})
                 return
-            challenge = re.fullmatch(r'/identity\?challenge=([0-9a-f]{32})', self.path)
+            challenge = re.fullmatch(
+                r'/identity\?challenge=([0-9a-f]{32})&proof=([0-9a-f]{64})', self.path)
+            lengths = self.headers.get_all('Content-Length') or []
             if (ready_token is not None and challenge is not None
-                    and self.headers.get('Content-Length') in (None, '0')):
-                proof = hmac.new(bytes.fromhex(ready_token), challenge.group(1).encode('ascii'),
-                                 hashlib.sha256).hexdigest()
+                    and lengths in ([], ['0'])):
+                nonce = challenge.group(1).encode('ascii')
+                key = bytes.fromhex(ready_token)
+                expected = hmac.new(key, b'client:' + nonce, hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(challenge.group(2), expected):
+                    self.reply(404, {'error': 'unknown route'})
+                    return
+                proof = hmac.new(key, b'server:' + nonce, hashlib.sha256).hexdigest()
                 self._owner_verified = True
                 self.reply(200, {'proof': proof}, keep_alive=True)
                 return

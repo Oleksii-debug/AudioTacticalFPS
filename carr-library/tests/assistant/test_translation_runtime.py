@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 import hashlib
+import hmac
 import json
 import socket
 import sys
@@ -181,6 +182,39 @@ def test_unrelated_listener_receives_no_source_text(owned_listener):
     assert owned_listener.server.connections == 1
 
 
+@pytest.mark.parametrize('fault', ('missing', 'wrong', 'extra', 'duplicate-length'))
+def test_unapproved_client_proof_cannot_invoke_model_on_same_connection(owned_listener, fault):
+    nonce = uuid4().hex
+    proof = hmac.new(bytes.fromhex(owned_listener.secret),
+                     b'client:' + nonce.encode('ascii'), hashlib.sha256).hexdigest()
+    path = '/identity?challenge=' + nonce
+    if fault != 'missing':
+        path += '&proof=' + ('0' * 64 if fault == 'wrong' else proof)
+    if fault == 'extra':
+        path += '&extra=1'
+    lengths = 'Content-Length: 0\r\n' * (2 if fault == 'duplicate-length' else 1)
+    body = payload()
+    # Pipeline a model invocation on exactly the rejected TCP connection.
+    wire = (f'GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{owned_listener.port}\r\n'
+            f'{lengths}Connection: keep-alive\r\n\r\n'
+            f'POST /translate HTTP/1.1\r\nHost: 127.0.0.1:{owned_listener.port}\r\n'
+            f'Content-Type: application/json\r\nContent-Length: {len(body)}\r\n'
+            'Connection: close\r\n\r\n').encode('ascii') + body
+    with socket.create_connection(('127.0.0.1', owned_listener.port), timeout=5) as connection:
+        connection.sendall(wire)
+        response = bytearray()
+        while True:
+            data = connection.recv(4096)
+            if not data:
+                break
+            response.extend(data)
+            assert len(response) < 8192
+    assert response.startswith(b'HTTP/1.1 404 ')
+    assert b'Connection: close' in response
+    assert not owned_listener.sources
+    assert owned_listener.server.connections == 1
+
+
 def test_owned_mode_requires_identity_on_that_connection(owned_listener):
     from carr_library.providers import DirectTransport
     with pytest.raises(ProviderError, match='HTTP 404'):
@@ -195,8 +229,10 @@ def broker_for_test(root, active, processes):
         def __init__(self):
             self.root = root / 'runtime/resources'
             self.policy_path = root / 'state/operations/resources.json'
+            self.requests = []
         @contextmanager
         def reserve(self, request, **kwargs):
+            self.requests.append(request)
             active.append(True)
             try:
                 yield
@@ -232,6 +268,8 @@ def test_actual_worker_is_stopped_before_resource_lease_is_released(tmp_path, mo
         response = transport.get(profile, '/languages', {})
     assert json.loads(response) == worker.CATALOG
     assert len(processes) == 1 and processes[0].poll() is not None and not active
+    assert len(broker.requests) == 1
+    assert broker.requests[0].devices == (f'translation-loopback:127.0.0.1:{port}',)
 
 
 def test_cancellation_stops_actual_worker_before_releasing_owner(tmp_path, monkeypatch):

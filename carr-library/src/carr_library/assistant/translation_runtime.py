@@ -115,7 +115,10 @@ class _AuthenticatedTransport(DirectTransport):
             # Never reconnect to a different listener after this proof.
             connection.auto_open = 0
             challenge = uuid4().hex
-            connection.request('GET', '/identity?challenge=' + challenge,
+            client_proof = hmac.new(bytes.fromhex(self.secret),
+                                    b'client:' + challenge.encode('ascii'),
+                                    hashlib.sha256).hexdigest()
+            connection.request('GET', '/identity?challenge=' + challenge + '&proof=' + client_proof,
                                headers={'Host': f'127.0.0.1:{port}', 'Connection': 'keep-alive'})
             response = connection.getresponse()
             lengths = response.headers.get_all('Content-Length') or []
@@ -131,7 +134,7 @@ class _AuthenticatedTransport(DirectTransport):
                 raise ProviderError('The owned translator returned an invalid identity response.')
             from .translation_worker import unique
             value = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
-            expected = hmac.new(bytes.fromhex(self.secret), challenge.encode('ascii'),
+            expected = hmac.new(bytes.fromhex(self.secret), b'server:' + challenge.encode('ascii'),
                                 hashlib.sha256).hexdigest()
             if (type(value) is not dict or set(value) != {'proof'}
                     or type(value['proof']) is not str
@@ -181,7 +184,8 @@ class ManagedTranslationTransport:
         with tempfile.TemporaryDirectory(prefix='resonance-translation-') as temporary:
             work = Path(temporary)
             request = ResourceRequest(cpu_slots=threads, memory_bytes=2 * 1024**3,
-                                      disk_bytes=4 * MAX_LOG_BYTES, disk_path=work)
+                                      disk_bytes=4 * MAX_LOG_BYTES, disk_path=work,
+                                      devices=(f'translation-loopback:127.0.0.1:{runtime.port}',))
             with broker.reserve(request, operation_id='translation-model:' + uuid4().hex,
                                 cancelled=cancelled, timeout=60):
                 current, readmitted = self._registration(profile, cancelled=cancelled)
