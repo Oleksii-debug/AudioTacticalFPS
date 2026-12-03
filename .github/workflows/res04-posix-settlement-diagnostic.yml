@@ -1,0 +1,68 @@
+name: RES-04 POSIX consolidation source evidence
+
+on:
+  push:
+    branches:
+      - 'resonance/res04-posix-diagnostic-73d68f8'
+
+permissions:
+  contents: read
+
+jobs:
+  posix-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: '573218b03dd3ba94818f17b312c3dfdbcbc6ceb0'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '573218b03dd3ba94818f17b312c3dfdbcbc6ceb0'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact candidate and prepare source dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res04-posix-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD | tee res04-posix-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | tee res04-posix-results/source-tree.txt
+          python - <<'PYREQ'
+          import tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path('res04-posix-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs))+'\n')
+          PYREQ
+          python -m pip install -r res04-posix-results/requirements.txt
+          python -m pip check
+          python -m pip list --format=json > res04-posix-results/dependencies.json
+          PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+      - name: Strict mutation rejection and directory settlement on POSIX
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py 2>&1 | tee res04-posix-results/settlement.txt
+      - name: Preserve POSIX evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res04-posix-settlement-573218b03dd3ba94818f17b312c3dfdbcbc6ceb0
+          path: carr-library/res04-posix-results/
+          if-no-files-found: warn
+          retention-days: 7
