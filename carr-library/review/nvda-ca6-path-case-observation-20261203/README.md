@@ -1,0 +1,7 @@
+# Original ca6 native ownership refusal
+
+Run 47116241405, job 144287902074, executed exact ca6e7fc8296c0258afdd5a189144d1840e013d6e and failed. The source gates passed: 135 Python contracts, 18 PowerShell contracts, and seven complete product source modules with 332 passing cases. The four actual ordinary current-host kernel-policy checks exited zero with their owned families settled. Their explicit target-OS qualification remains NOT_QUALIFIED.
+
+The new original diagnostic reports one Win32_SystemDriver row in Running state. The resolved service path contains `C:\Windows\System32\DriverStore\FileRepository\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\vbaudio_cable64_win10.sys`; the actual system-driver raw and resolved path spellings contain `C:\Windows\system32\` at the same location. Every other character is identical. Initial admission and partial cleanup produced the same operands. The original case-sensitive comparison refused; cleanup retained the unproved partial ownership. This record does not invent an actual file-ID observation.
+
+The complete decoded original job log is retained unchanged, with its actual UTF-8 byte count and SHA256. The two printed operand objects and four current-run kernel verification records are copied from that log. Artifact digest/size are API metadata only; the ZIP is not independently downloaded or hashed here. The original overall verdict remains FAIL. WASAPI capture and both real NVDA flows were skipped and remain NOT_RUN. No application build/install or physical-hearing acceptance is claimed.
