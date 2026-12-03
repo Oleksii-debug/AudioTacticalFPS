@@ -2,6 +2,10 @@
 $ErrorActionPreference = 'Stop'
 $source = (git --no-replace-objects rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $source -ne '79a7a49197f9400184aceb567b2a54c003c2b473') { throw 'Use the exact 79a7a49 application checkout.' }
+$applicationCheckout = (Get-Location).Path
+$qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
+$qualificationCommit = (git --no-replace-objects -C $qualification rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $qualificationCommit -ne $env:GITHUB_SHA) { throw 'Qualification tooling differs from the workflow commit.' }
 $work = $env:CARR_NATIVE_SETUP_WORK
 $nvdaInstaller = Join-Path $work 'nvda_2026.3.2.exe'
 $nvdaWork = Join-Path $work 'nvda-private-qualification'
@@ -166,18 +170,70 @@ try {
   & $installed -I -B -X utf8 scripts/windows_installed_nvda_smoke.py --run --bundle $bundle --source-commit $source --work-dir $nvdaWork --report ci-results/native-gate-nvda.json 2>&1 | Tee-Object ci-results/native-gate-nvda.txt
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   $runInstalledResearch = @'
-import hashlib, importlib.util, json, pathlib, runpy, sys
+import hashlib, importlib.util, json, pathlib, runpy, subprocess, sys
 root = pathlib.Path(sys.argv[1]).resolve(strict=True)
 commit = sys.argv[2]
 report_path = pathlib.Path(sys.argv[3]).resolve()
-script = pathlib.Path(sys.argv[4]).resolve(strict=True)
-arguments = sys.argv[4:]
+qualification = pathlib.Path(sys.argv[4]).resolve(strict=True)
+qualification_commit = sys.argv[5]
+script = pathlib.Path(sys.argv[6]).resolve(strict=True)
+arguments = sys.argv[6:]
 project = pathlib.Path.cwd().resolve(strict=True)
+expected_qualification = (project.parent.parent / 'qualification/carr-library').resolve(strict=True)
+if (qualification != expected_qualification or qualification == project
+        or qualification.is_relative_to(project) or project.is_relative_to(qualification)):
+    raise ValueError('Native qualification requires separate exact application and tooling checkouts.')
+if (subprocess.check_output(['git', '--no-replace-objects', '-C', str(qualification),
+                             'rev-parse', 'HEAD'], text=True, timeout=10).strip() != qualification_commit
+        or subprocess.check_output(['git', '--no-replace-objects', '-C', str(project),
+                                    'rev-parse', 'HEAD'], text=True, timeout=10).strip() != commit
+        or commit != '79a7a49197f9400184aceb567b2a54c003c2b473'):
+    raise ValueError('Native qualification checkout identities changed.')
 modes = {'native_res11_academic_edition_smoke.py': 'academic_edition',
          'native_nvda_research_smoke.py': 'nvda_research'}
 mode = modes[script.name]
-if script.parent != project / 'tests/ui' or not report_path.is_relative_to(project / 'ci-results'):
-    raise ValueError('Native research qualification requires its exact checkout helper and evidence directory.')
+if script != qualification / 'tests/ui' / script.name or not report_path.is_relative_to(project / 'ci-results'):
+    raise ValueError('Native research qualification requires its exact tooling helper and application evidence directory.')
+def no_checkout_import_paths():
+    for value in sys.path:
+        path = pathlib.Path(value or '.').resolve()
+        if any(path.is_relative_to(checkout) for checkout in (project, qualification)):
+            raise ValueError('A source checkout is present on the installed qualification import path.')
+no_checkout_import_paths()
+if (not sys.flags.isolated or not sys.dont_write_bytecode
+        or pathlib.Path(sys.prefix).resolve(strict=True) != (root / '.venv').resolve(strict=True)):
+    raise ValueError('Native research qualification requires the isolated installed interpreter.')
+input_specs = [
+    ('tests/ui/native_res11_academic_edition_smoke.py',
+     '27f550ef6389dd533a133e110bf271aa2d3f57b6', 'a4eb491ec3942caac73b5e8a44aeb29de95f6383'),
+]
+if mode == 'nvda_research':
+    input_specs += [
+        ('tests/ui/native_nvda_research_smoke.py',
+         'dab76233f452588f2724d0a5c087c9416fb2be0e', 'dab76233f452588f2724d0a5c087c9416fb2be0e'),
+        ('tests/ui/nvda_capture_plugin.py',
+         '81461ceb09294396ce7ccbc39954719a38c2ab31', '81461ceb09294396ce7ccbc39954719a38c2ab31'),
+        ('scripts/windows_installed_nvda_smoke.py',
+         'b9194239baba22968aaaa1727cb6c6064573af52', 'b9194239baba22968aaaa1727cb6c6064573af52'),
+    ]
+def bound_inputs():
+    records = {}
+    for relative, expected, baseline in input_specs:
+        path = (qualification / relative).resolve(strict=True)
+        source = (project / relative).resolve(strict=True)
+        if not path.is_relative_to(qualification) or not source.is_relative_to(project):
+            raise ValueError('Native qualification helper escaped its declared checkout.')
+        payload, source_payload = path.read_bytes(), source.read_bytes()
+        git_blob = lambda data: hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+        if git_blob(payload) != expected or git_blob(source_payload) != baseline:
+            raise ValueError('Native qualification helper or immutable source baseline differs: ' + relative)
+        records[relative] = dict(qualification_git_blob=expected, source_baseline_git_blob=baseline,
+            qualification_sha256=hashlib.sha256(payload).hexdigest(),
+            source_baseline_sha256=hashlib.sha256(source_payload).hexdigest())
+    return records
+input_records = bound_inputs()
+origin_guard = runpy.run_path(str(qualification / 'tests/ui/native_res11_academic_edition_smoke.py'))[
+    'require_installed_origins']
 import carr_library, bootstrap
 from carr_library.native_runtime import activate_bundled_runtime
 native_handle = activate_bundled_runtime(bundle_root=root)
@@ -187,6 +243,10 @@ origins = {name: pathlib.Path(module.__file__).resolve(strict=True).parent
            for name, module in (('carr_library', carr_library), ('bootstrap', bootstrap))}
 if not all(path.is_relative_to(root / '.venv') for path in origins.values()):
     raise ValueError('Native research qualification must load the actual installed application.')
+origin_records = {name: dict(path=str(path / '__init__.py'),
+                            sha256=hashlib.sha256((path / '__init__.py').read_bytes()).hexdigest())
+                  for name, path in origins.items()}
+loaded_before = origin_guard(sys.prefix, (project, qualification), origin_records)
 spec = importlib.util.spec_from_file_location('research_existing_ci', project / 'scripts/ci_check.py')
 checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
@@ -196,12 +256,7 @@ checked_before = identity['verify_packaged_python'](project, origins)
 manifest_bytes = (root / 'bundle-manifest.json').read_bytes()
 if json.loads(manifest_bytes)['source_commit'] != commit:
     raise ValueError('Native research qualification received a different source installation.')
-inputs = [script]
-if mode == 'nvda_research':
-    inputs.append(script.with_name('nvda_capture_plugin.py'))
-    inputs.append(project / 'scripts/windows_installed_nvda_smoke.py')
-input_hashes = {path.relative_to(project).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-                for path in inputs}
+input_hashes = {name: record['qualification_sha256'] for name, record in input_records.items()}
 sys.argv = arguments
 try:
     runpy.run_path(str(script), run_name='__main__')
@@ -211,19 +266,22 @@ except SystemExit as finished:
 checked_after = identity['verify_packaged_python'](project, origins)
 if checked_after != checked_before or (root / 'bundle-manifest.json').read_bytes() != manifest_bytes:
     raise ValueError('The installed research candidate changed during native execution.')
-if any(hashlib.sha256((project / name).read_bytes()).hexdigest() != digest
-       for name, digest in input_hashes.items()):
-    raise ValueError('A native research observation helper changed while running.')
+no_checkout_import_paths()
+loaded_after = origin_guard(sys.prefix, (project, qualification), origin_records)
+if bound_inputs() != input_records:
+    raise ValueError('A native research observation helper or source baseline changed while running.')
 raw = report_path.read_bytes()
 result = json.loads(raw)
 if result.get('status') != 'PASS':
     raise ValueError('The native research helper did not produce an actual PASS report.')
 binding = dict(status='PASS', mode=mode, source_commit=commit,
+               qualification_commit=qualification_commit, qualification_root=str(qualification),
                manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
                bundle=str(root), application_pid=__import__('os').getpid(),
                installed_python_files=checked_after, package_bytes_before_and_after='PASS',
                origins={name: str(path) for name, path in origins.items()},
-               helper_sha256=input_hashes,
+               loaded_origins_before=loaded_before, loaded_origins_after=loaded_after,
+               helper_sha256=input_hashes, helper_source_baselines=input_records,
                report_sha256=hashlib.sha256(raw).hexdigest(), report_bytes=len(raw))
 report_path.with_name(report_path.stem + '-installed-binding.json').write_text(
     json.dumps(binding, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -231,13 +289,13 @@ print('PASS: exact installed research bytes remained unchanged before and after 
 '@
   foreach ($language in @('en', 'uk')) {
     $academicReport = Join-Path (Resolve-Path 'ci-results').Path "native-gate-academic-edition-$language.json"
-    $academicScript = (Resolve-Path 'tests/ui/native_res11_academic_edition_smoke.py').Path
-    $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $academicReport $academicScript --installed --language $language --timeout 90 --report $academicReport 2>&1 | Tee-Object "ci-results/native-gate-academic-edition-$language.txt"
+    $academicScript = Join-Path $qualification 'tests/ui/native_res11_academic_edition_smoke.py'
+    $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $academicReport $qualification $qualificationCommit $academicScript --installed --application-checkout $applicationCheckout --language $language --timeout 90 --report $academicReport 2>&1 | Tee-Object "ci-results/native-gate-academic-edition-$language.txt"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     $researchOutput = Join-Path (Resolve-Path 'ci-results').Path "native-gate-nvda-research-$language"
     $researchReport = Join-Path $researchOutput 'result.json'
-    $researchScript = (Resolve-Path 'tests/ui/native_nvda_research_smoke.py').Path
-    $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $researchReport $researchScript --nvda-root (Join-Path $nvdaWork 'portable') --output $researchOutput --ui-language $language --speech-output text 2>&1 | Tee-Object "ci-results/native-gate-nvda-research-$language.txt"
+    $researchScript = Join-Path $qualification 'tests/ui/native_nvda_research_smoke.py'
+    $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $researchReport $qualification $qualificationCommit $researchScript --nvda-root (Join-Path $nvdaWork 'portable') --output $researchOutput --ui-language $language --speech-output text 2>&1 | Tee-Object "ci-results/native-gate-nvda-research-$language.txt"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   }
   # The existing voice/corpus helper deliberately requires source imports.

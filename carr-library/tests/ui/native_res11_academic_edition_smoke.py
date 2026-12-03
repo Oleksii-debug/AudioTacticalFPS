@@ -2,7 +2,8 @@
 
 Source command: python -B tests/ui/native_res11_academic_edition_smoke.py
     --language en|uk --timeout 90
-Add --installed to exercise the active environment without inserting checkout code.
+Add --installed --application-checkout DIR to bind the unchanged application checkout
+while exercising the active environment without inserting checkout code.
 Uses temporary synthetic books, native widgets and real SQLite transactions.
 Button/list events are delivered to production handlers; Tab and Shift+Tab use
 wx.UIActionSimulator. Spoken NVDA and manual keyboard acceptance remain separate.
@@ -18,7 +19,48 @@ import threading
 import traceback
 
 
-def run_probe(language, timeout, *, installed=False, report_path=None):
+def require_installed_origins(environment, checkouts, origins, *, modules=None):
+    """Admit only exact installed files and single-directory namespace packages."""
+    environment = Path(environment).resolve(strict=True)
+    checkouts = tuple(Path(root).resolve(strict=True) for root in checkouts)
+    site = (environment / 'Lib/site-packages').resolve(strict=True)
+    if not site.is_relative_to(environment) or any(site.is_relative_to(root) for root in checkouts):
+        raise AssertionError('Installed package directory overlaps a source checkout.')
+    files, namespaces = {}, {}
+    selected = tuple(sys.modules.items()) if modules is None else tuple(modules.items())
+    for name, module in selected:
+        if name not in ('carr_library', 'bootstrap') and not name.startswith(('carr_library.', 'bootstrap.')):
+            continue
+        relative = Path(*name.split('.'))
+        filename = getattr(module, '__file__', None)
+        if filename is None:
+            expected = site / relative
+            try:
+                paths = [Path(path).resolve(strict=True) for path in getattr(module, '__path__', ())]
+            except (OSError, TypeError, ValueError) as error:
+                raise AssertionError('Installed namespace has no valid package directory: ' + name) from error
+            if (paths != [expected] or not expected.is_dir()
+                    or any(paths[0].is_relative_to(root) for root in checkouts)):
+                raise AssertionError('Namespace package is outside its exact installed directory: ' + name)
+            namespaces[name] = str(expected)
+            continue
+        expected = site / (relative / '__init__.py' if hasattr(module, '__path__')
+                           else relative.with_suffix('.py'))
+        path = Path(filename).resolve(strict=True)
+        if (path != expected or not path.is_file()
+                or any(path.is_relative_to(root) for root in checkouts)):
+            raise AssertionError('Installed native probe imported code outside its exact package: ' + name)
+        files[name] = path
+    for name, record in origins.items():
+        path = Path(record['path']).resolve(strict=True)
+        if (files.get(name) != path
+                or sha256(path.read_bytes()).hexdigest() != record['sha256']):
+            raise AssertionError('Installed native probe package changed while running: ' + name)
+    return dict(file_modules=len(files), namespace_packages=namespaces)
+
+
+def run_probe(language, timeout, *, installed=False, report_path=None,
+              application_checkout=None):
     import wx
     import carr_library
     import carr_library.application as application_module
@@ -27,7 +69,11 @@ def run_probe(language, timeout, *, installed=False, report_path=None):
     from carr_library.ui.academic_labels import UK
     from carr_library.ui.studio_dialog_language import dialog_translator
 
-    checkout = Path(__file__).resolve().parents[2]
+    qualification_checkout = Path(__file__).resolve().parents[2]
+    if installed and application_checkout is None:
+        raise AssertionError('Installed qualification requires an explicit application checkout.')
+    checkout = (Path(application_checkout).resolve(strict=True) if application_checkout is not None
+                else qualification_checkout)
     environment = Path(sys.prefix).resolve(strict=True)
     origin_modules = {
         'carr_library': carr_library,
@@ -43,22 +89,12 @@ def run_probe(language, timeout, *, installed=False, report_path=None):
         for name, module in origin_modules.items()
     }
 
-    def require_installed_origins():
-        if not installed:
-            return
-        for name, module in tuple(sys.modules.items()):
-            if name in ('carr_library', 'bootstrap') or name.startswith(('carr_library.', 'bootstrap.')):
-                filename = getattr(module, '__file__', None)
-                if not filename:
-                    raise AssertionError('Installed native probe requires a file-backed package: ' + name)
-                path = Path(filename).resolve(strict=True)
-                if not path.is_relative_to(environment) or path.is_relative_to(checkout):
-                    raise AssertionError('Installed native probe imported code outside its environment: ' + name)
-        for name, record in origins.items():
-            if sha256(Path(record['path']).read_bytes()).hexdigest() != record['sha256']:
-                raise AssertionError('Installed native probe package changed while running: ' + name)
+    def check_installed_origins():
+        if installed:
+            return require_installed_origins(
+                environment, (checkout, qualification_checkout), origins)
 
-    require_installed_origins()
+    check_installed_origins()
     checks, failures, timers, save_threads = [], [], [], []
     active, completed = [None], [False]
     gui_thread = threading.get_ident()
@@ -306,7 +342,7 @@ def run_probe(language, timeout, *, installed=False, report_path=None):
             frame.Destroy()
             gui.ProcessPendingEvents()
 
-    require_installed_origins()
+    check_installed_origins()
     result = dict(status='PASS' if completed[0] and not failures else 'FAIL',
         language=language, checks=checks, errors=failures,
         native_keyboard='Tab and Shift+Tab via wx.UIActionSimulator',
@@ -328,7 +364,11 @@ def main():
     parser.add_argument('--report', type=Path, help='Write the actual native result as UTF-8 JSON')
     parser.add_argument('--installed', action='store_true',
                         help='Use only the active installed environment; never insert checkout source')
+    parser.add_argument('--application-checkout', type=Path,
+                        help='Exact unchanged application source used for installed qualification')
     arguments = parser.parse_args()
+    if arguments.installed and arguments.application_checkout is None:
+        parser.error('--installed requires --application-checkout')
     if not 1 <= arguments.timeout <= 300:
         parser.error('timeout must be between 1 and 300 seconds')
     if sys.platform != 'win32':
@@ -339,7 +379,8 @@ def main():
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
     try:
         return run_probe(arguments.language, arguments.timeout, installed=arguments.installed,
-                         report_path=arguments.report)
+                         report_path=arguments.report,
+                         application_checkout=arguments.application_checkout)
     except Exception:
         print(json.dumps({'status': 'FAIL', 'errors': [traceback.format_exc()],
                           'nvda': 'NOT_RUN'}, ensure_ascii=False), flush=True)

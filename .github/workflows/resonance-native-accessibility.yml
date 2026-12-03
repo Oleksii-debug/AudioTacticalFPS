@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/resonance-native-accessibility.yml
       - carr-library/scripts/qualify_native_accessibility.ps1
+      - carr-library/tests/ui/native_res11_academic_edition_smoke.py
+      - carr-library/tests/ui/test_native_installed_origin_guard.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,7 +55,8 @@ jobs:
         run: |
           $source = (git --no-replace-objects rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $source -ne '79a7a49197f9400184aceb567b2a54c003c2b473') { throw 'Application source mismatch.' }
-          $script = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualify_native_accessibility.ps1'
+          $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
+          $script = Join-Path $qualification 'scripts/qualify_native_accessibility.ps1'
           $tokens = $null
           $parseErrors = $null
           [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$parseErrors) | Out-Null
@@ -77,6 +80,14 @@ jobs:
               source = (root / name).read_text(encoding='utf-8')
               ast.parse(source, filename=name, feature_version=(3, 11))
               compile(source, name, 'exec', dont_inherit=True)
+          qualification = pathlib.Path(sys.argv[2]).resolve(strict=True)
+          qualification_paths = ('tests/ui/native_res11_academic_edition_smoke.py',
+                                 'tests/ui/test_native_installed_origin_guard.py',
+                                 'tests/ui/native_nvda_research_smoke.py')
+          for name in qualification_paths:
+              source = (qualification / name).read_text(encoding='utf-8')
+              ast.parse(source, filename=name, feature_version=(3, 11))
+              compile(source, name, 'exec', dont_inherit=True)
           powershell = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
           for name in ('checkSourceWheel', 'checkInstalled', 'runInstalledResearch'):
               marker = '$' + name + " = @'\n"
@@ -85,9 +96,16 @@ jobs:
               ast.parse(embedded, filename=name, feature_version=(3, 11))
               compile(embedded, name, 'exec', dont_inherit=True)
           print(json.dumps(dict(status='PASS', python=sys.version, source_files=len(paths),
+                                qualification_files=len(qualification_paths),
                                 embedded_python_blocks=3, execution='syntax only')))
           '@
-          $verifyPython | & python -I -B -X utf8 - $script 2>&1 | Tee-Object ci-results/native-python-syntax.txt
+          $verifyPython | & python -I -B -X utf8 - $script $qualification 2>&1 | Tee-Object ci-results/native-python-syntax.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact installed namespace origin contracts
+        timeout-minutes: 3
+        run: |
+          $test = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/ui/test_native_installed_origin_guard.py'
+          & python -I -B -X utf8 $test 2>&1 | Tee-Object ci-results/native-installed-origin-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Assemble the existing sealed core and pinned OCR sources
         timeout-minutes: 20
