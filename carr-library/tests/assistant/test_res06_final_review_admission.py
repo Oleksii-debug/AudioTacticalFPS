@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from carr_library.ui.assistant_dialog_labels import assistant_translator
 
 
 HARNESS = '''
@@ -99,7 +100,8 @@ def preview_harness():
     index = next(i for i, node in enumerate(body)
                  if isinstance(node, ast.FunctionDef) and node.name == 'preview')
     body[index] = preview
-    namespace = dict(globals(), __package__='carr_library.ui', __spec__=None)
+    namespace = dict(globals(), __package__='carr_library.ui', __spec__=None,
+                     tr=assistant_translator(SimpleNamespace(ui_language='en')))
     exec(compile(ast.fix_missing_locations(tree), '<actual preview closure>', 'exec'), namespace)
     return namespace['exercise']
 

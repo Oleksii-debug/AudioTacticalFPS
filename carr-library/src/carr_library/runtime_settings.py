@@ -25,7 +25,7 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
 ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
-                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'madlad-local'))
+                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'madlad-local', 'qwen-local'))
 SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
@@ -222,6 +222,9 @@ class EngineProfileStore:
         report = manifest.verify(require_complete=True, cancelled=cancelled)
         if manifest.engine == 'madlad-local':
             from .assistant.translation_setup import review_parameters
+            review_parameters(manifest, cancelled=cancelled)
+        if manifest.engine == 'qwen-local':
+            from .assistant.director_setup import review_parameters
             review_parameters(manifest, cancelled=cancelled)
         if manifest.engine == 'piper':
             executable = manifest.settings.get('executable')

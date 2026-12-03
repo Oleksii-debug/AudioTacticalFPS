@@ -5,6 +5,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from carr_library.ui.assistant_dialog_labels import assistant_translator
 from carr_library.ui import assistant_dialog
 
 
@@ -74,6 +75,7 @@ def handler():
         e['buttons']['schedule'].Enable(bool(e['job_id'] or e['plan']))
     e.update(invalidate=invalidate, offer_studio_results=offer, change_busy=change_busy,
              report=e['reports'].append, library_current=lambda: e['current'])
+    e['tr'] = assistant_translator(SimpleNamespace(ui_language='en'))
     exec(code, e)
     return e
 

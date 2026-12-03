@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from carr_library.ui.assistant_dialog_labels import assistant_translator
 
 
 def test_close_signals_worker_without_competing_write_and_ignores_late_callbacks():
@@ -26,7 +27,7 @@ def callbacks(cancel, executor, dialog, wx, service, review, progress, frame, sc
     return close, report, finish
 ''').body[0]
     factory.body[1:1] = [helpers['close'], helpers['report'], finish]
-    namespace = {}
+    namespace = {'tr': assistant_translator(SimpleNamespace(ui_language='en'))}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
                  str(source), 'exec'), namespace)
     queued = []
@@ -93,7 +94,8 @@ def callbacks(cancel, wx, progress, review, buttons, library_current, changes):
     return finish, observed
 ''').body[0]
     factory.body[-1:-1] = [helpers['report'], helpers['offer_studio_results'], finish]
-    namespace = {'json': json, 'studio_result_snapshot': studio_results}
+    namespace = {'json': json, 'studio_result_snapshot': studio_results,
+                 'tr': assistant_translator(SimpleNamespace(ui_language='en'))}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
                  str(source), 'exec'), namespace)
     queued, changes = [], []
