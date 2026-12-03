@@ -220,6 +220,7 @@ def native_server_modules(pid, companion, api, product):
         manifest = read(companion / "companion-manifest.json", api.MAX_MANIFEST)
         inventory = {name.casefold(): checksum for name, checksum in manifest["files"].items()}
         require(len(inventory) == len(manifest["files"]), "The complete native inventory contains a case alias.")
+        server_names = {Path(name).name.casefold() for name in manifest["files"] if name.startswith("server/")}
         rows = []
         for module in modules[:needed.value // ctypes.sizeof(wintypes.HMODULE)]:
             buffer = ctypes.create_unicode_buffer(32768)
@@ -231,13 +232,13 @@ def native_server_modules(pid, companion, api, product):
             checksum = sha(path)
             row = {"name": path.name, "path": str(path), "sha256": checksum,
                    "in_bundled_server": inside, **classifier(path.name)}
-            require(not row["vc_or_openmp"] or inside,
-                    "The native server borrowed an unbundled VC/OpenMP dependency: " + path.name)
+            require(not (row["vc_or_openmp"] or path.name.casefold() in server_names) or inside,
+                    "The native server borrowed a dependency outside its sealed server directory: " + path.name)
             if inside:
                 require(inventory.get(path.relative_to(companion).as_posix().casefold()) == checksum,
                         "A loaded native server module differs from its complete companion inventory.")
             rows.append(row)
-        names = {row["name"].casefold() for row in rows}
+        names = {row["name"].casefold() for row in rows if row["in_bundled_server"]}
         require({"llama-server.exe", "llama.dll", "msvcp140_codecvt_ids.dll"} <= names,
                 "The actual loaded server did not prove its required native closure.")
     finally:
