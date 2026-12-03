@@ -35,6 +35,7 @@ IS_WINDOWS = os.name == "nt"
 MAX_ENDPOINTS = 64
 MAX_UTF16_UNITS = 4096
 MAX_SECONDS = 10.0
+CLEANUP_WAIT_SECONDS = 2.0
 MAX_REPORT_BYTES = 4 * 1024**2
 HRESULT, DWORD, WORD, PVOID = C.c_int32, C.c_uint32, C.c_uint16, C.c_void_p
 CALL = getattr(C, "WINFUNCTYPE", C.CFUNCTYPE)
@@ -42,6 +43,10 @@ CALL = getattr(C, "WINFUNCTYPE", C.CFUNCTYPE)
 
 class InventoryError(RuntimeError):
     pass
+
+
+class InventoryCleanupPending(InventoryError):
+    """No inventory is admitted; the caller must stop its owned probe process."""
 
 
 def require(condition, message):
@@ -285,13 +290,45 @@ class _Native:
                 _cleanup(primary, "COM apartment cleanup", dispose)
 
 
+def _system_library():
+    # System32 only; never load a namesake DLL from the source or data directory.
+    return C.WinDLL("ole32.dll", winmode=0x0800)
+
+
 def observe_endpoints(*, timeout=MAX_SECONDS):
+    """Observe on one fresh MTA worker, even when the caller already owns an STA.
+
+    The deadline bounds native discovery; at most two additional seconds allow
+    owned cleanup to finish. Windows cannot interrupt these synchronous calls.
+    If the worker remains alive, raise InventoryCleanupPending and admit no
+    result. The caller must then terminate its owned probe process; it must not
+    touch that worker's COM objects or continue to a capture acceptance claim.
+    """
     require(IS_WINDOWS and C.sizeof(PVOID) == 8, "Native inventory requires 64-bit Windows.")
     require(C.sizeof(_GUID) == 16 and C.sizeof(_PropertyKey) == 20
             and C.sizeof(_PropVariant) == 24 and _PropVariant.value.offset == 8,
             "The native Windows property ABI differs from the reviewed layout.")
-    # System32 only; never load a namesake DLL from the source or data directory.
-    return _Native(C.WinDLL("ole32.dll", winmode=0x0800), timeout=timeout).observe()
+    require(type(timeout) in (int, float) and math.isfinite(timeout)
+            and 0 < timeout <= MAX_SECONDS, "Choose a finite inventory deadline of at most ten seconds.")
+    deadline, outcome = time.monotonic() + timeout, {}
+    def run():
+        try:
+            library = _system_library()
+            remaining = deadline - time.monotonic()
+            require(remaining > 0, "Render-endpoint inventory exceeded its time bound before COM initialization.")
+            outcome["rows"] = _Native(library, timeout=remaining).observe()
+        except BaseException as error:
+            outcome["error"] = error
+    worker = threading.Thread(target=run, name="resonance-render-endpoints", daemon=True)
+    worker.start()
+    worker.join(timeout + CLEANUP_WAIT_SECONDS)
+    if worker.is_alive():
+        raise InventoryCleanupPending(
+            "The owned render-endpoint worker did not finish cleanup; stop this probe process.")
+    if "error" in outcome:
+        raise outcome["error"]
+    require("rows" in outcome, "The owned render-endpoint worker returned no complete inventory.")
+    return outcome["rows"]
 
 
 def select_endpoint(rows, adapter_instance_id):
@@ -329,7 +366,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     report = dict(status="FAIL", schema=1, kind="carr-render-endpoint-inventory",
                   actual_native="NOT_RUN", observed_at_utc=datetime.now(timezone.utc).isoformat(),
-                  pid=os.getpid(), thread_id=threading.get_ident(),
+                  pid=os.getpid(), caller_thread_id=threading.get_ident(),
                   source_script_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
                   default_routing_changed=False, driver_operations="NOT_RUN",
                   audio_capture="NOT_RUN", nvda="NOT_RUN")

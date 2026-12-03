@@ -37,6 +37,8 @@ class FakeMMDevice:
         self.pass_number, self.initialized, self.cleared = 0, 0, 0
         self.initialize_result, self.clear_result, self.uninitialize_error = 0, 0, None
         self.forced_count, self.expire_on, self.now = None, None, 0.0
+        self.block_on, self.worker = None, None
+        self.blocked, self.resume = threading.Event(), threading.Event()
         self.library = type("FakeOle32", (), {})()
         for name, callback in (
                 ("CoInitializeEx", self.initialize), ("CoUninitialize", self.uninitialize),
@@ -75,6 +77,10 @@ class FakeMMDevice:
                 try:
                     self.event(label)
                     result = callback(*values)
+                    if label == self.block_on:
+                        self.blocked.set()
+                        if not self.resume.wait(5):
+                            raise TimeoutError("The controlled native substitute was not released.")
                     if label == self.expire_on:
                         self.now = subject.MAX_SECONDS + 1
                     return result
@@ -114,6 +120,7 @@ class FakeMMDevice:
         if reserved is not None or mode != 0:
             return FAILURE
         self.event("initialize")
+        self.worker = threading.current_thread()
         if self.initialize_result >= 0:
             self.initialized += 1
         return self.initialize_result
@@ -205,12 +212,13 @@ class FakeMMDevice:
         })
         return self.out(output, device)
 
-    def assert_clean(self, case):
+    def assert_clean(self, case, *, owner_thread=None):
         case.assertFalse(self.buffers)
         case.assertTrue(all(value == 0 for value in self.references.values()), self.references)
         case.assertEqual(self.initialized, 0)
         case.assertFalse(self.callback_errors, self.callback_errors)
-        case.assertEqual({thread for _, thread in self.events}, {threading.get_ident()})
+        case.assertEqual({thread for _, thread in self.events},
+                         {threading.get_ident() if owner_thread is None else owner_thread})
 
 
 class RenderEndpointContracts(unittest.TestCase):
@@ -358,6 +366,46 @@ class RenderEndpointContracts(unittest.TestCase):
         fake.string(C.byref(pointer), value)
         self.assertEqual(subject._wide(pointer, "identity"), value)
         fake.free(pointer)
+
+    def test_public_observer_owns_a_fresh_thread_and_preserves_worker_failure(self):
+        for fail_cleanup in (False, True):
+            with self.subTest(fail_cleanup=fail_cleanup):
+                fake = FakeMMDevice()
+                primary = OSError("owned worker apartment cleanup")
+                if fail_cleanup:
+                    fake.uninitialize_error = primary
+                with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                        subject, "_system_library", return_value=fake.library):
+                    if fail_cleanup:
+                        with self.assertRaises(OSError) as caught:
+                            subject.observe_endpoints(timeout=1.0)
+                        self.assertIs(caught.exception, primary)
+                    else:
+                        rows = subject.observe_endpoints(timeout=1.0)
+                        self.assertEqual(len(rows), 1)
+                self.assertIsNotNone(fake.worker)
+                self.assertFalse(fake.worker.is_alive())
+                self.assertNotEqual(fake.worker.ident, threading.get_ident())
+                fake.assert_clean(self, owner_thread=fake.worker.ident)
+
+    def test_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner(self):
+        fake = FakeMMDevice()
+        fake.block_on = "collection1:3"
+        try:
+            with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                    subject, "_system_library", return_value=fake.library), patch.object(
+                    subject, "CLEANUP_WAIT_SECONDS", 0.05):
+                with self.assertRaises(subject.InventoryCleanupPending):
+                    subject.observe_endpoints(timeout=1.0)
+            self.assertTrue(fake.blocked.is_set())
+            self.assertTrue(fake.worker.is_alive())
+        finally:
+            fake.resume.set()
+            if fake.worker is not None:
+                fake.worker.join(3)
+        self.assertIsNotNone(fake.worker)
+        self.assertFalse(fake.worker.is_alive())
+        fake.assert_clean(self, owner_thread=fake.worker.ident)
 
     def test_non_windows_cli_never_claims_native_success_or_overwrites_a_report(self):
         with TemporaryDirectory() as directory:
