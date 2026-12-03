@@ -26,7 +26,7 @@ def native(wx_dialog=Widget, dispatch=lambda action, *args: action(*args)):
         'EVT_CHOICE', 'EVT_CHECKBOX', 'ID_CANCEL', 'EVT_WINDOW_DESTROY')
     return SimpleNamespace(**{key: index + 1 for index, key in enumerate(constants)},
         Dialog=wx_dialog, ScrolledWindow=Widget, StaticText=Widget, TextCtrl=Widget,
-        Choice=Widget, CheckBox=CheckBox, Button=Widget, BoxSizer=Sizer, CallAfter=dispatch)
+        Choice=Widget, CheckBox=CheckBox, Button=Widget, BoxSizer=Sizer, WrapSizer=Sizer, CallAfter=dispatch)
 
 
 def configure(view):
