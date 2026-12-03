@@ -1,0 +1,100 @@
+{
+  "schema": "res02-original-native-job/1",
+  "status": "FAIL",
+  "source_commit": "ad6f56c4d8462abb9eb2a0edd9b55abf706355ec",
+  "run_id": 47125942152,
+  "attempt": 1,
+  "job_id": 144322231359,
+  "python_contracts": {
+    "passed": 141,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 7.572
+  },
+  "powershell_contracts": {
+    "passed": 18,
+    "failed": 0
+  },
+  "source_suites": {
+    "modules": 7,
+    "passed": 332,
+    "failed": 0,
+    "skipped": 0
+  },
+  "native_providers": {
+    "reader": "PASS",
+    "research_en": "PASS",
+    "research_uk": "PASS",
+    "evidence": "Complete original JSON reports in original job log; UIA/MSAA only."
+  },
+  "ordinary_current_host_kernel_checks": {
+    "observed_rows": 4,
+    "all_actual_exit_codes": 0,
+    "all_owned_families": "SETTLED",
+    "explicit_os_target_qualification": "NOT_QUALIFIED"
+  },
+  "failure": {
+    "stage": "Render endpoint selection after driver ownership admission",
+    "message": "InventoryError: Exactly one active render endpoint must match the complete owned adapter instance ID; found 2.",
+    "owned_adapter_instance_id": "ROOT\\MEDIA\\0000",
+    "matching_active_render_endpoints": 2,
+    "stable_observation_passes": 2,
+    "property_diagnostics_status": "OBSERVED_AFTER_REFUSAL",
+    "property_values_equal": true,
+    "selection": "UNCHANGED_REFUSAL"
+  },
+  "cleanup": {
+    "status": "FAIL",
+    "actual_diagnostic": {
+      "schema": 1,
+      "status": "OBSERVED_AFTER_ORIGINAL_REFUSAL",
+      "delete_driver_exit_code": 0,
+      "expected_published_inf": "oem13.inf",
+      "expected_device_id": "ROOT\\MEDIA\\0000",
+      "remaining_published_inf_count": 0,
+      "reported_packages": [],
+      "service_key_present": true,
+      "software_key_present": false,
+      "expected_software_key": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0000",
+      "native_driver_row_count": 0,
+      "reported_native_driver_rows": [],
+      "omitted_package_rows": 0,
+      "omitted_native_rows": 0,
+      "additional_removal": "NOT_RUN",
+      "cleanup_permission": "REFUSED"
+    },
+    "source_guard": "Unchanged exact final cleanup refusal; this diagnostic does not authorize another removal."
+  },
+  "wasapi": "NOT_RUN",
+  "nvda_reader": "NOT_RUN",
+  "nvda_research": "NOT_RUN",
+  "manual_hearing": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "original_log": {
+    "path": "job-144322231359.log",
+    "characters": 758347,
+    "utf8_bytes": 759861,
+    "sha256": "3bf0b8e22c0bd5450dd8bcd88f8ca2278ed506f41b99cd53d556dc31fbac258a"
+  },
+  "artifact": {
+    "id": 15733495477,
+    "name": "res02-nvda-source-ad6f56c4d8462abb9eb2a0edd9b55abf706355ec-1",
+    "size_in_bytes": 1445868,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15733495477",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15733495477/zip",
+    "expired": false,
+    "created_at": "2026-12-03T14:25:16Z",
+    "expires_at": "2026-12-10T14:25:15Z",
+    "updated_at": "2026-12-03T14:25:16Z",
+    "digest": "sha256:c1096596978ed5aaa62940d4408c9b70c130dd4b8f617bdc66fb00670486441b",
+    "workflow_run": {
+      "id": 47125942152,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-nvda-source-composed-20261203",
+      "head_sha": "ad6f56c4d8462abb9eb2a0edd9b55abf706355ec"
+    },
+    "zip_downloaded": false,
+    "zip_hash_verified_locally": false
+  }
+}
