@@ -1,0 +1,707 @@
+﻿2026-12-03T11:39:49.0389659Z Current runner version: '2.338.2'
+2026-12-03T11:39:49.0409012Z ##[group]Runner Image Provisioner
+2026-12-03T11:39:49.0409571Z Hosted Compute Agent
+2026-12-03T11:39:49.0410044Z Version: 20261111.635
+2026-12-03T11:39:49.0410449Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:39:49.0410907Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:39:49.0411318Z Worker ID: {69c12119-50e6-45c5-867d-1e18fe4b537a}
+2026-12-03T11:39:49.0411734Z Region: westus2
+2026-12-03T11:39:49.0412136Z Cloud: Azure
+2026-12-03T11:39:49.0412460Z ##[endgroup]
+2026-12-03T11:39:49.0413470Z ##[group]Operating System
+2026-12-03T11:39:49.0414098Z Ubuntu
+2026-12-03T11:39:49.0414455Z 24.04.5
+2026-12-03T11:39:49.0414887Z LTS
+2026-12-03T11:39:49.0415242Z ##[endgroup]
+2026-12-03T11:39:49.0415559Z ##[group]Runner Image
+2026-12-03T11:39:49.0415975Z Image: ubuntu-24.04
+2026-12-03T11:39:49.0416347Z Version: 20261129.29.1
+2026-12-03T11:39:49.0417141Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T11:39:49.0417990Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T11:39:49.0418590Z ##[endgroup]
+2026-12-03T11:39:49.0419273Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:39:49.0420601Z Contents: read
+2026-12-03T11:39:49.0420959Z Metadata: read
+2026-12-03T11:39:49.0421332Z ##[endgroup]
+2026-12-03T11:39:49.0422731Z Secret source: Actions
+2026-12-03T11:39:49.0423354Z Cache mode: write
+2026-12-03T11:39:49.0423795Z Prepare workflow directory
+2026-12-03T11:39:49.0685293Z Prepare all required actions
+2026-12-03T11:39:49.0732162Z Getting action download info
+2026-12-03T11:39:49.5104389Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:39:49.6192173Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:39:49.7069269Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T11:39:49.8762883Z Complete job name: same-model
+2026-12-03T11:39:49.9309253Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:39:49.9309854Z with:
+2026-12-03T11:39:49.9310100Z   path: diagnostic
+2026-12-03T11:39:49.9310363Z   persist-credentials: false
+2026-12-03T11:39:49.9310676Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:49.9313022Z   token: ***
+2026-12-03T11:39:49.9313264Z   ssh-strict: true
+2026-12-03T11:39:49.9313513Z   ssh-user: git
+2026-12-03T11:39:49.9313757Z   clean: true
+2026-12-03T11:39:49.9314253Z   sparse-checkout-cone-mode: true
+2026-12-03T11:39:49.9314556Z   fetch-depth: 1
+2026-12-03T11:39:49.9314817Z   fetch-tags: false
+2026-12-03T11:39:49.9315069Z   show-progress: true
+2026-12-03T11:39:49.9315329Z   lfs: false
+2026-12-03T11:39:49.9315565Z   submodules: false
+2026-12-03T11:39:49.9315823Z   set-safe-directory: true
+2026-12-03T11:39:49.9316130Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:39:49.9316771Z env:
+2026-12-03T11:39:49.9317113Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:49.9317556Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T11:39:49.9317925Z   PYTHONUTF8: 1
+2026-12-03T11:39:49.9318183Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:39:49.9318464Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:39:49.9318714Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:39:49.9318988Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:49.9319282Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:49.9319574Z   OMP_NUM_THREADS: 2
+2026-12-03T11:39:49.9319831Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:39:49.9320096Z   MKL_NUM_THREADS: 1
+2026-12-03T11:39:49.9320351Z ##[endgroup]
+2026-12-03T11:39:50.1651705Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:50.1653092Z ##[group]Getting Git version info
+2026-12-03T11:39:50.1653590Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic'
+2026-12-03T11:39:50.1654890Z [command]/usr/bin/git version
+2026-12-03T11:39:50.1743247Z git version 2.56.1
+2026-12-03T11:39:50.1756916Z ##[endgroup]
+2026-12-03T11:39:50.1766215Z Temporarily overriding HOME='/home/runner/work/_temp/79abb576-bfc7-43aa-aba6-4cfc1d3a306d' before making global git config changes
+2026-12-03T11:39:50.1767640Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:39:50.1771607Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic
+2026-12-03T11:39:50.1818973Z ##[group]Determining repository object format
+2026-12-03T11:39:50.1820274Z ##[endgroup]
+2026-12-03T11:39:50.1820953Z ##[group]Initializing the repository
+2026-12-03T11:39:50.1824042Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic
+2026-12-03T11:39:50.1935495Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:39:50.1936503Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:39:50.1937257Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:39:50.1938485Z hint: call:
+2026-12-03T11:39:50.1939144Z hint:
+2026-12-03T11:39:50.1939897Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:39:50.1940583Z hint:
+2026-12-03T11:39:50.1941175Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:39:50.1941833Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:39:50.1942432Z hint:
+2026-12-03T11:39:50.1942927Z hint: 	git branch -m <name>
+2026-12-03T11:39:50.1943520Z hint:
+2026-12-03T11:39:50.1944445Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:39:50.1946029Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git/
+2026-12-03T11:39:50.1955015Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:50.2016575Z ##[endgroup]
+2026-12-03T11:39:50.2017799Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:39:50.2019269Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:39:50.2055354Z ##[endgroup]
+2026-12-03T11:39:50.2056052Z ##[group]Setting up auth
+2026-12-03T11:39:50.2056980Z Removing SSH command configuration
+2026-12-03T11:39:50.2060035Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:39:50.2098325Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:39:50.2429920Z Removing HTTP extra header
+2026-12-03T11:39:50.2434525Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:39:50.2471788Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:39:50.2663050Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:39:50.2663690Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:39:50.2709551Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:39:50.2897865Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:39:50.2939975Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git.path /home/runner/work/_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:50.2979036Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:50.3017702Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/diagnostic/.git.path /github/runner_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:50.3054806Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/diagnostic/.git/worktrees/*.path /github/runner_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:50.3090758Z ##[endgroup]
+2026-12-03T11:39:50.3091192Z ##[group]Fetching the repository
+2026-12-03T11:39:50.3095491Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3a69a52cedea0b49f0d6e4c4ddefc44e909f8964:refs/remotes/origin/review/qwen-quality-experiment-20261203
+2026-12-03T11:39:52.0444745Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:52.0446835Z  * [new ref]         3a69a52cedea0b49f0d6e4c4ddefc44e909f8964 -> origin/review/qwen-quality-experiment-20261203
+2026-12-03T11:39:52.0451219Z [command]/usr/bin/git branch --list --remote origin/review/qwen-quality-experiment-20261203
+2026-12-03T11:39:52.0491879Z   origin/review/qwen-quality-experiment-20261203
+2026-12-03T11:39:52.0499291Z [command]/usr/bin/git rev-parse refs/remotes/origin/review/qwen-quality-experiment-20261203
+2026-12-03T11:39:52.0532329Z 3a69a52cedea0b49f0d6e4c4ddefc44e909f8964
+2026-12-03T11:39:52.0536439Z ##[endgroup]
+2026-12-03T11:39:52.0537549Z ##[group]Determining the checkout info
+2026-12-03T11:39:52.0538718Z ##[endgroup]
+2026-12-03T11:39:52.0539842Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:39:52.0601117Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:39:52.0641263Z ##[group]Checking out the ref
+2026-12-03T11:39:52.0645087Z [command]/usr/bin/git checkout --progress --force -B review/qwen-quality-experiment-20261203 refs/remotes/origin/review/qwen-quality-experiment-20261203
+2026-12-03T11:39:52.2505218Z Switched to a new branch 'review/qwen-quality-experiment-20261203'
+2026-12-03T11:39:52.2508950Z branch 'review/qwen-quality-experiment-20261203' set up to track 'origin/review/qwen-quality-experiment-20261203'.
+2026-12-03T11:39:52.2521436Z ##[endgroup]
+2026-12-03T11:39:52.2573691Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:39:52.2607792Z 3a69a52cedea0b49f0d6e4c4ddefc44e909f8964
+2026-12-03T11:39:52.2618389Z ##[group]Removing auth
+2026-12-03T11:39:52.2618622Z Removing SSH command configuration
+2026-12-03T11:39:52.2619757Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:39:52.2659015Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:39:52.2855880Z Removing HTTP extra header
+2026-12-03T11:39:52.2858141Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:39:52.2896385Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:39:52.3098231Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:39:52.3100335Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:39:52.3142969Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git.path
+2026-12-03T11:39:52.3143647Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git/worktrees/*.path
+2026-12-03T11:39:52.3144502Z includeif.gitdir:/github/workspace/diagnostic/.git.path
+2026-12-03T11:39:52.3145015Z includeif.gitdir:/github/workspace/diagnostic/.git/worktrees/*.path
+2026-12-03T11:39:52.3151806Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git.path
+2026-12-03T11:39:52.3185798Z /home/runner/work/_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:52.3193357Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9b088d1b\-d40b\-4079\-9ccb\-c7268a698c21\.config
+2026-12-03T11:39:52.3238110Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git/worktrees/*.path
+2026-12-03T11:39:52.3270398Z /home/runner/work/_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:52.3277213Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9b088d1b\-d40b\-4079\-9ccb\-c7268a698c21\.config
+2026-12-03T11:39:52.3317705Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/diagnostic/.git.path
+2026-12-03T11:39:52.3348507Z /github/runner_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:52.3354568Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/diagnostic/.git.path \/github\/runner_temp\/git\-credentials\-9b088d1b\-d40b\-4079\-9ccb\-c7268a698c21\.config
+2026-12-03T11:39:52.3393610Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/diagnostic/.git/worktrees/*.path
+2026-12-03T11:39:52.3423374Z /github/runner_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config
+2026-12-03T11:39:52.3431996Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/diagnostic/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9b088d1b\-d40b\-4079\-9ccb\-c7268a698c21\.config
+2026-12-03T11:39:52.3469818Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:39:52.3660264Z Removing credentials config '/home/runner/work/_temp/git-credentials-9b088d1b-d40b-4079-9ccb-c7268a698c21.config'
+2026-12-03T11:39:52.3668315Z ##[endgroup]
+2026-12-03T11:39:52.3859542Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:39:52.3859782Z with:
+2026-12-03T11:39:52.3859943Z   ref: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:52.3860134Z   path: product
+2026-12-03T11:39:52.3860286Z   persist-credentials: false
+2026-12-03T11:39:52.3860466Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:52.3861900Z   token: ***
+2026-12-03T11:39:52.3862038Z   ssh-strict: true
+2026-12-03T11:39:52.3862181Z   ssh-user: git
+2026-12-03T11:39:52.3862315Z   clean: true
+2026-12-03T11:39:52.3862470Z   sparse-checkout-cone-mode: true
+2026-12-03T11:39:52.3862639Z   fetch-depth: 1
+2026-12-03T11:39:52.3862791Z   fetch-tags: false
+2026-12-03T11:39:52.3862935Z   show-progress: true
+2026-12-03T11:39:52.3863081Z   lfs: false
+2026-12-03T11:39:52.3863214Z   submodules: false
+2026-12-03T11:39:52.3863360Z   set-safe-directory: true
+2026-12-03T11:39:52.3863529Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:39:52.3863697Z env:
+2026-12-03T11:39:52.3864073Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:52.3864324Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T11:39:52.3864530Z   PYTHONUTF8: 1
+2026-12-03T11:39:52.3864678Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:39:52.3864837Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:39:52.3864982Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:39:52.3865139Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:52.3865299Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:52.3865454Z   OMP_NUM_THREADS: 2
+2026-12-03T11:39:52.3865601Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:39:52.3865750Z   MKL_NUM_THREADS: 1
+2026-12-03T11:39:52.3866015Z ##[endgroup]
+2026-12-03T11:39:52.4409599Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:52.4410994Z ##[group]Getting Git version info
+2026-12-03T11:39:52.4411480Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-03T11:39:52.4441152Z [command]/usr/bin/git version
+2026-12-03T11:39:52.4479240Z git version 2.56.1
+2026-12-03T11:39:52.4492887Z ##[endgroup]
+2026-12-03T11:39:52.4500392Z Temporarily overriding HOME='/home/runner/work/_temp/a37bdd61-db0a-4ea8-bba7-94380b3745f4' before making global git config changes
+2026-12-03T11:39:52.4501028Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:39:52.4504850Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T11:39:52.4536130Z ##[group]Determining repository object format
+2026-12-03T11:39:52.4537559Z ##[endgroup]
+2026-12-03T11:39:52.4537935Z ##[group]Initializing the repository
+2026-12-03T11:39:52.4541059Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T11:39:52.4580396Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:39:52.4581269Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:39:52.4581926Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:39:52.4582391Z hint: call:
+2026-12-03T11:39:52.4582720Z hint:
+2026-12-03T11:39:52.4582993Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:39:52.4583291Z hint:
+2026-12-03T11:39:52.4583601Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:39:52.4584242Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:39:52.4584633Z hint:
+2026-12-03T11:39:52.4584862Z hint: 	git branch -m <name>
+2026-12-03T11:39:52.4585097Z hint:
+2026-12-03T11:39:52.4585410Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:39:52.4586042Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T11:39:52.4590323Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:52.4626986Z ##[endgroup]
+2026-12-03T11:39:52.4627440Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:39:52.4629991Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:39:52.4659643Z ##[endgroup]
+2026-12-03T11:39:52.4660090Z ##[group]Setting up auth
+2026-12-03T11:39:52.4660678Z Removing SSH command configuration
+2026-12-03T11:39:52.4664982Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:39:52.4697970Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:39:52.4917290Z Removing HTTP extra header
+2026-12-03T11:39:52.4931472Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:39:52.4970896Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:39:52.5193092Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:39:52.5198196Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:39:52.5238459Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:39:52.5439929Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:39:52.5484127Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:52.5524804Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:52.5570887Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:52.5615174Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:52.5658605Z ##[endgroup]
+2026-12-03T11:39:52.5658975Z ##[group]Fetching the repository
+2026-12-03T11:39:52.5665498Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:54.7056624Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:39:54.7057060Z  * branch            9a3829501a6dfa1d56daaabd8598fb49fe120f52 -> FETCH_HEAD
+2026-12-03T11:39:54.7064829Z [command]/usr/bin/git rev-parse --verify --quiet 9a3829501a6dfa1d56daaabd8598fb49fe120f52^{object}
+2026-12-03T11:39:54.7099785Z 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:54.7103325Z ##[endgroup]
+2026-12-03T11:39:54.7103558Z ##[group]Determining the checkout info
+2026-12-03T11:39:54.7104179Z ##[endgroup]
+2026-12-03T11:39:54.7106918Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:39:54.7154263Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:39:54.7194287Z ##[group]Checking out the ref
+2026-12-03T11:39:54.7197342Z [command]/usr/bin/git checkout --progress --force 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:54.9414150Z Note: switching to '9a3829501a6dfa1d56daaabd8598fb49fe120f52'.
+2026-12-03T11:39:54.9414440Z 
+2026-12-03T11:39:54.9414648Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T11:39:54.9415050Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T11:39:54.9415689Z state without impacting any branches by switching back to a branch.
+2026-12-03T11:39:54.9415926Z 
+2026-12-03T11:39:54.9416083Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T11:39:54.9416465Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T11:39:54.9416683Z 
+2026-12-03T11:39:54.9416779Z   git switch -c <new-branch-name>
+2026-12-03T11:39:54.9416959Z 
+2026-12-03T11:39:54.9417078Z Or undo this operation with:
+2026-12-03T11:39:54.9417213Z 
+2026-12-03T11:39:54.9417293Z   git switch -
+2026-12-03T11:39:54.9417397Z 
+2026-12-03T11:39:54.9417582Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T11:39:54.9417853Z 
+2026-12-03T11:39:54.9418047Z HEAD is now at 9a38295 Freeze the complete source for final installed Windows delivery
+2026-12-03T11:39:54.9436193Z ##[endgroup]
+2026-12-03T11:39:54.9484105Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:39:54.9518234Z 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:54.9526240Z ##[group]Removing auth
+2026-12-03T11:39:54.9526489Z Removing SSH command configuration
+2026-12-03T11:39:54.9529565Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:39:54.9570455Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:39:54.9776295Z Removing HTTP extra header
+2026-12-03T11:39:54.9779428Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:39:54.9819756Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:39:55.0020530Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:39:55.0023710Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:39:55.0061417Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T11:39:55.0062267Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T11:39:55.0062918Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T11:39:55.0063284Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T11:39:55.0072825Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T11:39:55.0115618Z /home/runner/work/_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:55.0126532Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e6261bb3\-df59\-4a5b\-84fc\-b9b621043f14\.config
+2026-12-03T11:39:55.0177628Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T11:39:55.0218711Z /home/runner/work/_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:55.0226099Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e6261bb3\-df59\-4a5b\-84fc\-b9b621043f14\.config
+2026-12-03T11:39:55.0269928Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T11:39:55.0302587Z /github/runner_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:55.0336973Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-e6261bb3\-df59\-4a5b\-84fc\-b9b621043f14\.config
+2026-12-03T11:39:55.0422235Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T11:39:55.0480863Z /github/runner_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config
+2026-12-03T11:39:55.0498539Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e6261bb3\-df59\-4a5b\-84fc\-b9b621043f14\.config
+2026-12-03T11:39:55.0544480Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:39:55.0768975Z Removing credentials config '/home/runner/work/_temp/git-credentials-e6261bb3-df59-4a5b-84fc-b9b621043f14.config'
+2026-12-03T11:39:55.0779763Z ##[endgroup]
+2026-12-03T11:39:55.0925957Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:39:55.0926176Z with:
+2026-12-03T11:39:55.0926296Z   python-version: 3.11.18
+2026-12-03T11:39:55.0926431Z   check-latest: false
+2026-12-03T11:39:55.0927768Z   token: ***
+2026-12-03T11:39:55.0927945Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:39:55.0928159Z   update-environment: true
+2026-12-03T11:39:55.0928299Z   allow-prereleases: false
+2026-12-03T11:39:55.0928429Z   freethreaded: false
+2026-12-03T11:39:55.0928548Z env:
+2026-12-03T11:39:55.0928698Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:55.0929135Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T11:39:55.0929399Z   PYTHONUTF8: 1
+2026-12-03T11:39:55.0929532Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:39:55.0929667Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:39:55.0929936Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:39:55.0930087Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:55.0930226Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:55.0930355Z   OMP_NUM_THREADS: 2
+2026-12-03T11:39:55.0930480Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:39:55.0930605Z   MKL_NUM_THREADS: 1
+2026-12-03T11:39:55.0930724Z ##[endgroup]
+2026-12-03T11:39:55.1799632Z ##[group]Installed versions
+2026-12-03T11:39:55.1832961Z Successfully set up CPython (3.11.18)
+2026-12-03T11:39:55.1833444Z ##[endgroup]
+2026-12-03T11:39:55.2039412Z ##[group]Run set -euo pipefail
+2026-12-03T11:39:55.2039919Z [36;1mset -euo pipefail[0m
+2026-12-03T11:39:55.2040292Z [36;1mmkdir qwen-quality-experiment-evidence[0m
+2026-12-03T11:39:55.2041452Z [36;1mtest "$(git -C product rev-parse HEAD)" = "$QUALIFICATION_SHA"[0m
+2026-12-03T11:39:55.2042130Z [36;1mtest "$(git -C product rev-parse HEAD^{tree})" = "$QUALIFICATION_TREE"[0m
+2026-12-03T11:39:55.2042632Z [36;1mtest "$(git -C diagnostic rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-03T11:39:55.2043512Z [36;1mgit -C product rev-parse HEAD HEAD^{tree} > qwen-quality-experiment-evidence/product-source.txt[0m
+2026-12-03T11:39:55.2044418Z [36;1mgit -C diagnostic rev-parse HEAD HEAD^{tree} > qwen-quality-experiment-evidence/diagnostic-source.txt[0m
+2026-12-03T11:39:55.2044946Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-03T11:39:55.2045386Z [36;1mimport ast, pathlib, subprocess, sys, tomllib[0m
+2026-12-03T11:39:55.2045725Z [36;1massert sys.version_info[:3] == (3, 11, 18)[0m
+2026-12-03T11:39:55.2046528Z [36;1mfor name in ('res09_qwen_quality_experiment.py', 'check_res09_qwen_quality_experiment.py'):[0m
+2026-12-03T11:39:55.2047166Z [36;1m    path = pathlib.Path('diagnostic/carr-library/scripts') / name[0m
+2026-12-03T11:39:55.2047714Z [36;1m    ast.parse(path.read_text(encoding='utf-8'), filename=str(path))[0m
+2026-12-03T11:39:55.2048512Z [36;1mproject = tomllib.loads(pathlib.Path('product/carr-library/pyproject.toml').read_text())['project'][0m
+2026-12-03T11:39:55.2049248Z [36;1msubprocess.run([sys.executable, '-m', 'pip', '--isolated', 'install',[0m
+2026-12-03T11:39:55.2050827Z [36;1m                *project['dependencies'], *project['optional-dependencies']['sync'],[0m
+2026-12-03T11:39:55.2051392Z [36;1m                *project['optional-dependencies']['trusted-client']], check=True)[0m
+2026-12-03T11:39:55.2052833Z [36;1mPY[0m
+2026-12-03T11:39:55.2053022Z [36;1mpython -m pip check[0m
+2026-12-03T11:39:55.2053543Z [36;1mpython -m pip freeze > qwen-quality-experiment-evidence/python-dependencies.txt[0m
+2026-12-03T11:39:55.2054346Z [36;1mpython --version > qwen-quality-experiment-evidence/python-version.txt[0m
+2026-12-03T11:39:55.2055901Z [36;1muname -a > qwen-quality-experiment-evidence/system.txt[0m
+2026-12-03T11:39:55.2289440Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:39:55.2290150Z env:
+2026-12-03T11:39:55.2290422Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:39:55.2292006Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T11:39:55.2292326Z   PYTHONUTF8: 1
+2026-12-03T11:39:55.2292526Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:39:55.2292750Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:39:55.2292943Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:39:55.2293159Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:55.2294901Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:39:55.2295112Z   OMP_NUM_THREADS: 2
+2026-12-03T11:39:55.2295317Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:39:55.2295543Z   MKL_NUM_THREADS: 1
+2026-12-03T11:39:55.2295826Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:39:55.2297683Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:39:55.2298065Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:39:55.2298410Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:39:55.2298755Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:39:55.2299385Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:39:55.2299676Z ##[endgroup]
+2026-12-03T11:39:57.8268446Z Collecting pypdf==7.1.1
+2026-12-03T11:39:57.8831392Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T11:39:57.9618460Z Collecting pypdfium2==5.13.0
+2026-12-03T11:39:57.9690610Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T11:39:58.0003169Z Collecting python-docx==1.2.0
+2026-12-03T11:39:58.0071136Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T11:39:58.0246548Z Collecting platformdirs==4.10.0
+2026-12-03T11:39:58.0344537Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T11:39:58.0531835Z Collecting filelock==3.29.0
+2026-12-03T11:39:58.0608942Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T11:39:58.1757156Z Collecting Pillow==13.0.0
+2026-12-03T11:39:58.1829426Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T11:39:58.1970357Z Collecting defusedxml==0.7.1
+2026-12-03T11:39:58.2041845Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T11:39:58.2209204Z Collecting bibtexparser==2.1.0
+2026-12-03T11:39:58.2280553Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T11:39:58.2422630Z Collecting pylatexenc==2.11
+2026-12-03T11:39:58.2492356Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T11:39:58.2706853Z Collecting quickjs-ng==0.18.0.2
+2026-12-03T11:39:58.2778998Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T11:39:58.4224633Z Collecting cryptography==50.0.2
+2026-12-03T11:39:58.4299010Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-03T11:39:58.4458862Z Collecting tuf==7.0.1
+2026-12-03T11:39:58.4537641Z   Downloading tuf-7.0.1-py3-none-any.whl.metadata (8.1 kB)
+2026-12-03T11:39:58.4675774Z Collecting securesystemslib==1.6.0
+2026-12-03T11:39:58.4745541Z   Downloading securesystemslib-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+2026-12-03T11:39:58.4917448Z Collecting urllib3==2.8.0
+2026-12-03T11:39:58.4987425Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+2026-12-03T11:39:58.5648674Z Collecting cffi==2.1.1
+2026-12-03T11:39:58.5722357Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-03T11:39:58.5849656Z Collecting pycparser==3.12
+2026-12-03T11:39:58.5917074Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-03T11:39:58.7408748Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-03T11:39:58.7481386Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-03T11:39:58.7635408Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-03T11:39:58.7705126Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T11:39:58.7841252Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T11:39:58.8207465Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T11:39:58.9629192Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 29.2 MB/s  0:00:00
+2026-12-03T11:39:58.9698964Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T11:39:58.9811125Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T11:39:58.9897120Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T11:39:58.9978197Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T11:39:59.1229865Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 57.2 MB/s  0:00:00
+2026-12-03T11:39:59.1301322Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:39:59.1385638Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T11:39:59.1467857Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T11:39:59.1590934Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T11:39:59.1918035Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 75.2 MB/s  0:00:00
+2026-12-03T11:39:59.1986279Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T11:39:59.2522416Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 87.6 MB/s  0:00:00
+2026-12-03T11:39:59.2591628Z Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T11:39:59.2680173Z Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T11:39:59.2765121Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 100.3 MB/s  0:00:00
+2026-12-03T11:39:59.2841325Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T11:39:59.2935285Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T11:39:59.3025948Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T11:39:59.3111259Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-03T11:39:59.3601799Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 106.8 MB/s  0:00:00
+2026-12-03T11:39:59.3678579Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T11:39:59.6167567Z Installing collected packages: pylatexenc, urllib3, typing_extensions, securesystemslib, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, Pillow, lxml, filelock, defusedxml, bibtexparser, tuf, python-docx, cffi, cryptography
+2026-12-03T11:40:00.6412497Z 
+2026-12-03T11:40:00.6423616Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 cffi-2.1.1 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.2.1 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 securesystemslib-1.6.0 tuf-7.0.1 typing_extensions-4.16.0 urllib3-2.8.0
+2026-12-03T11:40:00.8642734Z No broken requirements found.
+2026-12-03T11:40:01.0422089Z ##[group]Run set -euo pipefail
+2026-12-03T11:40:01.0422341Z [36;1mset -euo pipefail[0m
+2026-12-03T11:40:01.0422513Z [36;1mset +e[0m
+2026-12-03T11:40:01.0422829Z [36;1mpython -I -B diagnostic/carr-library/scripts/check_res09_qwen_quality_experiment.py \[0m
+2026-12-03T11:40:01.0423263Z [36;1m  2>&1 | tee qwen-quality-experiment-evidence/source-contracts.txt[0m
+2026-12-03T11:40:01.0423573Z [36;1mstatus=("${PIPESTATUS[@]}")[0m
+2026-12-03T11:40:01.0423757Z [36;1mset -e[0m
+2026-12-03T11:40:01.0424338Z [36;1mprintf '%s\n' "${status[0]}" > qwen-quality-experiment-evidence/source-contracts.exit[0m
+2026-12-03T11:40:01.0424755Z [36;1mtest "${status[0]}" -eq 0[0m
+2026-12-03T11:40:01.0424957Z [36;1mtest "${status[1]}" -eq 0[0m
+2026-12-03T11:40:01.0473307Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:40:01.0473867Z env:
+2026-12-03T11:40:01.0474177Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:40:01.0474751Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T11:40:01.0474939Z   PYTHONUTF8: 1
+2026-12-03T11:40:01.0475070Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:40:01.0475212Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:40:01.0475337Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:40:01.0475832Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:40:01.0475987Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:40:01.0476120Z   OMP_NUM_THREADS: 2
+2026-12-03T11:40:01.0476303Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:40:01.0476551Z   MKL_NUM_THREADS: 1
+2026-12-03T11:40:01.0476712Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.0476952Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:40:01.0477186Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.0477397Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.0477610Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.0477976Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:40:01.0478240Z   RES09_EXPERIMENT_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T11:40:01.0479924Z ##[endgroup]
+2026-12-03T11:40:01.6538888Z test_actual_source_origin_corpus_and_all_variant_budgets_before_assets (__main__.ExperimentContracts.test_actual_source_origin_corpus_and_all_variant_budgets_before_assets) ... ok
+2026-12-03T11:40:01.6540063Z test_boolean_seed_is_not_an_integer_generation_receipt (__main__.ExperimentContracts.test_boolean_seed_is_not_an_integer_generation_receipt) ... ok
+2026-12-03T11:40:01.6544418Z test_changed_original_answer_is_refused (__main__.ExperimentContracts.test_changed_original_answer_is_refused) ... ok
+2026-12-03T11:40:01.6549722Z test_complete_runtime_inventory_rejects_a_real_link (__main__.ExperimentContracts.test_complete_runtime_inventory_rejects_a_real_link) ... ok
+2026-12-03T11:40:01.6554687Z test_frozen_selection_is_exact_and_never_mutates_all64 (__main__.ExperimentContracts.test_frozen_selection_is_exact_and_never_mutates_all64) ... ok
+2026-12-03T11:40:01.6555433Z test_original_arm_is_exact_current_request (__main__.ExperimentContracts.test_original_arm_is_exact_current_request) ... ok
+2026-12-03T11:40:01.6557433Z test_original_identifier_rule_is_retained_in_sampled_arm (__main__.ExperimentContracts.test_original_identifier_rule_is_retained_in_sampled_arm) ... ok
+2026-12-03T11:40:01.6559110Z test_original_receipt_acceptance_matches_real_adapter (__main__.ExperimentContracts.test_original_receipt_acceptance_matches_real_adapter) ... ok
+2026-12-03T11:40:01.6562544Z test_owned_child_log_must_prove_the_exact_port_bind (__main__.ExperimentContracts.test_owned_child_log_must_prove_the_exact_port_bind) ... ok
+2026-12-03T11:40:01.6563493Z test_sampling_arm_changes_only_reviewed_four_fields (__main__.ExperimentContracts.test_sampling_arm_changes_only_reviewed_four_fields) ... ok
+2026-12-03T11:40:01.6566524Z test_sampling_float32_echo_is_admitted_but_different_numeric_value_is_not (__main__.ExperimentContracts.test_sampling_float32_echo_is_admitted_but_different_numeric_value_is_not) ... ok
+2026-12-03T11:40:01.6567656Z test_target_instruction_preserves_exact_user_data_and_all_other_settings (__main__.ExperimentContracts.test_target_instruction_preserves_exact_user_data_and_all_other_settings) ... ok
+2026-12-03T11:40:01.6568521Z test_token_overflow_is_refused (__main__.ExperimentContracts.test_token_overflow_is_refused) ... ok
+2026-12-03T11:40:01.6569163Z test_truncated_response_is_refused (__main__.ExperimentContracts.test_truncated_response_is_refused) ... ok
+2026-12-03T11:40:01.6570270Z test_unexpected_active_default_sampler_is_refused (__main__.ExperimentContracts.test_unexpected_active_default_sampler_is_refused) ... ok
+2026-12-03T11:40:01.6570712Z 
+2026-12-03T11:40:01.6570854Z ----------------------------------------------------------------------
+2026-12-03T11:40:01.6571170Z Ran 15 tests in 0.460s
+2026-12-03T11:40:01.6571298Z 
+2026-12-03T11:40:01.6571369Z OK
+2026-12-03T11:40:01.6574452Z SOURCE_CONTRACT_RESULT {"tests": 15, "failures": 0, "errors": 0, "skips": 0, "inference": "NOT_RUN"}
+2026-12-03T11:40:01.6756344Z ##[group]Run set -euo pipefail
+2026-12-03T11:40:01.6756547Z [36;1mset -euo pipefail[0m
+2026-12-03T11:40:01.6756677Z [36;1mset +e[0m
+2026-12-03T11:40:01.6756879Z [36;1mpython -I -B diagnostic/carr-library/scripts/res09_qwen_quality_experiment.py \[0m
+2026-12-03T11:40:01.6757216Z [36;1m  --product "$GITHUB_WORKSPACE/product" --diagnostic-commit "$GITHUB_SHA" \[0m
+2026-12-03T11:40:01.6757473Z [36;1m  --assets "$RUNNER_TEMP/res09-qwen-quality-assets" \[0m
+2026-12-03T11:40:01.6757724Z [36;1m  --output "$GITHUB_WORKSPACE/qwen-quality-experiment-evidence/actual" \[0m
+2026-12-03T11:40:01.6758057Z [36;1m  2>&1 | tee qwen-quality-experiment-evidence/experiment.txt[0m
+2026-12-03T11:40:01.6758254Z [36;1mstatus=("${PIPESTATUS[@]}")[0m
+2026-12-03T11:40:01.6758396Z [36;1mset -e[0m
+2026-12-03T11:40:01.6758703Z [36;1mprintf '%s\n' "${status[0]}" > qwen-quality-experiment-evidence/experiment.exit[0m
+2026-12-03T11:40:01.6758929Z [36;1mtest "${status[0]}" -eq 0[0m
+2026-12-03T11:40:01.6759089Z [36;1mtest "${status[1]}" -eq 0[0m
+2026-12-03T11:40:01.6792808Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:40:01.6792988Z env:
+2026-12-03T11:40:01.6793139Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T11:40:01.6793362Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T11:40:01.6793540Z   PYTHONUTF8: 1
+2026-12-03T11:40:01.6793668Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:40:01.6793802Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:40:01.6794056Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:40:01.6794257Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:40:01.6794437Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:40:01.6794563Z   OMP_NUM_THREADS: 2
+2026-12-03T11:40:01.6794682Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:40:01.6794804Z   MKL_NUM_THREADS: 1
+2026-12-03T11:40:01.6794962Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.6795185Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:40:01.6795418Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.6795621Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.6795823Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:40:01.6796028Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:40:01.6796204Z ##[endgroup]
+2026-12-03T11:40:37.3815066Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q002", "source": "The castle has a lock, but the door was not locked.", "derivative": "Замок має замок, але дверь не була закритою.", "reference": "У замку є замок, але двері не були замкнені.", "original_baseline_derivative": "Замок має замок, але дверь не була закритою.", "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5", "derivative_sha256": "70b5eef78eaebb577db7f8c051303077f3349a28ed0caff2137fb7b25b32bc00", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:40:56.9445343Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q002", "source": "The castle has a lock, but the door was not locked.", "derivative": "Крім цілковито закритого замку, дверь не була замкнена.", "reference": "У замку є замок, але двері не були замкнені.", "original_baseline_derivative": "Замок має замок, але дверь не була закритою.", "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5", "derivative_sha256": "07dbc8a89cf175ab377ffe82e419fefaedaf4c12bd034e3fdb31f935486a48e2", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:41:27.9116600Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q002", "source": "The castle has a lock, but the door was not locked.", "derivative": "Замок має замкнену дверь, але сама дверь не була замкнена.", "reference": "У замку є замок, але двері не були замкнені.", "original_baseline_derivative": "Замок має замок, але дверь не була закритою.", "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5", "derivative_sha256": "693e8d750753f6098478ff9a634f9841fe47fb678cbaa7b7ee0fcd29fc60f5dd", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:41:45.4698268Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q003", "source": "The light was on, but the bag was light.", "derivative": "Світло було, а мішок був легким.", "reference": "Світло було ввімкнене, але сумка була легкою.", "original_baseline_derivative": "Світло було, а мішок був легким.", "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2", "derivative_sha256": "e2b6c232e7fc049db0b419f0d1384fa60442c2bbe3a545f00bc892ac673bc8c8", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:42:13.6748845Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q003", "source": "The light was on, but the bag was light.", "derivative": "Світло було, а мішок був легкий.", "reference": "Світло було ввімкнене, але сумка була легкою.", "original_baseline_derivative": "Світло було, а мішок був легким.", "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2", "derivative_sha256": "a59c794dab60db43c7a7e17d7e66466760d95b1e9b17ce0fc1cae22ddaa4bc15", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:42:31.3556237Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q003", "source": "The light was on, but the bag was light.", "derivative": "Світло було, а мішок був легким.", "reference": "Світло було ввімкнене, але сумка була легкою.", "original_baseline_derivative": "Світло було, а мішок був легким.", "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2", "derivative_sha256": "e2b6c232e7fc049db0b419f0d1384fa60442c2bbe3a545f00bc892ac673bc8c8", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:43:00.4710438Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q004", "source": "The spring broke in spring, not in winter.", "derivative": "Зимою лінія не розбивається, але весною.", "reference": "Пружина зламалася навесні, а не взимку.", "original_baseline_derivative": "Зимою літо не приходить, але весною.", "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93", "derivative_sha256": "5a78194f1459eb1ff3873a7853dc9bc74e6c075fb5c12e30fcf9248fa73dadff", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:43:17.4320468Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q004", "source": "The spring broke in spring, not in winter.", "derivative": "Зимою літо не приходить, але весною.", "reference": "Пружина зламалася навесні, а не взимку.", "original_baseline_derivative": "Зимою літо не приходить, але весною.", "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93", "derivative_sha256": "1b107935848dcae7690edc0725037e1d528f29dc09ff5a9b4708a30287a155ff", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:43:34.6060149Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q004", "source": "The spring broke in spring, not in winter.", "derivative": "Припинилося грати весною, а не зимою.", "reference": "Пружина зламалася навесні, а не взимку.", "original_baseline_derivative": "Зимою літо не приходить, але весною.", "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93", "derivative_sha256": "de9eabc14a06d1529dc31af900f64c7a9553cbcde4f2028a59068e6c8aeb3c4a", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:43:52.0941208Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q008", "source": "At least five files must remain unchanged.", "derivative": "Байда п'ять файлів залишаться незмінними.", "reference": "Щонайменше п’ять файлів мають залишитися незмінними.", "original_baseline_derivative": "Байда п'ять файлів залишаться незмінними.", "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595", "derivative_sha256": "79c18d7d1702f4e0a2c1909ade4db3c33fdfa2ea557e180c27e4783cf53f5d26", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:44:10.9933510Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q008", "source": "At least five files must remain unchanged.", "derivative": "Хацe п'ять файлів повинні залишитися незмінними.", "reference": "Щонайменше п’ять файлів мають залишитися незмінними.", "original_baseline_derivative": "Байда п'ять файлів залишаться незмінними.", "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595", "derivative_sha256": "8a3e060d5942a48735f2fa209fa45b64fdf551408f7bc0a9bdc0c0e3cd40d6e3", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:44:40.8538388Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q008", "source": "At least five files must remain unchanged.", "derivative": "Байда п'ять файлів повинні залишитися незмінними.", "reference": "Щонайменше п’ять файлів мають залишитися незмінними.", "original_baseline_derivative": "Байда п'ять файлів залишаться незмінними.", "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595", "derivative_sha256": "679825e5b84a5898365ff50fe8afcca81d4cb298f186638119019055f98eec46", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:44:59.6233835Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q016", "source": "She asked whether the job had been cancelled or paused.", "derivative": "Вона запитала, чи було скасовано або припинено роботу.", "reference": "Вона запитала, чи завдання скасували, чи призупинили.", "original_baseline_derivative": "Вона запитала, чи було скасовано або припинено роботу.", "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741", "derivative_sha256": "7d9e14a97e40e21a11f1d2ea98c4f2641252e59691f17fa2f79f657fcdb1ec46", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:45:29.5696262Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q016", "source": "She asked whether the job had been cancelled or paused.", "derivative": "Вона запитала, чи було скасовано або припинено роботу.", "reference": "Вона запитала, чи завдання скасували, чи призупинили.", "original_baseline_derivative": "Вона запитала, чи було скасовано або припинено роботу.", "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741", "derivative_sha256": "7d9e14a97e40e21a11f1d2ea98c4f2641252e59691f17fa2f79f657fcdb1ec46", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:45:48.5700640Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q016", "source": "She asked whether the job had been cancelled or paused.", "derivative": "Вона запитала, чи було скасовано або припинено роботу.", "reference": "Вона запитала, чи завдання скасували, чи призупинили.", "original_baseline_derivative": "Вона запитала, чи було скасовано або припинено роботу.", "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741", "derivative_sha256": "7d9e14a97e40e21a11f1d2ea98c4f2641252e59691f17fa2f79f657fcdb1ec46", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:46:19.6880840Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q018", "source": "Resonance amplifies the response; damping reduces it.", "derivative": "Резонанс збільшує відповідь; затримка зменшує її.", "reference": "Резонанс підсилює відгук; демпфування його зменшує.", "original_baseline_derivative": "Резонанс збільшує відповідь; затримка зменшує її.", "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace", "derivative_sha256": "bcaffb44028809a671d30840dbf46fe90e741ae6824d1b7660b8566e2e24cdb6", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:46:39.7579199Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q018", "source": "Resonance amplifies the response; damping reduces it.", "derivative": "Резонанс збільшує відповідь; затримка зменшує її.", "reference": "Резонанс підсилює відгук; демпфування його зменшує.", "original_baseline_derivative": "Резонанс збільшує відповідь; затримка зменшує її.", "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace", "derivative_sha256": "bcaffb44028809a671d30840dbf46fe90e741ae6824d1b7660b8566e2e24cdb6", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:47:00.0196535Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q018", "source": "Resonance amplifies the response; damping reduces it.", "derivative": "Резонанс збільшує відповідь; затухання зменшує її.", "reference": "Резонанс підсилює відгук; демпфування його зменшує.", "original_baseline_derivative": "Резонанс збільшує відповідь; затримка зменшує її.", "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace", "derivative_sha256": "2c953bc0e2db4d0ed8924398b1aea7950c5be8915583feb9257ef15cdbc76d2e", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:47:20.2479386Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q020", "source": "The study found an association, not proof of causation.", "derivative": "Дослідників зв'язок не було підтверджено як доказ причинності.", "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.", "original_baseline_derivative": "Дослідників зв'язок не було підтверджено як доказ причинності.", "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4", "derivative_sha256": "2c0ab352e1733e5177459867eeb3fc374d33908fde36617ca725595d10038e2c", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:47:41.7774906Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q020", "source": "The study found an association, not proof of causation.", "derivative": "Дослідників здається, що існує зв'язок, але немає доказу причинності.", "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.", "original_baseline_derivative": "Дослідників зв'язок не було підтверджено як доказ причинності.", "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4", "derivative_sha256": "9576fd03e02eefb0565ac9e5639b3faa7ffe97711acf2a77dc8bcd5cad2cb1cd", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:48:12.4784943Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q020", "source": "The study found an association, not proof of causation.", "derivative": "Дослідників зв'язок, а не доводи про причинність, знайшли.", "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.", "original_baseline_derivative": "Дослідників зв'язок не було підтверджено як доказ причинності.", "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4", "derivative_sha256": "61fa68873745566f3315d232a03e098bdcc8af7e16d6c52712a8d51a774b5d18", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:48:32.9138460Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q021", "source": "“I will return,” said the narrator, “but not today.”", "derivative": "\"Я повернусь,\" розповів історик, \"але не сьогодні.\"", "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».", "original_baseline_derivative": "«Я повернусь,» сказав авторітатник, «але не сьогодні.»", "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356", "derivative_sha256": "2acf5727e4cc5c6581fd47f835552ed1d95ba8caf15b24d053e20dbceb8a750d", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:49:03.9340038Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q021", "source": "“I will return,” said the narrator, “but not today.”", "derivative": "\"Я повернусь,\" сказав авторітетній голос,\" але не сьогодні.\"", "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».", "original_baseline_derivative": "«Я повернусь,» сказав авторітатник, «але не сьогодні.»", "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356", "derivative_sha256": "a029f8fbf1a7390bfe9bdf80616942a4eb4f974fc2e0d104fcad2071e79827cc", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:49:23.9041036Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q021", "source": "“I will return,” said the narrator, “but not today.”", "derivative": "«Я повернусь,» сказав авторітатник, «але не сьогодні.»", "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».", "original_baseline_derivative": "«Я повернусь,» сказав авторітатник, «але не сьогодні.»", "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356", "derivative_sha256": "d4edf2c6a0aab7209924cc99e85c28d39550125d239c281a83a413cad1cd6cba", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:49:55.2535262Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q022", "source": "The label reads “draft”; the document is not a final version.", "derivative": "Мітка говорить „загальноприйнято“; документ не є остаточним версією.", "reference": "На позначці написано «чернетка»; документ не є остаточною версією.", "original_baseline_derivative": "Мітка зазначає «загальний проект»; документ не є кінцевою версією.", "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410", "derivative_sha256": "49076fbd334595d9b867a3c449ef076b12fed5ec552f249e982edf580456a415", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:50:16.2663096Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q022", "source": "The label reads “draft”; the document is not a final version.", "derivative": "Мітка зазначає «загальний проект»; документ не є кінцевою версією.", "reference": "На позначці написано «чернетка»; документ не є остаточною версією.", "original_baseline_derivative": "Мітка зазначає «загальний проект»; документ не є кінцевою версією.", "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410", "derivative_sha256": "d12344dc33e3e2877bc6e8d09bdfeff51ae477b805aebccbbaaef611fa87c8ca", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:50:36.7996210Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q022", "source": "The label reads “draft”; the document is not a final version.", "derivative": "Підпис вказує «робочий проект»; документ не є кінцевою версією.", "reference": "На позначці написано «чернетка»; документ не є остаточною версією.", "original_baseline_derivative": "Мітка зазначає «загальний проект»; документ не є кінцевою версією.", "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410", "derivative_sha256": "5f8e000b71c9c65ac7332855e1bd21fec42ca737fc0f5af1d2b1944c906179b7", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:50:57.1308601Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q027", "source": "The narrator read the quotation aloud without changing its words.", "derivative": "Наркотик прочитав цитату громким голосом, не змінюючи її слів.", "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.", "original_baseline_derivative": "Наркотик прочитав цитату громким голосом, не змінюючи її слів.", "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb", "derivative_sha256": "1fc41d8357cef8bd88943990a686d711c226440922443a581b964e97ca11766b", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:51:16.7886110Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q027", "source": "The narrator read the quotation aloud without changing its words.", "derivative": "Розповідач читав цитату вслух, не змінюючи її слів.", "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.", "original_baseline_derivative": "Наркотик прочитав цитату громким голосом, не змінюючи її слів.", "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb", "derivative_sha256": "da17022cc386957b6cfcdd2769c2667d17dfdf564a4041df2ddcb9e3a739020a", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:51:47.5295115Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q027", "source": "The narrator read the quotation aloud without changing its words.", "derivative": "Нарратор читав цитату всім голосом, не змінюючи її слів.", "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.", "original_baseline_derivative": "Наркотик прочитав цитату громким голосом, не змінюючи її слів.", "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb", "derivative_sha256": "1069778a76c8ec3ad065400191c8536088d199fd577728aa72ff191a17ea4b87", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:52:05.3774955Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q029", "source": "The cranes flew over the wetland at dawn.", "derivative": "Краніди проїхали над мокротою раної розчини.", "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.", "original_baseline_derivative": "Краніди пролетіли над водяним лісом на роззій.", "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984", "derivative_sha256": "f48a43455bbf7a796ea99eb535441ed94998942ca9f7b3fd6102a2dcdb8c898c", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:52:35.6998157Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q029", "source": "The cranes flew over the wetland at dawn.", "derivative": "Краніди полетіли над мокришнім підірвам іншого ранку.", "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.", "original_baseline_derivative": "Краніди пролетіли над водяним лісом на роззій.", "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984", "derivative_sha256": "352d43e41ccd77ed28161652146f6d3fa56375b6ca11980d5832e554c8604b67", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:52:53.9327340Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q029", "source": "The cranes flew over the wetland at dawn.", "derivative": "Краніди пролетіли над водяним лісом на роззій.", "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.", "original_baseline_derivative": "Краніди пролетіли над водяним лісом на роззій.", "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984", "derivative_sha256": "382d2ce088668fa0cd829d80b117c67621c0bc0657086c0d849c1ab9cf50c12b", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:53:09.8117370Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q002", "source": "У замку є замок, але двері не були замкнені.", "derivative": "There is a castle, but the doors were not locked.", "reference": "The castle has a lock, but the door was not locked.", "original_baseline_derivative": "There is a castle, but the doors were not locked.", "source_sha256": "47f69783be1b715faf79bed8ec0a3e1e863895bda4f58e388931ccaa05e3ab5b", "derivative_sha256": "6bc31390ad133a4908be2f19dbd7a46396addfe89dae27321acd0eb8c911cfe0", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:53:26.7778406Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q002", "source": "У замку є замок, але двері не були замкнені.", "derivative": "There is a castle, but the doors were not locked.", "reference": "The castle has a lock, but the door was not locked.", "original_baseline_derivative": "There is a castle, but the doors were not locked.", "source_sha256": "47f69783be1b715faf79bed8ec0a3e1e863895bda4f58e388931ccaa05e3ab5b", "derivative_sha256": "6bc31390ad133a4908be2f19dbd7a46396addfe89dae27321acd0eb8c911cfe0", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:53:44.3437209Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q002", "source": "У замку є замок, але двері не були замкнені.", "derivative": "There is a castle in the castle, but the doors were not locked.", "reference": "The castle has a lock, but the door was not locked.", "original_baseline_derivative": "There is a castle, but the doors were not locked.", "source_sha256": "47f69783be1b715faf79bed8ec0a3e1e863895bda4f58e388931ccaa05e3ab5b", "derivative_sha256": "25f73bad59f1d0b019e02cb4d4cd074f3b86a2adb225bdd8867e44e7d82952a8", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:54:00.8261049Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q004", "source": "Пружина зламалася навесні, а не взимку.", "derivative": "The spring broke in the fall, not in the winter.", "reference": "The spring broke in spring, not in winter.", "original_baseline_derivative": "The spring broke in the fall, not in the winter.", "source_sha256": "e0bac95108fa51be753a3a8698aba767445e033dd75b522683dd046a695cf8cc", "derivative_sha256": "c30c698339da7f72ee334fc2a9e9a45124119e5c1110ac21cc64746059fcbfa3", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:54:17.5652326Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q004", "source": "Пружина зламалася навесні, а не взимку.", "derivative": "The spring broke in the fall, not in the winter.", "reference": "The spring broke in spring, not in winter.", "original_baseline_derivative": "The spring broke in the fall, not in the winter.", "source_sha256": "e0bac95108fa51be753a3a8698aba767445e033dd75b522683dd046a695cf8cc", "derivative_sha256": "c30c698339da7f72ee334fc2a9e9a45124119e5c1110ac21cc64746059fcbfa3", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:54:33.0350561Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q004", "source": "Пружина зламалася навесні, а не взимку.", "derivative": "The spring broke above ground, not in the winter.", "reference": "The spring broke in spring, not in winter.", "original_baseline_derivative": "The spring broke in the fall, not in the winter.", "source_sha256": "e0bac95108fa51be753a3a8698aba767445e033dd75b522683dd046a695cf8cc", "derivative_sha256": "a410afad51fd9e74191eebbaa1f00c29fd4e4b3cd5967156dd88bf46a2bc2f1b", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:54:50.3191262Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q012", "source": "Ірина сказала Петрові, що він має зберегти свій примірник.", "derivative": "Iryna told Petro to keep his specimen.", "reference": "Iryna told Petro that he should keep his copy.", "original_baseline_derivative": "Iryna told Petro to keep his sample.", "source_sha256": "96f3e44c7cdc2cf22c3d3533f93ab103d10344830f2f5bb6a03c70d7417b5e61", "derivative_sha256": "4df7326bdfbe9da6573b92537b00b758391ae3db579ba64e659a03f582048498", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:55:06.3597309Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q012", "source": "Ірина сказала Петрові, що він має зберегти свій примірник.", "derivative": "Irina told Petro to keep his specimen.", "reference": "Iryna told Petro that he should keep his copy.", "original_baseline_derivative": "Iryna told Petro to keep his sample.", "source_sha256": "96f3e44c7cdc2cf22c3d3533f93ab103d10344830f2f5bb6a03c70d7417b5e61", "derivative_sha256": "1f4cbf7845b8544bffd1a141a278ad13aec07b111920b95ba7bb3185f5bd3d3a", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:55:24.1106013Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q012", "source": "Ірина сказала Петрові, що він має зберегти свій примірник.", "derivative": "Iryna told Petro to keep his sample.", "reference": "Iryna told Petro that he should keep his copy.", "original_baseline_derivative": "Iryna told Petro to keep his sample.", "source_sha256": "96f3e44c7cdc2cf22c3d3533f93ab103d10344830f2f5bb6a03c70d7417b5e61", "derivative_sha256": "69cebe4f3155b6c1f45b2be58e3f764c6b5419822951cdf323effba7e47ec981", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:55:39.6336825Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q028", "source": "Діти побачили крани біля будівельного майданчика.", "derivative": "Children saw faucets near the construction site.", "reference": "The children saw the cranes near the construction site.", "original_baseline_derivative": "Children saw faucets next to the construction site.", "source_sha256": "490c12dd9e9f1a367350394299836756ef95e955b11582728e1a020a935bc0c6", "derivative_sha256": "cff5e910b6dce388b736d350884b2679940bb6319dcb832668aa6b10d3589cd8", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:55:56.3021653Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q028", "source": "Діти побачили крани біля будівельного майданчика.", "derivative": "Children saw faucets next to the construction site.", "reference": "The children saw the cranes near the construction site.", "original_baseline_derivative": "Children saw faucets next to the construction site.", "source_sha256": "490c12dd9e9f1a367350394299836756ef95e955b11582728e1a020a935bc0c6", "derivative_sha256": "e5be6f5f861ead34ee534c6696c43ed60e0afef2343e5cc3597e5cb5b5071e22", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:56:12.8604683Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q028", "source": "Діти побачили крани біля будівельного майданчика.", "derivative": "Children saw faucets next to the construction site.", "reference": "The children saw the cranes near the construction site.", "original_baseline_derivative": "Children saw faucets next to the construction site.", "source_sha256": "490c12dd9e9f1a367350394299836756ef95e955b11582728e1a020a935bc0c6", "derivative_sha256": "e5be6f5f861ead34ee534c6696c43ed60e0afef2343e5cc3597e5cb5b5071e22", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:56:30.5844811Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q029", "source": "Журавлі пролетіли над заболоченою місцевістю на світанку.", "derivative": "Crane flies flew over the marshy area at dawn.", "reference": "The cranes flew over the wetland at dawn.", "original_baseline_derivative": "Crane flies flew over the marshy area at dawn.", "source_sha256": "1d81f56980a4f006301be19a85585465e2b6cad00dcc87089e03af5c620ce10c", "derivative_sha256": "e14a5c8907f24d3775e9055bd63051ab77385c3c42e6a4cf514c142e25b6128f", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:56:48.3501194Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q029", "source": "Журавлі пролетіли над заболоченою місцевістю на світанку.", "derivative": "Crane flies flew over the marshy area at dawn.", "reference": "The cranes flew over the wetland at dawn.", "original_baseline_derivative": "Crane flies flew over the marshy area at dawn.", "source_sha256": "1d81f56980a4f006301be19a85585465e2b6cad00dcc87089e03af5c620ce10c", "derivative_sha256": "e14a5c8907f24d3775e9055bd63051ab77385c3c42e6a4cf514c142e25b6128f", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:57:04.9265105Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q029", "source": "Журавлі пролетіли над заболоченою місцевістю на світанку.", "derivative": "Crane flies flew over the marshy area at dawn.", "reference": "The cranes flew over the wetland at dawn.", "original_baseline_derivative": "Crane flies flew over the marshy area at dawn.", "source_sha256": "1d81f56980a4f006301be19a85585465e2b6cad00dcc87089e03af5c620ce10c", "derivative_sha256": "e14a5c8907f24d3775e9055bd63051ab77385c3c42e6a4cf514c142e25b6128f", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:57:23.7150208Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q028", "source": "The children saw the cranes near the construction site.", "derivative": "Діти бачили крани близько відбудовного місця.", "reference": "Діти побачили крани біля будівельного майданчика.", "original_baseline_derivative": "Діти бачили крани близько відбудовного місця.", "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8", "derivative_sha256": "f1082d9a155087faace34075e529a1dddd65bd3d30b6b8d536b612d3a24c74e8", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:57:52.9275595Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q028", "source": "The children saw the cranes near the construction site.", "derivative": "Діти бачили крани близько до будівельної зони.", "reference": "Діти побачили крани біля будівельного майданчика.", "original_baseline_derivative": "Діти бачили крани близько відбудовного місця.", "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8", "derivative_sha256": "48b289aaa0a59733693d98c3f59c0308533b104b9347309d33fb646d8085d2ff", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:58:11.3459294Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q028", "source": "The children saw the cranes near the construction site.", "derivative": "Діти бачили крани близько відбудовного місця.", "reference": "Діти побачили крани біля будівельного майданчика.", "original_baseline_derivative": "Діти бачили крани близько відбудовного місця.", "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8", "derivative_sha256": "f1082d9a155087faace34075e529a1dddd65bd3d30b6b8d536b612d3a24c74e8", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:58:41.5298568Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q012", "source": "Iryna told Petro that he should keep his copy.", "derivative": "Ірина сказала Пetro, що він повинен зберегти своє копії.", "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.", "original_baseline_derivative": "Ірина сказала Петру, що він повинен зберегти свій копій.", "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa", "derivative_sha256": "183563de43ca4d97c7e673aebfc8c113a0b4318abd9b4446d7fe6e5b01426c3f", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:59:01.1031081Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q012", "source": "Iryna told Petro that he should keep his copy.", "derivative": "Ірина сказала Петру, що він повинен зберегти свій копій.", "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.", "original_baseline_derivative": "Ірина сказала Петру, що він повинен зберегти свій копій.", "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa", "derivative_sha256": "482d805ea5c1e36beb824f7f6088f6223cc9dd4489d5d83e5ab37108026411d9", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:59:20.9373307Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q012", "source": "Iryna told Petro that he should keep his copy.", "derivative": "Ірина повідомила Петру, що він має зберегти свій копій.", "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.", "original_baseline_derivative": "Ірина сказала Петру, що він повинен зберегти свій копій.", "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa", "derivative_sha256": "e77f50779877be4e23889f7f839e6679eecb1df1fb20bf58f2cbf7cd2bff3fc3", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:59:40.2142422Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q013", "source": "The meeting moved from Monday to Thursday at 09:30.", "derivative": "Зустріч змінена з понеділка на четверг о 09:30.", "reference": "Зустріч перенесли з понеділка на четвер о 09:30.", "original_baseline_derivative": "Зустріч змінена з понеділка на четверг о 09:30.", "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a", "derivative_sha256": "cd6a3aeaf4fd303a183ba0e1a054e213fda7c51dea73d51e757550a5320b1e03", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T11:59:59.4553775Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q013", "source": "The meeting moved from Monday to Thursday at 09:30.", "derivative": "Зустріч змістилась з понеділка на четверг о 09:30.", "reference": "Зустріч перенесли з понеділка на четвер о 09:30.", "original_baseline_derivative": "Зустріч змінена з понеділка на четверг о 09:30.", "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a", "derivative_sha256": "85119639d57db979e1129c8daf13734604d9a5993fb6916f0cddbba314191edd", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:00:29.4192112Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q013", "source": "The meeting moved from Monday to Thursday at 09:30.", "derivative": "Зустріч змінила дату на четверг, о 09:30.", "reference": "Зустріч перенесли з понеділка на четвер о 09:30.", "original_baseline_derivative": "Зустріч змінена з понеділка на четверг о 09:30.", "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a", "derivative_sha256": "1bc2d4b036346880a9e7ea3f59cff53fa829ceff2f6b83bc36479e0c32fd8520", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:00:49.7159603Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q001", "source": "Olena paid 42 euros at the bank; then she sat on the river bank.", "derivative": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.", "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.", "original_baseline_derivative": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.", "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c", "derivative_sha256": "c062a12e8305d35862b6a731c6fc22930a1779587154ba5fb283977511aa1a6d", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:01:21.1281871Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q001", "source": "Olena paid 42 euros at the bank; then she sat on the river bank.", "derivative": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.", "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.", "original_baseline_derivative": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.", "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c", "derivative_sha256": "c062a12e8305d35862b6a731c6fc22930a1779587154ba5fb283977511aa1a6d", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:01:41.4796588Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q001", "source": "Olena paid 42 euros at the bank; then she sat on the river bank.", "derivative": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.", "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.", "original_baseline_derivative": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.", "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c", "derivative_sha256": "c062a12e8305d35862b6a731c6fc22930a1779587154ba5fb283977511aa1a6d", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:01:57.2293161Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q008", "source": "Щонайменше п’ять файлів мають залишитися незмінними.", "derivative": "At least five files must remain unchanged.", "reference": "At least five files must remain unchanged.", "original_baseline_derivative": "At least five files must remain unchanged.", "source_sha256": "a8d9af47649541adb2e1d0088ad1a226f254dbe967da3564f6d87a21bb06561b", "derivative_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:02:14.0130104Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q008", "source": "Щонайменше п’ять файлів мають залишитися незмінними.", "derivative": "At least five files must remain unchanged.", "reference": "At least five files must remain unchanged.", "original_baseline_derivative": "At least five files must remain unchanged.", "source_sha256": "a8d9af47649541adb2e1d0088ad1a226f254dbe967da3564f6d87a21bb06561b", "derivative_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:02:30.7289734Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q008", "source": "Щонайменше п’ять файлів мають залишитися незмінними.", "derivative": "At least five files must remain unchanged.", "reference": "At least five files must remain unchanged.", "original_baseline_derivative": "At least five files must remain unchanged.", "source_sha256": "a8d9af47649541adb2e1d0088ad1a226f254dbe967da3564f6d87a21bb06561b", "derivative_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:02:58.0018619Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q024", "source": "Значення A_B-09 є позначкою, а не паролем.", "derivative": "Value A_B-09 it is a label, not a password.", "reference": "The value A_B-09 is a label, not a password.", "original_baseline_derivative": "Value A_B-09 it is a label, not a password.", "source_sha256": "bee14b2141b08041fd31535c4984716d9de0712db69e21daf8cfb2c050466394", "derivative_sha256": "acf07ecd9001c18f26baf331a6446227ad75f3215df2db7e2820f9c1a8b17076", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:03:25.8330617Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q024", "source": "Значення A_B-09 є позначкою, а не паролем.", "derivative": "Value A_B-09 it is a label, not a password.", "reference": "The value A_B-09 is a label, not a password.", "original_baseline_derivative": "Value A_B-09 it is a label, not a password.", "source_sha256": "bee14b2141b08041fd31535c4984716d9de0712db69e21daf8cfb2c050466394", "derivative_sha256": "acf07ecd9001c18f26baf331a6446227ad75f3215df2db7e2820f9c1a8b17076", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:03:51.3115374Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q024", "source": "Значення A_B-09 є позначкою, а не паролем.", "derivative": "Value A_B-09 it is a label, not a password.", "reference": "The value A_B-09 is a label, not a password.", "original_baseline_derivative": "Value A_B-09 it is a label, not a password.", "source_sha256": "bee14b2141b08041fd31535c4984716d9de0712db69e21daf8cfb2c050466394", "derivative_sha256": "acf07ecd9001c18f26baf331a6446227ad75f3215df2db7e2820f9c1a8b17076", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:04:07.6965737Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q015", "source": "Хоча сервер відповів, переклад був неповним.", "derivative": "Though the server responded, the translation was incomplete.", "reference": "Although the server responded, the translation was incomplete.", "original_baseline_derivative": "Although the server responded, the translation was incomplete.", "source_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54", "derivative_sha256": "bf245755fda862a8df2ad6c81bc6f54ad3cdec38e8d71d346990268d8d58e0cf", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:04:23.2184101Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q015", "source": "Хоча сервер відповів, переклад був неповним.", "derivative": "Though the server responded, the translation was incomplete.", "reference": "Although the server responded, the translation was incomplete.", "original_baseline_derivative": "Although the server responded, the translation was incomplete.", "source_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54", "derivative_sha256": "bf245755fda862a8df2ad6c81bc6f54ad3cdec38e8d71d346990268d8d58e0cf", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:04:39.5346343Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q015", "source": "Хоча сервер відповів, переклад був неповним.", "derivative": "Although the server responded, the translation was incomplete.", "reference": "Although the server responded, the translation was incomplete.", "original_baseline_derivative": "Although the server responded, the translation was incomplete.", "source_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54", "derivative_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:04:56.4362599Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "uk-en", "id": "Q027", "source": "Оповідач прочитав цитату вголос, не змінюючи її слів.", "derivative": "The narrator read the quote aloud, not changing its words.", "reference": "The narrator read the quotation aloud without changing its words.", "original_baseline_derivative": "The narrator read the quote aloud, not changing its words.", "source_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e", "derivative_sha256": "fe6c71a95140bcee1a560d0425608834f75f849576ae71213935b1f7b1387982", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:05:14.6511959Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "uk-en", "id": "Q027", "source": "Оповідач прочитав цитату вголос, не змінюючи її слів.", "derivative": "The narrator read the quote aloud, not changing its words.", "reference": "The narrator read the quotation aloud without changing its words.", "original_baseline_derivative": "The narrator read the quote aloud, not changing its words.", "source_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e", "derivative_sha256": "fe6c71a95140bcee1a560d0425608834f75f849576ae71213935b1f7b1387982", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:05:32.9350072Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "uk-en", "id": "Q027", "source": "Оповідач прочитав цитату вголос, не змінюючи її слів.", "derivative": "The narrator read the quote aloud, not changing its words.", "reference": "The narrator read the quotation aloud without changing its words.", "original_baseline_derivative": "The narrator read the quote aloud, not changing its words.", "source_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e", "derivative_sha256": "fe6c71a95140bcee1a560d0425608834f75f849576ae71213935b1f7b1387982", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:06:03.0902371Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q023", "source": "The key QX-17 identifies the record; do not change it.", "derivative": "Ключ QX-17 визначає запис; змінючи його не треба.", "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.", "original_baseline_derivative": "Ключ QX-17 позначає запис; його не треба змінювати.", "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac", "derivative_sha256": "279f831c3fb6fff5e83aeebd200aad7e1ade7c413a625a53677f739a48234103", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:06:32.2542384Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q023", "source": "The key QX-17 identifies the record; do not change it.", "derivative": "Ключ QX-17 визначає запис; не змінювати.", "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.", "original_baseline_derivative": "Ключ QX-17 позначає запис; його не треба змінювати.", "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac", "derivative_sha256": "303a59368b31ef69e754a2c792fc1a9a92a2232a173005721e8a0f44fdca4290", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:07:23.9415512Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q023", "source": "The key QX-17 identifies the record; do not change it.", "derivative": "Ключ QX-17 відображає запис; не змінюй його.", "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.", "original_baseline_derivative": "Ключ QX-17 позначає запис; його не треба змінювати.", "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac", "derivative_sha256": "0f4f4584057f27dad1d4bd620c117650019c20d69b1c036d61e5bea512e68c3f", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:07:59.2353527Z PUBLIC_EXPERIMENT_PAIR {"arm": "B-upstream-numeric-preset", "direction": "en-uk", "id": "Q032", "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.", "derivative": "Спершу перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, зберіть обидва варіанти.", "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.", "original_baseline_derivative": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.", "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00", "derivative_sha256": "2d80867825c27053aa4654acc8ae4ba09d7f71ad56de34fe2e640b9cddc423b1", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:08:56.7103199Z PUBLIC_EXPERIMENT_PAIR {"arm": "C-target-language-instruction", "direction": "en-uk", "id": "Q032", "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.", "derivative": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.", "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.", "original_baseline_derivative": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.", "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00", "derivative_sha256": "98a432c38a013d411dfd49513ca8c4bd2ec9166732035cc91506dc851a9ab110", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:09:32.6044323Z PUBLIC_EXPERIMENT_PAIR {"arm": "A-original", "direction": "en-uk", "id": "Q032", "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.", "derivative": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.", "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.", "original_baseline_derivative": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.", "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00", "derivative_sha256": "98a432c38a013d411dfd49513ca8c4bd2ec9166732035cc91506dc851a9ab110", "response_contract": "ACCEPTED", "refusals": [], "semantic_review": "NOT_RUN", "fluency_review": "NOT_RUN"}
+2026-12-03T12:09:35.1114766Z EXPERIMENT_RESULT {"status": "DIAGNOSTIC_VARIANTS_COMPLETED_NOT_QUALITY_REVIEWED", "rows": 78, "errors": [], "response_contract_refusals": 0, "linguistic_quality": "NOT_REVIEWED"}
+2026-12-03T12:09:35.1330686Z ##[group]Run set -euo pipefail
+2026-12-03T12:09:35.1330905Z [36;1mset -euo pipefail[0m
+2026-12-03T12:09:35.1331045Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-03T12:09:35.1331192Z [36;1mimport hashlib, json, pathlib[0m
+2026-12-03T12:09:35.1331394Z [36;1mroot = pathlib.Path('qwen-quality-experiment-evidence')[0m
+2026-12-03T12:09:35.1331590Z [36;1mif root.exists():[0m
+2026-12-03T12:09:35.1331724Z [36;1m    files = {}[0m
+2026-12-03T12:09:35.1331867Z [36;1m    for path in sorted(root.rglob('*')):[0m
+2026-12-03T12:09:35.1332035Z [36;1m        if path.is_file():[0m
+2026-12-03T12:09:35.1332191Z [36;1m            data = path.read_bytes()[0m
+2026-12-03T12:09:35.1332376Z [36;1m            files[path.relative_to(root).as_posix()] = {[0m
+2026-12-03T12:09:35.1332606Z [36;1m                'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}[0m
+2026-12-03T12:09:35.1332840Z [36;1m    (root / 'evidence-inventory.json').write_text([0m
+2026-12-03T12:09:35.1333081Z [36;1m        json.dumps({'schema': 'res09-qwen-experiment-evidence/1',[0m
+2026-12-03T12:09:35.1333450Z [36;1m                    'files': files, 'quality': 'NOT_REVIEWED'}, indent=2) + '\n',[0m
+2026-12-03T12:09:35.1333654Z [36;1m        encoding='utf-8')[0m
+2026-12-03T12:09:35.1333794Z [36;1mPY[0m
+2026-12-03T12:09:35.1367103Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T12:09:35.1367286Z env:
+2026-12-03T12:09:35.1367439Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T12:09:35.1367659Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T12:09:35.1367837Z   PYTHONUTF8: 1
+2026-12-03T12:09:35.1367966Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:09:35.1368100Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:09:35.1368218Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:09:35.1368349Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:09:35.1368484Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:09:35.1368610Z   OMP_NUM_THREADS: 2
+2026-12-03T12:09:35.1368739Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:09:35.1368863Z   MKL_NUM_THREADS: 1
+2026-12-03T12:09:35.1369021Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1369247Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T12:09:35.1369474Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1369681Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1369890Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1370098Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T12:09:35.1370272Z ##[endgroup]
+2026-12-03T12:09:35.1708415Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T12:09:35.1708644Z with:
+2026-12-03T12:09:35.1708786Z   name: res09-qwen-quality-experiment-47093418814
+2026-12-03T12:09:35.1708973Z   path: qwen-quality-experiment-evidence/
+2026-12-03T12:09:35.1709134Z   if-no-files-found: error
+2026-12-03T12:09:35.1709264Z   retention-days: 14
+2026-12-03T12:09:35.1709391Z   compression-level: 6
+2026-12-03T12:09:35.1709543Z   overwrite: false
+2026-12-03T12:09:35.1709667Z   include-hidden-files: false
+2026-12-03T12:09:35.1709802Z   archive: true
+2026-12-03T12:09:35.1709913Z env:
+2026-12-03T12:09:35.1710064Z   QUALIFICATION_SHA: 9a3829501a6dfa1d56daaabd8598fb49fe120f52
+2026-12-03T12:09:35.1710285Z   QUALIFICATION_TREE: 3b80243aa681698b4c4bcaf3b3106a4e4d4bcfce
+2026-12-03T12:09:35.1710464Z   PYTHONUTF8: 1
+2026-12-03T12:09:35.1710587Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:09:35.1710721Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:09:35.1710856Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:09:35.1710989Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:09:35.1711139Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:09:35.1711269Z   OMP_NUM_THREADS: 2
+2026-12-03T12:09:35.1711390Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:09:35.1711513Z   MKL_NUM_THREADS: 1
+2026-12-03T12:09:35.1711665Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1711901Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T12:09:35.1712136Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1712342Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1712549Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:09:35.1712758Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T12:09:35.1712932Z ##[endgroup]
+2026-12-03T12:09:35.3296454Z With the provided path, there will be 266 files uploaded
+2026-12-03T12:09:35.3296998Z Artifact name is valid!
+2026-12-03T12:09:35.3297307Z Root directory input is valid!
+2026-12-03T12:09:35.7248445Z Uploading artifact: res09-qwen-quality-experiment-47093418814.zip
+2026-12-03T12:09:35.7272223Z Beginning upload of artifact content to blob storage
+2026-12-03T12:09:36.5624924Z Uploaded bytes 371180
+2026-12-03T12:09:36.6427770Z Finished uploading artifact content to blob storage!
+2026-12-03T12:09:36.6428369Z SHA256 digest of uploaded artifact is 862c534c28ea47f6bb0b962b52bef20f4f581d7fb3bce0aff2cd5e723a8e03ae
+2026-12-03T12:09:36.6429341Z Finalizing artifact upload
+2026-12-03T12:09:37.1912230Z Artifact res09-qwen-quality-experiment-47093418814 successfully finalized. Artifact ID 15716172234
+2026-12-03T12:09:37.1912885Z Artifact res09-qwen-quality-experiment-47093418814 has been successfully uploaded! Final size is 371180 bytes. Artifact ID is 15716172234
+2026-12-03T12:09:37.1915477Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47093418814/artifacts/15716172234
+2026-12-03T12:09:37.2082087Z Post job cleanup.
+2026-12-03T12:09:37.2977829Z Post job cleanup.
+2026-12-03T12:09:37.3588518Z [command]/usr/bin/git version
+2026-12-03T12:09:37.3622705Z git version 2.56.1
+2026-12-03T12:09:37.3647938Z Temporarily overriding HOME='/home/runner/work/_temp/e6d1ca43-96ee-463e-955e-8c93954676eb' before making global git config changes
+2026-12-03T12:09:37.3648471Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:09:37.3651579Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T12:09:37.3685880Z Removing SSH command configuration
+2026-12-03T12:09:37.3690742Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:09:37.3723849Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T12:09:37.3961352Z Removing HTTP extra header
+2026-12-03T12:09:37.3961937Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:09:37.3987163Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T12:09:37.4223013Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:09:37.4223716Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:09:37.4273585Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T12:09:37.4671138Z Post job cleanup.
+2026-12-03T12:09:37.5255866Z [command]/usr/bin/git version
+2026-12-03T12:09:37.5298636Z git version 2.56.1
+2026-12-03T12:09:37.5327146Z Temporarily overriding HOME='/home/runner/work/_temp/03a7bd71-6f1b-4b39-8871-011813d1a2f9' before making global git config changes
+2026-12-03T12:09:37.5327890Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:09:37.5330534Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/diagnostic
+2026-12-03T12:09:37.5368159Z Removing SSH command configuration
+2026-12-03T12:09:37.5374354Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:09:37.5448487Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T12:09:37.5686194Z Removing HTTP extra header
+2026-12-03T12:09:37.5690727Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:09:37.5727472Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T12:09:37.5953725Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:09:37.5960590Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:09:37.6003156Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T12:09:37.6326444Z Cleaning up orphan processes

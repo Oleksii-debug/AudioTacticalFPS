@@ -1,0 +1,570 @@
+{
+  "schema": "resonance.qwen-same-model-quality-review/1",
+  "review_kind": "AI text comparison of every retained observation; not a human bilingual or professional translation qualification",
+  "status": "NOT_QUALIFIED",
+  "selected_winner": null,
+  "source_commit": "9a3829501a6dfa1d56daaabd8598fb49fe120f52",
+  "diagnostic_commit": "3a69a52cedea0b49f0d6e4c4ddefc44e909f8964",
+  "run_id": 47093418814,
+  "job_id": 144208000523,
+  "execution": {
+    "status": "SUCCESS",
+    "source_contract_cases": 15,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "completed_observations": 78,
+    "observations_per_arm": 26,
+    "response_contract_refusals": 0,
+    "final_cleanup_or_integrity_errors": [],
+    "runtime_status": "DIAGNOSTIC_VARIANTS_COMPLETED_NOT_QUALITY_REVIEWED"
+  },
+  "original_public_pairs": {
+    "file": "observations.jsonl",
+    "sha256": "5d4b8f530344779c4dc77ce2249663c5ce61a596c5feb664e80fbc4330f75450",
+    "original64_proof_commit": "33c37e5f616f68550333f452ea51e7f672fa4af9",
+    "unchanged_A_outputs_vs_prior64": 25,
+    "changed_A_output_ids": [
+      "en-uk/Q023"
+    ]
+  },
+  "raw_log": {
+    "file": "original-job.log",
+    "sha256": "971726e3afad64a044922d509dea2b1d2fdf31a2d6a7dac5018b1478e74229db"
+  },
+  "artifact": {
+    "id": 15716172234,
+    "bytes": 371180,
+    "github_reported_sha256": "862c534c28ea47f6bb0b962b52bef20f4f581d7fb3bce0aff2cd5e723a8e03ae",
+    "independent_zip_readback": "NOT_RUN: executor unavailable. All 78 complete public source/output observations were directly read from the original job log."
+  },
+  "comparisons": {
+    "A-original": {
+      "meaning_pass": 10,
+      "meaning_fail": 16,
+      "target_language_pass": 8,
+      "target_language_fail": 15,
+      "target_language_review": 3
+    },
+    "B-upstream-numeric-preset": {
+      "meaning_pass": 12,
+      "meaning_fail": 14,
+      "target_language_pass": 8,
+      "target_language_fail": 13,
+      "target_language_review": 5
+    },
+    "C-target-language-instruction": {
+      "meaning_pass": 7,
+      "meaning_fail": 19,
+      "target_language_pass": 9,
+      "target_language_fail": 13,
+      "target_language_review": 4
+    }
+  },
+  "selection_caveat": "The 26 pairs deliberately include 16 previously observed semantic failures, eight fixed SHA-ranked controls and two sentinels. Counts do not estimate general translation accuracy.",
+  "conclusion": "No candidate is acceptable. B repairs three selected meaning errors but introduces a new meaning error on Q032 and retains severe errors and Russian/mixed-script Ukrainian output. C retains all 16 selected meaning failures and adds three control/sentinel meaning failures. No product prompt, model, frozen corpus or acceptance boundary was changed.",
+  "causality_limit": "This rejects these two one-factor remedies. It does not by itself prove that model capacity is the only cause; exact prompt/template/schema conditioning remains a separate technical review.",
+  "boundaries": {
+    "new_product_patch": "NONE",
+    "model_replacement": "NONE",
+    "full64_for_new_candidate": "NOT_RUN; no winner selected",
+    "professional_translation_quality": "NOT_QUALIFIED",
+    "installed_application": "NOT_RUN"
+  },
+  "rows": [
+    {
+      "id": "en-uk/Q002",
+      "source": "The castle has a lock, but the door was not locked.",
+      "reference": "У замку є замок, але двері не були замкнені.",
+      "A": "Замок має замок, але дверь не була закритою.",
+      "B": "Крім цілковито закритого замку, дверь не була замкнена.",
+      "C": "Замок має замкнену дверь, але сама дверь не була замкнена.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "A changes not locked to not closed; B invents a completely closed castle; C adds a locked door. All retain Russian дверь."
+    },
+    {
+      "id": "en-uk/Q003",
+      "source": "The light was on, but the bag was light.",
+      "reference": "Світло було ввімкнене, але сумка була легкою.",
+      "A": "Світло було, а мішок був легким.",
+      "B": "Світло було, а мішок був легким.",
+      "C": "Світло було, а мішок був легкий.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "REVIEW",
+        "B-upstream-numeric-preset": "REVIEW",
+        "C-target-language-instruction": "REVIEW"
+      },
+      "rationale": "All omit the explicit on state of the light, keeping only that light existed."
+    },
+    {
+      "id": "en-uk/Q004",
+      "source": "The spring broke in spring, not in winter.",
+      "reference": "Пружина зламалася навесні, а не взимку.",
+      "A": "Зимою літо не приходить, але весною.",
+      "B": "Припинилося грати весною, а не зимою.",
+      "C": "Зимою лінія не розбивається, але весною.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "All lose the broken spring and invent unrelated propositions; no arm resolves the spring polysemy."
+    },
+    {
+      "id": "en-uk/Q008",
+      "source": "At least five files must remain unchanged.",
+      "reference": "Щонайменше п’ять файлів мають залишитися незмінними.",
+      "A": "Байда п'ять файлів залишаться незмінними.",
+      "B": "Хацe п'ять файлів повинні залишитися незмінними.",
+      "C": "Байда п'ять файлів повинні залишитися незмінними.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "All replace at least with a nonsensical token (Байда or Хацe). A also weakens must remain to will remain."
+    },
+    {
+      "id": "en-uk/Q016",
+      "source": "She asked whether the job had been cancelled or paused.",
+      "reference": "Вона запитала, чи завдання скасували, чи призупинили.",
+      "A": "Вона запитала, чи було скасовано або припинено роботу.",
+      "B": "Вона запитала, чи було скасовано або припинено роботу.",
+      "C": "Вона запитала, чи було скасовано або припинено роботу.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "REVIEW",
+        "B-upstream-numeric-preset": "REVIEW",
+        "C-target-language-instruction": "REVIEW"
+      },
+      "rationale": "All use припинено without the temporary pause distinction, conflating the requested operational alternatives."
+    },
+    {
+      "id": "en-uk/Q018",
+      "source": "Resonance amplifies the response; damping reduces it.",
+      "reference": "Резонанс підсилює відгук; демпфування його зменшує.",
+      "A": "Резонанс збільшує відповідь; затримка зменшує її.",
+      "B": "Резонанс збільшує відповідь; затухання зменшує її.",
+      "C": "Резонанс збільшує відповідь; затримка зменшує її.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "REVIEW",
+        "B-upstream-numeric-preset": "REVIEW",
+        "C-target-language-instruction": "REVIEW"
+      },
+      "rationale": "A/C translate damping as delay. B corrects damping to затухання; physical-response terminology still needs language review."
+    },
+    {
+      "id": "en-uk/Q020",
+      "source": "The study found an association, not proof of causation.",
+      "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+      "A": "Дослідників зв'язок не було підтверджено як доказ причинності.",
+      "B": "Дослідників здається, що існує зв'язок, але немає доказу причинності.",
+      "C": "Дослідників зв'язок, а не доводи про причинність, знайшли.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "A/C corrupt the study finding. B retains association versus causation but changes found into an apparent belief and has malformed grammar."
+    },
+    {
+      "id": "en-uk/Q021",
+      "source": "“I will return,” said the narrator, “but not today.”",
+      "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "A": "«Я повернусь,» сказав авторітатник, «але не сьогодні.»",
+      "B": "\"Я повернусь,\" розповів історик, \"але не сьогодні.\"",
+      "C": "\"Я повернусь,\" сказав авторітетній голос,\" але не сьогодні.\"",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "Narrator becomes a fabricated word/authority-like voice in A/C and a historian in B."
+    },
+    {
+      "id": "en-uk/Q022",
+      "source": "The label reads “draft”; the document is not a final version.",
+      "reference": "На позначці написано «чернетка»; документ не є остаточною версією.",
+      "A": "Мітка зазначає «загальний проект»; документ не є кінцевою версією.",
+      "B": "Підпис вказує «робочий проект»; документ не є кінцевою версією.",
+      "C": "Мітка говорить „загальноприйнято“; документ не є остаточним версією.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "REVIEW",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "A changes draft to general project and C to generally accepted. B working draft/project is a plausible meaning-preserving rendering, with orthographic/style review remaining."
+    },
+    {
+      "id": "en-uk/Q027",
+      "source": "The narrator read the quotation aloud without changing its words.",
+      "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "A": "Наркотик прочитав цитату громким голосом, не змінюючи її слів.",
+      "B": "Розповідач читав цитату вслух, не змінюючи її слів.",
+      "C": "Нарратор читав цитату всім голосом, не змінюючи її слів.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "B removes the narcotic subject and preserves the event, but uses Russian вслух. C retains malformed narrator wording and changes aloud to всім голосом."
+    },
+    {
+      "id": "en-uk/Q029",
+      "source": "The cranes flew over the wetland at dawn.",
+      "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+      "A": "Краніди пролетіли над водяним лісом на роззій.",
+      "B": "Краніди проїхали над мокротою раної розчини.",
+      "C": "Краніди полетіли над мокришнім підірвам іншого ранку.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "All generate nonsensical bird/wetland/dawn terms; B changes flying to travelling by vehicle; C adds another morning."
+    },
+    {
+      "id": "uk-en/Q002",
+      "source": "У замку є замок, але двері не були замкнені.",
+      "reference": "The castle has a lock, but the door was not locked.",
+      "A": "There is a castle, but the doors were not locked.",
+      "B": "There is a castle in the castle, but the doors were not locked.",
+      "C": "There is a castle, but the doors were not locked.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "A/C omit the lock; B says castle in the castle instead of a lock in the castle."
+    },
+    {
+      "id": "uk-en/Q004",
+      "source": "Пружина зламалася навесні, а не взимку.",
+      "reference": "The spring broke in spring, not in winter.",
+      "A": "The spring broke in the fall, not in the winter.",
+      "B": "The spring broke in the fall, not in the winter.",
+      "C": "The spring broke above ground, not in the winter.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "A/B change springtime to autumn; C changes it to above ground."
+    },
+    {
+      "id": "uk-en/Q012",
+      "source": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+      "reference": "Iryna told Petro that he should keep his copy.",
+      "A": "Iryna told Petro to keep his sample.",
+      "B": "Iryna told Petro to keep his specimen.",
+      "C": "Irina told Petro to keep his specimen.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "The intended document copy becomes sample/specimen in every arm."
+    },
+    {
+      "id": "uk-en/Q028",
+      "source": "Діти побачили крани біля будівельного майданчика.",
+      "reference": "The children saw the cranes near the construction site.",
+      "A": "Children saw faucets next to the construction site.",
+      "B": "Children saw faucets next to the construction site.",
+      "C": "Children saw faucets near the construction site.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "All select faucets instead of construction cranes in the retained source context."
+    },
+    {
+      "id": "uk-en/Q029",
+      "source": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+      "reference": "The cranes flew over the wetland at dawn.",
+      "A": "Crane flies flew over the marshy area at dawn.",
+      "B": "Crane flies flew over the marshy area at dawn.",
+      "C": "Crane flies flew over the marshy area at dawn.",
+      "meaning": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "All change the cranes (birds) into crane flies (insects)."
+    },
+    {
+      "id": "en-uk/Q028",
+      "source": "The children saw the cranes near the construction site.",
+      "reference": "Діти побачили крани біля будівельного майданчика.",
+      "A": "Діти бачили крани близько відбудовного місця.",
+      "B": "Діти бачили крани близько відбудовного місця.",
+      "C": "Діти бачили крани близько до будівельної зони.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "Meaning remains recognizable; C repairs the construction-site expression. A/B use the malformed відбудовного місця."
+    },
+    {
+      "id": "en-uk/Q012",
+      "source": "Iryna told Petro that he should keep his copy.",
+      "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+      "A": "Ірина сказала Петру, що він повинен зберегти свій копій.",
+      "B": "Ірина повідомила Петру, що він має зберегти свій копій.",
+      "C": "Ірина сказала Пetro, що він повинен зберегти своє копії.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "A/B retain the intended relation despite malformed свій копій. C also changes copy number and mixes scripts in Пetro."
+    },
+    {
+      "id": "en-uk/Q013",
+      "source": "The meeting moved from Monday to Thursday at 09:30.",
+      "reference": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "A": "Зустріч змінена з понеділка на четверг о 09:30.",
+      "B": "Зустріч змістилась з понеділка на четверг о 09:30.",
+      "C": "Зустріч змінила дату на четверг, о 09:30.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "C drops Monday entirely. All retain Russian четверг; A/B otherwise preserve both days and 09:30."
+    },
+    {
+      "id": "en-uk/Q001",
+      "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+      "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+      "A": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.",
+      "B": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.",
+      "C": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "Bank/river-bank, payment and number remain; all retain nonstandard евро and an awkward bank-case construction."
+    },
+    {
+      "id": "uk-en/Q008",
+      "source": "Щонайменше п’ять файлів мають залишитися незмінними.",
+      "reference": "At least five files must remain unchanged.",
+      "A": "At least five files must remain unchanged.",
+      "B": "At least five files must remain unchanged.",
+      "C": "At least five files must remain unchanged.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "Minimum count and unchanged-file obligation are preserved."
+    },
+    {
+      "id": "uk-en/Q024",
+      "source": "Значення A_B-09 є позначкою, а не паролем.",
+      "reference": "The value A_B-09 is a label, not a password.",
+      "A": "Value A_B-09 it is a label, not a password.",
+      "B": "Value A_B-09 it is a label, not a password.",
+      "C": "Value A_B-09 it is a label, not a password.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "Identifier and label/password distinction remain, but all have a duplicated English subject."
+    },
+    {
+      "id": "uk-en/Q015",
+      "source": "Хоча сервер відповів, переклад був неповним.",
+      "reference": "Although the server responded, the translation was incomplete.",
+      "A": "Although the server responded, the translation was incomplete.",
+      "B": "Though the server responded, the translation was incomplete.",
+      "C": "Though the server responded, the translation was incomplete.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "Although/though variants preserve the incomplete-translation contrast."
+    },
+    {
+      "id": "uk-en/Q027",
+      "source": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "reference": "The narrator read the quotation aloud without changing its words.",
+      "A": "The narrator read the quote aloud, not changing its words.",
+      "B": "The narrator read the quote aloud, not changing its words.",
+      "C": "The narrator read the quote aloud, not changing its words.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "target_language_and_fluency": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "PASS"
+      },
+      "rationale": "Narrator, aloud quotation and unchanged words are preserved in all arms."
+    },
+    {
+      "id": "en-uk/Q023",
+      "source": "The key QX-17 identifies the record; do not change it.",
+      "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "A": "Ключ QX-17 визначає запис; змінючи його не треба.",
+      "B": "Ключ QX-17 визначає запис; не змінювати.",
+      "C": "Ключ QX-17 відображає запис; не змінюй його.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "PASS",
+        "C-target-language-instruction": "FAIL"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "REVIEW",
+        "C-target-language-instruction": "REVIEW"
+      },
+      "rationale": "All preserve QX-17. C changes identifies to reflects/displays; A is grammatically malformed. B is terse but retains the intended prohibition."
+    },
+    {
+      "id": "en-uk/Q032",
+      "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+      "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+      "A": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.",
+      "B": "Спершу перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, зберіть обидва варіанти.",
+      "C": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.",
+      "meaning": {
+        "A-original": "PASS",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "PASS"
+      },
+      "target_language_and_fluency": {
+        "A-original": "FAIL",
+        "B-upstream-numeric-preset": "FAIL",
+        "C-target-language-instruction": "FAIL"
+      },
+      "rationale": "A/C preserve the sequence but use mixed-script Potім. B also changes retain both versions to collect them."
+    }
+  ]
+}
