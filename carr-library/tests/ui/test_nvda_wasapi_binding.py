@@ -60,6 +60,14 @@ class ReceiptBindingTests(unittest.TestCase):
         observed = binding.receipt_endpoint(receipt)
         receipt["render_capture"]["endpoint"]["endpoint_id"] = "other"
         self.assertEqual(observed, ENDPOINT)
+        actual = reader.create_render_capture(selected_receipt(), Path("unused.wav"),
+                                               observed_process_id=77)
+        self.assertEqual(actual.endpoint, ENDPOINT)
+        self.assertEqual(actual.observed_process_id, 77)
+        for bad in (True, 0, -1, 2 ** 32):
+            with self.subTest(pid=bad), self.assertRaises(AssertionError):
+                reader.create_render_capture(selected_receipt(), Path("unused.wav"),
+                                             observed_process_id=bad)
 
     def test_present_partial_unknown_or_untyped_selection_cannot_fall_back(self):
         for value in (None, False, {}, "wasapi", {"backend": "wasapi-loopback"},
@@ -267,12 +275,12 @@ class CaptureBindingTests(unittest.TestCase):
         return self.rows()
 
     def test_two_real_boundary_observations_surround_capture_and_complete_records_are_retained(self):
-        capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path)
+        capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path, observed_process_id=77)
         with capture:
             pass
         self.assertEqual(self.rows.call_count, 2)
         self.assertEqual(self.calls[0], ("created", ENDPOINT["endpoint_id"], self.path,
-                                       {"seconds": 180.0, "max_bytes": 64 * 1024 * 1024}))
+                    {"seconds": 180.0, "max_bytes": 64 * 1024 * 1024, "observed_process_id": 77}))
         evidence = capture.evidence()
         self.assertEqual(evidence["binding_before"], ENDPOINT)
         self.assertEqual(evidence["binding_after"], ENDPOINT)

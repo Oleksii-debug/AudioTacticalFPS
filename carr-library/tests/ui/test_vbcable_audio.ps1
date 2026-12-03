@@ -48,6 +48,47 @@ $env:SystemRoot = Join-Path $script:temporary 'Windows-fixture'
 # The following functions are the explicit native/download/process boundaries.
 # File creation, hash checks, file handles, plan construction, ordering,
 # current-run absence checks and cleanup comparison remain shipped code.
+# Fake registry handles exercise the real bounded formatter and disposal path.
+# The sole native open boundary is replaced before any cleanup diagnostic runs.
+function New-TestServiceResidueKey {
+    param($Rows = [ordered]@{}, [string[]]$Subkeys = @())
+    $key = [pscustomobject]@{ Rows = $Rows; Children = $Subkeys
+        ValueCount = $Rows.Count; SubKeyCount = $Subkeys.Count; Disposed = $false
+        Calls = [Collections.Generic.List[string]]::new() }
+    $key | Add-Member -MemberType ScriptMethod -Name GetValueNames -Value {
+        $this.Calls.Add('GetValueNames')
+        @($this.Rows.Keys)
+    }
+    $key | Add-Member -MemberType ScriptMethod -Name GetValueKind -Value {
+        param([string]$Name)
+        $this.Calls.Add('GetValueKind:' + $Name)
+        [Microsoft.Win32.RegistryValueKind]([string]$this.Rows[$Name].kind)
+    }
+    $key | Add-Member -MemberType ScriptMethod -Name GetValue -Value {
+        param([string]$Name, $Default, $Options)
+        Assert-Equal ([Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) $Options 'Service values are never expanded'
+        $this.Calls.Add('GetValue:' + $Name)
+        $value = $this.Rows[$Name].value
+        if ($value -is [array]) { return ,$value }
+        $value
+    }
+    $key | Add-Member -MemberType ScriptMethod -Name GetSubKeyNames -Value {
+        $this.Calls.Add('GetSubKeyNames')
+        @($this.Children)
+    }
+    $key | Add-Member -MemberType ScriptMethod -Name OpenSubKey -Value {
+        throw 'A diagnostic must never open a child of the exact service key.'
+    }
+    $key | Add-Member -MemberType ScriptMethod -Name Dispose -Value { $this.Disposed = $true }
+    $key
+}
+function Open-VbCableServiceResidueKey {
+    if ($null -ne $script:serviceResidueReadError) {
+        throw [IO.IOException]::new($script:serviceResidueReadError)
+    }
+    if ($script:deleted -and $script:cleanupNow -ge $script:serviceResidueUntil) { return $null }
+    $script:serviceResidueKey
+}
 function Reset-Scenario {
     $script:work = Join-Path $script:temporary ([Guid]::NewGuid().ToString('N'))
     $null = New-Item -ItemType Directory -Path $script:work
@@ -55,6 +96,8 @@ function Reset-Scenario {
     $script:kernelCalls = 0; $script:installed = $false; $script:copyCalls = 0
     $script:foreignUse = $false; $script:removed = $false; $script:deleted = $false
     $script:driverPackage = $null
+    $script:serviceResidueKey = New-TestServiceResidueKey
+    $script:serviceResidueReadError = $null
     $script:cleanupNow = 0.0; $script:serviceResidueUntil = 0.0; $script:softwareResidueUntil = 0.0
     $script:saved = $null; $script:commands = [Collections.Generic.List[object]]::new()
     $script:owner = [ordered]@{
@@ -489,6 +532,65 @@ try {
         Assert-True $row.software_key_present 'Actual boundary fixture software-key residue is recorded'
         Assert-Equal 'REFUSED' $row.cleanup_permission 'Diagnostic never permits cleanup'
         Assert-Equal $before $script:commands.Count 'No additional native removal command'
+        Assert-Equal 'OBSERVED_AFTER_ORIGINAL_REFUSAL' $row.service_key_details.status 'Empty retained key is distinguished from absence'
+        Assert-Equal 0 $row.service_key_details.value_count 'Actual empty key value count'
+        Assert-Equal 0 @($row.service_key_details.values).Count 'Empty value inventory is an array'
+        Assert-Equal 0 @($row.service_key_details.subkeys).Count 'Empty immediate subkey inventory'
+        Assert-True $script:serviceResidueKey.Disposed 'Read-only diagnostic handle is closed'
+        $script:serviceResidueKey = New-TestServiceResidueKey ([ordered]@{
+            Start = @{ kind = 'DWord'; value = [int]3 }
+            DeleteFlag = @{ kind = 'DWord'; value = [int]1 }
+            ImagePath = @{ kind = 'ExpandString'; value = '%SystemRoot%\System32\drivers\owned.sys' }
+            Owners = @{ kind = 'MultiString'; value = [string[]]@('oem42.inf', 'owned-fixture.inf') }
+            UnknownBinary = @{ kind = 'Binary'; value = [byte[]]@(0, 1, 2) }
+            ErrorControl = @{ kind = 'String'; value = 'unexpected type' }
+        }) @('Enum', 'Parameters')
+        $typed = New-VbCableCleanupMismatch ([pscustomobject]@{ exit_code = 0 }) $script:owner
+        $details = ($typed.Data['VBCABLE_CLEANUP_OBSERVATION'] | ConvertFrom-Json).service_key_details
+        Assert-Equal 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME' $details.path 'Only the exact fixed service key'
+        Assert-Equal 'READ_ONLY' $details.access 'Diagnostic cannot request write access'
+        Assert-True (-not $details.recursive) 'Only immediate names, no child traversal'
+        Assert-Equal 6 $details.value_count 'All actual typed value names retained'
+        Assert-Equal 'Enum|Parameters' ($details.subkeys -join '|') 'Immediate subkeys are names only'
+        Assert-Equal 'Start|DeleteFlag|ImagePath|Owners|UnknownBinary|ErrorControl' (($details.values | ForEach-Object { $_.name }) -join '|') 'Actual names retain their native spelling'
+        Assert-Equal 'DWord|DWord|ExpandString|MultiString|Binary|String' (($details.values | ForEach-Object { $_.kind }) -join '|') 'Actual registry kinds are independent of expected kinds'
+        Assert-Equal 1 $details.values[1].value 'Actual deletion marker is observed without changing it'
+        Assert-Equal '%SystemRoot%\System32\drivers\owned.sys' $details.values[2].value 'Environment placeholder remains literal'
+        Assert-Equal 'oem42.inf|owned-fixture.inf' ($details.values[3].value -join '|') 'Bounded multi-string retains actual members'
+        Assert-Equal 'NOT_READ_NOT_ALLOWLISTED' $details.values[4].value_status 'Unknown binary contents are never read'
+        Assert-Equal 'NOT_READ_UNEXPECTED_KIND' $details.values[5].value_status 'Unexpected known value kind is reported, not coerced'
+        Assert-True (-not $script:serviceResidueKey.Calls.Contains('GetValue:UnknownBinary')) 'No read of non-allowlisted data'
+        Assert-True (-not $script:serviceResidueKey.Calls.Contains('GetValue:ErrorControl')) 'No read after kind mismatch'
+        Assert-True $script:serviceResidueKey.Disposed 'Typed handle is closed'
+        Assert-Equal $diagnostic.Message $typed.Message 'Typed diagnostics retain the original refusal'
+        $script:serviceResidueKey = New-TestServiceResidueKey
+        $script:serviceResidueKey.ValueCount = 33; $script:serviceResidueKey.SubKeyCount = 17
+        $over = New-VbCableCleanupMismatch ([pscustomobject]@{ exit_code = 0 }) $script:owner
+        $details = ($over.Data['VBCABLE_CLEANUP_OBSERVATION'] | ConvertFrom-Json).service_key_details
+        Assert-Equal 'NOT_READ_OVER_COUNT_BOUND' $details.value_inventory 'Overbound value inventory is not enumerated'
+        Assert-Equal 'NOT_READ_OVER_COUNT_BOUND' $details.subkey_inventory 'Overbound subkey inventory is not enumerated'
+        Assert-Equal 0 $script:serviceResidueKey.Calls.Count 'Count bounds precede native enumeration'
+        Assert-True $script:serviceResidueKey.Disposed 'Overbound key still closes'
+        $longName = 'n' * 257
+        $script:serviceResidueKey = New-TestServiceResidueKey ([ordered]@{
+            DisplayName = @{ kind = 'String'; value = ('v' * 1025) }
+            $longName = @{ kind = 'DWord'; value = [int]1 }
+        }) @(('s' * 257))
+        $over = New-VbCableCleanupMismatch ([pscustomobject]@{ exit_code = 0 }) $script:owner
+        $details = ($over.Data['VBCABLE_CLEANUP_OBSERVATION'] | ConvertFrom-Json).service_key_details
+        Assert-Equal 'NOT_PRINTED_OVER_VALUE_BOUND_OR_TYPE_CHANGED' $details.values[0].value_status 'Overbound value text is withheld'
+        Assert-Equal 'NOT_PRINTED_OVER_NAME_BOUND' $details.values[1].name_status 'Overbound value name is withheld'
+        Assert-Equal 'NOT_PRINTED_OVER_NAME_BOUND' $details.subkeys[0].status 'Overbound immediate subkey is withheld'
+        Assert-True (-not $script:serviceResidueKey.Calls.Contains('GetValueKind:' + $longName)) 'Overbound value name is not queried again'
+        $script:serviceResidueReadError = 'secondary exact-key read failure'
+        $failedRead = New-VbCableCleanupMismatch ([pscustomobject]@{ exit_code = 0 }) $script:owner
+        $failedRow = $failedRead.Data['VBCABLE_CLEANUP_OBSERVATION'] | ConvertFrom-Json
+        Assert-Equal 'READ_FAILED' $failedRow.service_key_details.status 'Key read failure is explicit'
+        Assert-True ($failedRead.Data['VBCABLE_SERVICE_KEY_DIAGNOSTIC_ERROR'].Contains('secondary exact-key read failure')) 'Secondary key error is retained'
+        Assert-Equal $diagnostic.Message $failedRead.Message 'Key read failure cannot mask the cleanup refusal'
+        Assert-Equal 'REFUSED' $failedRow.cleanup_permission 'Read failure never earns cleanup permission'
+        Assert-Equal $before $script:commands.Count 'Registry diagnostics add no native command'
+        $script:serviceResidueReadError = $null
         & {
             function Get-WindowsDriver([switch]$Online) { throw [IO.IOException]::new('secondary diagnostic metadata failure') }
             $failed = New-VbCableCleanupMismatch ([pscustomobject]@{ exit_code = 0 }) $script:owner

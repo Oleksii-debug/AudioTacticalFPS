@@ -239,6 +239,127 @@ class _NativeWasapi:
         return dict(endpoint_id=self._id(), state=state.value, flow=flow.value,
                     format_bytes=self._mix() if self.client is not None else None)
 
+    def audio_diagnostics(self, process_id):
+        """Read-only Core Audio observations for this endpoint and one owned PID.
+
+        Session indices are transient observations, never binary/process
+        authority. No setters, notifications, default-device changes, stream
+        activation or synth-buffer inspection are used by this observer.
+        """
+        require(type(process_id) is int and 0 < process_id <= 0xFFFFFFFF,
+                "The observed audio process ID must be one positive DWORD.")
+        self._owner()
+        initial = len(self.references)
+        record = dict(status="OBSERVING", endpoint_id=self.endpoint_id,
+                      requested_process_id=process_id, sessions=[])
+        primary = None
+
+        def interface(owner, value, name, *, activate=False, optional=False):
+            iid, result = _guid(value), PTR()
+            slot = 3 if activate else 0
+            types = ((ctypes.POINTER(GUID), U32, PTR, PPTR) if activate
+                     else (ctypes.POINTER(GUID), PPTR))
+            args = ((ctypes.byref(iid), 1, None, ctypes.byref(result)) if activate
+                    else (ctypes.byref(iid), ctypes.byref(result)))
+            allowed = (0, 0x80004002, 0x80004001) if optional else (0,)
+            hr = self._call(owner, slot, types, args, name, allowed=allowed)
+            if hr:
+                require(not result.value, "An unavailable diagnostic returned an owned interface.")
+                return None, dict(status="UNAVAILABLE", hresult="0x%08X" % hr)
+            return self._owned(result, name), None
+
+        def scalar(owner, slot, operation):
+            value = ctypes.c_float()
+            self._call(owner, slot, (ctypes.POINTER(ctypes.c_float),),
+                       (ctypes.byref(value),), operation)
+            require(math.isfinite(value.value) and 0.0 <= value.value <= 1.0,
+                    operation + " returned an invalid normalized value.")
+            return float(value.value)
+
+        def muted(owner, slot, operation):
+            value = I32()
+            self._call(owner, slot, (ctypes.POINTER(I32),),
+                       (ctypes.byref(value),), operation)
+            require(value.value in (0, 1), operation + " returned an invalid BOOL.")
+            return bool(value.value)
+
+        def meter(owner, *, activate):
+            value, absent = interface(owner, "C02216F6-8C67-4B5B-9D00-D008E73E0064",
+                "IMMDevice.Activate(IAudioMeterInformation)" if activate
+                else "IAudioSessionControl.QueryInterface(IAudioMeterInformation)",
+                activate=activate, optional=True)
+            if absent is not None:
+                return absent
+            return dict(status="OBSERVED",
+                        peak=scalar(value, 3, "IAudioMeterInformation.GetPeakValue"))
+
+        try:
+            volume, _ = interface(self.device, "5CDF2C82-841E-4546-9722-0CF74078229A",
+                                  "IMMDevice.Activate(IAudioEndpointVolume)", activate=True)
+            record["endpoint_volume"] = dict(
+                master_volume=scalar(volume, 9, "IAudioEndpointVolume.GetMasterVolumeLevelScalar"),
+                muted=muted(volume, 15, "IAudioEndpointVolume.GetMute"))
+            record["endpoint_meter"] = meter(self.device, activate=True)
+            manager, _ = interface(self.device, "77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F",
+                                   "IMMDevice.Activate(IAudioSessionManager2)", activate=True)
+            enumerator = self._interface(manager, 5, (), (),
+                                        "IAudioSessionManager2.GetSessionEnumerator")
+            count = I32()
+            self._call(enumerator, 3, (ctypes.POINTER(I32),), (ctypes.byref(count),),
+                       "IAudioSessionEnumerator.GetCount")
+            require(0 <= count.value <= 64, "The audio session inventory exceeds its 64-session bound.")
+            record["enumerated_sessions"] = count.value
+            record["other_process_sessions"] = 0
+            for index in range(count.value):
+                control = self._interface(enumerator, 4, (I32,), (index,),
+                                          "IAudioSessionEnumerator.GetSession")
+                control2, _ = interface(control, "BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D",
+                                        "IAudioSessionControl.QueryInterface(IAudioSessionControl2)")
+                observed = U32()
+                hr = self._call(control2, 14, (ctypes.POINTER(U32),),
+                    (ctypes.byref(observed),), "IAudioSessionControl2.GetProcessId",
+                    allowed=(0, 0x0889000D))  # AUDCLNT_S_NO_SINGLE_PROCESS
+                if observed.value != process_id:
+                    record["other_process_sessions"] += 1
+                    continue
+                state = I32()
+                self._call(control2, 3, (ctypes.POINTER(I32),), (ctypes.byref(state),),
+                           "IAudioSessionControl.GetState")
+                require(state.value in (0, 1, 2), "The audio session has an unknown native state.")
+                simple, _ = interface(control, "87CE5498-68D6-44E5-9215-6DA47EF883D8",
+                                       "IAudioSessionControl.QueryInterface(ISimpleAudioVolume)")
+                record["sessions"].append(dict(
+                    enumeration_index=index, reported_process_id=observed.value,
+                    attribution=("SINGLE_PROCESS" if hr == 0 else "MULTI_PROCESS_INITIAL_PID"),
+                    state=state.value,
+                    master_volume=scalar(simple, 4, "ISimpleAudioVolume.GetMasterVolume"),
+                    muted=muted(simple, 6, "ISimpleAudioVolume.GetMute"),
+                    meter=meter(control, activate=False)))
+            record["matching_sessions"] = len(record["sessions"])
+            record["status"] = "OBSERVED"
+        except BaseException as exc:
+            primary = exc
+        finally:
+            # These references never outlive this observation, even if reading
+            # an attribute fails. The capture's earlier owners remain held.
+            while len(self.references) > initial:
+                pointer = self.references.pop()
+                try:
+                    table = ctypes.cast(pointer, ctypes.POINTER(ctypes.POINTER(PTR))).contents
+                    ctypes.WINFUNCTYPE(U32, PTR)(table[2])(pointer)
+                except BaseException as cleanup:
+                    if primary is None:
+                        primary = cleanup
+                    else:
+                        primary.add_note("Read-only audio observation release also failed: " + str(cleanup))
+        if primary is not None:
+            record.update(status="ERROR", error=type(primary).__name__ + ": " + str(primary),
+                          error_notes=list(getattr(primary, "__notes__", ())))
+            if isinstance(primary, (KeyboardInterrupt, SystemExit)):
+                raise primary
+            raise CaptureError("Read-only Core Audio observation failed: " + str(primary), record) from primary
+        return record
+
     def __enter__(self):
         require(sys.platform == "win32", "Actual WASAPI requires Windows.")
         require(not self.initialized and self.thread is None, "A native capture cannot be reused.")
@@ -466,9 +587,13 @@ class _WaveSink:
 
 
 def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
-                     stop=None, ready=None, clock=time.monotonic, wait=time.sleep):
+                     stop=None, ready=None, clock=time.monotonic, wait=time.sleep,
+                     observed_process_id=None):
     """Protocol core; fake backend tests exercise this without native PASS claims."""
     _limits(endpoint_id, seconds, max_bytes)
+    require(observed_process_id is None or (type(observed_process_id) is int
+            and 0 < observed_process_id <= 0xFFFFFFFF),
+            "The diagnostic process ID must be one positive DWORD.")
     evidence = dict(status="FAIL", capture_api="WASAPI IAudioCaptureClient LOOPBACK",
         endpoint_id=endpoint_id, output=str(output), maximum_seconds=seconds,
         maximum_audio_bytes=max_bytes, actual_native="NOT_ASSERTED_BY_PROTOCOL_CORE",
@@ -489,6 +614,26 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                 started = clock()
                 deadline = started + seconds
                 next_check = started
+                next_audio_observation = started + 1.0
+
+                def observe_audio(phase):
+                    if observed_process_id is None:
+                        return
+                    rows = evidence.setdefault("audio_observations", [])
+                    require(len(rows) < math.ceil(seconds) + 2,
+                            "The read-only audio observation count exceeds its bound.")
+                    row = dict(phase=phase, elapsed_seconds=max(0.0, clock() - started),
+                               captured_frames=evidence["frames"],
+                               captured_nonzero_samples=evidence["nonzero_samples"])
+                    try:
+                        row["native"] = backend.audio_diagnostics(observed_process_id)
+                    except CaptureError as error:
+                        row["native"] = error.evidence or dict(status="ERROR", error=str(error))
+                        rows.append(row)
+                        raise
+                    rows.append(row)
+
+                observe_audio("capture_started")
                 if ready is not None:
                     ready(dict(endpoint_id=endpoint_id, format=fmt.record(),
                                capture_started=True, output=str(output)))
@@ -501,6 +646,9 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                         require(stop is None, "The duration bound expired before the owner stopped capture.")
                         evidence["ended_by"] = "duration"
                         break
+                    if observed_process_id is not None and now >= next_audio_observation:
+                        observe_audio("capturing")
+                        next_audio_observation = now + 1.0
                     if now >= next_check:
                         current = backend.snapshot()
                         _same_endpoint(current, endpoint_id)
@@ -540,6 +688,7 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                 _same_endpoint(final, endpoint_id)
                 require(final["format_bytes"] == fmt.raw, "The endpoint format changed at capture completion.")
                 evidence["capture_seconds"] = clock() - started
+                observe_audio("capture_stopped")
                 require(evidence["signal_packets"] > 0 and evidence["nonzero_samples"] > 0,
                         "The endpoint produced no non-silent sample evidence.")
                 evidence["audio_sha256"] = sink.digest.hexdigest()
@@ -561,11 +710,13 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
 
 
 def capture_endpoint(endpoint_id, output, *, seconds=30.0,
-                     max_bytes=32 * 1024 * 1024, stop=None, ready=None):
+                     max_bytes=32 * 1024 * 1024, stop=None, ready=None,
+                     observed_process_id=None):
     """Synchronously capture real Windows loopback; the caller owns its thread."""
     require(sys.platform == "win32", "Actual WASAPI capture is NOT_RUN outside Windows.")
     result = _capture_session(_NativeWasapi(endpoint_id), endpoint_id, output,
-                              seconds, max_bytes, stop=stop, ready=ready)
+                              seconds, max_bytes, stop=stop, ready=ready,
+                              observed_process_id=observed_process_id)
     result["status"] = "PASS"
     result["actual_native"] = "WASAPI_CAPTURED"
     return result
@@ -575,8 +726,12 @@ class WasapiLoopbackCapture:
     """Context adapter: all COM calls and releases stay on one owned worker."""
 
     def __init__(self, endpoint_id, output, *, seconds=MAX_SECONDS,
-                 max_bytes=32 * 1024 * 1024):
+                 max_bytes=32 * 1024 * 1024, observed_process_id=None):
         _limits(endpoint_id, seconds, max_bytes)
+        require(observed_process_id is None or (type(observed_process_id) is int
+                and 0 < observed_process_id <= 0xFFFFFFFF),
+                "The diagnostic process ID must be one positive DWORD.")
+        self.observed_process_id = observed_process_id
         self.endpoint_id, self.output = endpoint_id, Path(output)
         self.seconds, self.max_bytes = seconds, max_bytes
         self._stop, self._ready = threading.Event(), threading.Event()
@@ -585,8 +740,11 @@ class WasapiLoopbackCapture:
 
     def _run(self):
         try:
+            diagnostics = ({} if self.observed_process_id is None else
+                           {"observed_process_id": self.observed_process_id})
             self.result = capture_endpoint(self.endpoint_id, self.output, seconds=self.seconds,
-                max_bytes=self.max_bytes, stop=self._stop, ready=lambda record: self._ready.set())
+                max_bytes=self.max_bytes, stop=self._stop, ready=lambda record: self._ready.set(),
+                **diagnostics)
         except BaseException as exc:
             self.error = exc
         finally:

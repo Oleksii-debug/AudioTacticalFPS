@@ -205,12 +205,14 @@ def selected_render_endpoint(receipt):
     return render_capture_support().receipt_endpoint(receipt)
 
 
-def create_render_capture(receipt, path):
+def create_render_capture(receipt, path, *, observed_process_id=None):
     support = render_capture_support()
     endpoint = support.receipt_endpoint(receipt)
     return (LoopbackPcmCapture(path) if endpoint is None
             else support.OwnedWasapiCapture(endpoint, path,
-                selection_policy=support.receipt_selection_policy(receipt)))
+                selection_policy=support.receipt_selection_policy(receipt),
+                **({} if observed_process_id is None else
+                   {"observed_process_id": observed_process_id})))
 
 
 def parse_scream_packet(packet):
@@ -814,7 +816,8 @@ def run(args, report):
                           nvda_profile_sha256=profile_digest,
                           observer_sha256=sha256(observer.read_bytes()).hexdigest())
             report['checks'].append('owned official NVDA and actual eSpeak driver started in fresh profile')
-            capture = create_render_capture(receipt, args.report.parent / 'synthetic-reader-output.wav')
+            capture = create_render_capture(receipt, args.report.parent / 'synthetic-reader-output.wav',
+                                            observed_process_id=nvda.pid)
             try:
                 with capture:
                     exercise_reader(private, events, nvda, native, report)

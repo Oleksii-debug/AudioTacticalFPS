@@ -128,7 +128,7 @@ def _load_script(name):
 class OwnedWasapiCapture:
     """Re-observe one owned adapter around actual bounded WASAPI capture."""
 
-    def __init__(self, endpoint, path, *, selection_policy=None):
+    def __init__(self, endpoint, path, *, selection_policy=None, observed_process_id=None):
         # The caller already validated the official runtime/driver receipt.
         # Reuse its complete endpoint contract rather than accept a loose ID.
         selected = dict(schema=1, backend="wasapi-loopback", endpoint=endpoint)
@@ -140,6 +140,10 @@ class OwnedWasapiCapture:
         self.endpoint = receipt_endpoint(checked)
         self.selection_policy = receipt_selection_policy(checked)
         self.selection_observations = []
+        require(observed_process_id is None or (type(observed_process_id) is int
+                and 0 < observed_process_id <= 0xFFFFFFFF),
+                "The observed process must be one positive native PID.")
+        self.observed_process_id = observed_process_id
         self.path = Path(path)
         self.error = None
         self.before = self.after = None
@@ -203,8 +207,10 @@ class OwnedWasapiCapture:
                                   for module in (self._endpoints, native)}
             self.helper_sha256[Path(__file__).name] = sha256(Path(__file__).read_bytes()).hexdigest()
             self.before = self._observe()
+            diagnostics = ({} if self.observed_process_id is None else
+                           {"observed_process_id": self.observed_process_id})
             self._capture = native.WasapiLoopbackCapture(self.endpoint["endpoint_id"], self.path,
-                                                        seconds=180.0, max_bytes=64 * 1024 * 1024)
+                seconds=180.0, max_bytes=64 * 1024 * 1024, **diagnostics)
             self._capture.__enter__()
             return self
         except BaseException as primary:

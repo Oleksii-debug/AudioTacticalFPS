@@ -234,7 +234,8 @@ def main():
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
         if support is not None:
-            capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
+            capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav",
+                                                    observed_process_id=process.pid)
             capture.__enter__()
             capture_started = True
         failures = report["failures"]

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "status": "NOT_RUN",
+  "source_parent": "f5d2ef79c8f45368ff50d40f6ee256d073a91fd8",
+  "original": {
+    "run_id": 47135059423,
+    "job_id": 144354809073,
+    "log_utf8_bytes": 632170,
+    "log_sha256": "0c2efbaa64d7245cd7067fae469281fabe3fa329d962164e7a9ca2bd311ed471"
+  },
+  "observed": {
+    "reader_source_was_queued": true,
+    "reader_nonce_was_split_into_digit_letter_groups": true,
+    "actual_captured_frames": 565920,
+    "actual_nonzero_samples": 0,
+    "actual_configured_endpoint_equal_selected": true,
+    "research_failure_modal_unwind_waited_for_watchdog": true,
+    "library_checked_state": "NOT_OBSERVED; existing strict rejection retained",
+    "uk_query_synth_event": "NOT_OBSERVED before existing deadline"
+  },
+  "changes": [
+    "Exact source fixture uses eight lowercase UUID-derived words, retaining full nonce and existing fresh owned queued-speech/native source oracles.",
+    "EndModal returns before the deferred outer-loop exit after research failure.",
+    "Optional read-only Core Audio observation is bound to the selected endpoint and actual owned NVDA PID; volume/mute/state/instantaneous peak and aggregate capture counters retained each second.",
+    "No setter, routing/default-device change, synth buffer interception, sample threshold change or signal substitution. Unknown/unsupported meter interfaces recorded explicitly; unexpected API/ownership errors fail.",
+    "Temporary COM diagnostic references are released on the existing capture owner thread before each observation returns, including primary-failure paths."
+  ],
+  "native_result": "NOT_RUN",
+  "physical_hearing": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "primary_sdk": [
+    {
+      "repository": "microsoft/win32metadata",
+      "path": "generation/WinSDK/RecompiledIdlHeaders/um/endpointvolume.h",
+      "blob": "5c3c214e8afbd747dcc5504a682222c2c627cc49"
+    },
+    {
+      "repository": "microsoft/win32metadata",
+      "path": "generation/WinSDK/RecompiledIdlHeaders/um/audiopolicy.h",
+      "blob": "f6495aedc7c72fb7ae56eba49e3f81aa7cdc6c7a"
+    },
+    {
+      "repository": "microsoft/win32metadata",
+      "path": "generation/WinSDK/RecompiledIdlHeaders/um/Audioclient.h",
+      "blob": "e93bcfd8f3bb3db63903a5451e96fb61d35a433d"
+    }
+  ],
+  "documentation": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessioncontrol2-getprocessid",
+    "https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nn-audioclient-isimpleaudiovolume",
+    "https://learn.microsoft.com/en-us/windows/win32/coreaudio/loopback-recording"
+  ]
+}

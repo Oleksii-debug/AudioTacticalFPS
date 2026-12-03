@@ -711,6 +711,104 @@ function Initialize-OwnedVbCableEndpoint {
         if ($releaseErrors.Count -ne 0 -and $null -eq $primary) { throw $audio.error }
     }
 }
+function Open-VbCableServiceResidueKey {
+    # This is the sole native boundary for the diagnostic. No caller-supplied
+    # path, write access, subkey traversal or service-manager operation exists.
+    [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(
+        'SYSTEM\CurrentControlSet\Services\VBAudioVACMME', $false)
+}
+function Get-VbCableServiceResidue {
+    $key = $null; $primary = $null; $result = $null
+    try {
+        $key = Open-VbCableServiceResidueKey
+        $result = [ordered]@{ schema = 1
+            path = 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME'
+            status = 'KEY_ABSENT_AT_READ'; access = 'READ_ONLY'; recursive = $false
+            maximum_values = 32; maximum_subkeys = 16; maximum_name_utf16_units = 256
+            maximum_value_utf16_units = 1024; maximum_multi_strings = 8
+            value_count = 0; subkey_count = 0; values = @(); subkeys = @()
+            value_inventory = 'NOT_READ_KEY_ABSENT'; subkey_inventory = 'NOT_READ_KEY_ABSENT' }
+        if ($null -ne $key) {
+            $result.status = 'OBSERVED_AFTER_ORIGINAL_REFUSAL'
+            $result.value_count = [int]$key.ValueCount
+            $result.subkey_count = [int]$key.SubKeyCount
+            if ($result.value_count -lt 0 -or $result.subkey_count -lt 0) {
+                throw 'The service residue inventory has an invalid count.'
+            }
+            $known = @{
+                Type = @('DWord'); Start = @('DWord'); ErrorControl = @('DWord')
+                Tag = @('DWord'); DelayedAutoStart = @('DWord'); DeleteFlag = @('DWord')
+                ImagePath = @('String', 'ExpandString'); DisplayName = @('String', 'ExpandString')
+                Description = @('String', 'ExpandString'); ObjectName = @('String', 'ExpandString')
+                Group = @('String'); DependOnService = @('MultiString')
+                DependOnGroup = @('MultiString'); Owners = @('MultiString')
+            }
+            $result.value_inventory = 'NOT_READ_OVER_COUNT_BOUND'
+            if ($result.value_count -le $result.maximum_values) {
+                $names = @()
+                if ($result.value_count -ne 0) { $names = @($key.GetValueNames()) }
+                if ($names.Count -gt $result.maximum_values) {
+                    throw 'The service residue value inventory grew beyond its bound.'
+                }
+                $result.value_inventory = 'OBSERVED_BOUNDED_NAMES_AND_KINDS'
+                foreach ($name in $names) {
+                    if ($name.Length -gt $result.maximum_name_utf16_units) {
+                        $result.values += [ordered]@{ name_status = 'NOT_PRINTED_OVER_NAME_BOUND'
+                            name_utf16_units = $name.Length; kind = 'NOT_READ_OVER_NAME_BOUND' }
+                        continue
+                    }
+                    $kind = $key.GetValueKind($name).ToString()
+                    $row = [ordered]@{ name = $name; kind = $kind; value_status = 'NOT_READ_NOT_ALLOWLISTED' }
+                    if ($known.ContainsKey($name)) {
+                        $row.value_status = 'NOT_READ_UNEXPECTED_KIND'
+                        if ($known[$name] -ccontains $kind) {
+                            # Retain environment placeholders literally; this never
+                            # expands a service path or reads an executable.
+                            $value = $key.GetValue($name, $null,
+                                [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+                            $row.value_status = 'NOT_PRINTED_OVER_VALUE_BOUND_OR_TYPE_CHANGED'
+                            if ($kind -ceq 'DWord' -and $value -is [int]) {
+                                $row.value = $value; $row.value_status = 'OBSERVED'
+                            } elseif (($kind -ceq 'String' -or $kind -ceq 'ExpandString') -and
+                                $value -is [string] -and $value.Length -le $result.maximum_value_utf16_units) {
+                                $row.value = $value; $row.value_status = 'OBSERVED'
+                            } elseif ($kind -ceq 'MultiString' -and $value -is [string[]] -and
+                                $value.Count -le $result.maximum_multi_strings) {
+                                $units = 0
+                                foreach ($part in $value) { $units += $part.Length }
+                                if ($units -le $result.maximum_value_utf16_units) {
+                                    $row.value = @($value); $row.value_status = 'OBSERVED'
+                                }
+                            }
+                        }
+                    }
+                    $result.values += $row
+                }
+            }
+            $result.subkey_inventory = 'NOT_READ_OVER_COUNT_BOUND'
+            if ($result.subkey_count -le $result.maximum_subkeys) {
+                $names = @()
+                if ($result.subkey_count -ne 0) { $names = @($key.GetSubKeyNames()) }
+                if ($names.Count -gt $result.maximum_subkeys) {
+                    throw 'The service residue subkey inventory grew beyond its bound.'
+                }
+                $result.subkey_inventory = 'OBSERVED_IMMEDIATE_NAMES_ONLY'
+                foreach ($name in $names) {
+                    if ($name.Length -le $result.maximum_name_utf16_units) {
+                        $result.subkeys += $name
+                    } else {
+                        $result.subkeys += [ordered]@{ status = 'NOT_PRINTED_OVER_NAME_BOUND'
+                            utf16_units = $name.Length }
+                    }
+                }
+            }
+        }
+    } catch { $primary = $_ }
+    finally { Close-VbCableResources @($key) $primary }
+    if ($null -ne $primary) { throw $primary }
+    $result
+}
+
 function New-VbCableCleanupMismatch($Deleted, $Owned) {
     $failure = [Management.Automation.RuntimeException]::new('The exact owned service, software key or package remains; no cleanup PASS is claimed.')
     try {
@@ -741,7 +839,16 @@ function New-VbCableCleanupMismatch($Deleted, $Owned) {
             $packageRows += [ordered]@{ published_inf = (& $bounded $row.Driver)
                 original_file_name = (& $bounded $row.OriginalFileName) }
         }
+        try { $serviceDetails = Get-VbCableServiceResidue }
+        catch {
+            $serviceDetails = [ordered]@{ schema = 1; status = 'READ_FAILED'
+                path = 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME'
+                access = 'READ_ONLY'; recursive = $false
+                error = (& $bounded $_.Exception.ToString()) }
+            $failure.Data['VBCABLE_SERVICE_KEY_DIAGNOSTIC_ERROR'] = $_.Exception.ToString()
+        }
         $observation = [ordered]@{ schema = 1; status = 'OBSERVED_AFTER_ORIGINAL_REFUSAL'
+            service_key_details = $serviceDetails
             delete_driver_exit_code = $Deleted.exit_code
             expected_published_inf = (& $bounded $Owned.package.published_inf)
             expected_device_id = (& $bounded $Owned.device_id)

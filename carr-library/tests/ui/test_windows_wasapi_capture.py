@@ -311,6 +311,159 @@ class WasapiContracts(unittest.TestCase):
         self.assertEqual(uninitialized, [True])
         self.assertFalse(subject.references)
 
+
+    def native_audio_subject(self, *, count=2, unavailable=False, fail_state=False,
+                             invalid_volume=False, multiprocess=False):
+        """Native-call boundary, retaining real ctypes release-table ownership."""
+        subject = capture._NativeWasapi("explicit-render-id")
+        subject.thread = threading.get_ident()
+        subject.device = capture.PTR(123)
+        events, released, holders, names = [], [], [], {123: ("device", None)}
+        factory = ctypes.CFUNCTYPE(capture.U32, capture.PTR)
+        def pointer(name, index=None):
+            callback = factory(lambda this, name=name, index=index:
+                               released.append((name, index)) or 0)
+            table = (capture.PTR * 3)(None, None, ctypes.cast(callback, capture.PTR).value)
+            body = (ctypes.POINTER(capture.PTR) * 1)(ctypes.cast(table, ctypes.POINTER(capture.PTR)))
+            holders.append((callback, table, body))
+            result = ctypes.cast(body, capture.PTR)
+            names[result.value] = (name, index)
+            return result
+        def put(argument, kind, value):
+            ctypes.cast(argument, ctypes.POINTER(kind)).contents.value = value
+        expected_slots = {
+            "IMMDevice.Activate(IAudioEndpointVolume)": 3,
+            "IMMDevice.Activate(IAudioMeterInformation)": 3,
+            "IMMDevice.Activate(IAudioSessionManager2)": 3,
+            "IAudioSessionManager2.GetSessionEnumerator": 5,
+            "IAudioSessionEnumerator.GetCount": 3,
+            "IAudioSessionEnumerator.GetSession": 4,
+            "IAudioSessionControl.QueryInterface(IAudioSessionControl2)": 0,
+            "IAudioSessionControl2.GetProcessId": 14,
+            "IAudioSessionControl.GetState": 3,
+            "IAudioSessionControl.QueryInterface(ISimpleAudioVolume)": 0,
+            "IAudioSessionControl.QueryInterface(IAudioMeterInformation)": 0,
+            "IAudioEndpointVolume.GetMasterVolumeLevelScalar": 9,
+            "IAudioEndpointVolume.GetMute": 15,
+            "ISimpleAudioVolume.GetMasterVolume": 4,
+            "ISimpleAudioVolume.GetMute": 6,
+            "IAudioMeterInformation.GetPeakValue": 3,
+        }
+        def call(owner, slot, types, args, operation, allowed=(0,)):
+            self.assertIn(operation, expected_slots, "a setter/unreviewed API was called")
+            self.assertEqual(slot, expected_slots[operation])
+            name, index = names[owner.value]
+            events.append((operation, name, index))
+            if "Activate(" in operation or "QueryInterface(" in operation:
+                if "IAudioMeterInformation)" in operation and unavailable:
+                    self.assertIn(0x80004002, allowed)
+                    put(args[-1], capture.PTR, None)
+                    return 0x80004002
+                child = operation[operation.index("(") + 1:-1]
+                result = pointer(child, index)
+                put(args[-1], capture.PTR, result.value)
+            elif operation == "IAudioSessionManager2.GetSessionEnumerator":
+                put(args[-1], capture.PTR, pointer("enumerator").value)
+            elif operation == "IAudioSessionEnumerator.GetCount":
+                put(args[0], capture.I32, count)
+            elif operation == "IAudioSessionEnumerator.GetSession":
+                put(args[-1], capture.PTR, pointer("control", args[0]).value)
+            elif operation == "IAudioSessionControl2.GetProcessId":
+                put(args[0], capture.U32, 987 if index == 0 else 77)
+                return 0x0889000D if multiprocess and index == 1 else 0
+            elif operation == "IAudioSessionControl.GetState":
+                if fail_state:
+                    raise capture.CaptureError("original state read failed")
+                put(args[0], capture.I32, 1)
+            elif operation.endswith("GetMute"):
+                put(args[0], capture.I32, 1 if name == "ISimpleAudioVolume" else 0)
+            elif operation.endswith("GetMasterVolumeLevelScalar"):
+                put(args[0], ctypes.c_float, float("nan") if invalid_volume else .75)
+            elif operation.endswith("GetMasterVolume"):
+                put(args[0], ctypes.c_float, .5)
+            elif operation.endswith("GetPeakValue"):
+                put(args[0], ctypes.c_float, .125)
+            else:
+                self.fail("Unhandled real native diagnostic API")
+            return 0
+        subject._call = call
+        # Keep real callback/table allocations alive until every counted Release.
+        subject._diagnostic_test_owners = holders
+        return subject, events, released
+
+    def test_readonly_native_audio_snapshot_keeps_only_the_requested_process(self):
+        subject, events, released = self.native_audio_subject()
+        with patch.object(capture.ctypes, "WINFUNCTYPE", ctypes.CFUNCTYPE, create=True):
+            row = subject.audio_diagnostics(77)
+        self.assertEqual(row["status"], "OBSERVED")
+        self.assertEqual(row["endpoint_volume"], {"master_volume": .75, "muted": False})
+        self.assertEqual(row["endpoint_meter"], {"status": "OBSERVED", "peak": .125})
+        self.assertEqual((row["enumerated_sessions"], row["other_process_sessions"],
+                          row["matching_sessions"]), (2, 1, 1))
+        self.assertEqual(row["sessions"], [dict(enumeration_index=1, reported_process_id=77,
+            attribution="SINGLE_PROCESS", state=1, master_volume=.5, muted=True,
+            meter={"status": "OBSERVED", "peak": .125})])
+        self.assertFalse(subject.references)
+        self.assertEqual(len(released), 10)
+        self.assertEqual(released[0], ("IAudioMeterInformation", 1))
+        self.assertEqual(released[-1], ("IAudioEndpointVolume", None))
+        self.assertFalse(any("GetState" in op and index == 0 for op, _, index in events))
+
+    def test_readonly_audio_unavailable_meter_and_shared_session_are_explicit(self):
+        subject, events, released = self.native_audio_subject(unavailable=True, multiprocess=True)
+        with patch.object(capture.ctypes, "WINFUNCTYPE", ctypes.CFUNCTYPE, create=True):
+            row = subject.audio_diagnostics(77)
+        absent = {"status": "UNAVAILABLE", "hresult": "0x80004002"}
+        self.assertEqual(row["endpoint_meter"], absent)
+        self.assertEqual(row["sessions"][0]["meter"], absent)
+        self.assertEqual(row["sessions"][0]["attribution"], "MULTI_PROCESS_INITIAL_PID")
+        self.assertEqual(len(released), 8)
+        self.assertFalse(subject.references)
+
+    def test_readonly_audio_bounds_and_primary_failures_release_all_temporary_owners(self):
+        for options, message in (({"count": 65}, "64-session bound"),
+                                 ({"fail_state": True}, "original state read failed"),
+                                 ({"invalid_volume": True}, "invalid normalized value")):
+            with self.subTest(options=options):
+                subject, events, released = self.native_audio_subject(**options)
+                with patch.object(capture.ctypes, "WINFUNCTYPE", ctypes.CFUNCTYPE, create=True):
+                    with self.assertRaisesRegex(capture.CaptureError, message) as caught:
+                        subject.audio_diagnostics(77)
+                self.assertEqual(caught.exception.evidence["status"], "ERROR")
+                self.assertTrue(released)
+                self.assertFalse(subject.references)
+                if "count" in options:
+                    self.assertFalse(any(op == "IAudioSessionEnumerator.GetSession"
+                                         for op, _, _ in events))
+        subject, events, released = self.native_audio_subject()
+        for pid in (None, True, 0, -1, 2 ** 32):
+            with self.subTest(pid=pid), self.assertRaises(capture.CaptureError):
+                subject.audio_diagnostics(pid)
+        self.assertEqual(events, [])
+        self.assertEqual(released, [])
+
+    def test_audio_diagnostics_do_not_turn_real_silence_into_signal(self):
+        clock = Clock()
+        backend = Backend(capture.MixFormat.parse(pcm()),
+                          [sample_packet(raw=b"\x00\x00" * 2)])
+        calls = []
+        def audio(process_id):
+            calls.append(process_id)
+            return {"status": "OBSERVED", "endpoint_meter": {"peak": .5},
+                    "sessions": [{"reported_process_id": process_id, "state": 1}]}
+        backend.audio_diagnostics = audio
+        with self.assertRaises(capture.CaptureError) as caught:
+            capture._capture_session(backend, "explicit-render-id", self.path,
+                .25, 1024, clock=clock, wait=clock.wait, observed_process_id=77)
+        evidence = caught.exception.evidence
+        self.assertEqual(evidence["status"], "FAIL")
+        self.assertEqual(evidence["nonzero_samples"], 0)
+        self.assertIn("no non-silent sample", evidence["error"])
+        self.assertEqual(calls, [77, 77])
+        self.assertEqual([r["phase"] for r in evidence["audio_observations"]],
+                         ["capture_started", "capture_stopped"])
+        self.assertEqual(backend.events[-1], "close")
+
     def test_context_starts_and_stops_only_its_owned_worker(self):
         ids = []
         def fake(endpoint, output, *, seconds, max_bytes, stop, ready):
