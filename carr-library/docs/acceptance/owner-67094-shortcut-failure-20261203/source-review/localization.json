@@ -1,0 +1,778 @@
+{
+  "schema": "resonance-assistant-dialog-locale-review/1",
+  "base_source_commit": "a18472fb7d2625087ace215071aeb494c0f673cd",
+  "base_root_tree": "3b1d30d622569beb96d4e4c12ac7056b05e83d35",
+  "state": "INERT_BLOBS_ONLY",
+  "execution": "NOT_RUN_HOST_UNAVAILABLE",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "preimage": "a826458639c4832281c8859f906224c4e1c3cf50",
+      "blob": "0b1f7baf5c283e87150c93e244d31acd8c33f223",
+      "bytes": 46549,
+      "sha256": "675ba211337590eda0d4743a5586682a4016e17091c5b3fe335d25f8b3115ee2",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_labels.py",
+      "preimage": null,
+      "blob": "e2ae7c939eb436f2ec40f59a211e0a6fbf2c37e7",
+      "bytes": 23881,
+      "sha256": "3cf32130f781c965d1cb1fed691c2c33f291e330fd27dcc6106adeee741f687e",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_dialog_lifecycle.py",
+      "preimage": "e56758fa97849e1dab329931b214dcae0bed5cb5",
+      "blob": "49a1757dbbc11f5d56d511fe0fb11ca2cfa2e70d",
+      "bytes": 3141,
+      "sha256": "3ad7ee817f2d15f5c7a37d2979cfe95d02efc1b55971cde264d83d2bff36ecc0",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_final_review_admission.py",
+      "preimage": "4a1f522cc9912c08ef5701a9c88d1454ddcf81b1",
+      "blob": "3ab8b32e7efa9ddc274446c8e1639f8f6262efa0",
+      "bytes": 5661,
+      "sha256": "0f22a4705aca8cbbe4c4aa462d0ca9100c8533a22ee3d1783663c41d87be906f",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_initial_preview_cancellation.py",
+      "preimage": "d1c6b78ce3962e3bd90ed05e548fe1d31e554c17",
+      "blob": "9ac7cd951ca2fb99840c0b4fa6bf039b0e63095c",
+      "bytes": 4533,
+      "sha256": "b29eaa2a408024a13c33d79de3528f1ba44f171ac0e2d21ebbbac3e358550f30",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_saved_job_review.py",
+      "preimage": "a38302043f2a01469dd3ea4c5a2d11fbb4ea8735",
+      "blob": "3edb8870554a8354a7e02ab587373993918d00ff",
+      "bytes": 6210,
+      "sha256": "374a6459e33396c344d0b1d12ba069e2303deaa1268902e24715b9d8814de9d4",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_UK.txt",
+      "preimage": "0ecc382f33aa77b496efdbfed7631b573db5d5cd",
+      "blob": "8b55e1f72bad4393b7e7557a0962d436b44d133c",
+      "bytes": 8227,
+      "sha256": "63c184e1720fed66b7a843b3119dffae6b435df422c4d5230e1a663018f856c0",
+      "readback": "MATCH"
+    }
+  ],
+  "source_changes": {
+    "translator": "Existing ui/studio_dialog_language.py dialog_translator(frame, UK), English fallback, existing accessible_caption for native names.",
+    "owned_text": "97 finite exact keys;109 literal calls including fixed HELP. No substring/rewrite translation of reports.",
+    "dynamic_data_unchanged": [
+      "user instruction including default command",
+      "workspace/profile names",
+      "endpoint/model values",
+      "JSON plans and results",
+      "voice IDs/names/languages",
+      "service error strings",
+      "model proposal review output",
+      "job identities/status/message",
+      "permission/scope fields"
+    ],
+    "menu": "install_assistant_actions byte-identical; existing menu_localization owns English menu keys.",
+    "execution_authority": "No service/planner/provider/schedule decisions, flags, permission checks or callbacks added/removed.",
+    "help": "Displayed owned explanatory text translated; original bilingual command/example lines byte-identical; planner.HELP unchanged.",
+    "python_modules_added": 1,
+    "tests": "Four existing AST harnesses receive the actual English-fallback translator and real UK map; every original test function/assertion remains. No new mirror test.",
+    "documentation": "Only two quoted button captions changed in LOCAL_MODEL_SETUP_UK.txt; other guides owned by root."
+  },
+  "static_checks": {
+    "literal_calls": 109,
+    "map_keys": 97,
+    "unmatchedKeys": [],
+    "errors": [],
+    "formatMismatches": [],
+    "kind": "V8 exact-source lexical/offset checks, not Python execution",
+    "all_readbacks_exact": true,
+    "all_reverse_edits_exact": true
+  },
+  "intended_full_source_modules": [
+    "carr-library/tests/assistant/test_dialog_lifecycle.py",
+    "carr-library/tests/assistant/test_planning_handlers.py",
+    "carr-library/tests/assistant/test_res06_final_review_admission.py",
+    "carr-library/tests/assistant/test_res06_initial_preview_cancellation.py",
+    "carr-library/tests/assistant/test_res06_saved_job_review.py",
+    "carr-library/tests/assistant/test_scheduling_handlers.py",
+    "carr-library/tests/assistant/test_workflow_template_handlers.py"
+  ],
+  "intended_native_check": {
+    "mechanism": "Existing installed windows_nvda_smoke.py EN+UK scenario",
+    "scenario": "Real Ctrl+Alt+J opens modal; fixed literal title/names/initial states; bounded native Tab to Preview and local model buttons; ordinary Close restores foreground.",
+    "inference": "NOT_REQUESTED",
+    "invariants": "All existing native reader/search checks retained; no model request, preview submission or execution allowed."
+  },
+  "captions": {
+    "proposal": "Запропонувати план локальною моделлю",
+    "run_resume": "Виконати / продовжити",
+    "title": "Локальний помічник — перегляд і виконання обмеженого плану"
+  },
+  "reversible_edits": [
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "edits": [
+        {
+          "offset": 390,
+          "old": "    from ..assistant.studio_handoff import studio_results as studio_result_snapshot, current_studio_result\n",
+          "new": "    from ..assistant.studio_handoff import studio_results as studio_result_snapshot, current_studio_result\n    from .assistant_labels import UK\n    from .studio_dialog_language import accessible_caption, dialog_translator\n    t = dialog_translator(frame, UK)\n"
+        },
+        {
+          "offset": 716,
+          "old": "'Local assistant — review and run a bounded plan'",
+          "new": "t('Local assistant — review and run a bounded plan')"
+        },
+        {
+          "offset": 1860,
+          "old": "'&Library scope'",
+          "new": "t('&Library scope')"
+        },
+        {
+          "offset": 1909,
+          "old": "'Create a new library / list libraries only'",
+          "new": "t('Create a new library / list libraries only')"
+        },
+        {
+          "offset": 2180,
+          "old": "'Allowed &input folder (optional; no other folders are readable)'",
+          "new": "t('Allowed &input folder (optional; no other folders are readable)')"
+        },
+        {
+          "offset": 2276,
+          "old": "'Chosen &output folder (required for audio, extraction or backup)'",
+          "new": "t('Chosen &output folder (required for audio, extraction or backup)')"
+        },
+        {
+          "offset": 2442,
+          "old": "'Choose input folder'",
+          "new": "t('Choose input folder')"
+        },
+        {
+          "offset": 2484,
+          "old": "'Choose output folder'",
+          "new": "t('Choose output folder')"
+        },
+        {
+          "offset": 2660,
+          "old": "'Choose a local folder'",
+          "new": "t('Choose a local folder')"
+        },
+        {
+          "offset": 3061,
+          "old": "'Allow a complete backup of all my libraries for this plan'",
+          "new": "t('Allow a complete backup of all my libraries for this plan')"
+        },
+        {
+          "offset": 3149,
+          "old": "'Allow a complete backup of all libraries for this plan'",
+          "new": "t('Allow a complete backup of all libraries for this plan')"
+        },
+        {
+          "offset": 3271,
+          "old": "'Per-operation output and audio working-disk budget (MiB)'",
+          "new": "t('Per-operation output and audio working-disk budget (MiB)')"
+        },
+        {
+          "offset": 3372,
+          "old": "'Maximum files per operation'",
+          "new": "t('Maximum files per operation')"
+        },
+        {
+          "offset": 3441,
+          "old": "'Time budget for each run or resume (seconds)'",
+          "new": "t('Time budget for each run or resume (seconds)')"
+        },
+        {
+          "offset": 3530,
+          "old": "'&Goal — guided English/Ukrainian commands or typed JSON plan'",
+          "new": "t('&Goal — guided English/Ukrainian commands or typed JSON plan')"
+        },
+        {
+          "offset": 3704,
+          "old": "'Plan &preview and actual results'",
+          "new": "t('Plan &preview and actual results')"
+        },
+        {
+          "offset": 3822,
+          "old": "'LOCAL ONLY. Nothing executes until you review the plan and choose Run.'",
+          "new": "t('LOCAL ONLY. Nothing executes until you review the plan and choose Run.')"
+        },
+        {
+          "offset": 3993,
+          "old": "'&Preview plan'",
+          "new": "t('&Preview plan')"
+        },
+        {
+          "offset": 4024,
+          "old": "'Propose with local &model'",
+          "new": "t('Propose with local &model')"
+        },
+        {
+          "offset": 4094,
+          "old": "'&Run / resume'",
+          "new": "t('&Run / resume')"
+        },
+        {
+          "offset": 7571,
+          "old": "'&Pause'",
+          "new": "t('&Pause')"
+        },
+        {
+          "offset": 4125,
+          "old": "'&Pause'",
+          "new": "t('&Pause')"
+        },
+        {
+          "offset": 4177,
+          "old": "'Saved &jobs'",
+          "new": "t('Saved &jobs')"
+        },
+        {
+          "offset": 4205,
+          "old": "'&Help'",
+          "new": "t('&Help')"
+        },
+        {
+          "offset": 4228,
+          "old": "'&Close'",
+          "new": "t('&Close')"
+        },
+        {
+          "offset": 4518,
+          "old": "'Schedule reviewed plan...'",
+          "new": "t('Schedule reviewed plan...')"
+        },
+        {
+          "offset": 4593,
+          "old": "'Local schedules...'",
+          "new": "t('Local schedules...')"
+        },
+        {
+          "offset": 4658,
+          "old": "'Disarm this window'",
+          "new": "t('Disarm this window')"
+        },
+        {
+          "offset": 4726,
+          "old": "'Workflow templates...'",
+          "new": "t('Workflow templates...')"
+        },
+        {
+          "offset": 4794,
+          "old": "'Open result in Audio Studio...'",
+          "new": "t('Open result in Audio Studio...')"
+        },
+        {
+          "offset": 7494,
+          "old": "'Cancel &proposal'",
+          "new": "t('Cancel &proposal')"
+        },
+        {
+          "offset": 7557,
+          "old": "'Cancel &preview'",
+          "new": "t('Cancel &preview')"
+        },
+        {
+          "offset": 8411,
+          "old": "'Choose a completed audio plan.'",
+          "new": "t('Choose a completed audio plan.')"
+        },
+        {
+          "offset": 8468,
+          "old": "'Open result in Audio Studio'",
+          "new": "t('Open result in Audio Studio')"
+        },
+        {
+          "offset": 10097,
+          "old": "'The reviewed result or library changed. Select the current plan again.'",
+          "new": "t('The reviewed result or library changed. Select the current plan again.')"
+        },
+        {
+          "offset": 9097,
+          "old": "'The reviewed result or library changed. Select the current plan again.'",
+          "new": "t('The reviewed result or library changed. Select the current plan again.')"
+        },
+        {
+          "offset": 10839,
+          "old": "'The plan could not be opened in Audio Studio. '",
+          "new": "t('The plan could not be opened in Audio Studio. ')"
+        },
+        {
+          "offset": 9685,
+          "old": "'The plan could not be opened in Audio Studio. '",
+          "new": "t('The plan could not be opened in Audio Studio. ')"
+        },
+        {
+          "offset": 9226,
+          "old": "'The plan could not be opened in Audio Studio. '",
+          "new": "t('The plan could not be opened in Audio Studio. ')"
+        },
+        {
+          "offset": 11772,
+          "old": "'Assistant worker admission failed; no operation was dispatched.'",
+          "new": "t('Assistant worker admission failed; no operation was dispatched.')"
+        },
+        {
+          "offset": 12129,
+          "old": "'The library location changed. Reopen the assistant before planning.'",
+          "new": "t('The library location changed. Reopen the assistant before planning.')"
+        },
+        {
+          "offset": 12322,
+          "old": "'Choose the library scope.'",
+          "new": "t('Choose the library scope.')"
+        },
+        {
+          "offset": 13466,
+          "old": "'Checking the proposed operations and configured local voices. Nothing has run.'",
+          "new": "t('Checking the proposed operations and configured local voices. Nothing has run.')"
+        },
+        {
+          "offset": 14499,
+          "old": "'Plan preview cancelled.'",
+          "new": "t('Plan preview cancelled.')"
+        },
+        {
+          "offset": 13981,
+          "old": "'Plan preview cancelled.'",
+          "new": "t('Plan preview cancelled.')"
+        },
+        {
+          "offset": 13648,
+          "old": "'Plan preview cancelled.'",
+          "new": "t('Plan preview cancelled.')"
+        },
+        {
+          "offset": 15174,
+          "old": "'Preview cancelled or discarded because the goal, scope or library changed. Preview again.'",
+          "new": "t('Preview cancelled or discarded because the goal, scope or library changed. Preview again.')"
+        },
+        {
+          "offset": 15499,
+          "old": "'Install and choose a local voice before narration.'",
+          "new": "t('Install and choose a local voice before narration.')"
+        },
+        {
+          "offset": 15647,
+          "old": "'Choose the default local voice for this production.'",
+          "new": "t('Choose the default local voice for this production.')"
+        },
+        {
+          "offset": 15705,
+          "old": "'Production voice'",
+          "new": "t('Production voice')"
+        },
+        {
+          "offset": 15995,
+          "old": "'Preview cancelled before choosing a voice. Nothing has run.'",
+          "new": "t('Preview cancelled before choosing a voice. Nothing has run.')"
+        },
+        {
+          "offset": 16344,
+          "old": "'Choose an available local voice before narration.'",
+          "new": "t('Choose an available local voice before narration.')"
+        },
+        {
+          "offset": 17293,
+          "old": "'Select an explicit language for the reviewed voice.'",
+          "new": "t('Select an explicit language for the reviewed voice.')"
+        },
+        {
+          "offset": 18169,
+          "old": "'Selected-voice preview cancelled.'",
+          "new": "t('Selected-voice preview cancelled.')"
+        },
+        {
+          "offset": 17795,
+          "old": "'Selected-voice preview cancelled.'",
+          "new": "t('Selected-voice preview cancelled.')"
+        },
+        {
+          "offset": 19677,
+          "old": "'The goal or selected scope changed. Preview the current inputs again.'",
+          "new": "t('The goal or selected scope changed. Preview the current inputs again.')"
+        },
+        {
+          "offset": 18594,
+          "old": "'The goal or selected scope changed. Preview the current inputs again.'",
+          "new": "t('The goal or selected scope changed. Preview the current inputs again.')"
+        },
+        {
+          "offset": 19110,
+          "old": "'LOCAL ONLY — no remote services or charges.\\n\\n'",
+          "new": "t('LOCAL ONLY — no remote services or charges.\\n\\n')"
+        },
+        {
+          "offset": 19296,
+          "old": "'\\n\\nChoose Run to authorize these operations inside these directories.'",
+          "new": "t('\\n\\nChoose Run to authorize these operations inside these directories.')"
+        },
+        {
+          "offset": 21238,
+          "old": "'Choose the local service that may receive this goal. Only a proposal is requested.'",
+          "new": "t('Choose the local service that may receive this goal. Only a proposal is requested.')"
+        },
+        {
+          "offset": 21343,
+          "old": "'Local model proposal'",
+          "new": "t('Local model proposal')"
+        },
+        {
+          "offset": 21775,
+          "old": "'Choose an available local model profile.'",
+          "new": "t('Choose an available local model profile.')"
+        },
+        {
+          "offset": 22224,
+          "old": "'Request a local proposal'",
+          "new": "t('Request a local proposal')"
+        },
+        {
+          "offset": 22573,
+          "old": "'The goal or selected scope changed before the proposal was sent.'",
+          "new": "t('The goal or selected scope changed before the proposal was sent.')"
+        },
+        {
+          "offset": 22958,
+          "old": "'Waiting for the selected local model. No assistant operation has been approved.'",
+          "new": "t('Waiting for the selected local model. No assistant operation has been approved.')"
+        },
+        {
+          "offset": 23180,
+          "old": "'Local proposal cancelled before contacting the selected service.'",
+          "new": "t('Local proposal cancelled before contacting the selected service.')"
+        },
+        {
+          "offset": 24078,
+          "old": "'Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.'",
+          "new": "t('Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.')"
+        },
+        {
+          "offset": 25284,
+          "old": "'The library location changed. Reopen the assistant before running.'",
+          "new": "t('The library location changed. Reopen the assistant before running.')"
+        },
+        {
+          "offset": 25522,
+          "old": "'The reviewed goal or scope changed. Preview the current inputs again.'",
+          "new": "t('The reviewed goal or scope changed. Preview the current inputs again.')"
+        },
+        {
+          "offset": 25924,
+          "old": "'Running one explicitly armed local schedule'",
+          "new": "t('Running one explicitly armed local schedule')"
+        },
+        {
+          "offset": 25991,
+          "old": "'Running reviewed local plan'",
+          "new": "t('Running reviewed local plan')"
+        },
+        {
+          "offset": 26687,
+          "old": "'Assistant stopped before submitting its reviewed plan.'",
+          "new": "t('Assistant stopped before submitting its reviewed plan.')"
+        },
+        {
+          "offset": 26953,
+          "old": "'No armed schedule is due. Nothing was dispatched.'",
+          "new": "t('No armed schedule is due. Nothing was dispatched.')"
+        },
+        {
+          "offset": 29413,
+          "old": "'The library changed. Reopen the assistant to review schedules.'",
+          "new": "t('The library changed. Reopen the assistant to review schedules.')"
+        },
+        {
+          "offset": 29676,
+          "old": "'Schedule action cancelled before publication.'",
+          "new": "t('Schedule action cancelled before publication.')"
+        },
+        {
+          "offset": 30222,
+          "old": "'The library changed. Saved schedules remain unarmed.'",
+          "new": "t('The library changed. Saved schedules remain unarmed.')"
+        },
+        {
+          "offset": 30634,
+          "old": "'Schedule action stopped. Inspect the retained job before another action.'",
+          "new": "t('Schedule action stopped. Inspect the retained job before another action.')"
+        },
+        {
+          "offset": 31558,
+          "old": "'Preview the current exact goal and scope before saving a time.'",
+          "new": "t('Preview the current exact goal and scope before saving a time.')"
+        },
+        {
+          "offset": 32358,
+          "old": "'The selected job or plan changed. Review its time again.'",
+          "new": "t('The selected job or plan changed. Review its time again.')"
+        },
+        {
+          "offset": 32921,
+          "old": "'The selected job or scope changed during review. Nothing was scheduled.'",
+          "new": "t('The selected job or scope changed during review. Nothing was scheduled.')"
+        },
+        {
+          "offset": 33530,
+          "old": "'The queued job is retained; schedule saving was cancelled.'",
+          "new": "t('The queued job is retained; schedule saving was cancelled.')"
+        },
+        {
+          "offset": 34126,
+          "old": "'Saving the reviewed concrete UTC window; no execution.'",
+          "new": "t('Saving the reviewed concrete UTC window; no execution.')"
+        },
+        {
+          "offset": 34222,
+          "old": "'Reading the exact saved plan for schedule review.'",
+          "new": "t('Reading the exact saved plan for schedule review.')"
+        },
+        {
+          "offset": 34675,
+          "old": "'The library changed. All foreground schedules were disarmed.'",
+          "new": "t('The library changed. All foreground schedules were disarmed.')"
+        },
+        {
+          "offset": 35693,
+          "old": "'Unknown local schedule action.'",
+          "new": "t('Unknown local schedule action.')"
+        },
+        {
+          "offset": 36429,
+          "old": "'Applying the explicitly selected local schedule action.'",
+          "new": "t('Applying the explicitly selected local schedule action.')"
+        },
+        {
+          "offset": 36536,
+          "old": "'Reading saved local schedules and their exact approved plans.'",
+          "new": "t('Reading saved local schedules and their exact approved plans.')"
+        },
+        {
+          "offset": 37707,
+          "old": "'Choose a saved local plan.'",
+          "new": "t('Choose a saved local plan.')"
+        },
+        {
+          "offset": 37740,
+          "old": "'Assistant jobs'",
+          "new": "t('Assistant jobs')"
+        },
+        {
+          "offset": 40273,
+          "old": "'The library location changed. Reopen the assistant.'",
+          "new": "t('The library location changed. Reopen the assistant.')"
+        },
+        {
+          "offset": 39156,
+          "old": "'The library location changed. Reopen the assistant.'",
+          "new": "t('The library location changed. Reopen the assistant.')"
+        },
+        {
+          "offset": 38755,
+          "old": "'The library location changed. Reopen the assistant.'",
+          "new": "t('The library location changed. Reopen the assistant.')"
+        },
+        {
+          "offset": 38047,
+          "old": "'The library location changed. Reopen the assistant.'",
+          "new": "t('The library location changed. Reopen the assistant.')"
+        },
+        {
+          "offset": 37320,
+          "old": "'The library location changed. Reopen the assistant.'",
+          "new": "t('The library location changed. Reopen the assistant.')"
+        },
+        {
+          "offset": 39323,
+          "old": "'\\nOriginal approved scope and steps:\\n'",
+          "new": "t('\\nOriginal approved scope and steps:\\n')"
+        },
+        {
+          "offset": 41672,
+          "old": "'The current plan changed. Preview it again before opening workflow templates.'",
+          "new": "t('The current plan changed. Preview it again before opening workflow templates.')"
+        },
+        {
+          "offset": 42304,
+          "old": "'The workflow owner changed before its draft was accepted.'",
+          "new": "t('The workflow owner changed before its draft was accepted.')"
+        },
+        {
+          "offset": 44019,
+          "old": "'Local assistant commands'",
+          "new": "t('Local assistant commands')"
+        },
+        {
+          "offset": 1700,
+          "old": "        control.SetName(label.replace('&', ''))",
+          "new": "        control.SetName(accessible_caption(label))"
+        },
+        {
+          "offset": 4294,
+          "old": "        button.SetName(label.replace('&', ''))",
+          "new": "        button.SetName(accessible_caption(label))"
+        },
+        {
+          "offset": 4887,
+          "old": "        button.SetName(label)",
+          "new": "        button.SetName(accessible_caption(label))"
+        },
+        {
+          "offset": 7684,
+          "old": "        buttons['pause'].SetName(label.replace('&', ''))",
+          "new": "        buttons['pause'].SetName(accessible_caption(label))"
+        },
+        {
+          "offset": 2531,
+          "old": "        button = wx.Button(dialog, label=label)\n        def choose",
+          "new": "        button = wx.Button(dialog, label=label)\n        button.SetName(accessible_caption(label))\n        def choose"
+        },
+        {
+          "offset": 8581,
+          "old": "[f'Plan from result {index}' for index, _, _ in captured]",
+          "new": "[t('Plan from result {index}', index=index) for index, _, _ in captured]"
+        },
+        {
+          "offset": 21099,
+          "old": "'Add an explicit loopback language-model profile in AI and API connections first. '\n                                 'No model or service is started automatically.'",
+          "new": "t('Add an explicit loopback language-model profile in AI and API connections first. '\n                                   'No model or service is started automatically.')"
+        },
+        {
+          "offset": 22027,
+          "old": "'Send this goal to ' + profile.endpoint + ' using ' + profile.model + '?\\n\\n'\n                'Only the goal and fixed planning instructions are sent. No library or source document is attached. '\n                'Returned steps remain unapproved until you preview and run them.'",
+          "new": "t('Send this goal to {endpoint} using {model}?\\n\\n'\n                  'Only the goal and fixed planning instructions are sent. No library or source document is attached. '\n                  'Returned steps remain unapproved until you preview and run them.',\n                  endpoint=profile.endpoint, model=profile.model)"
+        },
+        {
+          "offset": 28942,
+          "old": "f'{result.status}: {result.completed} of {result.total} verified operations.\\n'",
+          "new": "t('{status}: {completed} of {total} verified operations.\\n',\n                             status=result.status, completed=result.completed, total=result.total)"
+        },
+        {
+          "offset": 34050,
+          "old": "f'Job {view.id}: saved UTC time {view.due}; expires {view.expires}.\\n'\n                       'Nothing ran or was armed. Open Local schedules, review the exact plan and explicitly arm it '\n                       'for this assistant window. Closing this window disarms it.'",
+          "new": "t('Job {identity}: saved UTC time {due}; expires {expires}.\\n'\n                         'Nothing ran or was armed. Open Local schedules, review the exact plan and explicitly arm it '\n                         'for this assistant window. Closing this window disarms it.',\n                         identity=view.id, due=view.due, expires=view.expires)"
+        },
+        {
+          "offset": 36405,
+          "old": "'Armed for one attempt in this window: ' + ', '.join(value)\n                           + '. Closing or Disarm removes this foreground permission.'",
+          "new": "t('Armed for one attempt in this window: {identities}. '\n                             'Closing or Disarm removes this foreground permission.', identities=', '.join(value))"
+        },
+        {
+          "offset": 36627,
+          "old": "f'Job {identity}: saved time disabled. No operation was started.'",
+          "new": "t('Job {identity}: saved time disabled. No operation was started.', identity=identity)"
+        },
+        {
+          "offset": 37261,
+          "old": "'This window is disarmed. Any active scheduled operation is stopping through its existing owner; '\n               'inspect its saved checkpoint before ordinary Resume.'",
+          "new": "t('This window is disarmed. Any active scheduled operation is stopping through its existing owner; '\n                 'inspect its saved checkpoint before ordinary Resume.')"
+        },
+        {
+          "offset": 39841,
+          "old": "'\\n\\nThe goal field contains an unapproved copy of the original steps. '\n                               'Choose the current library and input/output folders, edit path arguments '\n                               'if necessary, then choose Preview and Run to approve a new job. '\n                               'The saved job and its original permissions remain unchanged.'",
+          "new": "t('\\n\\nThe goal field contains an unapproved copy of the original steps. '\n                                 'Choose the current library and input/output folders, edit path arguments '\n                                 'if necessary, then choose Preview and Run to approve a new job. '\n                                 'The saved job and its original permissions remain unchanged.')"
+        },
+        {
+          "offset": 41059,
+          "old": "f'{row.status}: {row.completed}/{row.total}. {row.message}\\nResume uses the original reviewed scope.'",
+          "new": "f'{row.status}: {row.completed}/{row.total}. {row.message}' +\n                       t('\\nResume uses the original reviewed scope.')"
+        },
+        {
+          "offset": 42892,
+          "old": "'Workflow draft loaded. Saved scope, schedule and execution permission were not copied. '\n                       'Choose current library and folders, edit literal paths if needed, then Preview and Run.'",
+          "new": "t('Workflow draft loaded. Saved scope, schedule and execution permission were not copied. '\n                         'Choose current library and folders, edit literal paths if needed, then Preview and Run.')"
+        },
+        {
+          "offset": 44397,
+          "old": "show_text(dialog, t('Local assistant commands'), HELP)",
+          "new": "show_text(dialog, t('Local assistant commands'), t(HELP))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_dialog_lifecycle.py",
+      "edits": [
+        {
+          "offset": 181,
+          "old": "from unittest.mock import Mock\n",
+          "new": "from unittest.mock import Mock\n\nfrom carr_library.ui.assistant_labels import UK\nfrom carr_library.ui.studio_dialog_language import dialog_translator\n"
+        },
+        {
+          "offset": 1326,
+          "old": "    namespace = {}\n",
+          "new": "    namespace = {'t': dialog_translator(None, UK)}\n"
+        }
+      ],
+      "reverse": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_final_review_admission.py",
+      "edits": [
+        {
+          "offset": 496,
+          "old": "import pytest\n",
+          "new": "import pytest\n\nfrom carr_library.ui.assistant_labels import UK\nfrom carr_library.ui.studio_dialog_language import dialog_translator\n"
+        },
+        {
+          "offset": 961,
+          "old": "    frame = SimpleNamespace(ui_language='en')\n",
+          "new": "    frame = SimpleNamespace(ui_language='en')\n    t = dialog_translator(frame, UK)\n"
+        }
+      ],
+      "reverse": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_initial_preview_cancellation.py",
+      "edits": [
+        {
+          "offset": 277,
+          "old": "from carr_library.assistant.service import AssistantService\n",
+          "new": "from carr_library.assistant.service import AssistantService\nfrom carr_library.ui.assistant_labels import UK\nfrom carr_library.ui.studio_dialog_language import dialog_translator\n"
+        },
+        {
+          "offset": 3548,
+          "old": "    exec(compile(ast.Module(body=[work], type_ignores=[]), str(path), 'exec'), namespace)\n",
+          "new": "    namespace['t'] = dialog_translator(None, UK)\n    exec(compile(ast.Module(body=[work], type_ignores=[]), str(path), 'exec'), namespace)\n"
+        }
+      ],
+      "reverse": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_saved_job_review.py",
+      "edits": [
+        {
+          "offset": 167,
+          "old": "from carr_library.ui import assistant_dialog\n",
+          "new": "from carr_library.ui import assistant_dialog\nfrom carr_library.ui.assistant_labels import UK\nfrom carr_library.ui.studio_dialog_language import dialog_translator\n"
+        },
+        {
+          "offset": 3631,
+          "old": "    exec(code, e)\n",
+          "new": "    e['t'] = dialog_translator(e['frame'], UK)\n    exec(code, e)\n"
+        }
+      ],
+      "reverse": true
+    },
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_UK.txt",
+      "edits": [
+        {
+          "old": "Кнопка «Propose with local model»",
+          "new": "Кнопка «Запропонувати план локальною моделлю»",
+          "offset": 4348
+        },
+        {
+          "old": "«Run / resume»",
+          "new": "«Виконати / продовжити»",
+          "offset": 4505
+        }
+      ],
+      "reverse": true
+    }
+  ]
+}

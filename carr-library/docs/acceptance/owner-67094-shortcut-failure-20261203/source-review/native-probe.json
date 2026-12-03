@@ -1,0 +1,64 @@
+{
+  "schema": "res02-assistant-dialog-native-probe-review/v1",
+  "base_source_commit": "a18472fb7d2625087ace215071aeb494c0f673cd",
+  "base_root_tree": "3b1d30d622569beb96d4e4c12ac7056b05e83d35",
+  "state": "SOURCE_REVIEW_ACCEPTED_NATIVE_EXECUTION_NOT_RUN",
+  "execution": "NOT_RUN_HOST_UNAVAILABLE",
+  "file": {
+    "path": "carr-library/scripts/windows_nvda_smoke.py",
+    "preimage": "e969e5e3cec96c48e4793d6fe6f2245f492e9ea9",
+    "blob": "3faa8423be4445df7012df0403fff2022dc49822",
+    "bytes": 44562,
+    "sha256": "9a56a2975fb119916ea3ccd972c2f8ab04c0e9ae023bb80352313b34ce880dee",
+    "readback": "EXACT"
+  },
+  "localization_dependency": {
+    "record_blob": "1f07b51bce7bebe2a83ead2f3835fe2e293d657b",
+    "dialog_blob": "0b1f7baf5c283e87150c93e244d31acd8c33f223",
+    "labels_blob": "e2ae7c939eb436f2ec40f59a211e0a6fbf2c37e7",
+    "independent_source_review": "ACCEPT",
+    "own_keys": 97,
+    "format_placeholders": "UNCHANGED",
+    "planner_HELP_complete_key": "EXACT",
+    "bilingual_command_examples_preserved": 10
+  },
+  "checks": {
+    "previous_native_generator_phases": 29,
+    "appended_native_generator_phases": 4,
+    "expected_total_per_locale": 33,
+    "required_installed_modules_added": [
+      "carr_library.ui.assistant_dialog",
+      "carr_library.ui.assistant_labels",
+      "carr_library.ui.studio_dialog_language"
+    ],
+    "control_count": 23,
+    "independent_UK_literal_oracle_count": 27,
+    "phases": [
+      "Open through actual Ctrl+Alt+J; inspect visible labels, accessible names, field associations and disabled Run/Pause.",
+      "Use actual Tab to Model, entering only three fixed ASCII synthetic field values; require current-process NVDA focus speech.",
+      "Use actual Shift+Tab to Preview; require its localized accessible name without activating it.",
+      "Use actual Tab to Close then Enter; require ordinary close and unchanged jobs/profiles/source, empty selected output."
+    ],
+    "preserved": [
+      "All original 29 reader/search phases.",
+      "Existing per-phase timeout, foreground-process, speech and installed-origin assertions.",
+      "No planner/model call, Preview activation, job creation, profile mutation or audio output.",
+      "Opaque instruction content and selected paths are checked byte-for-byte; ordinary incidental UI preferences are not required to be immutable."
+    ]
+  },
+  "independent_peer": {
+    "agent": "release_audit",
+    "decision": "ACCEPT",
+    "scope": "Full native-delta reverse, literal map equality, actual keyboard/NVDA and ownership checks; no native execution claim."
+  },
+  "reversible_delta": {
+    "inserted_fragment_sha256": "fcd87135c01e4c9f4faa49e149b7642cc0d7d86222d30dc851cca67c711c425e",
+    "inserted_fragment_lines": 248,
+    "origin_tuple_added_text": ",\n                    \"carr_library.ui.assistant_dialog\", \"carr_library.ui.assistant_labels\",\n                    \"carr_library.ui.studio_dialog_language\"",
+    "reverse_to_preimage": "EXACT"
+  },
+  "boundaries": [
+    "This is an inert source candidate. No refs were moved and no new workflow was started by this record.",
+    "Native 33-phase outcome and updated declared Python inventory must be observed on the composed source; a184 outcomes are historical."
+  ]
+}
