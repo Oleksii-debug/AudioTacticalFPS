@@ -1,0 +1,99 @@
+name: RES-10 actual 5000-file publication qualification
+on:
+  push:
+    branches:
+      - 'resonance/res10-publish-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Identify exact source and prepare declared dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res10-publication-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-publication-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-publication-results/product-tree.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = list(p['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              req.extend(p['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res10-publication-results/dependencies.json
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version | tee res10-publication-results/tesseract.txt
+      - name: Require smoke then actual 5000-file publication
+        run: |
+          set -euo pipefail
+          export RES10_PUBLICATION_PER_FORMAT=12
+          export RES10_PUBLICATION_REPORT="$PWD/res10-publication-results/smoke"
+          python -B scripts/ci_check.py --jobs 1 scripts/qualification/res10/test_scale_publication.py \
+            2>&1 | tee res10-publication-results/smoke-source.txt
+          test -s "$RES10_PUBLICATION_REPORT/final.json"
+          export RES10_PUBLICATION_PER_FORMAT=1248
+          export RES10_PUBLICATION_REPORT="$PWD/res10-publication-results/full"
+          # The canonical strict runner defaults to 600s per suite. Keep all
+          # its offline, cleanup, JUnit and no-skip gates, but scope a finite
+          # longer deadline to this opt-in qualification only.
+          python -B -c 'from scripts import ci_check; ci_check.SUITE_TIMEOUT_SECONDS = 5700; raise SystemExit(ci_check.main())' \
+            --jobs 1 scripts/qualification/res10/test_scale_publication.py \
+            2>&1 | tee res10-publication-results/full-source.txt
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads((Path(os.environ['RES10_PUBLICATION_REPORT']) / 'final.json').read_text(encoding='utf-8'))
+          assert r['phase'] == 'PASS' and r['source_files'] == 5000
+          assert r['totals']['complete'] == 4994
+          assert len(r['workspaces']) == 2
+          assert all(w['unbounded_search_guard'] == 'PASS' and w['verified_source_markers'] == 2497 for w in r['workspaces'])
+          assert r['totals']['duplicate'] == 4 and r['totals']['rejected'] == 2
+          PY
+      - name: Preserve exact qualification receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-publication-${{ github.sha }}
+          path: |
+            carr-library/res10-publication-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
