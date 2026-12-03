@@ -1,6 +1,6 @@
 """Installed native recording controls and real FFmpeg with synthetic input only.
 
-Run using the installed interpreter with -I -B. Optional --ffmpeg selects the installed local executable. This never discovers or opens a microphone.
+Run using the installed interpreter with -I -B, or set PYTHONPATH to the exact checkout src and pass --source. Optional --ffmpeg selects the prepared local executable. This never discovers or opens a microphone.
 """
 import argparse
 from hashlib import file_digest, sha256
@@ -17,6 +17,7 @@ def main():
     if sys.platform != 'win32':
         raise RuntimeError('This acceptance probe requires actual Windows.')
     parser = argparse.ArgumentParser()
+    parser.add_argument('--source', action='store_true', help='Qualify the exact source checkout without installing the application.')
     parser.add_argument('--ffmpeg')
     parser.add_argument('--expected-ffmpeg-sha256')
     arguments = parser.parse_args()
@@ -63,8 +64,14 @@ def main():
     for module in (process_module, recording_module, monitor_module, outputs_module, dialog_module):
         actual = Path(module.__file__).resolve()
         expected = checkout / 'src' / Path(*module.__name__.split('.')).with_suffix('.py')
-        check('installed exact source: ' + module.__name__, not actual.is_relative_to(checkout)
-              and sha256(actual.read_bytes()).digest() == sha256(expected.read_bytes()).digest())
+        if arguments.source:
+            check('checkout exact source: ' + module.__name__, actual.samefile(expected))
+        else:
+            check('installed exact source: ' + module.__name__, not actual.is_relative_to(checkout)
+                  and sha256(actual.read_bytes()).digest() == sha256(expected.read_bytes()).digest())
+    if arguments.source:
+        from windows_audio_effects_smoke import verify_implementation_origin
+        check('all initial application imports belong to source checkout', verify_implementation_origin(source=True))
 
     class ProbeApp(wx.App):
         def OnExceptionInMainLoop(self):
@@ -323,7 +330,10 @@ def main():
                 app.Yield()
             if native_handle is not None:
                 native_handle.close()
-    print(json.dumps({'status': 'PASS', 'checks': checks, 'actual_native_keys': True,
+    if arguments.source:
+        check('all final application imports belong to source checkout', verify_implementation_origin(source=True))
+    print(json.dumps({'status': 'PASS', 'checks': checks,
+        'implementation': 'source' if arguments.source else 'installed', 'actual_native_keys': True,
         'actual_ffmpeg_synthetic_capture': True, 'actual_pause_resume': True,
         'monitoring_controls': 'EXECUTED_DEFAULT_OFF', 'physical_monitoring': 'NOT_RUN',
         'audio_runtime': audio_proof, 'physical_microphone': 'NOT_RUN',
