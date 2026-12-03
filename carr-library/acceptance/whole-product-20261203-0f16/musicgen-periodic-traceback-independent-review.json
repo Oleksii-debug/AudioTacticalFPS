@@ -1,0 +1,71 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "verdict": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "QA-only periodic traceback replacement in the installed MusicGen probe, plus append-only real-thread regressions.",
+  "reviewed_files": [
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "baseline_blob": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+      "candidate_blob": "50a3710d54fdd7d93f1ceb3c40fd477895083fae"
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "baseline_blob": "4948907a7efd8a547589745b738bbb462e7d4846",
+      "candidate_blob": "480e6e58b51d64f960babe7d793efe8460692228"
+    }
+  ],
+  "exact_delta": {
+    "unique_hunks": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "reverse_exact": true,
+    "old_tests_prefix_exact": true,
+    "new_test_methods": [
+      "test_periodic_traceback_uses_real_python_thread_and_direct_all_thread_dumps",
+      "test_periodic_traceback_stop_interrupts_original_cadence_without_a_dump",
+      "test_periodic_traceback_close_joins_an_in_progress_real_dump",
+      "test_periodic_traceback_retains_real_dump_error_and_fails_clean_shutdown"
+    ]
+  },
+  "source_findings": [
+    "The new PeriodicTraceback class invokes direct faulthandler.dump_traceback(all_threads=True) from an owned Python thread, instead of the native asynchronous timer walker.",
+    "The unchanged 120-second wait interval and explicit maximum 20 dumps keep the diagnostic bounded. No child phase deadline, parent process deadline, model limit, acceptance assertion, picker or cleanup algorithm changes.",
+    "Cancellation sets the owned Event; close joins only the owned thread with a 10-second bound and refuses a retained thread or recorded diagnostic error.",
+    "A diagnostic shutdown error changes status to FAIL using traceback_watchdog_error and preserves any existing native error/traceback fields.",
+    "All 104 baseline require/deadline lines remain. Exact reverse of four unique changed hunks reproduces the entire original probe.",
+    "The complete original test file is a byte-identical prefix. Four new tests exercise actual Python threads, actual all-thread dumps, cancellation before the first interval, joining an in-progress dump, and propagation of an actual descriptor failure."
+  ],
+  "independently_read_primary_source": {
+    "repository": "python/cpython",
+    "ref": "v3.11.18",
+    "path": "Modules/faulthandler.c",
+    "git_blob": "520b7b603e643781a6a908a496b7a0e3a47c4df1",
+    "url": "https://github.com/python/cpython/blob/v3.11.18/Modules/faulthandler.c",
+    "direct_python_api": "faulthandler_dump_traceback_py (262-299) calls _Py_DumpTracebackThreads with its current thread state without releasing the GIL.",
+    "native_watchdog": "faulthandler_thread (609-639) calls the same walker from its native timer thread without acquiring the GIL.",
+    "reference_docs": "https://docs.python.org/3.11/library/faulthandler.html",
+    "analogous_issue": "https://github.com/python/cpython/issues/116008"
+  },
+  "original_failure": {
+    "source": "6330a6669101a5ae5c474fee3399a3b34491f039",
+    "run_id": 47167291913,
+    "job_id": 144470759242,
+    "outcome_blob": "cc24be616b167a536b4f34974ba2e1cb17941eed",
+    "exact_setup_log_blob": "94fd6cfb38e547a9b8240db23019484e8b74cbe5",
+    "cause": "UNDETERMINED",
+    "interpretation": "The timer/frame-walker race is a source-supported hypothesis and this change mitigates that diagnostic risk. It is not retrospective proof that the risk caused the observed 0xC0000005."
+  },
+  "limits": {
+    "gil_deadlock": "A Python-thread diagnostic may be delayed while another thread indefinitely holds the GIL; unchanged external process deadlines remain authoritative.",
+    "reviewer_execution": "NOT_RUN; no duplicate local/native/model execution",
+    "author_reported_execution": "Catalog reported all65 module cases and compile/3.11 grammar PASS on Linux Python3.12.16; this source review does not reclassify that as Windows native acceptance.",
+    "corrected_windows_installed_setup": "NOT_RUN",
+    "product_ready": "NOT_CLAIMED",
+    "source_refs_or_runs_mutated": false
+  }
+}

@@ -351,3 +351,34 @@ DONE тут стосується зазначеної виконаної роб�
 | IN_PROGRESS | Фінальний комплект для встановлення | Потрібні фактичні чотири public gates, кваліфікований 9-file CORE artifact та його verified M, private 77/15 на тому самому M і збирання original 17-file owner ZIP. Підпис видавця, фізичне прослуховування, manual NVDA й професійна якість перекладу лишаються окремими видами приймання. |
 
 Усі три попередні native preflight FAIL, їхні original logs і новий PASS збережено без підміни. Source cases, native observations та повторні cohorts не підсумовуються як одна кількість тестів.
+
+## 3 грудня 2026 — п’ять окремих перевірок ревізії 633 завершені
+
+[Індекс результатів, усіх шести повних журналів і фактичних артефактів](acceptance/whole-product-20261203-0f16/final-633-bounded-gates-index.json). У кожному результаті підтверджено exact source 633, root ab058, product 09dc, workflow та attempt. Попередні PASS не перенесено.
+
+| Статус | Завершений обсяг | Фактичний результат |
+|---|---|---|
+| DONE | NVDA і читання EN/UK | [Run 47167291775](acceptance/whole-product-20261203-0f16/nvda-633-actual.json) SUCCESS. 144 спостереження NVDA у source/installed × EN/UK і 68 LiveReader/SAPI checks. На кожній мові виконано ті самі 390 source cases у 14 повних модулях; унікальний union — 390. |
+| DONE | Українські голоси у встановленому wheel | [Run 47167291910](acceptance/whole-product-20261203-0f16/voices-633-actual.json) SUCCESS: 96 source cases у 4 повних модулях та 15 native phases, включно з 3 Piper speakers і відновленням reader cursor. |
+| DONE | Бібліографія й видання | [Run 47167291819](acceptance/whole-product-20261203-0f16/editions-633-actual.json) SUCCESS: 74 source cases у 4 повних модулях та 31 EN + 31 UK native checks. |
+| DONE | Повний переносний спільний код | [CARR job 144470759861](acceptance/whole-product-20261203-0f16/portable-633-actual.json) SUCCESS: 265 повних модулів, 7 366 унікальних PASS, без fail, skip або deselection. 260 strict CI modules містять 6 623 cases; ще 5 mixed modules — 743 cases. Новий JobControlState: 271; повний MusicGen: 61. Це Linux source execution; повторення у встановленому Windows залишається окремим gate. |
+| DONE | Native-команди, Save All і відновлення чернеток | [CARR job 144470759978](acceptance/whole-product-20261203-0f16/native-commands-633-actual.json) SUCCESS: 317 source cases у 10 повних модулях та 16 native PASS reports. У 13 reports явно вказано разом 554 native checks; у решти трьох aggregate count відсутній. |
+| IN_PROGRESS | Integrated Windows, standard installer та фінальний комплект | Два довгі Windows jobs CARR 47167291913 продовжують власне приймання. Потрібні кваліфікований 9-file artifact, final verified CORE M, private 77/15 та 17-file owner ZIP. Готовність цілого продукту цими п’ятьма DONE не встановлено. |
+
+Однакові source cases у різних scopes та мовах не підсумовуються як унікальне загальне покриття. Ручне й фізичне приймання та підпис видавця залишаються окремими умовами.
+
+## 3 грудня 2026 — native installer 633: збережено access violation під час setup
+
+Native job 144470759242 завершився FAIL на standard installed qualification. [Повний outcome](acceptance/whole-product-20261203-0f16/carr-633-native-installer-actual.json), [оригінальний журнал](acceptance/whole-product-20261203-0f16/carr-633-native-installer-original.log) та [точні 8 986 байтів setup.log](acceptance/whole-product-20261203-0f16/musicgen-633-original-setup.log) збережені. Вибір ZIP, теки й Yes пройдено; дочірній setup process завершився з 3221225477 / 0xC0000005 за 124.188 с. Це не parent timeout. Останній фрагмент журналу — перший 120-секундний faulthandler dump, обірваний після `  File `. Конкретна причина ще не доведена; розглядається підтверджена upstream небезпечна діагностика без GIL.
+
+DONE перед цим збоєм: 42 installed source cases (10 semantic +27 OCR language +5 OCR inventory), 9 acquisition contracts, 15 voice phases та 14 desktop checks. Ці різні категорії не підсумовуються. Setup completion і MusicGen generation не підтверджені; дев’ятифайлового продуктового артефакту немає. Спостережений manifest c7d62ce522b5373a0be2fb0fedabc5a77d1c0cad32fa607bb75110d2b802a13c не є FINAL CORE M.
+
+IN_PROGRESS: вузьке виправлення діагностики зі збереженням періоду, повноти стеків, усіх acceptance assertions та phase/parent deadlines. Integrated Windows 633 продовжує свій незалежний прогін; його ще не завершено й не перейменовано на PASS. Private binding та owner assembly лишаються UNBOUND.
+
+## 3 грудня 2026 — безпечніше періодичне знімання стеків: код і локальне приймання DONE
+
+DONE: probe 50a3710d54fdd7d93f1ceb3c40fd477895083fae тепер викликає прямий all-thread dump зі звичайного Python-потоку під GIL. Інтервал 120 с, максимум 20 знімків, власний Event та bounded join збережені; помилка діагностики повертає FAIL без стирання первинної помилки. [Primary-source аналіз](acceptance/whole-product-20261203-0f16/musicgen-periodic-traceback-source-analysis.json) і [незалежний review](acceptance/whole-product-20261203-0f16/musicgen-periodic-traceback-independent-review.json) підтверджують exact reverse до попереднього probe та незмінність усіх UI/ownership/assertion guards і бюджетів 2400/900 та 2460/960. Конкретну причину original633 access violation ще не доведено; original FAIL не переозначений.
+
+DONE: [повний локальний модуль](acceptance/whole-product-20261203-0f16/musicgen-periodic-traceback-local-qualification.json) — 65 PASS, 0 fail/error/skip на Linux Python 3.12.16, pytest 9.0.2; compilation і Python 3.11 grammar PASS. Усі старі 61 case збережені, додано чотири реальні thread/dump/cancel/error сценарії. [Оригінальний stdout](acceptance/whole-product-20261203-0f16/musicgen-periodic-traceback-local-original.log) і [JUnit](acceptance/whole-product-20261203-0f16/musicgen-periodic-traceback-local-junit.xml) додані без підміни Windows-перевірки.
+
+NOT_RUN: встановлений Windows setup з новою діагностикою. Integrated Windows633 ще виконується; наступна source revision підготовлена окремо, чинний прогін не скасовано. Фінальний M, private77/15 і owner17 залишаються UNBOUND.

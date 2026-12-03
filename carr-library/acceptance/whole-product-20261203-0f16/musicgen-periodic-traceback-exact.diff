@@ -1,0 +1,218 @@
+diff --git a/carr-library/scripts/windows_musicgen_setup_smoke.py b/carr-library/scripts/windows_musicgen_setup_smoke.py
+index 2d77aef..50a3710 100644
+--- a/carr-library/scripts/windows_musicgen_setup_smoke.py
++++ b/carr-library/scripts/windows_musicgen_setup_smoke.py
+@@ -94,6 +94,43 @@ def trace_native_ui(event, **values):
+         ensure_ascii=False, sort_keys=True), flush=True)
+ 
+ 
++class PeriodicTraceback:
++    """Dump from a Python thread holding the GIL, not the native timer walker.
++
++    The external process deadline still handles a GIL deadlock. The ordinary
++    Python call avoids walking concurrently changing frames without the GIL.
++    """
++    def __init__(self, *, interval=120, dump_limit=20, file=None):
++        require(math.isfinite(interval) and interval > 0, "Use a positive traceback interval.")
++        require(type(dump_limit) is int and 0 < dump_limit <= 20,
++                "Keep periodic tracebacks within the original twenty-dump allowance.")
++        self.interval, self.dump_limit = interval, dump_limit
++        self.file = sys.stderr if file is None else file
++        self.stop_event, self.errors = threading.Event(), []
++        self.thread = threading.Thread(target=self._run, name="musicgen-traceback-watchdog", daemon=True)
++        self.thread.start()
++
++    def _run(self):
++        for number in range(1, self.dump_limit + 1):
++            if self.stop_event.wait(self.interval):
++                return
++            try:
++                trace_native_ui("traceback-watchdog-dump-begin", dump=number)
++                faulthandler.dump_traceback(file=self.file, all_threads=True)
++                trace_native_ui("traceback-watchdog-dump-complete", dump=number)
++            except BaseException:
++                self.errors.append(traceback.format_exc())
++                trace_native_ui("traceback-watchdog-error", traceback=self.errors[-1])
++                return
++
++    def close(self):
++        self.stop_event.set()
++        self.thread.join(timeout=10)
++        require(not self.thread.is_alive(), "The owned traceback watcher did not stop.")
++        require(not self.errors, "The owned traceback watcher failed: " + "\n".join(self.errors))
++        trace_native_ui("traceback-watchdog-cancelled")
++
++
+ class CleanupOwnedModals:
+     """Unwind one owned modal only after the inner ShowModal has returned."""
+     def __init__(self, wx, frame, finish, failed, *, native_picker=lambda: None):
+@@ -988,12 +1025,11 @@ def main():
+               "physical_keyboard": "NOT_RUN", "nvda": "NOT_RUN", "listening": "NOT_RUN",
+               "multi_hour_neural_generation": "NOT_RUN", "native_egress_measurement": "NOT_MEASURED"}
+     native_handle = None
+-    traceback_watchdog_started = False
++    traceback_watchdog = None
+     try:
+         # The parent owns this stderr log and the existing hard process deadline.
+         # At most 20 periodic dumps fit inside the 2460-second setup allowance.
+-        faulthandler.dump_traceback_later(120, repeat=True, file=sys.stderr)
+-        traceback_watchdog_started = True
++        traceback_watchdog = PeriodicTraceback()
+         trace_native_ui("probe-begin", phase=args.phase)
+         require(sys.platform == "win32" and sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
+                 "Use native Windows installed Python with -I -B -X utf8.")
+@@ -1034,9 +1070,11 @@ def main():
+     except BaseException as error:
+         report.update(status="FAIL", error=type(error).__name__ + ": " + str(error), traceback=traceback.format_exc())
+     finally:
+-        if traceback_watchdog_started:
+-            faulthandler.cancel_dump_traceback_later()
+-            trace_native_ui("traceback-watchdog-cancelled")
++        if traceback_watchdog is not None:
++            try:
++                traceback_watchdog.close()
++            except BaseException as error:
++                report.update(status="FAIL", traceback_watchdog_error=type(error).__name__ + ": " + str(error))
+         if native_handle is not None:
+             try:
+                 native_handle.close()
+diff --git a/carr-library/tests/audio/test_musicgen_setup.py b/carr-library/tests/audio/test_musicgen_setup.py
+index 4948907..480e6e5 100644
+--- a/carr-library/tests/audio/test_musicgen_setup.py
++++ b/carr-library/tests/audio/test_musicgen_setup.py
+@@ -1169,3 +1169,135 @@ def test_cleanup_live_native_window_does_not_turn_readiness_error_into_destructi
+     assert state.closed == ["MusicGen"]
+     assert len(state.errors) == 1 and "Readiness query failed" in state.errors[0]
+     assert state.cleanup.finished is False
++
++
++def test_periodic_traceback_uses_real_python_thread_and_direct_all_thread_dumps(tmp_path, monkeypatch):
++    probe, traces = _cleanup_probe(monkeypatch)
++    threading = probe.threading
++    original_dump = probe.faulthandler.dump_traceback
++    calls, ready, release = [], threading.Event(), threading.Event()
++
++    def forbidden_native_timer(*args, **kwargs):
++        raise AssertionError("The asynchronous C watchdog must not be armed or cancelled.")
++
++    def direct_dump(*, file, all_threads):
++        calls.append((threading.current_thread(), all_threads))
++        original_dump(file=file, all_threads=all_threads)
++
++    monkeypatch.setattr(probe, "faulthandler", SimpleNamespace(
++        dump_traceback=direct_dump, dump_traceback_later=forbidden_native_timer,
++        cancel_dump_traceback_later=forbidden_native_timer))
++
++    def known_waiting_worker():
++        ready.set()
++        release.wait(5)
++
++    worker = threading.Thread(target=known_waiting_worker, name="diagnostic-contract-worker", daemon=True)
++    worker.start()
++    target = tmp_path / "thread-traces.log"
++    try:
++        assert ready.wait(2)
++        with target.open("wb") as stream:
++            watcher = probe.PeriodicTraceback(interval=0.01, dump_limit=2, file=stream)
++            try:
++                watcher.thread.join(timeout=2)
++                assert not watcher.thread.is_alive()  # The actual dump cap terminates the watcher.
++            finally:
++                watcher.close()
++        assert calls == [(watcher.thread, True), (watcher.thread, True)]
++        assert watcher.thread is not threading.current_thread()
++        text = target.read_text(encoding="ascii")
++        assert text.count("in known_waiting_worker") == 2
++        assert "in test_periodic_traceback_uses_real_python_thread_and_direct_all_thread_dumps" in text
++        assert [values["dump"] for event, values in traces
++                if event == "traceback-watchdog-dump-complete"] == [1, 2]
++        assert watcher.errors == []
++    finally:
++        release.set()
++        worker.join(timeout=2)
++        assert not worker.is_alive()
++
++
++def test_periodic_traceback_stop_interrupts_original_cadence_without_a_dump(monkeypatch):
++    probe, traces = _cleanup_probe(monkeypatch)
++
++    def forbidden_dump(*args, **kwargs):
++        raise AssertionError("A cancelled waiting watcher must not dump or arm a native timer.")
++
++    monkeypatch.setattr(probe, "faulthandler", SimpleNamespace(
++        dump_traceback=forbidden_dump, dump_traceback_later=forbidden_dump,
++        cancel_dump_traceback_later=forbidden_dump))
++    watcher = probe.PeriodicTraceback()
++    assert watcher.interval == 120 and watcher.dump_limit == 20
++    assert watcher.thread.ident is not None and watcher.thread.daemon
++    watcher.close()
++    watcher.close()  # Repeated cleanup never starts or retains another thread.
++    assert watcher.stop_event.is_set() and not watcher.thread.is_alive()
++    assert watcher.errors == []
++    assert [event for event, _values in traces] == [
++        "traceback-watchdog-cancelled", "traceback-watchdog-cancelled"]
++
++
++def test_periodic_traceback_close_joins_an_in_progress_real_dump(tmp_path, monkeypatch):
++    probe, traces = _cleanup_probe(monkeypatch)
++    threading = probe.threading
++    entered, release, closed = threading.Event(), threading.Event(), threading.Event()
++    close_errors = []
++    target = tmp_path / "held-thread-trace.log"
++    with target.open("wb") as stream:
++        class HeldDestination:
++            def fileno(self):
++                entered.set()
++                assert release.wait(5), "The test must release the retained diagnostic destination."
++                return stream.fileno()
++
++            def flush(self):
++                stream.flush()
++
++        watcher = probe.PeriodicTraceback(interval=0.01, dump_limit=2, file=HeldDestination())
++
++        def close_watcher():
++            try:
++                watcher.close()
++            except BaseException as error:
++                close_errors.append(error)
++            finally:
++                closed.set()
++
++        closer = threading.Thread(target=close_watcher, name="diagnostic-contract-close", daemon=True)
++        try:
++            assert entered.wait(2)  # Entered by the actual faulthandler.dump_traceback call.
++            closer.start()
++            assert watcher.stop_event.wait(2)
++            assert not closed.is_set() and watcher.thread.is_alive()
++            release.set()
++            assert closed.wait(2)
++            closer.join(timeout=2)
++            assert not closer.is_alive() and not watcher.thread.is_alive()
++            assert close_errors == [] and watcher.errors == []
++        finally:
++            release.set()
++            if closer.ident is not None:
++                closer.join(timeout=2)
++            watcher.close()
++    assert target.read_bytes()  # The real all-thread dump completed before close returned.
++    assert [values["dump"] for event, values in traces
++            if event == "traceback-watchdog-dump-complete"] == [1]
++
++
++def test_periodic_traceback_retains_real_dump_error_and_fails_clean_shutdown(monkeypatch):
++    probe, traces = _cleanup_probe(monkeypatch)
++
++    class FailedDestination:
++        def fileno(self):
++            raise OSError("Owned diagnostic descriptor unavailable")
++
++    watcher = probe.PeriodicTraceback(interval=0.01, dump_limit=2, file=FailedDestination())
++    watcher.thread.join(timeout=2)
++    assert not watcher.thread.is_alive()
++    with pytest.raises(AssertionError, match="Owned diagnostic descriptor unavailable"):
++        watcher.close()
++    assert watcher.stop_event.is_set()
++    assert len(watcher.errors) == 1 and "OSError" in watcher.errors[0]
++    assert [event for event, _values in traces] == [
++        "traceback-watchdog-dump-begin", "traceback-watchdog-error"]

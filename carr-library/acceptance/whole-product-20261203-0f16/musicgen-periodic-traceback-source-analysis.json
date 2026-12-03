@@ -1,0 +1,166 @@
+{
+  "schema": "res05-native-diagnostic-crash-source-analysis/1",
+  "status": "SOURCE_SUPPORTED_MITIGATION_NOT_PROVEN_FAULT_CAUSE",
+  "source_commit": "6330a6669101a5ae5c474fee3399a3b34491f039",
+  "run_id": 47167291913,
+  "job_id": 144470759242,
+  "original_full_log_blob": "6ac4783349a5d7b79a19e3f13f8f44e139e794df",
+  "original_setup": {
+    "blob": "94fd6cfb38e547a9b8240db23019484e8b74cbe5",
+    "bytes": 8986,
+    "sha256": "e65a31ba13a437c190e33f1f8a7cad37da0fc8460b5a6e9c03f19f09ba89d788",
+    "scope": "FULL",
+    "independently_decoded_utf8_hash_matches": true,
+    "last_bytes": "  File ",
+    "reader_truncation": false
+  },
+  "actual": {
+    "python": "3.11.18",
+    "host_python": "3.11.9",
+    "platform": "win32",
+    "machine": "AMD64",
+    "setup_exit": 3221225477,
+    "setup_exit_hex": "0xC0000005",
+    "elapsed_seconds": 124.188,
+    "parent_timeout_seconds": 2460,
+    "parent_timeout_occurred": false,
+    "first_watchdog_dump_seconds": 120,
+    "last_progress": "awaiting-completed-registry-profile",
+    "completed_native_actions": [
+      "ZIP picker",
+      "Folder picker",
+      "explicit Yes"
+    ],
+    "generation": "NOT_RUN",
+    "faulting_native_thread": "UNKNOWN",
+    "native_fault_address": "UNKNOWN"
+  },
+  "original_probe": {
+    "blob": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+    "watchdog": "dump_traceback_later(120, repeat=True, file=sys.stderr)",
+    "exit_true": false,
+    "finally_cancel": true,
+    "fatal_handler_enabled_by_probe": false
+  },
+  "primary_source": {
+    "repository": "python/cpython",
+    "tag": "v3.11.18",
+    "tag_object": "2f9ba98c40ef38e4fdd3875d686f6ba8deaef6ab",
+    "commit": "26badd80b6dc7786cd8fb63c3608a31f04754219",
+    "files": [
+      {
+        "key": "faulthandler",
+        "blob": "520b7b603e643781a6a908a496b7a0e3a47c4df1",
+        "bytes": 41115,
+        "sha256": "17a569295fab9ee537c4a6e46834e47bb66e117f7a2beb40653294639499cdd8"
+      },
+      {
+        "key": "traceback",
+        "blob": "722f007459dc3b47a1594884b815e7cd1cc607be",
+        "bytes": 42292,
+        "sha256": "4c644bb7f6e645b4a2fa5961296e4e493761907e6e8a8f16b0ce0e4701ef9866"
+      },
+      {
+        "key": "fileutils",
+        "blob": "24341dda27a45c67b6a720a1d99db0356116b5b5",
+        "bytes": 74370,
+        "sha256": "55dc664936e1eecfce4a1acb990659f529ae87777558754c717b105f4b97c47f"
+      },
+      {
+        "key": "pathlib",
+        "blob": "ecb1e8a40d8cf02e7df4723c1db6ab3481470e86",
+        "bytes": 48566,
+        "sha256": "3b21ac188fd9ac20bacc8ccd976fabd5d8ccf5000f8e157d3dfff005b228fb3d"
+      }
+    ],
+    "tag_and_commit_bytes_equal": {
+      "faulthandler": true,
+      "traceback": true
+    },
+    "findings": [
+      {
+        "url": "https://github.com/python/cpython/blob/26badd80b6dc7786cd8fb63c3608a31f04754219/Modules/faulthandler.c",
+        "lines": "609-639,262-299",
+        "fact": "The native timer directly walks all thread states without acquiring the GIL. The ordinary Python-callable dump_traceback path does not release it before the walk."
+      },
+      {
+        "url": "https://github.com/python/cpython/blob/26badd80b6dc7786cd8fb63c3608a31f04754219/Python/traceback.c",
+        "lines": "1260-1293,1316-1345",
+        "fact": "dump_frame reads frame->f_code, prints the exact File prefix, then dereferences code->co_filename. The traversal follows live previous-frame pointers."
+      },
+      {
+        "url": "https://github.com/python/cpython/blob/26badd80b6dc7786cd8fb63c3608a31f04754219/Python/fileutils.c",
+        "lines": "1799-1855,1907-1910",
+        "fact": "_Py_write_noraise uses the no-GIL-management write branch and does not release a GIL already held by an ordinary caller."
+      },
+      {
+        "url": "https://github.com/python/cpython/blob/26badd80b6dc7786cd8fb63c3608a31f04754219/Lib/pathlib.py",
+        "lines": "86-92",
+        "fact": "The printed pathlib line92 is a normal Python return, not proof of a pathlib defect."
+      }
+    ],
+    "limitation": "These are upstream sources for the reported interpreter version, not a debugger backtrace or binary instruction identity."
+  },
+  "primary_reports": [
+    {
+      "url": "https://github.com/python/cpython/issues/116008",
+      "relevance": "A3.11.8/Linux report has the same File-only cutoff and a native stack at dump_frame/co_filename. Later reproduction needs only a long-lived busy thread.",
+      "limit": "Its signal-triggered Linux route differs from this Windows timer. It does not reproduce633."
+    },
+    {
+      "url": "https://github.com/python/cpython/issues/116008#issuecomment-3589007941",
+      "relevance": "Core-maintainer guidance recommends ordinary Python invocation for reliable nonfatal dumping, acknowledging that a GIL deadlock can prevent output."
+    },
+    {
+      "url": "https://github.com/python/cpython/issues/140815#issuecomment-3478164228",
+      "relevance": "Core maintainer identifies the unsynchronized timer walker reading freed frames.",
+      "limit": "That example involves finalization and a very short timeout; neither circumstance is established in633."
+    },
+    {
+      "url": "https://github.com/python/cpython/issues/158200",
+      "relevance": "A later main/3.16 Linux timer report also reaches freed code metadata.",
+      "limit": "Not an exact3.11.18/Windows reproduction."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/faulthandler.html",
+      "relevance": "Version-specific documented timer semantics, default exit=False, all-thread output and retained output descriptor."
+    }
+  ],
+  "bounded_ctypes_review": {
+    "scope": "NativeControls ctypes signatures, x64 INPUT, synchronous EnumWindows callback lifetime, COM main import/MTA observer, registered predicate.",
+    "finding": "No concrete competing signature or faulting UIA/WinAPI call was established. Real input/ownership checks had already passed.",
+    "limits": "This is not a general native-code audit; the inspected thread ID is not mapped to a named Python thread and is not the faulting native thread."
+  },
+  "conclusion": "The diagnostic race is strongly supported by the exact source and original output cutoff, beyond timing alone. Root cause remains UNDETERMINED without a native fault stack or controlled subsequent evidence.",
+  "implemented_scope": {
+    "probe": {
+      "blob": "50a3710d54fdd7d93f1ceb3c40fd477895083fae",
+      "bytes": 62926,
+      "sha256": "fccbe0f3ce84e3f75c8d12ee6e28371aca37131d45744a1c8af1b132068decdd"
+    },
+    "tests": {
+      "blob": "480e6e58b51d64f960babe7d793efe8460692228",
+      "bytes": 57356,
+      "sha256": "d1a6e23737acb1bf8a2e049695d30fe1bbfcbad4f14ad0f6cef07296467e8c14"
+    },
+    "description": "Periodic ordinary Python thread calls direct all-thread dump; same120-second wait, at most20 dumps, Event cancellation, owned bounded join, retained diagnostic errors. Original application assertions,2400/900 phase and2460/960 parent deadlines unchanged.",
+    "source_diff_blob": "9979c948f4649200369df06f204fa52a9811b948"
+  },
+  "validation": {
+    "receipt_blob": "45564042fce190328577f6ba19d290e5920ce63c",
+    "raw_blob": "0f22a37f4fd9aeb60da53e1afe298c709b161768",
+    "junit_blob": "fea2e472206cc013a4e1a4784f00bda7c42bc4ac",
+    "initial_missing_dependency_junit_blob": "8a73154d2912797bd9ab645f973ceb4b2f410268",
+    "compile": "PASS",
+    "python311_grammar": "PASS",
+    "linux_python31216_full_module_passed": 65,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "windows_native": "NOT_RUN",
+    "installed_product": "NOT_RUN",
+    "original633_result": "FAIL_PRESERVED"
+  },
+  "refs_changed": false,
+  "ci_started": false
+}
