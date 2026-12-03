@@ -52,7 +52,10 @@ def test_prompt_and_instruction_remain_separate_data(instruction):
     request = llm.local_plan_request(instruction)
     assert request.capability == 'llm'
     assert request.text.startswith(llm.SYSTEM)
-    assert json.loads(request.text[len(llm.SYSTEM):]) == {'instruction': instruction}
+    indexed = json.loads(request.text[len(llm.SYSTEM):])
+    pieces = instruction.splitlines(keepends=True)
+    assert indexed == {'instruction_lines': [[i, value] for i, value in enumerate(pieces, 1)]}
+    assert ''.join(row[1] for row in indexed['instruction_lines']) == instruction
     assert example() in request.text
 
 
