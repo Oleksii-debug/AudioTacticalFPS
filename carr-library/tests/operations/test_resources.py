@@ -281,9 +281,13 @@ def test_actual_spawned_process_crash_releases_without_pid_reaping(broker):
         # unlocked lease, not the PID number, must determine recovery.
         stale['owner_pid'] = os.getpid()
         atomic_json(path, stale, replace=True)
-        with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='after-crash', timeout=1):
+        with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='after-crash', timeout=1) as recovered:
             assert len(broker.snapshot()['leases']) == 1
-        assert not path.exists()
+            assert recovered.id != identity
+            assert recovered.record['slot_id'] == identity
+        assert broker.snapshot()['leases'] == []
+        assert json.loads(path.read_text())['id'] == recovered.id
+        assert path.with_suffix('.lock').read_bytes() == b''
     finally:
         stop.set()
         if process.is_alive():
@@ -330,6 +334,10 @@ def test_bad_live_metadata_stops_admission_and_unlock_recovers(broker):
     with pytest.raises(ResourceStateError):
         context.__exit__(None, None, None)
     assert not broker.snapshot()['leases']
+    assert path.read_text(encoding='utf-8') == '{broken checkpoint'
+    with broker.reserve(ResourceRequest(), operation_id='after-damage', timeout=0) as recovered:
+        assert recovered.record['slot_id'] != lease.record['slot_id']
+    assert path.read_text(encoding='utf-8') == '{broken checkpoint'
 
 
 def test_failed_publication_releases_native_lock(broker, monkeypatch):

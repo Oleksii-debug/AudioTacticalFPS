@@ -99,7 +99,7 @@ def _replace_state(stage, destination, *, expected_stage_identity=None,
             time.sleep(delay)
 
 
-def atomic_json(path, value, *, replace=False):
+def atomic_json(path, value, *, replace=False, expected_target_identity=...):
     path = local_path(path)
     parent = jobs.checked_directory(path.parent, create=True)
     if os.path.lexists(path):
@@ -107,6 +107,8 @@ def atomic_json(path, value, *, replace=False):
         if not replace:
             raise FileExistsError(path)
     target_identity = _record_identity(path) if replace else None
+    if expected_target_identity is not ... and target_identity != expected_target_identity:
+        raise ValueError('Resource publication target changed after reservation selection.')
     raw = jobs._json_bytes(value)
     if len(raw) > MAX_JSON_BYTES:
         raise ValueError('The resource record exceeds its JSON budget.')

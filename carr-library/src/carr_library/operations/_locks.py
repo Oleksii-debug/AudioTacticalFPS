@@ -88,7 +88,7 @@ def _unheld_path(value, *, require_empty=False):
 
 
 class _NonTruncatingUnixFileLock(UnixFileLock):
-    """Keep the pinned FileLock context/release protocol, but never truncate on open."""
+    """Keep the pinned FileLock context, without pathname truncation or deletion."""
 
     def _acquire(self):
         import fcntl
@@ -124,12 +124,13 @@ class _NonTruncatingUnixFileLock(UnixFileLock):
 
 
 class NativeLock:
-    def __init__(self, path, *, retain_path=False):
+    def __init__(self, path, *, retain_path=True):
+        if retain_path is not True:
+            raise ResourceStateError('Resource lock names must remain stable; pathname cleanup is not supported.')
         expected = WindowsFileLock if sys.platform == 'win32' else UnixFileLock
         if version('filelock') != '3.29.0' or FileLock is not expected:
             raise ResourceStateError('The reviewed native file locking backend is unavailable.')
         self.path = _unheld_path(path)
-        self._retain_path = retain_path
         self.expected = expected if sys.platform == 'win32' else _NonTruncatingUnixFileLock
         self.pid = os.getpid()
         with _GUARD:
@@ -196,12 +197,10 @@ class NativeLock:
                 with _close_stage_resource(self, label='Native release descriptor',
                                            close=lambda item: item._close_only()):
                     raise
-            if self._retain_path:
-                # A fixed admission gate does not need pathname cleanup. Closing
-                # its native descriptor releases ownership without an unlink race.
-                self._close_only()
-            else:
-                self.lock.release(force=True)
+            # A final pathname check cannot make unlink conditional on this
+            # descriptor's identity. Always close the owned descriptor instead;
+            # the broker reuses a bounded pool of these stable empty lock names.
+            self._close_only()
 
     @property
     def held(self):
