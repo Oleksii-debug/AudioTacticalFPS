@@ -62,6 +62,7 @@ def run_native(*, source=False):
             self.library_root = root
             self.calls = 0
             self.stopped = Event()
+            self.refresh_started = Event()
             self.release = Event()
             self.advance_run = Event()
             self.fail_run = Event()
@@ -73,6 +74,7 @@ def run_native(*, source=False):
         def jobs(self, *, cancelled):
             self.calls += 1
             if self.calls > 1:
+                self.refresh_started.set()
                 while not self.release.wait(.01):
                     if cancelled():
                         self.stopped.set()
@@ -204,6 +206,21 @@ def run_native(*, source=False):
                     service.fail_run.set()
                     schedule()
                     return
+                if state['phase'] == 5:
+                    if not view.session.busy:
+                        raise AssertionError('The fixture refresh settled before the close request.')
+                    # Submission may still be queued. Exercise cancellation of
+                    # the entered operation, not cancellation before dispatch.
+                    if not service.refresh_started.is_set():
+                        schedule()
+                        return
+                    check('the public UI fixture operation is active before closing', view.session.busy)
+                    press(view, 'close')
+                    check('close requests stop and keeps native controls alive until settlement',
+                          view.session.close_requested and not view.session.closed and view.dialog.IsModal())
+                    service.release.set()
+                    state['complete'] = True
+                    return
                 if view.session.busy:
                     schedule()
                     return
@@ -270,13 +287,9 @@ def run_native(*, source=False):
                     check('native request values preserve explicit English translation and Ukrainian source',
                           chosen['task'] == 'translate' and chosen['language'] == 'uk'
                           and chosen['translation_target'] == 'en' and chosen['parallel_files'] == 2)
+                    state['phase'] = 5
                     press(view, 'refresh')
-                    check('the public UI fixture operation is active before closing', view.session.busy)
-                    press(view, 'close')
-                    check('close requests stop and keeps native controls alive until settlement',
-                          view.session.close_requested and not view.session.closed and view.dialog.IsModal())
-                    service.release.set()
-                    state['complete'] = True
+                    schedule()
                     return
             except Exception:
                 errors.append(traceback.format_exc())
