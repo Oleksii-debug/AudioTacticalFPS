@@ -9,3 +9,5 @@ The native step performs exactly16 requests on the fixed eight known error/contr
 The original model/server evidence and rejected80 linguistic review are retained separately in `98dbb4870ab4406a4aa6f60ed0158999be3e4863`. The hypothesis is that the pinned sampler penalizes source tokens from its prompt window; causation is not presumed before the paired outputs are observed.
 
 All65 inherited workflow blobs match the already enumerated immutable e84 parent. Their explicit push branch filters exclude this new literal branch; none has create or workflow_run. No pull request is requested. Root must fresh-check branch/PR state before any publication. This checkpoint is unreferenced, and Python/YAML parsing, source23 and actual16 are all NOT_RUN.
+
+The branch concurrency policy retains an active owned runtime through its existing cleanup: a later control push queues until that run completes. This changes no source cases, requests, runtime/model inputs or acceptance condition.

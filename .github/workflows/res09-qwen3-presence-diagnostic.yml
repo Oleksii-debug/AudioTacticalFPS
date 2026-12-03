@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: res09-qwen3-presence-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   qualification:
     runs-on: windows-2022
