@@ -54,7 +54,13 @@ def _read_bounded(path, limit, label):
 
 
 def _pair(stage, request):
-    for suffix, limit, max_lines in (('aff', 2 * 1024**2, 50000), ('dic', 16 * 1024**2, 200001)):
+    # Only this complete, source-pinned Ukrainian pair exceeds the ordinary
+    # input envelope. Arbitrary Hunspell inputs retain the 200,000-entry cap.
+    reviewed_uk = (request.get('aff_sha256'), request.get('dic_sha256')) == (
+        '2219dd15e9802adebc45722c60943b1472640260491af38dd3e43b07e75585e6',
+        '2e5a9e67be63bdb089b3459addb5d71113319d13768e277bcae20f3cc1ad5a93')
+    entries = 350658 if reviewed_uk else 200000
+    for suffix, limit, max_lines in (('aff', 2 * 1024**2, 50000), ('dic', 16 * 1024**2, entries + 1)):
         path = stage / ('dictionary.' + suffix)
         raw = _read_bounded(path, limit, 'The dictionary')
         if sha256(raw).hexdigest() != request[suffix + '_sha256'] or b'\0' in raw:
@@ -64,7 +70,7 @@ def _pair(stage, request):
             raise ValueError('The dictionary exceeds its entry or line budget.')
         if suffix == 'dic':
             header = lines[0].removeprefix(b'\xef\xbb\xbf').strip()
-            if not header.isdigit() or len(header) > 6 or not 0 < int(header) <= 200000:
+            if not header.isdigit() or len(header) > 6 or not 0 < int(header) <= entries:
                 raise ValueError('The dictionary needs a bounded Hunspell entry count.')
         else:
             # These rare compound features have known upstream coverage limits.

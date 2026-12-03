@@ -6,6 +6,7 @@ from pathlib import Path
 from ..reader.narration import NarrationProject
 from ..reader.spellcheck import SpellingReview, review_spelling, text_value, verify_dictionary
 from .studio_dialog_language import accessible_caption, dialog_translator
+from .language_setup import LANGUAGE_UK, choose_language_component
 
 
 _SPELLING_LABELS = {
@@ -26,7 +27,7 @@ _SPELLING_LABELS = {
     "&Undo last correction": "Скасувати останнє виправлення (&U)",
     "Cancel review": "Скасувати перевірку",
     "Close": "Закрити",
-    "Choose your local Hunspell .aff/.dic pair. No dictionary is downloaded or selected automatically. Suggestions depend on that dictionary and the reviewed Spylls backend; this is not a grammar check. Preview and apply one correction at a time; each change is undoable.": "Виберіть локальну пару файлів Hunspell .aff/.dic. Словник не завантажується й не вибирається автоматично. Пропозиції залежать від словника та перевіреного рушія Spylls; це не перевірка граматики. Переглядайте й застосовуйте по одному виправленню; кожну зміну можна скасувати.",
+    "Choose your local Hunspell .aff/.dic pair. A saved choice is shown without running a review. Nothing is downloaded automatically. Suggestions depend on that dictionary and the reviewed Spylls backend; this is not a grammar check. Preview and apply one correction at a time; each change is undoable.": "Виберіть локальну пару файлів Hunspell .aff/.dic. Збережений вибір показано без запуску перевірки. Нічого не завантажується автоматично. Пропозиції залежать від словника та перевіреного рушія Spylls; це не перевірка граматики. Переглядайте й застосовуйте по одному виправленню; кожну зміну можна скасувати.",
     "Choose a same-name .aff/.dic pair that you are permitted to use. Review at most 200,000 characters and 3,000 words per operation. A partial result is identified explicitly.": "Виберіть дозволену пару файлів .aff/.dic з однаковою назвою. За одну операцію перевіряється не більше 200 000 символів і 3 000 слів. Частковий результат позначається явно.",
     "Choose Hunspell dictionary": "Вибрати словник Hunspell",
     "Hunspell dictionary (*.aff;*.dic)|*.aff;*.dic": "Словник Hunspell (*.aff;*.dic)|*.aff;*.dic",
@@ -152,7 +153,7 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
     if wx_module is None:
         import wx as wx_module
     wx = wx_module
-    tr = dialog_translator(parent, _SPELLING_LABELS)
+    tr = dialog_translator(parent, _SPELLING_LABELS | LANGUAGE_UK)
 
     class SpellcheckDialog(wx.Dialog):
         def __init__(self):
@@ -169,7 +170,8 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
                 panel.SetScrollRate(0, 12)
                 box = wx.BoxSizer(wx.VERTICAL)
                 notice = wx.StaticText(panel, label=tr('Choose your local Hunspell .aff/.dic pair. '
-                    'No dictionary is downloaded or selected automatically. Suggestions depend on that dictionary '
+                    'A saved choice is shown without running a review. Nothing is downloaded automatically. '
+                    'Suggestions depend on that dictionary '
                     'and the reviewed Spylls backend; this is not a grammar check. '
                     'Preview and apply one correction at a time; each change is undoable.'))
                 notice.Wrap(780); box.Add(notice, 0, wx.ALL | wx.EXPAND, 5)
@@ -182,6 +184,15 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
                     return control
 
                 self.dictionary = field('Selected &dictionary file')
+                from ..preferences import selected_spelling_dictionary
+                selection_error = False
+                try:
+                    saved_dictionary = selected_spelling_dictionary()
+                except (OSError, ValueError, RuntimeError):
+                    selection_error = True
+                else:
+                    if saved_dictionary is not None:
+                        self.dictionary.ChangeValue(str(saved_dictionary))
                 self.scope = field('Review &scope', wx.Choice, choices=[tr('Whole reading copy'), tr('Original selected text')])
                 self.scope.SetSelection(int(self.initial.selection[0] != self.initial.selection[1]))
                 self.issues = field('&Words to review', wx.Choice, choices=[])
@@ -193,6 +204,7 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
                 layout = wx.BoxSizer(wx.VERTICAL); layout.Add(panel, 1, wx.EXPAND)
                 self.buttons = {}
                 for row in ((('choose', 'Choose dictionary…', self.on_choose),
+                             ('dictionary_setup', 'Install dictionary...', self.on_dictionary_setup),
                              ('review', '&Review spelling', self.on_review)),
                             (('preview', '&Preview correction', self.on_preview),
                              ('apply', '&Apply reviewed correction', self.on_apply),
@@ -214,6 +226,8 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
                 self.report('Choose a same-name .aff/.dic pair that you are permitted to use. '
                     'Review at most 200,000 characters and 3,000 words per operation. '
                     'A partial result is identified explicitly.')
+                if selection_error:
+                    self.report('The saved language component choice could not be read. Choose a local component or install it again.')
                 self.controls(); self.dictionary.SetFocus()
 
             except BaseException:
@@ -274,6 +288,31 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
             finally:
                 if chooser:
                     chooser.Destroy()
+
+        def on_dictionary_setup(self, event=None):
+            if self.busy or not self.alive:
+                return
+            try:
+                def current():
+                    guard()
+                    return self.alive and not self.busy
+                selected = choose_language_component(self, wx, current=current)
+                if selected is None or not current():
+                    return
+                approved_plan, destination = selected
+                from ..reader.language_setup import install
+                cancel.clear()
+                self.report('Downloading and verifying the selected language component. Cancel remains available.')
+                def installed(root):
+                    name = 'uk_UA.aff' if approved_plan['component'] == 'uk-dictionary' else 'en_US.aff'
+                    self.dictionary.SetValue(str(root / name))
+                    self.invalidate()
+                    self.report('The dictionary is installed and selected. Choose Review spelling to check the current passage.')
+                self.begin(lambda: install(library_root, destination, approved_plan, approved=True,
+                                          cancelled=self.stopping), installed)
+            except Exception as exc:
+                self.report(exc)
+                self.controls()
 
         def begin(self, work, done):
             if self.busy or not self.alive:

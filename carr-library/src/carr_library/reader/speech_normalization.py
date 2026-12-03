@@ -176,7 +176,7 @@ def _validate_preview_structure(preview):
     return preview
 
 
-def prepare_ukrainian_stress(text, root, *, cancelled=lambda: False):
+def prepare_ukrainian_stress(text, root, *, cancelled=lambda: False, require_managed=False):
     if not callable(cancelled):
         raise ValueError('Use a callable speech-preparation cancellation check.')
     _text(text, MAX_STRESS_PREVIEW_CHARACTERS)
@@ -184,7 +184,10 @@ def prepare_ukrainian_stress(text, root, *, cancelled=lambda: False):
         raise InterruptedError('Speech preparation cancelled; no reading text was applied.')
     from .ukrainian_stress import suggest_ukrainian_stress
 
-    proposed = suggest_ukrainian_stress(root, text, cancelled=cancelled)
+    if type(require_managed) is not bool:
+        raise ValueError('Choose an explicit managed stress admission policy.')
+    policy = {'require_managed': True} if require_managed else {}
+    proposed = suggest_ukrainian_stress(root, text, cancelled=cancelled, **policy)
     if cancelled():
         raise InterruptedError('Speech preparation cancelled; no reading text was applied.')
     _text(proposed, MAX_OUTPUT_CHARACTERS)

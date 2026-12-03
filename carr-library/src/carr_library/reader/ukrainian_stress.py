@@ -1,5 +1,6 @@
 """Reviewed offline lexical stress for the existing Windows KX-47 runtime."""
 import json
+import os
 import re
 
 from ..audio.engines import _cancelled, _run
@@ -76,9 +77,11 @@ def validate_stress_result(original, proposed):
     return proposed
 
 
-def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False):
+def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False, require_managed=False):
     """Use ukrainian-word-stress 2.1.0 in dictionary mode with ambiguous words skipped."""
     _cancelled(cancelled)
+    if type(require_managed) is not bool:
+        raise ValueError('Choose an explicit managed stress admission policy.')
     if not isinstance(text, str) or not text.strip() or len(text) > 24000 or '\x00' in text:
         raise ValueError('Choose nonempty reading text of up to 24,000 characters to review Ukrainian stress.')
     if not WORD.search(text):
@@ -89,7 +92,12 @@ def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False):
     inventory = {f'{PACKAGE}/{name}': digest for name, digest in FILES.items()}
     inventory[NATIVE] = NATIVE_SHA256
 
+    managed = require_managed or os.path.lexists(root / 'language-component.json')
+
     def verify():
+        if managed:
+            from .language_setup import verify_component
+            verify_component(root, 'uk-stress', cancelled=cancelled)
         for relative, expected in inventory.items():
             path = local_path(packages / relative)
             if digest_file(path, cancelled=cancelled, max_bytes=16 * 1024**2) != expected:

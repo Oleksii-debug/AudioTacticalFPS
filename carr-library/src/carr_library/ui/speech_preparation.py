@@ -4,6 +4,7 @@ from pathlib import Path
 
 from .reading_desk_labels import READING_UK, reading_error, reading_text
 from .studio_dialog_language import accessible_caption, dialog_translator
+from .language_setup import LANGUAGE_UK, choose_language_component
 
 from ..reader.narration import NarrationProject
 from ..reader.speech_normalization import (
@@ -109,11 +110,12 @@ def reading_frame(parent, root):
 
 
 def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cancel,
-                              stopped=lambda: False, request_close=None, wx_module=None):
+                              stopped=lambda: False, request_close=None, wx_module=None,
+                              library_root=None):
     if wx_module is None:
         import wx as wx_module
     wx = wx_module
-    t = dialog_translator(parent, READING_UK)
+    t = dialog_translator(parent, READING_UK | LANGUAGE_UK)
 
     class SpeechPreparationDialog(wx.Dialog):
         def __init__(self):
@@ -122,10 +124,18 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             self._native_id, self._destroy_requested = self.GetId(), False
             self.alive, self.busy, self.close_requested = True, False, False
             self.proposal = self.applied = self.reviewed_form = None
+            self.stress_root = None
+            self.stress_managed = True
+            selection_error = False
             try:
                 self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
                 guard()
                 initial = capture()
+                from ..preferences import selected_ukrainian_stress_root
+                try:
+                    self.stress_root = selected_ukrainian_stress_root()
+                except (OSError, ValueError, RuntimeError):
+                    selection_error = True
                 panel = wx.ScrolledWindow(self, style=wx.VSCROLL)
                 panel.SetScrollRate(0, 12)
                 box = wx.BoxSizer(wx.VERTICAL)
@@ -196,6 +206,18 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                     self.buttons[key] = control
                     row.Add(control, 0, wx.ALL, 4)
                 layout.Add(row, 0, wx.EXPAND)
+                setup_button = wx.Button(self, label=t('Install Ukrainian stress...'))
+                setup_button.SetName(accessible_caption(t('Install Ukrainian stress...')))
+                setup_button.Bind(wx.EVT_BUTTON, self.on_stress_setup)
+                self.buttons['stress_setup'] = setup_button
+                setup_row = wx.BoxSizer(wx.HORIZONTAL)
+                setup_row.Add(setup_button, 0, wx.ALL, 4)
+                choose_button = wx.Button(self, label=t('Choose another local KX-47 folder...'))
+                choose_button.SetName(accessible_caption(t('Choose another local KX-47 folder...')))
+                choose_button.Bind(wx.EVT_BUTTON, self.on_stress_choose)
+                self.buttons['stress_choose'] = choose_button
+                setup_row.Add(choose_button, 0, wx.ALL, 4)
+                layout.Add(setup_row, 0, wx.EXPAND)
                 self.SetSizer(layout)
                 panel.FitInside()
                 for control in (self.mode, self.locale, self.scope, self.numbers, self.decimal,
@@ -206,6 +228,11 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 self.Bind(wx.EVT_CLOSE, self.on_close)
                 self.report('Preview is limited to 200,000 characters and 5,000 edits. '
                             'Choose a smaller selected passage for a large copy. Every Apply is undoable.')
+                if selection_error:
+                    self.report('The saved language component choice could not be read. Choose a local component or install it again.')
+                elif self.stress_root is not None:
+                    self.report(t('Saved Ukrainian stress folder: {path}. It will be checked when you choose Suggest Ukrainian stress.',
+                                  path=self.stress_root))
                 self.controls()
                 self.mode.SetFocus()
             except BaseException:
@@ -225,7 +252,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
 
         def report(self, value):
             if self.alive:
-                self.status.ChangeValue(reading_error(parent, value))
+                self.status.ChangeValue(t(reading_error(parent, value)))
 
         def controls(self):
             if not self.alive:
@@ -238,6 +265,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 control.Enable(not self.busy and speech)
             for key, button in self.buttons.items():
                 button.Enable(not self.busy)
+            self.buttons['stress_setup'].Enable(not self.busy and library_root is not None)
             self.buttons['close'].Enable(True)
             self.buttons['cancel'].Enable(self.busy)
             self.buttons['apply'].Enable(not self.busy and self.proposal is not None and self.proposal.result.changed)
@@ -320,12 +348,14 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 bounds = (0, len(snapshot.text)) if form[2] == 0 else snapshot.selection
                 _bounds(snapshot, bounds)
                 if stress:
-                    root = choose_kx47_installation(self, wx)
+                    require_managed = self.stress_root is not None and self.stress_managed
+                    root = self.stress_root or choose_kx47_installation(self, wx)
                     if root is None:
                         return
                     def work():
                         return SpeechProposal(snapshot, bounds, prepare_ukrainian_stress(
-                            snapshot.text[bounds[0]:bounds[1]], root, cancelled=self.stopping))
+                            snapshot.text[bounds[0]:bounds[1]], root, cancelled=self.stopping,
+                            require_managed=require_managed))
                 else:
                     options = self.options(form)
                     def work():
@@ -346,6 +376,49 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                         if proposal.result.changed else t('The proposed passage is unchanged. ')) +
                         '\n'.join(t(notice) for notice in proposal.result.notices))
                 self.begin(work, accepted)
+            except Exception as exc:
+                self.report(exc)
+                self.controls()
+
+        def on_stress_choose(self, event=None):
+            if self.busy or not self.alive:
+                return
+            try:
+                guard()
+                root = choose_kx47_installation(self, wx)
+                guard()
+                if root is None or not self.alive or self.close_requested:
+                    return
+                # Only an explicit manual choice may use the original KX route.
+                # Keep the last completed managed installation in preferences.
+                self.stress_root, self.stress_managed = root, False
+                self.invalidate()
+                self.report(t('Selected local KX-47 folder: {path}. Choose Suggest Ukrainian stress to review the current passage.',
+                              path=root))
+                self.controls()
+            except Exception as exc:
+                self.report(exc)
+
+        def on_stress_setup(self, event=None):
+            if self.busy or not self.alive or library_root is None:
+                return
+            try:
+                def current():
+                    guard()
+                    return self.alive and not self.busy and not self.close_requested
+                selected = choose_language_component(self, wx, kind='uk-stress', current=current)
+                if selected is None or not current():
+                    return
+                approved_plan, destination = selected
+                from ..reader.language_setup import install
+                self.report('Downloading and verifying the selected language component. Cancel remains available.')
+                def installed(root):
+                    self.stress_root, self.stress_managed = root, True
+                    self.invalidate()
+                    self.report(t('Ukrainian stress is installed at {path}. Choose Suggest Ukrainian stress to review the current passage.',
+                                  path=root))
+                self.begin(lambda: install(library_root, destination, approved_plan, approved=True,
+                                          cancelled=self.stopping), installed)
             except Exception as exc:
                 self.report(exc)
                 self.controls()
@@ -464,7 +537,7 @@ def show_speech_preparation(parent, *, frame, library_root, capture, apply, undo
     cancellation = threading.Event()
     view = create_speech_preparation(parent, capture=capture, apply=apply, undo=undo,
         guard=check, run=run, cancel=cancellation, stopped=stopping,
-        request_close=request_close, wx_module=wx)
+        request_close=request_close, wx_module=wx, library_root=root)
     holder['view'] = view
     try:
         session = TranscriptionSession(frame, dispatch=wx.CallAfter, changed=view.controls,

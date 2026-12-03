@@ -3,7 +3,8 @@
 Version 1 library-folder settings remain readable. Version 2 also remembers
 the explicitly selected interface language without tying it to a library.
 The optional live_reader choice keeps explicit speech/playback settings in this
-same machine-local store; it never grants engine execution authority.
+same machine-local store; it never grants engine execution authority. Optional
+language-component paths are also inert choices, not engine admission receipts.
 """
 import json
 import os
@@ -45,9 +46,10 @@ def _read(path):
         value = {**value, 'version': 2, 'ui_language': 'en', 'audio_runtime': None}
         if value['active_data_dir'] is None:
             raise ValueError('The saved library location is invalid.')
-    elif (value['version'] != 2 or set(value) not in (
-            {'version', 'active_data_dir', 'ui_language', 'audio_runtime'},
-            {'version', 'active_data_dir', 'ui_language', 'audio_runtime', 'live_reader'})):
+    elif (value['version'] != 2
+            or not {'version', 'active_data_dir', 'ui_language', 'audio_runtime'} <= set(value)
+            or not set(value) <= {'version', 'active_data_dir', 'ui_language', 'audio_runtime',
+                                 'live_reader', 'ukrainian_stress_root', 'spelling_dictionary'}):
         raise ValueError('The desktop settings format is unsupported.')
     directory = value['active_data_dir']
     if directory is not None:
@@ -61,6 +63,9 @@ def _read(path):
     if runtime is not None and (type(runtime) is not str or not runtime or len(runtime) > 32767
                                 or '\x00' in runtime or not Path(runtime).is_absolute()):
         raise ValueError('The saved audio runtime folder must be an absolute local path.')
+    for field in ('ukrainian_stress_root', 'spelling_dictionary'):
+        if field in value:
+            value[field] = _language_path(value[field], dictionary=field == 'spelling_dictionary')
     if 'live_reader' in value:
         value['live_reader'] = _live_reader(value['live_reader'])
     return value
@@ -81,6 +86,45 @@ def selected_audio_runtime(settings=None):
     path = Path(settings) if settings is not None else preference_file()
     value = _read(path)['audio_runtime']
     return Path(value) if value is not None else None
+
+
+def _language_path(value, *, dictionary=False):
+    """Check only a bounded passive local path; never inspect or execute it."""
+    if value is None:
+        return None
+    if (type(value) is not str or not value or len(value) > 32767 or '\x00' in value
+            or value.startswith(('//', '\\\\')) or not Path(value).is_absolute()
+            or '..' in Path(value).parts
+            or (dictionary and Path(value).suffix.casefold() not in ('.aff', '.dic'))):
+        raise ValueError('The saved language component choice must be an absolute local path.')
+    return value
+
+
+def selected_ukrainian_stress_root(settings=None):
+    path = Path(settings) if settings is not None else preference_file()
+    value = _read(path).get('ukrainian_stress_root')
+    return Path(value) if value is not None else None
+
+
+def selected_spelling_dictionary(settings=None):
+    path = Path(settings) if settings is not None else preference_file()
+    value = _read(path).get('spelling_dictionary')
+    return Path(value) if value is not None else None
+
+
+def remember_language_component(kind, directory, settings=None):
+    """Save a completed setup's inert selection, never an execution permission."""
+    root = _language_path(os.fspath(directory))
+    if root is None:
+        raise ValueError('Choose the completed language component folder.')
+    if kind == 'uk-stress':
+        field, value = 'ukrainian_stress_root', root
+    elif kind in ('uk-dictionary', 'en-dictionary'):
+        name = 'uk_UA.aff' if kind == 'uk-dictionary' else 'en_US.aff'
+        field, value = 'spelling_dictionary', _language_path(str(Path(root) / name), dictionary=True)
+    else:
+        raise ValueError('Choose Ukrainian stress, Ukrainian spelling or English spelling.')
+    _update(field, value, settings)
 
 
 def _live_reader(value):

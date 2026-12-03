@@ -1,0 +1,276 @@
+name: RES-02 actual Windows stress and complete spelling setup
+on:
+  push:
+    branches: [qualification/res02-language-components-20261203-0f16]
+    paths: ['carr-library/**', '.github/workflows/res02-windows-language-components.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res02-windows-language-components-0f16-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  language-components:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      SOURCE_DATE_EPOCH: '0'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '2'
+      SSLKEYLOGFILE: ''
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile exact source and prepare the independently installed application
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP "res02-windows-language-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if (Test-Path -LiteralPath $work) { throw 'Require a fresh owned language qualification directory.' }
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "RES02_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES02_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $code = @'
+          import ast, hashlib, json, os, pathlib, subprocess, sys, urllib.request
+          root = pathlib.Path.cwd()
+          evidence = pathlib.Path(sys.argv[1])
+          files = ["src/carr_library/reader/language_assets.py","src/carr_library/reader/language_setup.py","src/carr_library/ui/language_setup.py","src/carr_library/reader/spell_worker.py","src/carr_library/reader/ukrainian_stress.py","src/carr_library/ui/speech_preparation.py","src/carr_library/ui/spellcheck_dialog.py","src/carr_library/assistant/translation_setup.py","src/carr_library/preferences.py","src/carr_library/reader/speech_normalization.py","tests/reader/test_language_setup.py","tests/ui/test_language_component_setup.py","tests/e2e/test_language_preferences.py","scripts/qualify_windows_language_components.py"]
+          suites = ["tests/reader/test_language_setup.py","tests/ui/test_language_component_setup.py","tests/e2e/test_language_preferences.py","tests/reader/test_ukrainian_stress_integrity.py","tests/reader/test_res02_stress_preview_binding.py","tests/reader/test_res02_spelling_protocol.py","tests/reader/test_speech_normalization.py","tests/spelling/test_spellcheck.py","tests/spelling/test_component.py","tests/spelling/test_handlers.py","tests/spelling/test_session.py","tests/spelling/test_reader_hook.py","tests/ui/test_speech_preparation.py","tests/ui/test_speech_preparation_hooks.py","tests/ui/test_res13_spelling_locale.py","tests/ui/test_translation_setup.py","tests/e2e/test_desktop_preferences.py","tests/ui/test_live_reading_preferences.py","tests/storage/test_legacy_ui_preferences.py","tests/storage/test_keyboard_preferences.py"]
+          for name in files + suites + ['tests/loopback/test_managed_translation.py']:
+              raw = (root/name).read_bytes()
+              compile(raw, name, 'exec')
+              ast.parse(raw, filename=name, feature_version=(3,11))
+          commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True,timeout=5).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          source = {'schema':'res02-language-source/1','compile':'PASS','source_commit':commit,
+              'source_tree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True,timeout=5).strip(),
+              'files':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in sorted(set(files+suites+['tests/loopback/test_managed_translation.py','scripts/ci_check.py','scripts/repack_spellcheck.py','packaging/windows-semantic-cp311.lock','packaging/spellcheck.lock']))},
+              'offline_suites':suites,'loopback_suites':['tests/loopback/test_managed_translation.py'],
+              'new_required_cases':{'tests/reader/test_language_setup.py':23,
+                  'tests/ui/test_language_component_setup.py':7,'tests/e2e/test_language_preferences.py':11},
+              'native_execution':'NOT_RUN'}
+          (evidence/'source.json').write_text(json.dumps(source,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(source,sort_keys=True))
+          url = 'https://raw.githubusercontent.com/Oleksii-debug/AudioTacticalFPS/8f1b3e10468d826575a47f0f221ad9b7c858109f/carr-library/src/carr_library/reader/spell_worker.py'
+          with urllib.request.urlopen(url, timeout=30) as response:
+              raw = response.read(256*1024+1)
+          assert 0 < len(raw) <= 256*1024
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == 'c41154915ad3a0871eaa66ecb514ccaa86fe4dae'
+          (evidence.parent/'baseline-spell-worker.py').write_bytes(raw)
+          '@
+          $code | python -I -B -X utf8 - $evidence 2>&1 | Tee-Object (Join-Path $evidence 'source.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $controller = Join-Path $work 'controller'
+          $wheels = Join-Path $work 'wheels'
+          $built = Join-Path $work 'application'
+          $upstream = Join-Path $work 'spelling-upstream'
+          $spelling = Join-Path $work 'spelling-code-only'
+          New-Item -ItemType Directory -Path $wheels, $built, $upstream, $spelling | Out-Null
+          python -I -B -X utf8 -m venv --copies $controller
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $controller 'Scripts/python.exe'
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          'spylls==0.1.7 --hash=sha256:0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776' | Set-Content -Encoding ascii (Join-Path $work 'spylls-upstream.lock')
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r (Join-Path $work 'spylls-upstream.lock') --dest $upstream
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 scripts/repack_spellcheck.py (Join-Path $upstream 'spylls-0.1.7-py2.py3-none-any.whl') (Join-Path $spelling 'spylls-0.1.7+carr.1-py2.py3-none-any.whl') 2>&1 | Tee-Object (Join-Path $evidence 'spelling-backend.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $spelling -r packaging/spellcheck.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check wheel --no-build-isolation --no-deps --wheel-dir $built .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $built -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Require exactly one first-party application wheel.' }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES02_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require complete reading and preference regression modules with the existing strict policy
+        timeout-minutes: 18
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $source = Get-Content -LiteralPath (Join-Path $env:RES02_EVIDENCE 'source.json') -Raw | ConvertFrom-Json
+          $suites = @($source.offline_suites)
+          & $env:RES02_APP_PYTHON -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $env:RES02_EVIDENCE 'offline-tests.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content -Encoding ascii (Join-Path $env:RES02_EVIDENCE 'offline-tests.exit')
+          if ($code -ne 0) { exit $code }
+
+      - name: Require the complete shared managed-translation wheel and loopback regressions
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $env:RES02_APP_PYTHON -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback --jobs 1 tests/loopback/test_managed_translation.py 2>&1 | Tee-Object (Join-Path $env:RES02_EVIDENCE 'managed-translation-tests.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content -Encoding ascii (Join-Path $env:RES02_EVIDENCE 'managed-translation-tests.exit')
+          if ($code -ne 0) { exit $code }
+
+      - name: Acquire the fixed language assets through the actual installed product setup
+        timeout-minutes: 7
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $env:RES02_APP_PYTHON -I -B -X utf8 scripts/qualify_windows_language_components.py --phase acquire --source-root $PWD --work (Join-Path $env:RES02_WORK 'components') --report (Join-Path $env:RES02_EVIDENCE 'preparation.json') 2>&1 | Tee-Object (Join-Path $env:RES02_EVIDENCE 'preparation.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content -Encoding ascii (Join-Path $env:RES02_EVIDENCE 'preparation.exit')
+          if ($code -ne 0) { exit $code }
+
+      - name: Require real offline stress, full dictionaries and both native reading dialogs
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $base = & $env:RES02_APP_PYTHON -I -B -X utf8 -c 'import sys; print(sys._base_executable)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $stress = Join-Path $env:RES02_WORK 'components/uk-stress/.venv-host/Scripts/python.exe'
+          $programs = @($env:RES02_APP_PYTHON, $base, $stress) | Sort-Object -Unique
+          if ($programs.Count -ne 3) { throw 'Require the controller, its actual base interpreter and the CPython314 stress interpreter.' }
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All firewall profiles must be enabled.' }
+          $names = @()
+          $rules = @()
+          $probes = @()
+          try {
+            for ($index = 0; $index -lt $programs.Count; $index++) {
+              $program = (Resolve-Path -LiteralPath $programs[$index]).Path
+              $name = "Res02-Language-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filters.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Action -ne 'Block' -or $active[0].Direction -ne 'Outbound' -or $filters[0].Program -ine $program) { throw 'The exact interpreter outbound block is not active.' }
+              $rules += @{name=$name; program=$program; direction='Outbound'; action='Block'; enabled=$true}
+              $negative = @'
+          import json, socket, sys
+          connection = socket.socket()
+          connection.settimeout(2)
+          try:
+              connection.connect(('1.1.1.1',443))
+          except OSError as error:
+              print(json.dumps({'status':'DENIED','python':sys.executable,'error':type(error).__name__}))
+          else:
+              raise SystemExit('FAIL: an outbound connect succeeded under the required block')
+          finally:
+              connection.close()
+          '@
+              $raw = & $program -I -S -B -X utf8 -c $negative
+              $exit = $LASTEXITCODE
+              if ($exit -ne 0) { throw 'An actual interpreter outbound-denial probe failed.' }
+              $probe = $raw | ConvertFrom-Json
+              if ($probe.status -ne 'DENIED' -or $probe.python -ine $program) { throw 'The outbound probe did not belong to the expected interpreter.' }
+              $probes += @{program=$program; exit_code=$exit; status=$probe.status; observed=$probe}
+            }
+            @{schema='res02-program-egress/1';status='ENFORCED';scope='Three exact interpreter rules, not a machine-wide sandbox';rules=$rules;negative_probes=$probes} | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $env:RES02_EVIDENCE 'egress.json')
+            & $env:RES02_APP_PYTHON -I -B -X utf8 scripts/qualify_windows_language_components.py --phase offline --source-root $PWD --work (Join-Path $env:RES02_WORK 'components') --baseline-worker (Join-Path $env:RES02_WORK 'baseline-spell-worker.py') --egress-proof (Join-Path $env:RES02_EVIDENCE 'egress.json') --report (Join-Path $env:RES02_EVIDENCE 'actual.json') 2>&1 | Tee-Object (Join-Path $env:RES02_EVIDENCE 'actual.log')
+            $code = $LASTEXITCODE
+            $code | Set-Content -Encoding ascii (Join-Path $env:RES02_EVIDENCE 'actual.exit')
+            if ($code -ne 0) { throw 'The actual offline language qualification failed.' }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
+          }
+
+      - name: Bind every full-suite and actual native result to this exact source
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib, re
+          root = pathlib.Path(os.environ['RES02_EVIDENCE'])
+          def read(name):
+              return json.loads((root/name).read_text(encoding='utf-8-sig'))
+          source, prepared, actual, egress = map(read, ('source.json','preparation.json','actual.json','egress.json'))
+          for name in ('offline-tests','managed-translation-tests','preparation','actual'):
+              assert int((root/(name+'.exit')).read_text(encoding='ascii').strip()) == 0, name
+          cohorts = {}
+          pattern = re.compile(r'^PASS: (tests/[^:\r\n]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+\r?$', re.M)
+          for label, expected in (('offline-tests',source['offline_suites']),('managed-translation-tests',source['loopback_suites'])):
+              raw = (root/(label+'.log')).read_text(encoding='utf-8-sig')
+              observed = pattern.findall(raw)
+              assert len(observed) == len(expected) and len({name for name,count in observed}) == len(expected)
+              assert {name for name,count in observed} == set(expected)
+              assert all(int(count)>0 for name,count in observed)
+              assert f'Required suites complete: {len(expected)}; passed={len(expected)}; failed=0' in raw
+              cohorts[label] = {name:int(count) for name,count in observed}
+          assert len(source['offline_suites']) == 20 and len(source['loopback_suites']) == 1
+          for name,count in source['new_required_cases'].items():
+              assert cohorts['offline-tests'][name] == count
+          assert source['compile'] == actual['status'] == 'PASS'
+          assert prepared['status'] == 'PREPARED_NOT_QUALIFIED'
+          assert source['source_commit'] == prepared['source_commit'] == actual['source_commit'] == os.environ['GITHUB_SHA']
+          assert prepared['installed_python_files'] == actual['installed_python_files'] > 0
+          assert prepared['modules'] == actual['modules']
+          assert prepared['saved_preferences_sha256'] == actual['saved_preferences_sha256']
+          assert len(prepared['checks']) == 3 and len(actual['checks']) == 12
+          assert all(row['status']=='PASS' for row in prepared['checks']+actual['checks'])
+          for kind in ('uk-stress','uk-dictionary','en-dictionary'):
+              first = next(row['inventory'] for row in prepared['checks'] if row['name']==kind)
+              before = next(row['inventory'] for row in actual['checks'] if row['name']=='complete inventory before '+kind)
+              after = next(row['inventory'] for row in actual['checks'] if row['name']=='complete inventory after '+kind)
+              assert first == before == after
+          controls = actual['native_controls']
+          assert controls['status']=='PASS' and controls['checks']==20 and set(controls['locales'])=={'en','uk'}
+          assert all(row['status']=='PASS' and len(row['checks'])==10 for row in controls['locales'].values())
+          assert all(button['inside_client'] for locale in controls['locales'].values()
+                     for dialog in locale['geometry'].values() for button in dialog['buttons'].values())
+          assert egress == actual['egress'] and egress['status']=='ENFORCED' and len(egress['rules'])==len(egress['negative_probes'])==3
+          assert actual['standard_installed_product']==actual['nvda']==actual['physical_audio']=='NOT_RUN'
+          for name, checksum in source['files'].items():
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==checksum, name
+          observations=('source.json','offline-tests.log','managed-translation-tests.log','preparation.json','actual.json','egress.json','spelling-backend.log')
+          proof={'schema':'res02-language-native-qualification/1','status':'PASS',
+              'source_commit':os.environ['GITHUB_SHA'],'source_tree':source['source_tree'],
+              'application_origin':'installed-wheel','full_module_counts':cohorts,
+              'new_cases':sum(source['new_required_cases'].values()),'actual_native_ui_checks':20,'actual_offline_phases':12,
+              'stress_dictionary':'existing KX-47 ukrainian-word-stress 2.1.0 Dictionary mode on CPython314/marisa',
+              'spelling':'complete source-pinned uk_UA and en_US dictionaries with existing code-only Spylls',
+              'preferences':'passive completed choices retained across processes and native dialog close/reopen',
+              'standard_exe_installed_product':'NOT_RUN','physical_audio':'NOT_RUN','nvda':'NOT_RUN',
+              'linguistic_quality':'BOUNDED_AUTHORED_FIXTURE_ONLY','payload_uploads':'NONE',
+              'observations':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in observations}}
+          (root/'qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $code | & $env:RES02_APP_PYTHON -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve bounded original observations on every outcome
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-windows-language-components-${{ github.sha }}
+          path: ${{ runner.temp }}/res02-windows-language-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: error
+          retention-days: 14
