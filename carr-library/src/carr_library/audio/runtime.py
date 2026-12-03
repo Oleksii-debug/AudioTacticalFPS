@@ -1,6 +1,8 @@
 """Pinned optional Windows FFmpeg runtime identity; no downloads at startup."""
 from __future__ import annotations
 
+from contextlib import ExitStack, contextmanager
+
 import hashlib
 import json
 import os
@@ -203,60 +205,264 @@ def _setup_json(stream, maximum):
     return raw, value
 
 
-def local_setup_ffmpeg() -> Path | None:
-    """Resolve only a completed owner-local setup beside this installed venv.
+_AUDIO_ASSET_KEYS = {'program', 'receipt_sha256', 'receipt_source_commit',
+                     'receipt_manifest_sha256', 'runtime_manifest_sha256'}
+_AUDIO_SNAPSHOT_KEYS = _AUDIO_ASSET_KEYS | {
+    'schema', 'previous_manifest_sha256', 'previous_source_commit', 'previous_successor'}
+_AUDIO_SUCCESSOR_KEYS = _AUDIO_ASSET_KEYS | {
+    'schema', 'kind', 'transaction', 'source_commit', 'manifest_sha256',
+    'native_binding_sha256', 'phase', 'preparation'}
 
-    The receipt lives outside the sealed bundle and is never imported from a
-    project, backup or working directory. Every lookup retains its metadata
-    readers while checking the entire pinned runtime; no registration is cached.
+
+def _audio_digest(value, length=64):
+    return type(value) is str and len(value) == length and all(c in '0123456789abcdef' for c in value)
+
+
+def _audio_path_identity(value):
+    if type(value) is not str:
+        return None
+    path = Path(value)
+    if not path.is_absolute() or '..' in path.parts:
+        return None
+    return os.path.normcase(str(path.absolute()))
+
+
+@contextmanager
+def _local_setup_audio_assets(bundle):
+    """Hold the immutable original receipt and pinned runtime metadata.
+
+    The program may be temporarily renamed by its existing owner transaction.
+    This validates only the retained external assets, not launch admission.
     """
-    environment = Path(sys.prefix)
-    if not environment.is_absolute() or environment.name.casefold() != ".venv":
-        return None
-    bundle = environment.parent
-    manifest_path = bundle / "bundle-manifest.json"
-    receipt_path = bundle.parent / "local-install-receipt.json"
-    if not os.path.lexists(manifest_path) or not os.path.lexists(receipt_path):
-        return None
     from .jobs import verified_reader
 
-    bundle = trusted_directory(bundle)
+    bundle = Path(bundle).absolute()
+    receipt_path = bundle.parent / 'local-install-receipt.json'
+    if not os.path.lexists(receipt_path):
+        yield None
+        return
+    trusted_directory(bundle.parent)
     regular_file(receipt_path)
     with verified_reader(receipt_path) as receipt_stream:
-        _, receipt = _setup_json(receipt_stream, 64 * 1024)
-        # Another installation can share the same parent directory. Its record
-        # never authorizes or changes the runtime of this installation.
-        if receipt.get("bundle") != str(bundle):
-            return None
-        audio_fields = {"audio_runtime", "ffmpeg", "audio_archive_sha256", "audio_source_commit"}
-        if receipt.get("audio") == "NOT_REQUESTED":
+        receipt_raw, receipt = _setup_json(receipt_stream, 64 * 1024)
+        if _audio_path_identity(receipt.get('bundle')) != _audio_path_identity(str(bundle)):
+            yield None
+            return
+        audio_fields = {'audio_runtime', 'ffmpeg', 'audio_archive_sha256', 'audio_source_commit'}
+        if receipt.get('audio') == 'NOT_REQUESTED':
             if audio_fields.intersection(receipt):
-                raise ValueError("Local audio setup receipt contradicts its absent audio selection.")
-            return None
-        if (type(receipt.get("schema")) is not int or receipt["schema"] != 1
-                or receipt.get("status") != "PASS" or receipt.get("installation") != "PASS"
-                or receipt.get("audio") != "PASS"):
-            raise ValueError("The selected local audio setup did not complete successfully.")
-        source_commit = receipt.get("source_commit")
-        if (type(source_commit) is not str or len(source_commit) != 40
-                or any(char not in "0123456789abcdef" for char in source_commit)):
-            raise ValueError("Local audio setup receipt has an invalid source identity.")
-        target = bundle.parent / "audio" / "runtime"
-        binary = target / "ffmpeg.exe"
-        if (receipt.get("installed_python") != str(environment / "Scripts" / "python.exe")
-                or receipt.get("audio_runtime") != str(target) or receipt.get("ffmpeg") != str(binary)
-                or receipt.get("audio_archive_sha256") != FFMPEG_ARCHIVE_SHA256
-                or receipt.get("audio_source_commit") != FFMPEG_SOURCE_COMMIT):
-            raise ValueError("Local audio setup receipt does not select the exact reviewed runtime.")
-        regular_file(environment / ".installation-complete")
-        regular_file(manifest_path)
-        with verified_reader(manifest_path) as manifest_stream:
-            raw, manifest = _setup_json(manifest_stream, 8 * 1024 * 1024)
-            if (receipt.get("installed_manifest_sha256") != hashlib.sha256(raw).hexdigest()
-                    or manifest.get("source_commit") != source_commit):
-                raise ValueError("Local audio setup receipt belongs to a different installed bundle.")
+                raise ValueError('Local audio setup receipt contradicts its absent audio selection.')
+            yield None
+            return
+        if (type(receipt.get('schema')) is not int or receipt['schema'] != 1
+                or receipt.get('status') != 'PASS' or receipt.get('installation') != 'PASS'
+                or receipt.get('audio') != 'PASS'):
+            raise ValueError('The selected local audio setup did not complete successfully.')
+        if (not _audio_digest(receipt.get('source_commit'), 40)
+                or not _audio_digest(receipt.get('installed_manifest_sha256'))):
+            raise ValueError('Local audio setup receipt has an invalid source identity.')
+        target = bundle.parent / 'audio' / 'runtime'
+        binary = target / 'ffmpeg.exe'
+        if (_audio_path_identity(receipt.get('installed_python')) != _audio_path_identity(str(bundle / '.venv/Scripts/python.exe'))
+                or _audio_path_identity(receipt.get('audio_runtime')) != _audio_path_identity(str(target))
+                or _audio_path_identity(receipt.get('ffmpeg')) != _audio_path_identity(str(binary))
+                or receipt.get('audio_archive_sha256') != FFMPEG_ARCHIVE_SHA256
+                or receipt.get('audio_source_commit') != FFMPEG_SOURCE_COMMIT):
+            raise ValueError('Local audio setup receipt does not select the exact reviewed runtime.')
+        trusted_directory(target)
+        runtime_manifest = target / 'ffmpeg-runtime.json'
+        regular_file(runtime_manifest)
+        with verified_reader(runtime_manifest) as runtime_stream:
+            runtime_raw, _ = _setup_json(runtime_stream, 1024 * 1024)
             verify_runtime(target)
-            return binary
+            yield dict(program=_audio_path_identity(str(bundle)), receipt_sha256=hashlib.sha256(receipt_raw).hexdigest(),
+                       receipt_source_commit=receipt['source_commit'],
+                       receipt_manifest_sha256=receipt['installed_manifest_sha256'],
+                       runtime_manifest_sha256=hashlib.sha256(runtime_raw).hexdigest())
+
+
+def _audio_snapshot(value, bundle):
+    if (type(value) is not dict or set(value) != _AUDIO_SNAPSHOT_KEYS
+            or type(value.get('schema')) is not int or value['schema'] != 1
+            or value.get('program') != _audio_path_identity(str(Path(bundle).absolute()))
+            or any(not _audio_digest(value.get(key)) for key in (
+                'receipt_sha256', 'receipt_manifest_sha256', 'runtime_manifest_sha256',
+                'previous_manifest_sha256'))
+            or any(not _audio_digest(value.get(key), 40) for key in (
+                'receipt_source_commit', 'previous_source_commit'))):
+        raise ValueError('Invalid captured local audio admission.')
+    previous = value['previous_successor']
+    if previous is not None and (
+            type(previous) is not dict or set(previous) != {'transaction', 'sha256'}
+            or not _audio_digest(previous.get('transaction'), 32)
+            or not _audio_digest(previous.get('sha256'))):
+        raise ValueError('Invalid previous local audio successor.')
+    if previous is None and (
+            value['previous_manifest_sha256'] != value['receipt_manifest_sha256']
+            or value['previous_source_commit'] != value['receipt_source_commit']):
+        raise ValueError('The original local audio receipt does not bind the previous installation.')
+    return value
+
+
+def _audio_successor_value(value, bundle, reference, assets, manifest_sha256, source_commit):
+    from .. import native_runtime
+    from ..security._files import json_bytes
+
+    if (type(value) is not dict or set(value) != _AUDIO_SUCCESSOR_KEYS
+            or type(value.get('schema')) is not int or value['schema'] != 1
+            or value.get('kind') != 'owner-local-audio-successor'
+            or value.get('transaction') != reference['transaction']
+            or value.get('phase') not in ('complete', 'rolled-back')
+            or value.get('source_commit') != source_commit
+            or value.get('manifest_sha256') != manifest_sha256
+            or not _audio_digest(value.get('source_commit'), 40)
+            or not _audio_digest(value.get('manifest_sha256'))
+            or not _audio_digest(value.get('native_binding_sha256'))
+            or any(value.get(key) != assets[key] for key in _AUDIO_ASSET_KEYS)):
+        raise ValueError('The local audio successor does not bind this exact installation and receipt.')
+    preparation = value['preparation']
+    keys = {'schema', 'kind', 'source_commit', 'core_manifest_sha256',
+            'derived_manifest_sha256', 'native_manifest_sha256', 'native_additions', 'local_audio'}
+    if (type(preparation) is not dict or set(preparation) != keys
+            or type(preparation.get('schema')) is not int or preparation['schema'] != 2
+            or preparation.get('kind') != 'owner-local-native-extension'
+            or type(preparation.get('native_additions')) is not int
+            or preparation['native_additions'] != len(native_runtime.FILES) + 1
+            or not _audio_digest(preparation.get('source_commit'), 40)
+            or any(not _audio_digest(preparation.get(key)) for key in (
+                'core_manifest_sha256', 'derived_manifest_sha256', 'native_manifest_sha256'))
+            or hashlib.sha256(json_bytes(preparation)).hexdigest() != value['native_binding_sha256']):
+        raise ValueError('The local audio successor has an invalid native preparation proof.')
+    local_audio = preparation['local_audio']
+    if (type(local_audio) is not dict or set(local_audio) != {'snapshot', 'setup_lock_sha256'}
+            or not _audio_digest(local_audio.get('setup_lock_sha256'))):
+        raise ValueError('The local audio successor has an invalid captured audio proof.')
+    snapshot = _audio_snapshot(local_audio['snapshot'], bundle)
+    if any(snapshot[key] != assets[key] for key in _AUDIO_ASSET_KEYS):
+        raise ValueError('The local audio successor changed its original receipt or runtime binding.')
+    if value['phase'] == 'complete':
+        expected_source = preparation['source_commit']
+        expected_manifest = preparation['derived_manifest_sha256']
+    else:
+        expected_source = snapshot['previous_source_commit']
+        expected_manifest = snapshot['previous_manifest_sha256']
+    if source_commit != expected_source or manifest_sha256 != expected_manifest:
+        raise ValueError('The local audio successor does not match its verified terminal program.')
+    return value
+
+
+@contextmanager
+def _audio_successor_reader(bundle, reference, assets, manifest_sha256, source_commit):
+    from ..installation_lease import owner_local_audio_path
+    from .jobs import verified_reader
+
+    if (type(reference) is not dict or set(reference) != {'transaction', 'sha256'}
+            or not _audio_digest(reference.get('transaction'), 32)
+            or not _audio_digest(reference.get('sha256'))):
+        raise ValueError('Invalid local audio successor reference.')
+    path = owner_local_audio_path(bundle, reference['transaction'])
+    regular_file(path)
+    with verified_reader(path) as stream:
+        raw, value = _setup_json(stream, 8192)
+        if hashlib.sha256(raw).hexdigest() != reference['sha256']:
+            raise ValueError('The local audio successor changed after publication.')
+        yield _audio_successor_value(value, bundle, reference, assets, manifest_sha256, source_commit)
+
+
+def local_setup_audio_snapshot(bundle):
+    """Capture current, ready local audio admission without changing any file.
+
+    An ordinary discovery and an external owner update use this same admission.
+    The returned value is only context: a transaction still authenticates its
+    signed candidate and publishes a separate successor before admitting B.
+    """
+    from ..installation_lease import OWNER_STATE, owner_local_control, owner_local_state
+    from .jobs import verified_reader
+
+    bundle = trusted_directory(Path(bundle))
+    with ExitStack() as held:
+        assets = held.enter_context(_local_setup_audio_assets(bundle))
+        if assets is None:
+            return None
+        regular_file(bundle / '.venv/.installation-complete')
+        manifest_path = bundle / 'bundle-manifest.json'
+        regular_file(manifest_path)
+        raw, manifest = _setup_json(held.enter_context(verified_reader(manifest_path)), 8 * 1024 * 1024)
+        current_digest = hashlib.sha256(raw).hexdigest()
+        current_source = manifest.get('source_commit')
+        if not _audio_digest(current_source, 40):
+            raise ValueError('The installed audio source identity is invalid.')
+        state = owner_local_state(bundle)
+        if state is not None:
+            state_path = owner_local_control(bundle) / OWNER_STATE
+            _, observed = _setup_json(held.enter_context(verified_reader(state_path)), 8192)
+            if observed != state:
+                raise ValueError('Owner-local maintenance state changed during audio admission.')
+            if state['state'] != 'ready':
+                raise ValueError('The owner-local installation has pending maintenance.')
+        previous = None
+        if state is not None and state.get('audio_successor_sha256') is not None:
+            previous = dict(transaction=state['transaction'], sha256=state['audio_successor_sha256'])
+            held.enter_context(_audio_successor_reader(bundle, previous, assets,
+                                                       current_digest, current_source))
+        elif (assets['receipt_manifest_sha256'] != current_digest
+                or assets['receipt_source_commit'] != current_source):
+            raise ValueError('Local audio setup receipt belongs to a different installed bundle.')
+        return dict(assets, schema=1, previous_manifest_sha256=current_digest,
+                    previous_source_commit=current_source, previous_successor=previous)
+
+
+def verify_local_setup_audio_snapshot(bundle, snapshot):
+    """Reverify only captured external assets while the owner holds maintenance.
+
+    This does not admit a user launch, provision an update authority, or rewrite
+    the original receipt. Its prior successor is immutable and hash-bound.
+    """
+    bundle = Path(bundle).absolute()
+    if snapshot is not None:
+        _audio_snapshot(snapshot, bundle)
+    with _local_setup_audio_assets(bundle) as assets:
+        if snapshot is None:
+            if assets is not None:
+                raise ValueError('Local audio selection changed after update preparation.')
+            return
+        if assets is None or any(snapshot[key] != assets[key] for key in _AUDIO_ASSET_KEYS):
+            raise ValueError('The captured original audio receipt or runtime changed.')
+        previous = snapshot['previous_successor']
+        if previous is not None:
+            with _audio_successor_reader(bundle, previous, assets,
+                                         snapshot['previous_manifest_sha256'],
+                                         snapshot['previous_source_commit']):
+                pass
+
+
+def owner_audio_successor(snapshot, *, program, transaction, source_commit,
+                          manifest_sha256, native_binding_sha256, phase, preparation):
+    """Build the bounded successor for an already verified terminal program."""
+    _audio_snapshot(snapshot, program)
+    if (not _audio_digest(transaction, 32) or not _audio_digest(source_commit, 40)
+            or not _audio_digest(manifest_sha256) or not _audio_digest(native_binding_sha256)
+            or phase not in ('complete', 'rolled-back')):
+        raise ValueError('Invalid terminal audio successor identity.')
+    assets = {key: snapshot[key] for key in _AUDIO_ASSET_KEYS}
+    value = dict(assets, schema=1, kind='owner-local-audio-successor', transaction=transaction,
+                 source_commit=source_commit, manifest_sha256=manifest_sha256,
+                 native_binding_sha256=native_binding_sha256, phase=phase, preparation=preparation)
+    return _audio_successor_value(value, program, {'transaction': transaction}, assets,
+                                  manifest_sha256, source_commit)
+
+
+def local_setup_ffmpeg() -> Path | None:
+    """Resolve exact current owner-local audio, retaining original setup proof."""
+    environment = Path(sys.prefix)
+    if not environment.is_absolute() or environment.name.casefold() != '.venv':
+        return None
+    bundle = environment.parent
+    if (not os.path.lexists(bundle / 'bundle-manifest.json')
+            or not os.path.lexists(bundle.parent / 'local-install-receipt.json')):
+        return None
+    return (bundle.parent / 'audio/runtime/ffmpeg.exe'
+            if local_setup_audio_snapshot(bundle) is not None else None)
 
 
 def bundled_ffmpeg() -> Path | None:
