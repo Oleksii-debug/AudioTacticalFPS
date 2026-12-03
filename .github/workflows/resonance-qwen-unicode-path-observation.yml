@@ -1,0 +1,161 @@
+name: Resonance original Qwen Unicode path observation
+on:
+  push:
+    branches: ['resonance/qwen-original-unicode-paths-b392-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-qwen-unicode-path-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  fixed-native-paths:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    env:
+      PRODUCT_SHA: b392396d5be6f8630dcdc48e9d64e647a2555349
+      PRODUCT_TREE: b3ba405d82ee4923831ad6d5961c03159392b4b2
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Preserve exact reviewed source bytes
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind exact source and prepare only the original native files and inert split fixtures
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'product'
+          $observer = Join-Path $env:GITHUB_WORKSPACE 'observer'
+          if ((git -C $product rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or (git -C $product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE) { throw 'Fixed source identity differs.' }
+          if ((git -C $observer rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or (git -C $observer status --porcelain --untracked-files=no)) { throw 'Observer checkout differs.' }
+          $work = Join-Path $env:RUNNER_TEMP ('resonance-qwen-unicode-' + $env:GITHUB_RUN_ID)
+          if (Test-Path -LiteralPath $work) { throw 'Observation output must be new.' }
+          $helper = Join-Path $observer '.github/scripts/qwen_unicode_path_observation.py'
+          python -I -B -X utf8 -c "import hashlib,pathlib,sys; p=pathlib.Path(sys.argv[1]); r=p.read_bytes(); assert hashlib.sha1(b'blob '+str(len(r)).encode()+b'\0'+r).hexdigest()=='eab6be772c00500aa1d8b52dc979f4643ed5da72'; compile(r,str(p),'exec')" $helper
+          if ($LASTEXITCODE -ne 0) { throw 'Observer source does not compile.' }
+          "QWEN_UNICODE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "QWEN_UNICODE_HELPER=$helper" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $tools = Join-Path $env:RUNNER_TEMP ('resonance-qwen-unicode-tools-' + $env:GITHUB_RUN_ID)
+          $bootstrapTool = @'
+          import hashlib,pathlib,subprocess,sys,urllib.request
+          root=pathlib.Path(sys.argv[1])
+          root.mkdir()
+          path=root/'zstandard-0.25.0-cp311-cp311-win_amd64.whl'
+          url='https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl'
+          with urllib.request.urlopen(url,timeout=30) as incoming:
+              raw=incoming.read(506184)
+          assert len(raw)==506183 and hashlib.sha256(raw).hexdigest()=='daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2'
+          with path.open('xb') as output:
+              output.write(raw)
+          subprocess.check_call([sys.executable,'-I','-B','-m','pip','--isolated','install','--no-index','--no-deps',str(path)])
+          '@
+          $bootstrapTool | python -I -B -X utf8 - $tools
+          if ($LASTEXITCODE -ne 0) { throw 'The exact existing zstandard extraction dependency was not installed.' }
+          python -I -B -X utf8 $helper prepare --work $work --product (Join-Path $product 'carr-library')
+          if ($LASTEXITCODE -ne 0) { throw 'Original native runtime or inert split fixture preparation failed.' }
+      - name: Observe original absolute and contained relative model paths offline with inert split input
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:QWEN_UNICODE_WORK
+          $prepared = Get-Content -LiteralPath (Join-Path $work 'preparation.json') -Raw | ConvertFrom-Json
+          $programs = @($prepared.executables)
+          if ($programs.Count -ne 2 -or @($programs | Select-Object -Unique).Count -ne 2) { throw 'Exactly two original native executable copies are required.' }
+          $prefix = 'Resonance-Qwen-Unicode-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $rules = @()
+          $originalProfiles = @(Get-NetFirewallProfile -PolicyStore PersistentStore | Select-Object Name, Enabled)
+          $before = $null
+          $after = $null
+          $primary = $null
+          $cleanup = @()
+          function Read-ObservedPolicy {
+            if ((Get-Service -Name MpsSvc).Status.ToString() -cne 'Running') { throw 'The actual firewall service is not running.' }
+            $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Sort-Object Name | Select-Object Name, Enabled)
+            if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Enabled.ToString() -cne 'True' }).Count -ne 0 -or @(Compare-Object @('Domain','Private','Public') @($profiles.Name)).Count -ne 0) { throw 'All actual effective firewall profiles must be enabled.' }
+            $observed = @()
+            for ($i = 0; $i -lt $rules.Count; $i++) {
+              $row = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules[$i] -ErrorAction Stop)
+              if ($row.Count -ne 1) { throw 'The exact owned effective firewall rule is ambiguous.' }
+              $rule = $row[0]
+              $application = @($rule | Get-NetFirewallApplicationFilter)
+              $port = @($rule | Get-NetFirewallPortFilter)
+              $address = @($rule | Get-NetFirewallAddressFilter)
+              if ($rule.Enabled.ToString() -cne 'True' -or $rule.Direction.ToString() -cne 'Outbound' -or $rule.Action.ToString() -cne 'Block' -or $rule.Profile.ToString() -cne 'Any' -or $application.Count -ne 1 -or $application[0].Program -cne $programs[$i] -or $port.Count -ne 1 -or $port[0].Protocol.ToString() -cne 'Any' -or $address.Count -ne 1 -or @($address[0].LocalAddress).Count -ne 1 -or @($address[0].RemoteAddress).Count -ne 1 -or $address[0].LocalAddress.ToString() -cne 'Any' -or $address[0].RemoteAddress.ToString() -cne 'Any') { throw 'The complete effective native executable policy differs.' }
+              $observed += [ordered]@{name=$rule.Name;program=$application[0].Program;direction='Outbound';action='Block';protocol='Any';profile='Any';local='Any';remote='Any';enabled=$true}
+            }
+            return [ordered]@{service='Running';profiles=$profiles;rules=$observed}
+          }
+          try {
+            Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+            for ($i = 0; $i -lt $programs.Count; $i++) {
+              $program = [IO.Path]::GetFullPath($programs[$i])
+              if (-not $program.StartsWith([IO.Path]::GetFullPath($work) + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'Only these newly prepared native executables may be observed.' }
+              $name = $prefix + '-' + $i
+              if (Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue) { throw 'A rule with this identity already exists.' }
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Enabled True -Profile Any -Protocol Any -Program $program | Out-Null
+              $rules += $name
+            }
+            $before = Read-ObservedPolicy
+            $product = Join-Path $env:GITHUB_WORKSPACE 'product/carr-library'
+            python -I -B -X utf8 $env:QWEN_UNICODE_HELPER run --work $work --product $product
+            if ($LASTEXITCODE -ne 0) { throw 'The bounded original/relative split-path observation failed.' }
+            $after = Read-ObservedPolicy
+            if (($before | ConvertTo-Json -Depth 10 -Compress) -cne ($after | ConvertTo-Json -Depth 10 -Compress)) { throw 'Effective offline policy changed during native observation.' }
+          } catch { $primary = $_ }
+          finally {
+            foreach ($name in $rules) {
+              try { Remove-NetFirewallRule -Name $name -ErrorAction Stop } catch { $cleanup += $_.Exception.Message }
+              if (Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue) { $cleanup += 'Owned rule remains: ' + $name }
+            }
+            foreach ($profile in $originalProfiles) {
+              try { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction Stop } catch { $cleanup += $_.Exception.Message }
+            }
+            $restored = @(Get-NetFirewallProfile -PolicyStore PersistentStore | Sort-Object Name | Select-Object Name,Enabled)
+            if (($restored | ConvertTo-Json -Compress) -cne (@($originalProfiles | Sort-Object Name) | ConvertTo-Json -Compress)) { $cleanup += 'Original firewall profiles were not restored.' }
+            $status = if ($null -eq $primary -and $cleanup.Count -eq 0 -and $null -ne $before -and $null -ne $after) { 'PASS' } else { 'FAIL' }
+            $receipt = [ordered]@{schema='resonance-qwen-unicode-offline-observation/1';status=$status;before=$before;after=$after;cleanup=$cleanup;error=$(if ($primary) { $primary.Exception.Message } else { $null });neural_weights='NOT_ACQUIRED';neural_inference='NOT_RUN'}
+            $raw = $receipt | ConvertTo-Json -Depth 14
+            [IO.File]::WriteAllText((Join-Path $work 'firewall.json'),$raw,[Text.UTF8Encoding]::new($false))
+            Write-Output $raw
+          }
+          if ($primary) { throw $primary }
+          if ($cleanup.Count -ne 0) { throw 'Owned firewall cleanup failed.' }
+      - name: Retain bounded complete original inventories and native path observations in the job log
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:QWEN_UNICODE_WORK -or -not (Test-Path -LiteralPath $env:QWEN_UNICODE_WORK)) { exit 0 }
+          $reader = @'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          for name in ('preparation.json','native-observation.json','firewall.json'):
+              path=root/name
+              if not path.is_file():
+                  print(json.dumps({'missing':name,'status':'NOT_OBSERVED'},sort_keys=True))
+                  continue
+              raw=path.read_bytes()
+              assert len(raw)<=1024**2
+              json.loads(raw)
+              print(json.dumps({'member':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'text':raw.decode('utf-8'),'neural_inference':'NOT_RUN'},ensure_ascii=True,sort_keys=True),flush=True)
+          '@
+          $reader | python -I -B -X utf8 - $env:QWEN_UNICODE_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Complete bounded evidence retention failed.' }
