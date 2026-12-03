@@ -1,7 +1,7 @@
 name: RES-05 native Windows FluidSynth library qualification
 on:
   push:
-    branches: ['resonance/res05-native-windows-extraction-db6a015']
+    branches: ['resonance/res05-native-windows-extraction-db6a015', 'resonance/res05-native-direction-a9e6b77']
   workflow_dispatch:
 permissions:
   contents: read
@@ -131,7 +131,9 @@ jobs:
             "$($module)::test_real_production_scene_and_asset_cache_identity[library]",
             "$($module)::test_real_three_minute_disk_backed_instrumental",
             "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-mp3-48000]",
-            "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-wav-44100]"
+            "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-wav-44100]",
+            "$($module)::test_real_music_direction_matrix",
+            "$($module)::test_real_music_direction_seed_and_instrument_scope"
           )
           try {
             foreach ($program in $programs) {

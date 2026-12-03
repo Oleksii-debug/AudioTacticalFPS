@@ -339,3 +339,103 @@ def test_real_mixed_scene_with_retained_clips_and_master(tmp_path, native_assets
         backend=backend, format=format, rate=rate, frames=frames, elapsed=elapsed,
         cues=cue_reports, measured=measured, master_target=decision,
         encoded=first.get('encoded_measurements'))))
+
+
+# All twelve keys in both modes. Keep these wire expectations independent of
+# the implementation's key-signature and program lookup tables.
+_DIRECTION_KEYS = [
+    ('C', 0, -3), ('C#', 7, 4), ('D', 2, -1), ('Eb', -3, -6),
+    ('E', 4, 1), ('F', -1, -4), ('F#', 6, 3), ('G', 1, -2),
+    ('Ab', -4, -7), ('A', 3, 0), ('Bb', -2, -5), ('B', 5, 2),
+]
+_DIRECTION_PROGRAMS = [
+    ('piano', 0, 0), ('strings', 48, 48), ('organ', 19, 16),
+    ('brass', 61, 60), ('woodwind', 73, 71), ('mallet', 11, 8),
+    ('synth', 80, 89),
+]
+
+
+@pytest.mark.parametrize('index,key,mode,signature', [
+    (2 * i + j, key, mode, (major, minor)[j])
+    for i, (key, major, minor) in enumerate(_DIRECTION_KEYS)
+    for j, mode in enumerate(('major', 'minor'))
+])
+def test_real_music_direction_matrix(tmp_path, native_assets, index, key, mode, signature):
+    """Render the same original score through the tone and real SoundFont paths."""
+    import struct
+    from carr_library.audio.models import MusicDirection
+
+    rate = (8000, 16000, 22050, 24000, 44100, 48000, 96000)[index % 7]
+    tempo = (30, 90, 120, 137.3, 173.4567, 239.99, 240)[index % 7]
+    instrument, program_a, program_b = _DIRECTION_PROGRAMS[index % 7]
+    meter = ('3/4', '4/4', '6/8')[index % 3]
+    direction = MusicDirection(
+        genre=('ambient', 'cinematic', 'classical', 'electronic')[index % 4],
+        instrumentation=instrument, key=key, mode=mode, meter=meter,
+        intensity=.5 + .1 * (index % 5))
+    manifest = profile(tmp_path / 'model', native_assets, 'library')
+    settings = dict(duration=2.125, sample_rate=rate, tempo=tempo, mood='bright',
+                    seed=17 + index, gain=.18, ffmpeg=native_assets[-1],
+                    direction=direction)
+    records = []
+    for engine in ('procedural', 'fluidsynth'):
+        started = time.perf_counter()
+        result = music.render_music(
+            tmp_path / (engine + '-музика.wav'), engine=engine,
+            manifest=manifest if engine == 'fluidsynth' else None, **settings)
+        elapsed = time.perf_counter() - started
+        info, samples = pcm(result['path'])
+        assert (info.frames, info.rate, info.channels) == (round(2.125 * rate), rate, 1)
+        assert 0 < max(map(abs, samples)) < 32768
+        midi = result['midi'].read_bytes()
+        assert midi[:14] == b'MThd' + struct.pack('>IHHH', 6, 0, 1, 480)
+        assert midi[14:18] == b'MTrk' and int.from_bytes(midi[18:22], 'big') == len(midi) - 22
+        expected = (b'\x00\xff\x51\x03' + round(60_000_000 / tempo).to_bytes(3, 'big')
+                    + b'\x00\xff\x58\x04' + bytes((int(meter[0]), 2 if meter[-1] == '4' else 3, 24, 8))
+                    + b'\x00\xff\x59\x02' + bytes((signature & 255, int(mode == 'minor')))
+                    + bytes((0, 0xc0, program_a, 0, 0xc1, program_b)))
+        assert midi[22:22 + len(expected)] == expected
+        receipt = json.loads(result['manifest'].read_text(encoding='utf-8'))
+        assert receipt['direction']['key'] == key and receipt['direction']['mode'] == mode
+        assert receipt['direction']['instrumentation'] == instrument
+        assert receipt['direction']['meter'] == meter
+        assert receipt['listening_acceptance'] == 'NOT_RUN'
+        measured = measure_peak(result['path'])
+        measured.update(measure_loudness(result['path'], ffmpeg=Path(native_assets[-1])))
+        assert not measured['clipped']
+        print(json.dumps(dict(case=index, key=key, mode=mode, instrument=instrument,
+              engine=engine, tempo=tempo, meter=meter, frames=info.frames,
+              render_seconds=elapsed, measurements=measured,
+              midi_sha256=hashlib.sha256(midi).hexdigest(),
+              pcm_sha256=hashlib.sha256(samples.tobytes()).hexdigest())))
+        records.append(midi)
+    assert records[0] == records[1]
+
+
+def test_real_music_direction_seed_and_instrument_scope(tmp_path, native_assets):
+    """A program changes real SoundFont timbre, not the procedural tone preview."""
+    from carr_library.audio.models import MusicDirection
+
+    manifest = profile(tmp_path / 'model', native_assets, 'library')
+    common = dict(duration=2.125, sample_rate=24000, tempo=137.3,
+                  mood='bright', gain=.18, ffmpeg=native_assets[-1])
+    direction = dict(genre='electronic', key='A', mode='minor', meter='6/8', intensity=.8)
+    for engine in ('procedural', 'fluidsynth'):
+        values = {}
+        for label, instrument, seed in (
+                ('base', 'piano', 17), ('repeat', 'piano', 17),
+                ('instrument', 'strings', 17), ('seed', 'piano', 2147483647)):
+            result = music.render_music(
+                tmp_path / f'{engine}-{label}.wav', engine=engine,
+                manifest=manifest if engine == 'fluidsynth' else None,
+                direction=MusicDirection(instrumentation=instrument, **direction),
+                seed=seed, **common)
+            info, samples = pcm(result['path'])
+            assert (info.frames, info.rate) == (51000, 24000)
+            assert 0 < max(map(abs, samples)) < 32768
+            values[label] = (result['midi'].read_bytes(), samples.tobytes())
+        assert values['base'] == values['repeat']
+        assert values['base'][0] != values['instrument'][0]
+        assert values['base'][0] != values['seed'][0]
+        assert values['base'][1] != values['seed'][1]
+        assert (values['base'][1] == values['instrument'][1]) == (engine == 'procedural')
