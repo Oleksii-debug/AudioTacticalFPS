@@ -6,6 +6,12 @@ set "HF_HUB_OFFLINE=1"
 set "TRANSFORMERS_OFFLINE=1"
 set "DO_NOT_TRACK=1"
 cd /d "%~dp0"
+if not exist "%~dp0native-runtime\native-manifest.json" (
+  if exist "%~dp0tools\native-setup\setup_local_native.py" (
+    call "%~dp0SetupLocalNative.cmd" %*
+    exit /b
+  )
+)
 if exist "%~dp0runtime\python.exe" (
   "%~dp0runtime\python.exe" -I -B -X utf8 "%~dp0install_windows.py"
 ) else (
