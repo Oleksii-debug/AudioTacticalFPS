@@ -1,0 +1,203 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "application_commit": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+  "application_tree": "64175542e89a12a4077466d1680ee9d89379514a",
+  "bundle_after_equal": true,
+  "bundle_manifest_sha256": "d6e2848697f1f2f0e957d6db99f7ddf250e18f4108a89ca99d1ab77ce553731d",
+  "capacity_before_prepare": {
+    "actual_free_bytes": 148079960064,
+    "available_physical_bytes": 14409699328,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "capacity_before_runtime": {
+    "available_physical_bytes": 14688051200,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "commands": [
+    {
+      "argv": [
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\bundle\\runtime\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\bundle\\install_windows.py"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47201363422-1",
+      "elapsed_seconds": 24.015,
+      "family_quiescent": true,
+      "label": "actual-offline-install",
+      "owned_launcher_pid": 5472,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "actual-offline-install.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 20855,
+        "file": "actual-offline-install.stdout.txt",
+        "sha256": "8ead2cdc966733a3894df8fed786c21818b0a75496a04a5df168ced911d66a2c"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\bundle\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res09_installed_hymt3_service.py",
+        "prepare",
+        "--bundle",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\bundle",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+        "--source-tree",
+        "64175542e89a12a4077466d1680ee9d89379514a",
+        "--bundle-manifest-sha256",
+        "d6e2848697f1f2f0e957d6db99f7ddf250e18f4108a89ca99d1ab77ce553731d",
+        "--probe-sha256",
+        "973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2",
+        "--evidence",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\evidence\\prepare",
+        "--assets",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\assets",
+        "--output",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\prepared",
+        "--accept-licenses"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47201363422-1",
+      "elapsed_seconds": 156.828,
+      "family_quiescent": true,
+      "label": "actual-shipped-prepare",
+      "owned_launcher_pid": 3320,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "actual-shipped-prepare.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 139,
+        "file": "actual-shipped-prepare.stdout.txt",
+        "sha256": "ad3328a737757a5da28ce7c9606bcb1fae735e565c1cc7599c2830580bafef30"
+      },
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\bundle\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res09_installed_hymt3_service.py",
+        "qualify",
+        "--bundle",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\bundle",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+        "--source-tree",
+        "64175542e89a12a4077466d1680ee9d89379514a",
+        "--bundle-manifest-sha256",
+        "d6e2848697f1f2f0e957d6db99f7ddf250e18f4108a89ca99d1ab77ce553731d",
+        "--probe-sha256",
+        "973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2",
+        "--evidence",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\evidence\\qualify",
+        "--manifest",
+        "D:\\a\\_temp\\hymt3-installed-47201363422-1\\prepared\\local-translator-runtime.json",
+        "--allow-loopback"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47201363422-1",
+      "elapsed_seconds": 712.016,
+      "error": "ValueError: Command failed: actual-installed-service",
+      "family_quiescent": true,
+      "label": "actual-installed-service",
+      "owned_launcher_pid": 5280,
+      "returncode": 1,
+      "status": "FAIL",
+      "stderr": {
+        "bytes": 2816,
+        "file": "actual-installed-service.stderr.txt",
+        "sha256": "89b2035313533f3f2cc3b2c67e1d11bdd5bbc0fe7b3a3c7ba2ac429a96985d79"
+      },
+      "stdout": {
+        "bytes": 240,
+        "file": "actual-installed-service.stdout.txt",
+        "sha256": "11a21cfb5fe52157637d3f539fc2bf968e1c420b45a0a24a62b04eafa40ef2e8"
+      },
+      "timeout_seconds": 6600
+    }
+  ],
+  "error": {
+    "class": "ValueError",
+    "message": "Command failed: actual-installed-service"
+  },
+  "model_corpus96_repeated": false,
+  "new_linguistic_quality_review": "NOT_RUN",
+  "original_inputs_after_equal": true,
+  "originals_after": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    }
+  },
+  "originals_before": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    }
+  },
+  "private_zip_receiving": "NOT_RUN",
+  "schema": "resonance.public-installed-hymt3-qualification/1",
+  "scope": "independent_source_built_installed_application",
+  "source_after_equal": true,
+  "status": "FAIL",
+  "wrapper_sha256": "973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2"
+}

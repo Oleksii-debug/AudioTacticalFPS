@@ -1,0 +1,48 @@
+{
+  "native_owners": [
+    {
+      "capacity": {
+        "available_memory_bytes": 14676074496,
+        "minimum_memory_bytes": 10737418240
+      },
+      "closed": true,
+      "failure": null,
+      "family_quiescent": true,
+      "limits": {
+        "active_process_limit": 1,
+        "cpu_affinity": 3,
+        "job_memory_bytes": 12884901888
+      },
+      "pid": 4740,
+      "poll": 1
+    }
+  ],
+  "partial_result": {
+    "native_after_stop": {
+      "pid": 4740,
+      "returncode_after_owned_stop": 1,
+      "stopped": true
+    }
+  },
+  "primary": {
+    "class": "ProviderError",
+    "message": "Provider operation did not complete. Review its uncertain charge status before retrying.",
+    "message_sha256": "6bcf83eb47516f4d90566cecbc4df7f7387a5d88a360160480837535c384f12e",
+    "notes": [
+      "Translator cleanup/readback: TimeoutError('timed out')"
+    ]
+  },
+  "ready": [
+    {
+      "api_weight_attestation": false,
+      "bridge_pid": 2400,
+      "endpoint": "http://127.0.0.1:18090",
+      "family": "hy-mt3-7b-q8_0-llama-cpu-1",
+      "manifest_sha256": "f43ca34bbcced09621cf3ce4cd6d3e03514071c02547d733f2dad0492803855f",
+      "model_sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+      "native_archive_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "native_pid": 4740,
+      "source_lock_sha256": "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
+    }
+  ]
+}

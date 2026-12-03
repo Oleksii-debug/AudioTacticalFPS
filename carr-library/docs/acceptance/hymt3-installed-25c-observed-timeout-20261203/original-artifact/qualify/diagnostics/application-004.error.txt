@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res09_installed_hymt3_observer.py", line 215, in post
+    value = super().post(profile, route, payload, headers, **options)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_local_runtime_probe.py", line 87, in post
+    raw = self.transport.post(profile, route, payload, headers, **options)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\.venv\Lib\site-packages\carr_library\providers.py", line 1098, in post
+    return self._send('POST', profile, route, payload, headers, cancelled=cancelled,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\.venv\Lib\site-packages\carr_library\providers.py", line 1184, in _send
+    _await_local_llm_headers(connection.sock, active)
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\.venv\Lib\site-packages\carr_library\providers.py", line 1085, in _await_local_llm_headers
+    remaining = active()
+                ^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\.venv\Lib\site-packages\carr_library\providers.py", line 1147, in active
+    raise ProviderError('Provider request exceeded its total elapsed-time budget.')
+carr_library.providers.ProviderError: Provider request exceeded its total elapsed-time budget.

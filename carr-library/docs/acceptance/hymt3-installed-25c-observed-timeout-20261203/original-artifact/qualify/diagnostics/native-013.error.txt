@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res09_installed_hymt3_observer.py", line 171, in request
+    value = super().request(route, body, deadline)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\tools\hymt3-setup\resonance_hymt3_bridge.py", line 325, in request
+    response = connection.getresponse()
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\runtime\Lib\http\client.py", line 1443, in getresponse
+    response.begin()
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\runtime\Lib\http\client.py", line 337, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\runtime\Lib\http\client.py", line 298, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47201363422-1\bundle\runtime\Lib\socket.py", line 718, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
