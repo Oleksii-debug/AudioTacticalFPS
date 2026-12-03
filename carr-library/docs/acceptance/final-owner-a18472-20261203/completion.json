@@ -37,11 +37,44 @@
     "semantic_model_manifest_sha256": "5803e37c35491491a1bb0ab3f8b39e3dfe88f22bc521e09739fb3a945430c95a",
     "meaning": "Only owner_local_manifest_sha256 identifies the completed local installation for the private OpenVoice binding; the transferable core has a different manifest.",
     "raw_original_manifest_verification": {
-      "status": "PENDING_BOUNDED_ARTIFACT_RECOVERY",
-      "collector_run_id": 47162587962,
-      "collector_job_id": 144453876951,
-      "artifact_id": 15754855641,
-      "scope": "Primary handoff, binding, retention and NVDA records agree. This initial receipt does not yet claim independent raw member bytes."
+      "status": "PASS",
+      "same_source_commit_and_root_tree": {
+        "owner_local_manifest_sha256": "924744c910d326bd6edd55699e01a54af82b6b107269e02f96bdc074d29d5ff7",
+        "root_tree": "3b1d30d622569beb96d4e4c12ac7056b05e83d35",
+        "source_commit": "a18472fb7d2625087ace215071aeb494c0f673cd",
+        "transfer_core_manifest_sha256": "fd086a15ae49c19aca32e964a316a08e73f7d2597168e38791edd930775b0e95"
+      },
+      "core": {
+        "bytes": 545713,
+        "crc32": "02d1b4e7",
+        "expected_sha256": "fd086a15ae49c19aca32e964a316a08e73f7d2597168e38791edd930775b0e95",
+        "manifest_summary": {
+          "bundled_native_runtime": false,
+          "bundled_python": true,
+          "payload_files": 4354,
+          "source_commit": "a18472fb7d2625087ace215071aeb494c0f673cd",
+          "source_tree": "3b1d30d622569beb96d4e4c12ac7056b05e83d35",
+          "target": "Windows x64 / CPython 3.11"
+        },
+        "raw_zip_member": "core-bundle-manifest.json",
+        "sha256": "fd086a15ae49c19aca32e964a316a08e73f7d2597168e38791edd930775b0e95"
+      },
+      "local": {
+        "bytes": 546750,
+        "crc32": "2b412785",
+        "expected_sha256": "924744c910d326bd6edd55699e01a54af82b6b107269e02f96bdc074d29d5ff7",
+        "manifest_summary": {
+          "bundled_native_runtime": true,
+          "bundled_python": true,
+          "payload_files": 4363,
+          "source_commit": "a18472fb7d2625087ace215071aeb494c0f673cd",
+          "source_tree": "3b1d30d622569beb96d4e4c12ac7056b05e83d35",
+          "target": "Windows x64 / CPython 3.11"
+        },
+        "raw_zip_member": "local-bundle-manifest.json",
+        "sha256": "924744c910d326bd6edd55699e01a54af82b6b107269e02f96bdc074d29d5ff7"
+      },
+      "provenance": "Exact original members read only after mandatory actual ZIP byte count and SHA256 verification in the isolated metadata reader. Original manifest hashes/lengths and parsed source/tree summaries retained; full inventory bytes are not published here."
     }
   },
   "checks": {
@@ -132,8 +165,21 @@
       "real_voice_synthesis": "NOT_RUN",
       "voice_license": "NOT_CLEARED",
       "raw_firewall_file": {
-        "status": "PENDING_BOUNDED_ARTIFACT_RECOVERY",
-        "artifact_member": "installed-sapi4-firewall.json"
+        "status": "ORIGINAL_ARTIFACT_MEMBER_VERIFIED",
+        "git_blob": "fba69f5ff1146b18717b84a6f367b9da44ef07a2",
+        "bytes": 377,
+        "sha256": "21a62f86cb81e694ecd30d7959a93319dcf4733ef14cf071915ed1b2dac28ada",
+        "program": "C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "active_store_readback": "PASS",
+        "direction": "Outbound",
+        "action": "Block",
+        "scope": "Exact installed SAPI4 x86 worker host. No real licensed SAPI4 voice synthesis claim."
+      },
+      "original_setup_report": {
+        "git_blob": "1057f7041bed7e6b4d8049f52fcdcd92dee141cb",
+        "bytes": 31985,
+        "sha256": "29801e8dd5d4c3ee0db64a761e2f8c9f226bca623fcb09cc906bbc51836e4cdf",
+        "all_fields_equal_primary_log_object": true
       }
     },
     "installed_semantic_ocr_recovery": {
@@ -271,7 +317,8 @@
   "independent_review": {
     "owner_primary_binding_retention": "Root independently read the byte-identical1095597-byte primary, verified all21 success, four suite scopes, source/tree/local bindings, corrected actual UK speech, unchanged EN speech and live5releaseassets.",
     "private_openvoice_data_binding": "update_contract independently read the same primary; full_source_validation accepted only three binding substitutions, unchanged private source closure and nine exact current core blobs.",
-    "previous_evidence": "The prior62c owner remains historical evidence. None of its counts or runtime outcomes substitute for this new completed a184 execution."
+    "previous_evidence": "The prior62c owner remains historical evidence. None of its counts or runtime outcomes substitute for this new completed a184 execution.",
+    "original_artifact_reader": "Root and release_audit independently accepted the exact identity-only collector update and sole-trigger projection; this record retains its actual successful output with all original member byte hashes."
   },
   "evidence": {
     "branch": "evidence/res14-final-owner-a18472-20261203",
@@ -390,21 +437,108 @@
         "git_blob": "9f7b8701c744c78d2eadcc6005ba1970a7431116",
         "utf8_bytes": 27670,
         "sha256": "7e453601d66bed4985b60ff2c03192431927b60bd8dd9c03f9ae732533cb2d40"
+      },
+      {
+        "path": "artifact-readback/job-144453876951.log",
+        "git_blob": "5fe476205231ea3e5bd25e879188371dc73109fd",
+        "bytes": 91112,
+        "sha256": "ec268aeb2afc802c752023f2c3f8e900c829fb668a42cdda0bf1a4f0de1f979c"
+      },
+      {
+        "path": "artifact-readback/original-metadata-report.json",
+        "git_blob": "88ebc1549049d6abd17871890a5554a15001cb89",
+        "bytes": 49536,
+        "sha256": "bfdb52c648aa139e6d24f6b139a4b98e1132c1e7421a136514ea23ec25057ac4"
+      },
+      {
+        "path": "artifact-readback/originals/core-installation-binding.json",
+        "git_blob": "5f0abe25329a1bc0771f41f7635cfc4b08785b4d",
+        "bytes": 946,
+        "sha256": "c3b614c6c906f891e3c1b959611eff2288199cd63ffe8e9d0faaf4b3d2052e31"
+      },
+      {
+        "path": "artifact-readback/originals/installed-sapi4-firewall.json",
+        "git_blob": "fba69f5ff1146b18717b84a6f367b9da44ef07a2",
+        "bytes": 377,
+        "sha256": "21a62f86cb81e694ecd30d7959a93319dcf4733ef14cf071915ed1b2dac28ada"
+      },
+      {
+        "path": "artifact-readback/originals/installed-sapi4-setup.json",
+        "git_blob": "1057f7041bed7e6b4d8049f52fcdcd92dee141cb",
+        "bytes": 31985,
+        "sha256": "29801e8dd5d4c3ee0db64a761e2f8c9f226bca623fcb09cc906bbc51836e4cdf"
+      },
+      {
+        "path": "artifact-readback/originals/windows-qualification.json",
+        "git_blob": "30de3882b1385b5bdb3487b5da7da0a4cde8decc",
+        "bytes": 768,
+        "sha256": "f15418455d0e731842645f535ce03e6682b37dbf01692b4238b46f27f08fa746"
+      },
+      {
+        "path": "root-independent-review.json",
+        "git_blob": "0b05d96fe81ddd32a9f70dae6eca29d27cad23e3",
+        "utf8_bytes": 3964,
+        "sha256": "af349f505e527690de9d3d5ba1badb74a2e3ea694d8f2ad6476b53d0cbf6b6d4"
       }
     ],
     "primary_log": "job-144424827641.log",
-    "normalized_reports": "LOG_EXTRACTED_JSON; original JSON whitespace bytes are not claimed unless explicitly recovered and hashed.",
-    "artifact_and_release_metadata": "API metadata and actual upload/readback evidence are retained. Large delivery archives were not downloaded by this reviewer."
+    "normalized_reports": "LOG_EXTRACTED_JSON unless explicitly labeled original. The four artifact-readback/originals members preserve the exact raw UTF8 bytes recovered after strict ZIP hash verification.",
+    "artifact_and_release_metadata": "Both API metadata and actual upload/readback evidence are retained. The small qualification ZIP was independently downloaded and hash-verified; the large delivery/core archives were not downloaded by this reviewer."
   },
   "original_artifact_metadata_recovery": {
-    "status": "PENDING",
+    "status": "DONE_ORIGINAL_METADATA_VERIFIED",
     "controller_commit": "bfa501ad668a0368f00bc3d7a8ebff598abcfcc3",
+    "controller_tree": "29e2e234d4f3452c707d61caae076b2ab2602436",
     "workflow_blob": "eb0a011e1fb539280464ce536d96f78784066667",
+    "trigger_projection_blob": "9f7b8701c744c78d2eadcc6005ba1970a7431116",
     "run_id": 47162587962,
     "job_id": 144453876951,
+    "conclusion": "success",
+    "all_3_steps": "completed/success",
     "artifact_id": 15754855641,
-    "artifact_bytes": 3480670,
-    "artifact_sha256": "109b21a32497e61d69bed83c76aa6b49c4346c3972f12a04b3a0e2b7bd29afa9"
+    "artifact_download": {
+      "bytes": 3480670,
+      "redirect_hosts": [
+        {
+          "host": "productionresultssa5.blob.core.windows.net",
+          "status": 302
+        }
+      ],
+      "sha256": "109b21a32497e61d69bed83c76aa6b49c4346c3972f12a04b3a0e2b7bd29afa9",
+      "status": "DOWNLOADED"
+    },
+    "archive_members": 57,
+    "selected_members": 6,
+    "original_small_reports": 4,
+    "primary_log": {
+      "path": "artifact-readback/job-144453876951.log",
+      "git_blob": "5fe476205231ea3e5bd25e879188371dc73109fd",
+      "bytes": 91112,
+      "sha256": "ec268aeb2afc802c752023f2c3f8e900c829fb668a42cdda0bf1a4f0de1f979c"
+    },
+    "original_report": {
+      "path": "artifact-readback/original-metadata-report.json",
+      "git_blob": "88ebc1549049d6abd17871890a5554a15001cb89",
+      "bytes": 49536,
+      "sha256": "bfdb52c648aa139e6d24f6b139a4b98e1132c1e7421a136514ea23ec25057ac4"
+    },
+    "all_six_selected_raw_member_hashes_verified": true,
+    "all_four_small_report_original_bytes_rehashed_after_log_decode": true,
+    "three_way_binding": {
+      "owner_local_manifest_sha256": "924744c910d326bd6edd55699e01a54af82b6b107269e02f96bdc074d29d5ff7",
+      "root_tree": "3b1d30d622569beb96d4e4c12ac7056b05e83d35",
+      "source_commit": "a18472fb7d2625087ace215071aeb494c0f673cd",
+      "transfer_core_manifest_sha256": "fd086a15ae49c19aca32e964a316a08e73f7d2597168e38791edd930775b0e95"
+    },
+    "boundaries": {
+      "application_or_model_execution": "NOT_RUN_BY_THIS_EXTRACTOR",
+      "manifest_original_bytes": "HASH_VERIFIED_SELECTED_RAW_MEMBERS; full inventory not printed",
+      "new_voice_synthesis_or_license": "NOT_CLAIMED",
+      "release_delivery_archive_download": "NOT_RUN_BY_THIS_EXTRACTOR",
+      "selected_metadata_only": true,
+      "small_reports_original_bytes": "HASH_VERIFIED_SELECTED_RAW_MEMBERS; original_base64 preserved",
+      "unselected_members_read": false
+    }
   },
   "boundaries": {
     "counts": "Source, installed, localized and separate qualification runs overlap; do not sum as unique product scenarios.",
