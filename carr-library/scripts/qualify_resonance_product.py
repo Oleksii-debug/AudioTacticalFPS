@@ -61,6 +61,23 @@ def qualify(base, installed, evidence, commit, online_delivery):
             and Path(setup.get("installed_root", "")).resolve() == installed.resolve()
             and setup.get("original_bundle_unchanged") is True,
             "The actual owner-local setup receipt differs from this base and installation.")
+    selection = record("source-selection.json")
+    require(selection.get("source_commit") == commit
+            and selection.get("source_tree") == manifest.get("source_tree")
+            and selection.get("selected_ref") == "resonance/product-work-20261203",
+            "The workflow did not freeze and record this exact checkout before building.")
+    shortcut = record("installed-shortcut.json")
+    require(shortcut.get("status") == "PASS" and shortcut.get("source_commit") == commit
+            and shortcut.get("wscript_readback") == "PASS" and shortcut.get("new_link_file") is True
+            and shortcut.get("setup_report_sha256") == hashlib.sha256(read("owner-local-setup.json")).hexdigest()
+            and Path(shortcut.get("installed_root", "")).resolve() == installed.resolve()
+            and Path(shortcut.get("target", "")).resolve() == (installed / "ResearchLibrary.exe").resolve()
+            and Path(shortcut.get("working_directory", "")).resolve() == installed.resolve()
+            and shortcut.get("shortcut_path") == setup.get("shortcut")
+            and shortcut.get("shortcut_sha256") == setup.get("shortcut_sha256")
+            and shortcut.get("shortcut_bytes") == setup.get("shortcut_bytes")
+            and setup.get("shortcut_status") == "PASS" and setup.get("shortcut_created") is True,
+            "The fresh installed Start-menu shortcut did not pass actual Windows read-back.")
     for gate in ("native_preparation", "offline_install", "installed_payload_integrity"):
         require(setup.get(gate) == "PASS", "The setup did not complete " + gate)
     online = product.common.module("online_setup")
@@ -138,7 +155,8 @@ def qualify(base, installed, evidence, commit, online_delivery):
     require(endpoint.get("status") == "PASS" and endpoint.get("cleanup") == "PASS"
             and endpoint.get("signing_policy") == "UNCHANGED",
             "The owned normal signed audio endpoint did not complete and clean up.")
-    reports = ("owner-local-setup.json", "owner-local-setup.json.online.json",
+    reports = ("source-selection.json", "installed-shortcut.json",
+               "owner-local-setup.json", "owner-local-setup.json.online.json",
                "production-native-checks.txt", "production-self-test.txt",
                "installed-desktop.json", "shipped-launchers.txt", "core-launchers.txt",
                "installed-native-launcher.json", "installed-contracts.txt", "native-ocr-controls.json",
@@ -146,7 +164,7 @@ def qualify(base, installed, evidence, commit, online_delivery):
     receipt = dict(schema=1, status="PASS", platform=sys.platform, source_commit=commit,
                    manifest_sha256=hashlib.sha256(raw).hexdigest(),
                    derived_manifest_sha256=hashlib.sha256(derived_raw).hexdigest(), dependency_count=55,
-                   online_installer_archive=archive,
+                   online_installer_archive=archive, source_selection=selection,
                    evidence_sha256={name: hashlib.sha256(read(name)).hexdigest() for name in reports},
                    manual_nvda="NOT_RUN", physical_audio="NOT_RUN", publisher_signature="NOT_RUN",
                    **{gate: "PASS" for gate in product.GATES})

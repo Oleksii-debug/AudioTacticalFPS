@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   installed-product:
+    permissions:
+      contents: write
     runs-on: windows-2022
     timeout-minutes: 120
     defaults:
@@ -35,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: resonance/product-work-20261203
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -44,15 +46,30 @@ jobs:
       - name: Prepare exact source and separate build and test dependencies
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Unexpected source commit.' }
+          $source = (git rev-parse HEAD).Trim()
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          if ($source -cnotmatch '^[0-9a-f]{40}$' -or $tree -cnotmatch '^[0-9a-f]{40}$') { throw 'The selected checkout identity is invalid.' }
+          "RESONANCE_SOURCE_SHA=$source" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           $work = Join-Path $env:RUNNER_TEMP 'resonance-current-product'
           New-Item -ItemType Directory -Path $work | Out-Null
           "RESONANCE_PRODUCT_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          [ordered]@{
+            schema = 1
+            selected_ref = 'resonance/product-work-20261203'
+            source_commit = $source
+            source_tree = $tree
+            trigger_commit = $env:GITHUB_SHA
+            workflow_definition_commit = $env:GITHUB_WORKFLOW_SHA
+            run_id = $env:GITHUB_RUN_ID
+            run_attempt = $env:GITHUB_RUN_ATTEMPT
+            selection = 'single checkout frozen before all build and test commands'
+          } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $work 'source-selection.json')
+          Write-Host "Frozen tested source: $source ; workflow trigger: $env:GITHUB_SHA"
           python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_native_owner_loader.py tests/packaging/test_online_setup.py tests/packaging/test_resonance_product.py tests/audio/test_publication_alias.py tests/ui/test_nvda_acceptance_evidence.py
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_native_owner_loader.py tests/packaging/test_online_setup.py tests/packaging/test_resonance_product.py tests/audio/test_publication_alias.py tests/ui/test_nvda_acceptance_evidence.py tests/ui/test_native_reader_announcements.py tests/ui/test_reader_command_dispatch.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/packaging/test_resonance_release.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -77,8 +94,9 @@ jobs:
       - name: Assemble the complete transferable core without restricted native or audio bytes
         timeout-minutes: 25
         run: |
-          python -B packaging/resonance_product.py assemble --work $env:RESONANCE_PRODUCT_WORK --source-commit $env:GITHUB_SHA --launcher (Join-Path $env:RESONANCE_PRODUCT_WORK 'launcher')
+          python -B packaging/resonance_product.py assemble --work $env:RESONANCE_PRODUCT_WORK --source-commit $env:RESONANCE_SOURCE_SHA --launcher (Join-Path $env:RESONANCE_PRODUCT_WORK 'launcher')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $env:RESONANCE_PRODUCT_WORK 'source-selection.json') -Destination (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence/source-selection.json')
       - name: Build and execute the downloadable online installer from its actual extracted ZIP
         timeout-minutes: 30
         run: |
@@ -86,9 +104,9 @@ jobs:
           $work = $env:RESONANCE_PRODUCT_WORK
           $base = Join-Path $work 'bundle'
           $online = Join-Path $work 'online-setup'
-          python -B packaging/build_online_setup.py --bundle $base --python-archive (Join-Path $work 'inputs/windows-python.tar.gz') --source-commit $env:GITHUB_SHA --output $online
+          python -B packaging/build_online_setup.py --bundle $base --python-archive (Join-Path $work 'inputs/windows-python.tar.gz') --source-commit $env:RESONANCE_SOURCE_SHA --output $online
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $archive = Join-Path $online ('Resonance-Windows-Online-Setup-' + $env:GITHUB_SHA.Substring(0,12) + '.zip')
+          $archive = Join-Path $online ('Resonance-Windows-Online-Setup-' + $env:RESONANCE_SOURCE_SHA.Substring(0,12) + '.zip')
           $extracted = Join-Path $online 'extracted'
           Expand-Archive -LiteralPath $archive -DestinationPath $extracted
           $kit = Join-Path $extracted 'Universal-Research-Library'
@@ -99,7 +117,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $receipt = Get-Content $report -Raw | ConvertFrom-Json
           $onlineReceipt = Get-Content ($report + '.online.json') -Raw | ConvertFrom-Json
-          if ($receipt.status -cne 'PASS' -or $receipt.source_commit -cne $env:GITHUB_SHA -or $receipt.installed_root -cne $installed -or -not $receipt.original_bundle_unchanged) { throw 'Owner-local installed receipt is incomplete.' }
+          if ($receipt.status -cne 'PASS' -or $receipt.source_commit -cne $env:RESONANCE_SOURCE_SHA -or $receipt.installed_root -cne $installed -or -not $receipt.original_bundle_unchanged) { throw 'Owner-local installed receipt is incomplete.' }
           if ($onlineReceipt.status -cne 'PASS' -or $onlineReceipt.exact_core_reconstruction -cne 'PASS' -or $onlineReceipt.core_root -cne $core) { throw 'The downloaded installer did not reconstruct this exact core.' }
           "RESONANCE_INSTALLED=$installed" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require actual installed desktop, launcher, OCR and strict product contracts
@@ -115,6 +133,8 @@ jobs:
           $env:CARR_CI_OCR_DIR = $ocr
           $env:TESSDATA_PREFIX = Join-Path $ocr 'tessdata'
           $env:PATH = "$ocr;$env:PATH"
+          & $python -I -B -X utf8 scripts/windows_shortcut_smoke.py --setup-report (Join-Path $evidence 'owner-local-setup.json') --report (Join-Path $evidence 'installed-shortcut.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $rules = @()
           try {
             if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Windows firewall must be enabled.' }
@@ -123,28 +143,28 @@ jobs:
               New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
               $rules += $name
             }
-            & $python -I -B -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'production-pip-check.txt')
+            & $python -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'production-pip-check.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'production-native-checks.txt')
+            & $python -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'production-native-checks.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'production-self-test.txt')
+            & $python -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'production-self-test.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
+            & $python -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B scripts/windows_core_launchers_smoke.py --base (Join-Path $work 'bundle') 2>&1 | Tee-Object (Join-Path $evidence 'core-launchers.txt')
+            & $python -I -B -X utf8 scripts/windows_core_launchers_smoke.py --base (Join-Path $work 'bundle') 2>&1 | Tee-Object (Join-Path $evidence 'core-launchers.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report (Join-Path $evidence 'installed-native-launcher.json')
+            & $python -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report (Join-Path $evidence 'installed-native-launcher.json')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
+            & $python -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:RESONANCE_SOURCE_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+            & $python -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B -c "import importlib.metadata as m,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); assert len(pins)==55 and {n:m.version(n) for n in pins}==pins"
+            & $python -I -B -X utf8 -c "import importlib.metadata as m,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); assert len(pins)==55 and {n:m.version(n) for n in pins}==pins"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $suites = @('tests/extract/test_runtime_identity.py', 'tests/extract/test_automatic_ocr_native.py', 'tests/extract/test_ocr_evidence_fidelity.py', 'tests/e2e/test_managed_ocr_import.py', 'tests/e2e/test_import_worker_publication.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/storage/test_pending_backup_ocr.py', 'tests/ingest/test_automatic_ocr_persistence.py', 'tests/e2e/test_academic_workflow.py', 'tests/e2e/test_research_workflows.py', 'tests/audio/test_publication_alias.py', 'tests/reader/test_reading_state.py')
-            & $python -I -B scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-contracts.txt')
+            & $python -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-contracts.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $python -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $evidence 'native-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-controls.txt')
+            & $python -I -B -X utf8 scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $evidence 'native-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-controls.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             'PASS' | Set-Content -Encoding ascii (Join-Path $evidence 'installed-gates-passed.txt')
           } finally {
@@ -158,7 +178,7 @@ jobs:
           & ./scripts/prepare_nvda_acceptance.ps1 -WorkDirectory (Join-Path $env:RUNNER_TEMP 'resonance-final-nvda') -EvidenceDirectory $evidence
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Join-Path $env:RESONANCE_INSTALLED '.venv/Scripts/python.exe'
-          & $python -I -B scripts/windows_nvda_reader_smoke.py --nvda-receipt (Join-Path $evidence 'nvda-runtime.json') --source-commit $env:GITHUB_SHA --mode installed --report (Join-Path $evidence 'nvda/result.json') 2>&1 | Tee-Object (Join-Path $evidence 'nvda-console.txt')
+          & $python -I -B -X utf8 scripts/windows_nvda_reader_smoke.py --nvda-receipt (Join-Path $evidence 'nvda-runtime.json') --source-commit $env:RESONANCE_SOURCE_SHA --mode installed --report (Join-Path $evidence 'nvda/result.json') 2>&1 | Tee-Object (Join-Path $evidence 'nvda-console.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Remove only this runner's temporary NVDA audio endpoint
         if: always()
@@ -170,23 +190,31 @@ jobs:
           }
       - name: Seal the exact current product qualification receipt
         run: |
-          python -B scripts/qualify_resonance_product.py --base (Join-Path $env:RESONANCE_PRODUCT_WORK 'bundle') --installed $env:RESONANCE_INSTALLED --evidence (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence') --source-commit $env:GITHUB_SHA --online-delivery (Join-Path $env:RESONANCE_PRODUCT_WORK 'online-setup')
+          python -B scripts/qualify_resonance_product.py --base (Join-Path $env:RESONANCE_PRODUCT_WORK 'bundle') --installed $env:RESONANCE_INSTALLED --evidence (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence') --source-commit $env:RESONANCE_SOURCE_SHA --online-delivery (Join-Path $env:RESONANCE_PRODUCT_WORK 'online-setup')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Publish the exact qualified downloadable Windows installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Resonance-Windows-Installer-${{ github.sha }}
+          name: Resonance-Windows-Installer-${{ env.RESONANCE_SOURCE_SHA }}
           path: |
             ${{ runner.temp }}/resonance-current-product/online-setup/Resonance-Windows-Online-Setup-*.zip
             ${{ runner.temp }}/resonance-current-product/online-setup/SHA256SUMS.txt
             ${{ runner.temp }}/resonance-current-product/evidence/qualification.json
           if-no-files-found: error
           retention-days: 90
+      - name: Publish the qualified installer as a durable GitHub Release when authorized
+        id: public_release
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -B packaging/publish_resonance_release.py --online-delivery (Join-Path $env:RESONANCE_PRODUCT_WORK 'online-setup') --evidence (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence') --source-commit $env:RESONANCE_SOURCE_SHA --report (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence/release-result.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain first-party reproducer files and bounded synthetic acceptance evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-product-evidence-${{ github.sha }}
+          name: resonance-product-evidence-${{ env.RESONANCE_SOURCE_SHA }}
           path: |
             ${{ runner.temp }}/resonance-current-product/evidence/*.json
             ${{ runner.temp }}/resonance-current-product/evidence/*.txt

@@ -526,33 +526,57 @@ def _write_state(raw, value, target, verifier):
     _write_json(state, record)
 
 
-def _shortcut(target, value, work):
-    """Create a fresh, versioned per-user shortcut; never replace another link."""
-    appdata, windows = os.environ.get('APPDATA'), os.environ.get('SystemRoot')
-    if not appdata or not windows:
-        return None
-    folder = _mkdir(Path(appdata) / 'Microsoft/Windows/Start Menu/Programs')
-    path = folder / ('Резонанс — Resonance (' + value['source_commit'][:12] + ').lnk')
-    if os.path.lexists(path):
-        return None
-    executable = target / ('ResearchLibrary.exe' if (target / 'ResearchLibrary.exe').is_file()
-                           else 'ResearchLibrary.cmd')
-    quote = lambda item: "'" + str(item).replace("'", "''") + "'"
-    with path.open('xb'):
-        pass
-    script = ("$ErrorActionPreference='Stop'; $s=(New-Object -ComObject WScript.Shell).CreateShortcut("
-              + quote(path) + '); $s.TargetPath=' + quote(executable)
-              + '; $s.WorkingDirectory=' + quote(target) + "; $s.Description='Resonance'; $s.Save()")
-    encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
+def _shortcut_bytes(path, verifier):
+    raw = verifier._read_metadata(path.parent, path, 1024 * 1024)
+    header = b'\x4c\0\0\0' + bytes.fromhex('0114020000000000c000000000000046')
+    if len(raw) < 76 or raw[:20] != header:
+        raise ValueError('The created shortcut is not a complete Windows Shell Link.')
+    return raw
+
+
+def _shortcut(target, value, work, verifier):
+    """Build a new Shell Link privately, then publish it without replacement."""
     try:
-        _run_owned([Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe',
-                    '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
-                   cwd=target, log=work / 'shortcut.log', timeout=30)
-    except Exception:
-        if path.is_file() and not path.is_symlink() and path.stat().st_size == 0:
-            path.unlink()
+        appdata, windows = os.environ.get('APPDATA'), os.environ.get('SystemRoot')
+        if not appdata or not windows:
+            raise RuntimeError('Windows did not provide the Start menu or system directory.')
+        folder = _mkdir(Path(appdata) / 'Microsoft/Windows/Start Menu/Programs')
+        label = 'Резонанс — Resonance (' + value['source_commit'][:12] + ')'
+        path = folder / (label + '.lnk')
+        if os.path.lexists(path):
+            path = folder / (label + '-' + uuid.uuid4().hex[:8] + '.lnk')
+        executable = target / ('ResearchLibrary.exe' if (target / 'ResearchLibrary.exe').is_file()
+                               else 'ResearchLibrary.cmd')
+        quote = lambda item: "'" + str(item).replace("'", "''") + "'"
+        # CreateShortcut may load an existing .lnk. Do not feed it a zero-byte
+        # placeholder and do not let COM save over a user's existing shortcut.
+        with tempfile.TemporaryDirectory(prefix='.resonance-shortcut-', dir=folder) as temporary:
+            stage = Path(temporary) / 'Resonance.lnk'
+            script = ("$ErrorActionPreference='Stop'; $w=New-Object -ComObject WScript.Shell; "
+                      "$s=$w.CreateShortcut(" + quote(stage) + "); $s.TargetPath=" + quote(executable)
+                      + '; $s.WorkingDirectory=' + quote(target)
+                      + "; $s.Arguments=''; $s.WindowStyle=1; $s.Description='Resonance'; $s.Save(); "
+                      "$c=$w.CreateShortcut(" + quote(stage) + "); "
+                      "if($c.TargetPath -ine " + quote(executable)
+                      + " -or $c.WorkingDirectory -ine " + quote(target)
+                      + " -or $c.Arguments -ne ''){throw 'Shortcut read-back does not match this installation.'}")
+            encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
+            _run_owned([Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe',
+                        '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+                       cwd=Path(temporary), log=work / 'shortcut.log', timeout=30)
+            raw = _shortcut_bytes(stage, verifier)
+            if os.name == 'nt':
+                os.rename(stage, path)
+            else:
+                os.link(stage, path)
+                stage.unlink()
+            if _shortcut_bytes(path, verifier) != raw:
+                raise ValueError('The published shortcut changed after its private verification.')
+        return path
+    except Exception as error:
+        print('Увага: ярлик меню Пуск не створено / Start menu shortcut was not created: ' +
+              str(error), file=sys.stderr, flush=True)
         return None
-    return path
 
 
 def _require_windows(root, verifier):
@@ -624,7 +648,8 @@ def _install(root, raw, value, verifier, args):
         verifier._file_info(output, output / '.venv/.installation-complete')
         verifier.verify(root, manifest_bytes=raw)
         _write_state(raw, value, output, verifier)
-        shortcut = _shortcut(output, value, work)
+        shortcut = _shortcut(output, value, work, verifier)
+        shortcut_raw = _shortcut_bytes(shortcut, verifier) if shortcut else None
         if args.report:
             _write_json(args.report, dict(
                 schema=1, status='PASS', source_commit=value['source_commit'],
@@ -633,9 +658,15 @@ def _install(root, raw, value, verifier, args):
                 native_archive=native, setup_decoder=DECODER, setup_decoder_pe=decoder_pe,
                 original_bundle_unchanged=True, native_preparation='PASS', offline_install='PASS',
                 installed_payload_integrity='PASS', shortcut=str(shortcut) if shortcut else None,
+                shortcut_status='PASS' if shortcut else 'NOT_CREATED', shortcut_created=shortcut is not None,
+                shortcut_sha256=hashlib.sha256(shortcut_raw).hexdigest() if shortcut_raw else None,
+                shortcut_bytes=len(shortcut_raw) if shortcut_raw else 0,
                 setup_logs=str(work), nvda='NOT_RUN', authenticode='NOT_CLAIMED',
                 scope='Owner-local native runtime completion and existing offline installer'))
-    print('Встановлення завершено / Installation complete.')
+    if shortcut:
+        print('Встановлення завершено / Installation complete.')
+    else:
+        print('Програму встановлено, але ярлик меню Пуск не створено. / Program installed; Start menu shortcut was not created.')
     print('Запуск / Open: ' + str(output / 'ResearchLibrary.cmd'))
     if shortcut:
         print('Меню Пуск / Start menu: ' + str(shortcut))

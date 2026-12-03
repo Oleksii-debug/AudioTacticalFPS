@@ -16,6 +16,7 @@ from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
 from ..research.topic_tree import TopicTree
 from .research_actions import NativeDialogs
+from .native_announcements import announce_source_page, source_control_has_focus
 
 
 def _chosen(index, values):
@@ -346,6 +347,7 @@ class ReadingDialog:
     def _page(self, navigation):
         self.controller.check()
         page = navigation.page
+        source_was_focused = source_control_has_focus(self.text)
         self.text.ChangeValue(page.raw_text)
         self.text.SetInsertionPoint(0)
         self.location.ChangeValue(location_text(page))
@@ -357,6 +359,7 @@ class ReadingDialog:
             ('Source location loaded. Page-level resume saved. '
              + (f'Use {help_shortcut} for reader shortcuts.' if help_shortcut else 'Choose Reader keyboard guide for shortcuts.')))
         self.text.SetFocus()
+        announce_source_page(self.text, page.raw_text, already_focused=source_was_focused)
 
     def navigate(self, direction):
         self._run('Opening source location', lambda: self.controller.move(direction), self._page)

@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GATES = (
     "online_installer", "owner_local_setup", "production_native_checks", "production_self_test",
-    "installed_desktop", "shipped_launchers", "installed_contracts",
+    "installed_desktop", "installed_shortcut", "shipped_launchers", "installed_contracts",
     "native_ocr_controls", "installed_nvda", "installed_payload_integrity",
 )
 GENERATED_METADATA = ("ocr/ocr-manifest.json", "notices/wheels/SOURCES.json")

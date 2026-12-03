@@ -375,6 +375,8 @@ def test_existing_prepare_attach_and_install_composition_preserves_source_and_da
     assert json.loads(report.read_bytes())['original_bundle_unchanged'] is True
     assert json.loads(report.read_bytes())['nvda'] == 'NOT_RUN'
     assert len(json.loads(report.read_bytes())['setup_decoder_pe']) == 2
+    assert json.loads(report.read_bytes())['shortcut_status'] == 'NOT_CREATED'
+    assert json.loads(report.read_bytes())['shortcut_created'] is False
     with pytest.raises(ValueError, match='distribution clearance'):
         delivery._require_transferable_runtime_inventory(actual)
 
@@ -505,3 +507,105 @@ def test_reuse_never_substitutes_an_existing_program_for_a_different_explicit_ou
     assert not requested.exists() and not report.exists()
     assert setup._state_path(core.raw).read_bytes() == original_receipt
     assert len(fixture.commands) == 2
+
+
+@pytest.fixture
+def shortcut_job(tmp_path, monkeypatch):
+    """Public synthetic link bytes and explicit process double; no COM claim."""
+    target, work = tmp_path / 'Target Україна', tmp_path / 'shortcut logs'
+    target.mkdir()
+    work.mkdir()
+    (target / 'ResearchLibrary.exe').write_bytes(b'PUBLIC NONEXECUTABLE LAUNCHER FIXTURE')
+    monkeypatch.setenv('APPDATA', str(tmp_path / 'roaming'))
+    monkeypatch.setenv('SystemRoot', str(tmp_path / 'synthetic Windows'))
+    value = {'source_commit': 'c' * 40}
+    folder = tmp_path / 'roaming/Microsoft/Windows/Start Menu/Programs'
+    raw = b'\x4c\0\0\0' + bytes.fromhex('0114020000000000c000000000000046') + b'\0' * 56
+    calls = []
+
+    def run(command, *, cwd, log, timeout):
+        path = Path(cwd) / 'Resonance.lnk'
+        assert not path.exists(), 'COM must receive a nonexistent private shortcut path.'
+        calls.append((list(command), Path(cwd)))
+        path.write_bytes(raw)
+        log.write_text('Source-only synthetic shortcut producer; actual COM is a separate Windows gate.\n')
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    return SimpleNamespace(target=target, work=work, value=value, folder=folder,
+                           raw=raw, calls=calls, run=run)
+
+
+def test_shortcut_stages_a_new_link_and_preserves_a_preexisting_user_shortcut(shortcut_job):
+    fixture = shortcut_job
+    fixture.folder.mkdir(parents=True)
+    foreign = fixture.folder / ('Резонанс — Resonance (' + 'c' * 12 + ').lnk')
+    foreign.write_bytes(b'preexisting user shortcut')
+    result = setup._shortcut(fixture.target, fixture.value, fixture.work, verifier)
+    assert result is not None and result != foreign
+    assert result.read_bytes() == fixture.raw
+    assert foreign.read_bytes() == b'preexisting user shortcut'
+    assert len(fixture.calls) == 1
+    assert not list(fixture.folder.glob('.resonance-shortcut-*'))
+    assert set(fixture.folder.iterdir()) == {result, foreign}
+
+
+def test_shortcut_publication_race_never_replaces_the_competing_link(shortcut_job, monkeypatch, capsys):
+    fixture = shortcut_job
+    final = fixture.folder / ('Резонанс — Resonance (' + 'c' * 12 + ').lnk')
+
+    def raced(*args, **kwargs):
+        fixture.run(*args, **kwargs)
+        final.write_bytes(b'competing user shortcut')
+
+    monkeypatch.setattr(setup, '_run_owned', raced)
+    assert setup._shortcut(fixture.target, fixture.value, fixture.work, verifier) is None
+    assert final.read_bytes() == b'competing user shortcut'
+    assert set(fixture.folder.iterdir()) == {final}
+    assert 'Start menu shortcut was not created' in capsys.readouterr().err
+
+
+def test_failed_shortcut_creation_leaves_no_empty_final_link(shortcut_job, monkeypatch, capsys):
+    fixture = shortcut_job
+
+    def failed(*args, **kwargs):
+        raise RuntimeError('synthetic COM failure')
+
+    monkeypatch.setattr(setup, '_run_owned', failed)
+    assert setup._shortcut(fixture.target, fixture.value, fixture.work, verifier) is None
+    assert not list(fixture.folder.iterdir())
+    assert 'synthetic COM failure' in capsys.readouterr().err
+
+
+def test_shortcut_producer_rejects_an_empty_or_wrong_class_link(tmp_path):
+    path = tmp_path / 'bad.lnk'
+    for raw in (b'', b'x' * 76):
+        path.write_bytes(raw)
+        with pytest.raises(ValueError):
+            setup._shortcut_bytes(path, verifier)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('target', 'another-program.exe'),
+    ('working_directory', 'another-program-folder'),
+    ('arguments', '--unexpected'),
+    ('window_style', 7),
+    ('window_style', True),
+])
+def test_native_shortcut_probe_rejects_wrong_target_context_or_activation(tmp_path, field, value):
+    probe = load('windows_shortcut_smoke', ROOT / 'scripts')
+    record = dict(target=str(tmp_path / 'ResearchLibrary.exe'), working_directory=str(tmp_path),
+                  arguments='', window_style=1)
+    assert probe.admit_readback(record, tmp_path) == record
+    record[field] = value
+    with pytest.raises(ValueError):
+        probe.admit_readback(record, tmp_path)
+
+
+def test_native_shortcut_probe_report_publication_preserves_foreign_report(tmp_path):
+    probe = load('windows_shortcut_smoke', ROOT / 'scripts')
+    path = tmp_path / 'existing-shortcut-report.json'
+    path.write_bytes(b'foreign evidence')
+    with pytest.raises(FileExistsError):
+        probe.write_report(path, {'status': 'PASS'}, verifier)
+    assert path.read_bytes() == b'foreign evidence'
+    assert list(tmp_path.iterdir()) == [path]
