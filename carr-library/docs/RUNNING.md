@@ -7,31 +7,32 @@ Unknown printed page numbers remain explicitly unknown.
 
 ## Windows product package
 
-The Windows x64 package includes CPython 3.11, the reviewed complete dependency
-profile, the native launcher, and local Tesseract OCR with pinned English,
-Ukrainian and Slovak models plus orientation detection. It retains the required
-original notices and OCR corresponding source in the same complete archive.
+Download the **Resonance Windows Online Setup** ZIP, extract the whole archive
+into a new folder, open **Universal-Research-Library**, and press Enter on
+**Install.cmd**. When the installer asks, enter **YES** to approve the listed
+downloads. The first installation needs an internet connection and approximately
+4 GB of free space. No separate Python installation or administrator access is
+required.
 
-Extract the whole ZIP into a new folder, then open **Install.cmd**. The first run
-presents the owner-local native dependency plan and its destination. After
-confirmation it downloads only the exact pinned native input and temporary setup
-decoder, verifies their hashes, builds a new sealed local copy, and runs the
-existing offline installer and production checks. No global Python or
-administrator access is required. The downloaded native supplement remains in
-the account holder's installation with its original terms.
+The small download contains the first-party program, native launcher, instructions,
+and exact component manifests. During installation it downloads the pinned
+CPython 3.11 runtime, all 55 reviewed dependencies, and local Tesseract OCR with
+English, Ukrainian and Slovak models plus orientation detection. It verifies
+the downloaded bytes and retains the original notices and OCR corresponding
+source. The native supplement is prepared in a separate account-local program
+folder under its original terms.
 
-The installer creates a versioned per-user Start-menu shortcut. The original
-**ResearchLibrary.cmd** and **ResearchLibrary.exe** also locate the matching
-verified installation. **CheckInstallation.cmd** repeats installed diagnostics.
-The transfer folder retains its original inventory; its launchers never create a
-partial environment beside that inventory.
+The installer checks the completed program and creates a versioned **Резонанс**
+shortcut in the Windows Start menu. Use that shortcut after installation.
+**ResearchLibrary.cmd**, **ResearchLibrary.exe**, **CheckInstallation.cmd**, and
+the full **START_UK.txt** guide are also available inside the installed program
+folder. The downloaded online setup remains separate from that folder.
 
-The installed environment is activated only after its complete checks succeed.
-If a download or installation is interrupted, run Install.cmd again and follow
+If installation is interrupted, open the same **Install.cmd** again and follow
 its status message. Existing program folders and research data are not replaced.
 Keep data and backups outside every program folder.
 
-OCR results still require explicit independent review before a complete book is
+OCR results require explicit independent review before a complete book is
 published for verified searching and quotation. OCR does not establish printed
 page numbers. See packaging/OCR_RUNTIME.md for the retained provenance.
 
@@ -41,9 +42,9 @@ remembered library location. Before updating, create and verify a library backup
 retain the old version separately. Do not reopen migrated data with an older
 version; restore its backup into another data directory when needed.
 
-Automated Windows/NVDA observations are bound to an exact build in its
+Automated Windows/NVDA observations are bound to the exact installer in its
 qualification receipt. The receipt records manual listening and physical-device
-checks separately; installation success alone does not assert those checks.
+checks separately.
 
 ## Optional local audio setup
 
