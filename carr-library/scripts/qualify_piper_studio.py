@@ -44,22 +44,93 @@ class ObservedRegistry:
         return result
 
 
+def load_acceptance_helper(product, relative, name):
+    """Load an existing acceptance helper without adding checkout paths."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, product / relative)
+    if spec is None or spec.loader is None:
+        raise RuntimeError('The required installed acceptance helper is unavailable.')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def admit_installed(args, product):
+    """Reuse the ordinary installed desktop and wheel-record admission."""
+    import importlib.metadata
+    desktop = load_acceptance_helper(product, 'scripts/windows_installed_desktop_smoke.py',
+                                     '_piper_installed_desktop_acceptance')
+    bundle, manifest_digest = desktop.admit(args)
+    import carr_library
+    origin = load_acceptance_helper(product, 'scripts/windows_automatic_ocr_smoke.py',
+                                    '_piper_installed_record_acceptance')
+    package = origin._installed_package_root(
+        importlib.metadata.distributions(), carr_library.__file__, product)
+    expected = (bundle / '.venv/Lib/site-packages/carr_library').resolve(strict=True)
+    if package != expected:
+        raise AssertionError('The imported Studio package belongs to another installation.')
+    return package, {'bundle': str(bundle), 'manifest_sha256': manifest_digest,
+                     'interpreter': str(Path(sys.executable).resolve(strict=True)),
+                     'package_root': str(package), 'source_commit': args.source_commit}
+
+
+def installed_modules(package, product, *, require_studio=False):
+    """Bind all loaded product modules to installed files and candidate bytes."""
+    hashes = {}
+    expected_source = product / 'src/carr_library'
+    for name, module in tuple(sys.modules.items()):
+        if name != 'carr_library' and not name.startswith('carr_library.'):
+            continue
+        relative = Path(*name.split('.')[1:])
+        filename = getattr(module, '__file__', None)
+        if filename is None:
+            origins = [Path(path).resolve(strict=True) for path in module.__path__]
+            if origins != [package / relative]:
+                raise AssertionError('Namespace package is outside the installed wheel: ' + name)
+            continue
+        relative = relative / '__init__.py' if hasattr(module, '__path__') else relative.with_suffix('.py')
+        actual = Path(filename).resolve(strict=True)
+        if actual != package / relative:
+            raise AssertionError('Module is outside the installed wheel: ' + name)
+        digest = sha(actual)
+        if digest != sha(expected_source / relative):
+            raise AssertionError('Installed module differs from the selected source: ' + name)
+        hashes[name] = digest
+    required = ('carr_library',)
+    if require_studio:
+        required += ('carr_library.ui.audio_studio', 'carr_library.runtime_settings',
+                     'carr_library.audio.backup', 'carr_library.audio.engines',
+                     'carr_library.audio.model_manifest', 'carr_library.audio.production',
+                     'carr_library.audio.ffmpeg', 'carr_library.audio.mp3_gapless',
+                     'carr_library.audio.piper_module_worker')
+    for name in required:
+        if name not in hashes:
+            raise AssertionError('Required installed Studio module was not executed: ' + name)
+    return hashes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', required=True, type=Path)
     parser.add_argument('--ffmpeg', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--kernel-offline', action='store_true')
+    parser.add_argument('--bundle', type=Path, help='Require this actual installed Windows bundle.')
+    parser.add_argument('--source-commit', help='Exact source commit of the selected installed bundle.')
     args = parser.parse_args()
+    if (args.bundle is None) != (args.source_commit is None):
+        parser.error('--bundle and --source-commit must be supplied together.')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
     report = {'status': 'RUNNING', 'platform': platform.platform(), 'python': sys.version,
               'runtime_manifest_sha256': sha(args.manifest), 'ffmpeg_sha256': sha(args.ffmpeg),
               'kernel_offline': False, 'phases': [], 'limitations': [
                   'No human speech/listening quality verdict or voice cloning claim.',
-                  'No physical playback, microphone, NVDA or installed application claim.']}
+                  ('No physical playback, microphone, NVDA or installed application claim.'
+                   if args.bundle is None else 'No physical playback, microphone or NVDA claim.')]}
     started = time.monotonic()
     registry = None
+    installed_package = None
     try:
         product = Path(__file__).resolve().parents[1]
         report['source_commit'] = subprocess.check_output(
@@ -70,6 +141,12 @@ def main():
             'src/carr_library/audio/production.py', 'src/carr_library/audio/backup.py',
             'src/carr_library/audio/mp3_gapless.py', 'src/carr_library/audio/ffmpeg.py',
             'src/carr_library/runtime_settings.py', 'src/carr_library/ui/audio_studio.py')}
+        if args.bundle is not None:
+            installed_package, binding = admit_installed(args, product)
+            if args.source_commit != report['source_commit']:
+                raise AssertionError('The installed qualification source differs from this checkout.')
+            report['installed_binding'] = binding
+            installed_modules(installed_package, product)
         if args.kernel_offline:
             if sys.platform != 'linux':
                 raise RuntimeError('Kernel offline qualification requires the existing Linux runner.')
@@ -83,6 +160,8 @@ def main():
         from carr_library.audio.model_manifest import LocalModelManifest
         from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
         from carr_library.ui.audio_studio import StudioController
+        if installed_package is not None:
+            installed_modules(installed_package, product)
 
         def phase(name, **details):
             report['phases'].append({'name': name, 'status': 'PASS', **details})
@@ -237,6 +316,12 @@ def main():
         assert manifest.verify(require_complete=True) == report['runtime_inventory']
         assert sha(args.manifest) == report['runtime_manifest_sha256']
         assert sha(original) == original_hash
+        if installed_package is not None:
+            package_after, binding_after = admit_installed(args, product)
+            assert package_after == installed_package and binding_after == report['installed_binding']
+            module_hashes = installed_modules(installed_package, product, require_studio=True)
+            phase('installed_studio_module_origins', modules=len(module_hashes),
+                  module_sha256=module_hashes, manifest_sha256=binding_after['manifest_sha256'])
         report['status'] = 'PASS'
     except Exception as error:
         report['status'] = 'FAIL'
