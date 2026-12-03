@@ -37,6 +37,75 @@ class OwnerPackContracts(unittest.TestCase):
                 archive.writestr(relative, raw)
         return target
 
+    def review_inputs(self):
+        original_files = {f"runtime/file-{index}.bin":{"bytes":1,"sha256":"a"*64}
+                          for index in range(q.full.ADDON_MEMBERS)}
+        candidate = {"engine":"dordiai-voices","license_accepted":True,"trusted_weights":False,
+            "files":{name:pin["sha256"] for name,pin in original_files.items()},
+            "settings":{"python":"runtime/file-0.bin","nested":{"route":"original"}},
+            "personal_noncommercial":True}
+        observed = {"candidate_manifest_sha256":hashlib.sha256(q.base.encoded(candidate)).hexdigest(),
+            "candidate_required_files":q.full.ADDON_MEMBERS,"candidate_all_required_file_hashes_match":True,
+            "candidate_settings":copy.deepcopy(candidate["settings"])}
+        return candidate, observed, original_files
+
+    def test_runtime_review_requires_explicit_existing_owner_authorization(self):
+        candidate, observed, originals = self.review_inputs()
+        for flag in (False,None,1,"true"):
+            with self.subTest(flag=flag), self.assertRaises(q.Refused):
+                q.reviewed_original_manifest(candidate,observed,originals,authorize_execution=flag)
+        with self.assertRaises(q.Refused):
+            q.reviewed_original_manifest(candidate,observed,originals)
+
+    def test_review_changes_only_generated_trust_flag_and_never_originals(self):
+        for omitted in (False,True):
+            candidate, observed, originals = self.review_inputs()
+            if omitted:
+                candidate.pop("trusted_weights")
+                observed["candidate_manifest_sha256"] = hashlib.sha256(q.base.encoded(candidate)).hexdigest()
+            input_path = self.root / ("sidecar-missing.json" if omitted else "sidecar-false.json")
+            original_bytes = (q.json.dumps(candidate,ensure_ascii=True,separators=(", ",": ")) + "\r\n").encode("utf-8")
+            input_path.write_bytes(original_bytes)
+            candidate = q.json.loads(input_path.read_bytes())
+            before = copy.deepcopy((candidate,observed,originals))
+            reviewed, receipt = q.reviewed_original_manifest(candidate,observed,originals,
+                                                             authorize_execution=True)
+            self.assertEqual((candidate,observed,originals),before)
+            self.assertTrue(reviewed["trusted_weights"])
+            generated = q.extend_manifest(reviewed,{"START_VOICES_UK.txt":"b"*64})
+            output_path = self.root / ("generated-missing.json" if omitted else "generated-false.json")
+            output_path.write_bytes(q.base.encoded(generated))
+            self.assertEqual(input_path.read_bytes(),original_bytes)
+            self.assertTrue(q.json.loads(output_path.read_bytes())["trusted_weights"])
+            self.assertEqual({key:value for key,value in reviewed.items() if key != "trusted_weights"},
+                             {key:value for key,value in candidate.items() if key != "trusted_weights"})
+            self.assertEqual(receipt["original_addon_sha256"],q.full.ADDON_SHA)
+            self.assertEqual(receipt["original_files"],10220)
+            self.assertEqual(receipt["native_acceptance"],"PENDING")
+            self.assertFalse(receipt["license_acceptance_changed"])
+
+    def test_runtime_review_refuses_partial_mismatched_or_changed_originals(self):
+        for field,value in (("candidate_manifest_sha256","0"*64),("candidate_required_files",10219),
+                            ("candidate_all_required_file_hashes_match",False),
+                            ("candidate_settings",{"python":"different.exe"})):
+            candidate, observed, originals = self.review_inputs()
+            observed[field] = value
+            with self.subTest(field=field), self.assertRaises(q.Refused):
+                q.reviewed_original_manifest(candidate,observed,originals,authorize_execution=True)
+        candidate, observed, originals = self.review_inputs()
+        originals["runtime/file-0.bin"]["sha256"] = "b"*64
+        with self.assertRaises(q.Refused):
+            q.reviewed_original_manifest(candidate,observed,originals,authorize_execution=True)
+
+    def test_runtime_review_does_not_invent_license_acceptance_or_admit_nonboolean_trust(self):
+        for field,value in (("license_accepted",False),("license_accepted",None),
+                            ("trusted_weights",1),("trusted_weights","true")):
+            candidate, observed, originals = self.review_inputs()
+            candidate[field] = value
+            observed["candidate_manifest_sha256"] = hashlib.sha256(q.base.encoded(candidate)).hexdigest()
+            with self.subTest(field=field,value=value), self.assertRaises(q.Refused):
+                q.reviewed_original_manifest(candidate,observed,originals,authorize_execution=True)
+
     def test_complete_seal_extract_move_preserves_every_original_byte(self):
         archive = self.root / "sealed.zip"
         result = q.write_archive(self.source, archive, self.expected, self.deadline)

@@ -150,6 +150,39 @@ def extract_original(archive_path, target, observed, candidate, deadline):
     return actual
 
 
+def reviewed_original_manifest(candidate, observed, original_files, *, authorize_execution=False):
+    """Bind this owner's existing execution request to the exact retained dev4."""
+    require(authorize_execution is True, "explicit_owner_execution_required")
+    require(type(candidate) is dict and candidate.get("engine") == "dordiai-voices"
+            and candidate.get("license_accepted") is True
+            and type(candidate.get("trusted_weights", False)) is bool, "existing_acceptance_required")
+    candidate_sha = hashlib.sha256(base.encoded(candidate)).hexdigest()
+    require(observed.get("candidate_manifest_sha256") == candidate_sha
+            and observed.get("candidate_required_files") == full.ADDON_MEMBERS
+            and observed.get("candidate_all_required_file_hashes_match") is True
+            and observed.get("candidate_settings") == candidate.get("settings")
+            and len(original_files) == full.ADDON_MEMBERS
+            and set(original_files) == set(candidate["files"])
+            and all(pin["sha256"] == candidate["files"][name] for name, pin in original_files.items()),
+            "exact_original_review_required")
+    reviewed = deepcopy(candidate)
+    reviewed["trusted_weights"] = True
+    require({key:value for key,value in reviewed.items() if key != "trusted_weights"} ==
+            {key:value for key,value in candidate.items() if key != "trusted_weights"},
+            "runtime_review_changed_other_fields")
+    review = {"status":"ADMITTED_FOR_OWNER_EXECUTION",
+        "authorization":"CONTINUING_OWNER_REQUEST_FOR_ORIGINAL_DEV4_NATIVE_QUALIFICATION",
+        "owner_instruction_blob":"fde67652f7e7c53c9fbf4374f285c017393e14ef",
+        "candidate_manifest_sha256":candidate_sha,
+        "original_trusted_weights_present":"trusted_weights" in candidate,
+        "original_trusted_weights":candidate.get("trusted_weights", False),
+        "generated_manifest_trusted_weights":True,
+        "original_addon_sha256":full.ADDON_SHA,"original_addon_bytes":full.ADDON_BYTES,
+        "original_files":full.ADDON_MEMBERS,"original_file_bytes_unchanged":True,
+        "license_acceptance_changed":False,"settings_changed":False,"native_acceptance":"PENDING"}
+    return reviewed, review
+
+
 def extend_manifest(candidate, extra):
     require(type(candidate) is dict and candidate.get("engine") == "dordiai-voices"
             and type(candidate.get("files")) is dict and type(extra) is dict, "manifest_type")
@@ -289,6 +322,10 @@ def prepare(root, commit, work, token):
     original = work / "prepared-original"
     STAGE = "extract_original"
     originals = extract_original(addon, original, observed, candidate, deadline)
+    # The existing owner request covers this exact runtime's native execution.
+    # Admission changes only the newly added manifest, after every original byte matches.
+    reviewed, execution_review = reviewed_original_manifest(candidate, observed, originals,
+                                                            authorize_execution=True)
     addon.unlink()
     extra = {}
     for name in GUIDES:
@@ -308,9 +345,10 @@ def prepare(root, commit, work, token):
                   "addon_bytes": full.ADDON_BYTES, "addon_sha256": full.ADDON_SHA,
                   "original_files": len(originals), "original_file_bytes_unchanged": True,
                   "private_input_source": "ORIGINAL_SUPPLIED_DEV4", "nvda_addon_launcher": "NOT_RUN",
+                  "runtime_review": execution_review,
                   "runtime_qualification": "PENDING_INSTALLED_CONSUMER"}
     extra[PROVENANCE] = base.save(original / PROVENANCE, provenance)
-    manifest = extend_manifest(candidate, extra)
+    manifest = extend_manifest(reviewed, extra)
     manifest_sha = base.save(original / MANIFEST, manifest)
     require(len(manifest["files"]) == full.ADDON_MEMBERS + len(extra), "sealed_manifest_count")
     expected = inventory(original, deadline)
@@ -340,6 +378,7 @@ def prepare(root, commit, work, token):
                   "files": len(expected), "bytes": sum(row["bytes"] for row in expected.values())},
         "original_prepared_and_extracted_paths_absent": True,
         "original_file_bytes_unchanged": True, "python_resource_version": "3.14.5",
+        "runtime_review": execution_review,
         "payload_execution": "NOT_RUN", "nvda_addon_launcher": "NOT_RUN",
         "voice_reference_acquisition": "NOT_RUN", "model_overlay": "NONE"}
     receipt_sha = base.save(work / "prepared.json", receipt)

@@ -130,7 +130,7 @@ jobs:
           modules = (
               ('test_owner_draft_delivery.py',13),('test_supplied_asr_owner_inputs.py',8),
               ('test_dev4_metadata_inspection.py',8),('test_dev4_runtime_metadata.py',12),
-              ('test_dev4_owner_pack.py',14),('test_dev4_owner_handoff.py',9))
+              ('test_dev4_owner_pack.py',18),('test_dev4_owner_handoff.py',9))
           for index,(name,count) in enumerate(modules):
               spec = importlib.util.spec_from_file_location('dev4_source_contract_'+str(index),
                   root/'carr-library/tests/packaging'/name)
@@ -161,7 +161,7 @@ jobs:
               assert hashlib.sha256((root/'carr-library'/name).read_bytes()).hexdigest() == digest
           checked(root,'diff','--exit-code','HEAD','--')
           checked(observer,'diff','--exit-code','HEAD','--')
-          print('PASS: exact source, all64 current private/pack contracts and35 unchanged observer contracts; payload not run.')
+          print('PASS: exact source, all68 current private/pack contracts and35 unchanged observer contracts; payload not run.')
           '@
           $check | & python -I -B -X utf8 - $root "$env:GITHUB_WORKSPACE/observer"
           if ($LASTEXITCODE -ne 0) { throw 'The complete private original-dev4 source gate failed.' }
