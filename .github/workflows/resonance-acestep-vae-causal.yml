@@ -1,0 +1,280 @@
+name: Resonance original VAE sine and silence causal observation
+on:
+  push:
+    branches: ['resonance/acestep-vae-causal-0eb9-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-vae-causal-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  original-vae:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_REF: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+      PRODUCT_TREE: a6251f000dc59b0acb5873bf5fdfd40048a9c731
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Preserve exact checked-in source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind fixed source and measure ordinary runner capacity
+        env:
+          ACE_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diag = Join-Path $env:GITHUB_WORKSPACE 'diagnostic'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'product'
+          if ($env:ACE_RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:RUNNER_OS -cne 'Windows') {
+            throw 'Use only the ordinary disposable hosted Windows runner.'
+          }
+          if ((git -C $diag rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Diagnostic source differs.' }
+          if ((git -C $product rev-parse HEAD).Trim() -cne $env:PRODUCT_REF -or $LASTEXITCODE -ne 0) { throw 'Fixed product differs.' }
+          if ((git -C $product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Fixed product tree differs.' }
+          foreach ($repo in @($diag,$product)) {
+            if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) {
+              throw 'Both exact checkouts must start clean.'
+            }
+          }
+          $evidence = Join-Path $env:RUNNER_TEMP 'ace-vae-evidence'
+          $work = Join-Path $env:RUNNER_TEMP 'ace-vae-owned-work'
+          if ((Test-Path -LiteralPath $evidence) -or (Test-Path -LiteralPath $work)) { throw 'Use fresh diagnostic directories.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "ACE_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "ACE_WORK=$work" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          $preflight = @'
+          import hashlib,json,pathlib,struct,sys
+          assert sys.platform=='win32' and sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
+          root=pathlib.Path(sys.argv[1])
+          pins={
+            '.github/scripts/observe_acestep_vae.py':'76e9a0b7624c6488b4ff17f834ab8ceb98af8cd6',
+            '.github/scripts/test_acestep_vae_observation.py':'adb862fcd65824912fc8c1707e523e5afcfc4214',
+            '.github/scripts/invoke-acestep-vae-offline.ps1':'46a4a9583c9793f7816e839a6a10f769d8eebb7a',
+          }
+          for name,expected in pins.items():
+              raw=(root/name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()==expected,name
+              if name.endswith('.py'):
+                  compile(raw,str(root/name),'exec',dont_inherit=True,optimize=sys.flags.optimize)
+          print(json.dumps({'status':'SOURCE_PARSE_PASS','python':sys.version,'diagnostic_files':pins,
+                            'native_experiment':'NOT_RUN','prior_full_music_run':47171021658,'prior_terminal_result':'FAIL'}))
+          '@
+          $preflight | python -I -B -X utf8 - $diag | Tee-Object (Join-Path $evidence 'source-contract.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The fixed source/parse admission failed.' }
+          $tokens,$parseErrors=$null,$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $diag '.github/scripts/invoke-acestep-vae-offline.ps1'),[ref]$tokens,[ref]$parseErrors)
+          if (@($parseErrors).Count -ne 0) { throw 'The exact OS policy wrapper must parse.' }
+          $source=@{commit=$env:PRODUCT_REF; tree=$env:PRODUCT_TREE; diagnostic=$env:GITHUB_SHA}
+          $source | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $product 'product-source.json') -Encoding utf8NoBOM
+          $source | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'source.json') -Encoding utf8NoBOM
+          $os=Get-CimInstance Win32_OperatingSystem
+          $drive=Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          @{physical_ram_bytes=[uint64]$os.TotalVisibleMemorySize*1024;
+            available_ram_bytes=[uint64]$os.FreePhysicalMemory*1024; disk_free_bytes=[uint64]$drive.Free;
+            runner_environment=$env:ACE_RUNNER_ENVIRONMENT; native_experiment='NOT_RUN';
+            unchanged_minimum_available_ram_bytes=12884901888; distribution='NOT_CLEARED'} |
+            ConvertTo-Json | Tee-Object (Join-Path $evidence 'initial-resources.json')
+      - name: Require every new real-byte contract and unchanged observation contracts before acquisition
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 diagnostic/.github/scripts/test_acestep_vae_observation.py 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'vae-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All28 VAE input/audio/receipt contracts must pass without skips.' }
+          python -I -B -X utf8 diagnostic/.github/scripts/observe_acestep_latents.py --selftest 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'latent-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All13 exact original tensor/bootstrap contracts are required.' }
+          python -I -B -X utf8 diagnostic/.github/scripts/inspect_acestep_silence_latent.py --checkout diagnostic --output $env:ACE_EVIDENCE --self-test 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'silence-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All22 original passive storage/opcode contracts are required.' }
+      - name: Install original pinned build tools and independently source-bound product wheel
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $product=Join-Path $env:GITHUB_WORKSPACE 'product/carr-library'
+          python -m pip install 'setuptools==84.2.1' 'wheel==0.48.0' 'installer==0.7.0' 'packaging==26.4' 'zstandard==0.25.0' 'pytest==9.0.2'
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned control tools failed.' }
+          python -m pip install --require-hashes --only-binary=:all: -r (Join-Path $product 'packaging/windows-cp311.lock')
+          if ($LASTEXITCODE -ne 0) { throw 'The original exact control closure failed.' }
+          $wheels=Join-Path $env:RUNNER_TEMP 'ace-vae-product-wheel'
+          python -m pip wheel --no-deps --no-build-isolation $product --wheel-dir $wheels
+          if ($LASTEXITCODE -ne 0) { throw 'The exact product wheel failed to build.' }
+          $wheel=@(Get-ChildItem -LiteralPath $wheels -Filter '*.whl')
+          if ($wheel.Count -ne 1) { throw 'Require exactly one fixed product wheel.' }
+          python -I -B -X utf8 -c "import json,runpy,sys; result=runpy.run_path(sys.argv[1])['verify_application_source'](sys.argv[2],sys.argv[3]); print(json.dumps(result,sort_keys=True))" (Join-Path $product 'packaging/build_windows_bundle.py') $wheel[0].FullName $env:PRODUCT_REF |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'product-wheel.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Exact application wheel/source equality failed.' }
+          python -m pip install --no-deps $wheel[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'The fixed product wheel failed to install.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'The original controller closure is incomplete.' }
+          $hostPython=(python -c 'import sys; print(sys.executable)').Trim()
+          "ACE_HOST_PYTHON=$hostPython" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Require all54 actual original preparation and native-origin source cases
+        working-directory: diagnostic/carr-library
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:ACE_HOST_PYTHON -B -X utf8 scripts/ci_check.py tests/packaging/test_acestep_companion.py |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'required-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The complete original preparation source suite failed.' }
+          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8-sig'); rows=re.findall(r'^PASS: (tests/packaging/test_acestep_companion\.py): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('tests/packaging/test_acestep_companion.py','54','0','0','0')],rows" (Join-Path $env:ACE_EVIDENCE 'required-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All54 unchanged source cases must pass without exclusions.' }
+      - name: Prepare the unchanged CPU44 runtime with the original12GiB capacity guard
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $builder=Join-Path $env:GITHUB_WORKSPACE 'diagnostic/carr-library/packaging/build_acestep_companion.py'
+          & $env:ACE_HOST_PYTHON -I -B -X utf8 $builder runtime --work $env:ACE_WORK --accept-reviewed-inputs --report (Join-Path $env:ACE_EVIDENCE 'prepare-runtime.json') 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'prepare-runtime.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The original runtime/native/license closure failed.' }
+      - name: Require original44 imports native origins10PCM and8bounded tensor cases offline
+        timeout-minutes: 8
+        run: |
+          & (Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/invoke-acestep-vae-offline.ps1') -Phase imports -HostPython $env:ACE_HOST_PYTHON -Diagnostic (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') -Product (Join-Path $env:GITHUB_WORKSPACE 'product/carr-library') -Work $env:ACE_WORK -Evidence $env:ACE_EVIDENCE
+      - name: Acquire only original VAE configuration weights and silence after actual native admission
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prepared=Get-Content -LiteralPath (Join-Path $env:ACE_EVIDENCE 'prepare-runtime.json') -Raw | ConvertFrom-Json
+          & $env:ACE_HOST_PYTHON -I -B -X utf8 (Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/observe_acestep_vae.py') acquire --diagnostic (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') --product (Join-Path $env:GITHUB_WORKSPACE 'product/carr-library') --work $env:ACE_WORK --evidence $env:ACE_EVIDENCE --preparation-sha256 $prepared.preparation_sha256 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'vae-acquisition.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact three-input acquisition or retained runtime identity failed.' }
+      - name: Observe original CPUfloat32 silence decode and deterministic sine encode decode offline
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & (Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/invoke-acestep-vae-offline.ps1') -Phase experiment -HostPython $env:ACE_HOST_PYTHON -Diagnostic (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') -Product (Join-Path $env:GITHUB_WORKSPACE 'product/carr-library') -Work $env:ACE_WORK -Evidence $env:ACE_EVIDENCE
+          $result=Get-Content -LiteralPath (Join-Path $env:ACE_EVIDENCE 'vae-process.json') -Raw | ConvertFrom-Json
+          $native=Get-Content -LiteralPath (Join-Path $env:ACE_EVIDENCE 'vae-authored/vae-native.json') -Raw | ConvertFrom-Json
+          foreach ($phase in @('imports','experiment')) {
+            $policy=Get-Content -LiteralPath (Join-Path $env:ACE_EVIDENCE ($phase+'-firewall.json')) -Raw | ConvertFrom-Json
+            if ($policy.status -cne 'ENFORCED_BEFORE_AND_AFTER' -or $policy.owned_rules_removed -ne $true -or $policy.cleanup_errors.Count -ne 0) {
+              throw 'The actual OS egress or owned cleanup proof failed.'
+            }
+          }
+          if ($result.status -cne 'OBSERVED' -or $result.product_sha -cne $env:PRODUCT_REF -or $result.prepared_runtime_unchanged -ne $true -or
+              $result.child.returncode -ne 0 -or $result.child.owned_family_joined -ne $true -or
+              $native.status -cne 'OBSERVED' -or $native.actual_encode_calls -ne 1 -or $native.actual_decode_calls -ne 2 -or
+              $native.original_inputs_unchanged -ne $true -or $native.gain_or_normalization_modified -ne $false -or
+              $native.dit_or_text_inference -cne 'NOT_RUN' -or $native.quality -cne 'NOT_ATTESTED' -or
+              $native.original_full_music_run.terminal_result -cne 'FAIL') { throw 'The complete causal observation is incomplete or relabels the original failure.' }
+          foreach ($repo in @((Join-Path $env:GITHUB_WORKSPACE 'diagnostic'),(Join-Path $env:GITHUB_WORKSPACE 'product'))) {
+            git -C $repo diff --exit-code --quiet HEAD --
+            if ($LASTEXITCODE -ne 0) { throw 'An exact tracked source changed during the experiment.' }
+          }
+      - name: Retain complete bounded source load signal and first-failure text receipts inline
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $code=@'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'ace-vae-evidence'
+          names=('source-contract.json','source.json','initial-resources.json','source-contracts.json',
+            'vae-contracts.txt','latent-contracts.txt','silence-contracts.txt','product-wheel.json',
+            'required-contracts.txt','prepare-runtime.json','prepare-runtime.txt','native-imports.json',
+            'native-imports.txt','pcm-files.json','tensor-contracts.txt','imports-firewall.json',
+            'vae-inputs.json','vae-acquisition.txt','vae-process.json','experiment-firewall.json',
+            'vae-child.stdout.txt','vae-child.stderr.txt','vae-controller.txt',
+            'vae-authored/phase-loading.json','vae-authored/loading-info.json',
+            'vae-authored/phase-silence.json','vae-authored/phase-sine.json','vae-authored/vae-native.json')
+          remaining=2*1024**2
+          def stamp(x):
+              return (x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns,x.st_nlink)
+          def emit(row):
+              global remaining
+              raw=json.dumps(row,ensure_ascii=True,allow_nan=False,separators=(',',':'))
+              if len(raw)+1>remaining-32768:
+                  row={k:v for k,v in row.items() if k not in ('content','tail')}
+                  row['display']='OMITTED_AT_TOTAL_BOUND'
+                  raw=json.dumps(row,ensure_ascii=True,separators=(',',':'))
+              if len(raw)+1>remaining:
+                  raise RuntimeError('Fixed causal receipt inventory exceeds2MiB.')
+              print(raw,flush=True)
+              remaining-=len(raw)+1
+          emit({'scope':'VAE_ONLY_CAUSAL_TEXT','prior_full_music_run':47171021658,'prior_terminal_result':'FAIL',
+                'distribution':'NOT_CLEARED','model_assets_published':False,'audio':'AUTHORED_DIAGNOSTIC_ONLY'})
+          for name in names:
+              path=root/name
+              row={'path':name}
+              try:
+                  if not os.path.lexists(path):
+                      row['display']='NOT_PRODUCED'
+                  else:
+                      for parent in (root,*path.relative_to(root).parents):
+                          checked=parent if parent.is_absolute() else root/parent
+                          if not checked.exists():
+                              continue
+                          meta=checked.lstat()
+                          if not stat.S_ISDIR(meta.st_mode) or getattr(meta,'st_file_attributes',0)&0x400:
+                              raise RuntimeError('Redirected evidence directory.')
+                      before=path.lstat()
+                      if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or getattr(before,'st_file_attributes',0)&0x400 or not 0<=before.st_size<=16*1024**2:
+                          raise RuntimeError('Use bounded ordinary text only.')
+                      with path.open('rb') as stream:
+                          if stamp(os.fstat(stream.fileno()))!=stamp(before):
+                              raise RuntimeError('Text changed before held read.')
+                          sha,used,first,tail=hashlib.sha256(),0,bytearray(),bytearray()
+                          for chunk in iter(lambda:stream.read(65536),b''):
+                              used+=len(chunk)
+                              if used>before.st_size:
+                                  raise RuntimeError('Text grew during read.')
+                              sha.update(chunk)
+                              if len(first)<256*1024:
+                                  first.extend(chunk[:256*1024-len(first)])
+                              tail.extend(chunk)
+                              del tail[:-32768]
+                          if used!=before.st_size or stamp(os.fstat(stream.fileno()))!=stamp(before) or stamp(path.lstat())!=stamp(before):
+                              raise RuntimeError('Text changed during held read.')
+                      row.update(bytes=used,sha256=sha.hexdigest())
+                      if name.endswith('.json') and used==len(first):
+                          json.loads(bytes(first).decode('utf-8-sig'))
+                          row.update(display='COMPLETE_RAW_JSON',content=bytes(first).decode('utf-8-sig'))
+                      else:
+                          row.update(display='BOUNDED_TEXT_TAIL',tail=bytes(tail).decode('utf-8','backslashreplace'))
+              except Exception as error:
+                  row.update(display='OBSERVATION_FAILED',error=(type(error).__name__+': '+str(error))[:2048])
+              emit(row)
+          '@
+          python -I -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded retention failed; original native result is unchanged.' }
+      - name: Preserve actual authored sine and both unmodified VAE audio results with original evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
+        with:
+          name: ace-original-vae-authored-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ace-vae-evidence/*.json
+            ${{ runner.temp }}/ace-vae-evidence/*.txt
+            ${{ runner.temp }}/ace-vae-evidence/vae-authored/*.json
+            ${{ runner.temp }}/ace-vae-evidence/vae-authored/authored-sine.wav
+            ${{ runner.temp }}/ace-vae-evidence/vae-authored/original-silence-decoded.wav
+            ${{ runner.temp }}/ace-vae-evidence/vae-authored/authored-sine-roundtrip.wav
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
