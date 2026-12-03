@@ -1,0 +1,200 @@
+name: RES-02 explicit AVX2 FMA OmniVoice qualification
+on:
+  push:
+    branches: [verification/res02-omnivoice-avx2-source-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res02-omnivoice-avx2-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contracts:
+    name: Producer contracts / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Create a standard-library-only controller
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import importlib.metadata, os, pathlib, sys, venv
+          expected = (3, 11, 9) if os.name == 'nt' else (3, 11, 18)
+          assert sys.version_info[:3] == expected
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-cpu-contract-python'
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-cpu-contracts'
+          if root.exists() or evidence.exists():
+              raise SystemExit('Choose fresh source-qualification directories.')
+          venv.EnvBuilder(with_pip=False).create(root)
+          evidence.mkdir()
+          executable = root / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write('OMNI_CPU_PYTHON=' + executable.as_posix() + '\n')
+              output.write('OMNI_CPU_CONTRACTS=' + evidence.as_posix() + '\n')
+          PY
+      - name: Run all 39 original, 10 affinity and 24 complete AVX2 source contracts
+        run: |
+          set -euo pipefail
+          "$OMNI_CPU_PYTHON" -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          "$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_cpu_producer.py --output "$OMNI_CPU_CONTRACTS/qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/contracts.log"
+          "$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_cpu_affinity.py --output "$OMNI_CPU_CONTRACTS/affinity-qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/affinity-contracts.log"
+          "$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_avx2.py --output "$OMNI_CPU_CONTRACTS/avx2-qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/avx2-contracts.log"
+          state=$(git -C control status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml)
+          test -z "$state"
+      - name: Preserve actual portable results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-omnivoice-avx2-contracts-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/omnivoice-cpu-contracts/
+          if-no-files-found: error
+          retention-days: 14
+  producer:
+    name: Two explicit AVX2 DLLs and guarded native ABI/count witnesses
+    needs: contracts
+    runs-on: windows-2022
+    timeout-minutes: 105
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PRODUCT_SHA: '4fb660975d74a13e4d20b484bfb60d2715fb83b4'
+      UPSTREAM_SHA: 'a5bd24f6b675335d1c9c0e945793d0de9fabe9a4'
+      GGML_SHA: '0d403add5cb6329935290f02462e1072045aacd2'
+    steps:
+      - name: Preserve committed source bytes before every checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '4fb660975d74a13e4d20b484bfb60d2715fb83b4'
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ServeurpersoCom/omnivoice.cpp
+          ref: 'a5bd24f6b675335d1c9c0e945793d0de9fabe9a4'
+          path: upstream
+          persist-credentials: false
+          submodules: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ServeurpersoCom/ggml
+          ref: '0d403add5cb6329935290f02462e1072045aacd2'
+          path: upstream/ggml
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Verify source identities and unpack the existing pinned Python controller
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }
+          if ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c') { throw 'Product tree mismatch.' }
+          foreach ($source in @('product', 'control')) {
+            $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
+            if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }
+          }
+          $evidence = Join-Path $env:RUNNER_TEMP 'omnivoice-cpu-controller-evidence'
+          $stage = Join-Path $env:RUNNER_TEMP 'omnivoice-cpu-controller'
+          if ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Qualification directories already exist.' }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "OMNI_CPU_CONTROLLER_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $extract = @'
+          import hashlib, json, pathlib, shutil, sys, tarfile, urllib.request
+          stage, product = map(pathlib.Path, sys.argv[1:])
+          raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
+          if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':
+              raise SystemExit('Controller lock source bytes changed.')
+          lock = json.loads(raw)
+          row = lock['download']
+          if (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):
+              raise SystemExit('Wrong pinned controller identity.')
+          if row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise SystemExit('The reviewed controller pin changed.')
+          if shutil.disk_usage(stage).free < 8 * 1024**3:
+              raise SystemExit('This public runtime qualification requires at least 8 GiB free disk.')
+          archive = stage / 'python.tar.gz'
+          total, hashed = 0, hashlib.sha256()
+          with urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:
+              while chunk := source.read(1024**2):
+                  total += len(chunk)
+                  if total > 128 * 1024**2:
+                      raise SystemExit('The pinned controller archive exceeded its byte bound.')
+                  output.write(chunk)
+                  hashed.update(chunk)
+          if hashed.hexdigest() != row['sha256']:
+              raise SystemExit('Pinned controller archive checksum mismatch.')
+          with tarfile.open(archive, 'r:gz') as source:
+              members = source.getmembers()
+              if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:
+                  raise SystemExit('Pinned controller inventory exceeds its bound.')
+              for item in members:
+                  path = pathlib.PurePosixPath(item.name)
+                  if (not path.parts or path.parts[0] != 'python' or path.is_absolute()
+                      or '..' in path.parts or '\\' in item.name or ':' in item.name
+                      or not (item.isfile() or item.isdir())):
+                      raise SystemExit('Pinned controller archive contains an unsafe member.')
+              source.extractall(stage / 'expanded', filter='data')
+          print(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))
+          '@
+          $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'controller.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $basePython = Join-Path $stage 'expanded/python/python.exe'
+          & $basePython -I -B -X utf8 -c "import sys; assert sys.version_info[:3] == (3,11,18); assert sys.maxsize > 2**32; print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $basePython -I -B -X utf8 -m venv --without-pip (Join-Path $stage 'environment')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $controller = Join-Path $stage 'environment/Scripts/python.exe'
+          "OMNI_CPU_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build two explicit derivatives and require CPU OS-state, ABI and affinity evidence
+        timeout-minutes: 90
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $evidence = Join-Path $env:RUNNER_TEMP 'omnivoice-cpu-observations'
+          $work = Join-Path $env:RUNNER_TEMP 'omnivoice-cpu-work'
+          & $env:OMNI_CPU_PYTHON -I -B -X utf8 control/carr-library/scripts/prepare_res02_omnivoice_avx2.py build --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --upstream (Join-Path $PWD 'upstream') --work $work --output $evidence --allow-public-build --timeout 4800
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve full logs, observed binaries and native ABI evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-omnivoice-avx2-observations-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/omnivoice-cpu-observations/
+            ${{ runner.temp }}/omnivoice-cpu-controller-evidence/
+          if-no-files-found: error
+          retention-days: 14

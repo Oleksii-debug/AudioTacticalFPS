@@ -20,3 +20,11 @@ The producer requires raw byte equality between two independently located optimi
 - Pinned GGML src/ggml-cpu/arch/x86/repack.cpp: af1cebad131d17118c26634faccb9a6e0c08a6f9, 665038 UTF-8 bytes, SHA-256 c69735f83caf854172cac78eed2cbc022ef81c077e5f6aca55a49d3404a02331. The two const changes yield e839b8b6144a67627e16fb7eeee027f32ed3d95c, 665050 bytes, SHA-256 971c5e716189fd945d7a2a74b3a2fa22453461606ecd97801617f633ae5b580b.
 
 The private AVX2 comparator supplied evidence of these const-parameter compiler errors and a successful separate configuration, not transferable performance or voice-quality acceptance. This new family uses the public source and the current pinned Zig/tool closure; neither the private binary nor any private voice profile is used.
+
+## Source-first receiver
+
+The new literal `verification/res02-omnivoice-avx2-source-20261203` receiver runs the complete unchanged 39 producer and ten affinity methods, then all 24 new AVX2 methods on Linux and Windows. These are planned definitions, not an actual collection result. Each executable test module requires its own actual complete count and zero failures, errors or skips. New contracts include every required CPU/OS flag, per-CPU coverage, loader-mask changes, actual held-input denial/readback, a real harmless child driven through the unchanged Commands timeout/settlement boundary before any mocked DLL call, original-versus-resealed const/guard inputs, complete real Git inventory, actual compiler-command admission, and fresh isolated CLI imports.
+
+Only successful completion of both source jobs enables the third-party native producer. The inherited 63 workflow path/blob identities and complete event blocks were independently read; their 45 push receivers all exclude the new literal branch. No automatic workflow_run/create/repository_dispatch/schedule receiver exists in that base. The candidate adds one push receiver, with cancellation of an active producer disabled. No branch or PR was created by this preparation. Final publication remains a separate root review decision.
+
+The original repack.cpp fixture is retained byte-for-byte for the full transformation contract with its pinned upstream MIT LICENSE. It is source text only, never executed by portable tests.
