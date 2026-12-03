@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f3b3a944d95f201e3848bc4e9f11d82328281dd3
+          ref: 95d852a1f6e81ddfc6d9a6c59207ebfec0ff3ace
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -35,9 +35,9 @@ jobs:
       - name: Confirm exact source and provision dependencies only
         id: deps
         run: |
-          test "$(git rev-parse HEAD)" = f3b3a944d95f201e3848bc4e9f11d82328281dd3
+          test "$(git rev-parse HEAD)" = 95d852a1f6e81ddfc6d9a6c59207ebfec0ff3ace
           test "$(git hash-object src/carr_library/catalog/office_archive.py)" = 2aa9fd0ac577085cd697bcc734cd5efc3b6e7e51
-          test "$(git hash-object tests/catalog/test_res10_archive_streaming_matrix.py)" = 9b8963eeceef12d571a35c065d704057d9f8435c
+          test "$(git hash-object tests/catalog/test_res10_archive_streaming_matrix.py)" = 9d46a85342e0b4b9296b6afa40bb4180bd3d8eab
           python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
       - name: Directory matrix and existing archive budgets
         run: |
