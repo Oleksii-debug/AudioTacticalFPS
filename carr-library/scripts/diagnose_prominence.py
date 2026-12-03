@@ -8,7 +8,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
-from calibrate_retrieval import BASELINE, check_split, quality, retains_quality, select, verify_source_evidence
+from calibrate_retrieval import BASELINE, check_split, quality, retains_quality, select, verify_source_evidence, measurement_identity
 from evaluate_retrieval import evaluate
 
 GRID = (0., .05, .10, .15, .20, .25)
@@ -30,14 +30,8 @@ def run(calibration, comparison, model_dir, k, *, fresh=None):
         nonlocal identity
         r = evaluate(raw, model_dir, k, minimum_similarity=BASELINE,
                      minimum_prominence=prominence)
-        current = (r['model_identity'], r['harness_sha256'], r['module_sha256'], r['versions'])
-        profile = r['runtime_profile']
-        if (not current[0] or (identity is not None and current != identity)
-                or r['fixture_sha256'] != sha256(raw).hexdigest() or r['k'] != k
-                or r['semantic_status'] != 'EXECUTED'
-                or profile['minimum_similarity'] != BASELINE
-                or profile['minimum_prominence'] != prominence):
-            raise RuntimeError('Prominence evaluation identity or source verification mismatch.')
+        current = measurement_identity(r, raw, k, BASELINE, prominence=prominence,
+                                       previous=identity)
         verify_source_evidence(r, raw, quality(r, languages=languages))
         identity = current
         return r
