@@ -1,0 +1,176 @@
+name: Observe actual Qwen translation consent without a model
+on:
+  push:
+    branches: ['resonance/qwen-consent-observation-0dab-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: qwen-consent-observation-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  native-consent-only:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_SHA: 0dab62dbcd73103b04c9b05b3a68d73dfe362671
+      PRODUCT_TREE: 0acb9b9420288beb23d8e813ef3054552396c1f6
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind exact current source and all eight bounded observer contracts
+        env:
+          ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ACTUAL_RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Use an ordinary disposable hosted runner.' }
+          if ((git -C product rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or $LASTEXITCODE -ne 0) { throw 'Wrong product source.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Wrong product tree.' }
+          if ((git -C diagnostic rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Wrong diagnostic source.' }
+          @'
+          import hashlib,pathlib,struct,sys
+          assert sys.platform=='win32' and sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
+          pins={
+            'diagnostic/.github/scripts/qwen_consent_observation.py':'6b9dfb1e86997fdc1317304cb114c018872719cd',
+            'product/carr-library/scripts/windows_local_companion_gui_smoke.py':'2791de9b993ce9ac3f583e5312af509939dabfb9',
+            'product/carr-library/scripts/windows_transcription_package_gui_smoke.py':'d51461be8f08d4a849903c9e96e50b3f93a90131',
+            'product/carr-library/src/carr_library/ui/translation_dialog.py':'fa4102e5165a111d5df48e854c28e3f967678a25',
+            'product/carr-library/src/carr_library/ui/translation_labels.py':'02c1dd7acbe9a2dc0958169ee635d87f077d2a76',
+            'product/carr-library/packaging/windows-cp311.lock':'70203838a49053d37fb3f3edc79bcdf223a40f4b',
+          }
+          for name,expected in pins.items():
+              raw=pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name
+              if name.endswith('.py'): compile(raw,name,'exec')
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source or syntax failed.' }
+          python -I -B -X utf8 diagnostic/.github/scripts/qwen_consent_observation.py --selftest
+          if ($LASTEXITCODE -ne 0) { throw 'All eight observer contracts must pass with no skips or expected failures.' }
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-qwen-consent-observation'
+          if (Test-Path -LiteralPath $work) { throw 'Use a fresh observation directory.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $work 'wheelhouse') | Out-Null
+          "QWEN_CONSENT_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare only the original eighteen hash-pinned source dependencies
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wheels = Join-Path $env:QWEN_CONSENT_WORK 'wheelhouse'
+          python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source dependencies could not be acquired.' }
+          python -m pip --isolated install --no-index --find-links $wheels --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source dependencies could not be installed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'The source dependency closure is inconsistent.' }
+      - name: Read both real approval bodies and decline only through actual default No
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:QWEN_CONSENT_WORK
+          $python = (Get-Command python).Source
+          $rule = 'resonance-qwen-consent-' + [Guid]::NewGuid().ToString('N')
+          $before = $null; $after = $null; $primary = $null
+          $cleanup = [Collections.Generic.List[string]]::new()
+          $oldLocal = $env:LOCALAPPDATA
+          $oldOverride = $env:WIN_PD_OVERRIDE_LOCAL_APPDATA
+          $env:LOCALAPPDATA = Join-Path $work 'account'
+          $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $env:LOCALAPPDATA
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA | Out-Null
+          function Observe {
+            $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Sort-Object Name)
+            if (($profiles.Name -join ',') -cne 'Domain,Private,Public' -or @($profiles | Where-Object { -not $_.Enabled }).Count) { throw 'Require all three enabled ActiveStore profiles.' }
+            if ((Get-Service MpsSvc).Status -ne 'Running') { throw 'Require actual Windows firewall service.' }
+            $rows = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rule)
+            if ($rows.Count -ne 1) { throw 'Require exactly the owned active rule.' }
+            $r = $rows[0]
+            $app = @($r | Get-NetFirewallApplicationFilter)
+            $address = @($r | Get-NetFirewallAddressFilter)
+            $port = @($r | Get-NetFirewallPortFilter)
+            if ($r.Enabled -ne 'True' -or $r.Action -ne 'Block' -or $r.Direction -ne 'Outbound' -or [string]$r.Profile -cne 'Any') { throw 'Owned rule changed its active scope.' }
+            if ($app.Count -ne 1 -or $app[0].Program -cne $python -or $address.Count -ne 1 -or $port.Count -ne 1) { throw 'Owned rule changed its executable or filters.' }
+            if (($address[0].LocalAddress -join ',') -cne 'Any' -or ($address[0].RemoteAddress -join ',') -cne 'Any' -or [string]$port[0].Protocol -cne 'Any' -or ($port[0].LocalPort -join ',') -cne 'Any' -or ($port[0].RemotePort -join ',') -cne 'Any') { throw 'Owned observation rule must block every network destination.' }
+            return [ordered]@{program=$python; profiles=@($profiles | ForEach-Object { [ordered]@{name=$_.Name;enabled=[string]$_.Enabled} }); service='Running'; rule=$rule; direction='Outbound'; action='Block'; profile='Any'; local='Any'; remote='Any'; protocol='Any'; local_port='Any'; remote_port='Any'}
+          }
+          try {
+            New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $python -Profile Any -Enabled True | Out-Null
+            $before = Observe
+            @'
+          import json,socket
+          for host,port in (('127.0.0.1',18089),('1.1.1.1',443)):
+              with socket.socket() as sock:
+                  sock.settimeout(.5)
+                  try: sock.connect((host,port))
+                  except OSError as error:
+                      assert getattr(error,'winerror',None)==10013,(host,type(error).__name__,str(error))
+                      print(json.dumps({'destination':host,'winerror':error.winerror,'status':'DENIED'}))
+                  else: raise AssertionError('The model-free observation must not reach any endpoint.')
+          '@ | python -I -B -X utf8 -
+            if ($LASTEXITCODE -ne 0) { throw 'Actual local and external socket refusal is required.' }
+            python -I -B -X utf8 diagnostic/.github/scripts/qwen_consent_observation.py --product product/carr-library --output (Join-Path $work 'native-consent.json') 2>&1 | Tee-Object (Join-Path $work 'native-consent.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'Both original native approval observations must return through No.' }
+          } catch { $primary = $_ } finally {
+            try {
+              $after = Observe
+              if (($before | ConvertTo-Json -Depth 8 -Compress) -cne ($after | ConvertTo-Json -Depth 8 -Compress)) { throw 'Active observation policy changed.' }
+            } catch { $cleanup.Add($_.Exception.Message) }
+            try {
+              Get-NetFirewallRule -PolicyStore PersistentStore -Name $rule -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+              if (@(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rule -ErrorAction SilentlyContinue).Count -or @(Get-NetFirewallRule -PolicyStore PersistentStore -Name $rule -ErrorAction SilentlyContinue).Count) { throw 'An owned observation rule remains.' }
+            } catch { $cleanup.Add($_.Exception.Message) }
+            $env:LOCALAPPDATA = $oldLocal
+            $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $oldOverride
+            [ordered]@{schema='qwen-consent-observation-egress/1';before=$before;after=$after;cleanup_errors=@($cleanup);primary_error=$(if($primary){$primary.Exception.Message}else{$null})} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $work 'firewall.json') -Encoding utf8
+          }
+          if ($primary) { throw $primary }
+          if ($cleanup.Count) { throw ($cleanup -join '; ') }
+      - name: Retain only bounded actual text receipts and unchanged source
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ.get('QWEN_CONSENT_WORK',os.environ['RUNNER_TEMP']))
+          total=0
+          for name in ('native-consent.json','native-consent.txt','firewall.json'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'}))
+                  continue
+              before=path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and not getattr(before,'st_file_attributes',0)&1024 and before.st_size<=524288
+              with path.open('rb') as stream:
+                  raw=stream.read(524289)
+                  held=os.fstat(stream.fileno())
+              after=path.lstat()
+              stamp=lambda s:(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns)
+              assert stamp(before)==stamp(held)==stamp(after) and len(raw)==before.st_size
+              total+=len(raw)
+              assert total<=1048576
+              print(json.dumps({'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                  'text':raw.decode('utf-8',errors='backslashreplace'),'complete':True},ensure_ascii=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded actual text retention failed.' }
+          foreach ($repo in @('product','diagnostic')) {
+            if (@(git -C $repo status --porcelain --untracked-files=all).Count -or $LASTEXITCODE -ne 0) { throw 'The observation changed source.' }
+          }
