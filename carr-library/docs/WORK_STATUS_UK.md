@@ -11,6 +11,14 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — перевірені ліцензійні докази повного ядра
+
+`DONE` | Поточна композиція [eacc /47181009117](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47181009117): 106 source модулів — 5210 PASS, 4 loopback модулі — 119 PASS, 36 installed-wheel модулів — 1953 PASS, installed HTTPS — 24 PASS, 9 Windows модулів — 642 PASS та обидва EN/UK нативні сценарії пошуку й порівняння видань. Усюди 0 FAIL і 0 SKIP. Нові зміни нижче потребують власної повної перевірки композиції.
+
+`DONE` | RES-17, точний аудит двох уже зафіксованих trusted-client wheels: [1e21](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1e21c9e72040e45e943f4ee1271c789e268c820b) додає обробку наявного reviewed-wheel джерела для tuf 7.0.1 і securesystemslib 1.6.0. Початкові lock, SBOM, review і 507 перевірок не змінені. Аудитор вимагає точні wheel SHA256, License-Expression/License/License-File, усі початкові notice paths/розміри/байти й обов'язковий vendored CC0 для securesystemslib; пропуск або підміна джерела не допускається. [Спостереження справжніх wheels 47191163635](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47191163635) підтвердило обидва повні початкові notice inventories. [e4da /47191913296](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47191913296): усі 547 випадків окремо у Linux й Windows, 0 FAIL/SKIP; 40 нових перевіряють точні та відхилені метадані, реальні ZIP і відсутнє джерело. Це не змінює права поширення: redistribution_clearance лишається NOT_ESTABLISHED.
+
+`IN_PROGRESS` | Повний встановлений комплект [fc4e /47193087227](https://github.com/Oleksii-debug/kx-47/actions/runs/47193087227) уже пройшов аудит усіх 57 wheels, збирання справжнього EXE, початкових OCR/джерел, MiniLM і повного f317 Python; його встановлені offline/native та фінальні core ZIP ще перевіряються. Попередні FAIL 74369, 82852 та 09626 залишаються окремими фактичними результатами. Спільна область 0eb9 додає лише два auditor/test шляхи — 216 загалом — і окремий 107-й source модуль, з незмінними installed та Windows native gates. Повний продукт за всіма 18 напрямами залишається IN_PROGRESS.
+
 ## 3 грудня 2026 — допущений точний CPU-голос і повний склад ядра
 
 `DONE` | [e000 /47171778111](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47171778111): повна попередня композиція пройшла 105 source модулів (5129 PASS), 4 loopback модулі (119 PASS), 36 installed-wheel модулів (1953 PASS), installed HTTPS (24 PASS), 9 Windows модулів (642 PASS) та обидві EN/UK UIA/MSAA перевірки. Усюди 0 FAIL і 0 SKIP. Наступна композиція має власний прогін; попередні джерела, оригінальні model/support blobs та результати не підмінено.
