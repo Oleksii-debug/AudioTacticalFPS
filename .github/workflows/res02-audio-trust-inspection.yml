@@ -1,0 +1,56 @@
+name: NVDA audio package signature inspection
+
+on:
+  push:
+    branches: ['verification/res02-audio-trust-*']
+    paths: ['carr-library/scripts/inspect_nvda_audio_signatures.ps1', '.github/workflows/res02-audio-trust-inspection.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-audio-trust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-signatures:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Inspect only downloaded bytes and ordinary signing verdicts
+        timeout-minutes: 10
+        env:
+          EXPECTED_SOURCE: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path audio-signature-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content audio-signature-results/tested-commit.txt
+          $work = Join-Path $env:RUNNER_TEMP ('res02-audio-signatures-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          pwsh -NoProfile -File scripts/inspect_nvda_audio_signatures.ps1 -WorkDirectory $work -EvidenceDirectory audio-signature-results 2>&1 | Tee-Object audio-signature-results/inspection.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content -Raw -LiteralPath audio-signature-results/package-signatures.json | ConvertFrom-Json
+          if ($receipt.status -cne 'INSPECTED' -or $receipt.source_commit -cne $env:EXPECTED_SOURCE) { throw 'Incomplete package inspection.' }
+          git diff --exit-code HEAD -- scripts packaging src bootstrap tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain signature and package metadata without redistributing binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-audio-signatures-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/audio-signature-results/
+          if-no-files-found: error
+          retention-days: 7
