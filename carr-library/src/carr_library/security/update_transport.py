@@ -163,7 +163,9 @@ def _fetcher(client, cancelled):
             try:
                 result = run_process([str(Path(sys.executable).absolute()), '-I', '-B', str(worker),
                     '--request', str(request_path), '--sha256', sha256(raw).hexdigest()],
-                    cwd=str(parent), env=environment, cancelled=control,
+                    # A digest-nested staging path can exceed Windows' process cwd bound.
+                    # Its absolute held file paths stay unchanged under the admitted cache.
+                    cwd=str(client.cache), env=environment, cancelled=control,
                     owned_tree=True, allow_failure=True,
                     watch=(parent,), budget=AudioBudget(
                         timeout=max(.05, self.deadline - time.monotonic()),

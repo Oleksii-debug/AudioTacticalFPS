@@ -374,3 +374,30 @@ def test_retry_recovers_complete_corrupt_private_prefix(tmp_path):
         assert not prefix.exists()
         targets = [row for row in requests if '/targets/' in row[0]]
         assert len(targets) == 2 and targets[1][1] is None
+
+
+def test_real_tls_target_under_long_digest_directory_uses_original_absolute_paths(tmp_path):
+    """A real target cwd of 259 characters must not prevent its owned transfer."""
+    tmp_path = tmp_path.resolve(strict=True)
+    repository = Repository(tmp_path / 'repo')
+    package = b'Original signed bytes in a long private digest directory' * 2000
+    repository.publish(package)
+    # Reproduce the actual installed cache geometry without shortening any
+    # request/response path or substituting the production owned process.
+    cache = tmp_path / ('c' * max(1, 176 - len(str(tmp_path)) - 1))
+    original = {path.relative_to(repository.root).as_posix(): sha256(path.read_bytes()).hexdigest()
+                for path in repository.root.rglob('*') if path.is_file()}
+    with site(tmp_path, repository) as (endpoint, ca, requests):
+        client = HttpsRepositoryClient(cache, repository.policy(),
+                                       endpoint=endpoint, ca_pem=ca, timeout=30)
+        review = client.check(endpoint, repository.target_path)
+        partial = client.partials / review.sha256
+        assert len(str(client.cache)) < 259 and len(str(partial)) >= 259
+        result = client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
+        assert result.path.read_bytes() == package and result.release == review
+        assert result.path.parent == client.downloads
+        assert [row for row in requests if '/targets/' in row[0]] == [
+            ('/updates/targets/' + sha256(package).hexdigest() + '.release.zip', None)]
+        assert not tuple(client.partials.iterdir())
+    assert original == {path.relative_to(repository.root).as_posix(): sha256(path.read_bytes()).hexdigest()
+                        for path in repository.root.rglob('*') if path.is_file()}
