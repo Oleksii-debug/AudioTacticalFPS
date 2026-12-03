@@ -95,6 +95,7 @@ jobs:
           import os, subprocess, sys, tempfile, time
           from pathlib import Path
           from carr_library.audio.windows_job import JobProcess
+          from carr_library.audio.capture_process import stop_owned_process
           base, work, log = map(Path, sys.argv[1:])
           cmd = Path(os.environ['SystemRoot']) / 'System32' / 'cmd.exe'
           if work.exists() or not (base / 'SetupOnThisPC.cmd').is_file():
@@ -125,7 +126,7 @@ jobs:
                           raise RuntimeError('The interactive owner setup exceeded its log allowance.')
                   finally:
                       if process is not None:
-                          process.close()
+                          stop_owned_process(process)
           if code:
               raise RuntimeError('SetupOnThisPC.cmd failed; inspect ' + str(log))
           print('Shipped SetupOnThisPC.cmd completed with explicit YES; owned child family closed.')

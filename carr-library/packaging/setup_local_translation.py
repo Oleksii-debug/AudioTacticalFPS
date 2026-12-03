@@ -62,8 +62,8 @@ EVIDENCE_SUFFIXES = ('upstream-metadata.json', 'acquisition.json', 'source-befor
 
 
 
-REFERENCE = dict(repository='Oleksii-debug/AudioTacticalFPS', run_id=47017061630,
-                 commit='b3bfffc2c986236ce2e5ed9a577e509666df6ea0')
+REFERENCE = dict(repository='Oleksii-debug/AudioTacticalFPS', run_id=47029565614,
+                 commit='ecbc12873332cf7e85e74fb38abcb243533bb2f5')
 QUALITY_FILES = tuple(pair + '-' + suffix for pair in PAIRS for suffix in EVIDENCE_SUFFIXES) + (
     'probe/runtime-evidence.json', 'probe/quality-review-en-uk.json',
     'probe/quality-review-uk-en.json', 'probe/en-uk/structured-translation.json',

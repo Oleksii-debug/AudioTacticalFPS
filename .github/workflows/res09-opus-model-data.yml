@@ -26,7 +26,7 @@ concurrency:
 jobs:
   inspect-reference:
     if: ${{ inputs.inspect_only == true || github.ref_name == 'res09/opus-original-evidence-20261203' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -39,8 +39,8 @@ jobs:
         with:
           github-token: ${{ github.token }}
           repository: Oleksii-debug/AudioTacticalFPS
-          run-id: 47017061630
-          name: res09-opus-evidence-b3bfffc2c986236ce2e5ed9a577e509666df6ea0
+          run-id: 47029565614
+          name: res09-opus-evidence-ecbc12873332cf7e85e74fb38abcb243533bb2f5
           path: original-opus-evidence
       - name: Expose bounded original provenance and application evidence only
         shell: bash
@@ -50,7 +50,7 @@ jobs:
           python -B carr-library/scripts/res09_opus_delivery_inputs.py inspect-reference --reference original-opus-evidence
   reproduce:
     if: ${{ inputs.inspect_only != true && github.ref_name != 'res09/opus-original-evidence-20261203' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     outputs:
       artifact_name: RES09-qualified-opus-data-${{ github.sha }}
@@ -75,8 +75,8 @@ jobs:
         with:
           github-token: ${{ github.token }}
           repository: Oleksii-debug/AudioTacticalFPS
-          run-id: 47017061630
-          name: res09-opus-evidence-b3bfffc2c986236ce2e5ed9a577e509666df6ea0
+          run-id: 47029565614
+          name: res09-opus-evidence-ecbc12873332cf7e85e74fb38abcb243533bb2f5
           path: original-opus-evidence
       - name: Admit the original outputs and independent review
         run: |

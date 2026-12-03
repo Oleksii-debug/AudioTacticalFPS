@@ -152,9 +152,13 @@ required before this route may be delivered as ready.
   assertions. Subsequent owned-TCP and installed-wheel steps were skipped.
   New setup/UI/quality-gate cases remain unexecuted at this record.
 - Actual model inference and linguistic acceptance: `NOT_RUN` at this record.
-  The unchanged diagnostic is run `47017061630`, source
-  `b3bfffc2c986236ce2e5ed9a577e509666df6ea0`; it remains separate from
-  these synthetic contract results.
+  Original diagnostic run `47017061630` remains preserved. The active-pool
+  alternative is run `47029565614`, source
+  `ecbc12873332cf7e85e74fb38abcb243533bb2f5`, with an exact identical
+  carr-library tree `89ee219ea711cf413b1962a7e5f2f4af00c688bc`.
+  Only its workflow runner/evidence exposure changed. The pending model receipt
+  points to this actual alternative run; it remains `NOT_REVIEWED`.
+  These diagnostics remain separate from the synthetic contract results.
 - Native Windows user/NVDA acceptance and final model bundle delivery:
   `NOT_RUN`.
 - The earlier MADLAD technical completion remains a linguistic `FAIL`; it is
