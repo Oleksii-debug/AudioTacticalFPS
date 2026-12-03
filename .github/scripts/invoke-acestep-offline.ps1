@@ -60,10 +60,12 @@ finally:
         $prepared = Get-Content (Join-Path $Evidence 'prepare-runtime.json') -Raw | ConvertFrom-Json
         if ($prepared.status -ne 'PREPARED_RUNTIME') { throw 'Native import requires actual prepared runtime.' }
         & $nativePython -I -S -B -X utf8 $probe imports --root $Companion --product $Product --preparation-sha256 $prepared.preparation_sha256 --report (Join-Path $Evidence 'native-imports.json') 2>&1 | Tee-Object (Join-Path $Evidence 'native-imports.txt')
+        if ($LASTEXITCODE -ne 0) { throw 'The unchanged native import and PCM qualification failed.' }
+        & $nativePython -I -S -B -X utf8 (Join-Path $Diagnostic '.github/scripts/observe_acestep_latents.py') --tensor-selftest --package-dir (Join-Path $Companion 'runtime/Lib/site-packages') 2>&1 | Tee-Object (Join-Path $Evidence 'tensor-contracts.txt')
     } else {
         $prepared = Get-Content (Join-Path $Evidence 'prepare-complete.json') -Raw | ConvertFrom-Json
         if ($prepared.status -ne 'PREPARED') { throw 'Inference requires a complete sealed runtime.' }
-        & $HostPython -I -B -X utf8 (Join-Path $Diagnostic '.github/scripts/observe_acestep_signal.py') --qualifier $probe --signals (Join-Path $Evidence 'signal-stages.json') -- render --root $Companion --product $Product --manifest-sha256 $prepared.manifest_sha256 --audio $audio --output (Join-Path $Work 'actual-audio/ten-seconds.wav') --report (Join-Path $Evidence 'actual-inference.json') 2>&1 | Tee-Object (Join-Path $Evidence 'actual-inference.txt')
+        & $HostPython -I -B -X utf8 (Join-Path $Diagnostic '.github/scripts/observe_acestep_latents.py') --qualifier $probe --signals (Join-Path $Evidence 'signal-stages.json') --latents (Join-Path $Evidence 'latent-stages.json') -- render --root $Companion --product $Product --manifest-sha256 $prepared.manifest_sha256 --audio $audio --output (Join-Path $Work 'actual-audio/ten-seconds.wav') --report (Join-Path $Evidence 'actual-inference.json') 2>&1 | Tee-Object (Join-Path $Evidence 'actual-inference.txt')
     }
     if ($LASTEXITCODE -ne 0) { throw ('Actual ACE ' + $Phase + ' qualification failed.') }
 } finally {
