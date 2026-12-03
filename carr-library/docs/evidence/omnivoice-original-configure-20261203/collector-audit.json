@@ -558,5 +558,15 @@
     "native_execution": "NOT_RUN",
     "model_inference": "NOT_RUN",
     "archive_collection": "NOT_RUN_AT_PREPARATION"
+  },
+  "followup": {
+    "original_collector": "85c75226852a6e5576deab05d92023c6bcea218c",
+    "original_collector_run": 47100790661,
+    "original_collector_job": 144233679207,
+    "original_collector_status": "FAIL",
+    "actual_archive_download_and_hash": "PASS",
+    "failure": "The original full source qualification JSON exceeded the collector's 512KiB selected-text cap; original configure stdout/stderr remain unread.",
+    "correction": "Only the original qualification JSON may use the existing16MiB per-entry bound. Command receipt and stdout/stderr retain512KiB caps;32MiB total, fixed archive hash/size and all source/attempt/CRC checks unchanged.",
+    "execution": "NOT_RUN_AT_PREPARATION"
   }
 }

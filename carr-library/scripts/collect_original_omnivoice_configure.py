@@ -150,7 +150,8 @@ def main():
                         item.filename.startswith(PREFIX + "commands/")
                         and re.fullmatch(r"\d{2}-build-a-configure\.(?:json|stdout\.log|stderr\.log)",
                                          name.name)):
-                    require(len(payload) <= 512 * 1024, "Original selected diagnostic is oversized.")
+                    maximum = 16 * 1024**2 if item.filename == PREFIX + "qualification.json" else 512 * 1024
+                    require(len(payload) <= maximum, "Original selected diagnostic is oversized: " + item.filename)
                     payloads[item.filename] = payload
         qualification = json.loads(payloads[PREFIX + "qualification.json"].decode("utf-8"))
         require(qualification["kind"] == "res02-omnivoice-third-party-cpu-producer"
