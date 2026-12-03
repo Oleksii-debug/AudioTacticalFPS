@@ -1,0 +1,159 @@
+name: Resonance relative Qwen profile source qualification
+
+on:
+  push:
+    branches: ['resonance/qwen-relative-profile-source-5705-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-qwen-relative-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source-contracts:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    env:
+      PRODUCT_SHA: 5705f152be5b0aca3d847ab55601963527437d96
+      PRODUCT_TREE: 93e3738fd34f15646f43d8d35f5d13cc2193c3c5
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the complete changed source and audit every executable schema consumer
+        run: |
+          $ErrorActionPreference='Stop'
+          $identity=@'
+          import hashlib,json,os,pathlib,struct,subprocess,sys
+          root=pathlib.Path.cwd()
+          repository=root.parent
+          def git(*args):
+              return subprocess.check_output(['git','-C',str(repository),*args],text=True).strip()
+          assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
+          assert git('rev-parse','HEAD')==os.environ['PRODUCT_SHA']
+          assert git('rev-parse','HEAD^{tree}')==os.environ['PRODUCT_TREE']
+          assert not git('status','--porcelain','--untracked-files=all')
+          pins={
+              'scripts/qwen_companion.py':'55553bfa69c7066d45e7e7ff69eb4612acbf842f',
+              'packaging/build_qwen_companion.py':'ef53941adf8fe0d652262c9a75d2c1ebb62d476d',
+              'src/carr_library/local_companion_host.py':'16ac966f7fd65112b86fc5e0d2536c541828da76',
+              'src/carr_library/local_planner_runtime.py':'41cb4a02e79ecf55a665c5e72e87657ea2b638f6',
+              'tests/packaging/test_qwen_companion.py':'28d25a885cbf7e2f1627ad1800a7ede02164a3a0',
+              'tests/test_local_companion_host.py':'21b89d80dcd7c87eed32bcf3f7fbb5e602eae04c',
+              'scripts/ci_check.py':'23cb8be8e56e5500c5041ca88226249f08737878',
+          }
+          for name,expected in pins.items():
+              path=root/name
+              raw=path.read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name
+              compile(raw,str(path),'exec')
+          assert b'QUALIFIED_MANIFESTS = frozenset()' in (root/'src/carr_library/local_planner_runtime.py').read_bytes()
+          old_schema='resonance-qwen-companion/1'
+          expected_negative_tests={'carr-library/tests/packaging/test_qwen_companion.py',
+                                   'carr-library/tests/test_local_companion_host.py'}
+          observed={}
+          for name in git('ls-files').splitlines():
+              if not name.endswith(('.py','.json','.toml','.yml','.yaml')):
+                  continue
+              if name.startswith('carr-library/docs/'):
+                  continue
+              raw=(repository/name).read_bytes()
+              assert len(raw)<=8*1024**2,name
+              text=raw.decode('utf-8-sig')
+              lines=[i+1 for i,line in enumerate(text.splitlines()) if old_schema in line]
+              if lines:
+                  observed[name]=lines
+          assert set(observed)==expected_negative_tests,observed
+          proof={'status':'SOURCE_IDENTITY_SYNTAX_AND_SCHEMA_AUDIT_PASS',
+                 'source_commit':os.environ['PRODUCT_SHA'],'source_tree':os.environ['PRODUCT_TREE'],
+                 'changed_source':pins,'original_schema_occurrences':observed,
+                 'original_private_archive':'REMAINS_FROZEN_AT_AAD682_AND_89E26',
+                 'original_native_qualifier':'REMAINS_FROZEN_AT_0EB9_AND_89E26',
+                 'neural_weights':'NOT_ACQUIRED','native_model':'NOT_RUN',
+                 'product_admission':'NOT_ADMITTED'}
+          work=pathlib.Path(os.environ['RUNNER_TEMP'])/'qwen-relative-source'
+          work.mkdir(exist_ok=False)
+          (work/'source.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as output:
+              output.write('QWEN_RELATIVE_SOURCE_EVIDENCE='+str(work)+'\n')
+          print(json.dumps(proof,sort_keys=True),flush=True)
+          '@
+          $identity | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'The exact source, syntax or exhaustive schema-consumer audit failed.' }
+      - name: Prepare only existing source-contract dependencies
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pip --isolated install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0 pytest==9.0.2 installer==0.7.0
+          if ($LASTEXITCODE -ne 0) { throw 'Existing pinned test tooling was unavailable.' }
+          python -m pip --isolated install --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'The existing pinned application dependency profile was unavailable.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Source-contract dependency closure differs.' }
+      - name: Require every selected existing and new case through unchanged ci_check
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference='Stop'
+          $suites=@(
+            @('tests/packaging/test_qwen_companion.py',73,'controller.txt'),
+            @('tests/test_local_companion_host.py',43,'host.txt'),
+            @('tests/test_local_planner_runtime.py',52,'installed-planner.txt'),
+            @('tests/packaging/test_windows_bundle.py',31,'shipped-recipe.txt')
+          )
+          foreach ($suite in $suites) {
+            $log=Join-Path $env:QWEN_RELATIVE_SOURCE_EVIDENCE $suite[2]
+            python -I -B -X utf8 scripts/ci_check.py $suite[0] 2>&1 | Tee-Object $log
+            if ($LASTEXITCODE -ne 0) { throw ('The unchanged required-suite policy rejected '+$suite[0]) }
+            python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); pattern=r'^PASS: '+re.escape(sys.argv[2])+r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),'; found=re.findall(pattern,text,re.M); assert found==[(sys.argv[3],'0','0','0')],found" $log $suite[0] $suite[1]
+            if ($LASTEXITCODE -ne 0) { throw 'The exact complete case count or strict no-skip policy differed.' }
+          }
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { throw 'Tests changed tracked product source.' }
+      - name: Retain bounded source-only results
+        if: always()
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference='Stop'
+          if (-not $env:QWEN_RELATIVE_SOURCE_EVIDENCE) { exit 0 }
+          $retain=@'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          for name in ('source.json','controller.txt','host.txt','installed-planner.txt','shipped-recipe.txt'):
+              path=root/name
+              if not path.is_file():
+                  print(json.dumps({'member':name,'status':'NOT_PRODUCED'}),flush=True)
+                  continue
+              raw=path.read_bytes()
+              assert len(raw)<=1024**2
+              tail=raw if name.endswith('.json') else raw[-96*1024:]
+              print(json.dumps({'member':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                  'complete':len(raw)==len(tail),'text':tail.decode('utf-8',errors='backslashreplace'),
+                  'native_model':'NOT_RUN','product_admission':'NOT_ADMITTED'},ensure_ascii=True),flush=True)
+          '@
+          $retain | python -I -B -X utf8 - $env:QWEN_RELATIVE_SOURCE_EVIDENCE
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded source evidence retention failed.' }
