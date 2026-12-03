@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Existing qualification branches keep distinct source acceptance runs.
 # This finalization branch replaces only its own obsolete pending candidates.
@@ -851,6 +852,19 @@ jobs:
             }
           }
           if ($failedModes.Count -ne 0) { throw ('Prebuild actual NVDA failed for: ' + ($failedModes -join ', ')) }
+
+      - name: Require the exact actual Windows managed-runtime qualification before final construction
+        id: prebuild_managed_runtime
+        if: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
+        timeout-minutes: 17
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CARR_FINAL_EVENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py tests/packaging/test_prebuild_managed_gate.py
+          if ($LASTEXITCODE -ne 0) { throw 'The managed-runtime qualification gate contracts failed.' }
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/prebuild_managed_gate.py --output ci-results/prebuild-managed-runtime.json 2>&1 | Tee-Object ci-results/prebuild-managed-runtime.txt
+          if ($LASTEXITCODE -ne 0) { throw 'The exact Windows managed-runtime qualification is not accepted for this final source.' }
 
       - name: Prepare the pinned local model through the existing upstream verifier
         timeout-minutes: 10
