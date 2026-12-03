@@ -151,3 +151,104 @@ def test_fixed_setup_byte_budget_is_checked_before_payload_read(installed, monke
         setup.open_ukrainian_voice_setup(opened)
     opened.assert_not_called()
     assert opened_paths == [installed / 'bundle-manifest.json']
+
+
+MODEL_FILES = (
+    'SetupLocalModel.cmd', 'StartLocalModel.cmd',
+    'tools/qwen-setup/setup_local_model.py', 'tools/qwen-setup/source-lock.json',
+    'tools/qwen-setup/LLAMA_LICENSE.txt', 'tools/qwen-setup/LLVM_LICENSE.txt',
+    'tools/qwen-setup/QWEN_LICENSE.txt', 'tools/qwen-setup/QWEN_MODEL_CARD.md',
+)
+
+
+@pytest.fixture
+def model_installed(installed):
+    manifest_path = installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    for name in MODEL_FILES:
+        path = installed / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = ('Synthetic unexecuted local model asset: ' + name).encode('utf-8')
+        path.write_bytes(raw)
+        manifest['files'][name] = sha256(raw).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    return installed
+
+
+@pytest.mark.parametrize('action, launcher', [
+    (setup.open_local_model_setup, 'SetupLocalModel.cmd'),
+    (setup.open_local_model_start, 'StartLocalModel.cmd'),
+])
+def test_model_command_keeps_fixed_dispatch_and_actual_application_lease(model_installed, action, launcher):
+    managed(model_installed)
+    before = {path: path.read_bytes() for path in model_installed.rglob('*') if path.is_file()}
+    calls = []
+
+    def open_native(path):
+        assert path == str(model_installed / launcher)
+        with pytest.raises(RuntimeError, match='Close Resonance'):
+            with installation_lease(model_installed.parent, exclusive=True):
+                pytest.fail('A maintenance writer overlapped the model handoff.')
+        calls.append(path)
+        return True
+
+    assert action(open_native) == model_installed / launcher
+    assert calls == [str(model_installed / launcher)]
+    assert {path: path.read_bytes() for path in before} == before
+    with installation_lease(model_installed.parent, exclusive=True):
+        pass
+
+
+@pytest.mark.parametrize('missing', MODEL_FILES)
+def test_model_handoff_requires_the_complete_shipped_support_graph(model_installed, missing):
+    manifest_path = model_installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest['files'][missing]
+    (model_installed / missing).unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    opened = Mock(return_value=True)
+    for action in (setup.open_local_model_setup, setup.open_local_model_start):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            action(opened)
+        assert str(error.value) == setup.MODEL_NOT_INSTALLED
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('changed', [
+    'StartLocalModel.cmd', 'tools/qwen-setup/source-lock.json', 'tools/qwen-setup/unlisted.py',
+])
+def test_model_setup_refuses_changed_companion_or_support_files(model_installed, changed):
+    (model_installed / changed).write_bytes(b'Changed or unlisted; must never execute.')
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_model_setup(opened)
+    assert str(error.value) == setup.MODEL_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('action', [setup.open_local_model_setup, setup.open_local_model_start])
+def test_model_commands_explain_an_unsupported_source_copy(model_installed, action):
+    setup.sys.platform = 'linux'
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        action(opened)
+    assert str(error.value) == setup.MODEL_NOT_INSTALLED
+    opened.assert_not_called()
+
+
+def test_model_start_never_dispatches_under_an_existing_maintenance_owner(model_installed):
+    managed(model_installed)
+    opened = Mock(return_value=True)
+    with installation_lease(model_installed.parent, exclusive=True):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            setup.open_local_model_start(opened)
+    assert str(error.value) == setup.MODEL_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+def test_rejected_model_open_retains_an_explicit_failure(model_installed):
+    opened = Mock(return_value=False)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_model_start(opened)
+    assert str(error.value) == setup.MODEL_NOT_OPENED
+    opened.assert_called_once_with(str(model_installed / 'StartLocalModel.cmd'))

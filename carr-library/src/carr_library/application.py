@@ -1385,13 +1385,23 @@ class LibraryApp:
 
 
 
-def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
+def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60,
+                          _maintenance_schema=None):
     """Bind the current reader services without creating or migrating a library.
 
     Construction performs only local path and read-only schema checks. Explicit
     mutation methods on the returned application retain their ordinary writer
     guards; this helper does not grant permission to mutate anything.
+
+    The private V5 maintenance binding defers SQL validation until the existing
+    maintenance owner holds its real idle, writer and installation leases. This
+    permits that owner to recover a hot rollback journal without an early live
+    upgrade. Ordinary readers still require the exact current schema.
     """
+    if (_maintenance_schema is not None and
+            (type(_maintenance_schema) is not int or _maintenance_schema != 5
+             or CURRENT_SCHEMA_VERSION != 6)):
+        raise ValueError('Only the explicit V5-to-V6 maintenance binding is supported.')
     from .audio.jobs import checked_directory, regular_file
     from .backup_files import optional_present
     budget = _SearchBudget(timeout, cancelled)
@@ -1411,8 +1421,16 @@ def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
     app.semantic_ranker = app.semantic_cache = None
     app._selections = {}
     app._check_database_paths()
-    with app.read(budget=budget):
-        budget.check()
+    if _maintenance_schema is None:
+        with app.read(budget=budget):
+            budget.check()
+    else:
+        # No SQL is opened here. The transaction rechecks these exact native
+        # identities before its observed-schema Storage recovery and snapshot.
+        assets_identity = assets_dir.stat()
+        app._maintenance_schema_binding = (
+            5, root_identity, (original.st_dev, original.st_ino),
+            (assets_identity.st_dev, assets_identity.st_ino))
     current = regular_file(database)
     if (current.st_nlink != 1 or (current.st_dev, current.st_ino) !=
             (original.st_dev, original.st_ino)

@@ -2,11 +2,15 @@
 from contextlib import contextmanager, closing
 from importlib.metadata import version
 from pathlib import Path
+import os
 import re
 import stat
 import sys
+import threading
 
 LOCK_NAME = '.carr-ingest-writer.lock'
+# Only a live native owner in this process and thread can be borrowed.
+_WRITERS = threading.local()
 
 
 class WriterGuardError(ValueError):
@@ -58,7 +62,26 @@ def exclusive_writer(root, *, timeout=0):
     expected = WindowsFileLock if sys.platform == 'win32' else UnixFileLock
     if FileLock is not expected:
         raise WriterGuardError('native hard file locking unavailable')
-    lock = FileLock(path, mode=0o600)
+    held = getattr(_WRITERS, 'held', None)
+    if held is None:
+        held = _WRITERS.held = {}
+    key = str(root)
+    previous = held.get(key)
+    if previous is not None and key not in getattr(_WRITERS, 'borrowable', ()):
+        raise WriterBusy('another library writer holds the lock')
+    if previous is None:
+        lock = FileLock(path, mode=0o600)
+    else:
+        lock, pid, root_identity, lock_identity = previous
+        current_root, current_lock = root.stat(), path.lstat()
+        if (pid != os.getpid() or type(lock) is not expected or not lock.is_locked
+                or (current_root.st_dev, current_root.st_ino) != root_identity
+                or (current_lock.st_dev, current_lock.st_ino) != lock_identity):
+            raise WriterGuardError('the retained writer root or native lock changed')
+        descriptor = lock._context.lock_file_fd
+        opened = os.fstat(descriptor) if descriptor is not None else None
+        if opened is None or (opened.st_dev, opened.st_ino) != lock_identity:
+            raise WriterGuardError('the retained writer has no matching native descriptor')
     try:
         acquired = lock.acquire(timeout=timeout)
     except Timeout as exc:
@@ -67,7 +90,39 @@ def exclusive_writer(root, *, timeout=0):
         # filelock can switch to a soft lock if flock is not supported.
         if type(lock) is not expected:
             raise WriterGuardError('native hard file locking unavailable')
-        yield root
+        if previous is not None:
+            yield root
+            return
+        _regular_if_present(path, empty=True)
+        current_root, current_lock = root.stat(), path.lstat()
+        descriptor = lock._context.lock_file_fd
+        opened = os.fstat(descriptor) if descriptor is not None else None
+        identity = (current_lock.st_dev, current_lock.st_ino)
+        if opened is None or (opened.st_dev, opened.st_ino) != identity:
+            raise WriterGuardError('the writer path differs from its native descriptor')
+        held[key] = (lock, os.getpid(), (current_root.st_dev, current_root.st_ino), identity)
+        try:
+            yield root
+        finally:
+            del held[key]
+
+
+@contextmanager
+def _maintenance_writer(root):
+    """Enable nested snapshot writers only under this newly acquired owner."""
+    root = _private_root(root)
+    key = str(root)
+    permitted = getattr(_WRITERS, 'borrowable', None)
+    if permitted is None:
+        permitted = _WRITERS.borrowable = set()
+    if key in permitted:
+        raise WriterBusy('another maintenance operation owns this writer')
+    with exclusive_writer(root) as owned:
+        permitted.add(key)
+        try:
+            yield owned
+        finally:
+            permitted.remove(key)
 
 
 @contextmanager

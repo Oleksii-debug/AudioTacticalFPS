@@ -4,6 +4,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 import sys
 
+import pytest
+
 from carr_library.ui import engine_settings as ui
 from carr_library.ui.transcription_dialog import TranscriptionSession
 from tests.ui.test_transcription_dialog import Control, Frame
@@ -105,9 +107,9 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 2
+    assert len(menu.items) == registered.call_count == 4
     assert [call.args[1].command_id for call in registered.call_args_list] == [
-        'engines.local', 'engines.ukrainian_setup']
+        'engines.local', 'engines.ukrainian_setup', 'engines.local_model_setup', 'engines.local_model_start']
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
@@ -209,3 +211,61 @@ def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_
     controller.render(cancelled=cancelled)
     admission.assert_called_once_with(library, cancelled=cancelled)
     resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action, command, caption, ukrainian_caption, message, ukrainian_message', [
+    ('setup', 'engines.local_model_setup', 'Set up local model', 'Налаштувати локальну модель',
+     'Opening local model setup.', 'Відкриваємо налаштування локальної моделі.'),
+    ('start', 'engines.local_model_start', 'Start local model', 'Запустити локальну модель',
+     'Opening local model start.', 'Відкриваємо запуск локальної моделі.'),
+])
+def test_model_actions_use_fixed_native_handoff_and_localized_command_search(
+        monkeypatch, language, action, command, caption, ukrainian_caption, message, ukrainian_message):
+    from carr_library import installed_setup
+    from carr_library.ui.keyboard_labels import command_label
+    from carr_library.ui.command_registry import CommandSpec
+
+    native, opened = Mock(return_value=True), Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    monkeypatch.setattr(installed_setup, 'open_local_model_' + action, opened)
+    frame = SimpleNamespace(ui_language=language, working=False, _closing=False, report=Mock())
+    getattr(ui, 'show_local_model_' + action)(frame)
+    opened.assert_called_once_with(native)
+    native.assert_not_called()  # Only the installed admission boundary is substituted here.
+    text = frame.report.call_args.args[0]
+    assert (ukrainian_message if language == 'uk' else message) in text
+    assert ('підтвердьте' if language == 'uk' else 'confirm') in text
+    if action == 'setup':
+        assert ('окремою' if language == 'uk' else 'separate') in text
+    else:
+        assert 'qwen-runtime.json' in text
+    assert command_label(language, CommandSpec(command, caption)) == (
+        ukrainian_caption if language == 'uk' else caption)
+
+
+@pytest.mark.parametrize('action', ['setup', 'start'])
+def test_model_action_keeps_unavailable_busy_and_closing_states_explicit(monkeypatch, action):
+    from carr_library import installed_setup
+
+    native = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock(side_effect=installed_setup.SetupUnavailable(installed_setup.MODEL_NOT_INSTALLED))
+    monkeypatch.setattr(installed_setup, 'open_local_model_' + action, opened)
+    frame = SimpleNamespace(ui_language='uk', working=False, _closing=False, report=Mock())
+    handler = getattr(ui, 'show_local_model_' + action)
+    handler(frame)
+    assert 'не встановлено' in frame.report.call_args.args[0]
+    assert 'Windows' in frame.report.call_args.args[0]
+    opened.assert_called_once_with(native)
+    native.assert_not_called()
+    opened.reset_mock()
+    frame.working = True
+    handler(frame)
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    opened.assert_not_called()
+    frame.report.reset_mock()
+    frame.working, frame._closing = False, True
+    handler(frame)
+    opened.assert_not_called()
+    frame.report.assert_not_called()

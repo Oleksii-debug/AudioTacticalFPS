@@ -305,6 +305,39 @@ def show_ukrainian_voice_setup(frame, event=None):
             'After preparation, use Local engine profiles to review and save piper-manifest.json.'))
 
 
+
+def _show_local_model_command(frame, opener, message):
+    import wx
+    from ..installed_setup import SetupUnavailable
+
+    if getattr(frame, '_closing', False):
+        return
+    translate = engine_translator(frame)
+    if getattr(frame, 'working', False):
+        frame.report(translate('Finish or stop the current operation before starting another.'))
+        return
+    try:
+        opener(wx.LaunchDefaultApplication)
+    except SetupUnavailable as error:
+        frame.report(translate(str(error)))
+    else:
+        frame.report(translate(message))
+
+
+def show_local_model_setup(frame, event=None):
+    from ..installed_setup import open_local_model_setup
+
+    return _show_local_model_command(frame, open_local_model_setup,
+        'Opening local model setup. Review the licenses and confirm the download in its window. Provider registration remains a separate choice.')
+
+
+def show_local_model_start(frame, event=None):
+    from ..installed_setup import open_local_model_start
+
+    return _show_local_model_command(frame, open_local_model_start,
+        'Opening local model start. Select the prepared qwen-runtime.json and confirm there. Keep that window open while translating; close it to stop the server.')
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -323,5 +356,11 @@ def install_engine_settings_actions(frame):
     setup = menu.Append(wx.ID_ANY, 'Set up &Ukrainian voices...')
     frame.Bind(wx.EVT_MENU, lambda event: show_ukrainian_voice_setup(frame, event), setup)
     register_menu_command(frame, CommandSpec('engines.ukrainian_setup', 'Set up Ukrainian voices', 'main'), setup)
+    for command, caption, label, handler in (
+            ('engines.local_model_setup', 'Set up local model', 'Set up local &model...', show_local_model_setup),
+            ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start)):
+        item = menu.Append(wx.ID_ANY, label)
+        frame.Bind(wx.EVT_MENU, lambda event, handler=handler: handler(frame, event), item)
+        register_menu_command(frame, CommandSpec(command, caption, 'main'), item)
     frame.engine_settings_actions = action
     return action
