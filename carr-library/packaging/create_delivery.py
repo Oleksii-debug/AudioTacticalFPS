@@ -507,7 +507,9 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
                        and {"SetupOnThisPC.cmd", "runtime/python.exe",
                             "tools/install-setup/setup_local_install.py",
                             "tools/install-setup/local-install-helper.lock.json"}.issubset(data["files"]))
-        local_audio = {"SetupLocalAudio.cmd", "tools/audio-setup/setup_local_audio.py"}.issubset(data["files"])
+        local_audio = {"SetupLocalAudio.cmd", "tools/audio-setup/setup_local_audio.py",
+                       "tools/audio-setup/prepare_ffmpeg_runtime.py",
+                       "tools/audio-setup/audio-runtime/source-lock.json"}.issubset(data["files"])
         instructions = (INSTRUCTIONS.replace("Only then run Install.cmd.",
                         "Only then run SetupOnThisPC.cmd to prepare and install on this computer.")
                         if local_setup else INSTRUCTIONS)
