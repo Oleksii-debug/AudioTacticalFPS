@@ -129,7 +129,9 @@ def _capture_header(stream, sample_rate, channels):
             return offset, size
         if size == 0xffffffff:
             return None  # Our writer has not yet finalized this non-data header.
-        if size > _MAX_HEADER_BYTES or offset + size + (size & 1) > _MAX_HEADER_BYTES:
+        # A non-data chunk must leave room for the next eight-byte header.
+        # Otherwise even a growing capture can never expose its data header.
+        if offset + size + (size & 1) + 8 > _MAX_HEADER_BYTES:
             raise AudioError('The monitoring header exceeded its bounded allowance.')
         if offset + size > len(data):
             return None
