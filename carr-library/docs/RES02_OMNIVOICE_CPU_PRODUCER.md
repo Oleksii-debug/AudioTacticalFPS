@@ -188,8 +188,8 @@ In the pinned Zig 0.14.1 driver, both `march=` and `mtune=` map to `.mcpu`,
 whose parsed value replaces `target_mcpu`. The trailing `generic` therefore
 replaces the explicit architecture selection. This is a property of this Zig
 driver path; standalone Clang's acceptance of generic tuning is a different
-question. The producer now emits `-march=x86-64 -mtune=x86-64` for both C and
-C++, keeping the explicit portable x86-64 baseline. The existing CPU-configuration
+question. The first correction emitted `-march=x86-64 -mtune=x86-64` for both C and
+C++. Its own actual follow-up also failed, as retained in the next section. The existing CPU-configuration
 regression checks both generated language flag initializers and rejects generic
 or native tuning; all 39 complete methods remain selected.
 
@@ -201,3 +201,46 @@ No upstream commit, tool archive, CMake backend/ISA switch, command ownership,
 resource limit, ABI/PE observer, two-build equality requirement or workflow
 trigger is changed by this correction. The actual Windows build must pass afresh
 before a new DLL can be bound to the separate inference consumer.
+
+## Observed Zig model-name correction and primary diagnostics
+
+Producer69b78a401864a01bdd46ab78bce096c3f81fc579 completed both original portable
+jobs with39 PASS per OS, then failed the first native CMake compiler check in
+run47112079785/job144276123366. Read-only collector
+cb0c1f72083f85b74d676b89659dcf14de120565 completed
+run47115714908/job144286023347 and recovered the literal original stderr:
+3371 bytes, SHA256
+40fe5da9a29e343b017525f290282b1592bc0726d8e1c26d3676ce4a87b69795.
+It reports `error: unknown CPU: 'x86'`, and its actual supported-model list
+contains `x86_64`.
+
+The exact Zig0.14.1 [CPU/feature parser](https://github.com/ziglang/zig/blob/d03a147ea0a590ca711b3db07106effc559b0fc6/lib/std/Target/Query.zig#L256-L275)
+ends the CPU name at the first plus or minus. The incoming `x86-64` was
+therefore parsed as `x86` before LLVM saw it. The pinned
+[model declaration](https://github.com/ziglang/zig/blob/d03a147ea0a590ca711b3db07106effc559b0fc6/lib/std/Target/x86.zig#L4455-L4472)
+names the model `x86_64` and assigns it LLVM name `x86-64`; the exact
+[compiler bridge](https://github.com/ziglang/zig/blob/d03a147ea0a590ca711b3db07106effc559b0fc6/src/Compilation.zig#L5993-L5997)
+passes that LLVM name to Clang.
+
+The producer now uses `-march=x86_64 -mtune=x86_64` for both C and C++.
+The existing CPU method requires both pairs and rejects the two actually
+failed spellings, generic and host-native selection. The39 complete methods,
+compiler/archive/source pins, CPU backend switches, archive/RC rules and
+native PE/ABI/two-build acceptance remain unchanged. This spelling correction
+does not claim a successful configure, DLL, reproducibility or inference.
+
+The previously reviewed bounded failed-command observer is included. After the
+owned family settles and log streams are flushed, a failed command emits each
+original stream independently into the primary Actions log. It records exact
+length, SHA256 and UTF-8 text or base64 up to256KiB; larger streams remain
+complete files with an explicit size-bound observation. Observer/read/printing
+errors become notes on the original command failure, and cannot change that
+failure into success. Existing tests exercise non-UTF8 bytes, size limits,
+unavailable independent streams and primary/secondary failure ordering.
+
+All three original configure files, complete collector receipt and full decoded
+collector log are retained in
+`evidence/res02-omnivoice-cpu-source-20261203/second-configure/`.
+Their literal diagnostic lengths/hashes were independently recomputed from the
+collector's emitted bytes before this correction. The source change and its
+39-method execution remain NOT_RUN until a new exact gate runs.

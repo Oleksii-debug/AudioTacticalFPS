@@ -1,0 +1,124 @@
+{
+  "schema": "res02-omnivoice-zig-model-name-correction/1",
+  "scope": "Source-grounded correction after actual second configure refusal; no new build result",
+  "original": {
+    "producer": "69b78a401864a01bdd46ab78bce096c3f81fc579",
+    "run": 47112079785,
+    "job": 144276123366,
+    "status": "FAIL",
+    "portable": {
+      "linux": 39,
+      "windows": 39
+    },
+    "collector": "cb0c1f72083f85b74d676b89659dcf14de120565",
+    "collector_run": 47115714908,
+    "collector_job": 144286023347,
+    "collector_status": "SUCCESS",
+    "archive": {
+      "bytes": 1574829,
+      "sha256": "0e37193478337db78e11866ccf1002332ddcde22e14c63b79cf01d3694a002a9",
+      "downloaded_and_hashed": true,
+      "metadata": {
+        "id": 15723917810,
+        "node_id": "MDg6QXJ0aWZhY3QxNTcyMzkxNzgxMA==",
+        "name": "res02-omnivoice-cpu-observations-69b78a401864a01bdd46ab78bce096c3f81fc579",
+        "size_in_bytes": 1574829,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723917810",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723917810/zip",
+        "expired": false,
+        "digest": "sha256:0e37193478337db78e11866ccf1002332ddcde22e14c63b79cf01d3694a002a9",
+        "created_at": "2026-12-03T13:19:44Z",
+        "updated_at": "2026-12-03T13:19:44Z",
+        "expires_at": "2026-12-17T13:19:42Z",
+        "workflow_run": {
+          "id": 47112079785,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res02-omnivoice-cpu-source-20261203",
+          "head_sha": "69b78a401864a01bdd46ab78bce096c3f81fc579"
+        }
+      }
+    },
+    "diagnostics": [
+      {
+        "name": "09-build-a-configure.json",
+        "bytes": 2541,
+        "sha256": "3c15b29bcafc7a327f3536be2c88456d93ffd595e5157ba8074230262fd60d4a"
+      },
+      {
+        "name": "09-build-a-configure.stderr.log",
+        "bytes": 3371,
+        "sha256": "40fe5da9a29e343b017525f290282b1592bc0726d8e1c26d3676ce4a87b69795"
+      },
+      {
+        "name": "09-build-a-configure.stdout.log",
+        "bytes": 440,
+        "sha256": "3ba1c5d6795fdd0f2138009f7ac17f79dede3433b39953edb0e95677d36265e9"
+      }
+    ],
+    "collector_log": {
+      "bytes": 38052,
+      "sha256": "98382e8d98dfec252cba2a10d3ef7c1e9b8ddf91df6f34318f241b735e37aa27"
+    }
+  },
+  "actual_error": "unknown CPU: 'x86'",
+  "upstream": {
+    "repository": "ziglang/zig",
+    "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+    "files": {
+      "src/clang_options_data.zig": {
+        "blob": "88cf41d0d4ff0b145f8ea05db79da08429c9642b",
+        "lines": [
+          7531,
+          7547
+        ],
+        "meaning": "march= and mtune= both map to mcpu"
+      },
+      "src/main.zig": {
+        "blob": "911e1dc1af4c4ed052a9d5310b04161d093d6be7",
+        "lines": [
+          2257,
+          2257
+        ],
+        "meaning": "the mcpu option sets target_mcpu"
+      },
+      "lib/std/Target/Query.zig": {
+        "blob": "cf53a8175b7214a9fefc3f0888e155d295ac9622",
+        "lines": [
+          256,
+          275
+        ],
+        "meaning": "CPU name ends at first plus/minus; hyphenated incoming x86-64 becomes x86"
+      },
+      "lib/std/Target/x86.zig": {
+        "blob": "76dddb222d9099989303401b7d592bd205fdcab2",
+        "lines": [
+          4455,
+          4472
+        ],
+        "meaning": "model name x86_64 maps to LLVM x86-64"
+      },
+      "src/Compilation.zig": {
+        "blob": "74ddc30a5a1660c5af678f8f3e7ca8d7006e38f3",
+        "lines": [
+          5993,
+          5997
+        ],
+        "meaning": "compiler emits the model's LLVM name"
+      }
+    }
+  },
+  "corrected_flags": "-march=x86_64 -mtune=x86_64",
+  "failed_flags": "-march=x86-64 -mtune=x86-64",
+  "source_and_tool_pins": "UNCHANGED",
+  "backend_isa_switches": "UNCHANGED",
+  "workflow": "UNCHANGED",
+  "portable_methods": 39,
+  "new_execution": "NOT_RUN",
+  "native_dll": "NOT_PRODUCED",
+  "abi": "NOT_RUN",
+  "reproducibility": "NOT_QUALIFIED",
+  "model_inference": "NOT_RUN",
+  "failure_observer_parent": "84fa00b8aa4b10dcc0bea3d9850c5534e2ca78b5",
+  "application_build_install": "NOT_RUN"
+}

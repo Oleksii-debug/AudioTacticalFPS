@@ -512,13 +512,16 @@ class Boundaries(unittest.TestCase):
         toolchain = producer.toolchain_text(self.root / 'zig.exe', self.root / 'source')
         self.assertIn('CMAKE_CXX_COMPILER_ARG1 c++', toolchain)
         self.assertIn('<CMAKE_AR> ar qc', producer.platform_rules_text())
-        # Zig 0.14.1 maps both flags to its CPU selector; the trailing value
-        # must therefore remain the explicit baseline instead of `generic`.
-        self.assertEqual(toolchain.count('-march=x86-64 -mtune=x86-64'), 2)
+        # Zig's CPU/feature parser splits at '-' before LLVM receives a model.
+        # Its exact x86_64 model maps to LLVM's x86-64; pass Zig's spelling
+        # for both selectors instead of the already-observed rejected aliases.
+        self.assertEqual(toolchain.count('-march=x86_64 -mtune=x86_64'), 2)
         for language in ('C', 'CXX'):
             flags = next(line for line in toolchain.splitlines()
                          if line.startswith('set(CMAKE_' + language + '_FLAGS_INIT '))
-            self.assertIn('-march=x86-64 -mtune=x86-64', flags)
+            self.assertIn('-march=x86_64 -mtune=x86_64', flags)
+        self.assertNotIn('-march=x86-64', toolchain)
+        self.assertNotIn('-mtune=x86-64', toolchain)
         self.assertNotIn('-mtune=generic', toolchain)
         self.assertNotIn('-march=native', toolchain)
         self.assertNotIn('-mtune=native', toolchain)

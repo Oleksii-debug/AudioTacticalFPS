@@ -498,7 +498,7 @@ def platform_rules_text():
 
 
 def toolchain_text(zig, source):
-    flags = ('-march=x86-64 -mtune=x86-64 -ffile-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice '
+    flags = ('-march=x86_64 -mtune=x86_64 -ffile-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice '
              '-fdebug-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice')
     rules = Path(source).parent / 'zig-rules.cmake'
     lines = [

@@ -1,0 +1,218 @@
+﻿2026-12-03T13:47:51.4610898Z Current runner version: '2.338.2'
+2026-12-03T13:47:51.4636418Z ##[group]Runner Image Provisioner
+2026-12-03T13:47:51.4637385Z Hosted Compute Agent
+2026-12-03T13:47:51.4638070Z Version: 20261111.635
+2026-12-03T13:47:51.4638729Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T13:47:51.4639528Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T13:47:51.4640280Z Worker ID: {215a629f-0a8c-44c4-aa5e-c00a7e231b89}
+2026-12-03T13:47:51.4641108Z Region: centralus
+2026-12-03T13:47:51.4642150Z Cloud: Azure
+2026-12-03T13:47:51.4642778Z ##[endgroup]
+2026-12-03T13:47:51.4644422Z ##[group]Operating System
+2026-12-03T13:47:51.4645130Z Ubuntu
+2026-12-03T13:47:51.4645650Z 24.04.5
+2026-12-03T13:47:51.4646312Z LTS
+2026-12-03T13:47:51.4646846Z ##[endgroup]
+2026-12-03T13:47:51.4647441Z ##[group]Runner Image
+2026-12-03T13:47:51.4648167Z Image: ubuntu-24.04
+2026-12-03T13:47:51.4649218Z Version: 20261122.23.1
+2026-12-03T13:47:51.4651871Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T13:47:51.4655349Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T13:47:51.4657230Z ##[endgroup]
+2026-12-03T13:47:51.4659558Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T13:47:51.4662800Z Actions: read
+2026-12-03T13:47:51.4663908Z Contents: read
+2026-12-03T13:47:51.4665136Z Metadata: read
+2026-12-03T13:47:51.4666190Z ##[endgroup]
+2026-12-03T13:47:51.4669555Z Secret source: Actions
+2026-12-03T13:47:51.4671304Z Cache mode: write
+2026-12-03T13:47:51.4673250Z Prepare workflow directory
+2026-12-03T13:47:51.5070988Z Prepare all required actions
+2026-12-03T13:47:51.5161967Z Getting action download info
+2026-12-03T13:47:51.9343381Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T13:47:52.0696878Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T13:47:52.2522196Z Complete job name: read-original
+2026-12-03T13:47:52.3398375Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T13:47:52.3399286Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T13:47:52.3447646Z shell: /usr/bin/bash -e {0}
+2026-12-03T13:47:52.3448733Z ##[endgroup]
+2026-12-03T13:47:52.4004470Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T13:47:52.4005329Z with:
+2026-12-03T13:47:52.4005845Z   ref: cb0c1f72083f85b74d676b89659dcf14de120565
+2026-12-03T13:47:52.4006520Z   persist-credentials: false
+2026-12-03T13:47:52.4007123Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:52.4011373Z   token: ***
+2026-12-03T13:47:52.4012071Z   ssh-strict: true
+2026-12-03T13:47:52.4012570Z   ssh-user: git
+2026-12-03T13:47:52.4013041Z   clean: true
+2026-12-03T13:47:52.4013519Z   sparse-checkout-cone-mode: true
+2026-12-03T13:47:52.4014099Z   fetch-depth: 1
+2026-12-03T13:47:52.4014573Z   fetch-tags: false
+2026-12-03T13:47:52.4015089Z   show-progress: true
+2026-12-03T13:47:52.4015620Z   lfs: false
+2026-12-03T13:47:52.4016074Z   submodules: false
+2026-12-03T13:47:52.4016567Z   set-safe-directory: true
+2026-12-03T13:47:52.4017113Z   allow-unsafe-pr-checkout: false
+2026-12-03T13:47:52.4017693Z ##[endgroup]
+2026-12-03T13:47:52.7327912Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:52.7330755Z ##[group]Getting Git version info
+2026-12-03T13:47:52.7332034Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T13:47:52.7333787Z [command]/usr/bin/git version
+2026-12-03T13:47:52.7345146Z git version 2.56.1
+2026-12-03T13:47:52.7374085Z ##[endgroup]
+2026-12-03T13:47:52.7382566Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/a7f8b6b9-6b24-4044-ae91-7c7511a16e15/.gitconfig'
+2026-12-03T13:47:52.7389175Z Temporarily overriding HOME='/home/runner/work/_temp/a7f8b6b9-6b24-4044-ae91-7c7511a16e15' before making global git config changes
+2026-12-03T13:47:52.7392568Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:47:52.7396628Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:47:52.7438396Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T13:47:52.7442559Z ##[group]Determining repository object format
+2026-12-03T13:47:52.7444821Z ##[endgroup]
+2026-12-03T13:47:52.7446529Z ##[group]Initializing the repository
+2026-12-03T13:47:52.7450145Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:47:52.7600730Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T13:47:52.7602833Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T13:47:52.7604016Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T13:47:52.7605894Z hint: call:
+2026-12-03T13:47:52.7606828Z hint:
+2026-12-03T13:47:52.7607985Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T13:47:52.7609275Z hint:
+2026-12-03T13:47:52.7610567Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T13:47:52.7613215Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T13:47:52.7615014Z hint:
+2026-12-03T13:47:52.7616156Z hint: 	git branch -m <name>
+2026-12-03T13:47:52.7617259Z hint:
+2026-12-03T13:47:52.7618613Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T13:47:52.7621016Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T13:47:52.7627998Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:52.7688174Z ##[endgroup]
+2026-12-03T13:47:52.7691294Z ##[group]Disabling automatic garbage collection
+2026-12-03T13:47:52.7693905Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T13:47:52.7737192Z ##[endgroup]
+2026-12-03T13:47:52.7738606Z ##[group]Setting up auth
+2026-12-03T13:47:52.7739605Z Removing SSH command configuration
+2026-12-03T13:47:52.7744872Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:47:52.7798822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:47:52.8287214Z Removing HTTP extra header
+2026-12-03T13:47:52.8297079Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:47:52.8365551Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:47:52.8619631Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:47:52.8627526Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:47:52.8675597Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:47:52.8926916Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T13:47:52.8980907Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:52.9025118Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:52.9077120Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:52.9124263Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:52.9168308Z ##[endgroup]
+2026-12-03T13:47:52.9169190Z ##[group]Fetching the repository
+2026-12-03T13:47:52.9176886Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin cb0c1f72083f85b74d676b89659dcf14de120565
+2026-12-03T13:47:54.8526187Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:54.8529599Z  * branch            cb0c1f72083f85b74d676b89659dcf14de120565 -> FETCH_HEAD
+2026-12-03T13:47:54.8538047Z [command]/usr/bin/git rev-parse --verify --quiet cb0c1f72083f85b74d676b89659dcf14de120565^{object}
+2026-12-03T13:47:54.8581410Z cb0c1f72083f85b74d676b89659dcf14de120565
+2026-12-03T13:47:54.8587076Z ##[endgroup]
+2026-12-03T13:47:54.8588373Z ##[group]Determining the checkout info
+2026-12-03T13:47:54.8590062Z ##[endgroup]
+2026-12-03T13:47:54.8591343Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T13:47:54.8673238Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T13:47:54.8717672Z ##[group]Checking out the ref
+2026-12-03T13:47:54.8721032Z [command]/usr/bin/git checkout --progress --force cb0c1f72083f85b74d676b89659dcf14de120565
+2026-12-03T13:47:55.1811407Z Note: switching to 'cb0c1f72083f85b74d676b89659dcf14de120565'.
+2026-12-03T13:47:55.1812270Z 
+2026-12-03T13:47:55.1812705Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T13:47:55.1813663Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T13:47:55.1814611Z state without impacting any branches by switching back to a branch.
+2026-12-03T13:47:55.1814965Z 
+2026-12-03T13:47:55.1815210Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T13:47:55.1815741Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T13:47:55.1816137Z 
+2026-12-03T13:47:55.1816277Z   git switch -c <new-branch-name>
+2026-12-03T13:47:55.1816512Z 
+2026-12-03T13:47:55.1816645Z Or undo this operation with:
+2026-12-03T13:47:55.1816900Z 
+2026-12-03T13:47:55.1817013Z   git switch -
+2026-12-03T13:47:55.1817455Z 
+2026-12-03T13:47:55.1817740Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T13:47:55.1818091Z 
+2026-12-03T13:47:55.1818438Z HEAD is now at cb0c1f7 Read the exact second OmniVoice configure failure without repeating compilation
+2026-12-03T13:47:55.1836156Z ##[endgroup]
+2026-12-03T13:47:55.1895648Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T13:47:55.1934720Z cb0c1f72083f85b74d676b89659dcf14de120565
+2026-12-03T13:47:55.1943699Z ##[group]Removing auth
+2026-12-03T13:47:55.1944061Z Removing SSH command configuration
+2026-12-03T13:47:55.1946745Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:47:55.1990490Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:47:55.2239689Z Removing HTTP extra header
+2026-12-03T13:47:55.2243772Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:47:55.2288966Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:47:55.2537229Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:47:55.2537898Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:47:55.2578137Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T13:47:55.2579234Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T13:47:55.2580380Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T13:47:55.2581090Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T13:47:55.2588204Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T13:47:55.2636737Z /home/runner/work/_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:55.2647946Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-861b557c\-8eb8\-4692\-9a4d\-bf377c4cf8ba\.config
+2026-12-03T13:47:55.2696125Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T13:47:55.2737298Z /home/runner/work/_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:55.2747885Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-861b557c\-8eb8\-4692\-9a4d\-bf377c4cf8ba\.config
+2026-12-03T13:47:55.2793986Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T13:47:55.2832193Z /github/runner_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:55.2841001Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-861b557c\-8eb8\-4692\-9a4d\-bf377c4cf8ba\.config
+2026-12-03T13:47:55.2887845Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T13:47:55.2922701Z /github/runner_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config
+2026-12-03T13:47:55.2930071Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-861b557c\-8eb8\-4692\-9a4d\-bf377c4cf8ba\.config
+2026-12-03T13:47:55.2977241Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:47:55.3224047Z Removing credentials config '/home/runner/work/_temp/git-credentials-861b557c-8eb8-4692-9a4d-bf377c4cf8ba.config'
+2026-12-03T13:47:55.3234861Z ##[endgroup]
+2026-12-03T13:47:55.3474984Z ##[group]Run python3 -I -B -X utf8 carr-library/scripts/collect_original_omnivoice_configure.py
+2026-12-03T13:47:55.3476048Z [36;1mpython3 -I -B -X utf8 carr-library/scripts/collect_original_omnivoice_configure.py[0m
+2026-12-03T13:47:55.3522312Z shell: /usr/bin/bash -e {0}
+2026-12-03T13:47:55.3522639Z env:
+2026-12-03T13:47:55.3526421Z   GH_READ_TOKEN: ***
+2026-12-03T13:47:55.3526823Z ##[endgroup]
+2026-12-03T13:47:58.4679121Z ORIGINAL_OMNIVOICE_DIAGNOSTIC {"path": "omnivoice-cpu-observations/commands/09-build-a-configure.json", "name": "09-build-a-configure.json", "bytes": 2541, "sha256": "3c15b29bcafc7a327f3536be2c88456d93ffd595e5157ba8074230262fd60d4a", "crc_verified": true, "decoding": "utf-8-sig", "text": "{\n  \"argv\": [\n    \"D:\\\\a\\\\_temp\\\\omnivoice-cpu-work\\\\cmake-tool\\\\cmake-3.31.8-windows-x86_64\\\\bin\\\\cmake.exe\",\n    \"-S\",\n    \"D:\\\\a\\\\_temp\\\\omnivoice-cpu-work\\\\build-a\\\\source\",\n    \"-B\",\n    \"D:\\\\a\\\\_temp\\\\omnivoice-cpu-work\\\\build-a\\\\build\",\n    \"-G\",\n    \"Ninja\",\n    \"-DCMAKE_MAKE_PROGRAM=D:\\\\a\\\\_temp\\\\omnivoice-cpu-work\\\\ninja-tool\\\\ninja.exe\",\n    \"-DCMAKE_TOOLCHAIN_FILE=D:\\\\a\\\\_temp\\\\omnivoice-cpu-work\\\\build-a\\\\toolchain.cmake\",\n    \"-DGGML_SOURCE_DIR=D:\\\\a\\\\_temp\\\\omnivoice-cpu-work\\\\build-a\\\\source\\\\ggml\",\n    \"-DOMNIVOICE_SHARED=ON\",\n    \"-DGGML_CPU=ON\",\n    \"-DCMAKE_BUILD_TYPE=Release\",\n    \"-DCMAKE_EXPORT_COMPILE_COMMANDS=ON\",\n    \"-DFETCHCONTENT_FULLY_DISCONNECTED=ON\",\n    \"-DCMAKE_DISABLE_FIND_PACKAGE_CUDAToolkit=ON\",\n    \"-DCMAKE_DISABLE_FIND_PACKAGE_OpenMP=ON\",\n    \"-DBUILD_SHARED_LIBS=OFF\",\n    \"-DGGML_BACKEND_DL=OFF\",\n    \"-DGGML_NATIVE=OFF\",\n    \"-DGGML_CCACHE=OFF\",\n    \"-DGGML_OPENMP=OFF\",\n    \"-DGGML_OPENMP_FETCH=OFF\",\n    \"-DGGML_CPU_KLEIDIAI=OFF\",\n    \"-DGGML_CPU_ALL_VARIANTS=OFF\",\n    \"-DGGML_SSE42=OFF\",\n    \"-DGGML_AVX=OFF\",\n    \"-DGGML_AVX2=OFF\",\n    \"-DGGML_AVX_VNNI=OFF\",\n    \"-DGGML_BMI2=OFF\",\n    \"-DGGML_FMA=OFF\",\n    \"-DGGML_F16C=OFF\",\n    \"-DGGML_AVX512=OFF\",\n    \"-DGGML_AVX512_VBMI=OFF\",\n    \"-DGGML_AVX512_VNNI=OFF\",\n    \"-DGGML_AVX512_BF16=OFF\",\n    \"-DGGML_AMX_TILE=OFF\",\n    \"-DGGML_AMX_INT8=OFF\",\n    \"-DGGML_AMX_BF16=OFF\",\n    \"-DGGML_VULKAN=OFF\",\n    \"-DGGML_CUDA=OFF\",\n    \"-DGGML_HIP=OFF\",\n    \"-DGGML_SYCL=OFF\",\n    \"-DGGML_MUSA=OFF\",\n    \"-DGGML_METAL=OFF\",\n    \"-DGGML_RPC=OFF\",\n    \"-DGGML_BLAS=OFF\",\n    \"-DGGML_LLAMAFILE=OFF\",\n    \"-DGGML_ACCELERATE=OFF\",\n    \"-DGGML_CPU_HBM=OFF\",\n    \"-DGGML_CANN=OFF\",\n    \"-DGGML_WEBGPU=OFF\",\n    \"-DGGML_OPENVINO=OFF\",\n    \"-DGGML_ET=OFF\",\n    \"-DGGML_ET_SYSEMU=OFF\",\n    \"-DGGML_OPENCL=OFF\",\n    \"-DGGML_HEXAGON=OFF\",\n    \"-DGGML_ZENDNN=OFF\",\n    \"-DGGML_ZDNN=OFF\",\n    \"-DGGML_VIRTGPU=OFF\",\n    \"-DGGML_VIRTGPU_BACKEND=OFF\",\n    \"-DGGML_BUILD_TESTS=OFF\",\n    \"-DGGML_BUILD_EXAMPLES=OFF\",\n    \"-DGGML_LTO=OFF\",\n    \"-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF\",\n    \"-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF\"\n  ],\n  \"cwd\": \"D:\\\\a\\\\_temp\\\\omnivoice-cpu-work\\\\build-a\",\n  \"elapsed_seconds\": 0.8129999999999882,\n  \"error\": \"RuntimeError: build-a-configure exited with status 1; original logs are retained.\",\n  \"exit_code\": 1,\n  \"label\": \"build-a-configure\",\n  \"pid\": 1104,\n  \"started_utc\": \"2026-12-03T13:19:41.815829+00:00\",\n  \"status\": \"FAIL\",\n  \"stderr\": \"09-build-a-configure.stderr.log\",\n  \"stdout\": \"09-build-a-configure.stdout.log\"\n}\n"}
+2026-12-03T13:47:58.4701112Z ORIGINAL_OMNIVOICE_DIAGNOSTIC {"path": "omnivoice-cpu-observations/commands/09-build-a-configure.stderr.log", "name": "09-build-a-configure.stderr.log", "bytes": 3371, "sha256": "40fe5da9a29e343b017525f290282b1592bc0726d8e1c26d3676ce4a87b69795", "crc_verified": true, "decoding": "utf-8-sig", "text": "CMake Error at D:/a/_temp/omnivoice-cpu-work/cmake-tool/cmake-3.31.8-windows-x86_64/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:67 (message):\n  The C compiler\n\n    \"D:/a/_temp/omnivoice-cpu-work/zig-tool/zig-x86_64-windows-0.14.1/zig.exe\"\n\n  is not able to compile a simple test program.\n\n  It fails with the following output:\n\n    Change Dir: 'D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-aqagdc'\n    \n    Run Build Command(s): D:\\a\\_temp\\omnivoice-cpu-work\\ninja-tool\\ninja.exe -v cmTC_83d11\n    [1/2] D:\\a\\_temp\\omnivoice-cpu-work\\zig-tool\\zig-x86_64-windows-0.14.1\\zig.exe cc --target=x86_64-windows-gnu   -march=x86-64 -mtune=x86-64 -ffile-prefix-map=\"D:/a/_temp/omnivoice-cpu-work/build-a/source\"=/omnivoice -fdebug-prefix-map=\"D:/a/_temp/omnivoice-cpu-work/build-a/source\"=/omnivoice -MD -MT CMakeFiles/cmTC_83d11.dir/testCCompiler.c.obj -MF CMakeFiles\\cmTC_83d11.dir\\testCCompiler.c.obj.d -o CMakeFiles/cmTC_83d11.dir/testCCompiler.c.obj -c D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-aqagdc/testCCompiler.c\r\n    FAILED: [code=1] CMakeFiles/cmTC_83d11.dir/testCCompiler.c.obj \r\n    D:\\a\\_temp\\omnivoice-cpu-work\\zig-tool\\zig-x86_64-windows-0.14.1\\zig.exe cc --target=x86_64-windows-gnu   -march=x86-64 -mtune=x86-64 -ffile-prefix-map=\"D:/a/_temp/omnivoice-cpu-work/build-a/source\"=/omnivoice -fdebug-prefix-map=\"D:/a/_temp/omnivoice-cpu-work/build-a/source\"=/omnivoice -MD -MT CMakeFiles/cmTC_83d11.dir/testCCompiler.c.obj -MF CMakeFiles\\cmTC_83d11.dir\\testCCompiler.c.obj.d -o CMakeFiles/cmTC_83d11.dir/testCCompiler.c.obj -c D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-aqagdc/testCCompiler.c\r\n    info: available CPUs for architecture 'x86_64':\n     alderlake\n     amdfam10\n     arrowlake\n     arrowlake_s\n     athlon\n     athlon64\n     athlon64_sse3\n     athlon_4\n     athlon_fx\n     athlon_mp\n     athlon_tbird\n     athlon_xp\n     atom\n     atom_sse4_2_movbe\n     barcelona\n     bdver1\n     bdver2\n     bdver3\n     bdver4\n     bonnell\n     broadwell\n     btver1\n     btver2\n     c3\n     c3_2\n     cannonlake\n     cascadelake\n     clearwaterforest\n     cooperlake\n     core2\n     corei7\n     emeraldrapids\n     generic\n     geode\n     goldmont\n     goldmont_plus\n     gracemont\n     grandridge\n     graniterapids\n     graniterapids_d\n     haswell\n     i386\n     i486\n     i586\n     i686\n     icelake_client\n     icelake_server\n     ivybridge\n     k6\n     k6_2\n     k6_3\n     k8\n     k8_sse3\n     knl\n     knm\n     lakemont\n     lunarlake\n     meteorlake\n     nehalem\n     nocona\n     opteron\n     opteron_sse3\n     pantherlake\n     penryn\n     pentium\n     pentium2\n     pentium3\n     pentium3m\n     pentium4\n     pentium_m\n     pentium_mmx\n     pentiumpro\n     prescott\n     raptorlake\n     rocketlake\n     sandybridge\n     sapphirerapids\n     sierraforest\n     silvermont\n     skx\n     skylake\n     skylake_avx512\n     slm\n     tigerlake\n     tremont\n     westmere\n     winchip2\n     winchip_c6\n     x86_64\n     x86_64_v2\n     x86_64_v3\n     x86_64_v4\n     yonah\n     znver1\n     znver2\n     znver3\n     znver4\n     znver5\n    \n    error: unknown CPU: 'x86'\n    ninja: build stopped: subcommand failed.\r\n    \n    \n\n  \n\n  CMake will not be able to correctly generate this project.\nCall Stack (most recent call first):\n  CMakeLists.txt:2 (project)\n\n\n"}
+2026-12-03T13:47:58.4715820Z ORIGINAL_OMNIVOICE_DIAGNOSTIC {"path": "omnivoice-cpu-observations/commands/09-build-a-configure.stdout.log", "name": "09-build-a-configure.stdout.log", "bytes": 440, "sha256": "3ba1c5d6795fdd0f2138009f7ac17f79dede3433b39953edb0e95677d36265e9", "crc_verified": true, "decoding": "utf-8-sig", "text": "-- The C compiler identification is Clang 19.1.7\n-- The CXX compiler identification is Clang 19.1.7\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - failed\n-- Check for working C compiler: D:/a/_temp/omnivoice-cpu-work/zig-tool/zig-x86_64-windows-0.14.1/zig.exe\n-- Check for working C compiler: D:/a/_temp/omnivoice-cpu-work/zig-tool/zig-x86_64-windows-0.14.1/zig.exe - broken\n-- Configuring incomplete, errors occurred!\n"}
+2026-12-03T13:47:58.8964679Z ORIGINAL_OMNIVOICE_COLLECTION {"schema": 1, "status": "COLLECTED", "source_run": 47112079785, "source_job": 144276123366, "source_artifact": 15723917810, "source_commit": "69b78a401864a01bdd46ab78bce096c3f81fc579", "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]", "collector_commit": "cb0c1f72083f85b74d676b89659dcf14de120565", "application_build": "NOT_RUN", "application_install": "NOT_RUN", "third_party_build": "NOT_REPEATED", "native_execution": "NOT_RUN", "model_inference": "NOT_RUN", "archive": {"bytes": 1574829, "sha256": "0e37193478337db78e11866ccf1002332ddcde22e14c63b79cf01d3694a002a9", "downloaded_and_hashed": true, "metadata": {"id": 15723917810, "node_id": "MDg6QXJ0aWZhY3QxNTcyMzkxNzgxMA==", "name": "res02-omnivoice-cpu-observations-69b78a401864a01bdd46ab78bce096c3f81fc579", "size_in_bytes": 1574829, "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723917810", "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723917810/zip", "expired": false, "digest": "sha256:0e37193478337db78e11866ccf1002332ddcde22e14c63b79cf01d3694a002a9", "created_at": "2026-12-03T13:19:44Z", "updated_at": "2026-12-03T13:19:44Z", "expires_at": "2026-12-17T13:19:42Z", "workflow_run": {"id": 47112079785, "repository_id": 1341777614, "head_repository_id": 1341777614, "head_branch": "verification/res02-omnivoice-cpu-source-20261203", "head_sha": "69b78a401864a01bdd46ab78bce096c3f81fc579"}}}, "members": [{"path": "omnivoice-cpu-observations/cmake-archive.json", "bytes": 1696785, "sha256": "6dc3af752f5ce8fd8929316528de2a94be7871e0c08b2e985015693cdde80a17", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/00-verify-zig.stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/00-verify-zig.json", "bytes": 887, "sha256": "51bc6864d9c19624192d0682e696bfca5fbe87d3448e0f4625b2b4ddb4b12ce7", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/00-verify-zig.stdout.log", "bytes": 305, "sha256": "91ea0b5f2b5ac8b075face49d3484003d42613d3499f2d78559b39fa6ff090ae", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/01-verify-cmake.json", "bytes": 437, "sha256": "1e2f71d0de643a2c61b5677f6fe4b3aac355438b563bb157f7335484c718a4e2", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/01-verify-cmake.stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/01-verify-cmake.stdout.log", "bytes": 91, "sha256": "7e7adc8e36a68ba428602f991671d15d9e37b349ec07a24043492fde86f490df", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/02-verify-ninja.json", "bytes": 402, "sha256": "b45eb2437951f630ad2b778cfb7c4491dd2ec1b2f06febb5a25c98fcc5c6be93", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/02-verify-ninja.stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/02-verify-ninja.stdout.log", "bytes": 8, "sha256": "f7204ca4d4bbe623e6045a5088ac906c5e1966b4fd2a11af9d156bad3327526f", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/03-clone-source.json", "bytes": 620, "sha256": "045dc424337a14b85984cb2c351b613b5e99b9267744b10a66beb19083f41bb2", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/03-clone-source.stderr.log", "bytes": 63, "sha256": "a647702254b1e8cae5a52004b6f93838021ef18408055844cdf01f36ab74753f", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/03-clone-source.stdout.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/04-checkout-source.json", "bytes": 569, "sha256": "1524af5e6b8b297d440ac615974d9eccf65d694c78cb7786c2bf2846d1f905ad", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/04-checkout-source.stderr.log", "bytes": 41, "sha256": "4b7002a8d3101b23c730e132e27f65b92be74e421ac81c1c2cf18afe34a4a737", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/04-checkout-source.stdout.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/05-version-identity-source.json", "bytes": 533, "sha256": "33158fa095fc14bdb293162dadadf1ad7608606e6b2e16b4998f75a39256630d", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/05-version-identity-source.stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/05-version-identity-source.stdout.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/06-clone-ggml.json", "bytes": 632, "sha256": "b06853d891f7cb198125f5023630923df7e8a72ea6510eb5604c6e3689137a31", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/06-clone-ggml.stderr.log", "bytes": 68, "sha256": "9f1dce21cbbfb93e9bb75a5788a37852535060093184ba64eb7c7e2075808bb5", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/06-clone-ggml.stdout.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/07-checkout-ggml.json", "bytes": 561, "sha256": "b9a578c060271029ab1a7df072e40fcc4926845b245d60897d4c28899ee9960c", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/07-checkout-ggml.stderr.log", "bytes": 89, "sha256": "66c23604bf67060f7d0e030d851a7e0e5c4515303a609f6baa15dfa68ff3012f", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/07-checkout-ggml.stdout.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/08-version-identity-ggml.json", "bytes": 542, "sha256": "9cf20f489390fecf9de7ff8cc2feb61a08e6412bd0cf0bcfe4a5658497ed4241", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/08-version-identity-ggml.stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/08-version-identity-ggml.stdout.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/09-build-a-configure.json", "bytes": 2541, "sha256": "3c15b29bcafc7a327f3536be2c88456d93ffd595e5157ba8074230262fd60d4a", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/09-build-a-configure.stderr.log", "bytes": 3371, "sha256": "40fe5da9a29e343b017525f290282b1592bc0726d8e1c26d3676ce4a87b69795", "crc_verified": true}, {"path": "omnivoice-cpu-observations/commands/09-build-a-configure.stdout.log", "bytes": 440, "sha256": "3ba1c5d6795fdd0f2138009f7ac17f79dede3433b39953edb0e95677d36265e9", "crc_verified": true}, {"path": "omnivoice-cpu-observations/ninja-archive.json", "bytes": 822, "sha256": "c2a41b1aeb67678415fe32a35ba4f602aa19c85f2c25f45d475d0ff29a509403", "crc_verified": true}, {"path": "omnivoice-cpu-observations/qualification.json", "bytes": 764733, "sha256": "1b1af0db0b6e2e190a57c7795ef064f7bc69029c12e9cc74a31311d53acbe18d", "crc_verified": true}, {"path": "omnivoice-cpu-observations/started.json", "bytes": 754953, "sha256": "3264ea5d7280fe17302963f9b2dabc9ca8cc8b805d9f298c0885b51002f7c1d4", "crc_verified": true}, {"path": "omnivoice-cpu-observations/zig-archive.json", "bytes": 2950898, "sha256": "d740b76b59015c99ab1c10f6e6bc1829fd139bba4e7681500fc8c8a94f8d8b84", "crc_verified": true}, {"path": "omnivoice-cpu-controller-evidence/controller.json", "bytes": 864, "sha256": "4ec82829b497d409fe905ea7080ec240b7ac2bbbcb1d1fe2e77a82c9c16630ae", "crc_verified": true}], "original_failed_command": {"argv": ["D:\\a\\_temp\\omnivoice-cpu-work\\cmake-tool\\cmake-3.31.8-windows-x86_64\\bin\\cmake.exe", "-S", "D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\source", "-B", "D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\build", "-G", "Ninja", "-DCMAKE_MAKE_PROGRAM=D:\\a\\_temp\\omnivoice-cpu-work\\ninja-tool\\ninja.exe", "-DCMAKE_TOOLCHAIN_FILE=D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\toolchain.cmake", "-DGGML_SOURCE_DIR=D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\source\\ggml", "-DOMNIVOICE_SHARED=ON", "-DGGML_CPU=ON", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON", "-DFETCHCONTENT_FULLY_DISCONNECTED=ON", "-DCMAKE_DISABLE_FIND_PACKAGE_CUDAToolkit=ON", "-DCMAKE_DISABLE_FIND_PACKAGE_OpenMP=ON", "-DBUILD_SHARED_LIBS=OFF", "-DGGML_BACKEND_DL=OFF", "-DGGML_NATIVE=OFF", "-DGGML_CCACHE=OFF", "-DGGML_OPENMP=OFF", "-DGGML_OPENMP_FETCH=OFF", "-DGGML_CPU_KLEIDIAI=OFF", "-DGGML_CPU_ALL_VARIANTS=OFF", "-DGGML_SSE42=OFF", "-DGGML_AVX=OFF", "-DGGML_AVX2=OFF", "-DGGML_AVX_VNNI=OFF", "-DGGML_BMI2=OFF", "-DGGML_FMA=OFF", "-DGGML_F16C=OFF", "-DGGML_AVX512=OFF", "-DGGML_AVX512_VBMI=OFF", "-DGGML_AVX512_VNNI=OFF", "-DGGML_AVX512_BF16=OFF", "-DGGML_AMX_TILE=OFF", "-DGGML_AMX_INT8=OFF", "-DGGML_AMX_BF16=OFF", "-DGGML_VULKAN=OFF", "-DGGML_CUDA=OFF", "-DGGML_HIP=OFF", "-DGGML_SYCL=OFF", "-DGGML_MUSA=OFF", "-DGGML_METAL=OFF", "-DGGML_RPC=OFF", "-DGGML_BLAS=OFF", "-DGGML_LLAMAFILE=OFF", "-DGGML_ACCELERATE=OFF", "-DGGML_CPU_HBM=OFF", "-DGGML_CANN=OFF", "-DGGML_WEBGPU=OFF", "-DGGML_OPENVINO=OFF", "-DGGML_ET=OFF", "-DGGML_ET_SYSEMU=OFF", "-DGGML_OPENCL=OFF", "-DGGML_HEXAGON=OFF", "-DGGML_ZENDNN=OFF", "-DGGML_ZDNN=OFF", "-DGGML_VIRTGPU=OFF", "-DGGML_VIRTGPU_BACKEND=OFF", "-DGGML_BUILD_TESTS=OFF", "-DGGML_BUILD_EXAMPLES=OFF", "-DGGML_LTO=OFF", "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF", "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF"], "cwd": "D:\\a\\_temp\\omnivoice-cpu-work\\build-a", "elapsed_seconds": 0.8129999999999882, "error": "RuntimeError: build-a-configure exited with status 1; original logs are retained.", "exit_code": 1, "label": "build-a-configure", "pid": 1104, "started_utc": "2026-12-03T13:19:41.815829+00:00", "status": "FAIL", "stderr": "09-build-a-configure.stderr.log", "stdout": "09-build-a-configure.stdout.log"}, "original_status": "FAIL", "run_before": {"id": 47112079785, "head_sha": "69b78a401864a01bdd46ab78bce096c3f81fc579", "head_branch": "verification/res02-omnivoice-cpu-source-20261203", "run_attempt": 1, "event": "push", "status": "completed", "conclusion": "failure", "path": ".github/workflows/res02-omnivoice-cpu-source.yml"}, "run_after": {"id": 47112079785, "head_sha": "69b78a401864a01bdd46ab78bce096c3f81fc579", "head_branch": "verification/res02-omnivoice-cpu-source-20261203", "run_attempt": 1, "event": "push", "status": "completed", "conclusion": "failure", "path": ".github/workflows/res02-omnivoice-cpu-source.yml"}}
+2026-12-03T13:47:58.9139395Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T13:47:58.9139833Z with:
+2026-12-03T13:47:58.9140076Z   name: original-omnivoice-configure-47115714908
+2026-12-03T13:47:58.9140501Z   path: /home/runner/work/_temp/original-omnivoice-configure-diagnostics
+2026-12-03T13:47:58.9140907Z   if-no-files-found: error
+2026-12-03T13:47:58.9141142Z   retention-days: 14
+2026-12-03T13:47:58.9141359Z   compression-level: 6
+2026-12-03T13:47:58.9141579Z   overwrite: false
+2026-12-03T13:47:58.9142162Z   include-hidden-files: false
+2026-12-03T13:47:58.9142415Z   archive: true
+2026-12-03T13:47:58.9142617Z ##[endgroup]
+2026-12-03T13:47:59.0659580Z With the provided path, there will be 5 files uploaded
+2026-12-03T13:47:59.0660272Z Artifact name is valid!
+2026-12-03T13:47:59.0660591Z Root directory input is valid!
+2026-12-03T13:47:59.3469469Z Uploading artifact: original-omnivoice-configure-47115714908.zip
+2026-12-03T13:47:59.3518208Z Beginning upload of artifact content to blob storage
+2026-12-03T13:47:59.7338867Z Uploaded bytes 247248
+2026-12-03T13:47:59.7820839Z Finished uploading artifact content to blob storage!
+2026-12-03T13:47:59.7822428Z SHA256 digest of uploaded artifact is f54a4b13dcfc95a7a1bf16c7040a2581370eb9e3a12e1b282fd9681f0e5635e6
+2026-12-03T13:47:59.7825966Z Finalizing artifact upload
+2026-12-03T13:48:00.2406816Z Artifact original-omnivoice-configure-47115714908 successfully finalized. Artifact ID 15726648809
+2026-12-03T13:48:00.2408261Z Artifact original-omnivoice-configure-47115714908 has been successfully uploaded! Final size is 247248 bytes. Artifact ID is 15726648809
+2026-12-03T13:48:00.2412367Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47115714908/artifacts/15726648809
+2026-12-03T13:48:00.2656803Z Post job cleanup.
+2026-12-03T13:48:00.3610294Z [command]/usr/bin/git version
+2026-12-03T13:48:00.3660205Z git version 2.56.1
+2026-12-03T13:48:00.3696341Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/7a59e571-cc2c-4f07-b74f-b905e204830b/.gitconfig'
+2026-12-03T13:48:00.3706560Z Temporarily overriding HOME='/home/runner/work/_temp/7a59e571-cc2c-4f07-b74f-b905e204830b' before making global git config changes
+2026-12-03T13:48:00.3708029Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:48:00.3714073Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:48:00.3753995Z Removing SSH command configuration
+2026-12-03T13:48:00.3761002Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:48:00.3803534Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:48:00.4115466Z Removing HTTP extra header
+2026-12-03T13:48:00.4119540Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:48:00.4164564Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:48:00.4454014Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:48:00.4460780Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:48:00.4513990Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:48:00.4996995Z Cleaning up orphan processes
