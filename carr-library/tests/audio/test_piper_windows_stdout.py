@@ -205,3 +205,40 @@ def test_windows_piper_publishes_in_unicode_destination_and_rechecks_assets(
         assert target.read_bytes() == original
         assert {path.name: path.read_bytes() for path in runtime.iterdir()} == original_inventory
     assert len(calls) == 1 and not list(destination.glob('.speech-*'))
+
+
+def _identity_fixture(root, cli):
+    root.mkdir()
+    payloads = {'piper.exe': b'Synthetic interpreter, never run', 'voice.onnx': b'Synthetic model',
+                'voice.json': b'{}'}
+    for name, raw in payloads.items():
+        (root / name).write_bytes(raw)
+    path = root / 'manifest.json'
+    path.write_text(json.dumps(dict(
+        schema_version=1, engine='piper', model_id='identity-fixture', revision='b' * 40,
+        license='Synthetic test assets', license_accepted=True, trusted_weights=True,
+        files={name: sha256(raw).hexdigest() for name, raw in payloads.items()},
+        settings=dict(cli=cli, executable='piper.exe', model='voice.onnx',
+                      config='voice.json', language='en'))), encoding='utf-8')
+    return engines.PiperEngine(root / 'piper.exe', path)
+
+
+def test_windows_ctrl_z_is_rejected_before_child_or_publication(tmp_path, monkeypatch, windows):
+    engine = _identity_fixture(tmp_path / 'runtime', 'standalone')
+    monkeypatch.setattr(engines, '_run', lambda *a, **k: pytest.fail('Truncated text reached native Piper.'))
+    target = tmp_path / 'reading.wav'
+    with pytest.raises(engines.EngineUnavailable, match='CTRL-Z'):
+        engine.synthesize('first\x1asecond', target, voice=engine.voice_id, language='en')
+    assert not target.exists() and not list(tmp_path.glob('.speech-*'))
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_stdout_policy_cache_version_is_limited_to_windows_standalone(tmp_path, windows, cli):
+    engine = _identity_fixture(tmp_path / 'runtime', cli)
+    engines.sys.platform = 'linux'
+    previous = engine.cache_identity(engine.voice_id)
+    assert 'windows_transport' not in previous
+    engines.sys.platform = 'win32'
+    current = engine.cache_identity(engine.voice_id)
+    assert current == ({**previous, 'windows_transport': 'piper-wav-stdout-crt-1'}
+                       if cli == 'standalone' else previous)

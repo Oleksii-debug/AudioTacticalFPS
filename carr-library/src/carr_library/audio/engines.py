@@ -655,6 +655,8 @@ class FliteEngine:
 
 def _piper_stdin_text(text):
     """Match Windows CRT input and OUTPUT_FILE's getline-and-space gathering."""
+    if '\x1a' in text:
+        raise EngineUnavailable('Windows standalone Piper input cannot contain CTRL-Z.')
     lines = text.replace('\r\n', '\n').split('\n')
     if lines[-1] == '':
         lines.pop()  # A trailing delimiter does not produce a final getline result.
@@ -665,8 +667,8 @@ def _piper_windows_wave(source, decoded, *, cancelled=lambda: False):
     """Admit binary stdout, or reverse only the old Windows CRT LF expansion.
 
     rhasspy/piper 38917ffd8c0e219c6581d73e07b30ef1d572fce1 main.cpp
-    writes standalone stdout through std::cout without
-    _O_BINARY. Valid binary output is retained unchanged. Only an invalid whole
+    writes WAV stdout through std::cout without _O_BINARY; only its separate
+    OUTPUT_RAW branch selects binary mode. Valid binary output is retained unchanged. Only an invalid whole
     WAV may undergo the strict inverse; the decoded result must independently
     pass the same complete PCM/container admission before it can be published.
     """
@@ -823,6 +825,8 @@ class PiperEngine:
         if self.module_worker is not None:
             identity.update(adapter='piper-module-pcm-gain-2',
                             worker_sha256=digest_file(self.module_worker, cancelled=cancelled))
+        elif sys.platform == 'win32':
+            identity['windows_transport'] = 'piper-wav-stdout-crt-1'
         _cancelled(cancelled)
         return identity
 
