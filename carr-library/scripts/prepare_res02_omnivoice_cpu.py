@@ -186,7 +186,19 @@ def verify_repository(root, commit, tree=None, *, paths=(), gitlinks=None):
     return dict(commit=commit, tree=actual_tree, files=inventory, bytes=total)
 
 
-def source_admission(product, control_commit):
+def product_binding(expected_product=None):
+    """A caller's compiled source tuple is an identity check, never runtime authority."""
+    if expected_product is None:
+        return PRODUCT_COMMIT, PRODUCT_TREE, PRODUCT_SOURCE
+    if (type(expected_product) is not tuple or len(expected_product) != 3
+            or any(type(item) is not str or re.fullmatch('[0-9a-f]{40}', item) is None
+                   for item in expected_product)):
+        raise ValueError('Expected product must be an exact commit/tree/source tuple.')
+    return expected_product
+
+
+def source_admission(product, control_commit, *, expected_product=None):
+    selected_commit, selected_tree, selected_source = product_binding(expected_product)
     if not sys.flags.isolated or not sys.dont_write_bytecode or sys.flags.utf8_mode != 1:
         raise ValueError('Use -I -B -X utf8 for the controller.')
     if list(importlib.metadata.distributions(name='universal-research-library')):
@@ -197,8 +209,8 @@ def source_admission(product, control_commit):
         raise ValueError('Use separate control and exact product checkouts.')
     identities = dict(
         control=verify_repository(control, control_commit, paths=SOURCE_PATHS),
-        product=verify_repository(product, PRODUCT_COMMIT, PRODUCT_TREE, paths=SOURCE_PATHS))
-    if git(product, 'rev-parse', 'HEAD:carr-library/src').decode().strip() != PRODUCT_SOURCE:
+        product=verify_repository(product, selected_commit, selected_tree, paths=SOURCE_PATHS))
+    if git(product, 'rev-parse', 'HEAD:carr-library/src').decode().strip() != selected_source:
         raise ValueError('Application source identity changed.')
     return control, product, identities
 

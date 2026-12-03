@@ -105,16 +105,26 @@ class SourceBoundaryTests(unittest.TestCase):
                     admitted = models._admit('selected-product', 'a' * 40)
         self.assertIs(admitted.setup, setup)
         self.assertEqual(reader.loaded_origins.call_count, 2)
-        producer.source_admission.assert_called_once_with(Path('selected-product'), 'a' * 40)
+        producer.source_admission.assert_called_once_with(Path('selected-product'), 'a' * 40,
+            expected_product=(models.PRODUCT_COMMIT, models.PRODUCT_TREE, models.PRODUCT_SOURCE))
         self.assertEqual(loader.call_args.args[0], admitted.product / 'carr-library/packaging/setup_local_model.py')
 
-    def test_different_pinned_product_refuses_before_source_admission(self):
+    def test_consumer_binding_is_delegated_again_without_changing_legacy_producer(self):
         producer, reader = self.helpers()
-        producer.PRODUCT_COMMIT = '0' * 40
+        producer.PRODUCT_COMMIT = '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
+        before = list(sys.path)
+        self.addCleanup(lambda: sys.path.__setitem__(slice(None), before))
         with mock.patch.object(models, '_control_helpers', return_value=(producer, reader)):
-            with self.assertRaisesRegex(ValueError, 'different product'):
-                models._admit('selected-product', 'a' * 40)
-        producer.source_admission.assert_not_called()
+            with mock.patch.object(models, '_load', return_value=setup):
+                admitted = models._admit('selected-product', 'a' * 40)
+                models._readmit(admitted)
+        expected = ('4fb660975d74a13e4d20b484bfb60d2715fb83b4',
+                    'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c',
+                    'c0bbd74f553e238af8c39d2030144f75dd8e7620')
+        self.assertEqual(producer.source_admission.call_count, 2)
+        self.assertTrue(all(call.kwargs == {'expected_product': expected}
+                            for call in producer.source_admission.call_args_list))
+        self.assertEqual(producer.PRODUCT_COMMIT, '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1')
 
 
 class Reply(io.BytesIO):

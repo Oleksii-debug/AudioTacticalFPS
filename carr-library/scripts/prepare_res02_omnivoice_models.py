@@ -21,9 +21,9 @@ import time
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
-PRODUCT_COMMIT = '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
-PRODUCT_TREE = '8c323afbca5249e9065c9db45b605db93c450c3b'
-PRODUCT_SOURCE = '40a55a68e9c79778dbc0ba639e64a004b87e3378'
+PRODUCT_COMMIT = '4fb660975d74a13e4d20b484bfb60d2715fb83b4'
+PRODUCT_TREE = 'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c'
+PRODUCT_SOURCE = 'c0bbd74f553e238af8c39d2030144f75dd8e7620'
 REPOSITORY = 'Serveurperso/OmniVoice-GGUF'
 REVISION = '361609388ae572a820d085185bbbe2a2aac4b30e'
 MODELS = (
@@ -72,10 +72,8 @@ def _admit(product, control_commit):
     origin checker binds every file/namespace to the same exact checkout.
     """
     producer, reader = _control_helpers()
-    if (producer.PRODUCT_COMMIT, producer.PRODUCT_TREE, producer.PRODUCT_SOURCE) != (
-            PRODUCT_COMMIT, PRODUCT_TREE, PRODUCT_SOURCE):
-        raise ValueError('The producer and model helper select different product source.')
-    control, product, identity = producer.source_admission(Path(product), control_commit)
+    control, product, identity = producer.source_admission(Path(product), control_commit,
+        expected_product=(PRODUCT_COMMIT, PRODUCT_TREE, PRODUCT_SOURCE))
     if control != HERE.parents[1]:
         raise ValueError('The admitted control is not this helper checkout.')
     reader.loaded_origins(product)
@@ -102,7 +100,8 @@ def _admit(product, control_commit):
 
 def _readmit(admitted):
     control, product, identity = admitted.producer.source_admission(
-        admitted.product, admitted.source['control_commit'])
+        admitted.product, admitted.source['control_commit'],
+        expected_product=(PRODUCT_COMMIT, PRODUCT_TREE, PRODUCT_SOURCE))
     if (control != admitted.control or product != admitted.product
             or identity != admitted.identity):
         raise ValueError('Executable source changed during model acquisition/use.')
