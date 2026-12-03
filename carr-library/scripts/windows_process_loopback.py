@@ -630,7 +630,8 @@ def capture_owned_process(process, expected_executable, output, *, seconds=20.0,
             if started.is_set() and not action["called"] and on_ready is not None:
                 action["called"] = True
                 action["started_monotonic"] = time.monotonic()
-                on_ready(dict(outcome["ready"]))
+                payload = outcome["ready"]
+                on_ready(dict(payload, target=dict(payload["target"]), format=dict(payload["format"])))
                 action["finished_monotonic"] = time.monotonic()
                 action["returned"] = True
             if time.monotonic() >= deadline:

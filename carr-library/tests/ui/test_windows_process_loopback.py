@@ -504,5 +504,68 @@ class ProcessLoopbackContracts(unittest.TestCase):
         self.assertFalse((self.root / "never.wav").exists())
 
 
+    def test_external_com_reference_keeps_file_and_apartment_until_last_release(self):
+        op_released, done = threading.Event(), threading.Event()
+        api, result, held, callback = Api(self.image), {}, [], []
+        activate = api.activate
+        def with_extra_reference(*args):
+            code = activate(*args)
+            pointer = args[3]
+            callback.append(pointer)
+            m._vcall(pointer, 1, m.U32, ())
+            release_operation = api.operation.on_zero
+            def released():
+                release_operation()
+                op_released.set()
+            api.operation.on_zero = released
+            return code
+        api.audio.ActivateAudioInterfaceAsync = with_extra_reference
+        def run():
+            with self.image.open("rb") as stream:
+                held.append(stream)
+                try:
+                    with m._NativeProcessLoopback(self.popen, self.image):
+                        pass
+                except BaseException as error:
+                    result["error"] = error
+            done.set()
+        thread = threading.Thread(target=run)
+        with mock.patch.object(m, "_WinApi", return_value=api):
+            try:
+                thread.start()
+                self.assertTrue(op_released.wait(2))
+                self.assertFalse(done.is_set())
+                self.assertFalse(held[0].closed)
+                self.assertEqual(api.closed, [])
+                self.assertNotIn("couninit", [row[0] for row in api.events])
+            finally:
+                if callback:
+                    m._vcall(callback[0], 2, m.U32, ())
+                thread.join(3)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(result, {})
+        self.assertTrue(held[0].closed)
+        self.assertEqual(api.closed, [999, 77])
+
+    def test_readiness_action_runs_on_caller_once_without_mutating_native_identity(self):
+        threads, called = [], []
+        backend = Backend([m.pcm.Packet(b"\1\0\2\0", 1, 0, 0, 1)])
+        def ready(value):
+            threads.append(threading.get_ident())
+            called.append(value)
+            value["target"]["pid"] = 999
+        with mock.patch.object(m.sys, "platform", "win32"), \
+                mock.patch.object(m, "_NativeProcessLoopback", return_value=backend):
+            result = m.capture_owned_process(self.popen, self.image, self.root / "ready.wav",
+                                             seconds=.25, on_ready=ready)
+        self.assertEqual(threads, [threading.get_ident()])
+        self.assertEqual(len(called), 1)
+        self.assertEqual(result["target"]["pid"], 201)
+        self.assertEqual(result["caller_action"]["nvda_script_execution"], "NOT_ESTABLISHED")
+        self.assertEqual(result["nvda_utterance_identity"], "NOT_ESTABLISHED")
+        self.assertTrue(result["caller_action"]["called"] and result["caller_action"]["returned"])
+        self.assertTrue(backend.cleanup_complete)
+
+
 if __name__ == "__main__":
     unittest.main()
