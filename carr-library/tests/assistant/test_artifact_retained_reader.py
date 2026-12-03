@@ -1,4 +1,5 @@
 """Artifact byte budgets and digests belong to one retained file snapshot."""
+import errno
 import hashlib
 import json
 import os
@@ -35,7 +36,7 @@ try:
             stream.flush()
             os.fsync(stream.fileno())
         os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
-except OSError as exc:
+except PermissionError as exc:
     print(json.dumps({'outcome': 'blocked', 'errno': exc.errno,
                       'winerror': getattr(exc, 'winerror', None)}))
 else:
@@ -99,8 +100,9 @@ def test_real_child_cannot_invalidate_budget_or_digest(prepared, monkeypatch, ph
                                 'sha256': hashlib.sha256(b'1234').hexdigest()}]
             assert len(attempts) == 1
             assert attempts[0]['outcome'] == 'blocked'
-            assert attempts[0]['errno'] == 13
-            assert attempts[0]['winerror'] in ((5, 32) if mutation == 'replace' else (32,))
+            assert attempts[0]['errno'] == errno.EACCES
+            # CRT open may omit winerror; os.replace still reports its native code.
+            assert attempts[0]['winerror'] in ((5, 32) if mutation == 'replace' else (None, 32))
             assert path.read_bytes() == b'1234'
         else:
             with pytest.raises(RuntimeError, match='changed'):

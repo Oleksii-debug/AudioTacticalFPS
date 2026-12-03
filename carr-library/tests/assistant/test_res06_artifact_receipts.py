@@ -4,6 +4,7 @@ Uses the actual service methods, ordinary files and a small persistent store
 fixture; no model, cloud calls, voice synthesis or UI are needed.
 """
 from contextlib import nullcontext
+import errno
 from hashlib import sha256
 import json
 import os
@@ -190,16 +191,22 @@ def test_bind_budget_and_digest_to_one_file_identity(setup, monkeypatch, mutatio
                 path.write_bytes(b'4321')
                 os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
             except PermissionError as exc:
-                if os.name != 'nt' or getattr(exc, 'winerror', None) != 32:
+                # CRT-backed open can report EACCES without a Win32 code.
+                winerror = getattr(exc, 'winerror', None)
+                if (os.name != 'nt' or exc.errno != errno.EACCES
+                        or winerror not in (None, 32)):
                     raise
-                blocked.append(exc.winerror)
+                blocked.append(winerror)
             return real_hash(candidate, **kwargs)
 
         monkeypatch.setattr(jobs, 'sha256_file', mutate_after_budget)
         if os.name == 'nt':
             assert collect(setup, [str(path)])[0]['sha256'] == sha256(b'1234').hexdigest()
-            assert blocked == [32]
+            assert blocked in ([None], [32])
             assert path.read_bytes() == b'1234'
+            # The denial must end with the retained reader, not be a path/ACL failure.
+            path.write_bytes(b'4321')
+            assert path.read_bytes() == b'4321'
         else:
             with pytest.raises(RuntimeError, match='changed'):
                 collect(setup, [str(path)])

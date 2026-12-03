@@ -5,6 +5,7 @@ expose actual inode change time through the native-query seam while ordinary
 identity timestamps deliberately model Windows creation time. The writer is a
 real isolated process, so dropping a reader between two checks is observable.
 """
+import errno
 import hashlib
 import json
 import os
@@ -33,7 +34,7 @@ try:
         stream.flush()
         os.fsync(stream.fileno())
     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
-except OSError as exc:
+except PermissionError as exc:
     print(json.dumps({'outcome': 'blocked', 'errno': exc.errno,
                       'winerror': getattr(exc, 'winerror', None)}))
 else:
@@ -96,7 +97,11 @@ def test_late_child_writer_never_changes_an_admitted_snapshot(tmp_path, monkeypa
         patch.setattr(jobs, 'sha256_file', hash_then_write)
         if os.name == 'nt':
             assert cache.get(KEY) == (paths['audio'], info)
-            assert attempts == [{'outcome': 'blocked', 'errno': 13, 'winerror': 32}]
+            assert len(attempts) == 1
+            assert attempts[0]['outcome'] == 'blocked'
+            assert attempts[0]['errno'] == errno.EACCES
+            # The real child caught PermissionError; CRT open may omit winerror.
+            assert attempts[0]['winerror'] in (None, 32)
             assert {key: path.read_bytes() for key, path in paths.items()} == original
         else:
             with pytest.raises(RuntimeError, match='changed'):
