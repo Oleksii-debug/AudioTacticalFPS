@@ -1,0 +1,34 @@
+{
+  "schema": "carr-process-binding-fixture-correction/1",
+  "parent": "e327f99f420f69f38123230a105a6fd94e975614",
+  "actual_failed_control": "0e49e72879601e11a8a9f2f5833fdf93c5617075",
+  "original_run": 47230536746,
+  "original_proof": "db80e65811a3303bb8bc4cd07eadeb99ad2c3f4c",
+  "scope": "Two test modules only; all production/observer/native/source owner files and all140 method names retained.",
+  "corrections": [
+    "One actual ModuleType dictionary per selected NVDA module, including shared speech.sayAll functions.",
+    "ctypes hProcess fixture fields restored explicitly in finally; no delattr-based mock teardown.",
+    "Real archive mutation exercises public observe saved-digest refusal; actual same-size write is proven, original mtime restored, and held reader closes in finally. Windows sharing denial is a separate unchanged-bytes observation, never fabricated mutation."
+  ],
+  "required_methods": 140,
+  "status": {
+    "original_source140": "FAIL",
+    "corrected_syntax": "NOT_RUN",
+    "corrected_source140": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "changed_tests": [
+    {
+      "path": "carr-library/tests/ui/test_nvda_process_loopback_binding.py",
+      "bytes": 50980,
+      "sha256": "ea10ceb068f198dfe864a9ff5bc5dc56aafe36683d6ea091c362c773b3be9b97",
+      "methods": 32
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_process_job_ownership.py",
+      "bytes": 22668,
+      "sha256": "8cc14cff7113a26947fbb7fca4e555a86f68ec3f8e8416e203ad5a586eb02927",
+      "methods": 13
+    }
+  ]
+}

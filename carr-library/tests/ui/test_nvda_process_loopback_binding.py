@@ -36,6 +36,23 @@ observer = load("nvda_process_loopback_observer")
 caller = load("windows_nvda_process_loopback_smoke")
 
 
+def origin_functions(archive):
+    """Several selected functions share one actual module dictionary."""
+    modules, functions = {}, {}
+    for name, (module_name, qualified) in evidence.ORIGIN_SPEC.items():
+        module = modules.get(module_name)
+        if module is None:
+            module = types.ModuleType(module_name)
+            module.__file__ = str(archive / (module_name.replace(".", "/") + ".pyc"))
+            module.__spec__ = types.SimpleNamespace(origin=module.__file__)
+            modules[module_name] = module
+        exec(compile("def entry():\n    return 1\n", "fixture-" + name + ".py", "exec"), vars(module))
+        function = module.entry
+        function.__qualname__ = qualified
+        functions[name] = function
+    return modules, functions
+
+
 class Frames:
     """A real Python call chain exercising the shipped frame observer."""
     def __init__(self, callback=None):
@@ -704,18 +721,41 @@ class PassiveObserverContracts(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder).resolve()
             archive = root / "library.zip"
-            archive.write_bytes(b"explicit inert archive fixture")
+            initial = b"explicit inert archive fixture"
+            changed = b"changed explicit fixture bytes"
+            self.assertEqual(len(initial), len(changed))
+            archive.write_bytes(initial)
+            before = archive.stat()
+            modules, functions = origin_functions(archive)
             origins = observer.OriginFiles(root)
-            row = origins.member(str(archive / "speech" / "manager.pyc"))
-            self.assertEqual(row["sha256"], sha256(archive.read_bytes()).hexdigest())
-            held = origins.rows["library.zip"]["stream"]
-            self.assertFalse(held.closed)
-            self.assertEqual(origins.member(str(archive / "scriptHandler.pyc")), row)
-            archive.write_bytes(b"changed explicit fixture bytes")
-            with self.assertRaises(ValueError):
-                origins._hash(origins.rows["library.zip"])
-            self.assertFalse(held.closed)
-            origins.close()
+            held = None
+            try:
+                row = origins.member(str(archive / "speech" / "manager.pyc"))
+                self.assertEqual(row["sha256"], sha256(archive.read_bytes()).hexdigest())
+                held = origins.rows["library.zip"]["stream"]
+                self.assertFalse(held.closed)
+                self.assertEqual(origins.member(str(archive / "scriptHandler.pyc")), row)
+                with patch.dict(sys.modules, modules):
+                    origins.observe(functions, evidence)
+                    try:
+                        archive.write_bytes(changed)
+                    except PermissionError as error:
+                        # A real Windows sharing refusal is prevention, not an
+                        # observed mutation. Keep that distinct and prove bytes.
+                        self.assertEqual(getattr(error, "winerror", None), 32)
+                        self.assertEqual(archive.read_bytes(), initial)
+                        origins.observe(functions, evidence)
+                    else:
+                        self.assertEqual(archive.read_bytes(), changed)
+                        # Exercise the saved-digest comparison even when the
+                        # file length and metadata remain the original values.
+                        os.utime(archive, ns=(before.st_atime_ns, before.st_mtime_ns))
+                        with self.assertRaises(ValueError):
+                            origins.observe(functions, evidence)
+                    self.assertFalse(held.closed)
+            finally:
+                origins.close()
+            self.assertIsNotNone(held)
             self.assertTrue(held.closed)
 
     def test_concrete_function_module_loader_and_code_identity_are_recorded(self):
@@ -723,15 +763,7 @@ class PassiveObserverContracts(unittest.TestCase):
             root = Path(folder).resolve()
             archive = root / "library.zip"
             archive.write_bytes(b"inert code-origin container")
-            modules, functions = {}, {}
-            for name, (module_name, qualified) in evidence.ORIGIN_SPEC.items():
-                module = types.ModuleType(module_name)
-                module.__file__ = str(archive / (module_name.replace(".", "/") + ".pyc"))
-                module.__spec__ = types.SimpleNamespace(origin=module.__file__)
-                exec(compile("def entry():\n    return 1\n", "fixture-" + name + ".py", "exec"), vars(module))
-                function = module.entry
-                function.__qualname__ = qualified
-                modules[module_name], functions[name] = module, function
+            modules, functions = origin_functions(archive)
             origins = observer.OriginFiles(root)
             try:
                 with patch.dict(sys.modules, modules):

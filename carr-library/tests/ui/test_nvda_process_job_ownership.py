@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes as C
+from contextlib import contextmanager
 import hashlib
 import importlib.util
 import os
@@ -36,6 +37,17 @@ family = m.owned_job_support()
 
 def number(value):
     return value.value if hasattr(value, "value") else value
+
+
+@contextmanager
+def native_field(value, name, replacement):
+    """ctypes fields must be restored, never deleted by mock teardown."""
+    original = getattr(value, name)
+    try:
+        setattr(value, name, replacement)
+        yield
+    finally:
+        setattr(value, name, original)
 
 
 class NativeFamily:
@@ -201,7 +213,7 @@ class OwnedJobCaptureContracts(unittest.TestCase):
                 with self.subTest(field=field, value=value), patch.object(self.owner, field, value, create=True):
                     with self.assertRaises(m.Error):
                         m.capture_owned_job_process(self.owner, self.image, self.root / "never.wav", seconds=.25)
-            with patch.object(self.owner._process, "hProcess", None):
+            with native_field(self.owner._process, "hProcess", None):
                 with self.assertRaises(m.Error):
                     m.capture_owned_job_process(self.owner, self.image, self.root / "never.wav", seconds=.25)
             with patch.object(self.owner, "pid", 202):
@@ -242,7 +254,7 @@ class OwnedJobCaptureContracts(unittest.TestCase):
                     with patch.object(self.owner, "_job", 10), self.assertRaises(m.Error):
                         target.observe()
                 elif field == "handle":
-                    with patch.object(self.owner._process, "hProcess", 12), self.assertRaises(m.Error):
+                    with native_field(self.owner._process, "hProcess", 12), self.assertRaises(m.Error):
                         target.observe()
                 elif field == "pid":
                     with patch.object(self.owner, "pid", 202), self.assertRaises(m.Error):
