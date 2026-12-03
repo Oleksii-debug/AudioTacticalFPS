@@ -486,6 +486,16 @@ class CountingRegistry:
         return result
 
 
+def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False):
+    """Distinguish the independently built CPU pack from legacy CPU execution."""
+    if require_cpu_pack:
+        require(device == 'CPU', 'The dedicated CPU pack requires --device CPU.')
+    native, assets = omni._runtime_spec(device, root=toolkit)
+    if require_cpu_pack:
+        require(native == omni._CPU_NATIVE, 'The dedicated OmniVoice CPU pack is not installed.')
+    return native, assets
+
+
 def run(args):
     from carr_library.audio import kx47_omnivoice as omni
     from carr_library.audio.jobs import RenderCancelled
@@ -528,14 +538,15 @@ def run(args):
     reference_sha = sha(reference)
     ffmpeg_sha = sha(ffmpeg)
     started = time.monotonic()
+    native, assets = select_runtime_pack(omni, args.device, toolkit,
+                                         require_cpu_pack=getattr(args, 'require_cpu_pack', False))
+    runtime_sha = omni.digest(assets)
     output.mkdir(exist_ok=False)
     private = output / 'library'
     project = output / 'scene'
     private.mkdir()
     project.mkdir()
     (project / 'assets').mkdir()
-    _, assets = omni._runtime_spec(args.device, root=toolkit)
-    runtime_sha = omni.digest(assets)
     with omni._runtime(toolkit, lambda: False, device=args.device, runtime_sha=runtime_sha) as (_, _, interpreter_sha, declared):
         require(args.reference_language in declared, 'Reference language absent from pinned catalogue.')
         require(set(languages) <= declared, 'Target language absent from pinned catalogue.')
@@ -544,6 +555,7 @@ def run(args):
                  'reference_language_attested': args.reference_language,
                  'requested_languages': list(languages),
                  'declared_languages': sorted(declared), 'rendered_languages': [],
+                 'runtime_pack': native, 'runtime_sha256': runtime_sha,
                  'runtime_hashes': dict(assets), 'interpreter_sha256': interpreter_sha,
                  'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
     require(clean_source(repo) == source_sha and sha(reference) == reference_sha
@@ -643,7 +655,8 @@ def run(args):
             'Checkout or FFmpeg changed during acceptance.')
     receipt = {'status': 'PASS', 'source_sha': source_sha, 'engine': omni.ENGINE,
         'device': args.device, 'declared_languages': sorted(declared), 'rendered_languages': list(languages),
-        'reference_language_attested': args.reference_language, 'runtime_hashes': dict(assets),
+        'reference_language_attested': args.reference_language, 'runtime_pack': native,
+        'runtime_sha256': runtime_sha, 'runtime_hashes': dict(assets),
         'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha,
         'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
@@ -668,6 +681,8 @@ def main():
     parser.add_argument('--reference-language', required=True)
     parser.add_argument('--languages', nargs=2, choices=tuple(CASES), default=('ja', 'pl'))
     parser.add_argument('--device', required=True)
+    parser.add_argument('--require-cpu-pack', action='store_true',
+                        help='Reject legacy CPU execution; require the dedicated CPU runtime pack.')
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--personal-noncommercial', action='store_true')
     parser.add_argument('--reference-is-monolingual', action='store_true')

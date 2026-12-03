@@ -453,3 +453,32 @@ def test_observer_forwards_segment_cancellation(when):
             wrapper.segment_limit('local-abc:voice', cancelled=callback)
     assert calls == ([] if when == 'before' else ['local-abc:voice'])
     assert wrapper.calls == []
+
+
+@pytest.mark.parametrize('device,installed,required,expected', [
+    ('CPU', False, False, 'legacy'),
+    ('CPU', True, False, 'cpu'),
+    ('CPU', False, True, None),
+    ('CPU', True, True, 'cpu'),
+    ('Vulkan0', False, False, 'legacy'),
+    ('Vulkan0', True, False, 'legacy'),
+    ('Vulkan0', False, True, None),
+    ('Vulkan0', True, True, None),
+])
+def test_select_runtime_pack_uses_product_inventory(tmp_path, device, installed, required, expected):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    if installed:
+        (tmp_path / omni._CPU_NATIVE).mkdir(parents=True)
+    if expected is None:
+        with pytest.raises(ValueError, match='dedicated.*CPU pack'):
+            probe.select_runtime_pack(omni, device, tmp_path, require_cpu_pack=required)
+        return
+    native, assets = probe.select_runtime_pack(omni, device, tmp_path, require_cpu_pack=required)
+    if expected == 'cpu':
+        assert native == omni._CPU_NATIVE
+        assert assets[native + '/libomnivoice.dll'] == omni._CPU_DLL_SHA256
+        assert not any(name.startswith(omni._NATIVE + '/') for name in assets)
+    else:
+        assert native == omni._NATIVE and assets == omni._ASSETS
+    assert omni._runtime_spec(device, runtime_sha=omni.digest(assets)) == (native, assets)
