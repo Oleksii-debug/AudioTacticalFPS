@@ -1,0 +1,44 @@
+{
+  "schema": "resonance.hplt-byte-config-retry/1",
+  "control_commit": "c02ccf3a3b8c30d6f765085497bd1ac6a7b0d5dc",
+  "product_commit": "6bf52209ed942f98a3a2075b8ffe415fb5ae0d71",
+  "product_tree": "a89ccbec69a272915e0f4f071d798aba36b9a717",
+  "run": 47121770527,
+  "job": 144307391005,
+  "status": "FAIL_PRESERVED",
+  "python": "Windows x64 CPython 3.11.18",
+  "source_contracts": {
+    "modules": 4,
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0
+  },
+  "receiver_contracts": {
+    "modules": 1,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "runtime": {
+    "conversion": "COMPLETE",
+    "server_readiness_file": "PRESENT",
+    "inference": "NOT_RUN",
+    "quality": "NOT_REVIEWED",
+    "failure": {
+      "type": "ValueError",
+      "message": "Readiness is not from this exact bound child.",
+      "notes": []
+    }
+  },
+  "artifact": {
+    "id": 15729992093,
+    "bytes": 26431,
+    "sha256": "cd45ce887d8459d6c396edafdcdb3a24b3dc145bce0628608923060e78e832f4"
+  },
+  "original_job_log": {
+    "git_blob": "acd0b3a5e50cacef800f9b7486481a64b12c0c1e",
+    "sha256": "6f7a3bb73f73262321a6b9d4a75e0edc90e2b933ce2d497bfd8b238ab9223f47"
+  },
+  "cause": "Await retained readiness and qualification readback before any correction.",
+  "local_execution": "NOT_RUN"
+}

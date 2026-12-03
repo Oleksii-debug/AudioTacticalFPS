@@ -1,4 +1,4 @@
-name: Read the exact failed public HPLT conversion artifact
+name: Read the exact HPLT conversion and readiness evidence
 
 on:
   push:
@@ -37,15 +37,16 @@ jobs:
           from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
           from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
           
-          ARTIFACT = 15721477189
-          RUN = 47107993903
-          SOURCE = 'dd4ec4e9dde3db27dff61e92b9b18077c776206f'
-          PRODUCT = '272a99082b3487ef4a8724b039acf0cc98dbda85'
-          EXPECTED_BYTES = 22361
-          EXPECTED_SHA256 = '0b908a2e1d43662d12f0a17d7f7417406b4bae9e5787cec6a14b53508d85d134'
+          ARTIFACT = 15729992093
+          RUN = 47121770527
+          SOURCE = 'c02ccf3a3b8c30d6f765085497bd1ac6a7b0d5dc'
+          PRODUCT = '6bf52209ed942f98a3a2075b8ffe415fb5ae0d71'
+          EXPECTED_BYTES = 26431
+          EXPECTED_SHA256 = 'cd45ce887d8459d6c396edafdcdb3a24b3dc145bce0628608923060e78e832f4'
           API = 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/' + str(ARTIFACT)
           TEXT_NAMES = {'conversion.stderr.log', 'conversion.stdout.log',
-                        'conversion.process.json', 'qualification.json', 'invocation.json'}
+                        'conversion.process.json', 'qualification.json', 'invocation.json',
+                        'conversion.json', 'server-ready.json', 'server.stdout.log', 'server.stderr.log'}
           MAX_FILES, MAX_FILE, MAX_TOTAL, MAX_OUTPUT = 32, 1048576, 8388608, 262144
           
           def require(condition, message):
@@ -67,7 +68,7 @@ jobs:
               metadata_raw = response.read(65537)
           require(len(metadata_raw) <= 65536, 'Artifact metadata exceeds its bound.')
           metadata = json.loads(metadata_raw)
-          require(metadata['id'] == ARTIFACT and metadata['name'] == 'res09-hplt-runtime-dd4ec4e9dde3db27dff61e92b9b18077c776206f'
+          require(metadata['id'] == ARTIFACT and metadata['name'] == 'res09-hplt-runtime-c02ccf3a3b8c30d6f765085497bd1ac6a7b0d5dc'
                   and metadata['size_in_bytes'] == EXPECTED_BYTES and metadata['expired'] is False
                   and metadata['digest'] == 'sha256:' + EXPECTED_SHA256
                   and metadata['workflow_run']['id'] == RUN
@@ -144,7 +145,8 @@ jobs:
                       require(len(payload) == info.file_size, 'Member length changed.')
                       text = payload.decode('utf-8', errors='strict')
                       selected.append((name, payload, text))
-              required = {'conversion.stderr.log', 'conversion.process.json', 'qualification.json'}
+              required = {'conversion.stderr.log', 'conversion.process.json', 'qualification.json',
+                          'server-ready.json', 'conversion.json'}
               require(required <= {PurePosixPath(name).name for name, _, _ in selected},
                       'The failed probe traceback or primary evidence is missing.')
               for name, payload, text in selected:
