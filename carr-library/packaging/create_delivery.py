@@ -40,7 +40,9 @@ MAX_FILE = 2 * 1024 ** 3
 MAX_TOTAL = 2 * 1024 ** 3 - 1
 INSTRUCTIONS = ("Extract both archives into the same destination so their shared "
                 "Universal-Research-Library folder contains the complete manifest inventory. "
-                "Only then run Install.cmd. The application ZIP alone is incomplete.")
+                "If SetupLocalNative.cmd is included and native-runtime is absent, run that setup "
+                "to prepare and install the program, then use its Start-menu shortcut. Otherwise run Install.cmd "
+                "in the extracted folder. The application ZIP alone is incomplete.")
 
 
 def _check(cancelled):
@@ -376,8 +378,7 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused, *, setup=False):
-    launcher = 'Setup.cmd' if setup else 'Install.cmd'
+def _start_here(application_name, source_name, reused):
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
     return ("Universal Research Library — встановлення у Windows x64\n\n"
@@ -387,13 +388,14 @@ def _start_here(application_name, source_name, reused, *, setup=False):
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
             "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів запустіть " + launcher + " і дочекайтеся "
-            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
-            + ("Якщо потрібні компоненти Microsoft, Setup спочатку запитає YES, а потім "
-               "відкриє офіційний інсталятор для перегляду ліцензії та дозволу Windows. "
-               "Після запиту перезапуску перезавантажте Windows і знову запустіть Setup.cmd.\n\n" if setup else "")
-            +
-            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            "Самого архіву програми недостатньо. Якщо є SetupLocalNative.cmd, а теки "
+            "native-runtime немає, запустіть SetupLocalNative.cmd. Перегляньте план, "
+            "для підготовки й встановлення введіть YES і натисніть Enter. Дочекайтеся "
+            "повідомлення про завершення. Програма встановиться й додасть ярлик у меню Пуск.\n\n"
+            "4. Натисніть клавішу Windows і введіть Резонанс. Відкрийте створений ярлик. "
+            "Якщо тека native-runtime вже входить до комплекту, спочатку запустіть Install.cmd "
+            "у його початковій теці, а потім ResearchLibrary.cmd.\n\n"
+            "Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")
@@ -507,7 +509,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
         instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                       source_companion is not None, setup="Setup.cmd" in data["files"]).encode("utf-8")
+                                       source_companion is not None).encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
         if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp

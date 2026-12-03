@@ -1,288 +1,387 @@
-"""Sealed first-party prerequisite setup; Windows execution has its own probe.
+"""Pre-install native setup with real sealed sources and inert public fixtures.
 
-Portable cases use real sealed bundles, filesystem publication and synthetic
-HTTP bytes. Only Microsoft/OS boundaries are substituted; no EULA is accepted.
+Portable tests do not load a Windows DLL or claim native package qualification.
+The full Windows bundle workflow executes the actual pinned bootstrap separately.
 """
-from contextlib import nullcontext
+from contextlib import contextmanager
 import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
+import shutil
+import ssl
 import subprocess
+import sys
 from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
 
+
 ROOT = Path(__file__).resolve().parents[2]
+HELPER = ROOT / 'packaging/setup_local_native.py'
+spec = importlib.util.spec_from_file_location('local_native_setup_tests', HELPER)
+setup = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(setup)
+APP = 'wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl'
 
 
-def load(path, name):
-    spec = importlib.util.spec_from_file_location(name, path)
-    result = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(result)
-    return result
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-setup = load(ROOT / 'packaging/setup_local_native.py', 'native_setup_under_test')
-fixtures = load(ROOT / 'tests/packaging/test_windows_bundle.py', 'native_setup_bundle_fixtures')
+def inventory(root):
+    return {path.relative_to(root).as_posix(): sha(path)
+            for path in root.rglob('*') if path.is_file()}
+
+
+def seal(root, **fields):
+    files = inventory(root)
+    files.pop('bundle-manifest.json', None)
+    value = dict(schema=1, target='Windows x64 / CPython 3.11',
+                 source_commit='a' * 40, source_tree='b' * 40,
+                 bundled_python=True, bundled_native_runtime=False,
+                 bundled_audio_runtime=False, files=files)
+    value.update(fields)
+    (root / 'bundle-manifest.json').write_text(json.dumps(value), encoding='utf-8')
+    return value
 
 
 @pytest.fixture
-def prepared(tmp_path, monkeypatch):
-    wheels = tmp_path / 'wheels'
-    wheels.mkdir()
-    dependency = fixtures.wheel(wheels, 'fixture')
-    lock = tmp_path / 'fixture.lock'
-    lock.write_text('fixture==1.0 --hash=sha256:' + fixtures.builder.sha256(dependency) + '\n')
-    application = fixtures.wheel(tmp_path, 'universal_research_library',
-                                 requires=['fixture==1.0'], entrypoint=True)
-    root = tmp_path / 'program'
-    fixtures.builder.build_bundle(application, wheels, lock, root)
-    external = tmp_path / 'external'
-    external.mkdir()
-    monkeypatch.setattr(setup, 'HERE', root / 'tools/native-setup')
-    monkeypatch.setattr(setup, '_windows', lambda: None)
-    monkeypatch.setattr(setup, '_installed_version', lambda: None)
-    monkeypatch.setattr(setup.tempfile, 'gettempdir', lambda: str(external))
-    monkeypatch.setattr(setup, 'DETAILS', False)
-    monkeypatch.setattr(setup, 'LANGUAGE', 'en')
-    monkeypatch.setattr(setup, 'LAST_RECEIPT_FOLDER', None)
-    raw = b'PUBLIC NONEXECUTABLE MICROSOFT INSTALLER TEST FIXTURE\n'
-    monkeypatch.setattr(setup, 'SHA256', hashlib.sha256(raw).hexdigest())
-    calls = []
-
-    class Response(io.BytesIO):
-        status = 200
-
-        def geturl(self):
-            return setup.URL
-
-    class Opener:
-        def open(self, request, *, timeout):
-            calls.append((request, timeout))
-            return Response(raw)
-
-    monkeypatch.setattr(setup, '_opener', lambda: Opener())
-    return SimpleNamespace(root=root, external=external, raw=raw, requests=calls,
-                           response=Response, bundle=setup._bundle())
+def core(tmp_path):
+    root = tmp_path / 'переданий core'
+    (root / 'runtime').mkdir(parents=True)
+    for name in ('Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
+                 'README.txt', 'install.lock', 'runtime/python.exe'):
+        (root / name).write_bytes(('public inert fixture: ' + name).encode())
+    shutil.copyfile(ROOT / 'packaging/install_windows.py', root / 'install_windows.py')
+    shutil.copyfile(ROOT / 'packaging/SetupLocalNative.cmd', root / 'SetupLocalNative.cmd')
+    shutil.copyfile(ROOT / 'docs/LOCAL_NATIVE_SETUP.md', root / 'LOCAL_NATIVE_SETUP.txt')
+    for name in setup.SUPPORT:
+        target = root / setup.TOOLKIT / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / 'packaging' / name, target)
+    (root / 'wheelhouse').mkdir()
+    with ZipFile(root / APP, 'w') as archive:
+        for name in ('__init__.py', 'offline_policy.py', 'native_runtime.py',
+                     'native_file_metadata.py', 'file_publication.py'):
+            archive.write(ROOT / 'src/carr_library' / name, 'carr_library/' + name)
+    seal(root)
+    return root
 
 
-def test_existing_builder_seals_only_helper_and_entrypoint_and_preserves_delivery_gate(prepared):
-    manifest = json.loads((prepared.root / 'bundle-manifest.json').read_bytes())
-    for relative, source in (
-            ('Setup.cmd', ROOT / 'packaging/Setup.cmd'),
-            (setup.HELPER, ROOT / 'packaging/setup_local_native.py'),
-            ('LOCAL_NATIVE_SETUP.txt', ROOT / 'docs/LOCAL_NATIVE_SETUP.md')):
-        data = (prepared.root / relative).read_bytes()
-        assert data == source.read_bytes()
-        assert hashlib.sha256(data).hexdigest() == manifest['files'][relative]
-    assert not manifest.get('bundled_native_runtime', False)
-    assert not any(name.startswith('native-runtime/') or name.endswith('VC_redist.x64.exe')
-                   for name in manifest['files'])
-    delivery = fixtures.module('create_delivery')
-    delivery._require_transferable_runtime_inventory(manifest)
-    setup._recheck(prepared.bundle)
-
-
-@pytest.mark.parametrize('relative', ['Setup.cmd', 'install_windows.py', setup.HELPER])
-def test_changed_sealed_setup_input_is_refused_before_any_native_execution(prepared, relative):
-    (prepared.root / relative).write_bytes(b'changed source')
-    with pytest.raises(ValueError):
-        setup._bundle()
-    assert not prepared.requests and not list(prepared.external.iterdir())
-
-
-@pytest.mark.parametrize('language', ['uk', 'en'])
-def test_read_only_plan_keeps_hash_url_and_native_execution_out_of_main_flow(prepared, monkeypatch, capsys, language):
-    monkeypatch.setattr(setup, '_native_check', lambda: pytest.fail('A plan must not load native libraries.'))
-    assert setup.main(['--language', language]) == 0
-    output = capsys.readouterr().out
-    assert setup.URL not in output and setup.SHA256 not in output
-    assert not prepared.requests and not list(prepared.external.iterdir())
-
-
-def test_help_cancels_the_setup_launcher_without_authorizing_installation(prepared, monkeypatch, capsys):
-    monkeypatch.setattr(setup, '_bundle', lambda: pytest.fail('Help must not prepare installation.'))
-    monkeypatch.setattr(setup, '_native_check', lambda: pytest.fail('Help must not load native libraries.'))
-    monkeypatch.setattr('builtins.input', lambda _: pytest.fail('Help must not request download consent.'))
-    assert setup.main(['--interactive', '--help']) == 130
-    assert setup.main(['-h']) == 0
-    assert '--interactive' in capsys.readouterr().out
-    assert not prepared.requests and not list(prepared.external.iterdir())
-    assert not (prepared.root / '.venv').exists()
-
-
-def test_details_are_available_in_the_read_only_plan(prepared, capsys):
-    assert setup.main(['--details']) == 0
-    output = capsys.readouterr().out
-    assert setup.URL in output and setup.SHA256 in output
-    assert not prepared.requests and not list(prepared.external.iterdir())
+def test_default_plan_is_stdlib_only_without_writes_or_downloads(tmp_path, monkeypatch, capsys):
+    before = set(sys.modules)
+    output = tmp_path / 'not-created'
+    monkeypatch.setattr(setup, 'prepare', lambda *a, **k: pytest.fail('A plan must not prepare anything.'))
+    monkeypatch.setattr(setup, '_opener', lambda: pytest.fail('A plan must not connect.'))
+    assert setup.main(['--output', str(output), '--ui-language', 'en']) == 0
+    assert not output.exists()
+    assert 'Plan only' in capsys.readouterr().out
+    assert not any(name.startswith(('carr_library', 'zstandard')) for name in set(sys.modules) - before)
 
 
 @pytest.mark.parametrize('answer', ['NO', '', 'yes'])
-def test_refusal_precedes_download_directory_and_application_environment(prepared, monkeypatch, answer):
+def test_declined_consent_never_reads_or_changes_bundle(tmp_path, monkeypatch, answer):
     monkeypatch.setattr('builtins.input', lambda _: answer)
-    assert setup.main(['--interactive']) == 130
-    assert not prepared.requests and not list(prepared.external.iterdir())
-    assert not (prepared.root / '.venv').exists()
+    monkeypatch.setattr(setup, 'prepare', lambda *a, **k: pytest.fail('Refusal must stop before preparation.'))
+    missing = tmp_path / 'absent-source'
+    assert setup.main(['--bundle', str(missing), '--output', str(tmp_path / 'new'), '--interactive']) == 0
+    assert not missing.exists() and not (tmp_path / 'new').exists()
+
+
+def test_shipped_plan_works_before_venv_without_application_imports(core):
+    process = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8',
+                              str(core / setup.TOOLKIT / 'setup_local_native.py'),
+                              '--ui-language', 'en'], capture_output=True, text=True, encoding='utf-8', timeout=15)
+    assert process.returncode == 0, process.stderr
+    assert 'Plan only' in process.stdout and str(core) in process.stdout
+    assert not (core / '.venv').exists()
+
+
+def test_entire_core_is_verified_with_no_installed_environment(core):
+    verifier, manifest, raw, app = setup._verify_bundle(core)
+    assert app == APP and manifest['bundled_python'] is True
+    assert verifier._manifest(core, raw)['files'] == manifest['files']
+    assert not (core / '.venv').exists()
+
+
+@pytest.mark.parametrize('relative', ['runtime/python.exe', APP,
+                                    'tools/native-setup/prepare_native_runtime.py',
+                                    'tools/native-setup/setup-dependencies.json'])
+def test_changed_sealed_input_is_rejected_before_import_or_download(core, tmp_path, monkeypatch, relative):
+    before = inventory(core)
+    path = core / relative
+    path.write_bytes(path.read_bytes() + b'changed')
+    monkeypatch.setattr(setup, '_application', lambda *a: pytest.fail('Unverified app must not load.'))
+    monkeypatch.setattr(setup, '_opener', lambda: pytest.fail('Unverified core must not connect.'))
+    with pytest.raises(ValueError, match='checksum'):
+        setup.prepare(core, tmp_path / 'new', setup._inputs())
+    assert not (tmp_path / 'new').exists()
+    after = inventory(core)
+    assert {name: checksum for name, checksum in after.items() if name != relative} == {
+        name: checksum for name, checksum in before.items() if name != relative}
+
+
+def test_bootstrap_code_is_hash_checked_before_execution(core):
+    (core / 'install_windows.py').write_text("raise AssertionError('UNVERIFIED CODE EXECUTED')\n")
+    with pytest.raises(ValueError, match='checksum'):
+        setup._verify_bundle(core)
+
+
+@pytest.mark.parametrize('case', ['missing-helper', 'different-verifier', 'already-native'])
+def test_incomplete_or_already_extended_input_cannot_start_setup(core, case):
+    if case == 'missing-helper':
+        (core / setup.TOOLKIT / 'prepare_native_runtime.py').unlink()
+    elif case == 'different-verifier':
+        with (core / setup.TOOLKIT / 'install_windows.py').open('a') as stream:
+            stream.write('\n# different helper\n')
+    elif case == 'already-native':
+        verifier, _, _, _ = setup._verify_bundle(core)
+        for relative in ('native-runtime/native-manifest.json',
+                         'native-runtime/bin/msvcp140.dll', 'native-runtime/bin/msvcp140_1.dll'):
+            target = core / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(('public inert native fixture: ' + relative).encode())
+    fields = {'bundled_native_runtime': True} if case == 'already-native' else {}
+    seal(core, **fields)
+    if case == 'already-native':
+        # Reach the explicit no-supplement admission with a complete sealed
+        # inventory, rather than failing first on an absent runtime folder.
+        verifier.verify(core, manifest_bytes=(core / 'bundle-manifest.json').read_bytes())
+    message = 'without a native runtime supplement' if case == 'already-native' else None
+    with pytest.raises(ValueError, match=message):
+        setup._verify_bundle(core)
+
+
+def test_read_only_snapshot_captures_wheel_and_all_helpers(core, tmp_path):
+    verifier, manifest, _, app = setup._verify_bundle(core)
+    work = tmp_path / 'private-snapshot'
+    work.mkdir()
+    helpers, wheel = setup._snapshot(core, verifier, manifest, app, work)
+    assert sha(wheel) == manifest['files'][APP]
+    assert set(inventory(helpers)) == set(setup.SUPPORT)
+    assert all(sha(helpers / name) == manifest['files'][setup.TOOLKIT + name]
+               for name in setup.SUPPORT)
+    original = wheel.read_bytes()
+    (core / APP).write_bytes(b'changed source after snapshot')
+    assert wheel.read_bytes() == original
+    with pytest.raises(ValueError):
+        setup._verify_bundle(core)
+
+
+def test_verified_application_can_zipimport_without_venv_or_native_dependencies(core):
+    script = '''
+import importlib.util,pathlib,sys
+spec=importlib.util.spec_from_file_location('setup_under_test',sys.argv[1])
+module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+with module._application(pathlib.Path(sys.argv[2])) as native:
+ assert native.SOURCE_LOCK_SHA256==module.NATIVE_LOCK_SHA256
+ assert 'zstandard' not in sys.modules
+print('SEALED_APPLICATION_STDLIB_BOOTSTRAP_PASS')
+'''
+    result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', script, str(HELPER), str(core / APP)],
+                            capture_output=True, text=True, encoding='utf-8', timeout=15)
+    assert result.returncode == 0, result.stderr
+    assert 'SEALED_APPLICATION_STDLIB_BOOTSTRAP_PASS' in result.stdout
+
+
+@pytest.mark.parametrize('kind', ['existing', 'child', 'parent'])
+def test_output_refuses_replacement_or_overlap(core, tmp_path, kind):
+    output = tmp_path / 'existing'
+    if kind == 'existing':
+        output.mkdir()
+        (output / 'mine.txt').write_bytes(b'keep')
+    elif kind == 'child':
+        output = core / 'new'
+    else:
+        output = core.parent
+    with pytest.raises((ValueError, FileExistsError)):
+        setup._output(core, output)
+    if kind == 'existing':
+        assert (output / 'mine.txt').read_bytes() == b'keep'
+
+
+def test_exact_setup_dependency_pin_and_original_license_are_declared():
+    value = setup._inputs()
+    assert value['native']['bytes'] == 836810
+    assert value['zstandard']['sha256'] == setup.ZSTANDARD_SHA256
+    assert value['zstandard']['name'] == setup.ZSTANDARD_WHEEL
+    data = json.loads((ROOT / 'packaging/setup-dependencies.json').read_text())
+    assert data['runtime_dependency'] is False
+    assert data['license_file'].endswith('/licenses/LICENSE')
+
+
+def test_changed_setup_wheel_identity_is_rejected(core):
+    folder = core / setup.TOOLKIT
+    path = folder / 'setup-dependencies.json'
+    record = json.loads(path.read_text())
+    record['wheel']['sha256'] = '0' * 64
+    path.write_text(json.dumps(record))
+    with pytest.raises(ValueError, match='reviewed wheel'):
+        setup._inputs(folder)
 
 
 @pytest.mark.parametrize('url', [
-    'http://download.visualstudio.microsoft.com/file.exe',
-    'https://download.visualstudio.microsoft.com.evil.example/file.exe',
-    'https://user:secret@download.visualstudio.microsoft.com/file.exe',
-    'https://download.visualstudio.microsoft.com:8443/file.exe',
-    'https://download.visualstudio.microsoft.com/file.exe#fragment',
+    'http://conda.anaconda.org/package', 'https://conda.anaconda.org.example/package',
+    'https://files.pythonhosted.org:444/package', 'https://user:pass@files.pythonhosted.org/package',
+    'https://localhost/package', 'https://files.pythonhosted.org/package#fragment',
 ])
-def test_unreviewed_download_locations_are_rejected(url):
+def test_setup_egress_refuses_foreign_hosts_or_credentials(url):
     with pytest.raises(ValueError):
         setup._url(url)
 
 
-def test_real_staging_publishes_only_exact_download_bytes_without_execution(prepared):
-    target = setup._download(prepared.external)
-    assert target.read_bytes() == prepared.raw
-    assert len(prepared.requests) == 1
-    request, timeout = prepared.requests[0]
-    assert request.full_url == setup.URL and timeout == 15
-    assert request.get_header('Authorization') is None
-    assert not list(prepared.external.glob('*.partial'))
+def test_setup_tls_does_not_honor_ambient_keylog_file(tmp_path, monkeypatch):
+    path = tmp_path / 'unexpected-ssl-log'
+    monkeypatch.setenv('SSLKEYLOGFILE', str(path))
+    setup._opener()
+    assert not path.exists()
 
 
-@pytest.mark.parametrize('failure', ['corrupt', 'overflow', 'redirect', 'status', 'interrupt', 'deadline'])
-def test_failed_download_keeps_existing_files_and_removes_only_its_partial(prepared, monkeypatch, failure):
-    retained = prepared.external / 'retained.txt'
-    retained.write_bytes(b'preserve existing file')
+def record(raw):
+    return {'name': 'public-fixture.bin', 'url': 'https://files.pythonhosted.org/public-fixture.bin',
+            'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
 
-    class Response(prepared.response):
-        status = 206 if failure == 'status' else 200
+
+def test_existing_exact_inputs_are_copied_without_network(tmp_path, monkeypatch):
+    raw = b'public local pinned setup input'
+    source = tmp_path / 'original.bin'
+    source.write_bytes(raw)
+    stage = tmp_path / 'stage'
+    stage.mkdir()
+    monkeypatch.setattr(setup, '_opener', lambda: pytest.fail('Existing exact input needs no network.'))
+    target = setup._acquire(record(raw), stage, source)
+    assert target.read_bytes() == raw and source.read_bytes() == raw
+    assert target != source
+
+
+@pytest.mark.parametrize('mutation', ['short', 'long', 'corrupt', 'foreign-redirect', 'status'])
+def test_downloaded_bytes_are_admitted_before_any_native_use(tmp_path, monkeypatch, mutation):
+    raw = b'public pinned input'
+    value = record(raw)
+    data = {'short': raw[:-1], 'long': raw + b'x', 'corrupt': b'x' + raw[1:]}.get(mutation, raw)
+
+    class Response(io.BytesIO):
+        status = 403 if mutation == 'status' else 200
 
         def geturl(self):
-            return 'https://foreign.example/installer.exe' if failure == 'redirect' else setup.URL
-
-        def read1(self, maximum):
-            if failure == 'interrupt':
-                raise KeyboardInterrupt
-            return super().read1(maximum)
+            return 'https://unexpected.example/x' if mutation == 'foreign-redirect' else value['url']
 
     class Opener:
-        def open(self, *args, **kwargs):
-            return Response(b'corrupt' if failure == 'corrupt' else prepared.raw)
+        def open(self, request, *, timeout):
+            assert request.get_header('Authorization') is None
+            assert timeout == 15
+            return Response(data)
 
-    monkeypatch.setattr(setup, '_opener', lambda: Opener())
-    if failure == 'overflow':
-        monkeypatch.setattr(setup, 'MAX_DOWNLOAD', len(prepared.raw) - 1)
-    if failure == 'deadline':
-        clock = iter((0, 1000))
-        monkeypatch.setattr(setup.time, 'monotonic', lambda: next(clock))
-    with pytest.raises((ValueError, TimeoutError, KeyboardInterrupt)):
-        setup._download(prepared.external)
-    assert retained.read_bytes() == b'preserve existing file'
-    assert not (prepared.external / 'VC_redist.x64.exe').exists()
-    assert not list(prepared.external.glob('*.partial'))
+    monkeypatch.setattr(setup, '_opener', Opener)
+    with pytest.raises(ValueError):
+        setup._acquire(value, tmp_path)
 
 
-def test_existing_installer_name_is_never_replaced(prepared):
-    target = prepared.external / 'VC_redist.x64.exe'
-    target.write_bytes(b'previous user file')
+def test_download_cannot_overwrite_an_existing_stage_file(tmp_path, monkeypatch):
+    raw = b'public input'
+    value = record(raw)
+    destination = tmp_path / value['name']
+    destination.write_bytes(b'owned elsewhere')
+    source = tmp_path / 'selected-source'
+    source.write_bytes(raw)
     with pytest.raises(FileExistsError):
-        setup._download(prepared.external)
-    assert target.read_bytes() == b'previous user file' and not prepared.requests
+        setup._acquire(value, tmp_path, source)
+    assert destination.read_bytes() == b'owned elsewhere'
 
 
-def test_cleanup_does_not_remove_a_substituted_file(tmp_path):
-    stage, retained = tmp_path / 'stage', tmp_path / 'retained'
-    stage.write_bytes(b'original')
-    info = stage.stat()
-    stage.rename(retained)
-    stage.write_bytes(b'new independently owned file')
-    setup._discard_owned(stage, (info.st_dev, info.st_ino))
-    assert stage.read_bytes() == b'new independently owned file'
-    assert retained.read_bytes() == b'original'
-
-
-@pytest.mark.parametrize('field,value', [
-    ('status', 'NotSigned'), ('publisher', 'Another Publisher'),
-    ('version', [14, 52, 37028, 0]), ('version', [14, 52, 37029, False]),
-])
-def test_authenticode_and_exact_version_are_required(prepared, monkeypatch, field, value):
-    report = {'status': 'Valid', 'publisher': 'Microsoft Corporation',
-              'version': list(setup.VERSION), 'thumbprint': 'test-only'}
-    report[field] = value
-    monkeypatch.setattr(setup, '_powershell',
-        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=json.dumps(report)))
+def test_setup_dependency_retains_exact_code_and_license(tmp_path):
+    wheel = tmp_path / 'setup.whl'
+    files = {'zstandard/__init__.py': b'# public fixture\n',
+             'zstandard-0.25.0.dist-info/licenses/LICENSE': b'public license fixture\n',
+             'zstandard-0.25.0.dist-info/RECORD': b'installer updates this inventory'}
+    target = tmp_path / 'temporary-python'
+    with ZipFile(wheel, 'w') as archive:
+        for name, raw in files.items():
+            archive.writestr(name, raw)
+            path = target / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+    setup._verify_setup_install(wheel, target)
+    (target / 'zstandard/__init__.py').write_bytes(b'# changed native setup code')
     with pytest.raises(ValueError):
-        setup._authenticity(prepared.external / 'unused.exe')
+        setup._verify_setup_install(wheel, target)
 
 
-def test_microsoft_launch_remains_interactive_and_preserves_exit_code(prepared, monkeypatch):
-    calls = []
+@pytest.mark.parametrize('failed', [False, True])
+def test_owned_worker_is_stopped_before_setup_stage_can_be_released(core, tmp_path, monkeypatch, failed):
+    from carr_library.audio import capture_process
+    events = []
 
-    def powershell(script, **kwargs):
-        calls.append((script, kwargs))
-        return SimpleNamespace(returncode=3010)
+    class Child:
+        returncode = 1 if failed else 0
 
-    monkeypatch.setattr(setup, '_powershell', powershell)
-    assert setup._launch_installer(prepared.external / 'reviewed.exe', prepared.external / 'log.txt') == 3010
-    script, options = calls[0]
-    assert "'/install'" in script and "'/norestart'" in script
-    assert '/quiet' not in script and '/passive' not in script
-    assert options['capture'] is False
+        def poll(self):
+            return self.returncode
 
+    def start(command, **options):
+        assert command[0] == str(core / 'runtime/python.exe')
+        assert command[1:5] == ['-I', '-B', '-X', 'utf8']
+        assert options['env']['PIP_CONFIG_FILE'] == os.devnull
+        assert options['env']['PIP_NO_INDEX'] == '1'
+        assert options['stdout'] is options['stderr']
+        events.append('start')
+        return Child()
 
-@pytest.mark.parametrize('code', [0, 3010, 1603])
-def test_installer_outcome_controls_native_gate_and_never_installs_the_application(prepared, monkeypatch, code):
-    calls = []
-    monkeypatch.setattr(setup, '_held_installer', lambda path: nullcontext())
-    monkeypatch.setattr(setup, '_authenticity',
-        lambda path: calls.append('signature') or {'status': 'Valid'})
-    monkeypatch.setattr(setup, '_launch_installer', lambda *args: calls.append('installer') or code)
-    monkeypatch.setattr(setup, '_native_check', lambda: calls.append('native') or {'status': 'PASS'})
-    if code == 1603:
-        with pytest.raises(RuntimeError, match='1603'):
-            setup._prepare(prepared.bundle)
+    monkeypatch.setattr(capture_process, 'start_owned_process', start)
+    monkeypatch.setattr(capture_process, 'stop_owned_process', lambda child: events.append('stopped'))
+    if failed:
+        with pytest.raises(RuntimeError, match='worker failed'):
+            setup._worker_process(core, core / setup.TOOLKIT, tmp_path / 'config.json', tmp_path)
     else:
-        assert setup._prepare(prepared.bundle) == code
-    assert calls == ['signature', 'installer'] + (['native'] if code == 0 else [])
-    assert not (prepared.root / '.venv').exists()
-    cache, = prepared.external.iterdir()
-    assert (cache / 'VC_redist.x64.exe').read_bytes() == prepared.raw
-    result = json.loads((cache / 'installer-result.json').read_bytes())
-    assert result['installer_exit_code'] == code
-    assert result['application_installation'] == 'NOT_RUN'
-    if code == 3010:
-        assert result['status'] == 'RESTART_REQUIRED' and not (cache / 'setup-receipt.json').exists()
-    if code == 0:
-        assert json.loads((cache / 'setup-receipt.json').read_bytes())['status'] == 'PREREQUISITE_READY'
+        setup._worker_process(core, core / setup.TOOLKIT, tmp_path / 'config.json', tmp_path)
+    assert events == ['start', 'stopped']
 
 
-def test_existing_current_runtime_is_checked_without_download_or_machine_changes(prepared, monkeypatch):
+def test_worker_failure_preserves_entire_source_and_cleans_only_owned_stage(core, tmp_path, monkeypatch):
+    before = inventory(core)
     calls = []
-    monkeypatch.setattr(setup, '_installed_version', lambda: (14, 53, 1, 0))
-    monkeypatch.setattr(setup, '_native_check', lambda: calls.append('native') or {'status': 'PASS'})
-    monkeypatch.setattr(setup, '_launch_installer', lambda *args: pytest.fail('No installer is needed.'))
-    assert setup._prepare(prepared.bundle) == 0
-    assert calls == ['native'] and not prepared.requests and not list(prepared.external.iterdir())
+
+    @contextmanager
+    def application(_):
+        yield SimpleNamespace()
+
+    monkeypatch.setattr(setup, '_require_windows', lambda _: None)
+    monkeypatch.setattr(setup, '_application', application)
+    monkeypatch.setattr(setup, '_host', lambda *a: None)
+
+    def acquire(value, work, existing=None):
+        path = work / value['name']
+        path.write_bytes(b'inert fixture; worker is not executed')
+        calls.append(path)
+        return path
+
+    monkeypatch.setattr(setup, '_acquire', acquire)
+    monkeypatch.setattr(setup, '_worker_process', lambda *a: (_ for _ in ()).throw(RuntimeError('controlled worker failure')))
+    with pytest.raises(RuntimeError, match='controlled worker failure'):
+        setup.prepare(core, tmp_path / 'new-local', setup._inputs())
+    assert inventory(core) == before
+    assert not (tmp_path / 'new-local').exists()
+    assert len(calls) == 2 and not any(path.exists() for path in calls)
+    assert not list(tmp_path.glob('resonance-native-setup-*'))
 
 
-def test_changed_bundle_after_review_stops_before_download(prepared):
-    (prepared.root / 'Setup.cmd').write_bytes(b'changed after confirmation')
-    with pytest.raises(ValueError):
-        setup._prepare(prepared.bundle)
-    assert not prepared.requests and not list(prepared.external.iterdir())
+def test_no_space_refuses_before_import_or_download(core, tmp_path, monkeypatch):
+    monkeypatch.setattr(setup, '_require_windows', lambda _: None)
+    usage = shutil.disk_usage(tmp_path)
+    monkeypatch.setattr(shutil, 'disk_usage', lambda _: usage._replace(free=0))
+    monkeypatch.setattr(setup, '_snapshot', lambda *a: pytest.fail('Do not snapshot without sufficient space.'))
+    with pytest.raises(OSError, match='free space'):
+        setup.prepare(core, tmp_path / 'new', setup._inputs())
+    assert not (tmp_path / 'new').exists()
 
 
-def test_primary_failure_survives_failure_receipt_error(prepared, monkeypatch):
-    original = setup._write_report
-
-    def write(directory, name, report):
-        if name == 'failure.json':
-            raise OSError('record storage unavailable')
-        return original(directory, name, report)
-
-    monkeypatch.setattr(setup, '_write_report', write)
-    monkeypatch.setattr(setup, '_download', lambda path: (_ for _ in ()).throw(ValueError('primary download failure')))
-    with pytest.raises(ValueError, match='primary download failure') as error:
-        setup._prepare(prepared.bundle)
-    assert any('receipt' in note for note in error.value.__notes__)
+def test_launcher_uses_bundled_python_before_installed_environment():
+    raw = (ROOT / 'packaging/SetupLocalNative.cmd').read_text()
+    assert 'runtime\\python.exe' in raw
+    assert '.venv' not in raw
+    assert '-I -B -X utf8' in raw and '--interactive' in raw
+    assert '%ERRORLEVEL%' in raw

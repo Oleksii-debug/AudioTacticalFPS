@@ -2,10 +2,11 @@
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks, or the pinned CORE and FULL dependency profiles.
 
-After installing the core application, run **SetupLocalAudio.cmd**. Review the
-archive URL, exact SHA-256, download size and new external output directory.
+After installing the application, open **Audio Studio → Production → Set up
+local audio** or run **SetupLocalAudio.cmd** in the application folder. Review
+the archive URL, exact SHA-256, download size and new external output directory.
 Only the exact confirmation **YES** starts preparation. Closing the prompt,
 entering any other answer, or running the Python helper without an action flag
 leaves the runtime unprepared.
@@ -25,7 +26,9 @@ From an installed application directory:
 
 This prints a plan. Add --interactive to require YES or --download to explicitly
 download and prepare without a prompt. SetupLocalAudio.cmd uses the interactive
-form and accepts --output and --archive arguments.
+form with --activate and accepts --output and --archive arguments. The desktop
+button uses the same fixed helper in a separate console; press Enter after
+reading the final result to close that window.
 
 To reuse the exact already-downloaded archive without any network access:
 
@@ -37,8 +40,12 @@ LOCALAPPDATA\Resonance\runtimes. It checks the space needed for the archive,
 independent preparation, final retained files and a free-space reserve.
 
 Setup creates no model or voice registrations and never changes a library.
-When byte verification succeeds, open **Audio Studio → Production → Choose
-FFmpeg executable** and choose runtime\ffmpeg.exe in the reported directory.
+After byte verification, the normal desktop and CMD flows remember the prepared
+runtime in this computer's application preferences. Reopen Audio Studio or
+restart the application to use it. The saved folder is verified again before
+use; a modified or missing runtime produces an explicit error. The helper's
+plan-only mode does not save settings. Without --activate, select the reported
+runtime\ffmpeg.exe through **Choose FFmpeg executable** for the current session.
 FFprobe remains beside it; retain the whole directory, including licenses and
 documentation. Existing application runtime checks still apply when audio is
 actually used.
@@ -47,14 +54,18 @@ actually used.
 
 Only the fixed publisher archive is requested, with a size/hash bound and
 reviewed HTTPS redirect hosts. Ambient proxy credentials and SSL key-log
-settings are not used. The desktop does not invoke this downloader. No user
-document, recording, credential or API profile is sent.
+settings are not used. The desktop opens the fixed shipped setup helper only
+after the explicit setup command, verifies its inventory hashes, and requires
+YES in the setup console before acquisition. No user document, recording,
+credential or API profile is sent.
 
 Setup does not execute FFmpeg or claim native audio qualification. It does not
-download speech/music weights. A failed or interrupted operation does not
-change engine settings or replace an existing destination. Retain any created
-directory for review; an intact downloaded archive can be reused with --archive
-and a new output directory.
+download speech/music weights. A failed preparation does not change settings or
+replace an existing destination. If preparation succeeds but saving the audio
+selection fails, the helper reports that separate failure and retains the
+verified files for manual selection. Retain any created directory for review;
+an intact downloaded archive can be reused with --archive and a new output
+directory.
 
 A managed installation holds its existing application lease while this
 entrypoint runs, so an update cannot replace its executing setup helper.

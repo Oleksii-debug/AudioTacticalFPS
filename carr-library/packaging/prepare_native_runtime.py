@@ -104,7 +104,8 @@ def prepare(package, output):
                         source_lock_sha256=SOURCE_LOCK_SHA256,
                         files={p.relative_to(stage).as_posix(): digest(p)
                                for p in stage.rglob('*') if p.is_file()})
-        (stage / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+        (stage / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n',
+                                      encoding='utf-8', newline='\n')
         report = verify_native_runtime(stage)
         publish_directory_no_replace(stage, output)
     return report

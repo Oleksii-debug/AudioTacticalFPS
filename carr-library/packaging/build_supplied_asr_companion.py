@@ -416,7 +416,7 @@ def build(*, worker, python_archive, native_runtime, wheelhouse, lock, reviewed_
             "Саме складання не запускає розпізнавання і не підтверджує роботу у Windows: "
             "ці перевірки в квитанції підготовки мають статус NOT_RUN та потребують окремих результатів. "
             "Підготовка не надає дозволу на публічне поширення приватного коду чи інших матеріалів.\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
         manifest_path = staged / "runtime-manifest.json"
         names = _complete_inventory(staged, manifest_path, cancelled=lambda: False)
         files = {name: _digest_snapshot(staged / name, require_unlinked=True)[0] for name in sorted(names)}

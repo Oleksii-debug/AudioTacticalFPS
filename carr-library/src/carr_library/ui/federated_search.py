@@ -511,7 +511,8 @@ class NativeSearchCenter:
 
         def field(label, create_control):
             label = caption(label)
-            # MSAA takes the native name from the preceding static label.
+            # Native accessibility associates each input with its preceding
+            # static label. Create that label before creating the input.
             form.Add(wx.StaticText(self.window, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
             control = create_control()
             control.SetName(label)

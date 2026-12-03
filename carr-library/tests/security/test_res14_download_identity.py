@@ -92,15 +92,31 @@ def client(tmp_path, monkeypatch):
 def test_cached_identity_after_tuf_verification(client, change):
     state, destination, run = client
     destination.write_bytes(PAYLOAD)
+    attempted, denied = [], []
     def cache_hook(path):
+        attempted.append(path)
         try:
             mutate(path, change)
-        except PermissionError:
-            pytest.skip('Native filesystem prevents mutation of the cache entry.')
+        except PermissionError as error:
+            # Windows may protect an open entry before the integrity checks
+            # can observe a substitution. Require that real refusal to escape
+            # without a receipt, preserve the approved bytes and allow retry.
+            assert os.name == 'nt'
+            assert path.read_bytes() == PAYLOAD
+            denied.append(error)
+            raise
     state.cache_hook = cache_hook
-    with pytest.raises(TrustError):
+    with pytest.raises((TrustError, PermissionError)) as raised:
         run()
+    assert attempted == [destination]
     assert state.cached_calls == 1
+    if denied:
+        assert raised.value is denied[0]
+        state.cache_hook = None
+        assert run().path == destination
+        assert destination.read_bytes() == PAYLOAD
+    else:
+        assert isinstance(raised.value, TrustError)
 
 
 def test_cached_length_gate_precedes_tuf(client):
@@ -114,16 +130,31 @@ def test_cached_length_gate_precedes_tuf(client):
 @pytest.mark.parametrize('change', ['replace', 'same-replacement', 'overwrite', 'restore-mtime', 'grow', 'truncate'])
 def test_stage_identity_after_tuf_verification(client, change):
     state, destination, run = client
+    attempted, denied = [], []
     def stage_hook(path):
+        attempted.append(path)
         try:
             mutate(path, change)
-        except PermissionError:
-            pytest.skip('Native filesystem prevents mutation of an open stage.')
+        except PermissionError as error:
+            assert os.name == 'nt'
+            assert path.read_bytes() == PAYLOAD
+            denied.append(error)
+            raise
     state.stage_hook = stage_hook
-    with pytest.raises(TrustError):
+    with pytest.raises((TrustError, PermissionError)) as raised:
         run()
+    assert attempted == [state.candidate]
+    if denied:
+        assert raised.value is denied[0]
+    else:
+        assert isinstance(raised.value, TrustError)
     assert not destination.exists()
     assert not list(destination.parent.glob('.download-*'))
+    if denied:
+        state.stage_hook = None
+        assert run().path == destination
+        assert destination.read_bytes() == PAYLOAD
+        assert not list(destination.parent.glob('.download-*'))
 
 
 @pytest.mark.parametrize('timestamps_visible', [True, False])

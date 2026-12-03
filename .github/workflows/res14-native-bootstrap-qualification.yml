@@ -66,8 +66,8 @@ jobs:
               'source_sha': head, 'product_tree': tree, 'platform': sys.platform, 'python': sys.version,
               'scope': 'source contracts and official installer identity; no EULA acceptance or product installation',
           }, indent=2) + '\n', encoding='utf-8')
-          for relative in ('packaging/setup_local_native.py', 'packaging/build_windows_bundle.py',
-                           'packaging/create_delivery.py', 'tests/packaging/test_local_native_setup.py'):
+          for relative in ('packaging/setup_microsoft_prerequisite.py', 'packaging/build_windows_bundle.py',
+                           'packaging/create_delivery.py', 'tests/packaging/test_microsoft_prerequisite_setup.py'):
               compile(Path(relative).read_text(encoding='utf-8'), relative, 'exec')
           project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
           requirements = list(dict.fromkeys(project['dependencies'] + project['optional-dependencies']['test']))
@@ -89,7 +89,7 @@ jobs:
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'native-bootstrap-evidence'
           suites = [
-              'tests/packaging/test_local_native_setup.py',
+              'tests/packaging/test_microsoft_prerequisite_setup.py',
               'tests/packaging/test_windows_bundle.py',
               'tests/packaging/test_local_audio_setup.py',
               'tests/packaging/test_delivery_archive.py',
@@ -121,7 +121,7 @@ jobs:
           evidence.mkdir(parents=True, exist_ok=True)
           path = evidence / 'contracts.xml'
           cases = ET.parse(path).findall('.//testcase') if path.is_file() else []
-          helper = [case for case in cases if case.get('classname', '').split('.')[-1] == 'test_local_native_setup']
+          helper = [case for case in cases if case.get('classname', '').split('.')[-1] == 'test_microsoft_prerequisite_setup']
           bad = [{'name': case.get('name'), 'kind': kind} for case in cases
                  for kind in ('failure', 'error', 'skipped') if case.find(kind) is not None]
           process_path = evidence / 'process.json'
@@ -145,7 +145,7 @@ jobs:
           import hashlib, importlib.util, json, os, tempfile
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'native-bootstrap-evidence'
-          path = Path('packaging/setup_local_native.py').resolve()
+          path = Path('packaging/setup_microsoft_prerequisite.py').resolve()
           spec = importlib.util.spec_from_file_location('reviewed_official_prerequisite_probe', path)
           helper = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(helper)

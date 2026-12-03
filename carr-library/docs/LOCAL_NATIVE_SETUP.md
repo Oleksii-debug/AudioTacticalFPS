@@ -1,79 +1,76 @@
-# Підготовка Windows і встановлення Resonance
+# Встановлення «Резонансу» у Windows
 
-Відкрийте **Setup.cmd** у свіжо розпакованому повному комплекті. Якщо є два
-архіви Application і Sources, спершу розпакуйте обидва в одну й ту саму теку.
+Цей переданий комплект містить власний Python. Окремі Microsoft C++ компоненти
+готуються на вашому комп'ютері перед першим встановленням. Потрібне інтернет-з'єднання
+для двох зафіксованих файлів загальним розміром 1 342 993 байти.
 
-Setup перевіряє цілісність програми. Якщо потрібен Microsoft Visual C++,
-покаже короткий план. Введіть **YES**, щоб завантажити його з офіційного сайту
-Microsoft. Будь-яка інша відповідь скасовує дію до завантаження.
+1. Розпакуйте весь комплект у нову папку.
+2. У Провіднику відкрийте `SetupLocalNative.cmd` клавішею Enter. Python на комп'ютері
+   встановлювати окремо не потрібно. Попередньо запускати `Install.cmd` не потрібно.
+3. Для підтвердження підготовки та встановлення введіть `YES` і натисніть Enter.
+   Інша відповідь скасовує дію до завантаження й створення файлів.
+4. Дочекайтеся повідомлення «Встановлення завершено». Програма сама запускає
+   наявний офлайн-інсталятор і створює перевірений ярлик у меню «Пуск».
+5. Натисніть клавішу Windows, введіть **Резонанс** і натисніть Enter.
+   Початкова мова інтерфейсу — українська; наступні запуски зберігають ваш вибір.
 
-Далі відкриється звичайне вікно Microsoft. Перегляньте ліцензію та підтвердьте
-дозвіл Windows. Програма не приймає ліцензію за вас. Якщо потрібен перезапуск,
-Resonance ще не встановлюється: перезапустіть Windows і знову відкрийте
-Setup.cmd. Автоматичного перезапуску немає.
+Початковий комплект не змінюється. Підготовка створює незалежну нову папку,
+зберігає оригінальні ліцензії та після вашого `YES` встановлює програму. Не потрібно
+шукати папку у прихованому AppData або окремо відкривати `Install.cmd`. Папка з
+локально отриманими Microsoft-компонентами призначена для вашого використання;
+цей крок не надає дозволу на її подальше розповсюдження. FFmpeg готується окремо
+через `SetupLocalAudio.cmd` після встановлення програми. Кнопки встановлення
+українських голосів і аудіокомпонентів також доступні в «Аудіостудії»; власний
+Python, pip або ручне складання моделей для цих дій не потрібні.
 
-Після перевірки компонентів почнеться звичайне локальне встановлення.
-Дочекайтеся повідомлення про його завершення. Для запуску відкривайте
-ResearchLibrary.cmd; для діагностики — CheckInstallation.cmd.
+Якщо встановлення або створення ярлика не завершилось, повідомлення про успіх
+не з'явиться. Початковий комплект, підготовлена папка та журнал встановлення
+залишаються на місці; наявні ярлики не перезаписуються.
 
-Підказки українською ввімкнено за замовчуванням. Для англійської запустіть
-Setup.cmd --language en. Для технічних подробиць — Setup.cmd --details.
-Журнал інсталятора Microsoft і перевірені тимчасові файли залишаються в новій
-теці Resonance-Microsoft-* у тимчасовому каталозі Windows. Її адресу буде
-показано після підготовки. Наявні файли та бібліотеки не замінюються.
-Документи нікуди не надсилаються.
+Якщо потрібні файли вже завантажено, можна вказати їх через `--package` і
+`--zstandard-wheel`. Обидва файли перевіряються за точними контрольними сумами;
+за наявності обох підготовка не звертається до мережі. Для іншої папки результату
+додайте `--output "C:\Resonance-Local"`; вибрана папка ще не повинна існувати.
 
-# Windows C++ prerequisite and offline installation
+Для перевірки плану без змін запустіть із папки комплекту:
 
-Open **Setup.cmd** in a freshly extracted complete Windows package. Keep both
-delivery archives together and extract them into the same destination.
+```console
+runtime\python.exe -I -B -X utf8 tools\native-setup\setup_local_native.py
+```
 
-Setup first verifies the sealed application inventory. If the required
-Microsoft Visual C++ x64 runtime is missing, it presents a short download plan and asks you to type **YES**.
-Use --details to display the exact source URL and SHA-256. Any other answer stops before a download
-or application installation. Research documents are not sent.
+## English
 
-The helper downloads only Microsoft Visual C++ 14.52.37029.0 from
-download.visualstudio.microsoft.com. It checks the fixed SHA-256, an ordinary
-local file, a valid Windows Authenticode signature belonging to Microsoft
-Corporation, and the exact file version. Downloads have a 64 MiB limit, a
-600-second deadline and bounded HTTPS redirects to the same official host.
+Extract the complete core package, then open `SetupLocalNative.cmd`.
+It uses the bundled Python; no system Python is needed.
+Type `YES` to authorize preparation and installation. The script downloads
+only the pinned C++ archive and a temporary decompressor wheel, 1,342,993 bytes
+in total. It checks every input and creates a new independent local bundle.
 
-The ordinary Microsoft installer opens next. You review its license terms
-yourself and respond to Windows' administrator permission prompt. The helper
-supplies no quiet, passive or license-acceptance switches. It never removes an
-existing Microsoft runtime, application environment or research library.
+Your `YES` authorizes preparation, offline installation and a checked Start-menu
+shortcut. Wait for **Installation complete**, press the Windows key, search for
+**Resonance** and press Enter. No hidden AppData path or separate `Install.cmd`
+step is required. The transferred core is unchanged. The first interface language
+is Ukrainian; the app retains your saved language choice on later launches.
+Original component licenses remain present. The completed local folder is not
+cleared for redistribution. Set up optional FFmpeg separately after installation
+with `SetupLocalAudio.cmd`.
 
-When Microsoft asks for a restart (exit 3010), Setup stops before creating the
-application environment. Restart Windows and open Setup.cmd again. A restart
-request is not an installation PASS. Other Microsoft errors or cancellation
-also stop the application installation. The verified installer and Microsoft
-log remain in the newly created Resonance-Microsoft-* folder in your Windows
-temporary directory; its location is printed when preparation finishes or stops.
+Use `--ui-language en` for English setup text, `--output` for a new destination,
+or `--package` plus `--zstandard-wheel` for previously downloaded exact files.
+With both local inputs, setup needs no network. Running the Python command above
+without `--interactive` or `--download` only prints a plan and writes no files.
+The underlying Python helper and its `prepare()` API remain prepare-only by
+default. Explicit `--install` completes installation and creates the shortcut;
+the shipped CMD already selects it. Add `--launch` as well only when you want the
+application to open immediately. Installer and shortcut failures return an error,
+retain the prepared files and logs, and never overwrite an existing shortcut.
 
-After successful prerequisite preparation, the helper verifies the registered
-x64 version and loads both required C++ DLLs from the actual Windows system
-directory. Setup then calls the unchanged **Install.cmd**. That installer checks
-the original sealed inventory again, installs its wheels offline, and requires
-the existing native dependency checks and application self-test before writing
-its completion marker. Open **ResearchLibrary.cmd** after installation finishes.
-Use **CheckInstallation.cmd** to inspect an existing installation.
+## Pinned temporary setup dependency
 
-The package ships only this first-party helper and launcher. It contains no
-conda C++ DLL supplement or Microsoft Redistributable EXE as a consequence of
-this feature. Local prerequisite acquisition grants no redistribution right;
-the existing delivery gates remain unchanged.
-
-## Exact source evidence
-
-- Installer version: 14.52.37029.0 (x64).
-- SHA-256: 9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9.
-- Immutable installer URL: https://download.visualstudio.microsoft.com/download/pr/78d061c5-9ef3-42ab-98ed-3309d1095dc4/9C02C9ED120F671B900E6B9471D890E3B2414117A7E53F4AE2E855466FA2B7C9/VC_redist.x64.exe
-- Microsoft's WinGet manifest: https://github.com/microsoft/winget-pkgs/blob/master/manifests/m/Microsoft/VCRedist/2015%2B/x64/14.52.37029.0/Microsoft.VCRedist.2015%2B.x64.installer.yaml
-- Exact manifest Git blob: 9acc8242a034d613ef17dd0129c3fb96676b2dbd.
-- Official installation options and version detection: https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
-- Official download guidance: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/
-
-The manifest pin is acquisition evidence. Actual Windows download/signature
-checks, application installation, and user-driven Microsoft UI acceptance are
-reported separately by their executed qualification records.
+The temporary decompressor is zstandard 0.25.0, Windows x64 / CPython 3.11.
+The exact wheel, published size and SHA-256 come from
+https://pypi.org/pypi/zstandard/0.25.0/json and are recorded in
+`tools/native-setup/setup-dependencies.json`. Its BSD-3-Clause license is retained
+with the temporary dependency. It is not added to the application's dependency
+lock or runtime. The dependency is loaded only inside the owned setup worker;
+the worker exits before temporary files are removed.
