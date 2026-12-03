@@ -1,0 +1,74 @@
+name: RES-10 EasyOCR Cyrillic line diagnostic
+on:
+  push:
+    branches:
+      - 'resonance/res10-easyocr-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TORCH_FORCE_WEIGHTS_ONLY_LOAD: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Identify exact source and prepare isolated diagnostic runtime
+        run: |
+          set -euo pipefail
+          mkdir -p res10-easyocr-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-easyocr-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-easyocr-results/product-tree.txt
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchvision==0.23.0
+          python -m pip install easyocr==1.7.2 Pillow==13.0.0 numpy==2.3.5
+          python -m pip check
+          python -m pip list --format=json > res10-easyocr-results/dependencies.json
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+          sha256sum /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf /usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf > res10-easyocr-results/fonts.txt
+          python -B scripts/qualification/res10/easyocr_cyrillic_quality.py --self-test | tee res10-easyocr-results/contract.log
+      - name: Fetch public release asset without retaining weights in the repository
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/res10-easyocr-inputs"
+          mkdir -m 700 "$dir"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 14140353 -o "$dir/cyrillic_g2.zip" https://github.com/JaidedAI/EasyOCR/releases/download/v1.6.1/cyrillic_g2.zip
+          sha256sum "$dir/cyrillic_g2.zip" > res10-easyocr-results/archive-digest.txt
+      - name: Execute 160 real offline CPU recognitions with no detector or model download
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/res10-easyocr-inputs"
+          python -B scripts/qualification/res10/easyocr_cyrillic_quality.py \
+            --archive "$dir/cyrillic_g2.zip" \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf \
+            --font /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf \
+            --font /usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf \
+            --output res10-easyocr-results/quality.json 2>&1 | tee res10-easyocr-results/inference.log
+      - name: Preserve diagnostic receipts only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-easyocr-${{ github.sha }}
+          path: carr-library/res10-easyocr-results/
+          if-no-files-found: error
+          retention-days: 7
