@@ -195,6 +195,13 @@ jobs:
         if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.driver_contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
         timeout-minutes: 8
         run: |
+          $sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'nvda-source-results/source-inventory-before-prepare.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+          if ($sourceInventory.Count -ne 0) {
+            $sourceInventory | Write-Output
+            throw 'Executable source must contain no tracked changes or untracked or ignored additions.'
+          }
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -AudioDriver vbcable-pack46-x64 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real NVDA speech native keys focus and non-silent render output
@@ -436,6 +443,13 @@ jobs:
           print("PASS: both actual owned research NVDA reports, source bytes, render/transcript evidence and native providers match.")
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'nvda-source-results/source-inventory-final.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+          if ($sourceInventory.Count -ne 0) {
+            $sourceInventory | Write-Output
+            throw 'Executable source must contain no tracked changes or untracked or ignored additions.'
+          }
           git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Expose bounded diagnostics from the owned synthetic scenario
