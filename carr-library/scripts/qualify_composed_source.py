@@ -22,7 +22,7 @@ VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
     r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
-EXPECTED_GROUP_COUNTS = dict(common=151, linux=1, windows=2, windows_media=5, loopback=3)
+EXPECTED_GROUP_COUNTS = dict(common=152, linux=1, windows=2, windows_media=5, loopback=3)
 
 
 def stamp():
@@ -61,11 +61,11 @@ def inventory():
             raise ValueError("The explicit full-module inventory is malformed: " + key)
     offline = [item for key in ("common", "linux", "windows", "windows_media")
                for item in groups[key]]
-    if (len(offline) != 159 or len(set(offline)) != 159
+    if (len(offline) != 160 or len(set(offline)) != 160
             or set(offline).intersection(groups["loopback"])):
         raise ValueError("The finite suite union contains a duplicate or wrong count.")
-    if manifest["counts"] != dict(unique_offline=159, common=151, linux_offline=152,
-                                  windows_offline=158, loopback=3):
+    if manifest["counts"] != dict(unique_offline=160, common=152, linux_offline=153,
+                                  windows_offline=159, loopback=3):
         raise ValueError("The reviewed platform inventory counts changed.")
     return manifest
 

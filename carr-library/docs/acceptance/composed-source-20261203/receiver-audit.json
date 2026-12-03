@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "product": {
-    "commit": "d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb",
-    "tree": "020665cae2ad16eac53f18b3e01b6735379e23ce",
-    "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+    "commit": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
+    "tree": "33b6db5464faa02cf7a1519cadce4a3fa4730692",
+    "source_tree": "38a087b48ec625c40bf0ad6512976a6f0c967bfb",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
   },
@@ -395,5 +395,39 @@
       "trigger_definition": "on:\n  push:\n    branches:\n      - resonance/windows-nvda-20261203\n      - resonance/full-product-20261203\n      - 'carr/v3-acceptance-*'\n    paths:\n      - carr-library/**\n      - .github/workflows/resonance-windows-nvda.yml\n  workflow_dispatch:\n",
       "push_matches_proposed_branch": false
     }
-  ]
+  ],
+  "followup": {
+    "control_parent": "f065eb545fc4c0079140a085171e44a20c94a104",
+    "product_parent": "d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb",
+    "product_composition": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
+    "scope": "Only the reviewed retained ResourceBroker admission mutex snapshot and its complete eight-case module are added to the frozen product.",
+    "donor": "b70834a5330a77b69118d55c3f4cf22053636179",
+    "exact_product_changes": [
+      {
+        "path": "carr-library/src/carr_library/security/schema_transition_snapshot.py",
+        "before": "0fa7e416668006b4a93f7da8761dd1f0fc9e5c74",
+        "after": "7745ab621d563ad4f57b1b53c150cc337bdf18b8"
+      },
+      {
+        "path": "carr-library/tests/security/test_schema_transition_admission_snapshot.py",
+        "before": null,
+        "after": "3e9af4623af237f8208a06b44200d56b2287a022"
+      }
+    ],
+    "complete_module_added": "tests/security/test_schema_transition_admission_snapshot.py",
+    "counts": {
+      "unique_offline": 160,
+      "common": 152,
+      "linux_offline": 153,
+      "windows_offline": 159,
+      "loopback": 3,
+      "linux_total": 156,
+      "windows_total": 162
+    },
+    "retained": "All previous 159 unique offline modules and three allowlisted loopback modules, exact platform scheduling, third-party locks, strict ci_check, source guards, two workers, two jobs and 45-minute limits are unchanged.",
+    "trigger_behavior": "Same exact existing branch and workflow; no new trigger or application build/install receiver.",
+    "earlier_result": "Original f065/d3 Linux155/5610 PASS and separate running Windows result stay bound to their original source. No result is transferred.",
+    "execution": "NOT_RUN",
+    "publication": "NOT_RUN"
+  }
 }
