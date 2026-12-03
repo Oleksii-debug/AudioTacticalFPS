@@ -68,14 +68,17 @@ jobs:
         timeout-minutes: 10
         run: |
           $ErrorActionPreference = 'Stop'
-          python -I -B -m venv $env:NVDA_SOURCE_VENV
+          python -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
-          & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B -m pip check | Tee-Object nvda-source-results/pip-check.txt
+          # Exact declared PDF-fixture dependency; Pillow is in the runtime lock.
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object nvda-source-results/pip-check.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           @'
           import importlib.metadata as metadata
@@ -85,6 +88,11 @@ jobs:
           import sys
           root = Path(".").resolve(strict=True)
           assert sys.flags.isolated and sys.dont_write_bytecode
+          # -I ignores PYTHONUTF8; the command-line mode must survive isolation.
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
+          assert metadata.version('reportlab') == '4.4.9'
+          assert metadata.version('charset-normalizer') == '3.5.3'
+          from reportlab.pdfgen.canvas import Canvas
           assert not list(metadata.distributions(name="universal-research-library"))
           sys.path[:0] = [str(root / "src"), str(root)]
           import carr_library
@@ -95,9 +103,9 @@ jobs:
           print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
                                 application_build="NOT_RUN", application_installed=False,
                                 source=str(root), manual_nvda="NOT_RUN")))
-          '@ | & $python -I -B - | Tee-Object nvda-source-results/source-runtime.json
+          '@ | & $python -I -B -X utf8 - | Tee-Object nvda-source-results/source-runtime.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B -m pip list --format=json | Set-Content nvda-source-results/dependencies.json
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content nvda-source-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require complete receipt and source origin refusal tests
@@ -126,21 +134,21 @@ jobs:
           print(json.dumps(verdict), flush=True)
           assert result.testsRun == 106 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
-          '@ | & $env:NVDA_SOURCE_PYTHON -I -B - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require complete source reader and search regressions
         id: product_contracts
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 5
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/ui/test_literal_static_text.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/ui/test_literal_static_text.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual reader UIA and MSAA labels values and native keys
         id: reader_providers
         if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
         timeout-minutes: 3
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_reading_provider_smoke.py --source-commit $env:EXPECTED_SOURCE --report nvda-source-results/providers/reader.json --timeout 90 2>&1 | Tee-Object nvda-source-results/reader-providers.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_reading_provider_smoke.py --source-commit $env:EXPECTED_SOURCE --report nvda-source-results/providers/reader.json --timeout 90 2>&1 | Tee-Object nvda-source-results/reader-providers.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual research search providers independently in both locales
         id: research_providers
@@ -155,7 +163,7 @@ jobs:
             $exception = $null
             $log = "nvda-source-results/research-providers-$language.txt"
             try {
-              & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_federated_provider_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "nvda-source-results/providers/research-$language.json" --timeout 90 2>&1 | Tee-Object $log
+              & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_federated_provider_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "nvda-source-results/providers/research-$language.json" --timeout 90 2>&1 | Tee-Object $log
               $code = $LASTEXITCODE
             } catch {
               $exception = $_.Exception.ToString()
@@ -186,7 +194,7 @@ jobs:
         if: ${{ always() && steps.prepare.outcome == 'success' }}
         timeout-minutes: 4
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B scripts/windows_nvda_reader_smoke.py --nvda-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --mode source --require-uninstalled --report nvda-source-results/source/result.json 2>&1 | Tee-Object nvda-source-results/source-console.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_nvda_reader_smoke.py --nvda-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --mode source --require-uninstalled --report nvda-source-results/source/result.json 2>&1 | Tee-Object nvda-source-results/source-console.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require existing real research NVDA keyboard and eSpeak flows in both locales
         id: research
@@ -201,7 +209,7 @@ jobs:
             $exception = $null
             $log = "nvda-source-results/research-$language-console.txt"
             try {
-              & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_nvda_research_smoke.py --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output "nvda-source-results/research-$language" --ui-language $language --source . --speech-output espeak --owned-source-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object $log
+              & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_nvda_research_smoke.py --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output "nvda-source-results/research-$language" --ui-language $language --source . --speech-output espeak --owned-source-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object $log
               $code = $LASTEXITCODE
             } catch {
               $exception = $_.Exception.ToString()
@@ -367,7 +375,7 @@ jobs:
           reader = json.loads((results / "providers/reader.json").read_text(encoding="utf-8"))
           assert reader["status"] == "PASS" and reader["source_commit"] == expected
           print("PASS: both actual owned research NVDA reports, source bytes, render/transcript evidence and native providers match.")
-          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

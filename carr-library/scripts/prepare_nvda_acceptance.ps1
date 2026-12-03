@@ -226,7 +226,7 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
             throw 'A native observer argument cannot be represented as one literal process argument.'
         }
     }
-    Invoke-OwnedProcess $python @('-I', '-B', ('"' + $observer + '"'),
+    Invoke-OwnedProcess $python @('-I', '-B', '-X', 'utf8', ('"' + $observer + '"'),
         '--output', ('"' + $observationFile + '"'), '--adapter-instance-id',
         ('"' + $devices[0] + '"')) (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
     $observation = Get-Content -LiteralPath $observationFile -Raw | ConvertFrom-Json
