@@ -14,8 +14,8 @@ import time
 import zipfile
 
 REPO = "Oleksii-debug/AudioTacticalFPS"
-RELEASE = {"id":468313049,"tag":"resonance-owner-47195245741-1-d9d6a1bd","container_commit":"576c60ad86bae377cf5645908ad18e2c86aa72b8","asset_count":1}
-ASSET = {"id":828929924,"name":"Dev4-Private-Run-Diagnostics.zip","bytes":1592843,"sha256":"4bb47b26659406b49811c83dc8cf8061046b10a7c0ec1a5db3ccd446f2a56b05"}
+RELEASE = {"id":468364457,"tag":"resonance-owner-47202894503-1-3214c999","container_commit":"576c60ad86bae377cf5645908ad18e2c86aa72b8","asset_count":1}
+ASSET = {"id":829089364,"name":"Dev4-Private-Run-Diagnostics.zip","bytes":1594212,"sha256":"c43f72ee0b08f4a605e44baf4523eb0e45022e26048401f8c3bb7a8592256bbf"}
 PINS = {
  "carr-library/scripts/materialize_supplied_asr_inputs.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
  "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
@@ -94,7 +94,7 @@ def inspect(path,base):
         require(0 < len(raw) <= 16*1024**2)
         manifest = json.loads(raw)
         require(manifest["application_commit"] == "52d8e377992ac68c86cf598cdc3f69d15e66c726"
-                and manifest["qualification_commit"] == "5bc1d90c4a80fcad9b5160e4df48a4fb3a2aea22")
+                and manifest["qualification_commit"] == "3c50fa69bde437d4a634313266ddb62ce7ed591d")
         pins = manifest["files"]
         require(set(names) == set(pins) | {"diagnostic-inventory.json"})
         for name,pin in pins.items():
@@ -137,8 +137,8 @@ def inspect(path,base):
                 value = json.loads(archive.read(name))
                 selected[name] = {key:value[key] for key in keys if key in value}
     return {"schema":"resonance-original-dev4-private-failure-inspection/1",
-            "original_run":47195245741,"original_job":144571418744,
-            "original_qualification":"5bc1d90c4a80fcad9b5160e4df48a4fb3a2aea22",
+            "original_run":47202894503,"original_job":144599078730,
+            "original_qualification":"3c50fa69bde437d4a634313266ddb62ce7ed591d",
             "original_archive":ASSET,"verified_files":len(pins),"verified_uncompressed_bytes":total,
             "payload_execution":"NOT_RUN","selected":selected}
 
