@@ -226,13 +226,28 @@ def verify_render(result, plan, expected_text, audio_root):
 
     require(result['status'] == 'complete' and result['source_sha256'] == plan.source_sha256,
             'The render does not belong to the exact typed source.')
-    master = Path(result['output']).resolve(strict=True)
+    raw_master = Path(result['output'])
+    require(not raw_master.is_symlink(), 'The master output is a symbolic link.')
+    master = raw_master.resolve(strict=True)
     require(master.is_relative_to(audio_root.resolve()) and master.suffix == '.wav',
             'The result escaped its audio destination or changed format.')
-    for record in result['files']:
-        path = master.parent / record['name']
-        require(path.stat().st_size == record['size'] and sha(path) == record['sha256'],
+    records = result['files']
+    require(isinstance(records, list) and bool(records), 'Missing production receipt inventory.')
+    names = set()
+    for record in records:
+        name = record.get('name') if isinstance(record, dict) else None
+        require(isinstance(name, str) and name not in ('', '.', '..')
+                and Path(name).name == name and '/' not in name and '\\' not in name
+                and ':' not in name and name not in names,
+                'Invalid or duplicate production receipt name.')
+        names.add(name)
+        path = master.parent / name
+        require(not path.is_symlink() and path.is_file() and path.resolve().parent == master.parent
+                and type(record.get('size')) is int and path.stat().st_size == record['size']
+                and sha(path) == record.get('sha256'),
                 'An output file differs from its production receipt.')
+    require({master.name, 'subtitles.srt', 'timeline.json'} <= names,
+            'Production receipt inventory omits a required output.')
     info = wav_info(master)
     require(info.frames == result['frames'] and info.frames > 0
             and info.rate == 24000 and info.channels == 2, 'Unexpected real speech geometry.')
@@ -249,8 +264,11 @@ def verify_render(result, plan, expected_text, audio_root):
             'The real speech is empty or digitally clipped.')
     require(len(result['stems']) == 1, 'The single selected role has an unexpected stem inventory.')
     for stem in result['stems']:
-        path = Path(stem).resolve(strict=True)
-        require(path.is_relative_to(audio_root.resolve()), 'A stem escaped the restored audio tree.')
+        raw_stem = Path(stem)
+        require(not raw_stem.is_symlink(), 'The stem output is a symbolic link.')
+        path = raw_stem.resolve(strict=True)
+        require(path.parent == master.parent and path.name in names and path != master,
+                'A stem escaped the restored audio tree or its production receipt is missing.')
         item = wav_info(path)
         require((item.frames, item.rate, item.channels) == (info.frames, info.rate, info.channels),
                 'A stem differs from the master geometry.')

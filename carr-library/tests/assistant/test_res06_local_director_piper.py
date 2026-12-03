@@ -369,3 +369,85 @@ def test_direct_route_executes_only_after_review_and_replays_receipt(case, monke
     assert proof['synthesis_calls'] == 2 and proof['replay_synthesis_calls'] == 0
     assert receipt['model_calls'] == 1 and len(engine.calls) == len(observed.calls) == 2
     assert proof['artifact_receipts'] and proof['frames'] > 0
+
+
+@pytest.mark.parametrize('variant', [
+    'valid', 'empty', 'missing-master', 'missing-stem', 'missing-subtitles',
+    'missing-timeline', 'duplicate', 'traversal', 'absolute', 'symlink',
+    'bool-size', 'wrong-stem-directory', 'master-as-stem', 'symlink-master', 'symlink-stem',
+])
+def test_render_proof_requires_complete_confined_receipts(tmp_path, monkeypatch, variant):
+    """The qualification verifier must fail closed even if readable WAVs exist."""
+    import wave
+    from types import SimpleNamespace
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / 'scripts'))
+    probe = importlib.import_module('qualify_local_director_piper')
+    root = tmp_path / 'audio'
+    root.mkdir()
+    run = root / 'run'
+    run.mkdir()
+    master, stem = run / 'master.wav', run / 'stem.wav'
+    for path in (master, stem):
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((2, 2, 24000, 64, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x41\x01' * 128)
+    srt, timeline = run / 'subtitles.srt', run / 'timeline.json'
+    srt.write_text('Ранок.\nHello.', encoding='utf-8')
+    timeline.write_text(json.dumps({'lines': [{'role': 'Narrator'}] * 2}), encoding='utf-8')
+
+    def receipt(path, name=None):
+        return {'name': name or path.name, 'size': path.stat().st_size,
+                'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+    def link_to(path, target):
+        try:
+            path.symlink_to(target)
+        except (OSError, NotImplementedError):
+            pytest.skip('Creating symbolic links is unavailable on this host.')
+
+    files = [receipt(path) for path in (master, stem, srt, timeline)]
+    result = {'status': 'complete', 'source_sha256': 'fixture', 'output': str(master),
+              'frames': 64, 'files': files, 'stems': [str(stem)],
+              'measurements': {'clipped': False},
+              'stem_labels': {'stem.wav': 'Narrator (pre-master)'}, 'run_key': 'fixture'}
+    plan = SimpleNamespace(source_sha256='fixture', render_schema_version=3)
+    if variant == 'empty':
+        files.clear()
+    elif variant.startswith('missing-'):
+        del files[{'missing-master': 0, 'missing-stem': 1,
+                   'missing-subtitles': 2, 'missing-timeline': 3}[variant]]
+    elif variant == 'duplicate':
+        files.append(dict(files[0]))
+    elif variant in ('traversal', 'absolute'):
+        outside = root / 'other.txt'
+        outside.write_text('fixture', encoding='utf-8')
+        files.append(receipt(outside, '../other.txt' if variant == 'traversal' else str(outside)))
+    elif variant == 'symlink':
+        alias = run / 'alias.wav'
+        link_to(alias, master)
+        files.append(receipt(alias))
+    elif variant == 'bool-size':
+        tiny = run / 'tiny'
+        tiny.write_bytes(b'x')
+        row = receipt(tiny)
+        row['size'] = True
+        files.append(row)
+    elif variant == 'wrong-stem-directory':
+        outside = root / 'stem.wav'
+        outside.write_bytes(stem.read_bytes())
+        result['stems'] = [str(outside)]
+    elif variant == 'master-as-stem':
+        result['stems'] = [str(master)]
+    elif variant == 'symlink-master':
+        alias = run / 'master-alias.wav'
+        link_to(alias, master)
+        result['output'] = str(alias)
+    elif variant == 'symlink-stem':
+        alias = run / 'stem-alias.wav'
+        link_to(alias, stem)
+        result['stems'] = [str(alias)]
+    if variant == 'valid':
+        assert probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)['frames'] == 64
+    else:
+        with pytest.raises(ValueError):
+            probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)
