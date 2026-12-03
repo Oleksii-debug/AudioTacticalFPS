@@ -87,6 +87,33 @@ def test_real_import_export_roundtrip_retains_edition_without_private_notes(appl
         assert db.execute('SELECT count(*) FROM catalog_edition').fetchone()[0] == 0
 
 
+@pytest.mark.parametrize('label', (
+    '3-тє, доповнене — Final {literal}',
+    'Unmatched opening { edition',
+    'Unmatched closing } edition',
+    r'Literal \input{never-read.txt} \ and & $ # _ ~ ^',
+), ids=('balanced-braces', 'opening-brace', 'closing-brace', 'literal-tex-and-escapes'))
+def test_bibtex_edition_export_roundtrip_preserves_literal_characters(application, label):
+    app, workspace, other = application
+    with app.write(workspace) as db:
+        library = AcademicLibrary(db, workspace)
+        original = library.create(title='Literal edition transport', edition=label,
+                                  notes='PrivateNoteMarker')
+        exported = library.export((original.id,), format='bibtex')
+        assert 'PrivateNoteMarker' not in exported
+    with app.write(other) as db:
+        library = AcademicLibrary(db, other)
+        preview = library.import_preview(exported.encode('utf-8'), format='bibtex')
+        entry, = preview.entries
+        assert entry.fields['edition'] == label
+        assert not any('TeX in edition' in warning or 'TeX syntax in edition' in warning
+                       for warning in entry.warnings)
+        result = library.import_selected(preview, (0,))
+        copied = library.get(result.imported_ids[0])
+        assert copied.edition == label and copied.edition_id is None
+        assert db.execute('SELECT count(*) FROM catalog_edition').fetchone()[0] == 0
+
+
 def test_csl_numeric_edition_is_preserved_and_nontext_values_are_rejected(application):
     app, workspace, _ = application
     with app.write(workspace) as db:
