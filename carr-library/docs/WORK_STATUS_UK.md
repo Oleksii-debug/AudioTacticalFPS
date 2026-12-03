@@ -1,5 +1,26 @@
 # Реєстр виконання «Резонансу»
 
+## Поточний результат — 3 грудня 2026: готовий Windows-комплект
+
+**DONE — комплект Резонансу з коду `48ca157e7a2464914b24012e35255e2bc7a3c777` зібрано, встановлено й перевірено.**
+
+[Завантажити Resonance-Windows-48ca157e7a24.zip](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119916002/artifacts/15731191327) — 676 146 948 bytes. Повністю розпакуйте ZIP, відкрийте `Universal-Research-Library`, запустіть `SetupOnThisPC.cmd`, підтвердьте показані завантаження словом `YES`. Після завершення відкрийте `ResearchLibrary.exe` у новій установленій теці `bundle`, яку покаже майстер. Python є в комплекті; для початкового встановлення потрібен інтернет.
+
+| Статус | Завершений обсяг | Первинні докази |
+|---|---|---|
+| DONE | Поточний integrated Windows: 241 source-модуль / 6 416 PASS; повний установлений комплект / 5 604 PASS, без FAIL/SKIP; реальні install, repair, uninstall і всі 12 умов збереження даних. | [Фінальний receipt](acceptance/product-finish-20261203/main-48ca-windows.json), [root verification](acceptance/product-finish-20261203/main-48ca-windows-root-verification.json), [незалежний огляд](acceptance/product-finish-20261203/main-48ca-windows-independent-review.json). |
+| DONE | Повернення до початкової незбереженої нотатки після модального пошуку; усі 271 job-control випадок і 12 нових регресій у source/installed контекстах. | [Виправлення та незалежна перевірка](acceptance/product-finish-20261203/modal-control-full-tree-independent-review.json), [фінальне виконання](acceptance/product-finish-20261203/main-48ca-windows.json). |
+| DONE | Повне owner-встановлення, actual NVDA українською й англійською: по 46 перевірок і всі 12 speech observations; точні нотатка, контекст, джерела, цитата й повернення фокуса. | [Owner receipt](acceptance/product-finish-20261203/owner-48ca/success-record.json), [перевірка оригіналів](acceptance/product-finish-20261203/owner-48ca/root-original-verification.json). |
+| DONE | Linux: 197 модулів / 5 591 PASS; Windows native commands: 302 PASS і 13 нативних етапів; готовий ZIP із тотожними producer/upload/API digest. | [Linux](acceptance/product-finish-20261203/main-48ca-linux.json), [native](acceptance/product-finish-20261203/main-48ca-native-commands.json), [consumer receipt](acceptance/product-finish-20261203/owner-48ca/success-record.json). |
+
+[Поточний ledger](acceptance/product-finish-20261203/execution-ledger.json): **39 DONE scopes, 22 збережені первинні невдалі спроби, 0 pending execution gates.** Числа різних наборів не додаються як унікальні випадки; окремі assistant/sync набори зберігають свої явні платформні виключення. Інтеграція готового коду та перевірка кінцевих refs фіксуються в [PR №895](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/895) для `carr-library`.
+
+SHA-256 ZIP: `96bf67f58633756188f7f12b743c1bb11472c1714763dfca934265595889a963`. Посилання чинне до 2 січня 2027 року. Додаткові приватні моделі й голоси налаштовуються окремо; їхнє фактичне inference та ручне/фізичне/Брайль-приймання не заявляються. Надруковані NVDA event excerpts позначені як tails. Повний ZIP не скорочено й не перепаковано; окреме завантаження через connector обмежене 512 MiB, тому downloaded-byte rehash не заявляється.
+
+## Історія виконання
+
+Записи нижче збережені з їхніми початковими ревізіями, статусами й межами доказів. Поточний стан визначено вище та у фінальному ledger.
+
 Звіряйте [стан 18 напрямів](CLOUD_HANDOFF_UK.md) і вже закриті роботи перед змінами. Вибирайте обсяг, який має перевірні умови приймання. Координацію ведіть у відповідному PR, наявному issue або в цьому файлі. Якщо доказ уже є у PR чи issue, достатньо посилання на нього. Роботу зі спільним файлом узгоджуйте за актуальним HEAD.
 
 ## Як позначати виконане

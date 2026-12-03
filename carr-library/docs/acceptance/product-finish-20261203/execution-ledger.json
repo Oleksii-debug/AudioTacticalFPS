@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T15:34:18Z",
+  "updated_utc": "2026-12-03T16:05:06Z",
   "product_runtime_source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
   "consumer_candidate": "48ca157e7a2464914b24012e35255e2bc7a3c777",
   "completed": [
@@ -624,14 +624,17 @@
       "independent_review": "modal-control-independent-review.json",
       "workflow_review": "modal-control-workflow-review.json",
       "source_binding": "modal-control-root-source-proof.json",
-      "scope_limit": "Implementation, independent review and actual source/installed/native correction are DONE. General current integrated main Windows qualification remains a separate pending gate.",
+      "scope_limit": "Implementation, independent review and actual source/installed/native correction are DONE. Complete current integrated Windows qualification is separately DONE in main-48ca-windows.json.",
       "actual_execution": {
         "owner_run": 47119916002,
         "source_job_control_passed": 271,
         "installed_job_control_passed": 271,
         "linux_run": 47119911119,
         "linux_job_control_passed": 271,
-        "exact_native_note_focus": "PASS both languages"
+        "exact_native_note_focus": "PASS both languages",
+        "main_run": 47119911119,
+        "main_source_job_control_passed": 271,
+        "main_installed_job_control_passed": 271
       }
     },
     {
@@ -697,26 +700,45 @@
       "receipt": "owner-48ca/success-record.json",
       "independent_review": "owner-48ca/independent-review.json",
       "root_verification": "owner-48ca/root-original-verification.json",
-      "scope_limit": "Current integrated main Windows gate remains separate. Event diagnostics are labeled tails. Downloaded-archive byte rehash NOT_RUN after supported tool size refusal; actual producer/upload/API hashes agree."
-    }
-  ],
-  "pending": [
+      "scope_limit": "Complete current integrated Windows qualification is separately DONE in main-48ca-windows.json. Event diagnostics remain labeled tails. Downloaded-archive byte rehash NOT_RUN after supported tool size refusal; actual producer/upload/API hashes agree."
+    },
     {
-      "scope": "Complete current main qualification including all source and installed gates",
-      "status": "IN_PROGRESS",
+      "scope": "Current48ca complete integrated Windows source, installed bundle and actual standard installer lifecycle",
+      "status": "DONE",
       "source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
-      "runtime_source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
       "run_id": 47119911119,
-      "commands_job_id": 144300848567,
-      "windows_job_id": 144300848126,
-      "linux_job_id": 144300848550,
-      "current_stage": "Native-command and Linux jobs DONE; integrated Windows steps1–45 SUCCESS, full installed/offline bundle46 IN_PROGRESS; standard installer47 still required.",
-      "observed_utc": "2026-12-03T14:54:05Z",
-      "required_source": "All prior240 modules plus complete271-case job-control module; unchanged actual-sdist output limits; zero failure/skip/incomplete.",
-      "required_installed": "Complete sealed-bundle offline/runtime/install/repair/uninstall gates including all9 audio rollback,37 publication, and271 job-control cases with all12 named new modal regressions and installed-origin proof.",
-      "workflow_blob": "daa51b55d55f78be19520367c2a619a8af3a14fd"
+      "job_id": 144300848126,
+      "early_modules": 158,
+      "early_passed": 3983,
+      "source_modules": 241,
+      "source_passed": 6416,
+      "assistant_modules": 122,
+      "assistant_passed": 5322,
+      "assistant_explicit_platform_exclusions": 55,
+      "installed_passed": 5604,
+      "installed_failed": 0,
+      "installed_skipped": 0,
+      "installed_seconds": 2960.81,
+      "source_python": "3.11.9",
+      "installed_python": "3.11.18",
+      "job_control_cases_per_context": 271,
+      "new_modal_cases_per_context": 12,
+      "installed_sync_passed": 383,
+      "installed_sync_explicit_platform_exclusions": 15,
+      "installed_default_encoding_passed": 5,
+      "installed_local_translation_adapter_passed": 40,
+      "actual_install_repair_uninstall": "PASS",
+      "lifecycle_required_guards": 12,
+      "external_library_bytes_preserved": true,
+      "source_setup_manifest_binding": "PASS",
+      "receipt": "main-48ca-windows.json",
+      "raw_log": "main-48ca-windows-original.log",
+      "root_verification": "main-48ca-windows-root-verification.json",
+      "independent_review": "main-48ca-windows-independent-review.json",
+      "scope_limit": "Separate execution contexts overlap and are not summed as unique cases. Actual Search Center NVDA and consumerZIP belong to the independently successful same-source owner job. Installed module case names are enforced by successful mandatory JUnit admission; the XML itself was not independently downloaded."
     }
   ],
+  "pending": [],
   "failed_preserved": [
     {
       "source": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
@@ -920,7 +942,7 @@
   "limits": [
     "No summed unique-case claim across overlapping suites.",
     "No actual private model inference or physical/manual accessibility claim.",
-    "Current48ca owner, Linux and native-command jobs are DONE. The integrated Windows main job must finish before final product integration and delivery.",
+    "Current48ca owner installation, both-locale actual Search Center NVDA, Linux contracts, native commands and complete integrated Windows installed/lifecycle qualification are DONE. Final guarded canonical integration and verified refs are recorded in PR895.",
     "Earlier scopes retain exact source IDs. Exactly four runtime files differ from8eb; all503 other runtime files remain unchanged.",
     "Successful f66 Literature qualification applies only through its unchanged16-input closure, not a newly executed48ca f66 run.",
     "Consumer ZIP is real and its producer/uploader/API digests match. The download connector's512MiB limit prevented a separate downloaded-byte rehash; the unchanged676146948-byte archive is available through its actual GitHub artifact URL."
@@ -1084,8 +1106,18 @@
     "producer_upload_api_digest": "MATCH",
     "archive_byte_rehash_after_connector_download": "NOT_RUN_SIZE_LIMIT",
     "connector_max_bytes": 536870912,
-    "final_current_main": "IN_PROGRESS"
+    "final_current_main": "DONE",
+    "final_current_main_receipt": "main-48ca-windows.json",
+    "final_current_main_job_id": 144300848126
   },
   "delivery_scope_review": "consumer32b-capability-review.json",
-  "start_guide_review": "consumer32b-independent-delivery-review.json"
+  "start_guide_review": "consumer32b-independent-delivery-review.json",
+  "canonical_integration": {
+    "target_branch": "carr-library",
+    "pull_request": 895,
+    "result_record": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/895",
+    "record_policy": "The final PR description records the actual guarded merge result and verified canonical/product/unrelated-main refs after that operation; documentation here does not preclaim its own merge commit.",
+    "qualified_source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+    "documentation_source_equivalence": "prepared-a8ad-source-equivalence.json"
+  }
 }

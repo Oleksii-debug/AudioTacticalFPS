@@ -1,6 +1,6 @@
 # Поточне приймання Резонансу — 3 грудня 2026
 
-Поточний код і передаваний пакет: `48ca157e7a2464914b24012e35255e2bc7a3c777`. Нижче закриті лише фактично виконані обсяги. Єдиний відкритий загальний gate — integrated Windows job144300848126 у run47119911119.
+Поточний код і передаваний пакет: `48ca157e7a2464914b24012e35255e2bc7a3c777`. Нижче закриті лише фактично виконані обсяги. Усі поточні execution gates завершені; integrated Windows job144300848126 у run47119911119 — SUCCESS.
 
 | Статус | Поточний обсяг | Доказ |
 |---|---|---|
@@ -8,9 +8,9 @@
 | DONE | По46 checks і всі12 NVDA speech observations кожною мовою. Повернення до того самого редактора, незмінені draft/scope/source/evidence та точна цитата в clipboard. | [EN result](owner-48ca/en-result.json), [UK result](owner-48ca/uk-result.json), [надрукований acceptance](owner-48ca/acceptance.stdout.json). Event excerpts позначені як tails; повні event bytes не відновлювалися. |
 | DONE | Поточні Linux contracts:197 модулів/5591 PASS; native Windows commands:10 модулів/302 PASS і13 native stages. Нуль FAIL/SKIP у цих gates. | [Linux](main-48ca-linux.json), [native commands](main-48ca-native-commands.json), [незалежне root-звірення](main-48ca-completed-root-verification.json). |
 | DONE | Реальний готовий до завантаження ZIP, одне розпакування; producer, uploader та GitHub API підтверджують ті самі bytes/SHA-256. | [Resonance-Windows-48ca157e7a24.zip](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119916002/artifacts/15731191327) — 676146948 bytes; SHA-256`96bf67f58633756188f7f12b743c1bb11472c1714763dfca934265595889a963`. Artifact15731191327, чинний до2 січня2027. |
-| IN_PROGRESS | Повний current integrated Windows48ca: source workflows, complete installed bundle та standard install/repair/uninstall. | [Main run47119911119](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119911119), job144300848126. Старший3cb лишається окремим діагностичним прогоном. |
+| DONE | Повний current integrated Windows48ca: 241 source-модуль / 6416 PASS; complete installed bundle / 5604 PASS, 0 FAIL/SKIP; по271 job-control case у source/installed, усі12 modal IDs; реальні install/repair/uninstall та12 обов'язкових lifecycle guards. | [Main run47119911119](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119911119), [повний receipt](main-48ca-windows.json), [root verification](main-48ca-windows-root-verification.json), [незалежний огляд](main-48ca-windows-independent-review.json). |
 
-[Актуальний execution ledger](execution-ledger.json) зберігає38 DONE scopes,22 первинні FAIL та один поточний pending gate. Після завершення цього gate потрібні лише фактична інтеграція в`carr-library` і перевірка отриманих refs. Unrelated`main` не змінюється.
+[Актуальний execution ledger](execution-ledger.json) зберігає39 DONE scopes,22 первинні FAIL та0 pending execution gates. Фактична інтеграція в`carr-library` і перевірка кінцевих refs записуються в[PR895](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/895). Кваліфікований ZIP лишається прив'язаним до48ca; підсумкові зміни документації не змінюють його код.
 
 Download connector має512MiB ліміт і не прийняв повний676146948-byte ZIP; окремий rehash завантажених через нього bytes не заявляється. Опублікований повний архів не скорочено й не перепаковано. Приватні моделі, Authenticode та фізичне/слухове/Брайль-приймання не додаються як нові gates і не позначаються виконаними. Успішний f66 Literature NVDA scope зберігається лише через [його16 незмінених consumed inputs](modal-control-full-tree-independent-review.json).
 
