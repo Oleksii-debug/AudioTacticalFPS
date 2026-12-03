@@ -9,7 +9,10 @@ import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+import time
 import traceback
+
+from probe_literature_matrix_providers import observe, ROLES
 
 
 def run_probe(language, timeout):
@@ -21,6 +24,9 @@ def run_probe(language, timeout):
 
     checks, failures, timers, broad_quotes = [], [], [], set()
     completed = [False]
+    provider = dict(status='NOT_RUN', rows=[], targets=[],
+        value_normalization='CRLF to LF for the multiline source summary only; no trimming',
+        nvda='NOT_RUN', manual_keyboard='NOT_RUN')
     frame, simulator = None, None
     menu_session = dict(phase='idle', opened=False, closed=False, highlighted=None, highlights=[])
 
@@ -47,6 +53,53 @@ def run_probe(language, timeout):
         if not condition:
             raise AssertionError(name)
         checks.append(name)
+
+    def observe_controls(targets):
+        checked('provider observation runs once for this flow', provider['status'] == 'NOT_RUN')
+        provider.update(status='FAIL', targets=targets)
+        remaining = min(15.0, probe_deadline - time.monotonic())
+        if remaining <= 0:
+            raise TimeoutError('No time remains for the native provider observation.')
+        provider['rows'] = observe(gui, targets, remaining)
+        # observe() pumps wx events, including the outer watchdog. Never resume
+        # key input or access a modal control after that watchdog has failed.
+        if failures:
+            return False
+        for target, row in zip(targets, provider['rows'], strict=True):
+            control = target['control']
+            checked(f'{control} provider response is for the requested native handle',
+                    row.get('hwnd') == target['hwnd'] and row.get('control') == control)
+            uia, msaa = row['uia'], row['msaa']
+            checked(f'{control} UIA exposes the exact localized name, role and focus',
+                    uia.get('result') == 'OBSERVED' and uia.get('name') == target['expected_name']
+                    and uia.get('role') == target['expected_uia_role']
+                    and uia.get('enabled') is True and uia.get('focusable') is True
+                    and uia.get('has_focus') is target['expected_focus'])
+            state = msaa.get('state')
+            checked(f'{control} MSAA exposes the exact localized name, role and focus',
+                    msaa.get('result') == 'OBSERVED' and msaa.get('name') == target['expected_name']
+                    and msaa.get('role') == target['expected_msaa_role']
+                    and isinstance(state, int) and not state & 1 and bool(state & 0x100000)
+                    and bool(state & 4) is target['expected_focus'])
+            if target['value_required']:
+                checked(f'{control} MSAA exposes the actual read-only state',
+                        bool(state & 0x40) is target['expected_readonly'])
+                for layer, actual in (('uia', uia), ('msaa', msaa)):
+                    value = actual.get('value_observation', {})
+                    method = ('IAccessible.accValue(CHILDID_SELF)' if layer == 'msaa' else
+                              'IUIAutomationTextPattern.DocumentRange.GetText'
+                              if target['value_pattern'] == 'text' else
+                              'IUIAutomationValuePattern.CurrentValue')
+                    checked(f'{control} {layer} returns a complete value through the requested API',
+                            value.get('result') == 'OBSERVED' and value.get('complete') is True
+                            and value.get('method') == method and isinstance(value.get('value'), str))
+                    displayed = value['value']
+                    if target['value_pattern'] == 'text':
+                        displayed = displayed.replace('\r\n', '\n')
+                    checked(f'{control} {layer} exposes the complete literal display value',
+                            displayed == target['expected_value'])
+        provider['status'] = 'PASS'
+        return True
 
     def guarded(callback):
         if failures:
@@ -211,6 +264,33 @@ def run_probe(language, timeout):
             checked('metadata summary retained', title in search.edition_scope.GetValue() and '2026' in search.edition_scope.GetValue())
             checked('clear enabled after selection', search.clear_edition.IsEnabled())
             checked('query native caption names selected source', title in search.query.GetName())
+            # Expectations are literal synthetic metadata and localized labels;
+            # provider values never come from wx.GetValue or wx.GetName.
+            if language == 'uk':
+                names = ('Вибране видання для пошуку',
+                         'Пошукові слова або фраза у вибраному виданні: ' + title,
+                         'Зняти обмеження за вибраним виданням')
+                summary = title + '\nАвтори: Не зазначено\nВидання: 2026; мова: uk; том: Не зазначено'
+            else:
+                names = ('Selected edition for search',
+                         'Search words or phrase in selected edition: ' + title,
+                         'Clear selected edition')
+                summary = title + '\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified'
+            targets = []
+            for key, control, role, name, value, pattern, focused, readonly in (
+                    ('scope', search.edition_scope, 'text', names[0], summary, 'text', False, True),
+                    ('query', search.query, 'text', names[1], 'Railway', 'value', True, False),
+                    ('clear', search.clear_edition, 'button', names[2], None, 'value', False, False)):
+                handle = int(control.GetHandle())
+                checked(f'{key} has a native handle for independent provider observation', handle > 0)
+                targets.append(dict(control=key, hwnd=handle, language=language, expected_name=name,
+                    expected_uia_role=ROLES[role][0], expected_msaa_role=ROLES[role][1],
+                    value_pattern=pattern, value_required=value is not None, expected_value=value,
+                    expected_focus=focused, expected_readonly=readonly))
+            if not observe_controls(targets):
+                return
+            checked('provider observation preserves the selected-source query focus',
+                    wx.Window.FindFocus() is search.query)
             assert simulator.KeyDown(wx.WXK_SHIFT)
             try:
                 assert simulator.KeyDown(wx.WXK_TAB)
@@ -270,6 +350,7 @@ def run_probe(language, timeout):
             completed[0] = True
             gui.ExitMainLoop()
 
+        probe_deadline = time.monotonic() + timeout
         deadline = wx.CallLater(int(timeout * 1000), lambda: fail('Native exact-edition search timed out.'))
         later(begin, 150)
         try:
@@ -282,11 +363,15 @@ def run_probe(language, timeout):
             frame.executor.shutdown(wait=True, cancel_futures=True)
             frame.Destroy()
             gui.ProcessPendingEvents()
-    result = dict(status='PASS' if completed[0] and not failures else 'FAIL', language=language,
+    result = dict(status='PASS' if completed[0] and provider['status'] == 'PASS' and not failures else 'FAIL', language=language,
         checks=checks, errors=failures, native_keyboard='Tab and Shift+Tab via wx.UIActionSimulator',
         native_menu='Alt+R, Home, Down and Return via wx.UIActionSimulator; native open/highlight/close observed',
         native_menu_events={key: menu_session[key] for key in ('opened', 'closed', 'highlights')},
         nvda='NOT_RUN', manual_keyboard='NOT_RUN', installed_package='NOT_RUN',
+        native_providers=provider,
+        provider_helpers_sha256={name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+            for name in ('probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py')},
+        probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
         source_sha256={name: sha256(Path(module.__file__).read_bytes()).hexdigest()
             for name, module in (('desktop_app', desktop_app), ('edition_search', edition_search))})
     print(json.dumps(result, ensure_ascii=False))
