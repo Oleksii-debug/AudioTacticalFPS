@@ -120,8 +120,9 @@ jobs:
           }, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
               stream.write('CARR_FFMPEG=' + str(binary) + '\n')
-          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as stream:
-              stream.write(str(binary.parent) + '\n')
+          if sys.platform == 'win32':
+              with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as stream:
+                  stream.write(str(binary.parent) + '\n')
 
       - name: Execute the same 165 publication and recovery cases
         shell: python
