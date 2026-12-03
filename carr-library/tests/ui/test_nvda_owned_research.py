@@ -3,6 +3,7 @@
 Fixtures stop at the Windows/process boundary. They do not start NVDA, a
 synthesizer, an application, a driver, or a physical keyboard session.
 """
+from configparser import ConfigParser
 import importlib.util
 import os
 from pathlib import Path
@@ -56,6 +57,54 @@ class OwnedOptionsTests(unittest.TestCase):
         for request in requests:
             with self.subTest(request=request), self.assertRaises(ValueError):
                 research.owned_source_options(self.options(**request))
+
+
+class ResearchProfileTests(unittest.TestCase):
+    def test_fresh_profile_disables_modal_prompts_without_overwriting_existing_profile(self):
+        # Exercise the real profile writer, but stop exactly before process
+        # creation. This fixture never executes NVDA or the dummy executable.
+        class LaunchBlocked(RuntimeError):
+            pass
+
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            portable = root / "portable"
+            portable.mkdir()
+            executable = portable / "nvda.exe"
+            executable.write_bytes(b"Synthetic unexecuted executable fixture")
+            profile = root / "fresh-profile"
+            log = root / "nvda.log"
+            with patch.object(research.subprocess, "run",
+                              return_value=SimpleNamespace(returncode=1)) as check_running, \
+                 patch.object(research.subprocess, "Popen", side_effect=LaunchBlocked) as launch:
+                with self.assertRaises(LaunchBlocked):
+                    research.start_nvda(portable, profile, log, "espeak")
+                check_running.assert_called_once_with(
+                    [str(executable), "--check-running"], timeout=15,
+                    check=False, capture_output=True)
+                self.assertEqual(launch.call_count, 1)
+                self.assertIn("--config-path=" + str(profile), launch.call_args.args[0])
+                config_path = profile / "nvda.ini"
+                before = config_path.read_bytes()
+                config = ConfigParser()
+                config.read_string(before.decode("utf-8"))
+                self.assertFalse(config.getboolean("general", "askToExit"))
+                self.assertFalse(config.getboolean("general", "showWelcomeDialogAtStartup"))
+                self.assertFalse(config.getboolean("general", "saveConfigurationOnExit"))
+                self.assertTrue(config.getboolean("update", "askedAllowUsageStats"))
+                self.assertFalse(config.getboolean("update", "allowUsageStats"))
+                self.assertEqual(config.get("speech", "synth"), "espeak")
+                observer = profile / "scratchpad/globalPlugins/resonanceAcceptance.py"
+                self.assertEqual(observer.read_bytes(),
+                    (ROOT / "tests/ui/nvda_capture_plugin.py").read_bytes())
+
+                # A repeated call must refuse the existing directory before any
+                # profile write or launch, even if no NVDA process is active.
+                launch.reset_mock()
+                with self.assertRaises(FileExistsError):
+                    research.start_nvda(portable, profile, log, "espeak")
+                launch.assert_not_called()
+                self.assertEqual(config_path.read_bytes(), before)
 
 
 class OwnedProcess:
