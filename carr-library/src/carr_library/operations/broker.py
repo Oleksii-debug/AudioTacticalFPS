@@ -401,8 +401,12 @@ class ResourceBroker:
                 if os.path.lexists(path):
                     raise ResourceStateError('Legacy resource receipt has no native lock; stop old workers and resolve it offline.')
                 continue
-            probe = NativeLock(lock_path, retain_path=True)
-            if probe.acquire():
+            probe = NativeLock(lock_path, retain_path=True, existing_only=True)
+            try:
+                acquired = probe.acquire()
+            except FileNotFoundError as exc:
+                raise ResourceStateError('A legacy resource lock disappeared during retirement.') from exc
+            if acquired:
                 with _close_stage_resource(probe, label='Retired legacy resource lock',
                                            close=lambda item: item.release()):
                     _check_stop(cancelled)
