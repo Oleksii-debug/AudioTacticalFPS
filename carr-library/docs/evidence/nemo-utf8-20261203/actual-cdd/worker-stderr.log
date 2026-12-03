@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 869, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 864, in main
+    worker(context, args.work, args.evidence, args.source_report)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 787, in worker
+    raise primary.with_traceback(primary.__traceback__)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 707, in worker
+    first = context.utility.prepare_utf8_copy(original_exe, executable,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\nemo_utf8_manifest.py", line 526, in prepare_utf8_copy
+    raise primary.with_traceback(primary.__traceback__)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\nemo_utf8_manifest.py", line 492, in prepare_utf8_copy
+    _verify(original, derived, manifest_after)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\nemo_utf8_manifest.py", line 446, in _verify
+    _require(derived["resources"].get(key) == (original["resources"][key][0], expected_manifest),
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\nemo_utf8_manifest.py", line 44, in _require
+    raise ValueError(message)
+ValueError: The derived manifest is not the exact planned byte sequence.
