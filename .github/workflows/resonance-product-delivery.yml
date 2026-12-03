@@ -97,6 +97,30 @@ jobs:
           python -B packaging/resonance_product.py assemble --work $env:RESONANCE_PRODUCT_WORK --source-commit $env:RESONANCE_SOURCE_SHA --launcher (Join-Path $env:RESONANCE_PRODUCT_WORK 'launcher')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -LiteralPath (Join-Path $env:RESONANCE_PRODUCT_WORK 'source-selection.json') -Destination (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence/source-selection.json')
+      - name: Prepare the single owned official NVDA runtime and audio endpoint
+        id: nvda_prerequisites
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence'
+          & ./scripts/prepare_nvda_acceptance.ps1 -WorkDirectory (Join-Path $env:RUNNER_TEMP 'resonance-final-nvda') -EvidenceDirectory $evidence
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Diagnose the source reader with real NVDA before installation
+        id: nvda_source_diagnostic
+        if: steps.nvda_prerequisites.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence'
+          $sourceEvidence = Join-Path $evidence 'nvda-source'
+          New-Item -ItemType Directory -Path $sourceEvidence | Out-Null
+          # The first dependency step installed this exact source with its real
+          # desktop extra. Source mode binds all product imports to this checkout;
+          # its own finally block closes only its private NVDA before returning.
+          python -I -B -X utf8 scripts/windows_nvda_reader_smoke.py --nvda-receipt (Join-Path $evidence 'nvda-runtime.json') --source-commit $env:RESONANCE_SOURCE_SHA --mode source --report (Join-Path $sourceEvidence 'result.json') 2>&1 | Tee-Object (Join-Path $sourceEvidence 'console.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build and execute the downloadable online installer from its actual extracted ZIP
         timeout-minutes: 30
         run: |
@@ -170,13 +194,14 @@ jobs:
           } finally {
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
           }
-      - name: Prepare isolated official NVDA and require the actual installed keyboard reading flow
+      - name: Require the actual installed NVDA keyboard reading flow
         timeout-minutes: 10
+        env:
+          NVDA_PREREQUISITES_OUTCOME: ${{ steps.nvda_prerequisites.outcome }}
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($env:NVDA_PREREQUISITES_OUTCOME -cne 'success') { throw 'The mandatory owned NVDA/audio preparation did not succeed.' }
           $evidence = Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence'
-          & ./scripts/prepare_nvda_acceptance.ps1 -WorkDirectory (Join-Path $env:RUNNER_TEMP 'resonance-final-nvda') -EvidenceDirectory $evidence
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Join-Path $env:RESONANCE_INSTALLED '.venv/Scripts/python.exe'
           & $python -I -B -X utf8 scripts/windows_nvda_reader_smoke.py --nvda-receipt (Join-Path $evidence 'nvda-runtime.json') --source-commit $env:RESONANCE_SOURCE_SHA --mode installed --report (Join-Path $evidence 'nvda/result.json') 2>&1 | Tee-Object (Join-Path $evidence 'nvda-console.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -202,7 +227,7 @@ jobs:
             ${{ runner.temp }}/resonance-current-product/evidence/qualification.json
           if-no-files-found: error
           retention-days: 90
-      - name: Publish the qualified installer as a durable GitHub Release when authorized
+      - name: Publish the qualified installer through verified durable GitHub downloads
         id: public_release
         continue-on-error: true
         env:
@@ -226,5 +251,10 @@ jobs:
             ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.ndjson
             ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.log
             ${{ runner.temp }}/resonance-current-product/evidence/nvda/synthetic-reader-output.wav
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda-source/result.json
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda-source/console.txt
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda-source/nvda-events.ndjson
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda-source/nvda.log
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda-source/synthetic-reader-output.wav
           if-no-files-found: warn
           retention-days: 7

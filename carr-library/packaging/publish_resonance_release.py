@@ -1,8 +1,11 @@
 """Publish only the exact qualified first-party Resonance online installer.
 
 No runtime bundle, supplemental native DLL, OCR binary, model or private log is
-uploaded. Existing tags/releases/assets are never replaced. Newly created
-releases remain drafts until every uploaded asset has the expected server hash.
+uploaded. The source-defined default stores the four assets on a fresh repository
+content branch. Explicit --delivery-mode github-release selects the separate
+strict Release publisher. No mode is attempted as a fallback after another mode
+fails. Existing refs/files/releases/assets are never replaced. New Releases
+remain drafts until every uploaded asset has the expected server hash.
 Authentication is read from the named environment variable and never printed.
 
 GitHub REST references (API 2026-03-10):
@@ -33,6 +36,8 @@ import resonance_product as product
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 API = "https://api.github.com"
 API_VERSION = "2026-03-10"
+# Trusted source policy, selected before API access; never infer a permission fallback.
+DEFAULT_DELIVERY_MODE = "repository-content"
 MAX_JSON = 8 * 1024 * 1024
 MAX_ASSET = 128 * 1024 * 1024
 SOCKET_SECONDS = 30
@@ -126,9 +131,8 @@ class GitHubError(RuntimeError):
         self.method, self.path, self.status = method, path, status
         explanation = ""
         if method != "GET" and status in (401, 403, 404):
-            explanation = (" Publication permission was denied or unavailable. GitHub may require"
-                           " Contents:write plus Workflows:write for this exact target commit;"
-                           " GITHUB_TOKEN cannot grant Workflows:write. No bypass was attempted.")
+            explanation = (" Publication permission was denied or unavailable."
+                           " No bypass was attempted.")
         super().__init__("GitHub API " + method + " " + path + " returned HTTP " + str(status) + "." + explanation)
 
 
@@ -140,7 +144,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class GitHub:
     def __init__(self, token):
         require(type(token) is str and bool(token) and "\r" not in token and "\n" not in token,
-                "The release token environment variable is empty or invalid.")
+                "The publication token environment variable is empty or invalid.")
         self.token = token
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.load_default_certs()
@@ -152,9 +156,9 @@ class GitHub:
         require(parsed.scheme == "https" and parsed.hostname in ("api.github.com", "uploads.github.com")
                 and parsed.username is None and parsed.password is None
                 and parsed.port in (None, 443) and not parsed.fragment,
-                "Release authentication may only reach GitHub's exact API/upload origins.")
+                "Publication authentication may only reach GitHub's exact API/upload origins.")
         headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": API_VERSION,
-                   "User-Agent": "Resonance-qualified-release/1", "Accept-Encoding": "identity"}
+                   "User-Agent": "Resonance-qualified-delivery/1", "Accept-Encoding": "identity"}
         if not anonymous:
             headers["Authorization"] = "Bearer " + self.token
         if body is not None:
@@ -181,7 +185,7 @@ class GitHub:
 
     def json(self, method, path, payload=None, *, anonymous=False, missing_ok=False):
         require(path.startswith("/repos/" + REPOSITORY + "/") or path == "/repos/" + REPOSITORY,
-                "Release API path is outside the authorized repository.")
+                "Publication API path is outside the authorized repository.")
         body = product.encoded(payload) if payload is not None else None
         return self._json_request(method, API + path, body=body, content_type="application/json",
                                   anonymous=anonymous, missing_ok=missing_ok)
@@ -200,8 +204,8 @@ class GitHub:
                          (parsed.hostname or "").endswith(".githubusercontent.com"))
                     and parsed.username is None and parsed.password is None
                     and parsed.port in (None, 443) and not parsed.fragment,
-                    "Public release download left GitHub's HTTPS asset origins.")
-            request = urllib.request.Request(url, headers={"User-Agent": "Resonance-qualified-release/1",
+                    "Public download left GitHub's HTTPS asset origins.")
+            request = urllib.request.Request(url, headers={"User-Agent": "Resonance-qualified-delivery/1",
                                                           "Accept-Encoding": "identity"})
             try:
                 with self.transport.open(request, timeout=SOCKET_SECONDS) as response:
@@ -214,7 +218,7 @@ class GitHub:
                         if not block:
                             break
                         total += len(block)
-                        require(total <= asset["size"], "Public release asset exceeds its exact size.")
+                        require(total <= asset["size"], "Public download exceeds its exact size.")
                         digest.update(block)
                     require(total == asset["size"] and digest.hexdigest() == asset["sha256"],
                             "The unauthenticated public download differs from the verified asset.")
@@ -223,7 +227,7 @@ class GitHub:
                 if error.code not in (301, 302, 303, 307, 308) or not error.headers.get("Location"):
                     raise GitHubError("GET", parsed.path, error.code) from None
                 url = urllib.parse.urljoin(url, error.headers["Location"])
-        raise ValueError("Public release download exceeded its redirect limit.")
+        raise ValueError("Public download exceeded its redirect limit.")
 
 
 def asset_identity(value, name, asset):
@@ -340,9 +344,13 @@ def main(argv=None):
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--token-env", default="GITHUB_TOKEN")
+    parser.add_argument("--delivery-mode", choices=("repository-content", "github-release"),
+                        default=DEFAULT_DELIVERY_MODE,
+                        help="Independent publication mode selected before API access; default: %(default)s")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
-    progress = {"schema": 1, "status": "NOT_PUBLISHED", "source_commit": args.source_commit}
+    progress = {"schema": 1, "status": "NOT_PUBLISHED", "source_commit": args.source_commit,
+                "publication_mode": args.delivery_mode}
     try:
         if args.report is not None:
             require(not os.path.lexists(args.report), "Use a new publication report path.")
@@ -350,7 +358,11 @@ def main(argv=None):
             native._directory(args.report.absolute().parent)
         assets = prepare(args.online_delivery.absolute(), args.evidence.absolute(), args.source_commit)
         client = GitHub(os.environ.get(args.token_env))
-        _publish(client, args.source_commit, assets, progress)
+        if args.delivery_mode == "github-release":
+            _publish(client, args.source_commit, assets, progress)
+        else:
+            import publish_resonance_download
+            publish_resonance_download.publish(client, args.source_commit, assets, progress)
         result = 0
     except Exception as error:
         progress.update(error=str(error), result="PUBLICATION_NOT_CONFIRMED")

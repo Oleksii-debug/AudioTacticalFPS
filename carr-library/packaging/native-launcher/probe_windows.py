@@ -99,6 +99,8 @@ def run_probe(launcher, child):
         execute(fresh)
         assert (fresh / "probe-install.txt").is_file() and (fresh / "probe-app.txt").is_file()
         assert (fresh / ".venv/.installation-complete").is_file()
+        assert arguments(fresh) == [str(fresh / ".venv/Scripts/python.exe"), "-I", "-B", "-X", "utf8",
+                                    "-m", "carr_library", "--ui-language", "uk"]
         results.append("fresh-package-reuses-fixed-offline-installer")
 
 

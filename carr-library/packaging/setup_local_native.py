@@ -8,7 +8,6 @@ Neither the source archive nor an existing application/library is rewritten.
 from __future__ import annotations
 
 import argparse
-import base64
 import codecs
 from contextlib import contextmanager
 import hashlib
@@ -41,6 +40,14 @@ DECODER = {
     'url': 'https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl',
     'size': 506183,
     'sha256': 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2',
+}
+# The C backend uses CPython 3.11's versioned ABI. CFFI's generated wrapper
+# uses CPython's stable-ABI shim, shipped beside python311.dll in the pinned
+# embedded runtime. The archive member selects this contract; no wildcard
+# Python DLL or another interpreter version is admitted.
+DECODER_PYTHON_DLLS = {
+    'zstandard/backend_c.cp311-win_amd64.pyd': 'python311.dll',
+    'zstandard/_cffi.cp311-win_amd64.pyd': 'python3.dll',
 }
 DOWNLOAD_HOSTS = frozenset(('conda.anaconda.org', 'files.pythonhosted.org'))
 DOWNLOAD_SECONDS = 120
@@ -213,13 +220,15 @@ def _download(record, cache, verifier, *, cancelled=lambda: False):
     raise RuntimeError('The bounded download did not complete.')
 
 
-def _decoder_imports(data):
+def _decoder_imports(data, *, python_dll='python311.dll'):
     """Bounded PE32+ import inspection, adapted from the native launcher probe.
 
     This intentionally omits that probe's GUI/embedded-manifest requirements.
     Both eager and delay imports must resolve to bundled CPython/VCRUNTIME or
     Windows OS APIs; the setup decoder cannot depend on the missing MSVCP DLLs.
     """
+    if python_dll not in ('python311.dll', 'python3.dll'):
+        raise ValueError('The setup decoder has an unknown Python ABI contract.')
     if len(data) < 64 or len(data) > 8 * 1024 * 1024 or data[:2] != b'MZ':
         raise ValueError('The setup decoder is not a bounded Windows PE file.')
 
@@ -303,9 +312,10 @@ def _decoder_imports(data):
     eager = imports(1, 20)
     delayed = imports(13, 32, True)
     all_names = set(eager + delayed)
-    if 'python311.dll' not in all_names:
-        raise ValueError('The setup decoder must import the selected Python 3.11 runtime.')
-    approved = {'python311.dll', 'vcruntime140.dll', 'vcruntime140_1.dll',
+    if python_dll not in all_names:
+        raise ValueError('The setup decoder must import ' + python_dll
+                         + '; found: ' + (', '.join(sorted(all_names)) or '(none)'))
+    approved = {python_dll, 'vcruntime140.dll', 'vcruntime140_1.dll',
                 'kernel32.dll', 'kernelbase.dll', 'ntdll.dll', 'ucrtbase.dll',
                 'advapi32.dll', 'bcrypt.dll', 'bcryptprimitives.dll',
                 'ws2_32.dll', 'user32.dll', 'shell32.dll', 'ole32.dll', 'oleaut32.dll'}
@@ -316,6 +326,7 @@ def _decoder_imports(data):
                 not re.fullmatch(r'(?:api-ms-win-(?:core|crt)-|ext-ms-win-)[a-z0-9-]+\.dll', item)):
             raise ValueError('The setup decoder has an unapproved external dependency: ' + item)
     return dict(sha256=hashlib.sha256(data).hexdigest(), machine='x86_64',
+                python_runtime=python_dll,
                 imports=sorted(set(eager)), delay_imports=sorted(set(delayed)),
                 msvcp_dependency=False)
 
@@ -343,11 +354,16 @@ def _extract_decoder(path, destination, verifier):
             target.parent.mkdir(parents=True, exist_ok=True)
             payload = archive.read(item)
             if item.filename.lower().endswith(('.pyd', '.dll')):
-                native_reports[item.filename] = _decoder_imports(payload)
+                if item.filename not in DECODER_PYTHON_DLLS:
+                    raise ValueError('The setup decoder has an unexpected native member: ' + item.filename)
+                try:
+                    native_reports[item.filename] = _decoder_imports(
+                        payload, python_dll=DECODER_PYTHON_DLLS[item.filename])
+                except ValueError as error:
+                    raise ValueError('Setup decoder ' + item.filename + ': ' + str(error)) from error
             with target.open('xb') as output:
                 output.write(payload)
-    expected = {'zstandard/backend_c.cp311-win_amd64.pyd',
-                'zstandard/_cffi.cp311-win_amd64.pyd'}
+    expected = set(DECODER_PYTHON_DLLS)
     if not (destination / 'zstandard/__init__.py').is_file() or set(native_reports) != expected:
         raise ValueError('The setup decoder package is incomplete or has another native inventory.')
     return native_reports
@@ -537,9 +553,9 @@ def _shortcut_bytes(path, verifier):
 def _shortcut(target, value, work, verifier):
     """Build a new Shell Link privately, then publish it without replacement."""
     try:
-        appdata, windows = os.environ.get('APPDATA'), os.environ.get('SystemRoot')
-        if not appdata or not windows:
-            raise RuntimeError('Windows did not provide the Start menu or system directory.')
+        appdata = os.environ.get('APPDATA')
+        if not appdata:
+            raise RuntimeError('Windows did not provide the Start menu directory.')
         folder = _mkdir(Path(appdata) / 'Microsoft/Windows/Start Menu/Programs')
         label = 'Резонанс — Resonance (' + value['source_commit'][:12] + ')'
         path = folder / (label + '.lnk')
@@ -547,22 +563,15 @@ def _shortcut(target, value, work, verifier):
             path = folder / (label + '-' + uuid.uuid4().hex[:8] + '.lnk')
         executable = target / ('ResearchLibrary.exe' if (target / 'ResearchLibrary.exe').is_file()
                                else 'ResearchLibrary.cmd')
-        quote = lambda item: "'" + str(item).replace("'", "''") + "'"
-        # CreateShortcut may load an existing .lnk. Do not feed it a zero-byte
-        # placeholder and do not let COM save over a user's existing shortcut.
         with tempfile.TemporaryDirectory(prefix='.resonance-shortcut-', dir=folder) as temporary:
             stage = Path(temporary) / 'Resonance.lnk'
-            script = ("$ErrorActionPreference='Stop'; $w=New-Object -ComObject WScript.Shell; "
-                      "$s=$w.CreateShortcut(" + quote(stage) + "); $s.TargetPath=" + quote(executable)
-                      + '; $s.WorkingDirectory=' + quote(target)
-                      + "; $s.Arguments=''; $s.WindowStyle=1; $s.Description='Resonance'; $s.Save(); "
-                      "$c=$w.CreateShortcut(" + quote(stage) + "); "
-                      "if($c.TargetPath -ine " + quote(executable)
-                      + " -or $c.WorkingDirectory -ine " + quote(target)
-                      + " -or $c.Arguments -ne ''){throw 'Shortcut read-back does not match this installation.'}")
-            encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
-            _run_owned([Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe',
-                        '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+            # The verified installed first-party wheel supplies the Unicode COM
+            # implementation. Its private save and fresh-object read-back stay
+            # inside the existing bounded, cancellable Windows Job process.
+            _run_owned([target / '.venv/Scripts/python.exe', '-I', '-B', '-X', 'utf8',
+                        '-m', 'carr_library.windows_shortcuts', 'create',
+                        '--link', stage, '--target', executable,
+                        '--working-directory', target],
                        cwd=Path(temporary), log=work / 'shortcut.log', timeout=30)
             raw = _shortcut_bytes(stage, verifier)
             if os.name == 'nt':
@@ -647,9 +656,16 @@ def _install(root, raw, value, verifier, args):
         verifier.verify(output)
         verifier._file_info(output, output / '.venv/.installation-complete')
         verifier.verify(root, manifest_bytes=raw)
-        _write_state(raw, value, output, verifier)
         shortcut = _shortcut(output, value, work, verifier)
-        shortcut_raw = _shortcut_bytes(shortcut, verifier) if shortcut else None
+        if shortcut is None:
+            raise RuntimeError('Не створено ярлик меню Пуск. Повторіть Install.cmd; за замовчуванням буде створено нову папку. '
+                               'Збережена папка / Start menu shortcut failed; retry Install.cmd to use a new program folder. '
+                               'Retained files: ' + str(output))
+        shortcut_raw = _shortcut_bytes(shortcut, verifier)
+        # A completion marker covers the program files, while this receipt also
+        # promises the user's usable Start-menu entry. A failed shortcut must
+        # not turn the next ordinary installation attempt into a no-op reuse.
+        _write_state(raw, value, output, verifier)
         if args.report:
             _write_json(args.report, dict(
                 schema=1, status='PASS', source_commit=value['source_commit'],
@@ -657,21 +673,15 @@ def _install(root, raw, value, verifier, args):
                 derived_manifest_sha256=attachment['manifest_sha256'], installed_root=str(output),
                 native_archive=native, setup_decoder=DECODER, setup_decoder_pe=decoder_pe,
                 original_bundle_unchanged=True, native_preparation='PASS', offline_install='PASS',
-                installed_payload_integrity='PASS', shortcut=str(shortcut) if shortcut else None,
-                shortcut_status='PASS' if shortcut else 'NOT_CREATED', shortcut_created=shortcut is not None,
-                shortcut_sha256=hashlib.sha256(shortcut_raw).hexdigest() if shortcut_raw else None,
-                shortcut_bytes=len(shortcut_raw) if shortcut_raw else 0,
+                installed_payload_integrity='PASS', shortcut=str(shortcut),
+                shortcut_status='PASS', shortcut_created=True,
+                shortcut_sha256=hashlib.sha256(shortcut_raw).hexdigest(),
+                shortcut_bytes=len(shortcut_raw),
                 setup_logs=str(work), nvda='NOT_RUN', authenticode='NOT_CLAIMED',
                 scope='Owner-local native runtime completion and existing offline installer'))
-    if shortcut:
-        print('Встановлення завершено / Installation complete.')
-    else:
-        print('Програму встановлено, але ярлик меню Пуск не створено. / Program installed; Start menu shortcut was not created.')
+    print('Встановлення завершено / Installation complete.')
     print('Запуск / Open: ' + str(output / 'ResearchLibrary.cmd'))
-    if shortcut:
-        print('Меню Пуск / Start menu: ' + str(shortcut))
-    else:
-        print('Запускайте ResearchLibrary.cmd у початковій папці комплекту. / Use the original ResearchLibrary.cmd.')
+    print('Меню Пуск / Start menu: ' + str(shortcut))
     return output
 
 

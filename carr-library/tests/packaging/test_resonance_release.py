@@ -227,9 +227,314 @@ def test_failed_publication_never_writes_a_success_result_file(tmp_path, monkeyp
     monkeypatch.setenv("RESONANCE_TEST_RELEASE_TOKEN", "public-synthetic-test-token")
     result = publisher.main(["--online-delivery", str(tmp_path), "--evidence", str(tmp_path),
                              "--source-commit", COMMIT, "--token-env", "RESONANCE_TEST_RELEASE_TOKEN",
-                             "--report", str(report)])
+                             "--delivery-mode", "github-release", "--report", str(report)])
     assert result == 1
     assert not report.exists()
     output = capsys.readouterr().out
     assert "403" in output and "No bypass was attempted" in output
     assert "public-synthetic-test-token" not in output
+
+
+# Ordinary repository-content delivery is a separately selected operation.
+import base64
+import io
+import publish_resonance_download as content_publisher
+
+PUBLICATION_ID = "1" * 32
+BASE_COMMIT = "b" * 40
+ARTIFACT_COMMIT = "c" * 40
+
+
+def test_git_hashes_match_independent_known_objects():
+    assert content_publisher.object_hash("blob", b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
+    assert content_publisher.tree_hash({}) == "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+    # Exact GitHub tree d4e1b377 at source a7005bb, recorded independently.
+    values = {
+        "README.md": "070b7167e70a7d2d5b54ad97e84dc3441d3f394c",
+        "build_launcher.py": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+        "build_msvc.ps1": "5e4cb7103b78797fd46c1b0092b3b1c2d71b351d",
+        "launcher.c": "acf2d6722ec1a1d5e4e0c86fb688d8bf76787afd",
+        "launcher.manifest": "cfaea634d9705ae75f23b9423350e051cce7b732",
+        "launcher.rc": "7cf42ebb63320940ad33bda24747a292bd67ed63",
+        "launcher_core.h": "eb0c1c8f88fd34d177a8001a45c125e7d565f667",
+        "probe_installed_windows.py": "5f34976bad8376469decfc5cfc5a00c5f13eec9e",
+        "probe_pe.py": "ca389c5a6289b7ad0e6e76c0f3330d6099402a8e",
+        "probe_windows.py": "c488d59ea53d69781609b9f663960df38ec71bb7",
+        "test_launcher_core.c": "c54b9c96092a94340cc1af92a84cbb39f6d13da5",
+        "toolchain.lock.json": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+        "windows_child_probe.c": "0f8de73429fc29eee369023b41bd5aa5dd42a1f5",
+        "windows_ci_steps.yml": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+    }
+    assert content_publisher.tree_hash({
+        name: dict(mode="100644", type="blob", sha=value) for name, value in values.items()
+    }) == "d4e1b377786d30e5a37766c335f2d36bd46f3502"
+
+
+@pytest.fixture
+def content_assets():
+    return {"Resonance-Windows-Online-Setup-" + COMMIT[:12] + ".zip": asset(b"synthetic first-party ZIP"),
+            "SHA256SUMS.txt": asset(b"synthetic hashes"),
+            "qualification.json": asset(b'{"synthetic":true}'), "START_HERE_UK.txt": asset(b"guide")}
+
+
+class FakeContentGitHub:
+    """An object database with fault injection, never a network client."""
+    def __init__(self, *, branch=False, path=False, bad_blob=False, bad_tree=False,
+                 bad_parent=False, moved=False, denied=None, truncated=False, public_failure=False):
+        self.events, self.trees, self.blobs = [], {}, {}
+        self.branch_exists, self.bad_blob, self.bad_tree = branch, bad_blob, bad_tree
+        self.bad_parent, self.moved, self.denied = bad_parent, moved, denied
+        self.truncated, self.public_failure = truncated, public_failure
+        self.branch = "resonance/downloads-" + COMMIT[:12] + "-" + PUBLICATION_ID
+        self.folder = "downloads/resonance-windows/" + COMMIT + "/" + PUBLICATION_ID
+        self.reference = None
+        empty = self.save_tree({})
+        base = self.insert(empty, [".github", "workflows", "ci.yml"], self.blob(b"existing workflow"))
+        base = self.insert(base, ["README.md"], self.blob(b"existing readme"))
+        base = self.insert(base, ["downloads", "previous", "guide.txt"], self.blob(b"previous artifact"))
+        if path:
+            base = self.insert(base, self.folder.split("/") + ["retained.txt"], self.blob(b"retained"))
+        self.base_tree = base
+        self.base_entries = copy.deepcopy(self.trees[base])
+        self.commits = {
+            BASE_COMMIT: dict(sha=BASE_COMMIT, tree={"sha": base}, parents=[{"sha": "d" * 40}]),
+            COMMIT: dict(sha=COMMIT),
+        }
+
+    def blob(self, data):
+        digest = content_publisher.object_hash("blob", data)
+        self.blobs[digest] = data
+        return dict(mode="100644", type="blob", sha=digest)
+
+    def save_tree(self, entries):
+        digest = content_publisher.tree_hash(entries)
+        self.trees[digest] = copy.deepcopy(entries)
+        return digest
+
+    def insert(self, root, parts, entry):
+        entries = copy.deepcopy(self.trees[root])
+        if len(parts) == 1:
+            entries[parts[0]] = copy.deepcopy(entry)
+        else:
+            old = entries.get(parts[0])
+            subtree = old["sha"] if old else self.save_tree({})
+            subtree = self.insert(subtree, parts[1:], entry)
+            entries[parts[0]] = dict(mode="040000", type="tree", sha=subtree)
+        return self.save_tree(entries)
+
+    def json(self, method, path, payload=None, *, anonymous=False, missing_ok=False):
+        self.events.append((method, path, copy.deepcopy(payload), anonymous))
+        prefix = content_publisher.PREFIX
+        if method == "POST" and ((self.denied == "blob" and path.endswith("/git/blobs"))
+                                 or (self.denied == "ref" and path.endswith("/git/refs"))):
+            raise publisher.GitHubError(method, path, 403)
+        if path == prefix:
+            return dict(full_name=publisher.REPOSITORY, private=False, archived=False, default_branch="main")
+        if path == prefix + "/git/ref/heads/main":
+            return dict(ref="refs/heads/main", object={"type": "commit", "sha": BASE_COMMIT})
+        if path == prefix + "/git/ref/heads/" + self.branch:
+            if self.reference:
+                value = copy.deepcopy(self.reference)
+                if self.moved:
+                    value["object"]["sha"] = "e" * 40
+                return value
+            return {"ref": "existing"} if self.branch_exists else None
+        if method == "GET" and "/git/commits/" in path:
+            return copy.deepcopy(self.commits[path.rsplit("/", 1)[-1]])
+        if method == "GET" and "/git/trees/" in path:
+            digest = path.rsplit("/", 1)[-1]
+            return dict(sha=digest, truncated=self.truncated,
+                        tree=[dict(path=name, **entry) for name, entry in self.trees[digest].items()])
+        if method == "POST" and path.endswith("/git/blobs"):
+            assert payload["encoding"] == "base64"
+            stored = self.blob(base64.b64decode(payload["content"], validate=True))
+            return {"sha": "0" * 40 if self.bad_blob else stored["sha"]}
+        if method == "POST" and path.endswith("/git/trees"):
+            digest = payload["base_tree"]
+            for entry in payload["tree"]:
+                entry = dict(entry)
+                parts = entry.pop("path").split("/")
+                digest = self.insert(digest, parts, entry)
+            if self.bad_tree:
+                digest = self.insert(digest, [".github", "workflows", "ci.yml"],
+                                     self.blob(b"unauthorized workflow change"))
+            return {"sha": digest}
+        if method == "POST" and path.endswith("/git/commits"):
+            parents = ["e" * 40] if self.bad_parent else payload["parents"]
+            value = dict(sha=ARTIFACT_COMMIT, tree={"sha": payload["tree"]},
+                         parents=[{"sha": sha} for sha in parents])
+            self.commits[ARTIFACT_COMMIT] = value
+            return copy.deepcopy(value)
+        if method == "POST" and path.endswith("/git/refs"):
+            assert payload["ref"] == "refs/heads/" + self.branch
+            assert payload["sha"] == ARTIFACT_COMMIT
+            self.reference = dict(ref=payload["ref"], object={"type": "commit", "sha": payload["sha"]})
+            return copy.deepcopy(self.reference)
+        pytest.fail("Unexpected repository publication operation: " + method + " " + path)
+
+    def public_download(self, url, value):
+        self.events.append(("PUBLIC_DOWNLOAD", url, None, True))
+        assert self.reference is not None
+        assert "/" + ARTIFACT_COMMIT + "/" + self.folder + "/" in url
+        if self.public_failure:
+            raise publisher.GitHubError("GET", url, 404)
+        assert any(data == value["data"] for data in self.blobs.values())
+
+
+def test_content_publication_preserves_main_and_workflows_and_distinguishes_source(content_assets):
+    client = FakeContentGitHub()
+    result = content_publisher.publish(client, COMMIT, content_assets, {}, publication_id=PUBLICATION_ID)
+    assert result["status"] == "PUBLISHED" and result["publication_mode"] == "repository-content"
+    assert result["source_commit"] == COMMIT
+    assert result["artifact_commit"] == ARTIFACT_COMMIT
+    assert result["artifact_base_commit"] == BASE_COMMIT
+    assert result["existing_main_tree_preserved"] == "PASS"
+    assert "release_url" not in result
+    tree = client.trees[result["artifact_tree"]]
+    for name in (".github", "README.md"):
+        assert tree[name] == client.base_entries[name]
+    old_downloads = client.trees[client.base_entries["downloads"]["sha"]]
+    new_downloads = client.trees[tree["downloads"]["sha"]]
+    assert new_downloads["previous"] == old_downloads["previous"]
+    assert client.commits[ARTIFACT_COMMIT]["parents"] == [{"sha": BASE_COMMIT}]
+    assert len([e for e in client.events if e[0] == "PUBLIC_DOWNLOAD"]) == 4
+    assert all(value["url"].startswith("https://raw.githubusercontent.com/"
+               + publisher.REPOSITORY + "/" + ARTIFACT_COMMIT + "/") for value in result["assets"].values())
+    assert all(value["git_blob"] == content_publisher.object_hash("blob", content_assets[name]["data"])
+               for name, value in result["assets"].items())
+    assert not any(e[0] in ("PATCH", "DELETE", "UPLOAD") or "/releases" in e[1] or "/tags/" in e[1]
+                   for e in client.events)
+    ref_writes = [e for e in client.events if e[0] == "POST" and e[1].endswith("/git/refs")]
+    assert len(ref_writes) == 1 and ref_writes[0][2]["ref"] == "refs/heads/" + client.branch
+
+
+@pytest.mark.parametrize("options", [{"branch": True}, {"path": True}, {"truncated": True}])
+def test_content_existing_branch_path_or_incomplete_tree_stops_before_writes(content_assets, options):
+    client = FakeContentGitHub(**options)
+    with pytest.raises(ValueError):
+        content_publisher.publish(client, COMMIT, content_assets, {}, publication_id=PUBLICATION_ID)
+    assert all(event[0] == "GET" for event in client.events)
+
+
+@pytest.mark.parametrize("options", [{"bad_blob": True}, {"bad_tree": True}, {"bad_parent": True}])
+def test_content_wrong_blob_workflow_or_parent_never_creates_branch(content_assets, options):
+    client = FakeContentGitHub(**options)
+    with pytest.raises(ValueError):
+        content_publisher.publish(client, COMMIT, content_assets, {}, publication_id=PUBLICATION_ID)
+    assert client.reference is None
+    assert not any(e[0] in ("PATCH", "DELETE", "PUBLIC_DOWNLOAD") for e in client.events)
+
+
+@pytest.mark.parametrize("denied", ["blob", "ref"])
+def test_content_permission_denial_never_retries_or_changes_modes(content_assets, denied):
+    client = FakeContentGitHub(denied=denied)
+    with pytest.raises(publisher.GitHubError) as caught:
+        content_publisher.publish(client, COMMIT, content_assets, {}, publication_id=PUBLICATION_ID)
+    assert caught.value.status == 403
+    failed_path = "/git/blobs" if denied == "blob" else "/git/refs"
+    assert len([e for e in client.events if e[0] == "POST" and e[1].endswith(failed_path)]) == 1
+    assert not any(e[0] in ("PATCH", "DELETE") or "/releases" in e[1] for e in client.events)
+
+
+def test_content_ref_replacement_prevents_public_success(content_assets):
+    client, progress = FakeContentGitHub(moved=True), {}
+    with pytest.raises(ValueError):
+        content_publisher.publish(client, COMMIT, content_assets, progress, publication_id=PUBLICATION_ID)
+    assert progress["status"] == "PUBLISHED_AWAITING_PUBLIC_VERIFICATION"
+    assert not any(e[0] == "PUBLIC_DOWNLOAD" for e in client.events)
+
+
+@pytest.mark.parametrize("change", ["extra", "name", "bytes", "limit"])
+def test_content_asset_admission_rejects_unqualified_shape_before_api(content_assets, change):
+    if change == "extra":
+        content_assets["third-party.dll"] = asset(b"not allowed")
+    elif change == "name":
+        content_assets["wrong.zip"] = content_assets.pop(next(n for n in content_assets if n.endswith(".zip")))
+    elif change == "bytes":
+        content_assets["qualification.json"]["data"] += b"changed"
+    else:
+        content_assets["qualification.json"]["size"] = content_publisher.MAX_GIT_BLOB + 1
+    client = FakeContentGitHub()
+    with pytest.raises(ValueError):
+        content_publisher.publish(client, COMMIT, content_assets, {}, publication_id=PUBLICATION_ID)
+    assert client.events == []
+
+
+@pytest.mark.parametrize("bad_bytes", [False, True])
+def test_raw_download_is_anonymous_and_checks_actual_bytes(bad_bytes):
+    client, requests = publisher.GitHub("public-synthetic-test-token"), []
+    expected = asset(b"exact qualified bytes")
+    class Response:
+        def __init__(self, raw):
+            self.stream = io.BytesIO(raw)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def read1(self, size):
+            return self.stream.read(size)
+    def open_request(request, timeout):
+        requests.append(request)
+        return Response(b"wrong public bytes" if bad_bytes else expected["data"])
+    client.transport = SimpleNamespace(open=open_request)
+    url = "https://raw.githubusercontent.com/" + publisher.REPOSITORY + "/" + ARTIFACT_COMMIT + "/installer.zip"
+    if bad_bytes:
+        with pytest.raises(ValueError):
+            client.public_download(url, expected)
+    else:
+        client.public_download(url, expected)
+    assert len(requests) == 1
+    assert all(key.casefold() != "authorization" for key, value in requests[0].header_items())
+
+
+@pytest.mark.parametrize("public_failure", [False, True])
+def test_source_defined_content_mode_never_calls_release_and_writes_only_verified_result(
+        tmp_path, monkeypatch, content_assets, public_failure, capsys):
+    client = FakeContentGitHub(public_failure=public_failure)
+    monkeypatch.setattr(publisher, "prepare", lambda *args: content_assets)
+    monkeypatch.setattr(publisher, "GitHub", lambda token: client)
+    monkeypatch.setattr(publisher, "_publish", lambda *args: pytest.fail("Release mode was not selected."))
+    monkeypatch.setattr(content_publisher.uuid, "uuid4", lambda: SimpleNamespace(hex=PUBLICATION_ID))
+    monkeypatch.setenv("RESONANCE_TEST_RELEASE_TOKEN", "public-synthetic-test-token")
+    report = tmp_path / "publication-result.json"
+    result = publisher.main(["--online-delivery", str(tmp_path), "--evidence", str(tmp_path),
+                             "--source-commit", COMMIT, "--token-env", "RESONANCE_TEST_RELEASE_TOKEN",
+                             "--report", str(report)])
+    assert result == int(public_failure)
+    assert report.exists() is not public_failure
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["publication_mode"] == "repository-content"
+    assert printed["source_commit"] == COMMIT and printed["artifact_commit"] == ARTIFACT_COMMIT
+    assert printed["status"] == ("PUBLISHED_AWAITING_PUBLIC_VERIFICATION" if public_failure else "PUBLISHED")
+    assert "public-synthetic-test-token" not in json.dumps(printed)
+    assert len([e for e in client.events if e[0] == "POST" and e[1].endswith("/git/refs")]) == 1
+
+
+def test_tree_hash_matches_real_git_mktree_for_unsorted_names_and_modes(tmp_path):
+    import shutil
+    import subprocess
+    git = shutil.which("git")
+    assert git is not None, "Git is required to verify the publication object encoding."
+    repository = tmp_path / "object-oracle.git"
+    subprocess.run([git, "init", "--bare", "--quiet", "--object-format=sha1", str(repository)],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    # Directory names sort as if followed by '/', which differs from ordinary
+    # lexical ordering for pairs such as a.b, a/, a0. -z preserves raw names.
+    entries = {
+        "a0": dict(mode="100644", type="blob", sha="1" * 40),
+        "é.txt": dict(mode="100755", type="blob", sha="2" * 40),
+        "a": dict(mode="040000", type="tree", sha="3" * 40),
+        "z-link": dict(mode="120000", type="blob", sha="4" * 40),
+        "b": dict(mode="040000", type="tree", sha="5" * 40),
+        "a.b": dict(mode="100644", type="blob", sha="6" * 40),
+        "line\nbreak": dict(mode="100644", type="blob", sha="7" * 40),
+        "b.c": dict(mode="100644", type="blob", sha="8" * 40),
+        "gitlink": dict(mode="160000", type="commit", sha="9" * 40),
+        ".github": dict(mode="040000", type="tree", sha="a" * 40),
+    }
+    encoded = b"".join((value["mode"] + " " + value["type"] + " " + value["sha"]
+                        + "\t" + name).encode("utf-8") + b"\0"
+                       for name, value in entries.items())
+    process = subprocess.run([git, "--git-dir", str(repository), "mktree", "--missing", "-z"],
+                              input=encoded, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert process.stdout.decode("ascii").strip() == content_publisher.tree_hash(entries)

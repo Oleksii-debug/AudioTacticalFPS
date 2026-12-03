@@ -175,7 +175,11 @@ def test_literal_cmd_keeps_encoded_url_and_uses_no_policy_bypass():
     text = raw.decode("utf-8")
     assert "python%%2Bfixed.tar.gz" in text
     assert "@@" not in text
-    assert "-UseBasicParsing" in text and "Get-FileHash" in text
+    assert "-UseBasicParsing" in text and "Get-FileHash" not in text
+    assert "[Security.Cryptography.SHA256]::Create()" in text
+    assert "[IO.FileShare]::Read" in text
+    assert text.count("(Hash ") == 5
+    assert text.count("$env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules')") == 2
     assert "-NoProfile -NonInteractive -Command" in text
     for forbidden in ("-ExecutionPolicy", "Set-ExecutionPolicy", "-EncodedCommand",
                       "Invoke-Expression", "ScriptBlock]::Create", " -File "):
@@ -314,3 +318,17 @@ def test_module_load_requires_the_exact_record_before_execution(tmp_path):
     path.write_bytes(b"raise AssertionError('unverified source must not run')\n")
     with pytest.raises(ValueError):
         online.module("changed_fixture", path, expected)
+
+
+def test_bootstrap_build_probe_consumes_both_literal_process_preambles():
+    probe = load("probe_online_bootstrap")
+    template = (ROOT / "packaging/OnlineInstall.cmd").read_text(encoding="utf-8")
+    main, child = probe.fragments(template)
+    assert "[Security.Cryptography.SHA256]::Create()" in main
+    assert "$stream.Dispose()" in main and "$hash.Dispose()" in main
+    assert "PSModulePath" in main and "PSModulePath" in child
+    assert "Invoke-WebRequest" not in child
+    assert "Get-FileHash" not in template
+    # A legacy template cannot accidentally report the new build probe as PASS.
+    with pytest.raises(ValueError):
+        probe.fragments(template.replace("function Hash(", "function LegacyHash("))

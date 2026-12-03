@@ -120,6 +120,96 @@ def test_decoder_rejects_malformed_or_unbounded_import_directories(case):
         setup._decoder_imports(bytes(data))
 
 
+
+# Import-name tables independently inspected from the exact 506183-byte wheel,
+# SHA256 daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2.
+# The PE fixtures below reproduce these observed names only; no native bytes
+# are embedded or executed by this source suite.
+@pytest.mark.parametrize('member,python_dll,imports', [
+    (
+        'zstandard/_cffi.cp311-win_amd64.pyd', 'python3.dll',
+        ('python3.dll', 'KERNEL32.dll', 'VCRUNTIME140.dll',
+         'api-ms-win-crt-heap-l1-1-0.dll', 'api-ms-win-crt-time-l1-1-0.dll',
+         'api-ms-win-crt-stdio-l1-1-0.dll', 'api-ms-win-crt-runtime-l1-1-0.dll',
+         'api-ms-win-crt-utility-l1-1-0.dll'),
+    ),
+    (
+        'zstandard/backend_c.cp311-win_amd64.pyd', 'python311.dll',
+        ('python311.dll', 'KERNEL32.dll', 'VCRUNTIME140.dll',
+         'api-ms-win-crt-heap-l1-1-0.dll', 'api-ms-win-crt-time-l1-1-0.dll',
+         'api-ms-win-crt-stdio-l1-1-0.dll', 'api-ms-win-crt-runtime-l1-1-0.dll'),
+    ),
+])
+def test_observed_pinned_decoder_import_tables_keep_each_members_distinct_abi(
+        member, python_dll, imports):
+    assert setup.DECODER_PYTHON_DLLS[member] == python_dll
+    report = setup._decoder_imports(decoder_pe(imports), python_dll=python_dll)
+    assert report['python_runtime'] == python_dll
+    assert report['imports'] == sorted(name.lower() for name in imports)
+    assert report['delay_imports'] == []
+    assert report['msvcp_dependency'] is False
+
+
+def test_decoder_admits_the_cffi_stable_abi_without_changing_the_c_backend_contract():
+    raw = decoder_pe(('python3.dll', 'VCRUNTIME140.dll', 'KERNEL32.dll'),
+                     ('api-ms-win-crt-runtime-l1-1-0.dll',))
+    report = setup._decoder_imports(raw, python_dll='python3.dll')
+    assert report['python_runtime'] == 'python3.dll'
+    assert report['sha256'] == sha(raw)
+    assert report['imports'] == ['kernel32.dll', 'python3.dll', 'vcruntime140.dll']
+    assert report['delay_imports'] == ['api-ms-win-crt-runtime-l1-1-0.dll']
+    assert report['msvcp_dependency'] is False
+    with pytest.raises(ValueError, match='must import python311.dll'):
+        setup._decoder_imports(raw)
+
+
+@pytest.mark.parametrize('python_dll,imports,delayed', [
+    ('python3.dll', ('python311.dll',), ()),
+    ('python3.dll', ('python310.dll',), ()),
+    ('python311.dll', ('python3.dll',), ()),
+    ('python311.dll', (), ()),
+    ('python3.dll', ('python3.dll', 'python311.dll'), ()),
+    ('python311.dll', ('python311.dll',), ('python3.dll',)),
+    ('python3.dll', ('python3.dll',), ('MSVCP140.dll',)),
+    ('python3.dll', ('python3.dll',), ('foreign-helper.dll',)),
+])
+def test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports(python_dll, imports, delayed):
+    with pytest.raises(ValueError):
+        setup._decoder_imports(decoder_pe(imports, delayed), python_dll=python_dll)
+
+
+@pytest.mark.parametrize('python_dll', ['python.dll', 'python312.dll', '../python3.dll'])
+def test_decoder_abi_selection_cannot_admit_another_python_dll(python_dll):
+    with pytest.raises(ValueError, match='unknown Python ABI contract'):
+        setup._decoder_imports(decoder_pe(), python_dll=python_dll)
+
+
+@pytest.mark.parametrize('wrong_member', [
+    'zstandard/backend_c.cp311-win_amd64.pyd',
+    'zstandard/_cffi.cp311-win_amd64.pyd',
+])
+def test_decoder_extraction_binds_each_native_member_to_its_python_abi(
+        tmp_path, monkeypatch, wrong_member):
+    wheel = tmp_path / 'decoder.whl'
+    expected = {
+        'zstandard/backend_c.cp311-win_amd64.pyd': 'python311.dll',
+        'zstandard/_cffi.cp311-win_amd64.pyd': 'python3.dll',
+    }
+    with ZipFile(wheel, 'w') as archive:
+        archive.writestr('zstandard/__init__.py', '# Nonexecuted synthetic fixture.\n')
+        for member, library in expected.items():
+            if member == wrong_member:
+                library = 'python3.dll' if library == 'python311.dll' else 'python311.dll'
+            archive.writestr(member, decoder_pe((library, 'KERNEL32.dll')))
+    monkeypatch.setattr(setup, 'DECODER', dict(
+        name=wheel.name, size=wheel.stat().st_size, sha256=sha(wheel.read_bytes())))
+    destination = tmp_path / 'decoder'
+    destination.mkdir()
+    with pytest.raises(ValueError, match=re.escape(wrong_member) + '.*must import'):
+        setup._extract_decoder(wheel, destination, verifier)
+    assert not (destination / wrong_member).exists()
+
+
 @pytest.fixture
 def core(tmp_path, monkeypatch):
     wheels = tmp_path / 'wheels'
@@ -148,7 +238,13 @@ def core(tmp_path, monkeypatch):
     local.mkdir()
     monkeypatch.setenv('LOCALAPPDATA', str(local))
     monkeypatch.setattr(setup, '_require_windows', lambda *args: None)
-    monkeypatch.setattr(setup, '_shortcut', lambda *args: None)
+    def synthetic_shortcut(target, value, work, verifier):
+        # This explicit source-test double does not claim COM execution.
+        path = work / 'public-nonexecuted-shortcut.lnk'
+        path.write_bytes(b'\x4c\0\0\0' + bytes.fromhex('0114020000000000c000000000000046') + b'\0' * 56)
+        return path
+
+    monkeypatch.setattr(setup, '_shortcut', synthetic_shortcut)
     return SimpleNamespace(root=root, value=value, raw=raw, local=local, tmp=tmp_path)
 
 
@@ -324,7 +420,8 @@ def synthetic_native(core, monkeypatch):
     with ZipFile(decoder, 'w') as zip:
         zip.writestr('zstandard/__init__.py', '# public nonexecuted decoder fixture\n')
         zip.writestr('zstandard/backend_c.cp311-win_amd64.pyd', decoder_pe())
-        zip.writestr('zstandard/_cffi.cp311-win_amd64.pyd', decoder_pe())
+        zip.writestr('zstandard/_cffi.cp311-win_amd64.pyd',
+                     decoder_pe(('python3.dll', 'VCRUNTIME140.dll', 'KERNEL32.dll')))
         zip.writestr('zstandard-0.25.0.dist-info/licenses/LICENSE', 'Public synthetic license')
     monkeypatch.setattr(setup, 'DECODER', dict(name=decoder.name, url='https://files.pythonhosted.org/synthetic',
                                              size=decoder.stat().st_size, sha256=sha(decoder.read_bytes())))
@@ -374,9 +471,12 @@ def test_existing_prepare_attach_and_install_composition_preserves_source_and_da
     assert setup._installed(core.root, core.raw, core.value, verifier) == output
     assert json.loads(report.read_bytes())['original_bundle_unchanged'] is True
     assert json.loads(report.read_bytes())['nvda'] == 'NOT_RUN'
-    assert len(json.loads(report.read_bytes())['setup_decoder_pe']) == 2
-    assert json.loads(report.read_bytes())['shortcut_status'] == 'NOT_CREATED'
-    assert json.loads(report.read_bytes())['shortcut_created'] is False
+    decoder_report = json.loads(report.read_bytes())['setup_decoder_pe']
+    assert len(decoder_report) == 2
+    assert decoder_report['zstandard/backend_c.cp311-win_amd64.pyd']['python_runtime'] == 'python311.dll'
+    assert decoder_report['zstandard/_cffi.cp311-win_amd64.pyd']['python_runtime'] == 'python3.dll'
+    assert json.loads(report.read_bytes())['shortcut_status'] == 'PASS'
+    assert json.loads(report.read_bytes())['shortcut_created'] is True
     with pytest.raises(ValueError, match='distribution clearance'):
         delivery._require_transferable_runtime_inventory(actual)
 
@@ -609,3 +709,281 @@ def test_native_shortcut_probe_report_publication_preserves_foreign_report(tmp_p
         probe.write_report(path, {'status': 'PASS'}, verifier)
     assert path.read_bytes() == b'foreign evidence'
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_failed_shortcut_is_not_ready_and_default_retry_uses_a_fresh_preserved_program(
+        synthetic_native, monkeypatch, capsys):
+    fixture, core = synthetic_native, synthetic_native.core
+    data = core.local / 'Universal Research Library'
+    data.mkdir()
+    (data / 'keep.txt').write_bytes(b'owned research data must remain unchanged')
+    successful_shortcut = setup._shortcut
+    monkeypatch.setattr(setup, '_shortcut', lambda *args: None)
+    report = core.tmp / 'setup-after-retry.json'
+    arguments = ['--bundle', str(core.root), '--download',
+                 '--native-archive', str(fixture.archive), '--decoder-wheel', str(fixture.decoder),
+                 '--report', str(report)]
+    assert setup.main(arguments) == 1
+    assert 'Start menu shortcut failed' in capsys.readouterr().err
+    assert not setup._state_path(core.raw).exists() and not report.exists()
+    assert setup._installed(core.root, core.raw, core.value, verifier) is None
+    programs = core.local / 'Programs/Resonance'
+    first, = programs.iterdir()
+    first_manifest = (first / 'bundle-manifest.json').read_bytes()
+    assert (first / '.venv/.installation-complete').is_file()
+    assert setup.main(['--bundle', str(core.root), '--native-launcher', 'launcher-check']) == 10
+    assert len(fixture.commands) == 2
+
+    monkeypatch.setattr(setup, '_shortcut', successful_shortcut)
+    assert setup.main(arguments) == 0
+    target = setup._installed(core.root, core.raw, core.value, verifier)
+    assert target is not None and target != first
+    assert set(programs.iterdir()) == {first, target}
+    assert (first / 'bundle-manifest.json').read_bytes() == first_manifest
+    assert (core.root / 'bundle-manifest.json').read_bytes() == core.raw
+    assert (data / 'keep.txt').read_bytes() == b'owned research data must remain unchanged'
+    result = json.loads(report.read_bytes())
+    assert result['status'] == result['shortcut_status'] == 'PASS'
+    assert result['shortcut_created'] is True and result.get('already_installed') is not True
+    assert result['installed_root'] == str(target)
+    assert result['native_preparation'] == result['offline_install'] == 'PASS'
+    assert len(fixture.commands) == 4
+
+
+@pytest.fixture
+def unicode_com(monkeypatch):
+    """Public synthetic COM vtables exercise ctypes signatures, not Windows."""
+    import ctypes
+    native = load('windows_shortcuts', ROOT / 'src/carr_library')
+    state = SimpleNamespace(native=native, events=[], failures=[], objects=[], callbacks=[],
+                            saved={}, fail_at=None, override={}, initialized_result=0)
+    invalid = -2147467259  # E_FAIL, a signed 32-bit HRESULT.
+
+    class Interface(ctypes.Structure):
+        _fields_ = [('vtable', ctypes.POINTER(ctypes.c_void_p))]
+
+    def event(name, action):
+        def call(*args):
+            state.events.append(name)
+            if state.fail_at == name:
+                return invalid
+            try:
+                return action(*args)
+            except BaseException as error:
+                state.failures.append(error)
+                return invalid
+        return call
+
+    def guid(pointer):
+        return bytes(ctypes.cast(pointer, ctypes.POINTER(native.GUID)).contents)
+
+    def new_object():
+        shell_table, persist_table = (ctypes.c_void_p * 21)(), (ctypes.c_void_p * 9)()
+        shell, persist = Interface(shell_table), Interface(persist_table)
+        record = {'target': '', 'working_directory': '', 'arguments': '', 'window_style': 0}
+        owned = SimpleNamespace(shell=shell, persist=persist, tables=(shell_table, persist_table),
+                                shell_releases=0, persist_releases=0, record=record)
+        state.objects.append(owned)
+
+        def bind(table, slot, name, arguments, action, result=native.HRESULT):
+            callback = native.CALL(result, ctypes.c_void_p, *arguments)(event(name, action))
+            state.callbacks.append(callback)
+            table[slot] = ctypes.cast(callback, ctypes.c_void_p).value
+
+        def query(this, interface, output):
+            assert this == ctypes.addressof(shell)
+            assert guid(interface) == bytes(native.IID_PERSIST_FILE)
+            output[0] = ctypes.addressof(persist)
+            return 0
+
+        def release_shell(this):
+            assert this == ctypes.addressof(shell)
+            owned.shell_releases += 1
+            return 0
+
+        def release_persist(this):
+            assert this == ctypes.addressof(persist)
+            owned.persist_releases += 1
+            return 0
+
+        bind(shell_table, 0, 'QueryInterface',
+             [ctypes.POINTER(native.GUID), ctypes.POINTER(ctypes.c_void_p)], query)
+        bind(shell_table, 2, 'ReleaseShell', [], release_shell, native.DWORD)
+        bind(persist_table, 2, 'ReleasePersist', [], release_persist, native.DWORD)
+
+        def setter(field):
+            def set_value(this, value):
+                assert this == ctypes.addressof(shell)
+                record[field] = value
+                return 0
+            return set_value
+
+        for slot, name, field in [(20, 'SetPath', 'target'),
+                                  (9, 'SetWorkingDirectory', 'working_directory'),
+                                  (11, 'SetArguments', 'arguments'),
+                                  (7, 'SetDescription', 'description')]:
+            bind(shell_table, slot, name, [ctypes.c_wchar_p], setter(field))
+        bind(shell_table, 15, 'SetShowCmd', [ctypes.c_int32], setter('window_style'))
+
+        def save(this, name, remember):
+            assert this == ctypes.addressof(persist) and remember == 1
+            assert not os.path.lexists(name)
+            state.saved[name] = {k: v for k, v in record.items() if k != 'description'}
+            Path(name).write_bytes(b'SYNTHETIC NON-WINDOWS COM PERSISTENCE FIXTURE')
+            return 0
+
+        def read(this, name, mode):
+            assert this == ctypes.addressof(persist) and mode == 0x20
+            assert Path(name).read_bytes() == b'SYNTHETIC NON-WINDOWS COM PERSISTENCE FIXTURE'
+            record.update(state.saved[name])
+            record.update(state.override)
+            return 0
+
+        bind(persist_table, 6, 'Save', [ctypes.c_wchar_p, native.BOOL], save)
+        bind(persist_table, 5, 'Load', [ctypes.c_wchar_p, native.DWORD], read)
+
+        def getter(field):
+            def get_value(this, output, length, *extra):
+                assert this == ctypes.addressof(shell) and length == native.TEXT_LIMIT
+                if field == 'target':
+                    assert extra == (None, 4)
+                for index, char in enumerate(record[field] + '\0'):
+                    output[index] = char
+                return 0
+            return get_value
+
+        for slot, name, field in [(3, 'GetPath', 'target'),
+                                  (8, 'GetWorkingDirectory', 'working_directory'),
+                                  (10, 'GetArguments', 'arguments')]:
+            arguments = [ctypes.POINTER(ctypes.c_wchar), ctypes.c_int32]
+            if field == 'target':
+                arguments += [ctypes.c_void_p, native.DWORD]
+            bind(shell_table, slot, name, arguments, getter(field))
+
+        def get_style(this, output):
+            assert this == ctypes.addressof(shell)
+            output[0] = record['window_style']
+            return 0
+
+        bind(shell_table, 14, 'GetShowCmd', [ctypes.POINTER(ctypes.c_int32)], get_style)
+        return owned
+
+    def initialize(reserved, mode):
+        assert reserved is None and mode == 2
+        return state.initialized_result
+
+    def create(clsid, outer, flags, interface, output):
+        assert guid(clsid) == bytes(native.CLSID_SHELL_LINK)
+        assert outer is None and flags == 1 and guid(interface) == bytes(native.IID_SHELL_LINK_W)
+        owned = new_object()
+        ctypes.cast(output, ctypes.POINTER(ctypes.c_void_p))[0] = ctypes.addressof(owned.shell)
+        return 0
+
+    api = SimpleNamespace(CoInitializeEx=event('Initialize', initialize),
+                          CoCreateInstance=event('Create', create),
+                          CoUninitialize=lambda: state.events.append('Uninitialize'))
+    monkeypatch.setattr(native, '_ole32', lambda: api)
+    yield state
+    assert not state.failures, 'The synthetic ABI callbacks rejected their ctypes arguments.'
+
+
+def unicode_shortcut_paths(tmp_path):
+    installed = tmp_path / 'Installed Resonance Україна'
+    installed.mkdir()
+    target = installed / 'ResearchLibrary.exe'
+    target.write_bytes(b'PUBLIC NONEXECUTABLE TARGET')
+    return tmp_path / 'Резонанс.lnk', target, installed
+
+
+def test_unicode_com_preserves_the_persisted_paths_and_balances_s_false_initialization(
+        unicode_com, tmp_path):
+    state = unicode_com
+    state.initialized_result = 1  # COM already initialized in the same apartment.
+    link, target, installed = unicode_shortcut_paths(tmp_path)
+    expected = dict(target=str(target), working_directory=str(installed), arguments='', window_style=1)
+    assert state.native.create(link, target, installed) == expected
+    assert len(state.objects) == 2, 'A fresh native object must load the persisted link.'
+    assert state.saved[str(link)] == expected
+    assert state.events.count('Initialize') == state.events.count('Uninitialize') == 2
+    assert all(obj.shell_releases == obj.persist_releases == 1 for obj in state.objects)
+    assert state.events.index('ReleaseShell') < state.events.index('Load')
+    before = link.read_bytes()
+    state.events.clear()
+    assert state.native.read(link) == expected and link.read_bytes() == before
+    assert not {'SetPath', 'SetWorkingDirectory', 'SetArguments', 'Save'} & set(state.events)
+
+
+@pytest.mark.parametrize('failure', ['SetPath', 'Save', 'Load'])
+def test_unicode_com_hresult_failure_releases_every_acquired_interface(
+        unicode_com, tmp_path, failure):
+    state = unicode_com
+    state.fail_at = failure
+    with pytest.raises(OSError, match='0x80004005'):
+        state.native.create(*unicode_shortcut_paths(tmp_path))
+    assert state.events.count('Initialize') == state.events.count('Uninitialize')
+    assert all(obj.shell_releases == obj.persist_releases == 1 for obj in state.objects)
+
+
+@pytest.mark.parametrize('failure,uninitializations,releases', [
+    ('Initialize', 0, 0), ('Create', 1, 0), ('QueryInterface', 1, 1),
+])
+def test_unicode_com_partial_acquisition_releases_only_owned_interfaces(
+        unicode_com, tmp_path, failure, uninitializations, releases):
+    state = unicode_com
+    state.fail_at = failure
+    with pytest.raises(OSError, match='0x80004005'):
+        state.native.create(*unicode_shortcut_paths(tmp_path))
+    assert state.events.count('Uninitialize') == uninitializations
+    assert sum(obj.shell_releases for obj in state.objects) == releases
+    assert sum(obj.persist_releases for obj in state.objects) == 0
+
+
+@pytest.mark.parametrize('field,altered', [
+    ('target', 'foreign.exe'), ('working_directory', 'foreign-folder'),
+    ('arguments', '--foreign-option'), ('window_style', 7),
+])
+def test_unicode_com_rejects_successful_save_with_wrong_persisted_fields(
+        unicode_com, tmp_path, field, altered):
+    state = unicode_com
+    state.override[field] = altered
+    with pytest.raises(ValueError, match='persisted Unicode Shell Link'):
+        state.native.create(*unicode_shortcut_paths(tmp_path))
+    assert len(state.objects) == 2
+    assert all(obj.shell_releases == obj.persist_releases == 1 for obj in state.objects)
+
+
+def test_unicode_com_existing_private_destination_is_preserved_without_native_calls(unicode_com, tmp_path):
+    link, target, installed = unicode_shortcut_paths(tmp_path)
+    link.write_bytes(b'preexisting link belongs to another operation')
+    with pytest.raises(FileExistsError):
+        unicode_com.native.create(link, target, installed)
+    assert link.read_bytes() == b'preexisting link belongs to another operation'
+    assert not unicode_com.events
+
+
+def test_shortcut_probe_uses_the_installed_unicode_reader_and_rejects_its_failure(
+        tmp_path, monkeypatch):
+    probe = load('windows_shortcut_smoke', ROOT / 'scripts')
+    installed = tmp_path / 'Installed Resonance Україна'
+    link = tmp_path / 'Резонанс.lnk'
+    expected = dict(target=str(installed / 'ResearchLibrary.exe'),
+                    working_directory=str(installed), arguments='', window_style=1)
+    calls = []
+    failed = False
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+        assert command == [str(installed / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
+                           '-m', 'carr_library.windows_shortcuts', 'read', '--link', str(link)]
+        assert kwargs['cwd'] == installed and kwargs['timeout'] == 30
+        assert kwargs['stdin'] == subprocess.DEVNULL and kwargs['capture_output'] is True
+        return SimpleNamespace(returncode=1 if failed else 0,
+                               stdout=json.dumps(expected, ensure_ascii=False).encode('utf-8'),
+                               stderr=b'native HRESULT failure' if failed else b'')
+
+    monkeypatch.setattr(probe.subprocess, 'run', run)
+    assert probe.native_readback(link, installed) == expected
+    failed = True
+    with pytest.raises(ValueError, match='native HRESULT failure'):
+        probe.native_readback(link, installed)
+    assert len(calls) == 2
