@@ -1,0 +1,96 @@
+name: Inspect exact NLLB tokenizer behavior
+run-name: NLLB tokenizer diagnostic / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/nllb600-tokenizer-audit-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-nllb-tokenizer-audit.yml
+      - carr-library/scripts/qualification/res09/audit_nllb_tokenizers.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-nllb-tokenizer-audit-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Check exact source and syntax before any acquisition
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -I -B -X utf8 - <<'PY'
+          import ast, pathlib, sys
+          assert sys.version_info[:3] == (3, 12, 16)
+          p = pathlib.Path("carr-library/scripts/qualification/res09/audit_nllb_tokenizers.py")
+          raw = p.read_bytes()
+          ast.parse(raw, filename=str(p), feature_version=(3, 12))
+          compile(raw, str(p), "exec")
+          print("PASS: tokenizer diagnostic compiles before acquisition")
+          PY
+      - name: Acquire only the exact27 wheels and seven tokenizer assets
+        timeout-minutes: 11
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          base="$RUNNER_TEMP/resonance-nllb-tokenizer-audit"
+          test ! -e "$base"
+          mkdir -p "$base/evidence" "$base/cache"
+          echo "NLLB_TOKEN_AUDIT=$base" >> "$GITHUB_ENV"
+          python -m venv "$base/tooling"
+          python -m venv --without-pip "$base/runtime"
+          "$base/tooling/bin/python" -I -B -m pip install \
+            --report "$base/evidence/tooling-install.json" pip==26.2.2
+          "$base/tooling/bin/python" -I -B -X utf8 \
+            carr-library/scripts/qualification/res09/audit_nllb_tokenizers.py acquire \
+            --qualification-root "$GITHUB_WORKSPACE" --qualification-commit "$GITHUB_SHA" \
+            --stage "$base/inputs" --evidence "$base/evidence" \
+            2>&1 | tee "$base/evidence/acquisition.log"
+          "$base/tooling/bin/python" -I -B -m pip --python "$base/runtime/bin/python" install \
+            --no-index --no-deps --no-compile --require-hashes \
+            --find-links "$base/inputs/wheels" --report "$base/evidence/runtime-install.json" \
+            -r "$base/inputs/offline.lock" \
+            2>&1 | tee "$base/evidence/runtime-install.log"
+          "$base/tooling/bin/python" -I -B -m pip --python "$base/runtime/bin/python" check \
+            2>&1 | tee "$base/evidence/runtime-pip-check.log"
+      - name: Compare stock slow and fast tokenizers offline without weights or inference
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          owner="$(id -un)"
+          host_netns="$(readlink /proc/self/ns/net)"
+          sudo unshare --net -- bash -euc '
+            ip link set lo up
+            exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+              HF_HOME="$2/cache" XDG_CACHE_HOME="$2/cache" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+              HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false \
+              OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+              "$2/runtime/bin/python" -I -B -X utf8 \
+              "$3/carr-library/scripts/qualification/res09/audit_nllb_tokenizers.py" audit \
+              --qualification-root "$3" --qualification-commit "$4" \
+              --stage "$2/inputs" --evidence "$2/evidence" --host-netns "$5"
+          ' bash "$owner" "$NLLB_TOKEN_AUDIT" "$GITHUB_WORKSPACE" "$GITHUB_SHA" "$host_netns" \
+            2>&1 | tee "$NLLB_TOKEN_AUDIT/evidence/tokenizer-audit.log"
+      - name: Preserve only exact source, tokenizer observations and package metadata
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-nllb600-tokenizer-diagnostic
+          path: ${{ runner.temp }}/resonance-nllb-tokenizer-audit/evidence/
+          if-no-files-found: error
+          retention-days: 7
