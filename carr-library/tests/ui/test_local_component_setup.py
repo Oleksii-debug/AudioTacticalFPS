@@ -67,9 +67,23 @@ def test_voice_setup_receives_only_the_explicit_current_library(installed):
     assert '--download' not in command
 
 
+def test_musicgen_setup_receives_the_current_library_and_keeps_explicit_consent(installed):
+    root, library, calls, process = installed
+    assert setup.launch_component_setup('musicgen', library_root=library) is process
+    assert calls == [(
+        [str(root / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
+         str(root / 'tools/musicgen-setup/setup_local_musicgen.py'),
+         '--interactive', '--library', str(library), '--pause'],
+        {'cwd': str(root), 'shell': False, 'close_fds': True, 'creationflags': 0x10},
+    )]
+    assert '--download' not in calls[0][0]
+    assert '--accept-personal-noncommercial' not in calls[0][0]
+
+
 @pytest.mark.parametrize('component,index', [
     ('audio', 0), ('audio', 1), ('audio', 2),
     ('ukrainian_voices', 0), ('ukrainian_voices', 1), ('ukrainian_voices', 2),
+    *[('musicgen', index) for index in range(4)],
     *[(component, index) for component in ('local_model_setup', 'local_model_start')
       for index in range(6)],
 ])
@@ -78,7 +92,7 @@ def test_changed_helper_or_source_lock_never_starts_a_process(installed, compone
     (root / setup._COMPONENTS[component][index]).write_bytes(b'altered')
     with pytest.raises(ValueError, match='changed'):
         setup.launch_component_setup(component,
-            **({'library_root': library} if component == 'ukrainian_voices' else {}))
+            **({'library_root': library} if component in ('ukrainian_voices', 'musicgen') else {}))
     assert calls == []
 
 
@@ -117,6 +131,7 @@ def test_oversized_helper_is_refused_before_hashing_or_startup(installed):
 @pytest.mark.parametrize('component,library', [
     ('unknown', None), ('ukrainian_voices', None),
     ('ukrainian_voices', 'relative-library'), ('audio', 'unexpected-library'),
+    ('musicgen', None), ('musicgen', 'relative-library'),
 ])
 def test_invalid_operation_cannot_launch_an_arbitrary_program(installed, component, library):
     _, _, calls, _ = installed

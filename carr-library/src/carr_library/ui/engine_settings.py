@@ -291,6 +291,8 @@ _COMPONENT_ACTIONS = (
      'Opening local audio setup. Review and confirm in its window; close it after setup finishes.'),
     ('ukrainian_voices', 'engines.ukrainian_setup', 'Set up Ukrainian voices', 'Set up &Ukrainian voices...',
      'Opening Ukrainian voice setup for the current library. Confirm in its window, then refresh voices in the reader.'),
+    ('musicgen', 'engines.musicgen_setup', 'Set up MusicGen', 'Set up &MusicGen...',
+     'Opening MusicGen setup for the current library. Review the noncommercial model terms and confirm in its window.'),
     ('local_model_setup', 'engines.local_model_setup', 'Set up local model', 'Set up local &model...',
      'Opening local model setup. Review the licenses and confirm the download in its window.'),
     ('local_model_start', 'engines.local_model_start', 'Start local model', 'Start local mo&del...',
@@ -310,7 +312,7 @@ def show_component_setup(frame, component, event=None):
         selected = next((row for row in _COMPONENT_ACTIONS if row[0] == component), None)
         if selected is None:
             raise ValueError('Choose a supported local component.')
-        options = {'library_root': frame.library.root} if component == 'ukrainian_voices' else {}
+        options = {'library_root': frame.library.root} if component in ('ukrainian_voices', 'musicgen') else {}
         launch_component_setup(component, **options)
     except (OSError, ValueError, RuntimeError) as error:
         frame.report(translate('The component command could not start. Check this installation and try again.')

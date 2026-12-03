@@ -383,7 +383,17 @@ def _musicgen_context(previous, directory, cancelled):
 def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
                           manifest, previous, cancelled, description='', direction=None):
     options = manifest.settings
-    if options.get('source_revision') != MUSICGEN_SOURCE:
+    backend = options.get('backend', 'audiocraft')
+    worker = _MUSICGEN_WORKER
+    model_root = manifest.root
+    if backend == 'transformers':
+        from .musicgen_transformers import WORKER, validate_profile
+        validate_profile(manifest)
+        worker = WORKER
+        model_root = manifest.directory('model')
+    elif backend != 'audiocraft':
+        raise ModelManifestError('Choose the AudioCraft or Transformers MusicGen backend explicitly.')
+    elif options.get('source_revision') != MUSICGEN_SOURCE:
         raise ModelManifestError('Pin the reviewed AudioCraft source revision in the model profile.')
     device = options.get('device', 'cpu')
     if device not in ('cpu', 'cuda'):
@@ -394,7 +404,7 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     executable = _binary(manifest.asset(python_path))
     cache = manifest.root / 'hf-cache'
     if not cache.is_dir():
-        raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
+        raise ModelManifestError('Install the required local MusicGen cache directory before execution.')
     local_path(cache)
     for file in cache.rglob('*'):
         if file.is_file() and file.relative_to(manifest.root).as_posix() not in dict(manifest.files):
@@ -409,15 +419,23 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     with tempfile.TemporaryDirectory(prefix='.musicgen-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
         raw = stage / 'raw.wav'
-        request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
+        request = {'root': str(model_root), 'device': device, 'seed': seed % (2**31),
                    'duration': frame_count / sample_rate, 'previous': None,
                    'prompt': prompt, 'output': str(raw)}
         check = lambda: _stage_budget(stage, cancelled)
         with _musicgen_context(previous, stage, cancelled) as context:
+            if backend == 'transformers' and context is not None:
+                canonical = stage / 'context-32000.wav'
+                _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin',
+                      '-protocol_whitelist', 'file', '-f', 'wav', '-i', context,
+                      '-ar', '32000', '-ac', '1', '-c:a', 'pcm_s16le',
+                      '-f', 'wav', '-n', canonical], cancelled=check, timeout=120,
+                     env=offline_environment(), output=canonical)
+                context = canonical
             request['previous'] = str(context) if context is not None else None
             if check():
                 raise InterruptedError('Music generation cancelled before worker launch.')
-            result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+            result = _run([executable, '-I', '-B', '-u', '-c', worker],
                           data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                           timeout=options.get('timeout_seconds', 3600), cancelled=check,
                           env=environment, cwd=manifest.root, output=raw)
@@ -930,7 +948,7 @@ def music_capabilities():
     return (
         {'engine': 'procedural', 'implemented': True, 'requires': 'FFmpeg sine/amix filters',
          'kind': 'deterministic original note composition and basic synthesized waveform, with MIDI'},
-        {'engine': 'musicgen', 'implemented': True, 'requires': 'explicit verified offline AudioCraft runtime and weights',
+        {'engine': 'musicgen', 'implemented': True, 'requires': 'explicit verified offline AudioCraft or Transformers MusicGen runtime and weights',
          'kind': 'optional neural continuation; no weights or runtime installed automatically',
          'acceptance': 'Real model inference must be verified on the selected machine.'},
         {'engine': 'ace-step', 'implemented': True, 'requires': 'explicit verified offline ACE-Step 1.5 runtime and checkpoints',
