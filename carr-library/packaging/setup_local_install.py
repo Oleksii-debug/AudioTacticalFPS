@@ -336,7 +336,16 @@ def _run(arguments, *, stage, work, factory, receipt, timeout=600):
     log = work / (stage + ".log")
     row = {"name": stage, "status": "RUNNING", "log": str(log)}
     receipt["steps"].append(row)
-    print("Resonance: " + stage + "...", flush=True)
+    labels = {
+        "helper-venv": "Підготовка встановлення",
+        "helper-pip": "Підготовка інструментів встановлення",
+        "helper-wheel-install": "Перевірка допоміжних компонентів",
+        "native-prepare": "Перевірка системних бібліотек",
+        "native-attach": "Підготовка нового локального комплекту",
+        "offline-install": "Встановлення Resonance офлайн",
+        "local-audio": "Підготовка локального аудіо",
+    }
+    print("Resonance: " + labels.get(stage, stage) + "...", flush=True)
     process = None
     with log.open("xb") as stream:
         try:
@@ -496,22 +505,22 @@ def _install(plan, output, *, with_audio=False):
 
 
 def _show_plan(plan, output, with_audio):
-    print("Resonance: prepare and install on this Windows PC")
-    print("New installation: " + str(output / "bundle"))
-    print("Source revision: " + plan["proof"]["source_commit"])
+    print("Resonance: встановлення на цьому комп’ютері")
+    print("Нова папка програми: " + str(output / "bundle"))
+    print("Версія вихідного коду: " + plan["proof"]["source_commit"])
     for record in plan["inputs"]:
-        print("Download: " + record["url"])
-        print("Bytes: " + str(record["bytes"]) + "; SHA-256: " + record["sha256"])
+        print("Завантаження: " + record["url"])
+        print("Байтів: " + str(record["bytes"]) + "; SHA-256: " + record["sha256"])
     if with_audio:
         audio_name = "tools/audio-setup/audio-runtime/source-lock.json"
         audio_raw = plan["installer"]._read_metadata(plan["root"], plan["root"] / audio_name,
             MAX_LOCK, expected=plan["manifest"]["files"][audio_name])
         archive = json.loads(audio_raw, object_pairs_hook=_unique)["archive"]
-        print("Also download FFmpeg FULL after installation: " + archive["url"])
-        print("Bytes: " + str(archive["size_bytes"]) + "; SHA-256: " + archive["sha256"])
-        print("The external audio runtime will be prepared at: " + str(output / "audio"))
-    print("Original licenses are retained. The source bundle remains unchanged.")
-    print("The local native/audio bundle is not a transferable release package.")
+        print("Також завантажити FFmpeg FULL після встановлення: " + archive["url"])
+        print("Байтів: " + str(archive["size_bytes"]) + "; SHA-256: " + archive["sha256"])
+        print("Окрема папка аудіокомпонента: " + str(output / "audio"))
+    print("Оригінальні умови використання зберігаються. Початковий комплект не змінюється.")
+    print("Підготовлена програма з цими компонентами призначена для встановлення на цьому ПК.")
 
 
 def main(argv=None):
@@ -532,14 +541,14 @@ def main(argv=None):
             if not args.interactive:
                 print("Plan only: no downloads, processes or folders are created.")
                 return 0
-            if input("Type YES to download the listed inputs and install on this PC: ").strip() != "YES":
+            if input("Введіть YES, щоб завантажити перелічені файли та встановити програму: ").strip() != "YES":
                 print("Cancelled before download or installation.")
                 return 0
         report = _install(plan, output, with_audio=args.with_audio)
-        print("Installation completed. Open: " + report["launcher"])
-        print("Receipt: " + str(output / "local-install-receipt.json"))
+        print("Встановлення завершено. Відкрийте: " + report["launcher"])
+        print("Звіт про встановлення: " + str(output / "local-install-receipt.json"))
         if report["audio"] == "PASS":
-            print("Choose this FFmpeg executable in Audio Studio: " + report["ffmpeg"])
+            print("Локальний аудіокомпонент підготовлено: " + report["audio_runtime"])
         return 0
     except EOFError:
         print("Cancelled: no confirmation was received.")
