@@ -1,0 +1,22 @@
+{
+  "schema": "resonance.hymt3-inventory-correction-source-review/1",
+  "reviewed_by": "independent root agent",
+  "disposition": "PASS_SOURCE_REVIEW_ONLY",
+  "previous_controller": "7b2e3bc0a319f2af49ab057d29f7f3b8960e6943",
+  "controller": "e50d12caa3ff5c4ce7a346ff97590f46d716c37e",
+  "tests": "73aa2ff50300dcefad3b098bb3a705e9dd25d0b5",
+  "workflow": "d64e34ce2fff7886c2c887f82ea2490f35337b5a",
+  "findings_closed": [
+    "The diagnostic used Windows DirEntry cached stat metadata for an nlink guard. path.lstat obtains real link count without following symbolic links."
+  ],
+  "preservation": [
+    "One controller line changes; all guards and all native/model/corpus/request/ownership bytes remain.",
+    "All 23 original source test methods are unchanged.",
+    "Two new real filesystem cases admit an ordinary nested file and reject an actual hardlink; no stat/scandir mocking.",
+    "The only workflow change names 25 source cases."
+  ],
+  "primary_source": "https://docs.python.org/3.11/library/os.html#os.DirEntry.stat",
+  "source_execution": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED"
+}

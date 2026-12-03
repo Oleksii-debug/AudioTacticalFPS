@@ -95,7 +95,7 @@ jobs:
           & $controller -I -B -X utf8 -c "import importlib.util,json,pathlib,struct,sys; assert sys.implementation.name=='cpython'; assert sys.version_info[:3]==(3,11,18); assert struct.calcsize('P')==8; assert sys.prefix==sys.base_prefix; assert pathlib.Path(sys.prefix).resolve()==pathlib.Path(sys.executable).resolve().parent; assert importlib.util.find_spec('carr_library') is None; print(json.dumps(dict(executable=sys.executable,prefix=sys.prefix,python=sys.version,ml_dependencies='NOT_INSTALLED')))" 2>&1 | Tee-Object (Join-Path $evidence 'physical-runtime-identity.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "HYMT_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Compile and run all23 protocol/source contracts before any model acquisition
+      - name: Compile and run all25 protocol/source contracts before any model acquisition
         id: contracts
         timeout-minutes: 6
         run: |

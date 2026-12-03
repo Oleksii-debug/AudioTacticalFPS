@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import stat
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -202,6 +203,33 @@ class Contracts(unittest.TestCase):
         with zipfile.ZipFile(raw) as selected, self.assertRaisesRegex(ValueError, 'Special'):
             P.archive_members(selected)
 
+    def test_real_native_inventory_uses_complete_path_metadata(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            native = root / 'native'
+            native.mkdir()
+            dll = native / 'ggml.dll'
+            payload = b'ordinary native inventory fixture'
+            dll.write_bytes(payload)
+            self.assertEqual(dll.lstat().st_nlink, 1)
+            with patch.object(CONTROL, 'READER', lambda path: path.open('rb')):
+                actual = CONTROL.inventory(root)
+            self.assertEqual(actual, {
+                'native/ggml.dll': {'bytes': len(payload), 'sha256': P.digest(payload)}})
+
+    def test_real_native_inventory_rejects_actual_hardlinks(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = root / 'original.dll'
+            alias = root / 'alias.dll'
+            original.write_bytes(b'one actual file with two names')
+            os.link(original, alias)
+            self.assertEqual(original.lstat().st_nlink, 2)
+            self.assertEqual(alias.lstat().st_nlink, 2)
+            with patch.object(CONTROL, 'READER', lambda path: path.open('rb')):
+                with self.assertRaisesRegex(ValueError, 'special or hardlinked'):
+                    CONTROL.inventory(root)
+
     def test_official_notice_git_oid_is_checked_against_original_bytes(self):
         document, originals = notices()
         rows = P.metadata_identity(P.json_bytes(document), originals)
@@ -269,7 +297,7 @@ class Contracts(unittest.TestCase):
 if __name__ == '__main__':
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(Contracts)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
-    expected = 23
+    expected = 25
     if result.testsRun != expected or result.skipped or not result.wasSuccessful():
         raise SystemExit(1)
     print('HYMT_SOURCE_CONTRACTS ' + json.dumps({

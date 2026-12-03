@@ -1,0 +1,148 @@
+{
+  "schema": "resonance.hymt3-observed-native-admission-failure/1",
+  "observed_run": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "2e0e850eb0007ce7751b79250641b2d158508810",
+    "tree": "c61272627a9c1e5de500631aa07b2e89fd03a921",
+    "run_id": 47137068802,
+    "job_id": 144361970177,
+    "conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47137068802"
+  },
+  "original_log": {
+    "path": "second-original-job.log",
+    "bytes": 46846,
+    "sha256": "f6a02a2481f6f73677ffb1e97de3e2b39cc9d8089c1f8260eaf9179efe15310c"
+  },
+  "source_contracts": {
+    "status": "PASS",
+    "cases": 23,
+    "failures": 0,
+    "skips": 0,
+    "elapsed_seconds": 0.019
+  },
+  "actual_native_result": {
+    "status": "FAIL",
+    "scope": "standalone_native_model_diagnostic",
+    "source": {
+      "commit": "2e0e850eb0007ce7751b79250641b2d158508810",
+      "tree": "c61272627a9c1e5de500631aa07b2e89fd03a921",
+      "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+    },
+    "source_after_equal": true,
+    "host": {
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "executable": "D:\\a\\_temp\\res09-hymt3-physical-python\\expanded\\python\\python.exe",
+      "prefix": "D:\\a\\_temp\\res09-hymt3-physical-python\\expanded\\python",
+      "physical_prefix": true,
+      "pid": 4488
+    },
+    "original_notices": {
+      "README.md": {
+        "bytes": 21347,
+        "sha256": "5734e33551ad79ef2b83e7c1f1fa0ac1dda305426aa111c77b391df586f47d61",
+        "git_blob": "83a689279bf16f709cecf61e25e985e0de47ad4b"
+      },
+      "LICENSE.txt": {
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      "llama-LICENSE": {
+        "bytes": 1078,
+        "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+        "git_blob": "e7dca554bcb802f98408383a864404e3aa4eacca"
+      },
+      "official_metadata_sha256": "d1cef55216cd292ee4f11188408f0737050e6c3c319096818c674788aef12807"
+    },
+    "corpus": {
+      "sha256": "fd9a38663fd671b240f606bba54e192ff633ede17a1d8052da71e4ae3bd0ea39",
+      "bytes": 55741,
+      "cases": 96,
+      "input_peer_review_git_blob": "73505fab86a9d5c2fc7dae8ba54a4b199338b3e2"
+    },
+    "model_before": {
+      "bytes": 1908528448,
+      "sha256": "03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8",
+      "source_url": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q8_0.gguf"
+    },
+    "model_after": {
+      "bytes": 1908528448,
+      "sha256": "03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8"
+    },
+    "runtime_archive": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "source_url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-win-cpu-x64.zip"
+    },
+    "native_inventory_before_sha256": null,
+    "native_inventory_after_equal": null,
+    "owned_server_cleanup": null,
+    "actual_cases": 0,
+    "complete_eos_cases": 0,
+    "original_pair_stream": null,
+    "receipt": {
+      "bytes": 277696,
+      "sha256": "266d086fed2ad9cbe9b6d34962f8ceb7f3c5c49b9bd5249f1e562a9ea5e91b6c"
+    },
+    "linguistic_quality": "NOT_REVIEWED",
+    "application_integration": "NOT_RUN",
+    "installed_product": "NOT_RUN",
+    "error": {
+      "type": "ValueError",
+      "message": "Native tree contains a special or hardlinked file.",
+      "notes": []
+    }
+  },
+  "acquisition_observation": {
+    "head_destination": {
+      "scheme": "https",
+      "host": "us.aws.cdn.hf.co",
+      "port": null
+    },
+    "get_destination": {
+      "scheme": "https",
+      "host": "us.aws.cdn.hf.co",
+      "port": null
+    },
+    "model_bytes_and_sha256": "PASS",
+    "runtime_archive_bytes_and_sha256": "PASS",
+    "original_notices_git_identities": "PASS"
+  },
+  "failure_analysis": {
+    "phase": "Extracted native file inventory, before server execution",
+    "observed_exception": "ValueError: Native tree contains a special or hardlinked file.",
+    "source_line": "require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, ...)",
+    "metadata_source": "os.DirEntry.stat(follow_symlinks=False)",
+    "primary_source": "https://docs.python.org/3.11/library/os.html#os.DirEntry.stat",
+    "documented_windows_behavior": "DirEntry.stat reports st_ino, st_dev and st_nlink as zero on Windows; ordinary os.stat/lstat obtains these attributes.",
+    "correction": "Read each actual path with path.lstat(), preserving the existing regular-file, reparse, symlink, hardlink, case-alias, count and byte identity guards.",
+    "diagnostic_limit": "The original exception did not print an individual filename or stat tuple. The cause is established by the exact executed source and documented Windows API behavior, not an invented retained stat observation."
+  },
+  "successor_source": {
+    "controller_git_blob": "e50d12caa3ff5c4ce7a346ff97590f46d716c37e",
+    "tests_git_blob": "73aa2ff50300dcefad3b098bb3a705e9dd25d0b5",
+    "workflow_git_blob": "d64e34ce2fff7886c2c887f82ea2490f35337b5a",
+    "controller_changed_lines": 1,
+    "existing_test_methods_unchanged": 23,
+    "new_real_filesystem_tests": 2,
+    "total_expected_tests": 25,
+    "source_execution": "NOT_RUN",
+    "native_execution": "NOT_RUN"
+  },
+  "artifact": {
+    "id": 15738188932,
+    "bytes": 108231,
+    "reported_sha256": "16cbd066a3fc2f34c1f858358b672bc4a3b6425aec8f3a46a834aa2755749fe0",
+    "download_and_independent_digest": "NOT_RUN"
+  },
+  "scope": {
+    "native_inference": "NOT_RUN",
+    "actual_translation_cases": 0,
+    "linguistic_quality": "NOT_REVIEWED",
+    "application_integration": "NOT_RUN",
+    "installed_product": "NOT_RUN",
+    "original_failure_preserved": true
+  }
+}

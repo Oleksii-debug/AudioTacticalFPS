@@ -584,7 +584,7 @@ def inventory(root):
                 key = relative.casefold()
                 require(key not in aliases, 'Native tree case alias.')
                 aliases[key] = relative
-                info = entry.stat(follow_symlinks=False)
+                info = path.lstat()
                 require(not stat.S_ISLNK(info.st_mode)
                         and not getattr(info, 'st_file_attributes', 0) & 0x400,
                         'Native tree contains a linked/reparse entry.')
