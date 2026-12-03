@@ -249,3 +249,15 @@ Qwen reader прочитав усі сім обов'язкових JSON і зв�
 | `IN_PROGRESS` | Фінальний installer artifact, actual CORE M та приватний join | Public wrapper та private approval залишаються UNBOUND. Після фактичних успішних gates потрібні verification original9 files, private77/15 і складання original17-file owner комплекту. |
 
 Production application modules в цій двофайловій зміні не редагувалися. Статус виправленого source не оголошує завершене виконання чи готовність усього продукту.
+
+## 3 грудня 2026 — три окремі gates та native-команди f8f завершені
+
+| Статус | Робота | Фактичний результат exact f8f |
+|---|---|---|
+| `DONE` | Напрями 2 і16. NVDA та читання українською й англійською | [NVDA run47129412044](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47129412044) SUCCESS: 4×36 actual NVDA observations, 2×34 LiveReader/SAPI checks. 14 повних source modules /390 cases на кожну мову, без fail/error/skip; union однакових source sets становить390, не780. [Exact outcome](acceptance/whole-product-20261203-0f16/nvda-f8f-actual.json). |
+| `DONE` | Напрям2. Українські голоси у встановленому wheel | [Run47129411829](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47129411829) SUCCESS: 96 actual cases у4 цілих модулях і всі15 native phases, включно3 Piper speakers. [Exact outcome](acceptance/whole-product-20261203-0f16/voices-f8f-actual.json). |
+| `DONE` | Напрям11. Видання та бібліографія | [Run47129411879](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47129411879) SUCCESS: 31+31 native checks EN/UK,74 unique source cases у4 цілих модулях,0fail/skip. [Exact outcome](acceptance/whole-product-20261203-0f16/editions-f8f-actual.json). |
+| `DONE` | Напрям16. Native-команди, чернетки та відновлення | CARR job144334679557 SUCCESS: 10 повних модулів /317 unique cases,0fail/skip;16 native PASS reports, окремий menu inventory. У13 reports явно вказано554 native checks, у3 aggregate count відсутній. [Exact outcome](acceptance/whole-product-20261203-0f16/carr-f8f-native-commands-actual.json). Native checks не додаються до source cases. |
+| `IN_PROGRESS` | Фінальні Windows installed та standard EXE gates | Усі ці результати мають точні f8f source/root/product/run/artifact identities та нові full raw logs. Повний CARR і його standard installer ще виконуються; ordinary EXE, FINAL CORE M, private77/15 та whole owner assembly цими окремими PASS не замінюються. |
+
+Це фактичні нові виконання, а не перенесення counts чи PASS зі старих ревізій. Фізичне прослуховування й manual NVDA лишаються окремими видами приймання.
