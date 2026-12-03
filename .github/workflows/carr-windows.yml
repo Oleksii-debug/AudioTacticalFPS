@@ -595,7 +595,7 @@ jobs:
       - name: Require complete local model setup and managed translation loopback contracts
         timeout-minutes: 8
         run: |
-          & $env:CARR_PYTHON -B scripts/ci_check.py --allow-loopback --jobs 2 tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_managed_translation.py 2>&1 | Tee-Object 'ci-results/integrated-model-loopback.txt'
+          & $env:CARR_PYTHON -B scripts/ci_check.py --allow-loopback --jobs 2 tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_qwen3_adapter.py tests/loopback/test_managed_translation.py 2>&1 | Tee-Object 'ci-results/integrated-model-loopback.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require integrated setup, voice, reader and transcription source contracts
@@ -1790,6 +1790,7 @@ jobs:
             tests/e2e/test_provider_gateway.py \
             tests/e2e/test_google_translation_gateway.py \
             tests/assistant/test_translation.py \
+            tests/assistant/test_translation_plan_cache.py \
             tests/ui/test_translation_dialog.py \
             tests/packaging/test_ci_check.py \
             tests/packaging/test_local_audio_setup.py \

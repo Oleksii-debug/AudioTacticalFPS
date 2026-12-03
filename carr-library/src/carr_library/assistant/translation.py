@@ -16,7 +16,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, profile_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -25,7 +25,7 @@ from ..providers import (
     BudgetLedger, GoogleTranslationRequest, JobApproval, ProfileStore, ProviderError,
     ProviderGateway, ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT,
     GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
-    LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
+    LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,
     decode_translation_response, translation_request)
 from ..reader.narration_text import NarrationDraft
 from ..research.export_file import ExportDestination, _destination, _filename, write_export
@@ -41,7 +41,8 @@ def _local_structure(profile, value, structure):
 
 
 def _cache_schema(profile):
-    return (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+    return (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
+            QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
             LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
             ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
 
@@ -225,7 +226,8 @@ class TranslationService:
             raise PermissionError('Review a fresh exact translation approval.')
         parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
         stamp = now()
-        schema = (QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+        schema = (QWEN3_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
+                  QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   STRUCTURED_SCHEMA if structure is not None else
                   ADVANCED_SCHEMA if profile.provider == 'google-translation-v3' else SCHEMA)
@@ -236,7 +238,7 @@ class TranslationService:
             'language_catalog_sha256': preview['language_catalog_sha256'],
             'approval': _json_value(asdict(approval)), 'allocations': allocations(parts, approval.budget_micros, mask=mask),
             'receipts': [], 'pending': None}
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA):
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -519,7 +521,9 @@ class TranslationService:
             if job['profile']['provider'] in LOCAL_TRANSLATION_PROVIDERS:
                 report.update(schema='carr-translation-export/4',
                     local_runtime_identity='not attested by the local API',
-                    local_protocol=('Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
+                    local_protocol=('Qwen3-4B-Instruct-2507 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
+                        if job['profile']['provider'] == QWEN3_TRANSLATION_PROVIDER else
+                        'Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
                         if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else
                         'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')

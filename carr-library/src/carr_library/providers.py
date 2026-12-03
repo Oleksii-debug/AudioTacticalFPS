@@ -54,7 +54,9 @@ _ADVANCED_LANGUAGE = re.compile(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}')
 GOOGLE_TRANSLATION_PROVIDERS = ('google-translation-v2', 'google-translation-v3')
 LOCAL_TRANSLATION_PROVIDER = 'libretranslate-local'
 QWEN_TRANSLATION_PROVIDER = 'qwen-local-translation'
-LOCAL_TRANSLATION_PROVIDERS = (LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER)
+QWEN3_TRANSLATION_PROVIDER = 'qwen3-local-translation'
+QWEN_TRANSLATION_PROVIDERS = (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER)
+LOCAL_TRANSLATION_PROVIDERS = (LOCAL_TRANSLATION_PROVIDER, *QWEN_TRANSLATION_PROVIDERS)
 TRANSLATION_PROVIDERS = (*GOOGLE_TRANSLATION_PROVIDERS, *LOCAL_TRANSLATION_PROVIDERS)
 
 
@@ -211,6 +213,10 @@ class ProviderProfile:
             from .assistant.translation_qwen import MODEL
             if self.model != MODEL:
                 raise ProviderError('Select the reviewed Qwen 2.5 7B Q4_K_M model alias.')
+        if self.provider == QWEN3_TRANSLATION_PROVIDER:
+            from .assistant.translation_qwen3 import MODEL
+            if self.model != MODEL:
+                raise ProviderError('Select the Qwen3-4B-Instruct-2507 Q8_0 model alias.')
         if type(self.local) is not bool:
             raise ProviderError('Invalid local-service setting.')
         if (not isinstance(self.endpoint, str) or not 1 <= len(self.endpoint) <= 2048
@@ -648,6 +654,35 @@ def _qwen_translation_wire(profile, request):
 
 
 @dataclass(frozen=True)
+class Qwen3TranslationRequest(GoogleTranslationRequest):
+    """Distinct Qwen3 identity; existing provider and approval hashes stay unchanged."""
+    def __post_init__(self):
+        if self.operation == 'languages':
+            if (self.text, self.source, self.target) != ('', 'auto', 'en'):
+                raise ProviderError('Qwen3 discovery sends only the selected model query.')
+        elif self.operation == 'text':
+            from .assistant.translation_qwen3 import wire
+            wire(self.text, self.source, self.target)
+        else:
+            raise ProviderError('Unsupported Qwen3 translation operation.')
+
+    def fingerprint(self, profile):
+        from .assistant.translation_qwen3 import PROTOCOL
+        route, body = _qwen3_translation_wire(profile, self)
+        return _digest({'profile': profile.fingerprint, 'request': asdict(self),
+                        'protocol': PROTOCOL, 'route': route, 'body': body})
+
+
+def _qwen3_translation_wire(profile, request):
+    from .assistant.translation_qwen3 import wire
+    if profile.provider != QWEN3_TRANSLATION_PROVIDER or type(request) is not Qwen3TranslationRequest:
+        raise ProviderError('Use the exact typed request for the selected Qwen3 translator.')
+    if request.operation == 'languages':
+        return '/v1/models', {}
+    return '/completion', wire(request.text, request.source, request.target)
+
+
+@dataclass(frozen=True)
 class GoogleAdvancedTranslationRequest(GoogleTranslationRequest):
     """Distinct payload keeps every existing Basic v2 approval hash unchanged."""
     glossary: str = ''
@@ -691,6 +726,10 @@ def translation_request(profile, text='', source='auto', target='en', operation=
     """One version-aware factory for gateway, approvals and durable checkpoints."""
     if not isinstance(profile, ProviderProfile):
         raise ProviderError('Choose a typed Google Translation profile.')
+    if profile.provider == QWEN3_TRANSLATION_PROVIDER:
+        if not isinstance(glossary, str) or glossary:
+            raise ProviderError('The Qwen3 translation protocol does not accept a glossary.')
+        return Qwen3TranslationRequest(text, source, target, operation)
     if profile.provider == QWEN_TRANSLATION_PROVIDER:
         if not isinstance(glossary, str) or glossary:
             raise ProviderError('The reviewed Qwen translation protocol does not accept a glossary.')
@@ -829,6 +868,16 @@ def decode_translation_response(request, raw, *, secret=None, profile=None):
         raise ProviderError('Invalid translation response.')
     if not 0 < len(raw) <= MAX_TRANSLATION_RESPONSE:
         raise ProviderError('Translation response exceeds its resource budget.')
+    if type(request) is Qwen3TranslationRequest:
+        if not isinstance(profile, ProviderProfile) or secret is not None:
+            raise ProviderError('Qwen3 translation requires its exact local profile without a credential.')
+        _qwen3_translation_wire(profile, request)
+        from .assistant.translation_qwen3 import response as qwen3_response
+        try:
+            return qwen3_response(raw, operation=request.operation, text=request.text,
+                                 source=request.source, target=request.target)
+        except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):
+            raise ProviderError('Unsupported or incomplete Qwen3 translation; no result was accepted.') from None
     if type(request) is QwenTranslationRequest:
         if not isinstance(profile, ProviderProfile) or secret is not None:
             raise ProviderError('Qwen translation requires its exact local profile without a credential.')
@@ -1120,7 +1169,7 @@ class DirectTransport:
                 raise ProviderError('Invalid Google Basic v2 adapter route.')
         elif local_translation:
             expected = (('/completion' if method == 'POST' else '/v1/models')
-                        if profile.provider == QWEN_TRANSLATION_PROVIDER else
+                        if profile.provider in QWEN_TRANSLATION_PROVIDERS else
                         '/translate' if method == 'POST' else '/languages')
             if (method not in ('GET', 'POST') or route != expected
                     or (method == 'GET' and payload is not None) or headers):
@@ -1313,6 +1362,7 @@ class ProviderGateway:
                 or (profile.provider == 'google-translation-v3' and type(request) is not GoogleAdvancedTranslationRequest)
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
                 or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)
+                or (profile.provider == QWEN3_TRANSLATION_PROVIDER and type(request) is not Qwen3TranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
         if isinstance(request, LocalPlanRequest) and (
@@ -1333,7 +1383,9 @@ class ProviderGateway:
             raise ProviderError('LOCAL ONLY blocks every remote provider request.')
         if cancelled():
             raise ProviderError('Provider operation cancelled before transmission.')
-        if type(request) is QwenTranslationRequest:
+        if type(request) is Qwen3TranslationRequest:
+            route, body = _qwen3_translation_wire(profile, request)
+        elif type(request) is QwenTranslationRequest:
             route, body = _qwen_translation_wire(profile, request)
         elif type(request) is LocalTranslationRequest:
             route, body = _local_translation_wire(profile, request)

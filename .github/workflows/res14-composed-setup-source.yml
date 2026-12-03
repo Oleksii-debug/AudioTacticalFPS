@@ -137,6 +137,7 @@ jobs:
             tests/ui/test_transcription_dialog.py \
             tests/audio/test_engine_profiles.py \
             tests/assistant/test_translation_local_wire.py \
+            tests/assistant/test_translation_plan_cache.py \
             tests/audio/test_res12_chunk_rollback_owner.py \
             tests/audio/test_res12_chunk_rollback_primary.py \
             tests/audio/test_res12_manifest_close.py \
@@ -167,6 +168,7 @@ jobs:
           python -B scripts/ci_check.py --allow-loopback --jobs 2 \
             tests/packaging/test_local_model_setup.py \
             tests/loopback/test_translation_qwen_adapter.py \
+            tests/loopback/test_translation_qwen3_adapter.py \
             tests/loopback/test_managed_translation.py \
             tests/loopback/test_translation_local_adapter.py \
             2>&1 | tee composed-source-results/loopback-contracts.txt
