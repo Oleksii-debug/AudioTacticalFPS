@@ -67,10 +67,45 @@ jobs:
             tests/audio/test_sapi4_contract.py \
             tests/ui/test_sapi4_setup.py \
             tests/ui/test_engine_settings.py \
-            tests/audio/test_engines.py \
             tests/audio/test_engine_profiles.py \
             tests/audio/test_model_manifest.py \
             tests/ui/test_transcription_dialog.py
+      - name: Require every portable engine case with exactly three native-only exclusions
+        run: |
+          set -euo pipefail
+          unset PYTEST_ADDOPTS PYTEST_PLUGINS
+          python -B - <<'PY'
+          import runpy
+          runpy.run_path('scripts/verify_offline.py')['deny_network']()
+          import pytest
+          prefix = 'tests/audio/test_engines.py::'
+          excluded = {
+              prefix + 'test_actual_flite_speech_has_nonzero_pcm_and_cannot_overwrite',
+              prefix + 'test_actual_flite_treats_filter_metacharacters_as_text',
+              prefix + 'test_actual_installed_windows_sapi_voice',
+          }
+          class ExactScope:
+              def __init__(self):
+                  self.deselected, self.passed, self.selected, self.invalid = set(), 0, 0, False
+              def pytest_deselected(self, items):
+                  self.deselected.update(item.nodeid for item in items)
+              def pytest_collection_finish(self, session):
+                  self.selected = len(session.items)
+              def pytest_runtest_logreport(self, report):
+                  if report.failed or report.skipped or hasattr(report, 'wasxfail'):
+                      self.invalid = True
+                  if report.when == 'call' and report.passed:
+                      self.passed += 1
+          policy = ExactScope()
+          code = pytest.main(['-q', '--tb=short', '-o', 'addopts=', '-o', 'xfail_strict=true',
+              *('--deselect=' + value for value in sorted(excluded)),
+              'tests/audio/test_engines.py'], plugins=[policy])
+          if (code != 0 or policy.invalid or policy.deselected != excluded
+                  or policy.selected != 56 or policy.passed != 56):
+              raise SystemExit('FAIL: exact portable engine selection or assertions changed')
+          print('PASS: portable engine contracts: 56; exactly 3 named native cases not run; no skips/xfails')
+          print('Native Windows SAPI5 needs its installed gate. The two optional Flite cases need a reviewed Flite-enabled FFmpeg; this job makes neither claim.')
+          PY
       - name: Record scope without substituting native or voice inference
         if: always()
         run: |

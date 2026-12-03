@@ -250,7 +250,8 @@ def test_voice_directory_inventory_is_exact_on_each_admission(world, changed):
     else:
         (world.root / 'voice.dat').unlink()
     world.calls.clear()
-    with pytest.raises(ModelManifestError):
+    expected = FileNotFoundError if changed == 'missing_file' else ModelManifestError
+    with pytest.raises(expected):
         sapi4.SAPI4Engine(path).voices()
     assert not world.calls
 
@@ -478,26 +479,28 @@ def test_arbitrary_driver_message_is_never_exposed(tmp_path, monkeypatch):
 @pytest.mark.parametrize('replacement', ['parent', 'stage', 'pcm'])
 def test_synthesis_publication_retains_original_parent_stage_and_pcm(world, monkeypatch, replacement):
     path = world.prepare()
-    target = world.parent / 'no-publication.wav'
+    output_parent = world.parent.parent / 'outputs'
+    output_parent.mkdir()
+    target = output_parent / 'no-publication.wav'
     original_folder = sapi4._folder
     folder_reads = [0]
     foreign = []
-    displaced = world.parent.with_name('displaced-render')
+    displaced = output_parent.with_name('displaced-render')
     def after_pcm(*args, **kwargs):
         result = original_folder(*args, **kwargs)
         folder_reads[0] += 1
         if folder_reads[0] == 2:
             # The second inventory read is the admission context exit, after PCM
             # validation. Substitute ordinary directories/files, never symlinks.
-            stage = next(world.parent.glob('.sapi4-*'))
+            stage = next(output_parent.glob('.sapi4-*'))
             if replacement == 'parent':
-                world.parent.rename(displaced)
-                world.parent.mkdir()
-                (world.parent / stage.name).mkdir()
-                marker = world.parent / stage.name / 'speech.wav'
+                output_parent.rename(displaced)
+                output_parent.mkdir()
+                (output_parent / stage.name).mkdir()
+                marker = output_parent / stage.name / 'speech.wav'
                 marker.write_bytes(b'foreign parent payload')
             elif replacement == 'stage':
-                stage.rename(world.parent / 'displaced-stage')
+                stage.rename(output_parent / 'displaced-stage')
                 stage.mkdir()
                 marker = stage / 'speech.wav'
                 marker.write_bytes(b'foreign stage payload')
@@ -512,6 +515,6 @@ def test_synthesis_publication_retains_original_parent_stage_and_pcm(world, monk
         sapi4.SAPI4Engine(path).synthesize('Text', target,
             voice='sapi4:' + MODE['mode_id'], language='en')
     assert folder_reads[0] == 2 and len(foreign) == 1
-    assert not target.exists()
+    assert not target.exists() and path.is_file()
     # Neither a replaced directory nor a substituted PCM becomes cleanup-owned.
     assert foreign[0][0].read_bytes() == foreign[0][1]
