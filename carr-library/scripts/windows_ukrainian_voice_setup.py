@@ -176,7 +176,20 @@ def run(source, private, evidence, *, installed_program=None):
         def setup():
             completed = subprocess.run(command, cwd=private, text=True, encoding='utf-8',
                                        capture_output=True, timeout=1000)
-            (evidence / 'setup.log').write_text(completed.stdout + completed.stderr, encoding='utf-8')
+            setup_log = evidence / 'setup.log'
+            setup_log.write_text(completed.stdout + completed.stderr, encoding='utf-8')
+            if completed.returncode != 0:
+                with setup_log.open('rb') as stream:
+                    stream.seek(0, os.SEEK_END)
+                    size = stream.tell()
+                    stream.seek(max(0, size - 16384))
+                    tail = stream.read(16384).decode('utf-8', errors='replace')
+                print(json.dumps({
+                    'schema': 'res02-ukrainian-setup-failure/1',
+                    'exit_code': completed.returncode, 'log_bytes': size,
+                    'log_sha256': digest(setup_log), 'tail_utf8': tail,
+                    'tail_truncated': size > 16384,
+                }, ensure_ascii=True), flush=True)
             assert completed.returncode == 0, 'See setup.log'
             profiles = EngineProfileStore(selected).snapshot().profiles
             assert len(profiles) == 1 and profiles[0].engine == 'piper' and profiles[0].enabled

@@ -6,7 +6,7 @@ import wave
 import pytest
 from carr_library.audio import kx47_voice_profile as adapter
 from carr_library.audio import openvoice_npz
-from test_openvoice_direct_semantics import toolkit, profile
+from tests.audio.test_openvoice_direct_semantics import toolkit, profile
 
 
 def pcm(path, value=100, rate=8000, channels=1, width=2):
