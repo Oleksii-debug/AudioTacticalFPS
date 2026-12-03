@@ -395,6 +395,44 @@ class CompanionContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "actual native interpreter"):
             package.distribution_notices(code, files, {"example": "2.0"})
 
+    def test_utf8_notice_fields_roundtrip_without_losing_original_metadata(self):
+        fixture = self.fixture()
+        metadata = "runtime/Lib/site-packages/example-1.0.dist-info/METADATA"
+        raw = ("Metadata-Version: 2.1\nName: example\nVersion: 1.0\n"
+               "License: Copyright \u00a9 2026 R\u00e9sonance\n"
+               "        Authors: \u0406\u0432\u0430\u043d\n"
+               "License: BSD-3-Clause\n"
+               "License-Expression: MIT OR Apache-2.0\n"
+               "License-Expression: BSD-3-Clause\n"
+               "License-File: LICENSE\n"
+               "License-File: licences/\u041b\u0456\u0446\u0435\u043d\u0437\u0456\u044f.txt\n").encode("utf-8")
+        fixture["code"][metadata] = raw
+        code = self.root / "code"
+        code.mkdir()
+        for name, content in fixture["code"].items():
+            package._write(code / name, content)
+        files = {name: package._row(content) for name, content in fixture["code"].items()}
+        index = package.distribution_notices(code, files, {"example": "1.0"})
+        row = index["distributions"][0]
+        self.assertEqual(row["license_fields"], [
+            "Copyright \u00a9 2026 R\u00e9sonance\n        Authors: \u0406\u0432\u0430\u043d",
+            "BSD-3-Clause"])
+        self.assertEqual(row["license_expressions"], ["MIT OR Apache-2.0", "BSD-3-Clause"])
+        self.assertEqual(row["declared_license_files"],
+            ["LICENSE", "licences/\u041b\u0456\u0446\u0435\u043d\u0437\u0456\u044f.txt"])
+        self.assertEqual(package._decode(package._json(index)), index)
+        self.assertEqual((code / metadata).read_bytes(), raw)
+        self.assertEqual(package._row((code / metadata).read_bytes()), files[metadata])
+
+    def test_invalid_utf8_notice_metadata_is_refused_without_lossy_replacement(self):
+        code = self.root / "code"
+        metadata = "runtime/Lib/site-packages/example-1.0.dist-info/METADATA"
+        raw = b"Metadata-Version: 2.1\nName: example\nVersion: 1.0\nLicense: bad \xff\n"
+        package._write(code / metadata, raw)
+        with self.assertRaises(UnicodeDecodeError):
+            package.distribution_notices(code, {metadata: package._row(raw)}, {"example": "1.0"})
+        self.assertEqual((code / metadata).read_bytes(), raw)
+
     def test_nested_vendor_metadata_is_preserved_but_is_not_a_top_level_distribution(self):
         fixture = self.fixture()
         code = self.root / "code"

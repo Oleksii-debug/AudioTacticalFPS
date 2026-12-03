@@ -10,7 +10,7 @@ self-consistent input receipts alone do not authenticate an unknown builder.
 from __future__ import annotations
 
 import argparse
-from email.parser import BytesParser
+from email.parser import BytesParser, Parser
 import hashlib
 import importlib.util
 import json
@@ -723,7 +723,10 @@ def distribution_notices(code_root, files, installed_versions):
         if len(relative) != 2 or not relative[0].endswith(".dist-info") or relative[1] != "METADATA":
             continue
         prefix = name[:-len("METADATA")]
-        metadata = BytesParser().parsebytes(_read(code_root / name, MIB))
+        # Core metadata is UTF-8. Parse decoded text so non-ASCII license
+        # fields remain lossless strings; compat32 BytesParser returns Header
+        # objects for these fields. Original METADATA bytes stay inventoried.
+        metadata = Parser().parsestr(_read(code_root / name, MIB).decode("utf-8"))
         distribution, version = metadata.get("Name"), metadata.get("Version")
         if not distribution or not version:
             raise ValueError("An installed distribution has incomplete identity metadata.")
