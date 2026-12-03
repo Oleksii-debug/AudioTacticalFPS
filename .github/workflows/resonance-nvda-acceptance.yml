@@ -161,12 +161,25 @@ jobs:
               New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
               $rules += $rule
             }
-            foreach ($language in @('en', 'uk')) {
-              python -I -B tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $localeExitCodes = [ordered]@{}
+            $nvdaNativeExitPreference = $PSNativeCommandUseErrorActionPreference
+            try {
+              # Collect both independent locale results. Every nonzero native
+              # exit remains an overall failure after the owned cleanup runs.
+              $PSNativeCommandUseErrorActionPreference = $false
+              foreach ($language in @('en', 'uk')) {
+                python -I -B tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"
+                $localeExitCodes[$language] = $LASTEXITCODE
+              }
+            } finally {
+              $PSNativeCommandUseErrorActionPreference = $nvdaNativeExitPreference
+              $localeExitCodes | ConvertTo-Json | Out-File nvda-results/locale-exit-codes.json -Encoding utf8
             }
             git diff --exit-code HEAD -- .
             if ($LASTEXITCODE -ne 0) { throw 'The acceptance changed tracked inputs.' }
+            if (@($localeExitCodes.Values | Where-Object { $_ -ne 0 }).Count -ne 0) {
+              throw 'Native NVDA acceptance failed in at least one locale; both results are retained.'
+            }
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
           }

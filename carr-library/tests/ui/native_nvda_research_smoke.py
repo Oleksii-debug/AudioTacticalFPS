@@ -15,6 +15,7 @@ output driver. It does not qualify audio synthesis or replace the eSpeak mode.
 from argparse import ArgumentParser
 import ctypes
 from ctypes import wintypes
+import gc
 from hashlib import sha256
 import json
 import os
@@ -306,6 +307,7 @@ def main():
             "details": "Selected source details, excerpt and verification status" if en else "Відомості про джерело, уривок і стан перевірки",
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
             "quote": "Copy quotation" if en else "Копіювати цитату",
+            "status": "Search Center status" if en else "Стан центру пошуку",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -329,7 +331,8 @@ def main():
             topic = library.create_topic(workspace, "NVDA synthetic topic")
             imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                         authors=("NVDA synthetic author",), language="en")
-            hit, = library.search(workspace, "Railway")
+            hit, = library.search(workspace, "Railway", result_mode="short")
+            check("fixture short quotation is the exact immutable source sentence", hit.quote == QUOTE)
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
@@ -496,6 +499,20 @@ def main():
                 libraries = named(center, captions["libraries"])
                 results = named(center, captions["results"])
                 details = named(center, captions["details"])
+                status = named(center, captions["status"])
+                # Read the live production owner without replacing any factory,
+                # event handler, selection or source operation. The action keeps
+                # this ordinary Python instance alive during its real ShowModal.
+                owners = tuple(obj for obj in gc.get_objects()
+                               if type(obj) is federated_module.NativeSearchCenter
+                               and obj.window is center)
+                check("the native Search Center has one exact production owner", len(owners) == 1)
+                native = owners[0]
+                controller = native.controller
+                check("source observation belongs to the actual native controls",
+                      controller.view is native and controller.frame is frame
+                      and native.query is query and native.results is results
+                      and native.details is details and native.status is status)
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
@@ -538,6 +555,32 @@ def main():
                 yield from wait(lambda: not frame.working and results.GetCount() == 1
                                 and wx.Window.FindFocus() == results, "source search and result focus", 20)
                 yield from speech("results", ["NVDA source title", "NVDA synthetic author"], "source result identity")
+                session = controller.service.current
+                check("the selected native row belongs to the completed short-quotation search",
+                      not controller.running and results.GetSelection() == 0
+                      and len(controller.rows) == 1 and session is not None
+                      and session.query == "Railway" and session.mode == "phrase"
+                      and session.result_mode == "short" and session.workspaces == (workspace,)
+                      and len(session.hits) == 1 and session.hits[0] is controller.rows[0])
+                native_hit = controller.rows[0]
+
+                def selected_identity():
+                    result = native_hit.result
+                    return {"session": native_hit.session_id, "workspace": result.workspace,
+                            "ref": result.ref, "revision": result.revision,
+                            "edition_id": result.edition_id, "quote": result.quote,
+                            "verified": result.verified}
+
+                selected_source = selected_identity()
+                check("the selected native source has the exact quotation and fixture identity",
+                      selected_source["session"] == session.id
+                      and selected_source["workspace"] == workspace
+                      and isinstance(selected_source["ref"], str) and bool(selected_source["ref"])
+                      and selected_source["revision"] == hit.revision
+                      and selected_source["edition_id"] == hit.edition_id
+                      and selected_source["quote"] == QUOTE
+                      and selected_source["verified"] is True)
+                report["selected_native_source"] = selected_source
                 mark("details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == details, "Tab to source details")
@@ -615,14 +658,34 @@ def main():
                       and quote_button.IsEnabled())
                 mark("copy")
                 press(wx.WXK_SPACE)
-                yield from wait(lambda: not frame.working and wx.Window.FindFocus() == results,
+                copied = ("Quote copied from NVDA synthetic library." if en else
+                          "Цитату скопійовано з бібліотеки NVDA synthetic library.")
+                paste_note = (" Keep the application open while pasting." if en else
+                              " Не закривайте застосунок, доки не вставите текст.")
+                yield from wait(lambda: not frame.working and not controller.running
+                                and wx.Window.FindFocus() == results
+                                and status.GetValue() in (copied, copied + paste_note),
                                 "verified copy completes and restores selected result", 20)
+                check("copy preserves the exact selected native row and source session",
+                      frame.library is library and frame.active == (workspace, topic)
+                      and controller.service.current is session
+                      and results.GetSelection() == 0 and len(controller.rows) == 1
+                      and controller.rows[0] is native_hit and session.hits[0] is native_hit
+                      and selected_identity() == selected_source)
+                observation = report["clipboard_observation"] = {
+                    "expected": QUOTE, "source": selected_source,
+                    "status": status.GetValue(), "opened": False}
                 if not wx.TheClipboard.Open():
                     raise RuntimeError("Native clipboard could not be opened for verification.")
+                observation["opened"] = True
                 try:
                     clipboard = wx.TextDataObject()
+                    observation["get_data"] = bool(wx.TheClipboard.GetData(clipboard))
+                    observation["actual"] = clipboard.GetText()
+                    print(json.dumps({"native_clipboard": observation}, ensure_ascii=False), flush=True)
                     check("native copy publishes the exact source quotation",
-                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == hit.quote)
+                          observation["get_data"] and observation["actual"] == QUOTE
+                          and observation["actual"] == native_hit.result.quote == hit.quote)
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
