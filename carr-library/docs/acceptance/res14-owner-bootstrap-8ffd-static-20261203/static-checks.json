@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "source_suite_repeated": false,
+  "compared_parent": "b2d011d49436f93f8c84256031d473e5a0e7e4ff",
+  "only_one_scoped_module_path_reset_line_changed": true,
+  "strict_suite_this_head": "NOT_RUN: private environment lost; no new dependency installation authorized",
+  "qualification": "Linux static source compilation and structured workflow checks",
+  "bootstrap_commit": "8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+  "tree": "8e71a4d42a1fbbda978fbd140380844620c2b800",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "yaml": "6.0.3",
+  "python_files": {
+    "packaging/setup_owner.py": {
+      "git_blob": "dd7c5703cffe6611c5c0a5d47daf58b1ef94a48f",
+      "sha256": "f87bbb70e76ae8c0278467059873440c6a2c93912c704d40264052ad742c955c"
+    },
+    "packaging/build_owner_bootstrap.py": {
+      "git_blob": "c25ce163d2c035354462bd78493c5dbf94339252",
+      "sha256": "49481145a9a2c53cfd90bf218565b22fa267ed173827c802e6b1eecfacf631f9"
+    },
+    "tests/packaging/test_owner_bootstrap.py": {
+      "git_blob": "18d27ba65320c6b2c5616e904529fa4b458e24b1",
+      "sha256": "3a39f0505b4fa83b8f66d208e1ffa1662edd2c73d9d8458f1853e1a8224179fe"
+    },
+    "scripts/windows_owner_semantic_smoke.py": {
+      "git_blob": "2e14095c8ecadb484e8e65c10b0ea3d7aaf99224",
+      "sha256": "a47daef6b8194ad7abc3524c4c6d61fae68ad6b3f43da1665becde6d928e249d"
+    }
+  },
+  "embedded_python": {
+    "relation": "c51748209a49e1f215f4cccfc4e36ad3b14d892a500045a5e0bd4533e84800fa",
+    "select_language": "6d76ff71b2d244045a670d7281f8ad6812c8ebee312b483032044dc5e62e30df",
+    "acquire_model": "9f867441260c9da187c77846959de4aa0a7dcf52c3f2be1c43dcbafa3dc12841",
+    "verify_model": "accd7dcdc82edbe9281f8842ff91dda71c54df0cbf1f54dab0298fe88a2ea111",
+    "integrity": "eb067d11756b2d296428d5ff425cd76a4f09b251629f599c429aeed31ab71959",
+    "register_voice": "e4725f9e6684d5982ed0457152ff2d9c268f0881d5c2fee73f4697f77e17067f"
+  },
+  "workflow_python": [
+    "source:Require exact bootstrap source and complete tests:code:0",
+    "source:Execute the shipped Windows consent path with synthetic inputs and decline:code:0",
+    "owner-install:Require exact bootstrap source and complete tests:code:0",
+    "owner-install:Execute the shipped Windows consent path with synthetic inputs and decline:code:0",
+    "owner-install:Open the shipped CMD with no host Python or Git in PATH:preserve:0",
+    "owner-install:Require the real installed launchers, desktop, persistent audio and three Ukrainian voices:code:0",
+    "owner-install:Bind observed owner installation to the unchanged first-party package:code:0"
+  ],
+  "identical_source_gates": [
+    "Require exact bootstrap source and complete tests",
+    "Parse the actual Windows launcher without executing downloads",
+    "Execute the shipped Windows consent path with synthetic inputs and decline"
+  ],
+  "application_commit": "ddc791a4ab570c35ef10052428a0cd8567b7ba97",
+  "qualification_run": "47056221092",
+  "cmd": {
+    "lines": 25,
+    "source_max_characters": 6795,
+    "source_max_utf8_bytes": 7070,
+    "expanded_max_utf8_bytes": 7117,
+    "sha256": "99d95bd893cd1617ae3141e9cac3c6f728bbcdcee56508d227217ea3e9e17fcc"
+  },
+  "workflow_sha256": "81ca0c41b9a29692f229b08d9f42baa5e664cb939e0bb98e94713a7de723e8c9",
+  "powershell_path": null,
+  "native_powershell_parser": "NOT_RUN",
+  "actual_windows_bootstrap": "NOT_RUN"
+}
