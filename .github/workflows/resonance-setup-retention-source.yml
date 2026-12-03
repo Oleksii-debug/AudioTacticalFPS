@@ -1,0 +1,87 @@
+name: Check exact standard Setup retention source
+on:
+  push:
+    branches: [resonance/setup-retention-source-764ac38-20261203]
+    paths:
+      - .github/workflows/resonance-setup-retention-source.yml
+      - carr-library/scripts/retain_standard_setup.py
+      - carr-library/scripts/publish_owner_draft.py
+      - carr-library/tests/packaging/test_setup_owner_retention.py
+      - carr-library/tests/packaging/test_owner_draft_delivery.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - name: Preserve committed qualification bytes
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Could not preserve exact checkout bytes.' }
+      - name: Exact source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Native x64 CPython3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Parse the exact tooling and run all twelve plus thirteen contracts
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $check = @'
+          import ast, hashlib, importlib.util, json, os, pathlib, shutil, subprocess, sys, unittest
+          root = pathlib.Path.cwd().resolve(strict=True)
+          assert os.name == 'nt' and sys.version_info[:3] == (3, 11, 9)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          git = pathlib.Path(shutil.which('git')).resolve(strict=True)
+          def git_run(*args):
+              return subprocess.check_output([str(git), '--no-replace-objects', '-C', str(root), *args], timeout=20)
+          commit = git_run('rev-parse', 'HEAD').decode().strip()
+          tree = git_run('rev-parse', 'HEAD^{tree}').decode().strip()
+          assert commit == os.environ['GITHUB_SHA']
+          git_run('diff', '--exit-code', 'HEAD', '--')
+          files = {"carr-library/scripts/retain_standard_setup.py":"6b47aa300106252ddb693b04cd9560151d440c9e","carr-library/tests/packaging/test_setup_owner_retention.py":"abd0f24e19d72d4f50bcf176e5b02e65d6f54846","carr-library/scripts/publish_owner_draft.py":"7abbd74f15771e593894add35c5b6873ea5d23b0","carr-library/tests/packaging/test_owner_draft_delivery.py":"5200ea7f3539e827d108e8721896d9749a3ecf32"}
+          def verify():
+              observed = {}
+              for name, expected in files.items():
+                  raw = (root / name).read_bytes()
+                  assert raw == git_run('show', commit + ':' + name), name
+                  digest = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+                  assert digest == expected, name
+                  ast.parse(raw, filename=name, feature_version=(3, 11))
+                  compile(raw, name, 'exec', dont_inherit=True)
+                  observed[name] = {'git_blob': digest, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+              return observed
+          before = verify()
+          outcomes = []
+          for index, (name, expected) in enumerate((
+                  ('carr-library/tests/packaging/test_setup_owner_retention.py', 12),
+                  ('carr-library/tests/packaging/test_owner_draft_delivery.py', 13))):
+              spec = importlib.util.spec_from_file_location('setup_source_contract_' + str(index), root / name)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases() == expected
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and not result.skipped and result.testsRun == expected
+              outcomes.append({'module': name, 'passed': result.testsRun, 'failed': 0, 'skipped': 0})
+          assert verify() == before
+          assert git_run('rev-parse', 'HEAD').decode().strip() == commit
+          assert git_run('rev-parse', 'HEAD^{tree}').decode().strip() == tree
+          git_run('diff', '--exit-code', 'HEAD', '--')
+          print(json.dumps({'status': 'PASS', 'scope': 'Complete standard Setup retention source contracts only',
+              'commit': commit, 'tree': tree, 'python': sys.version, 'sources': before, 'contracts': outcomes,
+              'source_bytes_before_after': 'IDENTICAL', 'installer_build_install_or_retention': 'NOT_RUN',
+              'private_draft_or_payload_access': 'NONE'}, sort_keys=True))
+          '@
+          $check | & python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'The complete Setup retention source gate failed.' }
