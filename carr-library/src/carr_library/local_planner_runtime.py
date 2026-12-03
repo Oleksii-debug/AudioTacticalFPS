@@ -32,9 +32,14 @@ from .preferences import preference_file
 from .progress import current_progress, report_progress
 from .providers import ProviderProfile
 
-# Filled only from the reviewed actual Windows owner qualification. A selected
-# folder, newly assembled inventory or remembered record cannot extend this set.
-QUALIFIED_MANIFESTS = frozenset()
+# Candidate-only admission for the independently observed relative-path whole
+# companion from actual full-f317 Windows run 47176625806 on source 5705f152.
+# Raw native receipt: 9adecfea90fec54cacebfb35478ec53b4dfecf1f365f0373a0efb3d0986a4ba1.
+# Current installed GUI and the frozen bilingual matrix remain separate gates.
+# A selected folder or a regenerated inventory cannot extend this exact set.
+QUALIFIED_MANIFESTS = frozenset((
+    "064c755b43e0e243aaa2a1ac8991ec4266d414a638788cb6f84dd649b055cdc6",
+))
 DIRECTORY = "tools/planner-setup/builder"
 CONTROLLER_BLOB = "55553bfa69c7066d45e7e7ff69eb4612acbf842f"
 PROCESS_HELPER_BLOB = "b5ebe9e69ac0374a6708114f57648bf0804c38e0"
