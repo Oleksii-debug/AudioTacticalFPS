@@ -1,16 +1,18 @@
-name: Resonance official NLLB immutable metadata
-run-name: Official NLLB600 metadata only / ${{ github.sha }}
+name: Resonance pinned NLLB EN UK qualification
+run-name: NLLB600 EN UK installed comparison / ${{ github.sha }}
 on:
   push:
     branches: [resonance/nllb600-qualification-20261203-764ac38]
     paths:
       - .github/workflows/resonance-nllb600-qualification.yml
-      - carr-library/scripts/qualification/res09/recover_nllb600_metadata.py
+      - carr-library/scripts/qualification/res09/**
+      - carr-library/scripts/res09_madlad_diagnostic.py
+      - carr-library/scripts/test_madlad_diagnostic.py
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: resonance-nllb600-metadata-${{ github.sha }}
+  group: resonance-nllb600-qualification-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   immutable-metadata:
@@ -24,8 +26,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12.16'
-      - name: Recover official pinned metadata without model or wheel payloads
-        timeout-minutes: 4
+      - name: Recheck official model metadata and the unchanged27 wheel lock
+        timeout-minutes: 6
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -38,11 +40,176 @@ jobs:
           compile(raw, str(path), "exec")
           PY
           python -I -B -X utf8 carr-library/scripts/qualification/res09/recover_nllb600_metadata.py --output ci-nllb-metadata
+          python -I -B -X utf8 carr-library/scripts/qualification/res09/recover_m2m100_lock.py --output ci-conversion-metadata
+          python -I -B -X utf8 - <<'PY'
+          import json, pathlib
+          helper = pathlib.Path("carr-library/scripts/qualification/res09")
+          original = json.loads((helper / "nllb-input-metadata.json").read_text(encoding="utf-8"))
+          recovered = json.loads(pathlib.Path("ci-nllb-metadata/nllb-input-metadata.json").read_text(encoding="utf-8"))
+          for key in ("repository", "revision", "license_declaration", "inputs", "files", "total_bytes"):
+              assert recovered[key] == original[key], key
+          assert (pathlib.Path("ci-conversion-metadata") / "conversion-input-wheels.lock").read_bytes() == (helper / "conversion-input-wheels.lock").read_bytes()
+          print("PASS: all eight immutable model inputs and original27 conversion wheel pins")
+          PY
       - name: Retain only the original small files and exact input identities
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: resonance-nllb600-immutable-metadata
-          path: ci-nllb-metadata/
+          path: |
+            ci-nllb-metadata/
+            ci-conversion-metadata/
+          if-no-files-found: error
+          retention-days: 7
+
+  installed-comparison:
+    needs: immutable-metadata
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 47616c6d0940060fe7286db22a475fbfc279778b
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Check helper syntax and both exact source identities before acquisition
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$(git -C qualification rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C application rev-parse HEAD)" = 47616c6d0940060fe7286db22a475fbfc279778b
+          test "$(git -C application rev-parse HEAD^{tree})" = 9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142
+          python -I -B -X utf8 - <<'PY'
+          import ast
+          from pathlib import Path
+          root = Path("qualification/carr-library/scripts")
+          paths = [root / "res09_madlad_diagnostic.py",
+                   root / "test_madlad_diagnostic.py"]
+          paths += [root / "qualification/res09" / name for name in
+                    ("recover_m2m100_lock.py", "recover_nllb600_metadata.py", "convert_nllb600.py",
+                     "prepare_nllb600.py", "run_nllb600_comparison.py",
+                     "select_m2m100_client_lock.py", "test_select_m2m100_client_lock.py")]
+          for path in paths:
+              text = path.read_text(encoding="utf-8")
+              ast.parse(text, filename=str(path), feature_version=(3, 12))
+              compile(text, str(path), "exec")
+          print("PASS: nine exact helper files compile without importing model code")
+          PY
+      - name: Build the pinned application and prepare separate conversion and client prefixes
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          umask 077
+          base="$RUNNER_TEMP/resonance-nllb600-764ac38"
+          test ! -e "$base"
+          mkdir -p "$base/evidence" "$base/application-wheel" "$base/client-wheels" "$base/cache"
+          echo "NLLB_STAGE=$base" >> "$GITHUB_ENV"
+          python -m venv "$base/build"
+          python -m venv "$base/client"
+          python -m venv --without-pip "$base/server"
+          "$base/build/bin/python" -I -B -m pip install --report "$base/evidence/build-tooling-install.json" \
+            pip==26.2.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 pytest==9.0.2
+          "$base/build/bin/python" -I -B -m pip check
+          "$base/build/bin/python" -I -B -m pip list --format=json > "$base/evidence/build-tooling-versions.json"
+          helper="$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09"
+          "$base/build/bin/python" -I -B -X utf8 "$helper/test_select_m2m100_client_lock.py" \
+            --application-root "$GITHUB_WORKSPACE/application/carr-library" \
+            2>&1 | tee "$base/evidence/client-lock-regressions.log"
+          "$base/build/bin/python" -I -B -m pip wheel --no-deps --no-build-isolation --no-cache-dir \
+            --wheel-dir "$base/application-wheel" "$GITHUB_WORKSPACE/application/carr-library" \
+            2>&1 | tee "$base/evidence/application-wheel-build.log"
+          "$base/client/bin/python" -I -B -m pip install --report "$base/evidence/client-tooling-install.json" \
+            pip==26.2.2 packaging==26.4
+          "$base/build/bin/python" -I -B -X utf8 "$helper/select_m2m100_client_lock.py" \
+            --application-root "$GITHUB_WORKSPACE/application/carr-library" \
+            --output "$base/client-dependencies.lock" \
+            --receipt "$base/evidence/client-lock-selection.json" \
+            2>&1 | tee "$base/evidence/client-lock-selection.log"
+          "$base/client/bin/python" -I -B -m pip download --only-binary=:all: --require-hashes \
+            --dest "$base/client-wheels" -r "$base/client-dependencies.lock" \
+            2>&1 | tee "$base/evidence/client-input-acquisition.log"
+          "$base/client/bin/python" -I -B -m pip install --no-index --find-links "$base/client-wheels" \
+            --only-binary=:all: --require-hashes --report "$base/evidence/client-base-install.json" \
+            -r "$base/client-dependencies.lock"
+          "$base/client/bin/python" -I -B -m pip install --no-index --no-deps --no-compile \
+            "$base/application-wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+          "$base/client/bin/python" -I -B -m pip check 2>&1 | tee "$base/evidence/client-pip-check.log"
+          "$base/client/bin/python" -I -B -m pip list --format=json > "$base/evidence/client-versions.json"
+          cp "$base/client-dependencies.lock" "$base/evidence/"
+          python -I -B - "$base" <<'PY'
+          from pathlib import Path
+          import hashlib, json, sys
+          root = Path(sys.argv[1])
+          files = list((root / "client-wheels").glob("*.whl"))
+          rows = [{"filename": p.name, "bytes": p.stat().st_size,
+                   "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                  for p in sorted(files)]
+          (root / "evidence/client-wheel-inputs.json").write_text(
+              json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+          PY
+      - name: Preserve the entire existing strict diagnostic component suite
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$NLLB_STAGE/build/bin/python" -I -B qualification/carr-library/scripts/ci_check.py \
+            scripts/test_madlad_diagnostic.py 2>&1 | tee "$NLLB_STAGE/evidence/gateway-components.log"
+      - name: Acquire only the eight official model assets and the exact recovered 27 wheels
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          helper="$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09"
+          "$NLLB_STAGE/build/bin/python" -I -B -X utf8 "$helper/prepare_nllb600.py" acquire \
+            --lock "$helper/conversion-input-wheels.lock" \
+            --metadata "$helper/conversion-input-metadata.json" \
+            --converter "$helper/convert_nllb600.py" --output "$NLLB_STAGE/inputs" \
+            2>&1 | tee "$NLLB_STAGE/evidence/model-input-acquisition.log"
+          cp "$NLLB_STAGE/inputs/acquisition.json" "$NLLB_STAGE/evidence/"
+          cp "$helper/conversion-input-wheels.lock" "$helper/conversion-input-metadata.json" "$helper/nllb-input-metadata.json" "$NLLB_STAGE/evidence/"
+          "$NLLB_STAGE/build/bin/python" -I -B -m pip --python "$NLLB_STAGE/server/bin/python" install \
+            --no-index --no-deps --no-compile --require-hashes \
+            --find-links "$NLLB_STAGE/inputs/wheels" \
+            --report "$NLLB_STAGE/evidence/conversion-runtime-install.json" \
+            -r "$NLLB_STAGE/inputs/offline-conversion.lock" \
+            2>&1 | tee "$NLLB_STAGE/evidence/conversion-runtime-install.log"
+          "$NLLB_STAGE/build/bin/python" -I -B -m pip --python "$NLLB_STAGE/server/bin/python" check \
+            2>&1 | tee "$NLLB_STAGE/evidence/conversion-runtime-pip-check.log"
+      - name: Convert safely offline and run the unchanged installed application matrix
+        timeout-minutes: 43
+        run: |
+          set -euo pipefail
+          owner="$(id -un)"
+          host_netns="$(readlink /proc/self/ns/net)"
+          sudo unshare --net -- bash -euc '
+            ip link set lo up
+            exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+              HF_HOME="$2/cache" XDG_CACHE_HOME="$2/cache" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+              HF_HUB_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+              "$2/client/bin/python" -I -B -X utf8 \
+              "$3/carr-library/scripts/qualification/res09/run_nllb600_comparison.py" \
+              --source "$4/carr-library" \
+              --wheel "$2/application-wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl" \
+              --qualification "$3" --qualification-commit "$5" --host-netns "$6" \
+              --inputs "$2/inputs" --server-python "$2/server/bin/python" \
+              --evidence "$2/evidence/runtime" --scratch "$2/runtime-scratch"
+          ' bash "$owner" "$NLLB_STAGE" "$GITHUB_WORKSPACE/qualification" \
+            "$GITHUB_WORKSPACE/application" "$GITHUB_SHA" "$host_netns" \
+            2>&1 | tee "$NLLB_STAGE/evidence/offline-runtime.log"
+      - name: Retain only reports, raw synthetic exports and execution logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-nllb600-installed-comparison
+          path: ${{ runner.temp }}/resonance-nllb600-764ac38/evidence/
           if-no-files-found: error
           retention-days: 7

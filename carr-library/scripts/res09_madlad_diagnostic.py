@@ -1,4 +1,4 @@
-"""Experimental MADLAD/M2M CPU service for the existing RES-09 loopback probe only.
+"""Experimental MADLAD/M2M/NLLB CPU service for the existing RES-09 loopback probe only.
 
 Not LibreTranslate, not a production server, not a new job or storage engine.
 Use only public synthetic fixtures in a network namespace with loopback alone.
@@ -97,6 +97,42 @@ class M2M100Codec:
         ids = self.tokenizer.convert_tokens_to_ids(tokens)
         return self.tokenizer.decode(ids, skip_special_tokens=False,
                                      clean_up_tokenization_spaces=False)
+
+
+class NllbCodec(M2M100Codec):
+    """Official modern NLLB language tokens for the same two explicit routes."""
+    LANGUAGES = {'en': 'eng_Latn', 'uk': 'ukr_Cyrl'}
+
+    def __init__(self, tokenizer):
+        self.tokenizer = tokenizer
+        self.language_tokens = frozenset(tokenizer.additional_special_tokens)
+        if tokenizer.eos_token != EOS or tokenizer.legacy_behaviour is not False:
+            raise ValueError('unexpected modern NLLB tokenizer convention')
+        for marker in self.LANGUAGES.values():
+            token_id = tokenizer.convert_tokens_to_ids(marker)
+            if (marker not in self.language_tokens or token_id == tokenizer.unk_token_id
+                    or tokenizer.convert_ids_to_tokens(token_id) != marker):
+                raise ValueError('missing official NLLB language token')
+
+    def source(self, q, source, target):
+        if (source, target) not in PAIRS:
+            raise ValueError('unsupported explicit NLLB direction')
+        marker = self.LANGUAGES[source]
+        self.tokenizer.src_lang = marker
+        ids = self.tokenizer.encode(q, add_special_tokens=True, truncation=False)
+        tokens = self.tokenizer.convert_ids_to_tokens(ids)
+        if (len(tokens) < 3 or tokens[0] != marker or tokens[-1] != EOS
+                or any(token == EOS or token in self.language_tokens
+                       for token in tokens[1:-1])):
+            raise ValueError('unexpected or ambiguous NLLB source boundary')
+        if not 1 < len(tokens) <= MAX_INPUT_TOKENS:
+            raise ValueError('token allowance exceeded; do not truncate')
+        return tokens
+
+    def target_prefix(self, target):
+        if target not in self.LANGUAGES:
+            raise ValueError('explicit NLLB target required')
+        return self.LANGUAGES[target]
 
 
 def encoded_source(sp, q, target, *, source=None):
@@ -283,15 +319,15 @@ def serve(sp, translator, port):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', type=Path, required=True)
-    parser.add_argument('--model-family', choices=('madlad', 'm2m100'), default='madlad')
+    parser.add_argument('--model-family', choices=('madlad', 'm2m100', 'nllb'), default='madlad')
     parser.add_argument('--tokenizer', type=Path)
     parser.add_argument('--evidence', type=Path, required=True)
     parser.add_argument('--port', type=int, default=5000)
     args = parser.parse_args()
     import ctranslate2
-    if args.model_family == 'm2m100':
+    if args.model_family in ('m2m100', 'nllb'):
         if args.tokenizer is None:
-            parser.error('--tokenizer is required for the explicit M2M100 route')
+            parser.error('--tokenizer is required for the explicit multilingual route')
         import os
         os.environ['HF_HUB_OFFLINE'] = '1'
         os.environ['TRANSFORMERS_OFFLINE'] = '1'
@@ -299,13 +335,20 @@ def main():
         os.environ['USE_TORCH'] = '1'
         os.environ['USE_TF'] = '0'
         os.environ['USE_FLAX'] = '0'
-        from transformers import M2M100Tokenizer
-        tokenizer = M2M100Tokenizer.from_pretrained(
-            str(args.tokenizer), local_files_only=True, trust_remote_code=False)
-        sp = M2M100Codec(tokenizer)
+        if args.model_family == 'nllb':
+            from transformers import NllbTokenizer
+            tokenizer = NllbTokenizer.from_pretrained(
+                str(args.tokenizer), local_files_only=True, trust_remote_code=False,
+                legacy_behaviour=False)
+            sp = NllbCodec(tokenizer)
+        else:
+            from transformers import M2M100Tokenizer
+            tokenizer = M2M100Tokenizer.from_pretrained(
+                str(args.tokenizer), local_files_only=True, trust_remote_code=False)
+            sp = M2M100Codec(tokenizer)
     else:
         if args.tokenizer is not None:
-            parser.error('--tokenizer is only used by the explicit M2M100 route')
+            parser.error('--tokenizer is only used by the explicit multilingual routes')
         import sentencepiece
         sp = sentencepiece.SentencePieceProcessor(model_file=str(args.model / 'spiece.model'))
     translator = ctranslate2.Translator(str(args.model), device='cpu', compute_type='int8',
