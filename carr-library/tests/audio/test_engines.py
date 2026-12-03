@@ -158,7 +158,7 @@ def test_native_sapi_fallback_keeps_normal_token_identity_and_renders_exact_voic
         calls.append(request)
         if request['operation'] == 'voices':
             return {'voices': [desktop, online], 'default_token': token}
-        wav(stdout_pcm if stdout_pcm is not None else output)
+        wav(output)
         return {'status': 'rendered'}
 
     monkeypatch.setattr(engine, '_call', unavailable)
@@ -467,11 +467,11 @@ def test_res02_marked_piper_espeak_keeps_python_worker_route(tmp_path, monkeypat
     engine = _piper_speaker_fixture(tmp_path, [0],
         {'num_speakers': 3, 'phoneme_type': 'espeak'}, 'python-module')
     seen = []
-    def local_cli(command, *, data, output, stdout_pcm=None, **kwargs):
+    def local_cli(command, *, data, output, **kwargs):
         assert Path(command[6]).name == 'piper_module_worker.py'
         assert command[7] == 'uk-UA'
         seen.append(data.decode('utf-8'))
-        wav(stdout_pcm if stdout_pcm is not None else output)
+        wav(output)
         return b''
     monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
     target = tmp_path / 'result.wav'
