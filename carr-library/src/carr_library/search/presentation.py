@@ -13,7 +13,7 @@ import sqlite3
 from unicodedata import category, normalize
 
 from .literal import _AsciiOffsets, _CompactOffsets, _mapped
-from .thematic import _groups, _quote
+from .thematic import _close_owned, _groups, _quote
 
 
 SHORT_CHARS = 360
@@ -95,7 +95,7 @@ def _lexical_focus(raw, start, end, query, budget, check):
         marker += '-'
     opening, closing = marker + '-OPEN\x1f', marker + '-CLOSE\x1f'
     index = sqlite3.connect(':memory:')
-    interrupted = None
+    interrupted = primary = None
 
     def progress():
         nonlocal interrupted
@@ -170,12 +170,14 @@ def _lexical_focus(raw, start, end, query, budget, check):
             # are not joined into a fabricated short quotation.
             return (best[1], best[2]) if best[0] <= budget else best_single
         return first
-    except sqlite3.DatabaseError as exc:
-        if interrupted is not None:
+    except BaseException as exc:
+        primary = exc
+        if isinstance(exc, sqlite3.DatabaseError) and interrupted is not None:
+            primary = interrupted
             raise interrupted from exc
         raise
     finally:
-        index.close()
+        _close_owned(index, primary, 'excerpt index')
 
 
 def _window(raw, start, end, budget, *, sentence):
