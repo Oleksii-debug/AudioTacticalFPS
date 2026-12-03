@@ -1,0 +1,119 @@
+RUN: required suite: tests/e2e/test_desktop_preferences.py
+RUN: required suite: tests/ui/test_live_reading_preferences.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/language-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/e2e/test_desktop_preferences.py::test_remembered_folder_reopens_the_same_unicode_library PASSED [  4%]
+tests/e2e/test_desktop_preferences.py::test_incomplete_restore_cannot_replace_previous_folder PASSED [  8%]
+tests/e2e/test_desktop_preferences.py::test_failed_settings_publish_keeps_previous_location PASSED [ 12%]
+tests/e2e/test_desktop_preferences.py::test_invalid_settings_are_rejected_without_rewriting[{broken] PASSED [ 16%]
+tests/e2e/test_desktop_preferences.py::test_invalid_settings_are_rejected_without_rewriting[{"version": 1, "active_data_dir": "../relative"}] PASSED [ 20%]
+tests/e2e/test_desktop_preferences.py::test_language_is_durable_before_the_first_library_and_survives_location_changes PASSED [ 25%]
+tests/e2e/test_desktop_preferences.py::test_existing_v1_location_is_preserved_when_language_is_first_saved PASSED [ 29%]
+tests/e2e/test_desktop_preferences.py::test_failed_language_publish_keeps_both_previous_preferences PASSED [ 33%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{broken] PASSED [ 37%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":2,"active_data_dir":null,"ui_language":"en","ui_language":"uk","audio_runtime":null}] PASSED [ 41%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":true,"active_data_dir":null}] PASSED [ 45%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":2,"active_data_dir":null,"ui_language":"unknown","audio_runtime":null}] PASSED [ 50%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":3,"active_data_dir":null,"ui_language":"en"}] PASSED [ 54%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[de] PASSED [ 58%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[] PASSED [ 62%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[None] PASSED [ 66%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[True] PASSED [ 70%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[1] PASSED [ 75%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[language5] PASSED [ 79%]
+tests/e2e/test_desktop_preferences.py::test_busy_settings_writer_does_not_drop_either_preference PASSED [ 83%]
+tests/e2e/test_desktop_preferences.py::test_first_ukrainian_launch_then_saved_english_survives_real_cli_dispatch PASSED [ 87%]
+tests/e2e/test_desktop_preferences.py::test_explicit_language_override_is_one_launch_and_never_rewrites_saved_choice[en-uk] PASSED [ 91%]
+tests/e2e/test_desktop_preferences.py::test_explicit_language_override_is_one_launch_and_never_rewrites_saved_choice[uk-en] PASSED [ 95%]
+tests/e2e/test_desktop_preferences.py::test_unreadable_language_uses_ukrainian_for_session_without_repairing_settings PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ekl51k6u/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/e2e/test_desktop_preferences.py::test_remembered_folder_reopens_the_same_unicode_library
+0.02s call     tests/e2e/test_desktop_preferences.py::test_first_ukrainian_launch_then_saved_english_survives_real_cli_dispatch
+0.01s call     tests/e2e/test_desktop_preferences.py::test_language_is_durable_before_the_first_library_and_survives_location_changes
+0.01s call     tests/e2e/test_desktop_preferences.py::test_incomplete_restore_cannot_replace_previous_folder
+0.01s call     tests/e2e/test_desktop_preferences.py::test_failed_settings_publish_keeps_previous_location
+============================== 24 passed in 0.39s ==============================
+PASS: tests/e2e/test_desktop_preferences.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+RUN: required suite: tests/packaging/test_native_launcher_bundle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/language-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/ui/test_live_reading_preferences.py::test_roundtrip_keeps_other_desktop_preferences PASSED [  4%]
+tests/ui/test_live_reading_preferences.py::test_existing_versions_read_without_creating_a_voice_choice[1] PASSED [  9%]
+tests/ui/test_live_reading_preferences.py::test_existing_versions_read_without_creating_a_voice_choice[2] PASSED [ 13%]
+tests/ui/test_live_reading_preferences.py::test_corrupt_future_unknown_settings_are_retained_byte_for_byte[not JSON] PASSED [ 18%]
+tests/ui/test_live_reading_preferences.py::test_corrupt_future_unknown_settings_are_retained_byte_for_byte[{"version":3,"active_data_dir":null}] PASSED [ 22%]
+tests/ui/test_live_reading_preferences.py::test_corrupt_future_unknown_settings_are_retained_byte_for_byte[{"version":2,"active_data_dir":null,"ui_language":"en","audio_runtime":null,"unknown":true}] PASSED [ 27%]
+tests/ui/test_live_reading_preferences.py::test_saved_controls_use_existing_typed_bounds[speech-rate-11] PASSED [ 31%]
+tests/ui/test_live_reading_preferences.py::test_saved_controls_use_existing_typed_bounds[speech-language-uk bad] PASSED [ 36%]
+tests/ui/test_live_reading_preferences.py::test_saved_controls_use_existing_typed_bounds[speech-voice-not-an-id] PASSED [ 40%]
+tests/ui/test_live_reading_preferences.py::test_saved_controls_use_existing_typed_bounds[speech-volume-nan] PASSED [ 45%]
+tests/ui/test_live_reading_preferences.py::test_saved_controls_use_existing_typed_bounds[playback-speed-0] PASSED [ 50%]
+tests/ui/test_live_reading_preferences.py::test_saved_controls_use_existing_typed_bounds[playback-pan-2] PASSED [ 54%]
+tests/ui/test_live_reading_preferences.py::test_saved_controls_use_existing_typed_bounds[playback-pitch_semitones-13] PASSED [ 59%]
+tests/ui/test_live_reading_preferences.py::test_reopen_restores_exact_voice_language_and_both_tempos_without_speech PASSED [ 63%]
+tests/ui/test_live_reading_preferences.py::test_missing_saved_voice_never_selects_another_or_rewrites_preference PASSED [ 68%]
+tests/ui/test_live_reading_preferences.py::test_refresh_preserves_explicit_unsaved_choice_and_controls_after_reordering PASSED [ 72%]
+tests/ui/test_live_reading_preferences.py::test_explicit_close_remembers_valid_choices PASSED [ 77%]
+tests/ui/test_live_reading_preferences.py::test_passive_refresh_does_not_save_unselected_defaults PASSED [ 81%]
+tests/ui/test_live_reading_preferences.py::test_save_failure_retains_original_preferences_and_current_valid_selection PASSED [ 86%]
+tests/ui/test_live_reading_preferences.py::test_changed_voice_capabilities_do_not_silently_change_saved_settings PASSED [ 90%]
+tests/ui/test_live_reading_preferences.py::test_invalid_edited_controls_leave_last_valid_choice_retained PASSED [ 95%]
+tests/ui/test_live_reading_preferences.py::test_refresh_discovers_profiles_registered_after_reader_opened PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-trvg1jvr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s setup    tests/ui/test_live_reading_preferences.py::test_reopen_restores_exact_voice_language_and_both_tempos_without_speech
+0.00s call     tests/ui/test_live_reading_preferences.py::test_reopen_restores_exact_voice_language_and_both_tempos_without_speech
+0.00s call     tests/ui/test_live_reading_preferences.py::test_roundtrip_keeps_other_desktop_preferences
+0.00s call     tests/ui/test_live_reading_preferences.py::test_changed_voice_capabilities_do_not_silently_change_saved_settings
+0.00s call     tests/ui/test_live_reading_preferences.py::test_explicit_close_remembers_valid_choices
+============================== 22 passed in 0.46s ==============================
+PASS: tests/ui/test_live_reading_preferences.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/language-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/packaging/test_native_launcher_bundle.py::test_exact_committed_sources_and_bom_receipt_return_only_admitted_bytes PASSED [  5%]
+tests/packaging/test_native_launcher_bundle.py::test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher[source] PASSED [ 11%]
+tests/packaging/test_native_launcher_bundle.py::test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher[missing_source] PASSED [ 16%]
+tests/packaging/test_native_launcher_bundle.py::test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher[unexpected_source] PASSED [ 22%]
+tests/packaging/test_native_launcher_bundle.py::test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher[pe_hash] PASSED [ 27%]
+tests/packaging/test_native_launcher_bundle.py::test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher[invalid_pe] PASSED [ 33%]
+tests/packaging/test_native_launcher_bundle.py::test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher[schema] PASSED [ 38%]
+tests/packaging/test_native_launcher_bundle.py::test_binary_changed_after_build_receipt_is_rejected PASSED [ 44%]
+tests/packaging/test_native_launcher_bundle.py::test_unbound_source_is_not_a_releasable_native_input[None] PASSED [ 50%]
+tests/packaging/test_native_launcher_bundle.py::test_unbound_source_is_not_a_releasable_native_input[HEAD] PASSED [ 55%]
+tests/packaging/test_native_launcher_bundle.py::test_unbound_source_is_not_a_releasable_native_input[000000000000000000000000000000000000000] PASSED [ 61%]
+tests/packaging/test_native_launcher_bundle.py::test_unbound_source_is_not_a_releasable_native_input[FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF] PASSED [ 66%]
+tests/packaging/test_native_launcher_bundle.py::test_native_bundle_preflight_requires_bundled_python_before_any_publication PASSED [ 72%]
+tests/packaging/test_native_launcher_bundle.py::test_installer_rejects_incomplete_or_unannounced_native_payload[True-incomplete native launcher installation inventory] PASSED [ 77%]
+tests/packaging/test_native_launcher_bundle.py::test_installer_rejects_incomplete_or_unannounced_native_payload[False-unannounced native launcher files] PASSED [ 83%]
+tests/packaging/test_native_launcher_bundle.py::test_installer_rejects_incomplete_or_unannounced_native_payload[true-invalid bundle manifest or optional component flags] PASSED [ 88%]
+tests/packaging/test_native_launcher_bundle.py::test_complete_native_inventory_verifies_and_detects_payload_changes[ResearchLibrary.exe] PASSED [ 94%]
+tests/packaging/test_native_launcher_bundle.py::test_complete_native_inventory_verifies_and_detects_payload_changes[native-launcher-build.json] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-i81e4b5s/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/packaging/test_native_launcher_bundle.py::test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher[invalid_pe]
+0.02s setup    tests/packaging/test_native_launcher_bundle.py::test_complete_native_inventory_verifies_and_detects_payload_changes[native-launcher-build.json]
+0.02s setup    tests/packaging/test_native_launcher_bundle.py::test_unbound_source_is_not_a_releasable_native_input[HEAD]
+0.02s setup    tests/packaging/test_native_launcher_bundle.py::test_exact_committed_sources_and_bom_receipt_return_only_admitted_bytes
+0.01s setup    tests/packaging/test_native_launcher_bundle.py::test_native_bundle_preflight_requires_bundled_python_before_any_publication
+============================== 18 passed in 0.37s ==============================
+PASS: tests/packaging/test_native_launcher_bundle.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+Required suites complete: 3; passed=3; failed=0

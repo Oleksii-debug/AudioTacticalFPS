@@ -104,7 +104,7 @@ def main(argv=None):
     parser.add_argument('--version', action='version', version=__version__)
     parser.add_argument('--data-dir', type=Path, help='Private persistent data directory')
     parser.add_argument('--ui-language', choices=('en', 'uk'),
-                        help='Override the saved desktop language for this launch (initial default: en)')
+                        help='Override the saved desktop language for this launch (initial default: uk)')
     parser.add_argument('--self-test', action='store_true', help='Check an isolated synthetic library and exit')
     parser.add_argument('--model-dir', type=Path, help='Verified local MiniLM model directory')
     parser.add_argument('--model-manifest', type=Path, help='Pinned model manifest outside the model directory')
@@ -315,14 +315,15 @@ def main(argv=None):
         except ImportError as exc:
             raise RuntimeError('The desktop components are missing. Run the supplied installer or install the desktop extra.') from exc
         from .ui.desktop_app import DesktopFrame
-        from .preferences import remember_directory, remember_interface_language, selected_interface_language
+        from .preferences import (DEFAULT_UI_LANGUAGE, remember_directory,
+                                  remember_interface_language, selected_interface_language)
         language_notice = ''
         if args.ui_language is None:
             try:
                 args.ui_language = selected_interface_language()
             except (OSError, ValueError, RuntimeError) as exc:
-                args.ui_language = 'en'
-                language_notice = f'Could not read the saved interface language: {exc}. English is active for this session.'
+                args.ui_language = DEFAULT_UI_LANGUAGE
+                language_notice = f'Не вдалося прочитати збережену мову інтерфейсу: {exc}. Для цього сеансу активна українська.'
         desktop = wx.App(False)
         frame = DesktopFrame(app, remember_data_dir=remember_directory, ui_language=args.ui_language,
                              remember_ui_language=remember_interface_language)
