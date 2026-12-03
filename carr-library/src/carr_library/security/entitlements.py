@@ -92,12 +92,26 @@ class TrustPolicy:
         _identity(self.subject)
         if self.device is not None:
             _identity(self.device)
-        if not 1 <= len(self.keys) <= 16 or len({key.key_id for key in self.keys}) != len(self.keys):
+        # A frozen dataclass does not freeze caller-owned lists or sets.
+        # Snapshot explicit owner authority; only a new policy can change it.
+        if type(self.keys) not in (tuple, list) or not 1 <= len(self.keys) <= 16:
             raise TrustError('Supply a bounded, independently trusted public keyring.')
-        if not self.policy_versions or len(self.policy_versions) > 16 or len(self.features) > 128:
-            raise TrustError('Invalid owner policy configuration.')
-        for value in (*self.policy_versions, *self.features):
-            _identity(value)
+        keys = tuple(self.keys)
+        if (not 1 <= len(keys) <= 16 or any(type(key) is not PublicKey for key in keys)
+                or len({key.key_id for key in keys}) != len(keys)):
+            raise TrustError('Supply a bounded, independently trusted public keyring.')
+        object.__setattr__(self, 'keys', keys)
+        for field, minimum, maximum in (('policy_versions', 1, 16), ('features', 0, 128)):
+            supplied = getattr(self, field)
+            if (type(supplied) not in (tuple, list, set, frozenset)
+                    or not minimum <= len(supplied) <= maximum):
+                raise TrustError('Invalid owner policy configuration.')
+            values = tuple(supplied)
+            if not minimum <= len(values) <= maximum:
+                raise TrustError('Invalid owner policy configuration.')
+            for value in values:
+                _identity(value)
+            object.__setattr__(self, field, frozenset(values))
         _integer(self.minimum_key_generation, minimum=1, maximum=1_000_000)
 
 
