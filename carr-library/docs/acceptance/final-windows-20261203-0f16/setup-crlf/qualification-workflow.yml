@@ -1,0 +1,921 @@
+name: RES-11 verified transferable Windows Research product
+
+# Build two transferable archives, then qualify their fresh extracted union before upload.
+# The existing create_delivery native/audio transfer gates remain unchanged.
+on:
+  push:
+    branches: ['delivery/resonance-windows2025-20261203-0f16']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-transfer-e29ce79de4df2cb51a742cbc6283112bc119710b-windows2025
+  cancel-in-progress: true
+
+env:
+  SOURCE_SHA: 715af90a68ed2096db75932fcb9041850b4eebf0
+  SOURCE_PRODUCT_TREE: 022adb1a779931a7f73318d72e9484639c1dc7e4
+
+jobs:
+  transferable-research:
+    runs-on: windows-2025
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Require immutable source and prepare isolated paths
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:SOURCE_SHA -cnotmatch '^[0-9a-f]{40}$' -or
+              $env:SOURCE_PRODUCT_TREE -cnotmatch '^[0-9a-f]{40}$') { throw 'Exact source identities are required.' }
+          $work = Join-Path $env:RUNNER_TEMP 'res11-transferable-research'
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "RES11_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES11_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: product
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile the actual qualification harness before acquisition
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B -m compileall -q qualification/.github/scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $syntax = @'
+          import ast
+          import hashlib
+          import os
+          from pathlib import Path
+          import re
+          import textwrap
+          path = Path(os.environ['GITHUB_WORKSPACE']) / 'qualification/.github/workflows/res11-transferable-qualification.yml'
+          source = path.read_text(encoding='utf-8')
+          blocks = re.findall(r"^          \$([a-z]+) = @'\n(.*?)^          '@$", source, re.M | re.S)
+          assert len(blocks) == 8 and {name for name, body in blocks} == {
+              'syntax', 'prerequisite', 'assemble', 'archive', 'setup', 'collect', 'native', 'verify'}
+          nested = 0
+          for name, body in blocks:
+              body = textwrap.dedent(body)
+              compile(body, str(path) + ':' + name, 'exec')
+              for node in ast.walk(ast.parse(body)):
+                  if isinstance(node, ast.Assign) and any(
+                      isinstance(target, ast.Name) and target.id == 'acquire' for target in node.targets):
+                      compile(textwrap.dedent(ast.literal_eval(node.value)), str(path) + ':acquire', 'exec')
+                      nested += 1
+          assert nested == 1
+          product = Path(os.environ['GITHUB_WORKSPACE']) / 'product/carr-library'
+          for relative, expected in (
+                  ('tests/ui/native_nvda_research_smoke.py', '2bdec35262afd0207adcccdf85a766288f64c0a6'),
+                  ('tests/ui/nvda_capture_plugin.py', '81461ceb09294396ce7ccbc39954719a38c2ab31')):
+              raw = (product / relative).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected
+              compile(raw, str(product / relative), 'exec')
+          print('PASS: all eight actual workflow Python blocks, the model child and unchanged NVDA probes compile.')
+          '@
+          $syntax | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify native Setup command parsing before acquisition
+        id: setup_cmd_smoke
+        timeout-minutes: 2
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 scripts/windows_setup_cmd_smoke.py --work (Join-Path $env:RES11_WORK 'setup-cmd-smoke') --report (Join-Path $env:RES11_EVIDENCE 'setup-cmd-smoke.json') 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'setup-cmd-smoke.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'setup-cmd-smoke-exit.txt')
+          if ($code -ne 0) { exit $code }
+
+      - name: Verify the actual official system prerequisite before acquisition
+        timeout-minutes: 2
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prerequisite = @'
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          path = Path('packaging/setup_local_native.py').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('reviewed_native_prerequisite', path)
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          helper._windows()
+          native = helper._native_check()
+          assert native['status'] == 'PASS'
+          report = {'status': 'PASS', 'source_sha': os.environ['SOURCE_SHA'],
+              'helper_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+              'required_version': list(helper.VERSION), 'observed_system_runtime': native,
+              'windows_image': os.environ.get('ImageVersion'),
+              'microsoft_installer_execution': 'NOT_NEEDED_EXISTING_SYSTEM_RUNTIME',
+              'microsoft_eula_interaction': 'NOT_RUN'}
+          (Path(os.environ['RES11_EVIDENCE']) / 'system-prerequisite.json').write_text(
+              json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report, indent=2))
+          '@
+          $prerequisite | python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'system-prerequisite.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify source and prepare only build tools and separate test wheels
+        timeout-minutes: 10
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tree = (git rev-parse 'HEAD:carr-library').Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($head -cne $env:SOURCE_SHA -or $tree -cne $env:SOURCE_PRODUCT_TREE) { throw 'Wrong product source.' }
+          @{ source_sha=$head; product_tree=$tree; workflow_sha=$env:GITHUB_SHA } |
+            ConvertTo-Json | Set-Content (Join-Path $env:RES11_EVIDENCE 'source.json')
+          python -B -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0 huggingface-hub==1.16.1 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'build-dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m pip download --only-binary=:all: --dest (Join-Path $env:RES11_WORK 'test-wheels') pytest==9.0.2 reportlab==4.4.9 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'test-dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble the semantic and OCR profile with existing pinned builders
+        id: assembled
+        timeout-minutes: 25
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $assemble = @'
+          import ast
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import shutil
+          import subprocess
+          import sys
+
+          root = Path.cwd()
+          work, evidence = Path(os.environ['RES11_WORK']), Path(os.environ['RES11_EVIDENCE'])
+          cache = work / 'cache'
+          cache.mkdir()
+          helper = runpy.run_path('packaging/res10_private_package.py')
+          builder = helper['module']('build_windows_bundle')
+          model_helper = runpy.run_path('packaging/model_bundle.py')
+          pins = builder.read_lock(root / 'packaging/windows-semantic-cp311.lock')
+          assert len(pins) == 55 and pins['numpy'][0] == '2.3.5'
+          assert pins['fastembed'][0] == '0.9.1' and pins['onnxruntime'][0] == '1.32.0'
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['SOURCE_SHA']
+          def run(*arguments):
+              subprocess.run([str(value) for value in arguments], check=True, timeout=600)
+          def tool(name, *arguments):
+              run(sys.executable, '-B', root / 'packaging' / name, *arguments)
+          download = helper['download']
+          python_lock = json.loads((root / 'packaging/windows-python.json').read_bytes())['download']
+          download(python_lock, cache / 'windows-python.tar.gz')
+          module = ast.parse((root / 'src/carr_library/semantic.py').read_text(encoding='utf-8'))
+          approved, = [ast.literal_eval(node.value) for node in module.body
+              if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
+                  and target.id == 'APPROVED_MANIFEST' for target in node.targets)]
+          assert approved['repo'] == model_helper['REPO']
+          assert approved['revision'] == model_helper['REVISION']
+          assert set(approved['hashes']) == model_helper['FILES'] and len(approved['hashes']) == 9
+          model = work / 'approved-minilm'
+          (evidence / 'approved-model-manifest.json').write_text(
+              json.dumps(approved, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          # Only this acquisition child enables the existing native Hub downloader.
+          # The installed program and every other workflow stage stay offline.
+          acquire = r'''
+          import json
+          from pathlib import Path
+          import runpy
+          import shutil
+          import sys
+          from huggingface_hub import hf_hub_download
+          helper = runpy.run_path('packaging/model_bundle.py')
+          target, expected_path, manifest_path, cache = map(Path, sys.argv[1:])
+          expected = json.loads(expected_path.read_bytes())
+          assert expected['repo'] == helper['REPO'] and expected['revision'] == helper['REVISION']
+          assert set(expected['hashes']) == helper['FILES'] and len(helper['FILES']) == 9
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper['FILES']):
+              original = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'],
+                  cache_dir=cache, token=False)
+              shutil.copyfile(original, target / name)
+          proof = helper['seal'](target)
+          assert proof == expected
+          with manifest_path.open('x', encoding='utf-8') as stream:
+              json.dump(proof, stream, indent=2, sort_keys=True)
+              stream.write('\n')
+          print(json.dumps({'status': 'PASS', 'revision': proof['revision'], 'verified_files': len(proof['hashes'])}))
+          '''
+          import textwrap
+          subprocess.run([sys.executable, '-B', '-c', textwrap.dedent(acquire), str(model),
+              str(evidence / 'approved-model-manifest.json'), str(evidence / 'verified-model-manifest.json'),
+              str(cache / 'model')], env=dict(os.environ, HF_HUB_OFFLINE='0'),
+              check=True, timeout=600)
+          assert model_helper['hashes'](model) == approved['hashes']
+          wheelhouse, applications = work / 'wheelhouse', work / 'application'
+          applications.mkdir()
+          run(sys.executable, '-m', 'pip', 'download', '--only-binary=:all:', '--no-deps',
+              '--require-hashes', '-r', root / 'packaging/windows-semantic-cp311.lock', '--dest', wheelhouse)
+          run(sys.executable, '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation',
+              '--wheel-dir', applications, root)
+          wheels = list(applications.glob('universal_research_library-*.whl'))
+          assert len(wheels) == 1
+          tool('prepare_windows_ocr.py', '--cache', cache / 'ocr', '--output', work / 'ocr',
+              '--source-archive', work / 'ocr-corresponding-source.tar', '--download')
+          tool('build_windows_bundle.py', '--wheel', wheels[0], '--wheelhouse', wheelhouse,
+              '--lock', root / 'packaging/windows-semantic-cp311.lock',
+              '--sbom', root / 'packaging/windows-semantic-sbom.cdx.json',
+              '--python-archive', cache / 'windows-python.tar.gz',
+              '--model-dir', model, '--model-manifest', evidence / 'verified-model-manifest.json',
+              '--ocr-dir', work / 'ocr', '--ocr-source-archive', work / 'ocr-corresponding-source.tar',
+              '--source-commit', os.environ['SOURCE_SHA'], '--output', work / 'bundle')
+          tool('audit_wheel_license_evidence.py', '--lock', root / 'packaging/windows-semantic-cp311.lock',
+              '--sbom', root / 'packaging/windows-semantic-sbom.cdx.json',
+              '--wheelhouse', wheelhouse, '--notices', root / 'packaging/wheel-notices',
+              '--output', evidence / 'wheel-license-evidence.json')
+          for relative in ('bundle-manifest.json', 'application-source.json',
+                           'models/minilm-manifest.json', 'ocr/ocr-manifest.json',
+                           'models/MODEL_LICENSE.txt', 'runtime-sbom.cdx.json'):
+              target = evidence / relative
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(work / 'bundle' / relative, target)
+          built = work / 'bundle'
+          manifest = json.loads((built / 'bundle-manifest.json').read_bytes())
+          assert all(manifest[name] is True for name in ('bundled_python', 'bundled_model', 'bundled_ocr'))
+          assert all(manifest.get(name, False) is False for name in
+              ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio', 'bundled_launcher'))
+          assert (built / 'models/MODEL_LICENSE.txt').read_bytes() == (root / 'packaging/MODEL_LICENSE.txt').read_bytes()
+          assert hashlib.sha256((built / 'models/minilm/README.md').read_bytes()).hexdigest() == 'c96c17d91a9e83ec840da5a517277f5164315bd765e21da4216a568008c4f74e'
+          for relative, original in (
+              ('Setup.cmd', 'packaging/Setup.cmd'),
+              ('tools/native-setup/setup_local_native.py', 'packaging/setup_local_native.py'),
+              ('LOCAL_NATIVE_SETUP.txt', 'docs/LOCAL_NATIVE_SETUP.md')):
+              assert (built / relative).read_bytes() == (root / original).read_bytes()
+              assert hashlib.sha256((built / relative).read_bytes()).hexdigest() == manifest['files'][relative]
+          inventory = {'source_sha': os.environ['SOURCE_SHA'], 'full_dependency_count': len(pins),
+              'wheel_sha256': hashlib.sha256(wheels[0].read_bytes()).hexdigest(),
+              'lock_sha256': hashlib.sha256((root / 'packaging/windows-semantic-cp311.lock').read_bytes()).hexdigest(),
+              'python_archive_sha256': python_lock['sha256'], 'model_revision': approved['revision'],
+              'native_supplement': 'ABSENT', 'audio_runtime_payload': 'ABSENT', 'transfer_archive': 'PENDING',
+              'qualification': 'NOT_RUN'}
+          (evidence / 'assembly.json').write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(inventory, indent=2))
+          '@
+          $assemble | python -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'assembly.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundle = Join-Path $env:RES11_WORK 'bundle'
+          "RES11_BUNDLE=$bundle" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_PROGRAM_DIR=$bundle" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_TEST_MODEL_DIR=$(Join-Path $bundle 'models/minilm')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$(Join-Path $bundle 'ocr')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Create both transfer archives and verify their fresh extracted union
+        id: archived
+        timeout-minutes: 12
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = @'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import zipfile
+          work, evidence = Path(os.environ['RES11_WORK']), Path(os.environ['RES11_EVIDENCE'])
+          original = work / 'bundle'
+          raw = (original / 'bundle-manifest.json').read_bytes()
+          creator = runpy.run_path('packaging/create_delivery.py')
+          installer = runpy.run_path('packaging/install_windows.py')
+          output = work / 'delivery'
+          receipt = creator['create_delivery'](original, os.environ['SOURCE_SHA'], output)
+          assert receipt['source_commit'] == os.environ['SOURCE_SHA']
+          assert receipt['manifest_sha256'] == hashlib.sha256(raw).hexdigest()
+          assert receipt['boundaries']['manifest_unchanged'] is True
+          assert receipt['boundaries']['both_archives_required'] is True
+          paths = {kind: output / receipt['archives'][kind]['path'] for kind in ('application', 'sources')}
+          proof = creator['verify_archives'](paths['application'], paths['sources'], raw, os.environ['SOURCE_SHA'])
+          assert len(list(output.glob('*.zip'))) == 2
+          extracted = work / 'fresh-extracted-product'
+          extracted.mkdir()
+          for kind in ('application', 'sources'):
+              with zipfile.ZipFile(paths[kind]) as archive:
+                  archive.extractall(extracted)
+          bundle = extracted / 'Universal-Research-Library'
+          assert (bundle / 'bundle-manifest.json').read_bytes() == raw
+          installer['verify'](bundle, manifest_bytes=raw)
+          manifest = json.loads(raw)
+          actual = {path.relative_to(bundle).as_posix() for path in bundle.rglob('*') if path.is_file()}
+          assert actual == set(manifest['files']) | {'bundle-manifest.json'}
+          assert not (bundle / '.venv').exists()
+          report = {'status': 'PASS', 'source_sha': os.environ['SOURCE_SHA'],
+              'manifest_sha256': hashlib.sha256(raw).hexdigest(),
+              'archive_count': 2, 'extracted_inventory_files': len(actual),
+              'archives': {kind: {key: value for key, value in proof[kind].items()
+                           if key != '_verified_stamp'} for kind in paths}}
+          (evidence / 'archive-roundtrip.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          (evidence / 'delivery-verification.json').write_bytes((output / 'delivery-verification.json').read_bytes())
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('RES11_BUNDLE=' + str(bundle) + '\n')
+              stream.write('RES11_DELIVERY=' + str(output) + '\n')
+              stream.write('CARR_PROGRAM_DIR=' + str(bundle) + '\n')
+              stream.write('CARR_TEST_MODEL_DIR=' + str(bundle / 'models/minilm') + '\n')
+              stream.write('CARR_OCR_DIR=' + str(bundle / 'ocr') + '\n')
+          print(json.dumps(report, indent=2))
+          '@
+          $archive | python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'archive-roundtrip.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the pinned official portable NVDA for text observation
+        id: nvda_runtime
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '2026.3.2'
+          $expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+          $url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+          $installer = Join-Path $env:RES11_WORK 'nvda_2026.3.2.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer -TimeoutSec 180
+          $actual = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne $expected -or (Get-Item $installer).Length -ne 70215952) { throw 'NVDA release identity mismatch.' }
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid') { throw 'The official NVDA executable signature is not valid.' }
+          $portable = Join-Path $env:RES11_WORK 'nvda-portable'
+          if (Test-Path -LiteralPath $portable) { throw 'The isolated NVDA target must be new.' }
+          $nvdaSetup = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+          if ($nvdaSetup.ExitCode -ne 0 -or !(Test-Path -LiteralPath (Join-Path $portable 'nvda.exe'))) { throw 'Portable NVDA creation failed.' }
+          $nvdaEvidence = Join-Path $env:RES11_EVIDENCE 'nvda'
+          New-Item -ItemType Directory -Path $nvdaEvidence | Out-Null
+          [ordered]@{
+            source_sha = $env:SOURCE_SHA; source_url = $url; version = $version
+            sha256 = $actual; bytes = 70215952; portable_path = $portable
+            authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+            use = 'isolated acceptance runtime; excluded from product distribution'
+            observation = 'NVDA generated text; audio synthesis excluded'
+          } | ConvertTo-Json | Set-Content (Join-Path $nvdaEvidence 'runtime.json')
+          "RESONANCE_NVDA_ROOT=$portable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Enforce offline installation and runtime programs
+        id: offline
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $programs = @('runtime/python.exe', 'runtime/pythonw.exe',
+            '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe', 'ocr/tesseract.exe') |
+            ForEach-Object { [IO.Path]::GetFullPath((Join-Path $env:RES11_BUNDLE $_)) }
+          $programs += [IO.Path]::GetFullPath((Join-Path $env:RESONANCE_NVDA_ROOT 'nvda.exe'))
+          $profiles = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          $profiles | ConvertTo-Json | Set-Content (Join-Path $env:RES11_EVIDENCE 'firewall-profiles-before.json')
+          Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+          $names = @()
+          foreach ($program in $programs) {
+            $name = 'res11-installed-' + [Guid]::NewGuid().ToString('N')
+            New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+            $names += $name
+            ConvertTo-Json -InputObject $names | Set-Content (Join-Path $env:RES11_EVIDENCE 'firewall-rules.json')
+          }
+          $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names -ErrorAction Stop)
+          if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Runtime firewall rules are not active.' }
+          $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program |
+            ForEach-Object { [IO.Path]::GetFullPath($_) })
+          if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count) { throw 'Runtime firewall paths differ.' }
+          @{ status='PASS'; programs=$filters; native_egress='ACTIVE_OUTBOUND_BLOCK_RULES'; blocked_connection_probe='NOT_RUN' } |
+            ConvertTo-Json -Depth 4 | Set-Content (Join-Path $env:RES11_EVIDENCE 'offline.json')
+
+      - name: Run the shipped Setup command and launch the fresh installed desktop
+        id: installed
+        timeout-minutes: 15
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = $env:RES11_BUNDLE
+          $python = Join-Path $bundle '.venv/Scripts/python.exe'
+          $setup = @'
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          from time import monotonic
+          bundle, evidence = Path(os.environ['RES11_BUNDLE']), Path(os.environ['RES11_EVIDENCE'])
+          assert not (bundle / '.venv').exists()
+          path = bundle / 'tools/native-setup/setup_local_native.py'
+          spec = importlib.util.spec_from_file_location('sealed_packaged_prerequisite', path)
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          helper._windows()
+          helper._recheck(helper._bundle())
+          native = helper._native_check()
+          assert native['status'] == 'PASS'
+          command = [str(Path(os.environ['SystemRoot']) / 'System32/cmd.exe'), '/d', '/c', '.\\Setup.cmd', '--details']
+          started = monotonic()
+          report = {'status': 'RUNNING', 'command': command, 'setup_exit': None,
+              'help_exit': None, 'help_left_application_uninstalled': False,
+              'timed_out': False, 'native_prerequisite': native,
+              'helper_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+              'microsoft_installer_execution': 'NOT_NEEDED_EXISTING_SYSTEM_RUNTIME',
+              'missing_runtime_interactive_setup': 'NOT_RUN',
+              'stdin': 'NEWLINE_ONLY_FOR_EXISTING_INSTALLER_PAUSE'}
+          try:
+              help_command = [command[0], '/d', '/c', '.\\Setup.cmd', '--help']
+              with (evidence / 'shipped-setup-help.log').open('wb') as log:
+                  help_result = subprocess.run(help_command, cwd=bundle, input=b'\r\n',
+                      stdout=log, stderr=subprocess.STDOUT, timeout=90, check=False)
+              report['help_exit'] = help_result.returncode
+              assert help_result.returncode == 130, 'Setup.cmd --help must stop before installing'
+              assert not (bundle / '.venv').exists()
+              helper._recheck(helper._bundle())
+              report['help_left_application_uninstalled'] = True
+              with (evidence / 'offline-install.log').open('wb') as log:
+                  result = subprocess.run(command, cwd=bundle, input=b'\r\n', stdout=log,
+                      stderr=subprocess.STDOUT, timeout=840, check=False)
+              report['setup_exit'] = result.returncode
+              assert result.returncode == 0, 'Shipped Setup.cmd did not complete successfully'
+              assert (bundle / '.venv/.installation-complete').is_file()
+              # _recheck intentionally requires an uninstalled destination.
+              # _bundle performs the same sealed-file verification after install.
+              helper._bundle()
+              report['status'] = 'PASS'
+          except subprocess.TimeoutExpired:
+              report['timed_out'] = True
+              report['status'] = 'FAIL'
+              raise
+          except Exception as error:
+              report.update(status='FAIL', error=type(error).__name__ + ': ' + str(error))
+              raise
+          finally:
+              report['seconds'] = monotonic() - started
+              (evidence / 'shipped-setup.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+              print(json.dumps(report, indent=2))
+              help_log = evidence / 'shipped-setup-help.log'
+              help_info = {'file': help_log.name, 'read_status': 'NOT_PRESENT'}
+              try:
+                  if help_log.is_file():
+                      help_hash, help_size, help_tail = hashlib.sha256(), 0, b''
+                      with help_log.open('rb') as stream:
+                          while block := stream.read(65536):
+                              help_hash.update(block)
+                              help_size += len(block)
+                              help_tail = (help_tail + block)[-65536:]
+                      help_info.update(read_status='READ', bytes=help_size,
+                          sha256=help_hash.hexdigest(), shown_bytes=len(help_tail),
+                          truncated=help_size > len(help_tail),
+                          text=help_tail.decode('utf-8', errors='replace'))
+              except OSError as diagnostic_error:
+                  help_info.update(read_status='READ_ERROR', error_type=type(diagnostic_error).__name__)
+              print(json.dumps(help_info, indent=2))
+              if (evidence / 'offline-install.log').is_file():
+                  print((evidence / 'offline-install.log').read_text(encoding='utf-8', errors='replace'))
+          '@
+          $setup | & (Join-Path $bundle 'runtime/python.exe') -I -B -X utf8 - 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'shipped-setup.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'production-pip-check.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'production-native-checks.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'shipped-launchers.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:SOURCE_SHA --report (Join-Path $env:RES11_EVIDENCE 'installed-desktop.json') 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-desktop.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Complete actual installed CLI, MiniLM, DOCX and backup restore
+        id: research
+        timeout-minutes: 12
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'qualification/.github/scripts/res11_installed_research.py'
+          $arguments = @('-I', '-B', '-X', 'utf8', $probe, '--bundle', $env:RES11_BUNDLE,
+            '--source', (Get-Location).Path, '--source-commit', $env:SOURCE_SHA,
+            '--work', (Join-Path $env:RES11_WORK 'research-probe'), '--evidence', $env:RES11_EVIDENCE)
+          & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') @arguments 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-research.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'installed-research-exit.txt')
+          if ($code -ne 0) { exit $code }
+
+      - name: Run existing strict installed contracts sequentially
+        id: contracts
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
+        timeout-minutes: 15
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RES11_WORK 'test-wheels') pytest==9.0.2 reportlab==4.4.9 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-test-dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suites = @('tests/e2e/test_semantic_runtime.py', 'tests/e2e/test_academic_workflow.py',
+            'tests/e2e/test_academic_workflows.py', 'tests/e2e/test_notebook_research_workflow.py',
+            'tests/e2e/test_academic_document_export.py', 'tests/e2e/test_research_workflow_roundtrip.py',
+            'tests/e2e/test_research_workflows.py', 'tests/e2e/test_advanced_research_search.py',
+            'tests/audio/test_publication_alias.py', 'tests/audio/test_res12_stage_close.py',
+            'tests/audio/test_managed_playback_queue.py', 'tests/ui/test_managed_playback_queue.py')
+          $suites | Set-Content (Join-Path $env:RES11_EVIDENCE 'installed-suite-selection.txt')
+          $collect = @'
+          import hashlib
+          import importlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          import pytest
+          source, evidence = Path.cwd(), Path(os.environ['RES11_EVIDENCE'])
+          bundle = Path(os.environ['RES11_BUNDLE']).resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          origins = {}
+          for name in ('carr_library', 'bootstrap'):
+              package = importlib.import_module(name)
+              path = Path(package.__file__).resolve(strict=True)
+              assert path.is_relative_to(bundle / '.venv') and not path.is_relative_to(source)
+              origins[name] = str(path)
+          minimum = {'tests/e2e/test_semantic_runtime.py': 10, 'tests/e2e/test_academic_workflow.py': 6,
+              'tests/e2e/test_academic_workflows.py': 4, 'tests/e2e/test_notebook_research_workflow.py': 11,
+              'tests/e2e/test_academic_document_export.py': 10, 'tests/e2e/test_research_workflow_roundtrip.py': 1,
+              'tests/e2e/test_research_workflows.py': 5, 'tests/e2e/test_advanced_research_search.py': 10,
+              'tests/audio/test_publication_alias.py': 11, 'tests/audio/test_res12_stage_close.py': 14,
+              'tests/audio/test_managed_playback_queue.py': 56, 'tests/ui/test_managed_playback_queue.py': 20}
+          selected = (evidence / 'installed-suite-selection.txt').read_text(encoding='utf-8-sig').splitlines()
+          assert selected == list(minimum)
+          class Inventory:
+              nodes = []
+              bad = []
+              deselected = []
+              def pytest_collection_finish(self, session):
+                  self.nodes = [{'nodeid': item.nodeid,
+                      'path': Path(item.path).resolve(strict=True).relative_to(source).as_posix()}
+                      for item in session.items]
+              def pytest_collectreport(self, report):
+                  if report.failed or report.skipped:
+                      self.bad.append({'nodeid': report.nodeid, 'outcome': report.outcome})
+              def pytest_deselected(self, items):
+                  self.deselected.extend(item.nodeid for item in items)
+          inventory = Inventory()
+          code = int(pytest.main(['--collect-only', '-q', '-p', 'no:cacheprovider',
+              '-o', 'addopts=', '-o', 'pythonpath=.', '--import-mode=importlib', '--', *selected],
+              plugins=[inventory]))
+          counts = {path: sum(node['path'] == path for node in inventory.nodes) for path in selected}
+          passed = (code == 0 and not inventory.bad and not inventory.deselected
+              and len({node['nodeid'] for node in inventory.nodes}) == len(inventory.nodes)
+              and sum(counts.values()) == len(inventory.nodes)
+              and all(counts[path] >= required for path, required in minimum.items()))
+          report = {'status': 'PASS' if passed else 'FAIL', 'source_sha': os.environ['SOURCE_SHA'],
+              'exit_code': code, 'origins': origins, 'minimum_modules': minimum,
+              'collected_modules': counts, 'collected_cases': len(inventory.nodes), 'nodes': inventory.nodes,
+              'bad_collection': inventory.bad, 'deselected': inventory.deselected,
+              'source_test_sha256': {path: hashlib.sha256((source / path).read_bytes()).hexdigest() for path in selected}}
+          (evidence / 'installed-collection.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps({'status': report['status'], 'collected_modules': counts,
+              'collected_cases': report['collected_cases']}, indent=2))
+          assert passed
+          '@
+          $collect | & $python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-collection.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 @suites 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-contracts.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'installed-contracts-exit.txt')
+          if ($code -ne 0) { exit $code }
+
+      - name: Exercise the bundled OCR engine and native language controls
+        id: ocr
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
+        timeout-minutes: 5
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
+          & $python -I -B -X utf8 scripts/ocr_catalog_smoke.py --model-directory (Join-Path $env:RES11_BUNDLE 'ocr/tessdata') 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-ocr-catalogue.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-ocr-languages.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise existing native academic and notebook controls
+        id: controls
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
+        timeout-minutes: 5
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $native = @'
+          from pathlib import Path
+          import runpy
+          import sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime()
+          path = Path(sys.argv[1]).resolve(strict=True)
+          sys.argv = [str(path), *sys.argv[2:]]
+          try:
+              runpy.run_path(str(path), run_name='__main__')
+          finally:
+              if handle is not None:
+                  handle.close()
+          '@
+          $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
+          $native | & $python -I -B -X utf8 - scripts/windows_academic_smoke.py 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-academic.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $native | & $python -I -B -X utf8 - tests/ui/native_notebook_search_smoke.py --native 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-notebook.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Observe actual installed NVDA text and native keyboard in English and Ukrainian
+        id: nvda
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' && steps.nvda_runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
+          $nvdaEvidence = Join-Path $env:RES11_EVIDENCE 'nvda'
+          $failed = $false
+          foreach ($language in @('en', 'uk')) {
+            & $python -I -B -X utf8 tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output (Join-Path $nvdaEvidence $language) --ui-language $language --speech-output text 2>&1 |
+              Tee-Object (Join-Path $nvdaEvidence "$language.log")
+            $code = $LASTEXITCODE
+            $code | Set-Content (Join-Path $nvdaEvidence "$language-exit.txt")
+            if ($code -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Expose bounded actual NVDA diagnostics
+        if: always()
+        timeout-minutes: 1
+        run: |
+          $nvdaEvidence = Join-Path $env:RES11_EVIDENCE 'nvda'
+          foreach ($language in @('en', 'uk')) {
+            foreach ($relative in @('result.json', 'nvda.log', 'profile/resonance-speech.jsonl')) {
+              $diagnostic = Join-Path (Join-Path $nvdaEvidence $language) $relative
+              if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
+                [ordered]@{
+                  language = $language; observation = 'NVDA generated text'
+                  diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100)
+                } | ConvertTo-Json -Depth 4
+              }
+            }
+          }
+
+      - name: Bind exact installed results to the two unchanged transfer archives
+        id: qualified
+        if: always()
+        timeout-minutes: 3
+        working-directory: product/carr-library
+        env:
+          ARCHIVED_OUTCOME: ${{ steps.archived.outcome }}
+          OFFLINE_OUTCOME: ${{ steps.offline.outcome }}
+          INSTALLED_OUTCOME: ${{ steps.installed.outcome }}
+          OCR_OUTCOME: ${{ steps.ocr.outcome }}
+          RESEARCH_OUTCOME: ${{ steps.research.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          CONTROLS_OUTCOME: ${{ steps.controls.outcome }}
+          NVDA_RUNTIME_OUTCOME: ${{ steps.nvda_runtime.outcome }}
+          NVDA_OUTCOME: ${{ steps.nvda.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $verify = @'
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import runpy
+          import subprocess
+          import sys
+
+          evidence = Path(os.environ['RES11_EVIDENCE'])
+          collection = json.loads((evidence / 'installed-collection.json').read_bytes())
+          assert collection['status'] == 'PASS' and collection['source_sha'] == os.environ['SOURCE_SHA']
+          expected = collection['collected_modules']
+          assert len(expected) == 12 and sum(expected.values()) == collection['collected_cases'] >= 158
+          assert collection['exit_code'] == 0 and not collection['bad_collection'] and not collection['deselected']
+          for path, checksum in collection['source_test_sha256'].items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == checksum
+          log = (evidence / 'installed-contracts.log').read_text(encoding='utf-8-sig')
+          matches = re.findall(r'^PASS: (tests/\S+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$', log, re.M)
+          observed = {path: int(count) for path, count in matches}
+          assert len(matches) == len(expected) and observed == expected
+          assert 'Required suites complete: 12; passed=12; failed=0' in log
+          assert 'FAIL:' not in log and 'NOT_RUN' not in log
+          assert (evidence / 'installed-contracts-exit.txt').read_text(encoding='utf-8-sig').strip() == '0'
+          assert (evidence / 'installed-research-exit.txt').read_text(encoding='utf-8-sig').strip() == '0'
+          for name in ('ARCHIVED_OUTCOME', 'OFFLINE_OUTCOME', 'INSTALLED_OUTCOME', 'RESEARCH_OUTCOME',
+                       'CONTRACTS_OUTCOME', 'CONTROLS_OUTCOME', 'OCR_OUTCOME',
+                       'NVDA_RUNTIME_OUTCOME', 'NVDA_OUTCOME'):
+              assert os.environ[name] == 'success', (name, os.environ[name])
+          for name in ('installed-research.json', 'installed-desktop.json', 'offline.json',
+                       'archive-roundtrip.json', 'shipped-setup.json', 'system-prerequisite.json'):
+              assert json.loads((evidence / name).read_text(encoding='utf-8-sig'))['status'] == 'PASS', name
+          setup = json.loads((evidence / 'shipped-setup.json').read_bytes())
+          assert setup['setup_exit'] == 0 and setup['help_exit'] == 130
+          assert setup['help_left_application_uninstalled'] is True and not setup['timed_out']
+          bundle = Path(os.environ['RES11_BUNDLE'])
+          installer = runpy.run_path('packaging/install_windows.py')
+          raw = (bundle / 'bundle-manifest.json').read_bytes()
+          assert raw == (evidence / 'bundle-manifest.json').read_bytes()
+          installer['verify'](bundle, manifest_bytes=raw)
+          manifest = json.loads(raw)
+          assert manifest['source_commit'] == os.environ['SOURCE_SHA']
+          assert all(manifest[name] is True for name in ('bundled_python', 'bundled_model', 'bundled_ocr'))
+          assert all(manifest.get(name, False) is False for name in
+                     ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio', 'bundled_launcher'))
+          assert not (bundle / 'native-runtime').exists() and not (bundle / 'audio-runtime').exists()
+          assert (bundle / 'models/MODEL_LICENSE.txt').read_bytes() == Path('packaging/MODEL_LICENSE.txt').read_bytes()
+          assert hashlib.sha256((bundle / 'models/minilm/README.md').read_bytes()).hexdigest() == 'c96c17d91a9e83ec840da5a517277f5164315bd765e21da4216a568008c4f74e'
+          native = json.loads((evidence / 'production-native-checks.log').read_text(encoding='utf-8-sig'))
+          assert native['status'] == 'PASS' and native['ocr']['status'] == 'PASS' and native['semantic']['status'] == 'PASS'
+          nvda_root = evidence / 'nvda'
+          nvda_runtime = json.loads((nvda_root / 'runtime.json').read_text(encoding='utf-8-sig'))
+          assert nvda_runtime['source_sha'] == os.environ['SOURCE_SHA']
+          assert nvda_runtime['version'] == '2026.3.2' and nvda_runtime['authenticode'] == 'Valid'
+          assert nvda_runtime['sha256'] == 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+          assert nvda_runtime['bytes'] == 70215952
+          nvda_executable = (Path(os.environ['RESONANCE_NVDA_ROOT']) / 'nvda.exe').resolve(strict=True)
+          offline = json.loads((evidence / 'offline.json').read_text(encoding='utf-8-sig'))
+          assert nvda_executable in {Path(path).resolve(strict=True) for path in offline['programs']}
+          observer_hash = hashlib.sha256(Path('tests/ui/nvda_capture_plugin.py').read_bytes()).hexdigest()
+          expected_speech = {
+              'dialog and search input', 'selected source library', 'unchecked source state',
+              'checked source state', 'source result identity', 'read-only details name',
+              'exact quotation in native details', 'original context window',
+              'original English and Ukrainian source text', 'result after context dismissal',
+              'result after copying source', 'original unsaved research note'}
+          nvda_languages = {}
+          for language, dialog, query in (
+                  ('en', 'Research Search Center', 'Search query (Enter starts search)'),
+                  ('uk', 'Центр наукового пошуку', 'Пошуковий запит (Enter запускає пошук)')):
+              folder = nvda_root / language
+              result_raw = (folder / 'result.json').read_bytes()
+              result = json.loads(result_raw)
+              assert (nvda_root / (language + '-exit.txt')).read_text(encoding='utf-8-sig').strip() == '0'
+              assert result['status'] == 'PASS' and not result['failures']
+              assert result['ui_language'] == language and result['source_override'] is None
+              assert result['speech_output'] == 'text' and result['requested_synth'] == 'silence'
+              assert result['nvda']['nvda_version'] == '2026.3.2' and result['nvda']['synth'] == 'silence'
+              assert Path(result['nvda']['executable_path']).resolve(strict=True) == nvda_executable
+              assert Path(result['nvda']['config_path']).resolve(strict=True) == (folder / 'profile').resolve(strict=True)
+              assert result['observer_sha256'] == observer_hash
+              assert result['keyboard_events'] and result['checks'] and result['speech_event_count'] > 0
+              assertions = result['speech_assertions']
+              assert len(assertions) == len(expected_speech)
+              assert {item['name'] for item in assertions} == expected_speech
+              query_assertion, = [item for item in assertions if item['name'] == 'dialog and search input']
+              assert query_assertion['required_text'] == [dialog, query] and query_assertion['sequences']
+              actual_query_speech = ' '.join(query_assertion['actual_text'])
+              assert dialog.casefold() in actual_query_speech.casefold() and query.casefold() in actual_query_speech.casefold()
+              raw_events = (folder / 'profile/resonance-speech.jsonl').read_bytes()
+              events = [json.loads(line) for line in raw_events.splitlines() if line]
+              generated = [event for event in events if event['kind'] == 'generated_speech']
+              # Native frame destruction and NVDA shutdown may append later events.
+              assert len(generated) >= result['speech_event_count']
+              assert all(event['pid'] == result['nvda']['pid'] and event['synth'] == 'silence' for event in generated)
+              by_sequence = {event['sequence']: event for event in generated}
+              assert len(by_sequence) == len(generated)
+              assert [by_sequence[number]['text'] for number in query_assertion['sequences']] == query_assertion['actual_text']
+              assert set(result['origins']) == {
+                  'carr_library.application', 'carr_library.ui.desktop_app', 'carr_library.ui.federated_search'}
+              for module, origin in result['origins'].items():
+                  installed = Path(origin['path']).resolve(strict=True)
+                  original = Path('src').joinpath(*module.split('.')).with_suffix('.py')
+                  assert installed.is_relative_to((bundle / '.venv').resolve(strict=True))
+                  assert hashlib.sha256(installed.read_bytes()).hexdigest() == origin['sha256']
+                  assert origin['sha256'] == hashlib.sha256(original.read_bytes()).hexdigest()
+              nvda_languages[language] = {
+                  'status': 'PASS', 'exit_code': 0, 'checks': len(result['checks']),
+                  'speech_assertions': len(assertions), 'generated_speech_events': len(generated),
+                  'query_required_text': query_assertion['required_text'],
+                  'query_actual_text': query_assertion['actual_text'],
+                  'result_sha256': hashlib.sha256(result_raw).hexdigest(),
+                  'events_sha256': hashlib.sha256(raw_events).hexdigest()}
+          nvda_acceptance = {'status': 'PASS', 'scope': 'NVDA_GENERATED_TEXT',
+              'version': '2026.3.2', 'locales': nvda_languages, 'observer_sha256': observer_hash,
+              'audio_synthesis': 'NOT_RUN', 'manual_listening': 'NOT_RUN',
+              'physical_audio': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN'}
+          pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',
+              Path('packaging/windows-semantic-cp311.lock').read_text(), re.M))
+          assert len(pins) == 55 and {name: metadata.version(name) for name in pins} == pins
+          delivery_path = Path(os.environ['RES11_DELIVERY'])
+          delivery = json.loads((delivery_path / 'delivery-verification.json').read_bytes())
+          assert delivery['source_commit'] == os.environ['SOURCE_SHA']
+          assert delivery['manifest_sha256'] == hashlib.sha256(raw).hexdigest()
+          assert (delivery_path / 'delivery-verification.json').read_bytes() == (evidence / 'delivery-verification.json').read_bytes()
+          creator = runpy.run_path('packaging/create_delivery.py')
+          verified = creator['verify_archives'](
+              delivery_path / delivery['archives']['application']['path'],
+              delivery_path / delivery['archives']['sources']['path'], raw, os.environ['SOURCE_SHA'])
+          for kind in ('application', 'sources'):
+              for field in ('sha256', 'bytes', 'entries', 'payload_bytes'):
+                  assert verified[kind][field] == delivery['archives'][kind][field]
+          assert len(list(delivery_path.glob('*.zip'))) == 2
+          subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--', '.'], check=True, timeout=30)
+          report = {'status': 'PASS', 'source_sha': os.environ['SOURCE_SHA'],
+              'product_tree': os.environ['SOURCE_PRODUCT_TREE'], 'platform': sys.platform,
+              'installed_cases': sum(observed.values()), 'observed_modules': observed,
+              'model_and_sources': 'ACTUAL_EXECUTION', 'native_controls': 'ACTUAL_EXECUTION',
+              'manifest_sha256': hashlib.sha256(raw).hexdigest(),
+              'native_egress': 'ACTIVE_OUTBOUND_BLOCK_RULES', 'nvda': nvda_acceptance,
+              'native_system_runtime': 'VERIFIED_EXISTING_MICROSOFT_RUNTIME',
+              'microsoft_installer_execution': 'NOT_NEEDED_EXISTING_SYSTEM_RUNTIME',
+              'missing_runtime_interactive_setup': 'NOT_RUN',
+              'transfer_archives': delivery['archives'], 'transferred_native_supplement': False,
+              'transferred_audio_runtime': False, 'delivered_entrypoint': 'Setup.cmd',
+              'core_installed_cases': sum(count for path, count in observed.items() if path.startswith('tests/e2e/')),
+              'focused_publication_cases': sum(count for path, count in observed.items() if not path.startswith('tests/e2e/'))}
+          (evidence / 'qualification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          (delivery_path / 'installed-qualification.json').write_bytes((evidence / 'qualification.json').read_bytes())
+          print(json.dumps(report, indent=2))
+          '@
+          & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B -X utf8 -c "import sys; print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $verify | & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B -X utf8 - 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'qualification.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Restore the disposable runner firewall state
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $rules = Join-Path $env:RES11_EVIDENCE 'firewall-rules.json'
+          if (Test-Path -LiteralPath $rules) {
+            foreach ($name in @(Get-Content -Raw -LiteralPath $rules | ConvertFrom-Json)) {
+              Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue
+            }
+          }
+          $profiles = Join-Path $env:RES11_EVIDENCE 'firewall-profiles-before.json'
+          if (Test-Path -LiteralPath $profiles) {
+            foreach ($profile in @(Get-Content -Raw -LiteralPath $profiles | ConvertFrom-Json)) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Continue
+            }
+          }
+
+      - name: Publish the two qualified product archives and their installation guide
+        if: ${{ success() && steps.qualified.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-x64-${{ env.SOURCE_SHA }}
+          path: |
+            ${{ runner.temp }}/res11-transferable-research/delivery/*.zip
+            ${{ runner.temp }}/res11-transferable-research/delivery/START_HERE_UK.txt
+            ${{ runner.temp }}/res11-transferable-research/delivery/delivery-verification.json
+            ${{ runner.temp }}/res11-transferable-research/delivery/installed-qualification.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+
+      - name: Preserve actual qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-transfer-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/res11-transferable-research/evidence/
+          if-no-files-found: warn
+          retention-days: 7
