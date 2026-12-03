@@ -488,17 +488,20 @@ def test_legacy_busy_does_not_open_dialog_or_submit_job(probe):
     f.run_job.assert_not_called()
 
 
-def test_common_desktop_dialogs_localize_without_touching_data(probe):
-    f = frame()
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_common_desktop_dialogs_localize_without_touching_data(probe, language):
+    f = frame(language)
     value = 'Title {raw} & Ж'
     assert probe.desktop.text_dialog(f, 'title', 'label', value) == value
     entry = probe.wx.dialogs[-1]
-    assert entry.buttons[probe.wx.ID_OK].name == 'Гаразд' and entry.destroyed
-    probe.desktop.show_text(f, 'Title {raw}', value)
+    assert entry.buttons[probe.wx.ID_OK].name == ('Гаразд' if language == 'uk' else 'OK') and entry.destroyed
+    probe.desktop.show_text(f, value, value)
     result = probe.wx.dialogs[-1]
-    reader, close = result.controls
+    caption, reader, close = result.controls
+    assert caption.label == value.replace('&', '&&')
+    assert result.title == reader.name == value
     assert reader.value == value and reader.focused and reader.insertion == 0
-    assert close.name == 'Закрити' and close.identity == probe.wx.ID_CANCEL
+    assert close.name == ('Закрити' if language == 'uk' else 'Close') and close.identity == probe.wx.ID_CANCEL
     assert result.escape_id == probe.wx.ID_CANCEL and result.destroyed
 
 

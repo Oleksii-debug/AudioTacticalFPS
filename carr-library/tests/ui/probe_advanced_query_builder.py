@@ -285,6 +285,8 @@ def test_help_is_readable_modal_and_restores_button_focus():
     form = QueryBuilderDialog(wx, None)
     form.on_help()
     reader = next(c for c in wx.controls if c.name == 'Advanced query syntax and builder help')
+    preceding = wx.controls[wx.controls.index(reader) - 1]
+    assert preceding.label == reader.name
     assert reader.GetValue() == QUERY_HELP and reader.style & wx.TE_READONLY
     assert reader.insertion == 0
     help_dialog = next(c for c in wx.controls if c.kwargs.get('title') == 'Advanced query help')
