@@ -99,6 +99,13 @@ def verify_tree(root, archive, *, initial=None):
     # not a transactional filesystem snapshot or proof of engine-loaded bytes.
     if scan(root) != (files, nodes):
         raise ValueError('Selected package tree changed during audit.')
+    # Windows may coalesce write timestamps; matching metadata after the first
+    # read does not prove that the bytes still match. Recheck all members
+    # against the same archive receipt before returning a standalone verdict.
+    for name in sorted(files):
+        verify_member(files[name], expected[name], nodes[files[name]])
+    if scan(root) != (files, nodes):
+        raise ValueError('Selected package tree changed during final content verification.')
     report = dict(direction=archive['direction'], archive_sha256=archive['archive_sha256'],
                 reviewed_index_commit=archive['reviewed_index_commit'],
                 archive_bytes=archive['archive_bytes'], archive_identity=archive['archive_identity'],
