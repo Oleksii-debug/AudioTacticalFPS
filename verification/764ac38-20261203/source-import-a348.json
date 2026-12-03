@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "qualification": {
+    "status": "PASS",
+    "mode": "source",
+    "source_commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+    "source_root": "/resonance-integrated-a348-764ac38/carr-library",
+    "interpreter": "/workspace/scratch/4ef7c988a7b5/runtime-evidence/venv/bin/python",
+    "platform": "linux",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "source_tree": "42a733af370700f5bbb02fb9080bc8d79d000459",
+    "origins": {
+      "carr_library": "/resonance-integrated-a348-764ac38/carr-library/src/carr_library",
+      "bootstrap": "/resonance-integrated-a348-764ac38/carr-library/bootstrap"
+    },
+    "temporary_volume": {
+      "device": 34,
+      "free_bytes_before": 5124874240,
+      "selection": "private directory on root filesystem; admission limits unchanged"
+    },
+    "strict_checker_returncode": 0,
+    "modules": [
+      {
+        "path": "tests/e2e/test_import_worker_publication.py",
+        "cases": 40,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "junit_sha256": "a4f14e8d57d028238a7d1e25a126a2ba7bef160fb202422e657135fcb755cb5e"
+      },
+      {
+        "path": "tests/e2e/test_streamed_source_import.py",
+        "cases": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "junit_sha256": "61cca459a3e2298e84de9639f6d68bcf6b20e484bdd1aafcc5085822e60cf1e3"
+      }
+    ],
+    "passed": 45,
+    "failed": 0,
+    "skipped": 0,
+    "source_bytes_unchanged": true,
+    "elapsed_seconds": 185.3196489180009
+  },
+  "source_hash_count": 461,
+  "source_hashes_before_after_identical": true,
+  "selected_actual_child_cases": [
+    {
+      "name": "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[cancel]",
+      "seconds": 0.487,
+      "status": "PASS"
+    },
+    {
+      "name": "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[crash]",
+      "seconds": 0.486,
+      "status": "PASS"
+    },
+    {
+      "name": "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[timeout]",
+      "seconds": 15.372,
+      "status": "PASS"
+    },
+    {
+      "name": "test_stopped_child_before_candidate_recovers_readable_catalog[cancel]",
+      "seconds": 1.97,
+      "status": "PASS"
+    },
+    {
+      "name": "test_stopped_child_before_candidate_recovers_readable_catalog[crash]",
+      "seconds": 1.833,
+      "status": "PASS"
+    },
+    {
+      "name": "test_stopped_child_before_candidate_recovers_readable_catalog[timeout]",
+      "seconds": 61.019,
+      "status": "PASS"
+    }
+  ],
+  "original_windows_failure": {
+    "source_commit": "90048f151760ad117bd67db781032f1fcaead54d",
+    "run_id": 47017201483,
+    "job_id": 143949543236,
+    "original_raw_log_blob": "c006721f4003b819051eaa47b5601233f9e3a427",
+    "failure": "Three default-cache stopped-child cases failed the read-only observer before original marker assertion. Marker/journal state was not captured; pre-barrier timeout remains an inference."
+  },
+  "bounded_fixture_change": {
+    "test_blob": "bffab61dadff96dc63b8404de3af630946eafac5",
+    "transform_receipt_blob": "319629f8a29074d34a4ff16f5bc46a0d90b302a8",
+    "scope": "Only the 16 MiB default-cache case gets a 60-second request deadline, explicit 65-second barrier pause and marker-first assertion; all strict read-only, cancel/crash/timeout, deleted-original and resume invariants preserved. Other barrier callers retain the default 20-second pause. Production is unchanged by this correction."
+  },
+  "limits": [
+    "Linux source execution only; no new Windows or NVDA execution asserted.",
+    "The original Windows failure remains an original failure until the new fixture completes on Windows.",
+    "No resource admission, source load, complete-module collection, no-skip/xfail or production policy was weakened.",
+    "The current explicit marker assertion will distinguish a preparation deadline from a journal-state witness failure on Windows."
+  ]
+}

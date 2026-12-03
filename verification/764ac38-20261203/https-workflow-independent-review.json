@@ -1,0 +1,33 @@
+{
+  "base_blob": "e61379e9e33c12754a0aa3b2ea1895cbbe9ee313",
+  "candidate_blob": "1f8515c3bdd0d977e5b952830e1f268a69d7a4d5",
+  "inverse_five_replacements_byte_identical": true,
+  "calls": [
+    {
+      "line": 286,
+      "command": "& $env:CARR_PYTHON -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock"
+    },
+    {
+      "line": 979,
+      "command": "& $env:CARR_PYTHON -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/trusted-client.lock --dest $testWheels"
+    },
+    {
+      "line": 1098,
+      "command": "& $python -I -B -m pip install --no-index --only-binary=:all: --require-hashes --find-links $testWheels -r packaging/trusted-client.lock"
+    },
+    {
+      "line": 2533,
+      "command": "python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock"
+    }
+  ],
+  "order": {
+    "download_before_firewall": true,
+    "optional_install_after_production_acceptance": true,
+    "separate_full_transfer_after_testing": true
+  },
+  "complete_tls_calls": 3,
+  "canonical_offline7_source_calls": 2,
+  "all_other_bytes_unchanged": true,
+  "execution": "NOT_RUN",
+  "conclusion": "NO_BLOCKING_ISSUE_FOUND_IN_SOURCE_REVIEW"
+}

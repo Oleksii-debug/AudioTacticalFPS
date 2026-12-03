@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "FAIL",
+  "source_commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+  "source_tree": "42a733af370700f5bbb02fb9080bc8d79d000459",
+  "scope": "First current-source actual Piper Studio attempt",
+  "private_work_root": "/resonance-piper-a348-764ac38-9jqizsld",
+  "durable_directory": "/workspace/scratch/764ac38e8fce/final-evidence/piper-a348",
+  "observed_result": {
+    "completed_phases": [
+      "register_and_discover",
+      "unsupported_mixed_text_rejected",
+      "save_and_reopen_exact_scene"
+    ],
+    "failure": "Local engine failed with exit code -9.",
+    "elapsed_seconds": 4.286109625998506,
+    "child_exit": 1,
+    "owned_process_cleanup_complete": true,
+    "wrapper_exit": 1
+  },
+  "preflight": {
+    "five_pinned_assets_verified": true,
+    "runtime_files_verified": 371,
+    "manifest_sha256": "2aec550e248857101058a3ff9bdf34575450906994908158dc91f5b304d217df",
+    "unchanged_harness_sha256": "90d874a24b33a670aa7432e4d8de60226eed70e4871e60d84a9967c7c64b6092",
+    "root_free_before_preparation_at_least_bytes": 3600000000
+  },
+  "diagnosis": {
+    "status": "NOT_COMPLETED",
+    "reason": "Both read-only diagnostic exec calls were rejected before process creation: exec-server transport disconnected; recovery timed out after 45s.",
+    "memory_oom_cause": "UNPROVEN",
+    "source_defect": "UNPROVEN",
+    "automatic_retry": false
+  },
+  "limitations": [
+    "No completed audio, cache reuse, backup restore, or full seven-phase result from this failed attempt.",
+    "No Windows, NVDA, human listening or physical playback result.",
+    "Post-run runtime/source byte verification was not reached after the render failure.",
+    "Prior successful640 media evidence remains separate."
+  ]
+}

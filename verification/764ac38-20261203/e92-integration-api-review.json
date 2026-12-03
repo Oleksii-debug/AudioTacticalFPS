@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "base": "b875ad3b8827792078770c2c3b57c27d5d83be60",
+  "canonical": "e92a00910715c4f86d49d9cce5c8b75adf4515dd",
+  "current_root": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+  "modified_existing_paths": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "canonical_base_blob": "54fceacfdd960df079be325c208bc0f0c72517d5",
+      "root_blob": "54fceacfdd960df079be325c208bc0f0c72517d5",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "canonical_base_blob": "d44b7cc96f98e02614fb75df4176e8ff0d8ecde9",
+      "root_blob": "d44b7cc96f98e02614fb75df4176e8ff0d8ecde9",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/security/test_res14_download_identity.py",
+      "canonical_base_blob": "4b6053486f89af4b304eb1b1dc34300fc3b96963",
+      "root_blob": "4b6053486f89af4b304eb1b1dc34300fc3b96963",
+      "equal": true
+    }
+  ],
+  "managed_api_compatibility": {
+    "caller_blob": "76f89c293248411365cfa468011db10d9822502f",
+    "client": "LocalRepositoryClient",
+    "unchanged_calls": [
+      "check(repository, target)",
+      "download(repository, target, reviewed_sha256=review.sha256)"
+    ],
+    "new_progress_argument_optional": true,
+    "local_metadata_and_target_urls_unchanged": true,
+    "local_transfer_bytes_equals_release_length": true,
+    "local_prepare_and_finish_hooks_noop": true
+  },
+  "trigger_and_ci_correction_receipt": "57a8dafaa9f5b1ead00a0f128146efd074af833c",
+  "workflow_candidate": "1f8515c3bdd0d977e5b952830e1f268a69d7a4d5",
+  "independent_dependency_review": "7a45b86fbd5b487f83cfef7429c3a7de5f9d4511",
+  "limits": [
+    "Actual source and installed TLS24 executions remain NOT_RUN for the merged candidate due executor outage.",
+    "Optional configured HTTPS API is not a configured production publisher or an enabled shipped online updater.",
+    "No canonical development after frozen e92 is included."
+  ]
+}

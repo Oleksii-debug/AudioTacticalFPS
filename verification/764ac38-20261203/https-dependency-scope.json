@@ -1,0 +1,101 @@
+{
+  "schema": "resonance-configured-https-prerequisite-review/1",
+  "canonical_commit": "e92a00910715c4f86d49d9cce5c8b75adf4515dd",
+  "integration_base": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+  "workflow_blob": "e61379e9e33c12754a0aa3b2ea1895cbbe9ee313",
+  "locks": [
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "pin_count": 18,
+      "trusted_dependencies": {
+        "cffi": "2.1.1",
+        "cryptography": "50.0.2",
+        "pycparser": "3.12",
+        "securesystemslib": null,
+        "tuf": null,
+        "urllib3": null
+      }
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "pin_count": 55,
+      "trusted_dependencies": {
+        "cffi": "2.1.1",
+        "cryptography": "50.0.2",
+        "pycparser": "3.12",
+        "securesystemslib": null,
+        "tuf": null,
+        "urllib3": "2.8.0"
+      }
+    },
+    {
+      "path": "carr-library/packaging/trusted-client.lock",
+      "blob": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+      "pin_count": 6,
+      "trusted_dependencies": {
+        "cffi": "2.1.1",
+        "cryptography": "50.0.2",
+        "pycparser": "3.12",
+        "securesystemslib": "1.6.0",
+        "tuf": "7.0.1",
+        "urllib3": "2.8.0"
+      }
+    }
+  ],
+  "source_prerequisite_findings": [
+    {
+      "route": "Windows source",
+      "call_line_in_reviewed_workflow": 280,
+      "prior_install": "windows-cp311.lock plus test tools and --no-deps first-party application",
+      "missing": [
+        "tuf==7.0.1",
+        "securesystemslib==1.6.0",
+        "urllib3==2.8.0"
+      ],
+      "minimum_change": "Install the complete existing hash-locked trusted-client.lock into only this fresh source test environment before pip check and loopback/source security gates."
+    },
+    {
+      "route": "Windows installed full bundle",
+      "call_line_in_reviewed_workflow": 1133,
+      "prior_install": "Sealed55-pin production install accepted before pytest/reportlab test tooling",
+      "missing": [
+        "tuf==7.0.1",
+        "securesystemslib==1.6.0"
+      ],
+      "minimum_change": "Download existing trusted-client.lock wheels into separate testWheels before the offline boundary; install offline only after production acceptance alongside test tooling. Preserve all55 production pins, wheelhouse, SBOM and manifest."
+    },
+    {
+      "route": "Linux source",
+      "call_line_in_reviewed_workflow": 2507,
+      "prior_install": ".[test,sync] plus source build helpers; trusted-client extra is not selected",
+      "missing_guaranteed": [
+        "tuf==7.0.1",
+        "securesystemslib==1.6.0"
+      ],
+      "minimum_change": "Install the complete existing hash-locked trusted-client.lock into the source test environment before pip check and source security/loopback gates."
+    }
+  ],
+  "delivery_semantics": {
+    "pyproject_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "trusted_client_document_blob": "60407056c77a114b128d4ddc6e1d513e898679b5",
+    "controller_blob": "5aedd123d6d915677e68c53408f18efeb2e47184",
+    "cli_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+    "native_ui_blob": "723e983a3ded2d7975521e945c385e3390149771",
+    "new_https_api_blob": "f18507117ed6597faafa157a2f85ccacffb2286a",
+    "default_controller": "updates=None; reports no signed source configured",
+    "existing_cli": "LocalRepositoryClient; --repository accepts filesystem Path",
+    "existing_native_ui": "Explicit offline folder chooser; no default HTTPS configuration route",
+    "qualified_scope_if_tests_pass": "Packaged optional configured HTTPS client API with separately admitted trusted-client test dependencies and synthetic local TLS/TUF repository.",
+    "not_established": [
+      "HTTPS usable in untouched55-pin delivery",
+      "default publisher endpoint",
+      "owner bootstrap trust and signing authority",
+      "production TLS setup",
+      "production release or automatic update service"
+    ]
+  },
+  "execution": "READ_ONLY_SOURCE_REVIEW; NO_NEW_EXECUTION_CLAIM",
+  "source_mutations": []
+}

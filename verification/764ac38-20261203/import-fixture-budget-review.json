@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "kind": "bounded_import_barrier_test_correction",
+  "observed_utc": "2026-12-03 04:24:36 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": "carr-library/tests/e2e/test_import_worker_publication.py",
+  "source_preimage_commit": "53a68504be0acc1474ecbf9995435963ab456497",
+  "source_preimage_blob": "2f718dab088085f2a39e5480e01d2f23e85cd27f",
+  "candidate_blob": "bffab61dadff96dc63b8404de3af630946eafac5",
+  "candidate_readback_exact": true,
+  "reverse_transform_identity": true,
+  "transforms": [
+    {
+      "label": "optional barrier duration; default unchanged",
+      "before": "def _barrier(monkeypatch, marker, *, boundary, exit_after=False):",
+      "after": "def _barrier(monkeypatch, marker, *, boundary, exit_after=False, pause_seconds=20):"
+    },
+    {
+      "label": "expand the selected duration inside the trusted child bootstrap",
+      "before": "    time.sleep(20)\n",
+      "after": "    time.sleep({pause_seconds!r})\n"
+    },
+    {
+      "label": "only the16MiB default-cache scenario uses60s/65s",
+      "before": "    observed = []\n    _barrier(monkeypatch, marker, boundary='before-candidate', exit_after=termination == 'crash')",
+      "after": "    observed = []\n    # Keep the real 16 MiB preparation inside a bounded request and the barrier\n    # asleep beyond that deadline so timeout still interrupts the owned child.\n    request_timeout = 60.0\n    _barrier(monkeypatch, marker, boundary='before-candidate',\n             exit_after=termination == 'crash', pause_seconds=request_timeout + 5.0)"
+    },
+    {
+      "label": "prove candidate barrier before examining SQLite",
+      "before": "    def observe_recovery(root, request_id, attempt, **options):\n        record = worker.load_request(root, request_id)",
+      "after": "    def observe_recovery(root, request_id, attempt, **options):\n        assert marker.exists(), (\n            'Owned worker stopped before the before-candidate barrier',\n            termination, request_timeout)\n        record = worker.load_request(root, request_id)"
+    },
+    {
+      "label": "only this request uses the bounded60s preparation budget",
+      "before": "        cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=15.0)",
+      "after": "        cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=request_timeout)"
+    }
+  ],
+  "actual_failure": {
+    "source_commit": "90048f151760ad117bd67db781032f1fcaead54d",
+    "test_blob": "317dc2790c77833c3d730ecfe00c286f9e2a14e3",
+    "run_id": 47017201483,
+    "job_id": 143949543236,
+    "step": 10,
+    "raw_log_blob": "c006721f4003b819051eaa47b5601233f9e3a427",
+    "python": "3.11.9",
+    "sqlite": "3.45.1",
+    "module_passed": 34,
+    "module_failed": 3,
+    "module_skipped": 0,
+    "failed_parameters": [
+      "cancel",
+      "crash",
+      "timeout"
+    ],
+    "failure": "DID NOT RAISE sqlite3.OperationalError during pre-reconciliation read-only PRAGMA user_version",
+    "cancel_seconds": 15.83,
+    "crash_seconds": 15.79,
+    "request_deadline_seconds": 15,
+    "shared_gate_modules": 114,
+    "shared_gate_passed": 113,
+    "shared_gate_failed": 1
+  },
+  "diagnosis": {
+    "confirmed": "The observer demanded a recovery error before verifying that the controlled publication barrier had been reached.",
+    "inference": "Both cancel and crash failures took the full15s deadline, consistent with timing out during16MiB preparation before the barrier.",
+    "unconfirmed": "The original log did not capture marker existence, journal header, locks or cache settings; no Windows cache/VFS cause or production recovery defect is proven."
+  },
+  "source_trace": {
+    "barrier": "record_publication_candidate is called after _CatalogPublisher stages catalog/page/index data and validates storage.",
+    "parent_gap": "_invoke settles the owned native child, then native_finished releases the resource lease, then _reconcile_publication is called. No catalog open was found in that gap.",
+    "current_default_cache_branch": "Byte-identical before-candidate instrumentation to actual900.",
+    "canonical_forced_hot_variant": "Separate16-fragment/cache_size1 variant with journal magic and read-only failure witness remains untouched."
+  },
+  "accepted_changes": {
+    "barrier_default_seconds": 20,
+    "large_case_source_bytes": 16777216,
+    "large_case_request_seconds": 60,
+    "large_case_pause_seconds": 65,
+    "marker_assertion_before_readonly_probe": true,
+    "strict_extended_error_unchanged": "SQLITE_READONLY_ROLLBACK",
+    "text_profile_maximum_timeout_unchanged": 600,
+    "production_changes": [],
+    "other_case_deadline_changes": []
+  },
+  "retained_assertions": [
+    "        for _ in range(256):",
+    "assert caught.value.sqlite_errorcode == sqlite3.SQLITE_READONLY_ROLLBACK",
+    "assert stopped['state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]",
+    "assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0",
+    "assert db.execute('SELECT count(*) FROM catalog_work').fetchone()[0] == 0",
+    "assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0",
+    "    source.unlink()",
+    "assert resumed['state'] == 'complete' and resumed['id'] == record['job']",
+    "assert resumed['completed'] == resumed['total']"
+  ],
+  "primary_context": [
+    {
+      "url": "https://www.sqlite.org/lockingv3.html#the_rollback_journal",
+      "relevance": "A hot rollback journal requires journal/header/super-journal/lock predicates; interrupted source preparation alone is insufficient."
+    },
+    {
+      "url": "https://www.sqlite.org/pragma.html#pragma_cache_spill",
+      "relevance": "Dirty-page spill depends on configured cache and spill thresholds."
+    }
+  ],
+  "compile": "NOT_RUN",
+  "linux_execution": "NOT_RUN",
+  "windows_execution": "NOT_RUN",
+  "limits": [
+    "Root review and actual unchanged strict Windows gate are required.",
+    "This candidate improves diagnostic phase ordering and gives the existing real16MiB test a bounded preparation budget; it does not claim a verified Windows fix.",
+    "The exact readonly error, all three interruption modes, empty-catalog checks and resume after deleting the original are preserved."
+  ]
+}

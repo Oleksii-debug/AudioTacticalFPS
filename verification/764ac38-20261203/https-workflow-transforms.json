@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEWED_CANDIDATE_EXECUTION_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/carr-windows.yml",
+  "base_source": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+  "base_blob": "e61379e9e33c12754a0aa3b2ea1895cbbe9ee313",
+  "candidate_blob": "1f8515c3bdd0d977e5b952830e1f268a69d7a4d5",
+  "canonical_source": "e92a00910715c4f86d49d9cce5c8b75adf4515dd",
+  "canonical_ci_checker_blob": "1dbe916f0a915bc60e405c68296e4f17c41d027b",
+  "trusted_client_lock_blob": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+  "trigger_gap": {
+    "pull_request": 1405,
+    "head": "carr/v3-acceptance-completion-764ac38-20261203",
+    "base": "resonance/cloud-handoff",
+    "dedicated_workflow_blob": "d4b8dd5d0d9e5cd130d6b04f3f83d4c969b6a4ec",
+    "reason": "Its push branch selector excludes root branch; all four selected pull-request paths match canonical base after integrating e92, so the root PR diff does not activate this dedicated gate.",
+    "main_push_trigger_covers_root_branch": true
+  },
+  "changes": [
+    {
+      "label": "New separate 25-minute Windows trust qualification; original local loopback step untouched",
+      "before": "      - name: Require the actual local HTTP planning fixture within numeric loopback\n        timeout-minutes: 3\n        run: |\n          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+      "after": "      - name: Require the actual local HTTP planning fixture within numeric loopback\n        timeout-minutes: 3\n        run: |\n          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n\n      - name: Require configured HTTPS and signed-update trust contracts\n        timeout-minutes: 25\n        run: |\n          & $env:CARR_PYTHON -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $env:CARR_PYTHON -m pip check\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $env:CARR_PYTHON scripts/ci_check.py --jobs 2 tests/security/test_updates.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_release_review_binding.py tests/security/test_res14_download_identity.py tests/security/test_res14_update_path_identity.py tests/security/test_res14_cached_metadata_limits.py tests/security/test_res14_update_commit_authority.py 2>&1 | Tee-Object 'ci-results/signed-update-offline-contracts.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/security/test_update_https.py 2>&1 | Tee-Object 'ci-results/configured-https-source.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          if (!(Select-String -Path 'ci-results/configured-https-source.txt' -Pattern '^PASS: tests/security/test_update_https[.]py: junit_passed=24, failed=0, skipped=0, pytest_exit=0,' -Quiet)) { throw 'The complete configured HTTPS module did not pass all 24 cases.' }\n"
+    },
+    {
+      "label": "Acquire optional trusted-client test wheels before offline firewall",
+      "before": "          & $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+      "after": "          & $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          # Optional trusted-client test tooling stays outside the sealed 55-pin wheelhouse.\n          & $env:CARR_PYTHON -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/trusted-client.lock --dest $testWheels\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+    },
+    {
+      "label": "Install trusted-client from exact local wheel hashes after production acceptance",
+      "before": "          & $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+      "after": "          & $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $python -I -B -m pip install --no-index --only-binary=:all: --require-hashes --find-links $testWheels -r packaging/trusted-client.lock\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $python -I -B -m pip check\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+    },
+    {
+      "label": "Installed exact-source full TLS module within existing numeric-loopback gate",
+      "before": "          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+      "after": "          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/security/test_update_https.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          if (!(Select-String -Path 'ci-results/full-bundle-local-translation-http.txt' -Pattern '^PASS: tests/security/test_update_https[.]py: junit_passed=24, failed=0, skipped=0, pytest_exit=0,' -Quiet)) { throw 'The complete installed HTTPS module did not pass all 24 cases.' }\n"
+    },
+    {
+      "label": "New separate 25-minute Linux trust qualification; original local loopback step untouched",
+      "before": "      - name: Require actual local HTTP and separate reviewed CLI execution\n        timeout-minutes: 3\n        run: |\n          set -euo pipefail\n          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt\n",
+      "after": "      - name: Require actual local HTTP and separate reviewed CLI execution\n        timeout-minutes: 3\n        run: |\n          set -euo pipefail\n          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt\n      - name: Require configured HTTPS and signed-update trust contracts\n        timeout-minutes: 25\n        run: |\n          set -euo pipefail\n          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock\n          python -m pip check\n          python scripts/ci_check.py --jobs 2 tests/security/test_updates.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_release_review_binding.py tests/security/test_res14_download_identity.py tests/security/test_res14_update_path_identity.py tests/security/test_res14_cached_metadata_limits.py tests/security/test_res14_update_commit_authority.py 2>&1 | tee portable-shared-results/signed-update-offline-contracts.txt\n          python scripts/ci_check.py --allow-loopback tests/security/test_update_https.py 2>&1 | tee portable-shared-results/configured-https-source.txt\n          grep -E '^PASS: tests/security/test_update_https[.]py: junit_passed=24, failed=0, skipped=0, pytest_exit=0,' portable-shared-results/configured-https-source.txt\n"
+    }
+  ],
+  "checks": {
+    "exact_remote_readback": true,
+    "reverse_all_five_replacements_restores_base": true,
+    "original_source_local_planning_translation_steps_and_three_minute_deadlines_unchanged": true,
+    "all_firewall_and_original_55_component_inventory_lines_unchanged": true,
+    "three_complete_tls_gates_each_24_cases": true,
+    "seven_canonical_offline_modules_on_both_source_platforms": true,
+    "source_step_deadline_minutes": 25,
+    "no_extra_test_deselection_or_network_scope": true
+  },
+  "api_review": {
+    "local_client_signature_preserved": true,
+    "progress_is_optional": true,
+    "managed_windows_smoke_caller_blob": "76f89c293248411365cfa468011db10d9822502f",
+    "existing_managed_smoke_remains_local_TUF": true,
+    "https_class_is_explicit_opt_in": true,
+    "child_sslkeylogfile_removed_by_existing_native_environment": true,
+    "installed_worker_resolves_its_installed_package_root": true
+  },
+  "limits": [
+    "Executor unavailable: YAML/shell compilation and actual Win/Linux/TLS executions are NOT_RUN for this candidate.",
+    "Production dependencies, SBOM and delivery wheelhouse are unchanged. Trusted-client runtime is admitted only as optional test tooling after full production installation acceptance.",
+    "Installed TLS uses the existing numeric-loopback gate inside unchanged offline firewall protection. Failure remains a failing gate; no fallback or firewall relaxation is added.",
+    "TLS fixture binds a synthetic numeric loopback site with synthetic CA/TUF keys; no production publisher qualification is claimed."
+  ]
+}

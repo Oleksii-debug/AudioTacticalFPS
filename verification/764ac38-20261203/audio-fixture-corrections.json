@@ -1,0 +1,90 @@
+{
+  "schema": "resonance-observed-windows-timestamp-fixture-correction/1",
+  "base_commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+  "original_failure": {
+    "commit": "cfaf0791d5542a3e9f818e37fb8c30e24df6eb4c",
+    "run_id": 47012111971,
+    "job_id": 143932323363,
+    "artifact_id": 15684175010,
+    "artifact_bytes": 298346,
+    "artifact_sha256": "64f18d0c4211aa0fc508dfe156f91a8b6823ed3fe50c0d96d355fe1f599509ce",
+    "preserved_local_directory": "/workspace/scratch/764ac38e8fce/final-evidence/cfaf-audio-failure",
+    "argos_failures": 1,
+    "snapshot_native_precondition_failures": 1
+  },
+  "changed_files": [
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "old_blob": "4788bde0a3ee8f7f37b760953c3e96db426a0c21",
+      "new_blob": "1cfac14ce34db771e6de5c6a7225488628743d56",
+      "scope": "After actual post-digest byte mutation, set and assert an actual distinct mtime for the identity recheck test; unchanged full-audit blind-metadata content cases retained.",
+      "outside_exact_replacement": "BYTE_IDENTICAL"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_snapshot_native_stamp.py",
+      "old_blob": "e1f07493f9a0f398a34dd63c3f6d1315efa8b871",
+      "new_blob": "3a5b5847b12a22179880c633928ec1e1da94f28f",
+      "scope": "Bound real timestamp-preserving writes to two seconds until actual native ChangeTime differs; each write must preserve ordinary file identity; unchanged product rejection, cleanup and successful rebackup assertions retained.",
+      "outside_exact_replacement_and_time_import": "BYTE_IDENTICAL"
+    }
+  ],
+  "production_changes": [],
+  "added_skips": [],
+  "independent_review": {
+    "agent": "/root/release_state",
+    "verdict": "NO_BLOCKING_ISSUE_FOUND",
+    "reviewed_blobs": [
+      "1cfac14ce34db771e6de5c6a7225488628743d56",
+      "3a5b5847b12a22179880c633928ec1e1da94f28f"
+    ],
+    "qualification": "SOURCE_REVIEW_ONLY"
+  },
+  "completed_observed_execution": [
+    {
+      "commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+      "module": "tests/assistant/test_res09_argos_installed_evidence.py",
+      "variant": "unchanged baseline",
+      "platform": "Linux",
+      "passed": 460,
+      "failed": 0,
+      "skipped": 0,
+      "raw_log": "/tmp/product-failures-a348-764ac38/argos-baseline-a348.log",
+      "durable_raw_log_status": "PENDING_RECOVERY"
+    },
+    {
+      "commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+      "module": "tests/audio/test_dordiai_native_child.py",
+      "platform": "Linux",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "raw_log": "/tmp/product-failures-a348-764ac38/dordiai-full.log",
+      "durable_raw_log_status": "PENDING_RECOVERY"
+    },
+    {
+      "commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+      "module": "tests/audio/test_res05_receipt_guard.py",
+      "platform": "Linux",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "raw_log": "/tmp/product-failures-a348-764ac38/receipt-guard-a348.log",
+      "durable_raw_log_status": "PENDING_RECOVERY"
+    },
+    {
+      "commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+      "module": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+      "platform": "Linux",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "raw_log_blob": "8a0ce054dad0b9336d110a6899464f15992d2790"
+    }
+  ],
+  "candidate_execution": {
+    "argos_full_module": "STARTED_RESULT_NOT_YET_RECOVERED",
+    "snapshot_full_module": "NOT_RUN",
+    "actual_native_windows": "NOT_RUN",
+    "reason": "Execution environment became unavailable before candidate completion could be collected."
+  }
+}

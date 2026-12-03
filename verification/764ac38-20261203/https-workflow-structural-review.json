@@ -1,0 +1,125 @@
+{
+  "schema": "resonance-workflow-independent-static-review/1",
+  "date": "2026-12-03",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/carr-windows.yml",
+  "base_blob": "e61379e9e33c12754a0aa3b2ea1895cbbe9ee313",
+  "reviewed_blob": "1f8515c3bdd0d977e5b952830e1f268a69d7a4d5",
+  "published_commit": "374ac3110e0d55423675eee9de509d7260c2f60f",
+  "published_tree": "fab8f6de108a486cbcf605a5114daa3b135181da",
+  "conclusion": "NO_CONCRETE_STATIC_BLOCKER_FOUND",
+  "scope": "Read-only exact-content comparison and source-level invocation/admission review; no execution.",
+  "diff": {
+    "base_lines": 2784,
+    "reviewed_lines": 2814,
+    "change_regions": 6,
+    "existing_removed_lines": [
+      "          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'"
+    ],
+    "replacement": "The existing installed translation loopback invocation is retained and additionally invokes tests/security/test_update_https.py."
+  },
+  "embedded_here_strings": {
+    "base_count": 9,
+    "reviewed_count": 9,
+    "all_bodies_and_names_byte_identical": true,
+    "comparisons": [
+      {
+        "index": 1,
+        "name": "acquire",
+        "characters": 944,
+        "identical_to_base": true
+      },
+      {
+        "index": 2,
+        "name": "deriveSbom",
+        "characters": 1062,
+        "identical_to_base": true
+      },
+      {
+        "index": 3,
+        "name": "checkEmbeddedFixtures",
+        "characters": 3113,
+        "identical_to_base": true
+      },
+      {
+        "index": 4,
+        "name": "runInstalledTests",
+        "characters": 20086,
+        "identical_to_base": true
+      },
+      {
+        "index": 5,
+        "name": "verifyWheel",
+        "characters": 699,
+        "identical_to_base": true
+      },
+      {
+        "index": 6,
+        "name": "runInstalledResearch",
+        "characters": 4292,
+        "identical_to_base": true
+      },
+      {
+        "index": 7,
+        "name": "semantic",
+        "characters": 6198,
+        "identical_to_base": true
+      },
+      {
+        "index": 8,
+        "name": "deliver",
+        "characters": 25261,
+        "identical_to_base": true
+      },
+      {
+        "index": 9,
+        "name": "deliver",
+        "characters": 7761,
+        "identical_to_base": true
+      }
+    ]
+  },
+  "structural_observations": [
+    "Both added source steps use the same YAML indentation and run-block structure as their neighboring Windows and Linux steps.",
+    "Windows native-command results are checked through LASTEXITCODE; Linux uses set -euo pipefail.",
+    "Both source routes and the installed route require the complete 24-case HTTPS result with no failed or skipped cases.",
+    "All pre-existing embedded Python here-string bodies are unchanged.",
+    "No stale hard-coded application Python inventory count of 454 or 455 is present in the reviewed workflow.",
+    "Existing workflow/job/native deadlines remain unchanged; the added source steps each declare timeout-minutes: 25."
+  ],
+  "admitted_support": {
+    "source_ref": "e92a00910715c4f86d49d9cce5c8b75adf4515dd",
+    "source_checker_blob": "1dbe916f0a915bc60e405c68296e4f17c41d027b",
+    "numeric_loopback_allowlist_contains": "tests/security/test_update_https.py",
+    "tests_package_blob": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+    "security_tests_package_blob": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+    "security_conftest_blob": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18",
+    "https_test_blob": "e95d3cd167725329d08dd860daa9e4ef65dda8f1",
+    "trusted_client_lock_blob": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+    "semantic_lock_ref": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+    "semantic_lock_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+    "sealed_production_lock_components": 55,
+    "matching_existing_pins": {
+      "cffi": "2.1.1",
+      "cryptography": "50.0.2",
+      "pycparser": "3.12",
+      "urllib3": "2.8.0"
+    },
+    "additional_test_only_pins": {
+      "securesystemslib": "1.6.0",
+      "tuf": "7.0.1"
+    },
+    "test_dependency_acquisition": "Exact hash-locked wheels acquired into the separate test-wheel directory before the existing offline boundary; installed admission uses --no-index --require-hashes.",
+    "production_lock_or_sbom_change": false
+  },
+  "execution": {
+    "yaml_parser": "NOT_RUN",
+    "python_compile": "NOT_RUN",
+    "powershell_parser": "NOT_RUN",
+    "source_tls": "NOT_RUN",
+    "installed_tls": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "reason": "Executor unavailable during this review. Equality comparisons do not constitute execution evidence."
+  },
+  "requested_changes": []
+}

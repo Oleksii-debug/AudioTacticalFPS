@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "status": "PASS_FOR_CURRENT_COMPLETE_MODULES",
+  "scope": "Two complete RES03 source regression modules on Linux; diagnostic closure of eight original cfaf Windows failures by already accepted canonical fixtures. No source edits.",
+  "current": {
+    "qualification": {
+      "status": "PASS",
+      "mode": "source",
+      "source_commit": "a3484bdbe1f813d74f1f304b1b294f834f934f0e",
+      "source_root": "/resonance-integrated-a348-764ac38/carr-library",
+      "interpreter": "/workspace/scratch/4ef7c988a7b5/runtime-evidence/venv/bin/python",
+      "platform": "linux",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "source_tree": "42a733af370700f5bbb02fb9080bc8d79d000459",
+      "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "origins": {
+        "carr_library": "/resonance-integrated-a348-764ac38/carr-library/src/carr_library",
+        "bootstrap": "/resonance-integrated-a348-764ac38/carr-library/bootstrap"
+      },
+      "temporary_volume": {
+        "device": 34,
+        "free_bytes_before": 5121933312,
+        "selection": "private directory on root filesystem; admission limits unchanged"
+      },
+      "strict_checker_returncode": 0,
+      "modules": [
+        {
+          "path": "tests/audio/test_res03_completion_receipt.py",
+          "cases": 21,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "junit_sha256": "cd8000fa9f2163239bf146a760039260a12469083cc57afd5618cf95f4cb62de"
+        },
+        {
+          "path": "tests/audio/test_res03_export_receipt_identity.py",
+          "cases": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "junit_sha256": "2c8c391ab5dea45a254da6df8b72ed41d3ae4aa35a4e0706a3e927981bbf9384"
+        }
+      ],
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "source_bytes_unchanged": true,
+      "elapsed_seconds": 2.163688609000019
+    },
+    "source_inventory_files": 461
+  },
+  "original": {
+    "source_commit": "cfaf0791d5542a3e9f818e37fb8c30e24df6eb4c",
+    "run_id": 47012111971,
+    "job_id": 143932323363,
+    "artifact_id": 15684175010,
+    "artifact_sha256": "64f18d0c4211aa0fc508dfe156f91a8b6823ed3fe50c0d96d355fe1f599509ce",
+    "whole_audio_result": {
+      "cases": 21993,
+      "failures": 180,
+      "reported_skips": 590
+    },
+    "modules": [
+      {
+        "path": "tests/audio/test_res03_completion_receipt.py",
+        "cases": 21,
+        "passed": 18,
+        "failed": 3,
+        "skipped": 0,
+        "blob": "0b94c55c75c153a84102454025159a84d6fbf52a"
+      },
+      {
+        "path": "tests/audio/test_res03_export_receipt_identity.py",
+        "cases": 15,
+        "passed": 10,
+        "failed": 5,
+        "skipped": 0,
+        "blob": "d940c15676fb585f70a4a37f7f93b04d5222a6f2"
+      }
+    ],
+    "failures": [
+      {
+        "module": "tests.audio.test_res03_completion_receipt",
+        "test": "test_valid",
+        "time_seconds": 0.043,
+        "message": "AssertionError: assert None == {'schema_version': 1, 'status': 'complete', 'run_key': 'key', 'frames': 8000, 'sample_rate': 8000, 'duration_seconds': 1.0, 'output_name': 'master.mp3', 'stem_names': ['"
+      },
+      {
+        "module": "tests.audio.test_res03_completion_receipt",
+        "test": "test_valid_wav_no_stems",
+        "time_seconds": 0.038,
+        "message": "AssertionError: assert None == {'schema_version': 1, 'status': 'complete', 'run_key': 'key', 'frames': 8000, 'sample_rate': 8000, 'duration_seconds': 1.0, 'output_name': 'master.wav', 'stem_names': []"
+      },
+      {
+        "module": "tests.audio.test_res03_completion_receipt",
+        "test": "test_valid_silent_stem_enabled",
+        "time_seconds": 0.041,
+        "message": "AssertionError: assert None == {'schema_version': 1, 'status': 'complete', 'run_key': 'key', 'frames': 8000, 'sample_rate': 8000, 'duration_seconds': 1.0, 'output_name': 'master.mp3', 'stem_names': []"
+      },
+      {
+        "module": "tests.audio.test_res03_export_receipt_identity",
+        "test": "test_source_reuse_and_saved_completion[1-wav]",
+        "time_seconds": 0.055,
+        "message": "ValueError: The completed managed audio differs from this reviewed part."
+      },
+      {
+        "module": "tests.audio.test_res03_export_receipt_identity",
+        "test": "test_source_reuse_and_saved_completion[3-wav]",
+        "time_seconds": 0.067,
+        "message": "ValueError: The completed managed audio differs from this reviewed part."
+      },
+      {
+        "module": "tests.audio.test_res03_export_receipt_identity",
+        "test": "test_source_reuse_and_saved_completion[2-mp3]",
+        "time_seconds": 0.233,
+        "message": "ValueError: The completed managed audio differs from this reviewed part."
+      },
+      {
+        "module": "tests.audio.test_res03_export_receipt_identity",
+        "test": "test_formatting_does_not_change_identity",
+        "time_seconds": 0.097,
+        "message": "ValueError: The completed managed audio differs from this reviewed part."
+      },
+      {
+        "module": "tests.audio.test_res03_export_receipt_identity",
+        "test": "test_stop_after_verification_does_not_sync_export",
+        "time_seconds": 0.093,
+        "message": "ValueError: The completed managed audio differs from this reviewed part."
+      }
+    ],
+    "production_blob": "c25689b7c6dbf9357c01a4d083f4a2b91f3ff284"
+  },
+  "accepted_canonical": {
+    "commit": "b875ad3b8827792078770c2c3b57c27d5d83be60",
+    "production_blob": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551",
+    "completion_module_blob": "df9dec48a4a0965611c9e3fc8435fc1de26c1810",
+    "export_module_blob": "47ba6e5767a51e5a55a9ec1579e4614c411d977e",
+    "exact_same_blobs_in_tested_a348": true
+  },
+  "diagnosis": [
+    {
+      "module": "test_res03_completion_receipt.py",
+      "old_fixture": "Each .wav file contained its filename bytes, with no PCM WAV header.",
+      "old_production_rule": "_completed_stem_geometry_matches calls audio.wav_info(master.wav) and returns False on ValueError/OSError.",
+      "accepted_correction": "Writes real stereo 16-bit PCM WAV, master and stem 8000 frames and each of two chapters 4000 frames at 8000 Hz.",
+      "qualification": "21/21 cases PASS, including all three previously failing valid-receipt cases."
+    },
+    {
+      "module": "test_res03_export_receipt_identity.py",
+      "old_fixture": "Every master/chapter WAV was mono. Every chapter also used the full master frame count.",
+      "old_production_rule": "_completed_stem_geometry_matches requires the master/stem WAV channels to equal 2; the old mono master fails this exact check. This old helper did not itself validate summed chapter lengths.",
+      "accepted_correction": "Writes stereo PCM, each chapter has sample_rate/10 frames and master frames equal chapter_frames*chapters. Adds empty stem_labels for no-stem receipts under the newer typed-plan label authority.",
+      "qualification": "15/15 cases PASS, including all five previously failing reuse/saved-completion/cancellation cases and actual MP3 fixture encoding."
+    }
+  ],
+  "limits": [
+    "No new Windows execution or NVDA result is asserted.",
+    "The earlier 21993-case full Windows audio run remains failed; this receipt closes only the two selected current Linux modules.",
+    "FFmpeg used here is installed Linux 7.1.5, not the pinned Windows 9.1 build.",
+    "Receipt fixtures and exact validators are tested; no human listening-quality claim.",
+    "All existing strict network, no-skip, no-xfail and cleanup policies remain unchanged."
+  ]
+}
