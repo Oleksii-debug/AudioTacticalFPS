@@ -1,0 +1,110 @@
+﻿2026-12-03T04:21:01.5530709Z Current runner version: '2.338.2'
+2026-12-03T04:21:01.5552378Z ##[group]Runner Image Provisioner
+2026-12-03T04:21:01.5553123Z Hosted Compute Agent
+2026-12-03T04:21:01.5553683Z Version: 20261111.635
+2026-12-03T04:21:01.5554306Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T04:21:01.5554909Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T04:21:01.5555590Z Worker ID: {c3fe81f1-6c8c-4f81-92da-802011fc6fd8}
+2026-12-03T04:21:01.5556196Z Region: centralus
+2026-12-03T04:21:01.5556751Z Cloud: Azure
+2026-12-03T04:21:01.5557243Z ##[endgroup]
+2026-12-03T04:21:01.5558577Z ##[group]Operating System
+2026-12-03T04:21:01.5559461Z Ubuntu
+2026-12-03T04:21:01.5559942Z 22.04.5
+2026-12-03T04:21:01.5560374Z LTS
+2026-12-03T04:21:01.5560936Z ##[endgroup]
+2026-12-03T04:21:01.5561487Z ##[group]Runner Image
+2026-12-03T04:21:01.5562051Z Image: ubuntu-22.04
+2026-12-03T04:21:01.5562569Z Version: 20261129.378.1
+2026-12-03T04:21:01.5563696Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261129.378/images/ubuntu/Ubuntu2204-Readme.md
+2026-12-03T04:21:01.5564962Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261129.378
+2026-12-03T04:21:01.5565829Z ##[endgroup]
+2026-12-03T04:21:01.5566757Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T04:21:01.5568822Z Actions: read
+2026-12-03T04:21:01.5569383Z Metadata: read
+2026-12-03T04:21:01.5569875Z ##[endgroup]
+2026-12-03T04:21:01.5571758Z Secret source: Actions
+2026-12-03T04:21:01.5572551Z Cache mode: write
+2026-12-03T04:21:01.5573562Z Prepare workflow directory
+2026-12-03T04:21:01.5880694Z Prepare all required actions
+2026-12-03T04:21:01.5970762Z Complete job name: inspect
+2026-12-03T04:21:01.6856249Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-03T04:21:01.6857074Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-03T04:21:01.6857745Z [36;1mimport hashlib[0m
+2026-12-03T04:21:01.6858401Z [36;1mimport io[0m
+2026-12-03T04:21:01.6859233Z [36;1mimport json[0m
+2026-12-03T04:21:01.6859759Z [36;1mimport os[0m
+2026-12-03T04:21:01.6860354Z [36;1mimport urllib.error[0m
+2026-12-03T04:21:01.6860939Z [36;1mimport urllib.parse[0m
+2026-12-03T04:21:01.6861506Z [36;1mimport urllib.request[0m
+2026-12-03T04:21:01.6862103Z [36;1mimport zipfile[0m
+2026-12-03T04:21:01.6862615Z [36;1m[0m
+2026-12-03T04:21:01.6863416Z [36;1mbase = 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15683366984'[0m
+2026-12-03T04:21:01.6864553Z [36;1mexpected_hash = 'e62f6ed2b6770a7ebe9af9a814d25f3e78db261b10462cd8868f776df513fde4'[0m
+2026-12-03T04:21:01.6865409Z [36;1mexpected_size = 242452[0m
+2026-12-03T04:21:01.6866165Z [36;1mheaders = {'Accept': 'application/vnd.github+json',[0m
+2026-12-03T04:21:01.6866968Z [36;1m           'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],[0m
+2026-12-03T04:21:01.6867756Z [36;1m           'X-GitHub-Api-Version': '2022-11-28'}[0m
+2026-12-03T04:21:01.6868889Z [36;1mwith urllib.request.urlopen(urllib.request.Request(base, headers=headers), timeout=30) as response:[0m
+2026-12-03T04:21:01.6869836Z [36;1m    metadata = json.load(response)[0m
+2026-12-03T04:21:01.6870634Z [36;1massert metadata['id'] == 15683366984 and metadata['size_in_bytes'] == expected_size[0m
+2026-12-03T04:21:01.6871625Z [36;1massert metadata['digest'] == 'sha256:' + expected_hash and metadata['expired'] is False[0m
+2026-12-03T04:21:01.6872612Z [36;1massert metadata['workflow_run']['id'] == 47027939200[0m
+2026-12-03T04:21:01.6873504Z [36;1massert metadata['workflow_run']['head_sha'] == '0a419b7110c1b28c3a0c4d26833ce710e51870ea'[0m
+2026-12-03T04:21:01.6874343Z [36;1m[0m
+2026-12-03T04:21:01.6874937Z [36;1mclass NoRedirect(urllib.request.HTTPRedirectHandler):[0m
+2026-12-03T04:21:01.6875792Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-03T04:21:01.6876514Z [36;1m        return None[0m
+2026-12-03T04:21:01.6877041Z [36;1m[0m
+2026-12-03T04:21:01.6877553Z [36;1mtry:[0m
+2026-12-03T04:21:01.6878163Z [36;1m    urllib.request.build_opener(NoRedirect()).open([0m
+2026-12-03T04:21:01.6879366Z [36;1m        urllib.request.Request(base + '/zip', headers=headers), timeout=30)[0m
+2026-12-03T04:21:01.6880170Z [36;1mexcept urllib.error.HTTPError as response:[0m
+2026-12-03T04:21:01.6880800Z [36;1m    assert response.code == 302[0m
+2026-12-03T04:21:01.6881494Z [36;1m    location = response.headers['Location'][0m
+2026-12-03T04:21:01.6882088Z [36;1melse:[0m
+2026-12-03T04:21:01.6882785Z [36;1m    raise AssertionError('Expected the documented artifact download redirect')[0m
+2026-12-03T04:21:01.6883623Z [36;1mparsed = urllib.parse.urlsplit(location)[0m
+2026-12-03T04:21:01.6884634Z [36;1massert parsed.scheme == 'https' and parsed.hostname and parsed.username is None and parsed.password is None[0m
+2026-12-03T04:21:01.6885745Z [36;1m# A new request deliberately omits Authorization on the artifact storage host.[0m
+2026-12-03T04:21:01.6886639Z [36;1mwith urllib.request.urlopen(location, timeout=60) as response:[0m
+2026-12-03T04:21:01.6887465Z [36;1m    raw = response.read(expected_size + 1)[0m
+2026-12-03T04:21:01.6888327Z [36;1massert len(raw) == expected_size and hashlib.sha256(raw).hexdigest() == expected_hash[0m
+2026-12-03T04:21:01.6889427Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-03T04:21:01.6890172Z [36;1m    names = archive.namelist()[0m
+2026-12-03T04:21:01.6890758Z [36;1m    assert len(names) == len(set(names))[0m
+2026-12-03T04:21:01.6891679Z [36;1m    for name in ('shipped-setup-help.log', 'shipped-setup.json', 'system-prerequisite.json'):[0m
+2026-12-03T04:21:01.6892516Z [36;1m        info = archive.getinfo(name)[0m
+2026-12-03T04:21:01.6893347Z [36;1m        assert info.file_size <= 65536[0m
+2026-12-03T04:21:01.6893955Z [36;1m        data = archive.read(name)[0m
+2026-12-03T04:21:01.6894593Z [36;1m        print(json.dumps({'file': name, 'bytes': len(data),[0m
+2026-12-03T04:21:01.6895426Z [36;1m            'sha256': hashlib.sha256(data).hexdigest(),[0m
+2026-12-03T04:21:01.6896235Z [36;1m            'text': data.decode('utf-8', errors='replace')}, ensure_ascii=True, indent=2))[0m
+2026-12-03T04:21:01.6897285Z [36;1mprint(json.dumps({'status': 'READ_ONLY_DIAGNOSTICS_EXTRACTED', 'run_id': 47027939200,[0m
+2026-12-03T04:21:01.6898179Z [36;1m                  'artifact_id': 15683366984, 'artifact_sha256': expected_hash,[0m
+2026-12-03T04:21:01.6899365Z [36;1m                  'source_execution': 'NOT_RUN', 'qualification': 'UNCHANGED_FAILURE'}))[0m
+2026-12-03T04:21:01.6900113Z [36;1mPY[0m
+2026-12-03T04:21:01.7753232Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T04:21:01.7754741Z env:
+2026-12-03T04:21:01.7760059Z   GH_TOKEN: ***
+2026-12-03T04:21:01.7760709Z ##[endgroup]
+2026-12-03T04:21:02.9653589Z {
+2026-12-03T04:21:02.9654065Z   "file": "shipped-setup-help.log",
+2026-12-03T04:21:02.9654505Z   "bytes": 416,
+2026-12-03T04:21:02.9654978Z   "sha256": "6eaf8078a9a7c1acb47e65eb881149f4d43b41db662ff11dae84342018215891",
+2026-12-03T04:21:02.9657138Z   "text": "'\"' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'1\"' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'/d' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'\ufffd\u0440\u0456\u0431\u0435\u043d' is not recognized as an internal or external command,\r\noperable program or batch file.\r\nPress any key to continue . . . \r\n"
+2026-12-03T04:21:02.9659560Z }
+2026-12-03T04:21:02.9659876Z {
+2026-12-03T04:21:02.9660258Z   "file": "shipped-setup.json",
+2026-12-03T04:21:02.9660671Z   "bytes": 1143,
+2026-12-03T04:21:02.9661228Z   "sha256": "198f6e0196a359d8ec581847349b26b8d676dc8bdd7550095108558687f9c1b8",
+2026-12-03T04:21:02.9665980Z   "text": "{\r\n  \"status\": \"FAIL\",\r\n  \"command\": [\r\n    \"C:\\\\Windows\\\\System32\\\\cmd.exe\",\r\n    \"/d\",\r\n    \"/c\",\r\n    \".\\\\Setup.cmd\",\r\n    \"--details\"\r\n  ],\r\n  \"setup_exit\": null,\r\n  \"help_exit\": 1,\r\n  \"help_left_application_uninstalled\": false,\r\n  \"timed_out\": false,\r\n  \"native_prerequisite\": {\r\n    \"status\": \"PASS\",\r\n    \"registry_version\": [\r\n      14,\r\n      52,\r\n      37029,\r\n      0\r\n    ],\r\n    \"libraries\": [\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      },\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140_1.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      }\r\n    ]\r\n  },\r\n  \"helper_sha256\": \"04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf\",\r\n  \"microsoft_installer_execution\": \"NOT_NEEDED_EXISTING_SYSTEM_RUNTIME\",\r\n  \"missing_runtime_interactive_setup\": \"NOT_RUN\",\r\n  \"stdin\": \"NEWLINE_ONLY_FOR_EXISTING_INSTALLER_PAUSE\",\r\n  \"error\": \"AssertionError: Setup.cmd --help must stop before installing\",\r\n  \"seconds\": 0.03199999999992542\r\n}\r\n"
+2026-12-03T04:21:02.9671840Z }
+2026-12-03T04:21:02.9672129Z {
+2026-12-03T04:21:02.9672485Z   "file": "system-prerequisite.json",
+2026-12-03T04:21:02.9672928Z   "bytes": 906,
+2026-12-03T04:21:02.9673432Z   "sha256": "ade28dff2d42a249fb111b0169fb962d6284294a854e00290fefcc4fc5ffab98",
+2026-12-03T04:21:02.9677261Z   "text": "{\r\n  \"status\": \"PASS\",\r\n  \"source_sha\": \"34b68a1ea01348eaab619537da1308158777699b\",\r\n  \"helper_sha256\": \"04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf\",\r\n  \"required_version\": [\r\n    14,\r\n    52,\r\n    37029,\r\n    0\r\n  ],\r\n  \"observed_system_runtime\": {\r\n    \"status\": \"PASS\",\r\n    \"registry_version\": [\r\n      14,\r\n      52,\r\n      37029,\r\n      0\r\n    ],\r\n    \"libraries\": [\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      },\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140_1.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      }\r\n    ]\r\n  },\r\n  \"windows_image\": \"20261123.321.1\",\r\n  \"microsoft_installer_execution\": \"NOT_NEEDED_EXISTING_SYSTEM_RUNTIME\",\r\n  \"microsoft_eula_interaction\": \"NOT_RUN\"\r\n}\r\n"
+2026-12-03T04:21:02.9681147Z }
+2026-12-03T04:21:02.9682414Z {"status": "READ_ONLY_DIAGNOSTICS_EXTRACTED", "run_id": 47027939200, "artifact_id": 15683366984, "artifact_sha256": "e62f6ed2b6770a7ebe9af9a814d25f3e78db261b10462cd8868f776df513fde4", "source_execution": "NOT_RUN", "qualification": "UNCHANGED_FAILURE"}
+2026-12-03T04:21:02.9834710Z Cleaning up orphan processes

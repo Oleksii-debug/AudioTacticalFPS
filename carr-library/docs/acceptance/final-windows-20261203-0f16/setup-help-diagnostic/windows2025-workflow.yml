@@ -1,0 +1,69 @@
+name: Inspect actual setup help failure
+on:
+  push:
+    branches: ['diagnostics/res11-setup-help-win2025-20261203-0f16']
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Read only the pinned failure artifact and bounded setup diagnostics
+        shell: python -I -B {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import hashlib
+          import io
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+
+          base = 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15683366984'
+          expected_hash = 'e62f6ed2b6770a7ebe9af9a814d25f3e78db261b10462cd8868f776df513fde4'
+          expected_size = 242452
+          headers = {'Accept': 'application/vnd.github+json',
+                     'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                     'X-GitHub-Api-Version': '2022-11-28'}
+          with urllib.request.urlopen(urllib.request.Request(base, headers=headers), timeout=30) as response:
+              metadata = json.load(response)
+          assert metadata['id'] == 15683366984 and metadata['size_in_bytes'] == expected_size
+          assert metadata['digest'] == 'sha256:' + expected_hash and metadata['expired'] is False
+          assert metadata['workflow_run']['id'] == 47027939200
+          assert metadata['workflow_run']['head_sha'] == '0a419b7110c1b28c3a0c4d26833ce710e51870ea'
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          try:
+              urllib.request.build_opener(NoRedirect()).open(
+                  urllib.request.Request(base + '/zip', headers=headers), timeout=30)
+          except urllib.error.HTTPError as response:
+              assert response.code == 302
+              location = response.headers['Location']
+          else:
+              raise AssertionError('Expected the documented artifact download redirect')
+          parsed = urllib.parse.urlsplit(location)
+          assert parsed.scheme == 'https' and parsed.hostname and parsed.username is None and parsed.password is None
+          # A new request deliberately omits Authorization on the artifact storage host.
+          with urllib.request.urlopen(location, timeout=60) as response:
+              raw = response.read(expected_size + 1)
+          assert len(raw) == expected_size and hashlib.sha256(raw).hexdigest() == expected_hash
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              names = archive.namelist()
+              assert len(names) == len(set(names))
+              for name in ('shipped-setup-help.log', 'shipped-setup.json', 'system-prerequisite.json'):
+                  info = archive.getinfo(name)
+                  assert info.file_size <= 65536
+                  data = archive.read(name)
+                  print(json.dumps({'file': name, 'bytes': len(data),
+                      'sha256': hashlib.sha256(data).hexdigest(),
+                      'text': data.decode('utf-8', errors='replace')}, ensure_ascii=True, indent=2))
+          print(json.dumps({'status': 'READ_ONLY_DIAGNOSTICS_EXTRACTED', 'run_id': 47027939200,
+                            'artifact_id': 15683366984, 'artifact_sha256': expected_hash,
+                            'source_execution': 'NOT_RUN', 'qualification': 'UNCHANGED_FAILURE'}))

@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "scope": "Two complete existing packaging contract modules after the Setup CRLF-only edit and accepted OCR inventory test correction",
+  "base_source_sha": "34b68a1ea01348eaab619537da1308158777699b",
+  "tested_source_state": "owned detached checkout with exactly the two listed modified files; final release commit not created at execution time",
+  "changes": {
+    "carr-library/packaging/Setup.cmd": "29b284598eebfa45444aa52204613c63f710ead5",
+    "carr-library/tests/packaging/test_ocr_language_detector_inventory.py": "a19ad23741f8e4c476bee24fdf8430734310f91b"
+  },
+  "command": [
+    "/workspace/scratch/90640145f6b2/resonance/.venv/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "scripts/ci_check.py",
+    "--jobs",
+    "1",
+    "tests/packaging/test_local_native_setup.py",
+    "tests/packaging/test_ocr_language_detector_inventory.py"
+  ],
+  "working_directory": "/resonance-work-0f16/release-source/carr-library",
+  "platform": "linux",
+  "python": "3.12.16",
+  "pytest": "9.0.2",
+  "exit_code": 0,
+  "modules": [
+    {
+      "path": "tests/packaging/test_local_native_setup.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/packaging/test_ocr_language_detector_inventory.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "passed_cases": 41,
+  "network_policy": "Existing ci_check Python audit-hook and socket restrictions; kernel network isolation NOT_RUN for this execution",
+  "post_execution_git_status": "Exactly the two listed modifications; no other tracked or untracked paths",
+  "raw_log_blob": "702c77057cf130edf47b6d588bce0b217396580f",
+  "native_windows_cmd": "NOT_RUN",
+  "installed_product_qualification": "PENDING"
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "status": "ACTUAL_DIAGNOSTICS_EXTRACTED",
+  "diagnostic_run": 47031355887,
+  "diagnostic_job": 143996707839,
+  "diagnostic_workflow_head": "15f8de7c136c4a94b82a4060cef2ea4257dde7f9",
+  "failed_product_run": 47027939200,
+  "failed_product_job": 143985418361,
+  "artifact_id": 15683366984,
+  "artifact_bytes": 242452,
+  "artifact_sha256": "e62f6ed2b6770a7ebe9af9a814d25f3e78db261b10462cd8868f776df513fde4",
+  "source_sha": "34b68a1ea01348eaab619537da1308158777699b",
+  "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+  "text_decoding": "UTF-8 with replacement; each record records original byte size and SHA-256; original ZIP remains authoritative for raw bytes",
+  "records": [
+    {
+      "file": "shipped-setup-help.log",
+      "bytes": 416,
+      "sha256": "6eaf8078a9a7c1acb47e65eb881149f4d43b41db662ff11dae84342018215891",
+      "text": "'\"' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'1\"' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'/d' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'�рібен' is not recognized as an internal or external command,\r\noperable program or batch file.\r\nPress any key to continue . . . \r\n"
+    },
+    {
+      "file": "shipped-setup.json",
+      "bytes": 1143,
+      "sha256": "198f6e0196a359d8ec581847349b26b8d676dc8bdd7550095108558687f9c1b8",
+      "text": "{\r\n  \"status\": \"FAIL\",\r\n  \"command\": [\r\n    \"C:\\\\Windows\\\\System32\\\\cmd.exe\",\r\n    \"/d\",\r\n    \"/c\",\r\n    \".\\\\Setup.cmd\",\r\n    \"--details\"\r\n  ],\r\n  \"setup_exit\": null,\r\n  \"help_exit\": 1,\r\n  \"help_left_application_uninstalled\": false,\r\n  \"timed_out\": false,\r\n  \"native_prerequisite\": {\r\n    \"status\": \"PASS\",\r\n    \"registry_version\": [\r\n      14,\r\n      52,\r\n      37029,\r\n      0\r\n    ],\r\n    \"libraries\": [\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      },\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140_1.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      }\r\n    ]\r\n  },\r\n  \"helper_sha256\": \"04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf\",\r\n  \"microsoft_installer_execution\": \"NOT_NEEDED_EXISTING_SYSTEM_RUNTIME\",\r\n  \"missing_runtime_interactive_setup\": \"NOT_RUN\",\r\n  \"stdin\": \"NEWLINE_ONLY_FOR_EXISTING_INSTALLER_PAUSE\",\r\n  \"error\": \"AssertionError: Setup.cmd --help must stop before installing\",\r\n  \"seconds\": 0.03199999999992542\r\n}\r\n"
+    },
+    {
+      "file": "system-prerequisite.json",
+      "bytes": 906,
+      "sha256": "ade28dff2d42a249fb111b0169fb962d6284294a854e00290fefcc4fc5ffab98",
+      "text": "{\r\n  \"status\": \"PASS\",\r\n  \"source_sha\": \"34b68a1ea01348eaab619537da1308158777699b\",\r\n  \"helper_sha256\": \"04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf\",\r\n  \"required_version\": [\r\n    14,\r\n    52,\r\n    37029,\r\n    0\r\n  ],\r\n  \"observed_system_runtime\": {\r\n    \"status\": \"PASS\",\r\n    \"registry_version\": [\r\n      14,\r\n      52,\r\n      37029,\r\n      0\r\n    ],\r\n    \"libraries\": [\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      },\r\n      {\r\n        \"path\": \"C:\\\\Windows\\\\system32\\\\msvcp140_1.dll\",\r\n        \"version\": [\r\n          14,\r\n          52,\r\n          37029,\r\n          0\r\n        ]\r\n      }\r\n    ]\r\n  },\r\n  \"windows_image\": \"20261123.321.1\",\r\n  \"microsoft_installer_execution\": \"NOT_NEEDED_EXISTING_SYSTEM_RUNTIME\",\r\n  \"microsoft_eula_interaction\": \"NOT_RUN\"\r\n}\r\n"
+    }
+  ],
+  "confirmed_help_exit": 1,
+  "normal_installation": "NOT_RUN",
+  "installed_product_qualification": "UNCHANGED_FAILURE"
+}

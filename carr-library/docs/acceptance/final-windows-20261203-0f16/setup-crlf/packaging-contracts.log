@@ -1,0 +1,78 @@
+RUN: required suite: tests/packaging/test_local_native_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/90640145f6b2/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /resonance-work-0f16/release-source/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/packaging/test_local_native_setup.py::test_existing_builder_seals_only_helper_and_entrypoint_and_preserves_delivery_gate PASSED [  2%]
+tests/packaging/test_local_native_setup.py::test_changed_sealed_setup_input_is_refused_before_any_native_execution[Setup.cmd] PASSED [  5%]
+tests/packaging/test_local_native_setup.py::test_changed_sealed_setup_input_is_refused_before_any_native_execution[install_windows.py] PASSED [  8%]
+tests/packaging/test_local_native_setup.py::test_changed_sealed_setup_input_is_refused_before_any_native_execution[tools/native-setup/setup_local_native.py] PASSED [ 11%]
+tests/packaging/test_local_native_setup.py::test_read_only_plan_keeps_hash_url_and_native_execution_out_of_main_flow[uk] PASSED [ 13%]
+tests/packaging/test_local_native_setup.py::test_read_only_plan_keeps_hash_url_and_native_execution_out_of_main_flow[en] PASSED [ 16%]
+tests/packaging/test_local_native_setup.py::test_help_cancels_the_setup_launcher_without_authorizing_installation PASSED [ 19%]
+tests/packaging/test_local_native_setup.py::test_details_are_available_in_the_read_only_plan PASSED [ 22%]
+tests/packaging/test_local_native_setup.py::test_refusal_precedes_download_directory_and_application_environment[NO] PASSED [ 25%]
+tests/packaging/test_local_native_setup.py::test_refusal_precedes_download_directory_and_application_environment[] PASSED [ 27%]
+tests/packaging/test_local_native_setup.py::test_refusal_precedes_download_directory_and_application_environment[yes] PASSED [ 30%]
+tests/packaging/test_local_native_setup.py::test_unreviewed_download_locations_are_rejected[http://download.visualstudio.microsoft.com/file.exe] PASSED [ 33%]
+tests/packaging/test_local_native_setup.py::test_unreviewed_download_locations_are_rejected[https://download.visualstudio.microsoft.com.evil.example/file.exe] PASSED [ 36%]
+tests/packaging/test_local_native_setup.py::test_unreviewed_download_locations_are_rejected[https://user:secret@download.visualstudio.microsoft.com/file.exe] PASSED [ 38%]
+tests/packaging/test_local_native_setup.py::test_unreviewed_download_locations_are_rejected[https://download.visualstudio.microsoft.com:8443/file.exe] PASSED [ 41%]
+tests/packaging/test_local_native_setup.py::test_unreviewed_download_locations_are_rejected[https://download.visualstudio.microsoft.com/file.exe#fragment] PASSED [ 44%]
+tests/packaging/test_local_native_setup.py::test_real_staging_publishes_only_exact_download_bytes_without_execution PASSED [ 47%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[corrupt] PASSED [ 50%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[overflow] PASSED [ 52%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[redirect] PASSED [ 55%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[status] PASSED [ 58%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[interrupt] PASSED [ 61%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[deadline] PASSED [ 63%]
+tests/packaging/test_local_native_setup.py::test_existing_installer_name_is_never_replaced PASSED [ 66%]
+tests/packaging/test_local_native_setup.py::test_cleanup_does_not_remove_a_substituted_file PASSED [ 69%]
+tests/packaging/test_local_native_setup.py::test_authenticode_and_exact_version_are_required[status-NotSigned] PASSED [ 72%]
+tests/packaging/test_local_native_setup.py::test_authenticode_and_exact_version_are_required[publisher-Another Publisher] PASSED [ 75%]
+tests/packaging/test_local_native_setup.py::test_authenticode_and_exact_version_are_required[version-value2] PASSED [ 77%]
+tests/packaging/test_local_native_setup.py::test_authenticode_and_exact_version_are_required[version-value3] PASSED [ 80%]
+tests/packaging/test_local_native_setup.py::test_microsoft_launch_remains_interactive_and_preserves_exit_code PASSED [ 83%]
+tests/packaging/test_local_native_setup.py::test_installer_outcome_controls_native_gate_and_never_installs_the_application[0] PASSED [ 86%]
+tests/packaging/test_local_native_setup.py::test_installer_outcome_controls_native_gate_and_never_installs_the_application[3010] PASSED [ 88%]
+tests/packaging/test_local_native_setup.py::test_installer_outcome_controls_native_gate_and_never_installs_the_application[1603] PASSED [ 91%]
+tests/packaging/test_local_native_setup.py::test_existing_current_runtime_is_checked_without_download_or_machine_changes PASSED [ 94%]
+tests/packaging/test_local_native_setup.py::test_changed_bundle_after_review_stops_before_download PASSED [ 97%]
+tests/packaging/test_local_native_setup.py::test_primary_failure_survives_failure_receipt_error PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wkz4pewv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/packaging/test_local_native_setup.py::test_installer_outcome_controls_native_gate_and_never_installs_the_application[0]
+0.02s setup    tests/packaging/test_local_native_setup.py::test_existing_builder_seals_only_helper_and_entrypoint_and_preserves_delivery_gate
+0.02s setup    tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[corrupt]
+0.02s setup    tests/packaging/test_local_native_setup.py::test_changed_sealed_setup_input_is_refused_before_any_native_execution[Setup.cmd]
+0.02s setup    tests/packaging/test_local_native_setup.py::test_failed_download_keeps_existing_files_and_removes_only_its_partial[interrupt]
+============================== 36 passed in 0.69s ==============================
+PASS: tests/packaging/test_local_native_setup.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00
+RUN: required suite: tests/packaging/test_ocr_language_detector_inventory.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/90640145f6b2/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /resonance-work-0f16/release-source/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/packaging/test_ocr_language_detector_inventory.py::test_full_detector_inventory_uses_reviewed_numpy_and_exact_model PASSED [ 20%]
+tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[False] PASSED [ 40%]
+tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[True] PASSED [ 60%]
+tests/packaging/test_ocr_language_detector_inventory.py::test_actual_detector_requirements_are_satisfied_by_full_offline_lock PASSED [ 80%]
+tests/packaging/test_ocr_language_detector_inventory.py::test_actual_installed_detector_model_code_and_notice_match_reviewed_admission PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rwo28599/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/packaging/test_ocr_language_detector_inventory.py::test_full_detector_inventory_uses_reviewed_numpy_and_exact_model
+0.01s call     tests/packaging/test_ocr_language_detector_inventory.py::test_actual_installed_detector_model_code_and_notice_match_reviewed_admission
+0.01s call     tests/packaging/test_ocr_language_detector_inventory.py::test_actual_detector_requirements_are_satisfied_by_full_offline_lock
+0.00s call     tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[True]
+0.00s call     tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[False]
+============================== 5 passed in 0.12s ===============================
+PASS: tests/packaging/test_ocr_language_detector_inventory.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+Required suites complete: 2; passed=2; failed=0

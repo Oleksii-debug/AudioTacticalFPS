@@ -1,0 +1,49 @@
+{
+  "status": "FAIL",
+  "command": [
+    "C:\\Windows\\System32\\cmd.exe",
+    "/d",
+    "/c",
+    ".\\Setup.cmd",
+    "--details"
+  ],
+  "setup_exit": null,
+  "help_exit": 1,
+  "help_left_application_uninstalled": false,
+  "timed_out": false,
+  "native_prerequisite": {
+    "status": "PASS",
+    "registry_version": [
+      14,
+      52,
+      37029,
+      0
+    ],
+    "libraries": [
+      {
+        "path": "C:\\Windows\\system32\\msvcp140.dll",
+        "version": [
+          14,
+          52,
+          37029,
+          0
+        ]
+      },
+      {
+        "path": "C:\\Windows\\system32\\msvcp140_1.dll",
+        "version": [
+          14,
+          52,
+          37029,
+          0
+        ]
+      }
+    ]
+  },
+  "helper_sha256": "04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf",
+  "microsoft_installer_execution": "NOT_NEEDED_EXISTING_SYSTEM_RUNTIME",
+  "missing_runtime_interactive_setup": "NOT_RUN",
+  "stdin": "NEWLINE_ONLY_FOR_EXISTING_INSTALLER_PAUSE",
+  "error": "AssertionError: Setup.cmd --help must stop before installing",
+  "seconds": 0.03100000000000591
+}
