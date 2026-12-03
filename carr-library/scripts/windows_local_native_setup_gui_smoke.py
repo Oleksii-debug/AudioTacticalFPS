@@ -118,6 +118,15 @@ def exact_json(raw):
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError("Nonfinite JSON.")))
 
 
+def wizard_labels(language, application_version):
+    # Pinned Inno is-6_7_4 defaults DisableWelcomePage=yes and
+    # AppVerName=AppName + " " + AppVersion; WizardForm uses that exact title.
+    require(type(application_version) is str and
+            re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}(?:[a-z0-9.]*)?", application_version),
+            "The actual build receipt must contain the compiler's application version.")
+    return {**LABELS[language], "wizard": LABELS[language]["wizard"] + " " + application_version}
+
+
 def admit_build(record, setup_sha256, core_python_sha256, native_manifest_sha256):
     digest(setup_sha256)
     digest(core_python_sha256)
@@ -128,6 +137,7 @@ def admit_build(record, setup_sha256, core_python_sha256, native_manifest_sha256
             and record.get("release_status") == "unsigned-private-candidate",
             "The compiled setup differs from its actual original build receipt.")
     require(re.fullmatch("[0-9a-f]{40}", str(record.get("source_commit", ""))), "The build source is missing.")
+    wizard_labels("en", record.get("application_version"))
     plan = record.get("local_native_preparation")
     require(type(plan) is dict and type(plan.get("schema")) is int and plan["schema"] == 1
             and plan.get("embedded_native_binaries") is False
@@ -453,10 +463,11 @@ def prepare_observation(native, wizard, python_sha256, plan):
     return candidates[0] if candidates else None
 
 
-def run_locale(language, setup, work, logdir, plan, pins, common, standard, wx, persist):
+def run_locale(language, application_version, setup, work, logdir, plan, pins, common, standard, wx, persist):
     from carr_library.audio.windows_job import JobProcess
     from carr_library.audio.capture_types import AudioCleanupPending
-    row = {"status": "FAIL", "labels": LABELS[language], "keys": [], "msaa": [], "errors": [],
+    labels = wizard_labels(language, application_version)
+    row = {"status": "FAIL", "labels": labels, "keys": [], "msaa": [], "errors": [],
            "owned_cleanup": "NOT_CONFIRMED"}
     persist(language, row)
     deadline = time.monotonic() + LOCALE_SECONDS
@@ -486,7 +497,6 @@ def run_locale(language, setup, work, logdir, plan, pins, common, standard, wx, 
             standard.wait_cleanup_owner(error.cleanup_owner)
             raise
         native = Native(owner, common, wx, row)
-        labels = LABELS[language]
         def wizard_ready():
             rows = [item for item in native.rows() if item["class_name"] == "TWizardForm"
                     and item["text"] == labels["wizard"] and item["visible"] and item["enabled"]]
@@ -677,7 +687,8 @@ def run(args):
     gui.SetExitOnFrameDelete(False)
     try:
         for language in ("en", "uk"):
-            run_locale(language, setup, work, report.parent, plan, pins, common, standard, wx, persist)
+            run_locale(language, record["application_version"], setup, work, report.parent,
+                       plan, pins, common, standard, wx, persist)
         require(file_hash(setup) == pins["setup_sha256"] and file_hash(build) == pins["build_evidence_sha256"],
                 "The exact compiled setup or original build receipt changed.")
         require(set(summary["locales"]) == {"en", "uk"}

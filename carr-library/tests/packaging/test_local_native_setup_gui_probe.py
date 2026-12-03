@@ -21,7 +21,7 @@ def build():
     return {
         "schema": 1, "status": "BUILT_NOT_INSTALLED", "setup_sha256": SETUP,
         "source_commit": "1" * 40, "bundle_manifest_sha256": TARGET,
-        "release_status": "unsigned-private-candidate",
+        "release_status": "unsigned-private-candidate", "application_version": "0.1.0",
         "local_native_preparation": {
             "schema": 1, "core_manifest_sha256": CORE, "target_manifest_sha256": TARGET,
             "native_manifest_sha256": NATIVE, "bootstrap_sha256": BOOTSTRAP,
@@ -65,6 +65,21 @@ def uninstalled(root, shortcuts, registry=None):
 def test_exact_core_only_compiled_build_is_admitted():
     value = build()
     assert admit(value) is value["local_native_preparation"]
+
+
+def test_exact_wizard_caption_uses_the_original_compiler_version_and_refuses_missing_version():
+    record = build()
+    for language, title in (("en", "Setup - Resonance 0.1.0"),
+                            ("uk", "Встановлення — Resonance 0.1.0")):
+        labels = C["wizard_labels"](language, record["application_version"])
+        assert labels["wizard"] == title
+        assert labels["consent"] == C["LABELS"][language]["consent"]
+        assert C["wizard_labels"](language, "0.2.0")["wizard"] != title
+        assert C["LABELS"][language]["wizard"] != title  # The unversioned title is not admitted.
+    for invalid in (None, 1, "", "0.1.0\n", "0.1.0 /other"):
+        record["application_version"] = invalid
+        with pytest.raises(AssertionError, match="compiler's application version"):
+            admit(record)
 
 
 def test_another_setup_cannot_borrow_the_build_receipt():
