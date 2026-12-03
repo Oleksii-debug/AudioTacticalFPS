@@ -53,7 +53,7 @@ jobs:
           compile(raw, str(source), "exec")
           print(json.dumps({"diagnostic_commit": commit,
                             "passive_source_sha256": hashlib.sha256(raw).hexdigest(),
-                            "original_package": "vcomp14-14.52.37029-hfcedb63_45.conda",
+                            "original_package": "vcomp14-14.52.37029-h54d7a3b_45.conda",
                             "native_execution": "NOT_RUN"}))
           PY
           python3 -I -B -X utf8 .github/scripts/discover_vcomp14.py --self-test

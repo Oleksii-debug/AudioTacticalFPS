@@ -23,7 +23,10 @@ from zipfile import ZIP_STORED, ZipFile
 
 PACKAGE = "vcomp14"
 VERSION = "14.52.37029"
-BUILD = "hfcedb63_45"
+BUILD = "h54d7a3b_45"
+# Exact official publisher record observed in run 47102358459; no latest fallback.
+ARCHIVE_BYTES = 166858
+ARCHIVE_SHA256 = "8307d1893da5f6b56bac3c8068e775c08875f3569a97ab9219d33eb3c4015d36"
 FILENAME = f"{PACKAGE}-{VERSION}-{BUILD}.conda"
 BASENAME = "win-64/" + FILENAME
 METADATA_URL = "https://api.anaconda.org/package/conda-forge/vcomp14"
@@ -91,6 +94,8 @@ def exact_distribution(metadata):
     require(type(size) is int and 0 < size <= MAX_ARCHIVE
             and type(digest) is str and re.fullmatch("[0-9a-f]{64}", digest),
             "The official archive has no bounded size and exact SHA256.")
+    require(size == ARCHIVE_BYTES and digest == ARCHIVE_SHA256,
+            "The official archive differs from its independently observed exact size/SHA256.")
     return {"basename": BASENAME, "size": size, "sha256": digest,
             "version": VERSION, "build": BUILD, "subdir": "win-64"}
 
@@ -319,9 +324,20 @@ def self_test():
         else:
             raise AssertionError("Unsafe member accepted: " + name)
     metadata = {"name": PACKAGE, "full_name": "conda-forge/vcomp14", "files": [{
-        "basename": BASENAME, "version": VERSION, "type": "conda", "size": 123, "sha256": "a" * 64,
+        "basename": BASENAME, "version": VERSION, "type": "conda", "size": ARCHIVE_BYTES, "sha256": ARCHIVE_SHA256,
         "attrs": {"subdir": "win-64", "build": BUILD, "build_number": 45}}]}
     require(exact_distribution(metadata)["basename"] == BASENAME, "Exact publisher fixture rejected.")
+    for field, changed in (("size", ARCHIVE_BYTES + 1), ("sha256", "a" * 64)):
+        retained = metadata["files"][0][field]
+        metadata["files"][0][field] = changed
+        try:
+            exact_distribution(metadata)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Changed publisher archive pin was accepted: " + field)
+        finally:
+            metadata["files"][0][field] = retained
     metadata["files"][0]["attrs"]["build"] = "different-build"
     try:
         exact_distribution(metadata)
@@ -329,7 +345,7 @@ def self_test():
         pass
     else:
         raise AssertionError("A different publisher build was accepted.")
-    print(json.dumps({"status": "PASS", "synthetic_parser_contracts": 12,
+    print(json.dumps({"status": "PASS", "synthetic_parser_contracts": 14,
                       "original_dll_execution": "NOT_RUN"}))
 
 
