@@ -432,6 +432,11 @@ def test_explicit_download_repairs_changed_native_files_and_retains_previous_byt
         (native / "personal-note.txt").write_bytes(b"Retain this unrelated original note.")
     previous = bridge.maintenance.inventory(native)
     installed_before = bridge.maintenance.inventory(root)
+    application_before = bridge.maintenance.inventory(root / "app")
+    maintenance_before = bridge.maintenance.inventory(root / "maintenance")
+    receipts_before = {name: bridge.maintenance.read(root / name)
+                       for name in (bridge.maintenance.MARKER, bridge.maintenance.OWNER)}
+    root_names_before = {path.name for path in root.iterdir()}
     core_before = bridge.maintenance.inventory(native_plan["core"])
     allow_current_test_host(monkeypatch)
     output, observed = tmp_path / "approved replacement", []
@@ -440,7 +445,12 @@ def test_explicit_download_repairs_changed_native_files_and_retains_previous_byt
         observed.append(command)
         assert "--download" in command and "reuse" not in command
         assert Path(command[5]) == native_plan["core"].resolve(strict=True) / "tools/native-setup/setup_local_native.py"
-        assert bridge.maintenance.inventory(root) == installed_before
+        # prepare() holds the exclusive installation lease during this real callback.
+        # Inspect every other owned area here; full-root checks remain outside it.
+        assert bridge.maintenance.inventory(root / "app") == application_before
+        assert bridge.maintenance.inventory(root / "maintenance") == maintenance_before
+        assert {name: bridge.maintenance.read(root / name) for name in receipts_before} == receipts_before
+        assert {path.name for path in root.iterdir()} == root_names_before
         shutil.copytree(native_plan["target"], output)
         return 123
 
