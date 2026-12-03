@@ -1,0 +1,38 @@
+name: RES12 chunk rollback exact-source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-chunk-rollback-20261203.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 658ea2e7c4bab1a719d894ef979fe66a8c0cffec
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          test "$(git rev-parse HEAD)" = 658ea2e7c4bab1a719d894ef979fe66a8c0cffec
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 9c874c3867a16c3c0eb1109edb99653cc5146dfd
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_chunk_rollback_primary.py)" = 1f7b99d555aa148ceda34f10f9c8abe1e244ae56
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Run existing and new source tests
+        run: |
+          python scripts/ci_check.py tests/audio/test_res12_chunk_rollback_primary.py tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_owned_stage_stream.py tests/audio/test_res12_stage_close.py
