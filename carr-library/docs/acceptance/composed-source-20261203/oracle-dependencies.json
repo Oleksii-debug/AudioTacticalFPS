@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "kind": "composed-source-independent-oracle-dependencies",
+  "observed_date": "2026-12-03",
+  "source_control_base": "485435c6144bda630e2853a71868e760102bfc93",
+  "python": "3.11.18",
+  "platforms": [
+    "ubuntu-24.04 x86_64",
+    "windows-2022 x86_64"
+  ],
+  "existing_numpy": "2.3.5",
+  "packages": [
+    {
+      "name": "scipy",
+      "version": "1.16.3",
+      "requires_python": ">=3.11",
+      "requires": [
+        "numpy>=1.25.2,<2.6"
+      ],
+      "source": {
+        "url": "https://github.com/scipy/scipy/blob/v1.16.3/pyproject.toml",
+        "blob": "01171cafe5ea07408ec465ba5ce10d6aad972125"
+      },
+      "wheels": [
+        {
+          "filename": "scipy-1.16.3-cp311-cp311-win_amd64.whl",
+          "sha256": "53c3844d527213631e886621df5695d35e4f6a75f620dca412bcd292f6b87d78"
+        },
+        {
+          "filename": "scipy-1.16.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "sha256": "0151a0749efeaaab78711c78422d413c583b8cdd2011a3c1d6c794938ee9fdb2"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/scipy/1.16.3/"
+    },
+    {
+      "name": "pyannote-core",
+      "version": "6.1.0",
+      "requires_python": ">=3.11",
+      "requires": [
+        "numpy>=2.0",
+        "pandas>=2.2.3",
+        "sortedcontainers>=2.4.0"
+      ],
+      "source": {
+        "url": "https://github.com/pyannote/pyannote-core/blob/6.1.0/pyproject.toml",
+        "blob": "6692c7bcda293f138bf5d47fe7ad173f592aae90"
+      },
+      "wheels": [
+        {
+          "filename": "pyannote_core-6.1.0-py3-none-any.whl",
+          "sha256": "44208a48a43d540b6a40c0ab07c1cb38c8deacfa3308de2608eb7dffa0e8cb88"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/pyannote-core/6.1.0/"
+    },
+    {
+      "name": "pandas",
+      "version": "2.3.3",
+      "requires_python": ">=3.9",
+      "requires": [
+        "numpy>=1.23.2; python_version=='3.11'",
+        "python-dateutil>=2.8.2",
+        "pytz>=2020.1",
+        "tzdata>=2022.7"
+      ],
+      "source": {
+        "url": "https://github.com/pandas-dev/pandas/blob/v2.3.3/pyproject.toml",
+        "blob": "d5a7f71391fef6e9797fb82700bb4021ab906984"
+      },
+      "wheels": [
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-win_amd64.whl",
+          "sha256": "f086f6fe114e19d92014a1966f43a3e62285109afe874f067f5abbdcbb10e59c"
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "b98560e98cb334799c0b07ca7967ac361a47326e9b4e5a7dfb5ab2b1c9d35a1b"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/pandas/2.3.3/"
+    },
+    {
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "requires": [],
+      "source": {
+        "url": "https://github.com/grantjenks/python-sortedcontainers/blob/v2.4.0/setup.py",
+        "blob": "e3b553751e863c438e2db0e6f7eec592801c8c04"
+      },
+      "wheels": [
+        {
+          "filename": "sortedcontainers-2.4.0-py2.py3-none-any.whl",
+          "sha256": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/sortedcontainers/2.4.0/"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*",
+      "requires": [
+        "six>=1.5"
+      ],
+      "source": {
+        "url": "https://github.com/dateutil/dateutil/blob/2.9.0.post0/setup.cfg",
+        "blob": "95b0a60bf77da485a3c6546b7c661e70890f55fa"
+      },
+      "wheels": [
+        {
+          "filename": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+          "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/python-dateutil/2.9.0.post0/"
+    },
+    {
+      "name": "pytz",
+      "version": "2025.2",
+      "wheels": [
+        {
+          "filename": "pytz-2025.2-py2.py3-none-any.whl",
+          "sha256": "5ddf76296dd8c44c26eb8f4b6f35488f3ccbf6fbbd7adee0b7262d43f0ec2f00"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/pytz/2025.2/"
+    },
+    {
+      "name": "tzdata",
+      "version": "2025.2",
+      "wheels": [
+        {
+          "filename": "tzdata-2025.2-py2.py3-none-any.whl",
+          "sha256": "1a403fada01ff9221ca8044d701868fa132215d84beb92242d9acd2147f667a8"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/tzdata/2025.2/"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "wheels": [
+        {
+          "filename": "six-1.17.0-py2.py3-none-any.whl",
+          "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+        }
+      ],
+      "release_metadata": "https://pypi.org/project/six/1.17.0/"
+    }
+  ],
+  "required_by": [
+    "scripts/qualification/res07/test_rttm_observation.py",
+    "scripts/qualification/res07/test_der_capacity_oracle.py",
+    "tests/audio/test_omnivoice_output_signal.py"
+  ],
+  "installation_contract": {
+    "only_binary": true,
+    "no_deps": true,
+    "require_hashes": true,
+    "pip_check": "required after existing and new explicit pins",
+    "actual_import_and_version_check": "required before source suites",
+    "unexpected_skip": "refused by unchanged strict source verdict"
+  },
+  "scope": {
+    "application_install": "NOT_RUN",
+    "model_download": "NOT_RUN",
+    "notebook_extra": "NOT_SELECTED",
+    "pyannote_test_extra": "NOT_SELECTED",
+    "wheel_download": "NOT_RUN",
+    "runtime_import": "NOT_RUN",
+    "source_modules": "NOT_RUN"
+  },
+  "notes": [
+    "This additive lock preserves the existing composed gate's NumPy2.3.5, rather than installing the canonical product's separate Windows core runtime lock.",
+    "SciPy1.16.3 and pandas2.3.3 provide observed CPython3.11 wheels for both selected OS targets and satisfy the recorded NumPy range.",
+    "The RTTM test retains its original importorskip; full actual pyannote.core import and the zero-skip gate are required to qualify that case.",
+    "Time-zone packages complete pandas import requirements; no current-time-zone-behavior qualification is claimed."
+  ]
+}
