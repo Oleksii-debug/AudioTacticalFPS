@@ -19,7 +19,7 @@ from .model_manifest import (
 from .models import digest
 
 
-PROFILE_ID = "omnivoice-a5bd24f6-cpu-avx2-abi4"
+PROFILE_ID = "omnivoice-a5bd24f6-ggml-const-d4aae3ae-cpu-avx2-abi4"
 SCHEMA = "resonance-omnivoice-cpu-companion/1"
 PYTHON_ARCHIVE_SHA256 = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
 SOURCE_COMMIT = "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4"
@@ -29,6 +29,46 @@ MANIFEST = "companion-manifest.json"
 BINDING = "binding/unified_model.py"
 CATALOG = "catalog/omnivoice_languages.tsv"
 NATIVE_DLL = "native/libomnivoice.dll"
+NATIVE_DLL_SHA256 = "d4aae3ae81b5f47bb681ce52b661c78182a6e4b68d64087cdccaec23a28406e9"
+NATIVE_INPUTS_SHA256 = "19052720c3960ffe8cbc854d542f095ff37e3d33c01f0031c7775db367c99718"
+DERIVATIVE_FILES = {
+    "provenance/omnivoice-cpu-native-inputs.json": "19052720c3960ffe8cbc854d542f095ff37e3d33c01f0031c7775db367c99718",
+    "provenance/original-native-qualification.json": "32772682db589406272f0d1ce96733468ce7eaa6762ce1159489937f0d7c1c65",
+    "provenance/native-recovery/ggml-const-load.patch": "d00f043398a013dfc0511248821c267ea0ebfa0bebd18f3655aa2d20d513a928",
+    "provenance/native-recovery/native-inputs.json": "a5687e20e2561a92516517cb4deed0dbc141b970ee068df969adcf7da2d4e15b",
+    "provenance/native-recovery/notices/ggml-MIT.txt": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+    "provenance/native-recovery/notices/llvm/LICENSE.TXT": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+    "provenance/native-recovery/notices/llvm/aarch64-w64-mingw32/share/mingw32/COPYING": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+    "provenance/native-recovery/notices/llvm/aarch64-w64-mingw32/share/mingw32/COPYING.MinGW-w64-runtime.txt": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
+    "provenance/native-recovery/notices/llvm/aarch64-w64-mingw32/share/mingw32/COPYING.MinGW-w64.txt": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1",
+    "provenance/native-recovery/notices/llvm/aarch64-w64-mingw32/share/mingw32/COPYING.winpthreads.txt": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177",
+    "provenance/native-recovery/notices/llvm/aarch64-w64-mingw32/share/mingw32/COPYING.winstorecompat.txt": "fa7368d1f93d890c173177475d8ec7aff265a7d08f1f364d66f74d138978ce36",
+    "provenance/native-recovery/notices/llvm/armv7-w64-mingw32/share/mingw32/COPYING": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+    "provenance/native-recovery/notices/llvm/armv7-w64-mingw32/share/mingw32/COPYING.MinGW-w64-runtime.txt": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
+    "provenance/native-recovery/notices/llvm/armv7-w64-mingw32/share/mingw32/COPYING.MinGW-w64.txt": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1",
+    "provenance/native-recovery/notices/llvm/armv7-w64-mingw32/share/mingw32/COPYING.winpthreads.txt": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177",
+    "provenance/native-recovery/notices/llvm/armv7-w64-mingw32/share/mingw32/COPYING.winstorecompat.txt": "fa7368d1f93d890c173177475d8ec7aff265a7d08f1f364d66f74d138978ce36",
+    "provenance/native-recovery/notices/llvm/busybox/LICENSE.txt": "bbfc9843646d483c334664f651c208b9839626891d8f17604db2146962f43548",
+    "provenance/native-recovery/notices/llvm/busybox/share/make/COPYING.txt": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b",
+    "provenance/native-recovery/notices/llvm/i686-w64-mingw32/share/mingw32/COPYING": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+    "provenance/native-recovery/notices/llvm/i686-w64-mingw32/share/mingw32/COPYING.MinGW-w64-runtime.txt": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
+    "provenance/native-recovery/notices/llvm/i686-w64-mingw32/share/mingw32/COPYING.MinGW-w64.txt": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1",
+    "provenance/native-recovery/notices/llvm/i686-w64-mingw32/share/mingw32/COPYING.winpthreads.txt": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177",
+    "provenance/native-recovery/notices/llvm/i686-w64-mingw32/share/mingw32/COPYING.winstorecompat.txt": "fa7368d1f93d890c173177475d8ec7aff265a7d08f1f364d66f74d138978ce36",
+    "provenance/native-recovery/notices/llvm/python/LICENSE.txt": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+    "provenance/native-recovery/notices/llvm/python/lib/python3.14/LICENSE.txt": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+    "provenance/native-recovery/notices/llvm/python/share/libffi/LICENSE.txt": "67894089811f93fca47a76f85e017da6f8582d4ba0905963c6e0f1ad6df7a195",
+    "provenance/native-recovery/notices/llvm/share/gendef/COPYING.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "provenance/native-recovery/notices/llvm/share/make/COPYING.txt": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b",
+    "provenance/native-recovery/notices/llvm/share/widl/COPYING.txt": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+    "provenance/native-recovery/notices/llvm/x86_64-w64-mingw32/share/mingw32/COPYING": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+    "provenance/native-recovery/notices/llvm/x86_64-w64-mingw32/share/mingw32/COPYING.MinGW-w64-runtime.txt": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
+    "provenance/native-recovery/notices/llvm/x86_64-w64-mingw32/share/mingw32/COPYING.MinGW-w64.txt": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1",
+    "provenance/native-recovery/notices/llvm/x86_64-w64-mingw32/share/mingw32/COPYING.winpthreads.txt": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177",
+    "provenance/native-recovery/notices/llvm/x86_64-w64-mingw32/share/mingw32/COPYING.winstorecompat.txt": "fa7368d1f93d890c173177475d8ec7aff265a7d08f1f364d66f74d138978ce36",
+    "provenance/native-recovery/notices/omnivoice-MIT.txt": "cddbecd5db98ec5bd44af3e7221b6d44c3e9fed1c92940a3be5b0080c9b86475",
+    "provenance/native-recovery/source-derivative.json": "3896e2d94a175815e3bd1fa87e61bf93d0dd36a50e17f3d288fc855507da56f6"
+}
 MODELS = ("models/omnivoice-base-Q4_K_M.gguf",
           "models/omnivoice-tokenizer-Q4_K_M.gguf")
 ORIGINAL_ASSETS = {
@@ -78,6 +118,9 @@ def _manifest_files(manifest):
     required = {NATIVE_DLL, "runtime/python.exe", "runtime/Lib/site-packages/numpy/__init__.py"}
     if not required <= files.keys() or not any(name.startswith("notices/") for name in files):
         raise ModelManifestError("The complete CPU interpreter, NumPy, native runtime and notices are required.")
+    if (files.get(NATIVE_DLL) != NATIVE_DLL_SHA256
+            or any(files.get(name) != checksum for name, checksum in DERIVATIVE_FILES.items())):
+        raise ModelManifestError("The CPU library or its separately reviewed ggml derivative provenance changed.")
     for prefix, names in (
             ("binding/", {BINDING}), ("catalog/", {CATALOG}),
             ("models/", set(MODELS)),

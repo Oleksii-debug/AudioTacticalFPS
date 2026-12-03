@@ -43,6 +43,13 @@ def package(tmp_path, installation, monkeypatch):
     value.manifest["files"].update(pins)
     value.manifest["files"][cpu.NATIVE_DLL] = put(
         value.root, cpu.NATIVE_DLL, b"MZ synthetic newly built CPU library, never loaded")
+    monkeypatch.setattr(cpu, "NATIVE_DLL_SHA256", value.manifest["files"][cpu.NATIVE_DLL])
+    derivative_pins = {
+        name: put(value.root, name, ("Synthetic derivative provenance, never native evidence: " + name).encode("utf-8"))
+        for name in cpu.DERIVATIVE_FILES
+    }
+    monkeypatch.setattr(cpu, "DERIVATIVE_FILES", derivative_pins)
+    value.manifest["files"].update(derivative_pins)
     value.manifest["files"]["notices/qualification-scope.txt"] = put(
         value.root, "notices/qualification-scope.txt", b"Synthetic fixture only; not native evidence.\n")
     value.manifest.update({
@@ -261,3 +268,26 @@ def test_payload_budget_is_checked_before_reading_additional_assets(package, mon
     with pytest.raises(ValueError, match="byte allowance"):
         with cpu.admitted_runtime(package.root):
             pytest.fail("The payload budget was exceeded.")
+
+
+@pytest.mark.parametrize("name", [
+    cpu.NATIVE_DLL, "provenance/original-native-qualification.json",
+    "provenance/native-recovery/ggml-const-load.patch",
+    next(name for name in cpu.DERIVATIVE_FILES if "/notices/" in name),
+])
+def test_rehashed_fixture_cannot_replace_independently_pinned_derivative_or_notice(package, name):
+    package.manifest["files"][name] = put(package.root, name, b"caller replacement")
+    package.qualify_fixture()
+    with pytest.raises(ModelManifestError, match="derivative provenance"):
+        with cpu.admitted_runtime(package.root):
+            pytest.fail("A rewritten derivative input was admitted through a rehashed fixture.")
+
+
+def test_original_native_receipt_cannot_be_omitted_from_a_resealed_candidate(package):
+    name = "provenance/original-native-qualification.json"
+    (package.root / name).unlink()
+    del package.manifest["files"][name]
+    package.qualify_fixture()
+    with pytest.raises(ModelManifestError, match="derivative provenance"):
+        with cpu.admitted_runtime(package.root):
+            pytest.fail("A companion with missing original native evidence was admitted.")

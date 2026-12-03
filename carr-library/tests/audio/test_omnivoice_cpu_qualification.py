@@ -26,17 +26,17 @@ SPEC = importlib.util.spec_from_file_location(
     "omnivoice_cpu_candidate_contract", ROOT / "scripts/windows_omnivoice_cpu_qualification.py")
 PROBE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PROBE)
-DLL_SHA = "a" * 64
-REFERENCE_SHA = "b" * 64
+NATIVE_RECORD = PROBE.native_input_record()
+DLL_SHA = NATIVE_RECORD["files"][cpu.NATIVE_DLL]["sha256"]
+REFERENCE_SHA = NATIVE_RECORD["native_receipt"]["reference_sha256"]
 
 
 def prior_receipt():
-    inventory = {
-        cpu.NATIVE_DLL: DLL_SHA,
-        "native/libc++.dll": cpu.ORIGINAL_ASSETS["native/libc++.dll"],
-        "native/libunwind.dll": cpu.ORIGINAL_ASSETS["native/libunwind.dll"],
-        "native-inputs.json": "c" * 64,
-    }
+    # This is a metadata validation fixture, never a raw native qualification.
+    # qualify() separately requires the independently retained receipt byte hash.
+    inventory = deepcopy(NATIVE_RECORD["files"])
+    derivative = deepcopy(NATIVE_RECORD["source_derivative"])
+    derivative["product_admission"] = "NOT_ADMITTED"
     return {
         "schema": PROBE.NATIVE_SCHEMA, "status": "PASS", "native_windows": "PASS",
         "application_commit": PROBE.NATIVE_PRODUCT, "upstream_commit": cpu.SOURCE_COMMIT,
@@ -48,7 +48,7 @@ def prior_receipt():
         "abi_version": 4, "actual_model_inferences": 2, "catalog_is_quality": False,
         "complete_candidate_unchanged": True, "original_model_inputs_unchanged": True,
         "loaded_version": cpu.SOURCE_COMMIT[:7] + "-synthetic-receipt-contract",
-        "candidate_files": {name: {"bytes": 123, "sha256": value} for name, value in inventory.items()},
+        "candidate_files": inventory, "source_derivative": derivative,
         "results": [
             {"language": language, "frames": 24000, "sample_rate": 24000, "peak": 0.2,
              "rms": 0.1, "format": "IEEE_FLOAT32_PRESERVED_WITHOUT_GAIN_OR_CLIPPING",
@@ -306,3 +306,56 @@ def test_actual_owned_child_cancellation_keeps_original_cleanup_and_restores_obs
     assert proof["pid"] > 0 and proof["exit_code"] is not None
     assert proof["family_quiescent"] is True and proof["diagnostic_errors"] == []
     assert engines.start_owned_process is original_start and engines._stop is original_stop
+
+
+@pytest.mark.parametrize("change", ["missing", "patch", "original", "derived", "legacy", "dirty", "line-type"])
+def test_prior_native_receipt_requires_separately_bound_const_patch_provenance(change):
+    record = prior_receipt()
+    derivative = record["source_derivative"]
+    if change == "missing":
+        del record["source_derivative"]
+    elif change in ("patch", "original", "derived"):
+        derivative[change]["sha256"] = "0" * 64
+    elif change == "legacy":
+        derivative["legacy_binary_identity_claim"] = True
+    elif change == "dirty":
+        derivative["original_checkouts_clean"] = False
+    else:
+        derivative["changed_source_lines"] = 2.0
+    with pytest.raises(ValueError, match="derivative"):
+        validate(record)
+
+
+@pytest.mark.parametrize("change", ["notice", "extra", "missing"])
+def test_prior_native_receipt_cannot_rehash_or_drop_retained_notices(change):
+    record = prior_receipt()
+    name = next(name for name in record["candidate_files"] if name.startswith("notices/"))
+    if change == "notice":
+        record["candidate_files"][name]["sha256"] = "0" * 64
+    elif change == "extra":
+        record["candidate_files"]["unadmitted.txt"] = {"bytes": 1, "sha256": "f" * 64}
+    else:
+        del record["candidate_files"][name]
+    with pytest.raises(ValueError, match="complete retained"):
+        validate(record)
+
+
+def test_held_native_input_authority_rejects_changed_source_bytes(tmp_path, monkeypatch):
+    package = tmp_path / "packaging"
+    package.mkdir()
+    original = ROOT / "packaging/omnivoice-cpu-native-inputs.json"
+    target = package / original.name
+    target.write_bytes(original.read_bytes())
+    monkeypatch.setattr(PROBE, "__file__", str(tmp_path / "scripts/probe.py"))
+    assert PROBE.native_input_record() == NATIVE_RECORD
+    target.write_bytes(target.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="input record changed"):
+        PROBE.native_input_record()
+
+
+@pytest.mark.parametrize("field", ["dll_sha256", "reference_sha256"])
+def test_caller_hashes_cannot_authorize_another_derivative_or_synthetic_reference(field):
+    arguments = {"dll_sha256": DLL_SHA, "reference_sha256": REFERENCE_SHA}
+    arguments[field] = "f" * 64
+    with pytest.raises(ValueError, match="actual reviewed derivative"):
+        PROBE.validate_native_receipt(prior_receipt(), **arguments)

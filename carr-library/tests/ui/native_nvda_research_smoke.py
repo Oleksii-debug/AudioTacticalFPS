@@ -293,6 +293,71 @@ def control_release_observed(rows, *, observer_pid, process_id, window_handle, c
     return False
 
 
+
+class SearchFocusObservation:
+    """Bounded read-only call observation for one native focus-return failure.
+
+    This is diagnostic evidence only. It does not select, focus, dismiss, delay,
+    or substitute any production window or event.
+    """
+    def __init__(self, functions, snapshot, *, maximum=48):
+        self.codes = {function.__code__: name for name, function in functions.items()}
+        self.snapshot = snapshot
+        self.maximum = maximum
+        self.rows = []
+        self.errors = []
+        self.started = False
+        self.stopped = False
+        self._hook = self._observe
+
+    def _error(self, error):
+        if len(self.errors) < 4:
+            self.errors.append((type(error).__name__ + ": " + str(error))[:512])
+
+    def start(self):
+        if self.started or self.stopped:
+            return
+        if sys.getprofile() is not None:
+            self._error(RuntimeError("An existing Python call observer is retained."))
+            return
+        try:
+            sys.setprofile(self._hook)
+            self.started = True
+        except Exception as error:
+            self._error(error)
+
+    def sample(self, label, python_frame=None):
+        if not self.started or self.stopped or len(self.rows) >= self.maximum:
+            return
+        try:
+            row = self.snapshot(label, python_frame)
+            self.rows.append(dict(stage=label, **row))
+        except Exception as error:
+            self._error(error)
+
+    def _observe(self, python_frame, event, value):
+        if self.stopped or event not in ("call", "return"):
+            return
+        name = self.codes.get(python_frame.f_code)
+        if name is not None:
+            self.sample(name + ":" + event, python_frame)
+
+    def stop(self):
+        if self.stopped:
+            return
+        self.stopped = True
+        # Never remove a different observer installed by another owner.
+        try:
+            if sys.getprofile() is self._hook:
+                sys.setprofile(None)
+        except Exception as error:
+            self._error(error)
+
+    def report(self):
+        return dict(started=self.started, stopped=self.stopped,
+                    observations=self.rows, errors=self.errors)
+
+
 def release_owned_control(wx, simulator, foreground, control, actions):
     """Release only the Ctrl introduced by this probe's preceding chord."""
     focus = wx.Window.FindFocus()
@@ -587,6 +652,7 @@ def main():
               "checks": [], "failures": []}
     process = None
     gui = frame = None
+    focus_observer = None
     try:
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
@@ -654,6 +720,8 @@ def main():
         driver = None
 
         def fail(reason):
+            if focus_observer is not None:
+                focus_observer.sample("failure-before-owned-unwind")
             # A timeout occurs outside the paused generator. Close it before
             # unwinding dialogs so its owned modifier is released immediately.
             close_native_input_sequence(driver, report.setdefault("input_cleanup_errors", []))
@@ -668,6 +736,62 @@ def main():
         simulator = wx.UIActionSimulator()
         foreground = ctypes.windll.user32.GetForegroundWindow
         foreground.restype = ctypes.c_void_p
+
+
+        get_native_focus = ctypes.windll.user32.GetFocus
+        get_native_focus.restype = wintypes.HWND
+
+        def focus_window(window):
+            if window is None:
+                return None
+            try:
+                return dict(handle=int(window.GetHandle() or 0),
+                            name=str(window.GetName())[:256],
+                            class_name=type(window).__name__,
+                            shown=bool(window.IsShown()),
+                            enabled=bool(window.IsEnabled()),
+                            deleting=bool(window.IsBeingDeleted()),
+                            is_note=window is frame.evidence.note,
+                            is_frame=window is frame)
+            except (AttributeError, RuntimeError) as error:
+                return dict(unavailable=(type(error).__name__ + ": " + str(error))[:256])
+
+        def focus_snapshot(label, python_frame):
+            # Read only the explicitly observed production call's local scope.
+            slots = {}
+            if python_frame is not None:
+                if python_frame.f_code is federated_module.FederatedSearchActions.open.__code__:
+                    slots = python_frame.f_locals
+                elif (python_frame.f_back is not None
+                      and python_frame.f_back.f_code is federated_module.FederatedSearchActions.open.__code__):
+                    slots = python_frame.f_back.f_locals
+            window = state.get("center")
+            row = dict(monotonic=monotonic(), process_id=os.getpid(),
+                       native_focus=int(get_native_focus() or 0),
+                       foreground=int(foreground() or 0),
+                       actual_focus=focus_window(wx.Window.FindFocus()),
+                       expected_note=focus_window(frame.evidence.note),
+                       captured_focus=focus_window(slots.get("focus")),
+                       captured_focus_available="focus" in slots,
+                       captured_library_is_current=(slots.get("library") is frame.library
+                                                    if "library" in slots else None),
+                       captured_scope_is_current=(slots.get("active") == frame.active
+                                                  if "active" in slots else None),
+                       working=bool(frame.working), busy=bool(frame.busy),
+                       closing=bool(getattr(frame, "_closing", False)),
+                       center=focus_window(window))
+            if label == "destroy:return":
+                # Observe the following native turn without changing focus or
+                # adding a wait. stop() makes this queued callback inert.
+                wx.CallAfter(lambda: focus_observer.sample("after-owned-destroy-queue"))
+            return row
+
+        focus_observer = SearchFocusObservation({
+            "open": federated_module.FederatedSearchActions.open,
+            "show": federated_module.NativeSearchCenter.show,
+            "close": federated_module.NativeSearchCenter._close,
+            "destroy": federated_module.NativeSearchCenter._destroyed,
+        }, focus_snapshot)
 
         def check(name, condition):
             if not condition:
@@ -1107,6 +1231,8 @@ def main():
                 yield from speech("initial_note", [captions["note"]], "editable research note name")
                 check("NVDA names the actual editable evidence field",
                       named_edit_observed(frame.evidence.note, captions["note"], "initial_note"))
+                focus_observer.start()
+                focus_observer.sample("before-search-accelerator")
                 mark("open")
                 press(ord("F"), wx.MOD_CONTROL | wx.MOD_ALT)
                 yield from wait(lambda: modal(captions["center"]), "Search Center accelerator")
@@ -1213,11 +1339,14 @@ def main():
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
+                focus_observer.sample("before-owned-search-escape")
                 mark("close")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["center"]) is None
                                 and wx.Window.FindFocus() == frame.evidence.note,
                                 "Escape restores the original unsaved editor")
+                focus_observer.sample("original-note-returned")
+                focus_observer.stop()
                 check("unsaved note and active source scope are preserved",
                       frame.evidence.note.GetValue() == DRAFT and frame._dirty()
                       and frame.active == (workspace, topic))
@@ -1465,6 +1594,9 @@ def main():
             try:
                 gui.MainLoop()
             finally:
+                focus_observer.sample("main-loop-returned")
+                focus_observer.stop()
+                report["search_focus_return"] = focus_observer.report()
                 close_native_input_sequence(driver, report.setdefault("input_cleanup_errors", []))
                 unwind.stop(timers)
                 if unwind.info["errors"] and not failures:

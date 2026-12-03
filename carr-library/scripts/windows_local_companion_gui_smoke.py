@@ -69,6 +69,29 @@ CATALOG = [
 ]
 
 
+def record_panel_observation(report, label, readers):
+    """Bounded read-only synthetic panel state; never an input or verdict."""
+    rows = report.setdefault("panel_observations", [])
+    if len(rows) >= 10:
+        return
+    row = {"label": str(label)[:160]}
+    errors = {}
+    for name, read in readers.items():
+        try:
+            value = read()
+            if type(value) is str:
+                value = value[:4096]
+            elif type(value) not in (type(None), bool, int):
+                raise TypeError("Unexpected diagnostic value type.")
+            row[name] = value
+        except Exception as error:
+            row[name] = None
+            errors[name] = type(error).__name__
+    if errors:
+        row["observation_errors"] = errors
+    rows.append(row)
+
+
 def require_profile(profiles, untouched, mode, manifest_sha256):
     """Require the exact new local account and preserve every prior account."""
     specification = MODES[mode]
@@ -603,6 +626,10 @@ def run_probe(arguments, report, persist):
             return
         report["errors"].append(str(error)[:16384])
         report["status"] = "FAIL"
+        try:
+            capture_panel_state("first-failure-before-normal-close")
+        except Exception as observation_error:
+            report["panel_observation_error"] = type(observation_error).__name__
         state["failure_cleanup"] = True
         state["failure_deadline"] = time.monotonic() + 60
         phase("waiting-for-normal-failure-cleanup")
@@ -705,6 +732,40 @@ def run_probe(arguments, report, persist):
         return (not frame.working
                 and (mode != "planner" or not state["panel"].session.busy))
 
+    def capture_panel_state(label):
+        """Only this fixture's frame/panel/selection, before any cleanup mutates it."""
+        window = state.get("panel")
+        chosen = []
+        def selection():
+            if not chosen:
+                chosen.append(selected_companion(mode))
+            return chosen[0] or {}
+        record_panel_observation(report, label, {
+            "phase": lambda: state["phase"],
+            "foreground_hwnd": lambda: int(native.user.GetForegroundWindow() or 0),
+            "foreground_pid": lambda: native.process_id(native.user.GetForegroundWindow()),
+            "focus_hwnd": lambda: int(native.focus() or 0),
+            "frame_hwnd": lambda: int(frame.GetHandle()),
+            "frame_active": lambda: frame.IsActive(),
+            "frame_working": lambda: bool(frame.working),
+            "frame_status": lambda: frame.status.GetValue(),
+            "panel_hwnd": lambda: int(window.GetHandle()) if window else None,
+            "panel_alive": panel_alive,
+            "panel_active": lambda: window.IsActive() if window else None,
+            "panel_busy": lambda: bool(window.session.busy) if mode == "planner" and window else None,
+            "selected_root": lambda: selection().get("root"),
+            "selected_manifest_sha256": lambda: selection().get("manifest_sha256"),
+            "displayed_folder": lambda: control(specification["folder"], wx.TextCtrl).GetValue(),
+            "panel_status": lambda: control(specification["status"], wx.TextCtrl).GetValue(),
+            "selection_matches": selected_root,
+        })
+        try:
+            persist()
+        except Exception as error:
+            # Retain the original functional failure even if its observation
+            # cannot be written; no focus/action/payload/authority is changed.
+            report["panel_observation_write_error"] = type(error).__name__
+
     def focus_native(target, window):
         native.require_foreground(window)
         if hasattr(target, "SetFocus"):
@@ -764,6 +825,7 @@ def run_probe(arguments, report, persist):
                 and (mode != "translation" or state["panel"].IsModal()))
 
     def choose_package():
+        capture_panel_state("before-native-package-chooser")
         yield from activate("choose")
         found = {}
         def chooser_present():
@@ -796,9 +858,11 @@ def run_probe(arguments, report, persist):
         focus_native(confirmation, chooser)
         yield from wait(lambda: native.focus() == confirmation, "native folder confirmation focus")
         key(wx.WXK_SPACE, chooser)
+        capture_panel_state("native-package-confirmation-sent")
         yield from wait(lambda: (native.user.GetForegroundWindow() == state["panel"].GetHandle()
                                 and idle() and selected_root()),
                         "real verified package selection returned to the model panel", timeout=180)
+        capture_panel_state("verified-selection-returned")
         checked("the real folder chooser selected only the intended qualified package", selected_root())
         checked("selection did not start a model or approve a request",
                 not listeners(specification["port"]) and store.profiles() == untouched
@@ -1327,6 +1391,7 @@ def run_probe(arguments, report, persist):
                     report["installed_after"] == report["installed_identity"])
             report["owned_cleanup"] = "PASS"
     finally:
+        capture_panel_state("before-final-owned-cleanup")
         capture_diagnostics()
         for timer in timers:
             timer.Stop()

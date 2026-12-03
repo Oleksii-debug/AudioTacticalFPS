@@ -12,6 +12,7 @@ from tests.ui.native_nvda_research_smoke import (
     control_release_observed, release_owned_control,
     held_control_observed, held_control_chord, close_native_input_sequence,
     named_edit_speech_observed, native_window_belongs_to, NativeModalFailureUnwind,
+    SearchFocusObservation,
 )
 
 
@@ -1173,3 +1174,168 @@ def test_late_final_release_acknowledgment_does_not_extend_the_chord_budget():
     with pytest.raises(TimeoutError, match="native caret"):
         next(driver)
     assert fixture.simulator.mock_calls == [call.KeyDown(308), call.Char(313), call.KeyUp(308)]
+
+
+def test_focus_observer_records_actual_call_locals_without_changing_result():
+    sentinel, note = object(), object()
+    seen = []
+
+    def original(target):
+        focus = target
+        seen.append("original")
+        return sentinel
+
+    def snapshot(label, frame):
+        return dict(focus_is_note=frame.f_locals.get("focus") is note,
+                    target_is_note=frame.f_locals["target"] is note)
+
+    observation = SearchFocusObservation({"open": original}, snapshot)
+    observation.start()
+    try:
+        assert original(note) is sentinel
+    finally:
+        observation.stop()
+    assert seen == ["original"]
+    assert observation.rows == [
+        dict(stage="open:call", focus_is_note=False, target_is_note=True),
+        dict(stage="open:return", focus_is_note=True, target_is_note=True)]
+    assert observation.report()["stopped"] and not observation.errors
+
+
+def test_focus_observer_failure_preserves_actual_original_exception():
+    error = ValueError("the original native action failed")
+
+    def original():
+        raise error
+
+    def broken_snapshot(label, frame):
+        raise RuntimeError("only diagnostic observation failed")
+
+    observation = SearchFocusObservation({"close": original}, broken_snapshot)
+    observation.start()
+    try:
+        with pytest.raises(ValueError) as caught:
+            original()
+        assert caught.value is error
+    finally:
+        observation.stop()
+    assert observation.rows == []
+    assert observation.errors
+    assert all("only diagnostic observation failed" in item for item in observation.errors)
+
+
+def test_focus_observer_ignores_unregistered_calls():
+    def registered():
+        return "registered"
+
+    def unrelated():
+        return "unrelated"
+
+    observation = SearchFocusObservation({"open": registered},
+                                          lambda label, frame: dict(observed=True))
+    observation.start()
+    try:
+        assert unrelated() == "unrelated"
+    finally:
+        observation.stop()
+    assert observation.rows == [] and not observation.errors
+
+
+def test_focus_observer_bounds_actual_call_records():
+    def original():
+        return 7
+
+    observation = SearchFocusObservation({"open": original},
+                                          lambda label, frame: dict(observed=True),
+                                          maximum=3)
+    observation.start()
+    try:
+        for _ in range(10):
+            assert original() == 7
+    finally:
+        observation.stop()
+    assert len(observation.rows) == 3
+    assert [row["stage"] for row in observation.rows] == [
+        "open:call", "open:return", "open:call"]
+
+
+def test_focus_observer_bounds_diagnostic_errors_without_masking_success():
+    def original():
+        return 11
+
+    def broken(label, frame):
+        raise RuntimeError("x" * 1000)
+
+    observation = SearchFocusObservation({"open": original}, broken)
+    observation.start()
+    try:
+        for _ in range(10):
+            assert original() == 11
+    finally:
+        observation.stop()
+    assert len(observation.errors) == 4
+    assert all(len(item) == 512 for item in observation.errors)
+
+
+def test_focus_observer_stopped_queued_sample_is_inert():
+    observed = []
+    observation = SearchFocusObservation({}, lambda *args: observed.append(args) or {})
+    observation.start()
+    observation.sample("before-stop")
+    observation.stop()
+    observation.sample("late-owned-destroy-callback")
+    observation.start()
+    observation.stop()
+    assert len(observed) == 1
+    assert observation.rows == [dict(stage="before-stop")]
+
+
+def test_focus_observer_preserves_existing_profiler():
+    import sys
+
+    previous = sys.getprofile()
+    calls = []
+    def prior(frame, event, value):
+        calls.append(event)
+
+    observation = SearchFocusObservation({}, lambda *args: {})
+    try:
+        sys.setprofile(prior)
+        observation.start()
+        observation.stop()
+        assert sys.getprofile() is prior
+        assert not observation.started and observation.errors
+        assert calls
+    finally:
+        sys.setprofile(previous)
+
+
+def test_focus_observer_does_not_remove_a_later_profiler():
+    import sys
+
+    previous = sys.getprofile()
+    def later(frame, event, value):
+        pass
+
+    observation = SearchFocusObservation({}, lambda *args: {})
+    try:
+        observation.start()
+        sys.setprofile(later)
+        observation.stop()
+        assert sys.getprofile() is later
+    finally:
+        sys.setprofile(previous)
+
+
+def test_focus_observer_setup_failure_is_diagnostic_only(monkeypatch):
+    import sys
+
+    def refused(hook):
+        raise RuntimeError("observer setup unavailable")
+
+    monkeypatch.setattr(sys, "setprofile", refused)
+    observation = SearchFocusObservation({}, lambda *args: {})
+    observation.start()
+    observation.stop()
+    assert not observation.started and observation.stopped
+    assert observation.errors == ["RuntimeError: observer setup unavailable"]

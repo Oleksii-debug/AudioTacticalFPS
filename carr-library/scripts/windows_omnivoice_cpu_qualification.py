@@ -63,10 +63,27 @@ def checksum(value, label):
     return value
 
 
+def native_input_record():
+    """Read the held source pin, never infer derivative authority from submitted bytes."""
+    path = Path(__file__).resolve().parents[1] / "packaging/omnivoice-cpu-native-inputs.json"
+    value, observed = _read_json_snapshot(path, max_bytes=65536)
+    require(observed == cpu.NATIVE_INPUTS_SHA256,
+            "The independently reviewed CPU derivative input record changed.")
+    require(type(value) is dict and value.get("profile") == cpu.PROFILE_ID
+            and value.get("source_commit") == cpu.SOURCE_COMMIT
+            and value.get("ggml_commit") == cpu.GGML_COMMIT,
+            "The native derivative record belongs to another CPU profile.")
+    return value
+
+
 def validate_native_receipt(value, *, dll_sha256, reference_sha256):
     """Bind the earlier C ABI proof without promoting it to a product proof."""
     checksum(dll_sha256, "the reviewed CPU native library")
     checksum(reference_sha256, "the original synthetic reference")
+    original = native_input_record()
+    require(dll_sha256 == original["files"][cpu.NATIVE_DLL]["sha256"]
+            and reference_sha256 == original["native_receipt"]["reference_sha256"],
+            "Use only the actual reviewed derivative library and its original synthetic reference.")
     expected = {
         "schema": NATIVE_SCHEMA, "status": "PASS", "native_windows": "PASS",
         "application_commit": NATIVE_PRODUCT, "upstream_commit": cpu.SOURCE_COMMIT,
@@ -108,6 +125,15 @@ def validate_native_receipt(value, *, dll_sha256, reference_sha256):
                 "The supplied native library or original support DLL differs from its prior receipt.")
     require("native-inputs.json" in normalized,
             "The original native receipt does not retain its exact input lock.")
+    require(files == original["files"],
+            "The original native receipt differs from the complete retained candidate inventory.")
+    derivative = value.get("source_derivative")
+    require(type(derivative) is dict
+            and json.dumps({key: derivative.get(key) for key in original["source_derivative"]},
+                           sort_keys=True, allow_nan=False)
+                == json.dumps(original["source_derivative"], sort_keys=True, allow_nan=False)
+            and derivative.get("product_admission") == "NOT_ADMITTED",
+            "The native receipt omitted or changed the separately reviewed const-load derivative.")
     rows = value.get("results")
     require(type(rows) is list and len(rows) == 2
             and [row.get("language") if type(row) is dict else None for row in rows] == ["en", "uk"],
@@ -124,7 +150,10 @@ def validate_native_receipt(value, *, dll_sha256, reference_sha256):
         checksum(row.get("sha256"), "an original native output")
     return {"native_receipt_scope": "C_ABI_ONLY_NOT_PRODUCT_ADMISSION",
             "native_dll_sha256": dll_sha256, "reference_sha256": reference_sha256,
-            "upstream_commit": cpu.SOURCE_COMMIT, "ggml_commit": cpu.GGML_COMMIT}
+            "upstream_commit": cpu.SOURCE_COMMIT, "ggml_commit": cpu.GGML_COMMIT,
+            "derivative_input_sha256": cpu.NATIVE_INPUTS_SHA256,
+            "source_derivative": original["source_derivative"],
+            "legacy_binary_identity_claim": False}
 
 
 @contextmanager
@@ -548,7 +577,9 @@ def qualify(args, report, persist):
             require(0 < info.st_size <= maximum, "A supplied qualification input exceeds its bound.")
             inputs.enter_context(verified_reader(path, expected_identity=file_identity(info)))
         receipt, observed = _read_json_snapshot(args.native_receipt, max_bytes=MAX_RECEIPT)
-        require(observed == args.native_receipt_sha256, "The independently pinned native receipt changed.")
+        require(observed == args.native_receipt_sha256
+                == native_input_record()["native_receipt"]["sha256"],
+                "The independently pinned original native receipt changed.")
         reference_sha = digest_file(args.reference, max_bytes=omni._REF_BYTES)
         require(args.transcript.read_bytes() == REFERENCE_PHRASE.encode("utf-8"),
                 "Use the exact transcript of the original synthetic SAPI reference.")

@@ -41,7 +41,7 @@ from carr_library.audio.jobs import (
 )
 from carr_library.audio.model_manifest import _complete_inventory, _digest_snapshot, local_path, _relative
 
-PROFILE_ID = "omnivoice-a5bd24f6-cpu-avx2-abi4"
+PROFILE_ID = "omnivoice-a5bd24f6-ggml-const-d4aae3ae-cpu-avx2-abi4"
 SCHEMA = "resonance-omnivoice-cpu-companion/1"
 PYTHON_ARCHIVE_SHA256 = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
 SOURCE_COMMIT = "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4"
@@ -49,6 +49,8 @@ GGML_COMMIT = "0d403add5cb6329935290f02462e1072045aacd2"
 NUMPY_SHA256 = "cd25bcecc4974d09257ffcd1f098ee778f7834c3ad767fe5db785be9a4aa9cb2"
 NUMPY_FILENAME = "numpy-1.26.4-cp311-cp311-win_amd64.whl"
 WHEEL_LOCK = HERE / "windows-omnivoice-cpu-cp311.lock"
+NATIVE_INPUTS = HERE / "omnivoice-cpu-native-inputs.json"
+NATIVE_INPUTS_SHA256 = "19052720c3960ffe8cbc854d542f095ff37e3d33c01f0031c7775db367c99718"
 MANIFEST = "companion-manifest.json"
 ORIGINAL_ASSETS = {
     "binding/unified_model.py": "cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc",
@@ -81,6 +83,34 @@ def _limit(name):
     if name.startswith("native/"):
         return MAX_NATIVE_BYTES
     return 512 * 1024 if name.startswith("binding/") else 128 * 1024
+
+
+def _native_inputs():
+    raw = COMMON._snapshot(NATIVE_INPUTS, 65536)
+    if hashlib.sha256(raw).hexdigest() != NATIVE_INPUTS_SHA256:
+        raise ValueError("The independently reviewed native derivative input record changed.")
+    record = json.loads(raw)
+    if (record["schema"] != "resonance-omnivoice-cpu-native-inputs/1"
+            or record["profile"] != PROFILE_ID or record["source_commit"] != SOURCE_COMMIT
+            or record["ggml_commit"] != GGML_COMMIT):
+        raise ValueError("The native derivative record belongs to another CPU profile.")
+    return raw, record
+
+
+def _verify_native_candidate(root, record, cancelled):
+    root = checked_directory(local_path(root))
+    files = record["files"]
+    if _complete_inventory(root, None, cancelled=cancelled) != set(files):
+        raise ValueError("The original native candidate has missing or unlisted files.")
+    total = 0
+    for name, expected in sorted(files.items()):
+        _relative(name)
+        actual, size = _digest_snapshot(root / name, cancelled=cancelled,
+            expected_root=root, require_unlinked=True, max_bytes=expected["bytes"])
+        if size != expected["bytes"] or actual != expected["sha256"]:
+            raise ValueError("The retained native candidate changed: " + name)
+        total += size
+    return root, total
 
 
 def _copy_input(source, destination, expected, *, maximum, cancelled):
@@ -196,7 +226,7 @@ def _owned_work(parent, parent_identity):
 
 def build(*, python_archive, native_runtime, wheelhouse, binding, catalog,
           model, tokenizer, libcxx, libunwind, native_dll, reviewed_native_dll_sha256,
-          output, accept_model_license=False, trust_reviewed_runtime=False,
+          native_candidate, native_receipt, output, accept_model_license=False, trust_reviewed_runtime=False,
           notices=(), cancelled=lambda: False):
     """Publish one new complete, unqualified CPU package; never replace a copy."""
     if accept_model_license is not True or trust_reviewed_runtime is not True:
@@ -210,6 +240,17 @@ def build(*, python_archive, native_runtime, wheelhouse, binding, catalog,
         raise ValueError("Private OmniVoice output must stay outside the source repository.")
     parent_info = checked_directory(output.parent).lstat()
     parent_identity = parent_info.st_dev, parent_info.st_ino
+    native_raw, native_record = _native_inputs()
+    if native_hash != native_record["files"]["native/libomnivoice.dll"]["sha256"]:
+        raise ValueError("Use only the independently reviewed const-load derivative native library.")
+    native_candidate, native_bytes = _verify_native_candidate(native_candidate, native_record, cancelled)
+    for supplied, name in ((native_dll, "libomnivoice.dll"), (libcxx, "libc++.dll"), (libunwind, "libunwind.dll")):
+        if local_path(supplied) != native_candidate / "native" / name:
+            raise ValueError("Native inputs must belong to the one exact retained derivative candidate.")
+    receipt_raw = COMMON._snapshot(native_receipt, 1024**2)
+    if (len(receipt_raw) != native_record["native_receipt"]["bytes"]
+            or hashlib.sha256(receipt_raw).hexdigest() != native_record["native_receipt"]["sha256"]):
+        raise ValueError("The original C ABI receipt differs from its independently retained bytes.")
     inputs = {
         "binding/unified_model.py": binding, "catalog/omnivoice_languages.tsv": catalog,
         "models/omnivoice-base-Q4_K_M.gguf": model,
@@ -219,7 +260,8 @@ def build(*, python_archive, native_runtime, wheelhouse, binding, catalog,
     }
     if not isinstance(notices, (tuple, list)) or len(notices) > 16:
         raise ValueError("Supply at most sixteen separate retained notice files.")
-    for source in (python_archive, native_runtime, wheelhouse, *inputs.values(), *notices):
+    for source in (python_archive, native_runtime, wheelhouse, native_candidate, native_receipt,
+                   *inputs.values(), *notices):
         source = local_path(source)
         boundary = source if source.is_dir() else source.parent
         if source.is_relative_to(output) or output.is_relative_to(boundary):
@@ -265,6 +307,18 @@ def build(*, python_archive, native_runtime, wheelhouse, binding, catalog,
             checksum = native_hash if name == "native/libomnivoice.dll" else ORIGINAL_ASSETS[name]
             _copy_input(supplied, stage / name, checksum, maximum=_limit(name), cancelled=cancelled)
             expected[name] = checksum
+        # Preserve all original native notices and derivative evidence with their
+        # original relative paths, including repeated notice basenames.
+        for name, admitted in sorted(native_record["files"].items()):
+            if name.startswith("native/"):
+                continue  # The same three exact DLLs were already copied above.
+            target = "provenance/native-recovery/" + name
+            _copy_input(native_candidate / name, stage / target, admitted["sha256"],
+                        maximum=admitted["bytes"], cancelled=cancelled)
+            expected[target] = admitted["sha256"]
+        _verify_native_candidate(native_candidate, native_record, cancelled)
+        _write(stage, expected, "provenance/omnivoice-cpu-native-inputs.json", native_raw)
+        _write(stage, expected, "provenance/original-native-qualification.json", receipt_raw)
         # Static PE architecture only; compilation, ABI and inference are not run.
         for name in ("libomnivoice.dll", "libc++.dll", "libunwind.dll"):
             raw = COMMON._snapshot(stage / "native" / name, MAX_NATIVE_BYTES)
@@ -276,6 +330,11 @@ def build(*, python_archive, native_runtime, wheelhouse, binding, catalog,
             "profile": PROFILE_ID, "source_commit": SOURCE_COMMIT, "ggml_commit": GGML_COMMIT,
             "reviewed_native_dll_sha256": native_hash, "python_archive_sha256": PYTHON_ARCHIVE_SHA256,
             "numpy_wheel_sha256": NUMPY_SHA256, "native_runtime": native_report,
+            "native_derivative_input_sha256": NATIVE_INPUTS_SHA256,
+            "native_candidate_files": len(native_record["files"]), "native_candidate_bytes": native_bytes,
+            "prior_native_receipt_sha256": native_record["native_receipt"]["sha256"],
+            "prior_native_scope": "C_ABI_ONLY_NOT_PRODUCT_ADMISSION",
+            "legacy_binary_identity": False,
             "native_execution": "NOT_RUN", "original_binding_execution": "NOT_RUN",
             "acoustic_acceptance": "NOT_RUN", "distribution": "owner-local-only",
             "qualified_manifest": False,
@@ -331,7 +390,8 @@ def build(*, python_archive, native_runtime, wheelhouse, binding, catalog,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("python-archive", "native-runtime", "wheelhouse", "binding", "catalog",
-                 "model", "tokenizer", "libcxx", "libunwind", "native-dll", "output"):
+                 "model", "tokenizer", "libcxx", "libunwind", "native-dll",
+                 "native-candidate", "native-receipt", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--reviewed-native-dll-sha256", required=True)
     parser.add_argument("--notice", action="append", type=Path, dest="notices", default=[])

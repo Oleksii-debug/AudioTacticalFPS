@@ -78,13 +78,35 @@ def assembly(tmp_path, monkeypatch):
         "native/libomnivoice.dll": pe(b"new independent CPU candidate fixture"),
     }
     assets = {}
+    native_candidate = inputs / "native-candidate"
+    native_candidate.mkdir()
     for name, raw in payloads.items():
-        path = inputs / name
+        path = (native_candidate if name.startswith("native/") else inputs) / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(raw)
         assets[name] = path
     monkeypatch.setattr(builder, "ORIGINAL_ASSETS", {
         name: digest(path) for name, path in assets.items() if name != "native/libomnivoice.dll"})
+    # All native candidate paths are real independent files. Only this process
+    # gives their inert fixture bytes independent pins; no native result is used.
+    native_record = json.loads((ROOT / "packaging/omnivoice-cpu-native-inputs.json").read_text(encoding="utf-8"))
+    for name in native_record["files"]:
+        path = native_candidate / name
+        if not name.startswith("native/"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(("Synthetic retained native input: " + name + "\n").encode("utf-8"))
+        native_record["files"][name] = {"bytes": path.stat().st_size, "sha256": digest(path)}
+    native_receipt = inputs / "original-native-receipt.json"
+    native_receipt.write_text('{"scope":"SYNTHETIC_SMALL_FILE_FIXTURE_NOT_NATIVE_EVIDENCE"}\n', encoding="utf-8")
+    native_record["native_receipt"].update(
+        bytes=native_receipt.stat().st_size, sha256=digest(native_receipt))
+    native_input_path = inputs / "independent-native-inputs.json"
+    monkeypatch.setattr(builder, "NATIVE_INPUTS", native_input_path)
+
+    def seal_native_fixture():
+        native_input_path.write_text(json.dumps(native_record, sort_keys=True), encoding="utf-8")
+        monkeypatch.setattr(builder, "NATIVE_INPUTS_SHA256", digest(native_input_path))
+    seal_native_fixture()
     notice = inputs / "OWNER-NOTICE.txt"
     notice.write_text("Synthetic owner notice; no distribution or quality claim.\n", encoding="utf-8")
     args = {
@@ -94,12 +116,14 @@ def assembly(tmp_path, monkeypatch):
         "tokenizer": assets["models/omnivoice-tokenizer-Q4_K_M.gguf"],
         "libcxx": assets["native/libc++.dll"], "libunwind": assets["native/libunwind.dll"],
         "native_dll": assets["native/libomnivoice.dll"],
+        "native_candidate": native_candidate, "native_receipt": native_receipt,
         "reviewed_native_dll_sha256": digest(assets["native/libomnivoice.dll"]),
         "output": destination / "пакет Ω", "notices": (notice,),
         "accept_model_license": True, "trust_reviewed_runtime": True,
     }
     return SimpleNamespace(builder=builder, args=args, inputs=inputs, destination=destination,
-                           assets=assets, host=host, lock=lock, numpy=numpy, python_record=python_record)
+                           assets=assets, host=host, lock=lock, numpy=numpy, python_record=python_record,
+                           native_record=native_record, seal_native_fixture=seal_native_fixture)
 
 
 def no_publication(assembly):
@@ -283,11 +307,23 @@ def test_later_copy_cannot_reseal_changed_admitted_stage(assembly, monkeypatch, 
     no_publication(assembly)
 
 
-def test_static_native_architecture_is_checked_without_execution(assembly):
-    assembly.args["native_dll"].write_bytes(b"not an AMD64 PE")
-    assembly.args["reviewed_native_dll_sha256"] = digest(assembly.args["native_dll"])
+def test_static_native_architecture_is_checked_without_execution(assembly, monkeypatch):
+    source = assembly.args["native_dll"]
+    source.write_bytes(b"not an AMD64 PE")
+    assembly.args["reviewed_native_dll_sha256"] = digest(source)
+    assembly.native_record["files"]["native/libomnivoice.dll"] = {
+        "bytes": source.stat().st_size, "sha256": digest(source)}
+    assembly.seal_native_fixture()
+    original = assembly.builder.NATIVE._pe_x64_bytes
+    observed = []
+    def check_actual_bytes(raw):
+        if raw == source.read_bytes():
+            observed.append(raw)
+        return original(raw)
+    monkeypatch.setattr(assembly.builder.NATIVE, "_pe_x64_bytes", check_actual_bytes)
     with pytest.raises(ValueError):
         assembly.builder.build(**assembly.args)
+    assert observed == [source.read_bytes()]
     no_publication(assembly)
 
 
@@ -378,3 +414,63 @@ def test_post_publication_identity_change_is_reported_without_removing_any_resul
     committed = observed["committed"]
     assert (committed / "companion-manifest.json").read_bytes() == observed["manifest"]
     assert (committed / "models/omnivoice-base-Q4_K_M.gguf").read_bytes() == assembly.args["model"].read_bytes()
+
+
+def test_complete_native_notices_and_const_patch_keep_original_relative_paths(assembly):
+    assembly.builder.build(**assembly.args)
+    output, original = assembly.args["output"], assembly.args["native_candidate"]
+    preserved = {name for name in assembly.native_record["files"] if not name.startswith("native/")}
+    observed = {path.relative_to(output / "provenance/native-recovery").as_posix()
+                for path in (output / "provenance/native-recovery").rglob("*") if path.is_file()}
+    assert observed == preserved and len(preserved) == 34
+    notices = [name for name in preserved if name.startswith("notices/")]
+    assert len(notices) == 31
+    assert len({Path(name).name for name in notices}) < len(notices)
+    for name in preserved:
+        target = output / "provenance/native-recovery" / name
+        assert target.read_bytes() == (original / name).read_bytes()
+        assert digest(target) == assembly.native_record["files"][name]["sha256"]
+    assert (output / "provenance/omnivoice-cpu-native-inputs.json").read_bytes() == assembly.builder.NATIVE_INPUTS.read_bytes()
+    assert (output / "provenance/original-native-qualification.json").read_bytes() == assembly.args["native_receipt"].read_bytes()
+    report = json.loads((output / "provenance/preparation.json").read_text(encoding="utf-8"))
+    assert report["native_candidate_files"] == 37
+    assert report["prior_native_scope"] == "C_ABI_ONLY_NOT_PRODUCT_ADMISSION"
+    assert report["legacy_binary_identity"] is False
+
+
+@pytest.mark.parametrize("change", ["notice", "extra", "record", "receipt", "rehash-native"])
+def test_retained_derivative_authority_cannot_be_replaced_by_caller_bytes(assembly, change):
+    root = assembly.args["native_candidate"]
+    if change == "notice":
+        name = next(name for name in assembly.native_record["files"] if name.startswith("notices/"))
+        (root / name).write_bytes(b"changed retained notice")
+    elif change == "extra":
+        (root / "unadmitted.py").write_bytes(b"never execute")
+    elif change == "record":
+        assembly.builder.NATIVE_INPUTS.write_bytes(assembly.builder.NATIVE_INPUTS.read_bytes() + b" ")
+    elif change == "receipt":
+        assembly.args["native_receipt"].write_bytes(b'{"invented":"PASS"}')
+    else:
+        source = assembly.args["native_dll"]
+        source.write_bytes(pe(b"caller replacement"))
+        assembly.args["reviewed_native_dll_sha256"] = digest(source)
+    with pytest.raises(ValueError):
+        assembly.builder.build(**assembly.args)
+    no_publication(assembly)
+
+
+def test_long_model_copy_cannot_reseal_a_changed_original_native_notice(assembly, monkeypatch):
+    original = assembly.builder._copy_input
+    name = next(name for name in assembly.native_record["files"] if name.startswith("notices/"))
+    changed = []
+    def copying(source, target, expected, **options):
+        result = original(source, target, expected, **options)
+        if Path(target).name == "omnivoice-tokenizer-Q4_K_M.gguf":
+            (assembly.args["native_candidate"] / name).write_bytes(b"changed during model copy")
+            changed.append(name)
+        return result
+    monkeypatch.setattr(assembly.builder, "_copy_input", copying)
+    with pytest.raises(ValueError):
+        assembly.builder.build(**assembly.args)
+    assert changed == [name]
+    no_publication(assembly)

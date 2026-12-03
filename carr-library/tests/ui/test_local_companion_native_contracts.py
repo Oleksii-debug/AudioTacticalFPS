@@ -401,3 +401,95 @@ def test_native_empty_title_keeps_its_existing_independent_buffer():
     native.user = SimpleNamespace(GetWindowTextW=empty_title)
     assert native.text(123) == ""
     assert calls == [(123, 32768)]
+
+
+def test_panel_observation_distinguishes_foreground_and_selection_without_actions():
+    state = {"foreground": 10, "panel": 20, "working": False, "busy": False,
+             "selected": True, "folder": "C:/synthetic Qwen"}
+    before = dict(state)
+    report = {"status": "FAIL"}
+    PROBE["record_panel_observation"](report, "selection-timeout", {
+        "foreground_hwnd": lambda: state["foreground"], "panel_hwnd": lambda: state["panel"],
+        "frame_working": lambda: state["working"], "panel_busy": lambda: state["busy"],
+        "selection_matches": lambda: state["selected"], "displayed_folder": lambda: state["folder"]})
+    assert report["status"] == "FAIL" and state == before
+    row = report["panel_observations"][0]
+    assert row["selection_matches"] is True and not row["frame_working"] and not row["panel_busy"]
+    assert row["foreground_hwnd"] != row["panel_hwnd"]
+
+
+def test_panel_observation_preserves_other_fields_when_a_control_is_gone():
+    def gone():
+        raise RuntimeError("deleted native control")
+    report = {}
+    PROBE["record_panel_observation"](report, "before-close", {
+        "panel_status": gone, "frame_working": lambda: True, "selected_root": lambda: None})
+    assert report["panel_observations"] == [{
+        "label": "before-close", "panel_status": None, "frame_working": True,
+        "selected_root": None, "observation_errors": {"panel_status": "RuntimeError"}}]
+
+
+def test_panel_observation_caps_text_and_rows_without_repr():
+    class NoDiagnosticRepr:
+        def __repr__(self):
+            raise AssertionError("must not inspect arbitrary objects")
+    report = {}
+    for index in range(20):
+        PROBE["record_panel_observation"](report, "x" * 200, {
+            "panel_status": lambda: "z" * 10000, "unexpected": NoDiagnosticRepr})
+    assert len(report["panel_observations"]) == 10
+    assert all(len(row["label"]) == 160 and len(row["panel_status"]) == 4096
+               and row["unexpected"] is None
+               and row["observation_errors"] == {"unexpected": "TypeError"}
+               for row in report["panel_observations"])
+
+
+def _actual_failure_callback(observe):
+    import ast
+    from types import SimpleNamespace
+    path = Path(__file__).resolve().parents[2] / "scripts/windows_local_companion_gui_smoke.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    probe = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "run_probe")
+    failure = next(node for node in probe.body if isinstance(node, ast.FunctionDef) and node.name == "fail")
+    events = []
+    window = SimpleNamespace(IsBeingDeleted=lambda: False, GetHandle=lambda: 20,
+                             Close=lambda: events.append("actual-close-callback"))
+    state = {"panel": window, "translation": None, "failure_cleanup": False, "phase": "selection-wait"}
+    report = {"status": "FAIL", "errors": []}
+    def capture(label):
+        events.append(("observe", label, state["failure_cleanup"], state["phase"]))
+        observe(report)
+    def phase(label):
+        events.append(("phase", label))
+        state["phase"] = report["phase"] = label
+    namespace = {"state": state, "report": report, "capture_panel_state": capture,
+        "time": SimpleNamespace(monotonic=lambda: 10), "phase": phase,
+        "native": SimpleNamespace(chooser=lambda owner, title: None),
+        "translate": lambda value: value, "specification": {"chooser": "Synthetic chooser"},
+        "wx": SimpleNamespace(CallAfter=lambda callback: events.append(("queued-close", callback)))}
+    exec(compile(ast.Module(body=[failure], type_ignores=[]), str(path), "exec"), namespace)
+    return namespace["fail"], state, report, events, window
+
+
+@pytest.mark.parametrize("observer_raises", (False, True))
+def test_pre_cleanup_observation_preserves_first_error_and_normal_close(observer_raises):
+    def observation(report):
+        assert report["errors"] == ["original selection timeout"]
+        if observer_raises:
+            raise ValueError("read-only observation failed")
+    fail, state, report, events, window = _actual_failure_callback(observation)
+    fail("original selection timeout")
+    assert events[0] == ("observe", "first-failure-before-normal-close", False, "selection-wait")
+    assert state["failure_cleanup"] is True and state["failure_deadline"] == 70
+    assert report["errors"] == ["original selection timeout"]
+    assert ("queued-close", window.Close) in events
+    assert report.get("panel_observation_error") == ("ValueError" if observer_raises else None)
+
+
+def test_secondary_failure_does_not_replace_first_panel_observation():
+    fail, state, report, events, _window = _actual_failure_callback(lambda report: None)
+    fail("original selection timeout")
+    original = list(events)
+    fail("secondary cleanup error")
+    assert events == original
+    assert report["errors"] == ["original selection timeout", "secondary cleanup error"]
