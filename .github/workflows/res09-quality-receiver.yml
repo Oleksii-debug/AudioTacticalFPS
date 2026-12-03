@@ -20,7 +20,7 @@ on:
       - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/tests/assistant/test_res09_local_header_budget.py'
   push:
-    branches: ['resonance/final-product-20261203']
+    branches: ['resonance/final-product-20261203', 'resonance/res09-receipt-final-578-20261203']
     paths:
       - '.github/workflows/res09-quality-receiver.yml'
       - 'carr-library/**'
@@ -55,6 +55,30 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
+      - name: Bind this corrected acceptance probe to the existing product code
+        if: ${{ github.ref == 'refs/heads/resonance/res09-receipt-final-578-20261203' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+          expected = {"carr-library/src":"8c6f71e8cce8a382fbf3facf6e294660841ff3de","carr-library/bootstrap":"f0122ae5349f55ccf39137ca85961e230bfc2212","carr-library/packaging":"42ec1c3f54d9b1abbd02397359ab797404ee17a2","carr-library/scripts":"fbe2be07d2a01ef725c50e9182fc08b278fc26cb","carr-library/docs":"3f556a070926438654f46f809a77be9549b62394","carr-library/pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0"}
+          observed = {path: subprocess.check_output(
+              ['git', 'rev-parse', 'HEAD:' + path], text=True).strip()
+              for path in expected}
+          if observed != expected:
+              raise SystemExit('The corrected probe no longer tests the unchanged product code.')
+          report = dict(
+              product_source_commit='578a9091d3faf6b6f04ff3ed11699261656d0014',
+              qualification_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              unchanged_product_objects=observed,
+              scope='Acceptance test correction only; product code, packaging and runtime probes are unchanged.')
+          output = Path('res09-quality-results')
+          output.mkdir(exist_ok=True)
+          (output / 'product-source-equivalence.json').write_text(
+              json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          PY
       - name: Record exact source and install declared test dependencies only
         run: |
           set -euo pipefail
