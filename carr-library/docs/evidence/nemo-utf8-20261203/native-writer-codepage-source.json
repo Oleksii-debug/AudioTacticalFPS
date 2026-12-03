@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "parent": "5ea02023170ce478b16c1e2ff448d53c8833b777",
+  "scope": "Measure the native resource writer code page around its single successful Begin/Update/End transaction and bind the selected manifest tuple to that exact observation. No executable activation or product pack integration.",
+  "original_actual": {
+    "proof_commit": "adadf7ef8bbae446df02749957d49c6f394d5e83",
+    "run": 47175783891,
+    "job": 144501112793,
+    "source_cases": {
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native": "FAIL",
+    "original_codepage": 0,
+    "derived_codepage": 1252,
+    "planned_and_derived_xml": {
+      "bytes": 587,
+      "sha256": "cd160e25588bfd145f18b844c70e4f63bf58ae97893b1f66300e8e1abd2e05d4"
+    },
+    "resource": [
+      24,
+      1,
+      1033
+    ],
+    "GetACP_in_original_run": "NOT_OBSERVED",
+    "second_copy": "NOT_RUN",
+    "inference": "NOT_RUN"
+  },
+  "contract": {
+    "native_sample": "Kernel32.GetACP with UINT return and no arguments, before Begin and after the one successful End",
+    "admission": "Both samples must be positive bounded exact integers and equal; only the selected manifest's CodePage must equal that measurement. There is no alternate codepage allowlist or caller-supplied native observation.",
+    "xml": "Full derived bytes must equal the precomputed UTF-8 manifest. No decoding/normalization is substituted for byte equality.",
+    "unchanged": "Every other resource tuple, non-resource section/invariant/import/entrypoint and embedded-certificate refusal is unchanged.",
+    "receipt": "Existing top-level shape unchanged; manifest.codepage adds original/native_before/native_after/derived values.",
+    "native_cleanup": "Single-End ownership is unchanged. Update failures discard once. End failure retains uncertain lifetime with no retry. A later ACP failure refuses the completed copy and cannot repeat End.",
+    "failed_copy": "Unaccepted original failures remain retained; no repair, execution, signature claim or cleanup of uncertain candidate is authorized."
+  },
+  "meaningful_source_contracts": [
+    "Existing18 methods retained; full six-module inventory157 unchanged.",
+    "Actual ctypes wrapper binds GetACP UINT and samples on both sides of the Begin/Update/End sequence.",
+    "Stable1252 and65001 observations return exact measurements; invalid/changed observations and real injected OSError/KeyboardInterrupt refuse at the correct acquisition boundary.",
+    "Confirmed absence before Begin and one completed End after a final observation failure; no uncertain handle is invented.",
+    "Selected resource may adopt only the exact expected native value; arbitrary foreign values and changes to another resource's codepage still fail.",
+    "Original XML bytes, machine-code/import/entrypoint/header/alias/hardlink/source-mutation/first-error/uncertain-End negatives retained.",
+    "Real-file synthetic preparation emits original0/native1252/derived1252 while preserving its held original bytes."
+  ],
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getacp",
+      "basis": "GetACP exposes the Windows ANSI codepage identifier as UINT."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-updateresourcew",
+      "basis": "UpdateResourceW receives raw resource bytes and has no resource CodePage argument; End performs publication."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#resource-data-entry",
+      "basis": "The resource data entry contains a separate four-byte Codepage field."
+    }
+  ],
+  "limits": [
+    "Original5ea proves a resource-codepage difference, not a GetACP result; the new relation must be observed in the next actual run.",
+    "No assertion that every Windows resource writer must choose GetACP; any different actual value still fails.",
+    "No source/runtime result is transferred from5ea.",
+    "Two independent copies, independent NotSigned results and real Unicode model/application scenarios remain required by the unchanged controller."
+  ],
+  "files": [
+    {
+      "path": "carr-library/scripts/nemo_utf8_manifest.py",
+      "blob": "74c323150e3b8f044308236d175037866dd924b4",
+      "bytes": 29947,
+      "sha256": "5d12ee2d0792a820b743200885e41f6f7ed6ab4eb3868468115c384f700a1001"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_nemo_utf8_manifest.py",
+      "blob": "b930f0c681afa76d07435475c5689536bcc8fa47",
+      "bytes": 30491,
+      "sha256": "89a38296f57ef42f11d3fdca637806b3ca6ee733c0cbbf64bae33747ae98d12f"
+    },
+    {
+      "path": "carr-library/scripts/qualify_nemo_utf8_source.py",
+      "change": "One helper blob literal only",
+      "sha256": "a6f1eeacde7822f0e4d46f3b109922b76e25b2b990148e2bfb1cbc02949cd0f8"
+    }
+  ]
+}

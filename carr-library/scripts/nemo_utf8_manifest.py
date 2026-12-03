@@ -14,6 +14,8 @@ https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-
 https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-beginupdateresourcew
 https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-updateresourcew
 https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-endupdateresourcew
+https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getacp
+https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#resource-data-entry
 """
 from __future__ import annotations
 
@@ -285,6 +287,12 @@ class _ResourceAPI:
         self._end = kernel.EndUpdateResourceW
         self._end.argtypes = [ctypes.c_void_p, ctypes.c_int]
         self._end.restype = ctypes.c_int
+        self._get_acp = kernel.GetACP
+        self._get_acp.argtypes = []
+        self._get_acp.restype = ctypes.c_uint32
+
+    def codepage(self):
+        return self._get_acp()
 
     def begin(self, path):
         handle = self._begin(str(path), False)  # Preserve every existing resource.
@@ -306,6 +314,12 @@ class _ResourceAPI:
 def _update_with_api(path, language, raw, api):
     handle, primary = None, None
     try:
+        # UpdateResourceW has no resource CodePage argument. Bind the one
+        # rewritten resource to the native writer observation, never a caller
+        # supplied code page or a list of permissive alternative values.
+        codepage_before = api.codepage()
+        _require(type(codepage_before) is int and 0 < codepage_before <= 0xFFFFFFFF,
+                 "The native resource writer code page is outside its bound.")
         handle = api.begin(path)
         api.update(handle, language, raw)
     except BaseException as error:
@@ -324,6 +338,13 @@ def _update_with_api(path, language, raw, api):
                     lifecycle="UNCERTAIN_AFTER_END_FAILURE", retry_permitted=False)
     if primary is not None:
         raise primary.with_traceback(primary.__traceback__)
+    # End already succeeded and closed the update handle. A failed observation
+    # leaves the copy unaccepted; it must never cause a second End attempt.
+    codepage_after = api.codepage()
+    _require(type(codepage_after) is int and 0 < codepage_after <= 0xFFFFFFFF
+             and codepage_after == codepage_before,
+             "The native resource writer code page changed during the update.")
+    return (codepage_before, codepage_after)
 
 
 def _native_update(path, language, raw):
@@ -445,14 +466,14 @@ def _manifest_diagnostic_frame(kind, value):
     print(kind + " " + raw, flush=True)
 
 
-def _observe_manifest_refusal(original, derived, expected_manifest):
+def _observe_manifest_refusal(original, derived, expected_manifest, expected_codepage):
     """Report only already-read inert operands; never repair or admit a copy."""
     key = original["manifest_key"]
     original_value = original["resources"][key]
     derived_value = derived["resources"][key]
     values = (
         ("original", original_value[0], original_value[1]),
-        ("planned", original_value[0], expected_manifest),
+        ("planned", expected_codepage, expected_manifest),
         ("derived", derived_value[0], derived_value[1]),
     )
     for _, codepage, raw in values:
@@ -460,9 +481,10 @@ def _observe_manifest_refusal(original, derived, expected_manifest):
                  and type(raw) is bytes and 0 < len(raw) <= MAX_MANIFEST_BYTES,
                  "The already-read manifest observation is outside its byte/type bounds.")
     summary = dict(schema=1, kind="nemo-utf8-manifest-verification-failure",
-        status="FAIL", acceptance="UNCHANGED_EXACT_TUPLE_GUARD",
+        status="FAIL", acceptance="EXACT_NATIVE_WRITER_CODEPAGE_AND_PLANNED_XML",
+        native_writer_codepage=expected_codepage,
         resource=dict(type=key[0], name=key[1], language=key[2]),
-        comparisons=dict(codepage_equal=derived_value[0] == original_value[0],
+        comparisons=dict(codepage_equal=derived_value[0] == expected_codepage,
                          manifest_bytes_equal=derived_value[1] == expected_manifest),
         manifests=[dict(role=role, codepage=codepage, bytes=len(raw), sha256=_sha(raw))
                    for role, codepage, raw in values],
@@ -476,18 +498,20 @@ def _observe_manifest_refusal(original, derived, expected_manifest):
                      sha256=_sha(chunk), base64=base64.b64encode(chunk).decode("ascii")))
 
 
-def _verify(original, derived, expected_manifest):
+def _verify(original, derived, expected_manifest, *, expected_codepage):
+    _require(type(expected_codepage) is int and 0 <= expected_codepage <= 0xFFFFFFFF,
+             "The expected resource writer code page is outside its bound.")
     _require(original["invariants"] == derived["invariants"],
              "The resource update changed non-resource PE bytes or metadata.")
     _require(original["manifest_key"] == derived["manifest_key"],
              "The application manifest resource identity changed.")
     key = original["manifest_key"]
     try:
-        _require(derived["resources"].get(key) == (original["resources"][key][0], expected_manifest),
+        _require(derived["resources"].get(key) == (expected_codepage, expected_manifest),
                  "The derived manifest is not the exact planned byte sequence.")
     except ValueError as primary:
         try:
-            _observe_manifest_refusal(original, derived, expected_manifest)
+            _observe_manifest_refusal(original, derived, expected_manifest, expected_codepage)
         except BaseException as secondary:
             # Broken output, observation or a second interruption must not replace
             # the original refusal or authorize touching/executing the failed copy.
@@ -537,10 +561,14 @@ def prepare_utf8_copy(source, target, *, expected_sha256, expected_bytes):
         _write_copy(target, raw)
         _require(_read(target) == raw, "The new private copy differs before resource update.")
         # No reader or loaded-module handle on target is held across this call.
-        _native_update(target, key[2], manifest_after)
+        writer = _native_update(target, key[2], manifest_after)
+        _require(type(writer) is tuple and len(writer) == 2
+                 and all(type(value) is int and 0 < value <= 0xFFFFFFFF for value in writer)
+                 and writer[0] == writer[1],
+                 "The native resource writer code-page receipt is invalid.")
         derived_raw = _read(target)
         derived = _pe(derived_raw)
-        _verify(original, derived, manifest_after)
+        _verify(original, derived, manifest_after, expected_codepage=writer[0])
         _require(_stamp(parent.lstat())[:2] == _stamp(parent_info)[:2],
                  "The private staging directory identity changed.")
         result = dict(
@@ -548,6 +576,9 @@ def prepare_utf8_copy(source, target, *, expected_sha256, expected_bytes):
             source=dict(path=str(source), bytes=len(raw), sha256=_sha(raw)),
             target=dict(path=str(target), bytes=len(derived_raw), sha256=_sha(derived_raw)),
             manifest=dict(type=24, name=1, language=key[2],
+                          codepage=dict(original=original["resources"][key][0],
+                                        native_before=writer[0], native_after=writer[1],
+                                        derived=derived["resources"][key][0]),
                           original_bytes=len(manifest_before), original_sha256=_sha(manifest_before),
                           original_base64=base64.b64encode(manifest_before).decode("ascii"),
                           derived_bytes=len(manifest_after), derived_sha256=_sha(manifest_after),

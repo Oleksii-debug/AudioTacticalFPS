@@ -124,8 +124,9 @@ class ManifestCopyContracts(unittest.TestCase):
         resources = dict(parsed["resources"])
         key = parsed["manifest_key"]
         assert key == (24, 1, language)
-        resources[key] = (resources[key][0], raw)
+        resources[key] = (1252, raw)
         path.write_bytes(image(resources))
+        return (1252, 1252)
 
     def test_bounded_pe_inventory_observes_real_byte_ranges_and_language(self):
         parsed = utility._pe(self.raw)
@@ -187,12 +188,14 @@ class ManifestCopyContracts(unittest.TestCase):
         resources[(24, 1, 1033)] = (0, expected)
         valid = image(resources)
         with mock.patch("builtins.print") as output:
-            utility._verify(original, utility._pe(valid), expected)
+            utility._verify(original, utility._pe(valid), expected, expected_codepage=0)
         output.assert_not_called()
-        for damage in ("version", "manifest", "language", "codepage"):
+        for damage in ("version", "version-codepage", "manifest", "language", "codepage"):
             changed_resources = dict(resources)
             if damage == "version":
                 changed_resources[(16, 1, 1033)] = (0, b"changed version")
+            elif damage == "version-codepage":
+                changed_resources[(16, 1, 1033)] = (1252, b"original version bytes")
             elif damage == "manifest":
                 changed_resources[(24, 1, 1033)] = (0, expected + b" ")
             elif damage == "language":
@@ -201,7 +204,7 @@ class ManifestCopyContracts(unittest.TestCase):
                 changed_resources[(24, 1, 1033)] = (65001, expected)
             with self.subTest(damage=damage), mock.patch("sys.stdout", new_callable=io.StringIO) as output:
                 with self.assertRaises(ValueError):
-                    utility._verify(original, utility._pe(image(changed_resources)), expected)
+                    utility._verify(original, utility._pe(image(changed_resources)), expected, expected_codepage=0)
                 lines = output.getvalue().splitlines()
                 if damage not in ("manifest", "codepage"):
                     self.assertEqual(lines, [])
@@ -231,12 +234,32 @@ class ManifestCopyContracts(unittest.TestCase):
                         self.assertEqual(row["bytes"], len(chunk))
                         self.assertEqual(row["sha256"], hashlib.sha256(chunk).hexdigest())
                     self.assertEqual(b"".join(decoded), raw)
+        # A measured native writer can change only this selected resource's
+        # metadata. It is an exact single value, never a permissive allowlist.
+        for native_codepage in (1252, 65001):
+            native_resources = dict(resources)
+            native_resources[(24, 1, 1033)] = (native_codepage, expected)
+            with self.subTest(native_codepage=native_codepage), mock.patch("builtins.print") as output:
+                utility._verify(original, utility._pe(image(native_resources)), expected,
+                                expected_codepage=native_codepage)
+                output.assert_not_called()
+                for wrong in (0, 1251, 932):
+                    foreign = dict(native_resources)
+                    foreign[(24, 1, 1033)] = (wrong, expected)
+                    with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                        utility._verify(original, utility._pe(image(foreign)), expected,
+                                        expected_codepage=native_codepage)
+                foreign = dict(native_resources)
+                foreign[(16, 1, 1033)] = (native_codepage, b"original version bytes")
+                with self.assertRaisesRegex(ValueError, "another resource"):
+                    utility._verify(original, utility._pe(image(foreign)), expected,
+                                    expected_codepage=native_codepage)
         # Observe the actual largest admitted manifest without a giant log frame.
         maximum = b" " * utility.MAX_MANIFEST_BYTES
         large = dict(original["resources"])
         large[(24, 1, 1033)] = (0, maximum)
         with mock.patch("sys.stdout", new_callable=io.StringIO) as output, self.assertRaises(ValueError):
-            utility._verify(original, utility._pe(image(large)), expected)
+            utility._verify(original, utility._pe(image(large)), expected, expected_codepage=0)
         frames = [line.split(" ", 1) for line in output.getvalue().splitlines()]
         self.assertTrue(all(len((" ".join(frame) + "\n").encode("utf-8")) <= 16 * 1024
                             for frame in frames))
@@ -251,7 +274,7 @@ class ManifestCopyContracts(unittest.TestCase):
             with self.subTest(error=type(secondary).__name__), mock.patch(
                     "builtins.print", side_effect=secondary), self.assertRaisesRegex(
                     ValueError, "derived manifest is not the exact planned byte sequence") as refused:
-                utility._verify(original, utility._pe(image(bad)), expected)
+                utility._verify(original, utility._pe(image(bad)), expected, expected_codepage=0)
             self.assertTrue(any(str(secondary) in note for note in getattr(refused.exception, "__notes__", ())))
 
     def test_machine_code_imports_entry_point_and_other_header_changes_are_refused(self):
@@ -269,7 +292,7 @@ class ManifestCopyContracts(unittest.TestCase):
         ]
         for candidate in mutations:
             with self.subTest(sha=hashlib.sha256(candidate).hexdigest()), self.assertRaises(ValueError):
-                utility._verify(original, utility._pe(candidate), expected)
+                utility._verify(original, utility._pe(candidate), expected, expected_codepage=0)
 
     def test_complete_copy_uses_actual_source_and_returns_only_a_derivation_receipt(self):
         with mock.patch.object(utility, "_native_update", side_effect=self.write_fixture_manifest):
@@ -283,6 +306,8 @@ class ManifestCopyContracts(unittest.TestCase):
                          hashlib.sha256(report["manifest"]["derived_utf8"].encode("utf-8")).hexdigest())
         self.assertEqual(report["original_pe"]["non_resource_sections"],
                          report["derived_pe"]["non_resource_sections"])
+        self.assertEqual(report["manifest"]["codepage"],
+                         dict(original=0, native_before=1252, native_after=1252, derived=1252))
         self.assertEqual(report["native_execution"], "NOT_RUN")
         self.assertIn("EXTERNAL_CATALOG_NOT_INSPECTED", report["signature_scope"])
 
@@ -320,9 +345,10 @@ class ManifestCopyContracts(unittest.TestCase):
 
     def test_unexpected_native_copy_mutation_fails_without_a_success_receipt(self):
         def damaged(path, language, raw):
-            self.write_fixture_manifest(path, language, raw)
+            writer = self.write_fixture_manifest(path, language, raw)
             current = path.read_bytes()
             path.write_bytes(changed(current, 0x200, b"\x90"))
+            return writer
         with mock.patch.object(utility, "_native_update", side_effect=damaged):
             with self.assertRaisesRegex(ValueError, "non-resource"):
                 self.prepare()
@@ -338,7 +364,7 @@ class ManifestCopyContracts(unittest.TestCase):
                 outcomes.append("native sharing denied")
             else:
                 outcomes.append("original changed")
-            self.write_fixture_manifest(path, language, raw)
+            return self.write_fixture_manifest(path, language, raw)
         with mock.patch.object(utility, "_native_update", side_effect=mutate_original):
             if os.name == "nt":
                 report = self.prepare()
@@ -351,8 +377,14 @@ class ManifestCopyContracts(unittest.TestCase):
                 self.assertEqual(outcomes, ["original changed"])
 
     def test_native_success_updates_exact_id_language_and_commits_once(self):
-        calls = []
+        calls, values = [], iter(())
         class API:
+            def codepage(_self):
+                calls.append("codepage")
+                value = next(values)
+                if isinstance(value, BaseException):
+                    raise value
+                return value
             def begin(_self, path):
                 calls.append(("begin", path))
                 return 17
@@ -360,13 +392,41 @@ class ManifestCopyContracts(unittest.TestCase):
                 calls.append(("update", handle, language, raw))
             def end(_self, handle, discard):
                 calls.append(("end", handle, discard))
-        utility._update_with_api(self.target, 1033, b"exact manifest", API())
-        self.assertEqual(calls, [("begin", self.target), ("update", 17, 1033, b"exact manifest"),
-                                 ("end", 17, False)])
+        completed = ["codepage", ("begin", self.target),
+                     ("update", 17, 1033, b"exact manifest"), ("end", 17, False),
+                     "codepage"]
+        for codepage in (1252, 65001):
+            calls.clear()
+            values = iter((codepage, codepage))
+            with self.subTest(codepage=codepage):
+                observed = utility._update_with_api(self.target, 1033, b"exact manifest", API())
+                self.assertEqual(observed, (codepage, codepage))
+                self.assertEqual(calls, completed)
+        # No owner exists on a failed initial sample. After a successful End,
+        # failed or changed observations must refuse without trying End again.
+        faults = [(bad, 1252, False) for bad in (0, -1, True, 2**32)]
+        faults += [(1252, bad, True) for bad in (0, -1, True, 2**32, 65001)]
+        faults += [(OSError("first ACP read"), 1252, False),
+                   (KeyboardInterrupt("first ACP interrupted"), 1252, False),
+                   (1252, OSError("final ACP read"), True),
+                   (1252, KeyboardInterrupt("final ACP interrupted"), True)]
+        for before, after, acquired in faults:
+            calls.clear()
+            values = iter((before, after))
+            error = next((v for v in (before, after) if isinstance(v, BaseException)), None)
+            with self.subTest(before=repr(before), after=repr(after)), self.assertRaises(
+                    type(error) if error is not None else ValueError) as caught:
+                utility._update_with_api(self.target, 1033, b"exact manifest", API())
+            if error is not None:
+                self.assertIs(caught.exception, error)
+            self.assertEqual(calls, completed if acquired else ["codepage"])
+            self.assertNotIn(17, utility._UNCERTAIN_UPDATES)
 
     def test_native_update_error_is_primary_and_failed_discard_records_uncertain_lifetime(self):
         calls, first, later = [], OSError("resource write failed"), OSError("discard failed")
         class API:
+            def codepage(_self):
+                return 1252
             def begin(_self, path):
                 return 19
             def update(_self, *args):
@@ -399,6 +459,8 @@ class ManifestCopyContracts(unittest.TestCase):
         for index, (update_error, end_error) in enumerate(cases):
             handle, calls = 23 + index, []
             class API:
+                def codepage(_self):
+                    return 1252
                 def begin(_self, path):
                     calls.append("begin")
                     return handle
@@ -486,6 +548,7 @@ class ManifestCopyContracts(unittest.TestCase):
                     calls.append((self.name, *args))
                 return self.result
         class Kernel:
+            GetACP = Function("codepage", 1252)
             BeginUpdateResourceW = Function("begin", 31)
             UpdateResourceW = Function("update", 1)
             EndUpdateResourceW = Function("end", 1)
@@ -494,15 +557,19 @@ class ManifestCopyContracts(unittest.TestCase):
         with mock.patch.object(utility.os, "name", "nt"), mock.patch.object(
                 utility.ctypes, "WinDLL", return_value=kernel, create=True):
             api = utility._ResourceAPI()
-            utility._update_with_api(self.target, 1033, b"<manifest/>", api)
+            observed = utility._update_with_api(self.target, 1033, b"<manifest/>", api)
+        self.assertEqual(observed, (1252, 1252))
         self.assertEqual(calls, [
+            ("codepage",),
             ("begin", str(self.target), False),
             ("update", 31, 24, 1, 1033, b"<manifest/>", 11),
-            ("end", 31, False)])
+            ("end", 31, False), ("codepage",)])
         self.assertEqual(api._begin.argtypes, [ctypes.c_wchar_p, ctypes.c_int])
         self.assertIs(api._begin.restype, ctypes.c_void_p)
         self.assertIs(api._update.argtypes[3], ctypes.c_uint16)
         self.assertIs(api._update.argtypes[5], ctypes.c_uint32)
+        self.assertEqual(api._get_acp.argtypes, [])
+        self.assertIs(api._get_acp.restype, ctypes.c_uint32)
 
 
 if __name__ == "__main__":

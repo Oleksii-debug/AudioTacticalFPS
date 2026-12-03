@@ -29,7 +29,7 @@ PRODUCT_COMMIT = '20e30ff10b18974a8b1199c0d33a561e612d546e'
 PRODUCT_TREE = '3512ea2ad0080d59eabb94cf373f2784c94b915b'
 PRODUCT_SOURCE = '30e029bea71d26bc43bd3e03874da152b1003208'
 BOOTSTRAP = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
-HELPER_BLOB = '28ea0b5bb047352d6da245e5a0cc577948884b9a'
+HELPER_BLOB = '74c323150e3b8f044308236d175037866dd924b4'
 RUNNER_BLOB = '07e93045143508fd8b3a6cb39c17913b98573daa'
 SOURCE_PATHS = ('carr-library/src', 'carr-library/bootstrap', 'carr-library/scripts',
                 'carr-library/tests', 'carr-library/packaging', 'carr-library/pyproject.toml')
