@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "evidence_kind": "Observed tool-output snapshot after executor loss; not original raw JSON",
+  "application_commit": "a32151baa0ca9911267369e787b915b496e8ac31",
+  "application_tree": "463d410732642c5abf564a1df014f5decae9f1ac",
+  "raw_report_retained": false,
+  "raw_sha256": null,
+  "raw_sizes_observed": {
+    "complete_result_json": 51271,
+    "qualification_complete_log": 1707,
+    "prepare_log": 1756,
+    "first_attempt_result_json": 51016,
+    "qualification_log": 3274
+  },
+  "executed_success": {
+    "status": "PASS",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "kernel_offline": true,
+    "harness_elapsed_seconds": 17.687769967999884,
+    "caller_reported_outer_wall_seconds": 17.799,
+    "phases": [
+      {
+        "name": "register_and_discover",
+        "status": "PASS",
+        "ukrainian_speakers": 3,
+        "english_voice": "flite:awb"
+      },
+      {
+        "name": "unsupported_mixed_text_rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "save_and_reopen_exact_scene",
+        "status": "PASS",
+        "source_sha256": "2a9acc32dbda61efdf64b21a8b51822933923400a25efd475cfbbba75d493f6f",
+        "project_sha256": "f541170ecc98285077bff34d9b18da596516590192eafc04c819412626a2b7f5"
+      },
+      {
+        "name": "real_three_speaker_bilingual_render",
+        "status": "PASS",
+        "frames": 416634,
+        "sample_rate": 24000,
+        "channels": 2,
+        "synthesis_calls": 4,
+        "run_key": "f752c0a105ad654666fcb707a6cdd2efd3aaa68a0fabacd019606d051bb46a46",
+        "master_mp3_sha256": "d8a80b0626f1723f5f57ba9f44193cb22e92d1a4d8aecb8de50e4094e101050f",
+        "master_wav_sha256": "766f17633b538e46ce7c45188b5870395a8e4f22a4a1d3b4412a9aa8d76372f8"
+      },
+      {
+        "name": "completed_render_reuse",
+        "status": "PASS",
+        "synthesis_calls": 0
+      },
+      {
+        "name": "selective_real_speech_rerender",
+        "status": "PASS",
+        "frames": 418864,
+        "sample_rate": 24000,
+        "channels": 2,
+        "synthesis_calls": 1,
+        "run_key": "cc92ed4320b9d095d164d30ce8888f7579318f73696fc01519759726942bcd9a",
+        "master_mp3_sha256": "1ed0eb0e946196277e3fc6897c620d1ae4a263706f365f54e4450ab141367522",
+        "master_wav_sha256": "eefd97a40ab5b543f0dffaad4a3c56328944cb4a8929fe27e94a924730804f90"
+      },
+      {
+        "name": "backup_restore_and_cache_reuse",
+        "status": "PASS",
+        "archive_sha256": "944dc94e8f78df52d3740f865db2bc8114e0d2170472da08b50570cb7fc4d78a",
+        "files": 98,
+        "bytes": 45970990,
+        "synthesis_calls": 0,
+        "original_audio_detached": true,
+        "restored_output_confined": true
+      }
+    ],
+    "actual_synthesis_calls": 5,
+    "harness_sha256": "e00e7646bbfee47e4e5fa4d7b95c4b2bd704476caeb80ef1e7dbef7cba651c4e",
+    "source_files_reported": {
+      "src/carr_library/audio/engines.py": "806d92e237239dd2b113cc99d2b506c182ea2c2cc4d03c80443d0bbb3fe0abb0",
+      "src/carr_library/audio/piper_module_worker.py": "99166071bb4b1ff4a78969ea665619c485845e1add8e813545a597e672b2404c",
+      "src/carr_library/audio/production.py": "1691d729784ee5f33bcb6aa5e4a04971dc80c4e857a68f9d87e2393b796d22bf",
+      "src/carr_library/audio/backup.py": "7b846448bcbfede80efe2d305efa911f4ffbf9a7f100c9420f45faadabbd8074",
+      "src/carr_library/audio/mp3_gapless.py": "06fc807c9de3b3d66c60a594d43a7060972e7bbdf1a187b0a8e15a1913185f11",
+      "src/carr_library/audio/ffmpeg.py": "d0e34b1ddc36948f739e16c29d4366c16770c16292a1189b26fc5f4875d5f725",
+      "src/carr_library/runtime_settings.py": "3e769cff827511fb0a0b0c366a5b178bff80c57d350975fa50ae7219bebbdc42",
+      "src/carr_library/ui/audio_studio.py": "b78a66b029644f4274a4b76c8757ff5b726f9f7043e55b64e76e490603ebbdc2"
+    },
+    "runtime_inventory_reported": {
+      "files": 371,
+      "bytes": 149270469,
+      "manifest_sha256": "75a2a2dc1c610771cec7a2ab0e4ed1295433cfacc86a509dd034826386481493"
+    },
+    "piper_executable_sha256": "12672a94ca6716e5a8f335cfa68bf43bd9a33284960e3f9d16b85090bf7aab6b",
+    "model_sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "ffprobe_sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46"
+  },
+  "historical_first_attempt": {
+    "status": "FAIL",
+    "kernel_offline": true,
+    "completed_phases": 6,
+    "elapsed_seconds": 16.30268756299938,
+    "error_type": "ModuleNotFoundError",
+    "error": "No module named 'bootstrap'",
+    "caller_context": "PYTHONPATH included only src; rerun added the absolute project root, without changing production or harness source. The error occurred during backup_project, before independent restoration.",
+    "raw_report_retained": false,
+    "raw_sha256": null
+  },
+  "independent_readback": {
+    "exact_clean_source_head_and_tree": "OBSERVED",
+    "harness_restore_assertions": "READ",
+    "zip_directory_and_manifest_counts": "OBSERVED",
+    "runtime_and_payload_hash_readback": "NOT_COMPLETED: executor was replaced before verification script executed",
+    "rerun_required_for_complete_raw_retention": true
+  },
+  "limitations": [
+    "Original complete and failed raw reports were lost when the executor was replaced. This snapshot transcribes fields actually shown in tool output; it does not reconstruct missing original bytes or claim a raw-report digest.",
+    "The success was an actual source-mode Linux execution. Current candidate Windows, installed application, NVDA, physical playback, listening quality and signing are not qualified by this observation.",
+    "No runtime/model/audio/archive bytes or private absolute paths are published."
+  ]
+}
