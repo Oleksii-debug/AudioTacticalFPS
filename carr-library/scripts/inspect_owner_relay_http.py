@@ -1,7 +1,8 @@
 """Read-only HTTP metadata for the failed private relay, without release bodies.
 
-Exactly one authenticated GET of the known empty draft and one anonymous GET of
-the public repository are made. No release, asset, session or packet is changed.
+One authenticated GET of the known empty draft, one anonymous GET of the public
+repository and one anonymous GET of that exact draft are made. No release,
+asset, session or packet is changed. The draft must still return404 anonymously.
 """
 import hashlib
 import http.client
@@ -63,7 +64,7 @@ def observe(path, token, *, authenticated, label):
             result["release_metadata"] = metadata
             result["asset_count"] = len(body["assets"]) if type(body.get("assets")) is list else None
             result["known_release_identity"] = metadata.get("id") == RELEASE_ID
-        if not authenticated and status == 200 and type(body) is dict:
+        if label == "anonymous_public_repository" and status == 200 and type(body) is dict:
             result["public_repository_identity"] = body.get("full_name") == REPOSITORY
         return result
     finally:
@@ -114,6 +115,7 @@ def main():
     requests = (
         ("/repos/" + REPOSITORY + "/releases/" + str(RELEASE_ID), True, "authenticated_known_draft"),
         ("/repos/" + REPOSITORY, False, "anonymous_public_repository"),
+        ("/repos/" + REPOSITORY + "/releases/" + str(RELEASE_ID), False, "anonymous_known_draft"),
     )
     observations = []
     for path, authenticated, label in requests:
@@ -124,7 +126,10 @@ def main():
                    "transport": "BOUNDED_REQUEST_FAILED", "status": None,
                    "headers": {name: None for name in HEADERS}, "observed_at_unix": int(time.time())}
         observations.append(row)
+    draft_hidden = observations[-1]["status"] == 404
     result = {"status": "READ_ONLY_DIAGNOSTIC_COMPLETE",
+              "expected_anonymous_draft_status": 404,
+              "anonymous_draft_visibility": "PASS_404" if draft_hidden else "FAIL_EXPECTED_404",
               "repository": REPOSITORY, "known_release_id": RELEASE_ID,
               "run_id": os.environ.get("GITHUB_RUN_ID"),
               "qualification_commit": os.environ.get("GITHUB_SHA"),
@@ -132,11 +137,12 @@ def main():
               "release_mutation": "NOT_RUN", "private_payload": "NOT_READ_OR_TRANSFERRED",
               "original_failed_runner_cause": "NOT_INFERRED_FROM_NEW_RUNNER"}
     print(json.dumps(result, ensure_ascii=True, sort_keys=True), flush=True)
+    return 0 if draft_hidden else 1
 
 
 if __name__ == "__main__":
     try:
-        main()
+        raise SystemExit(main())
     except Exception:
         print('{"status":"READ_ONLY_DIAGNOSTIC_FAILED","code":"bounded_preflight_failure"}', file=sys.stderr)
         raise SystemExit(1)
