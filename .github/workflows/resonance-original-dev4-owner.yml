@@ -10,6 +10,7 @@ on:
       - carr-library/scripts/qualify_dev4_owner_pack.ps1
       - carr-library/scripts/bind_dev4_owner_handoff.py
       - carr-library/tests/packaging/test_dev4_owner_pack.py
+      - carr-library/tests/packaging/test_dev4_private_native_diagnostics.py
       - carr-library/tests/packaging/test_dev4_owner_handoff.py
       - carr-library/packaging/START_VOICES_UK.txt
       - carr-library/packaging/START_VOICES_EN.txt
@@ -108,7 +109,8 @@ jobs:
               'packaging/START_VOICES_UK.txt','packaging/START_VOICES_EN.txt',
               'tests/packaging/test_owner_draft_delivery.py','tests/packaging/test_supplied_asr_owner_inputs.py',
               'tests/packaging/test_dev4_metadata_inspection.py','tests/packaging/test_dev4_runtime_metadata.py',
-              'tests/packaging/test_dev4_owner_pack.py','tests/packaging/test_dev4_owner_handoff.py')
+              'tests/packaging/test_dev4_owner_pack.py','tests/packaging/test_dev4_owner_handoff.py',
+              'tests/packaging/test_dev4_private_native_diagnostics.py')
           before = {}
           for name in names:
               path = root/'carr-library'/name
@@ -130,7 +132,8 @@ jobs:
           modules = (
               ('test_owner_draft_delivery.py',13),('test_supplied_asr_owner_inputs.py',8),
               ('test_dev4_metadata_inspection.py',8),('test_dev4_runtime_metadata.py',12),
-              ('test_dev4_owner_pack.py',18),('test_dev4_owner_handoff.py',9))
+              ('test_dev4_owner_pack.py',18),('test_dev4_owner_handoff.py',9),
+              ('test_dev4_private_native_diagnostics.py',6))
           for index,(name,count) in enumerate(modules):
               spec = importlib.util.spec_from_file_location('dev4_source_contract_'+str(index),
                   root/'carr-library/tests/packaging'/name)
@@ -161,7 +164,7 @@ jobs:
               assert hashlib.sha256((root/'carr-library'/name).read_bytes()).hexdigest() == digest
           checked(root,'diff','--exit-code','HEAD','--')
           checked(observer,'diff','--exit-code','HEAD','--')
-          print('PASS: exact source, all68 current private/pack contracts and35 unchanged observer contracts; payload not run.')
+          print('PASS: exact source, all74 current private/pack contracts and35 unchanged observer contracts; payload not run.')
           '@
           $check | & python -I -B -X utf8 - $root "$env:GITHUB_WORKSPACE/observer"
           if ($LASTEXITCODE -ne 0) { throw 'The complete private original-dev4 source gate failed.' }

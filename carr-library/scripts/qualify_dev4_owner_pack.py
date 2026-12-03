@@ -187,6 +187,63 @@ def firewall_identity(args, prepared):
     return {"sha256":checksum, "programs":sorted(expected), "active_rule_count":2*len(expected)}
 
 
+def install_private_worker_stderr(observer, result, path, sink):
+    """Retain only already-settled native stderr in the supervisor's private file."""
+    expected = Path(path).lstat()
+    opened = os.fstat(sink.fileno())
+    require(stat.S_ISREG(expected.st_mode) and stat.S_ISREG(opened.st_mode)
+            and expected.st_nlink == opened.st_nlink == 1
+            and (expected.st_dev,expected.st_ino) == (opened.st_dev,opened.st_ino),
+            "Native diagnostics require the exact private supervisor stderr file.")
+    original = observer.worker_diagnostic
+    captures = []
+    result["private_worker_stderr"] = captures
+
+    def capture(process, stream, phase_name, before_state, before_exit):
+        record = original(process,stream,phase_name,before_state,before_exit)
+        if (record.get("status") != "OBSERVED" or record.get("family_settled") is not True
+                or getattr(process,"_carr_family_quiescent",False) is not True
+                or process.poll() is None):
+            return record
+        if record["tail_bytes"] == 0:
+            captures.append({"status":"EMPTY","bytes":0,"sha256":record["tail_sha256"]})
+            return record
+        try:
+            require(len(captures) < 32 and type(record["tail_bytes"]) is int
+                    and 0 < record["tail_bytes"] <= 65536, "Private native diagnostic bound.")
+            info = os.fstat(stream.fileno())
+            require(stat.S_ISREG(info.st_mode) and info.st_size == record["stderr_bytes"],
+                    "The settled native diagnostic changed.")
+            position = stream.tell()
+            try:
+                stream.seek(info.st_size-record["tail_bytes"])
+                raw = stream.read(record["tail_bytes"])
+            finally:
+                stream.seek(position)
+            require(type(raw) is bytes and len(raw) == record["tail_bytes"]
+                    and hashlib.sha256(raw).hexdigest() == record["tail_sha256"]
+                    and os.fstat(stream.fileno()).st_size == info.st_size,
+                    "The private native tail differs from the unchanged observer.")
+            current = os.fstat(sink.fileno())
+            require((current.st_dev,current.st_ino) == (opened.st_dev,opened.st_ino),
+                    "The private native diagnostic destination changed.")
+            payload = b"\nPRIVATE_SETTLED_NATIVE_STDERR_BEGIN\n"+raw+b"\nPRIVATE_SETTLED_NATIVE_STDERR_END\n"
+            require(sink.write(payload) == len(payload), "The private native tail was incomplete.")
+            sink.flush()
+            captures.append({"status":"RETAINED","bytes":len(raw),"sha256":record["tail_sha256"]})
+        except Exception:
+            # Observation must not replace the actual synthesis or cleanup verdict.
+            captures.append({"status":"FAIL","code":"PRIVATE_CAPTURE_FAILED"})
+        return record
+
+    observer.worker_diagnostic = capture
+    def restore():
+        selected = observer.worker_diagnostic
+        observer.worker_diagnostic = original
+        require(selected is capture, "The private native diagnostic observer changed.")
+    return restore
+
+
 def run_child(args, shared, preparer, observer, helpers):
     result = {"status":"IN_PROGRESS", "phase":"installed_identity",
         "worker_diagnostics":[], "observed_chunks":0, "completed_cases":0,
@@ -223,10 +280,12 @@ def run_child(args, shared, preparer, observer, helpers):
             if observed["cancel"]:
                 observed["cancel_at"] = time.monotonic()
                 observed["cancel"] = False
+        restore_private = install_private_worker_stderr(observer,result,args.output / "stderr.log",sys.stderr.buffer)
+        hooks = None, None, restore_private
         restore_workers = observer.install_worker_observer(engines, result, processes)
-        hooks = restore_workers, None
+        hooks = restore_workers, None, restore_private
         restore_trace = observer.install_pcm_observer(engines.DordiaiVoicesEngine._stream, renderer)
-        hooks = restore_workers, restore_trace
+        hooks = restore_workers, restore_trace, restore_private
         result["phase"] = "registration"
         LibraryApp(args.library)
         store = EngineProfileStore(args.library)
@@ -323,7 +382,11 @@ def run_child(args, shared, preparer, observer, helpers):
                     if hooks[1] is not None:
                         hooks[1]()
                 finally:
-                    hooks[0]()
+                    try:
+                        if hooks[0] is not None:
+                            hooks[0]()
+                    finally:
+                        hooks[2]()
             if processes:
                 from carr_library.audio.capture_process import stop_owned_process
                 for process in processes:
