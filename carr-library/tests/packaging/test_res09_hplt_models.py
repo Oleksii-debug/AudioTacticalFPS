@@ -154,8 +154,25 @@ class HpltModelContracts(unittest.TestCase):
                 subject.inspect_checkpoint(path, Vocabulary(), cancelled=cancel)
             path.rename(path.with_name('closed.npz'))  # Also meaningful on Windows.
 
-    def test_actual_converter_parser_retains_every_token_id(self):
+    def test_actual_converter_identity_and_parser_retain_source_and_every_token_id(self):
+        from ctranslate2.converters import marian
         from ctranslate2.converters.marian import load_vocab
+        installed = Path(marian.__file__).read_bytes()
+        observed = subject.converter_identity(installed)
+        self.assertEqual(observed['converter_git_blob'], subject.CONVERTER_BLOB)
+        self.assertEqual(observed['converter_sha256'], subject.digest(installed))
+        canonical = installed.replace(b'\r\n', b'\n')
+        for ending, raw in (('LF', canonical), ('CRLF', canonical.replace(b'\n', b'\r\n'))):
+            with self.subTest(ending=ending):
+                actual = subject.converter_identity(raw)
+                self.assertEqual(actual['converter_git_blob'], subject.CONVERTER_BLOB)
+                self.assertEqual(actual['converter_line_endings'], ending)
+                self.assertEqual(actual['converter_sha256'], subject.digest(raw))
+        for changed in (canonical + b'# unexpected edit\n',
+                        canonical.replace(b'\n', b'\r\n', 1),
+                        canonical.replace(b'\n', b'\r', 1)):
+            with self.subTest(changed_sha256=subject.digest(changed)), self.assertRaises(ValueError):
+                subject.converter_identity(changed)
         values = ['</s>', '<unk>', '<s>', "single'quote", 'colon:token', r'back\slash', '"quoted"']
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / 'vocabulary.yml'

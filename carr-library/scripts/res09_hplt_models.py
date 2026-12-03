@@ -207,6 +207,34 @@ def inspect_archive(path, *, cancelled=lambda: False):
     return rows
 
 
+def converter_identity(raw):
+    """Admit only the reviewed source bytes or their uniform CRLF encoding.
+
+    Official platform wheels can store text line endings differently. Record
+    the original installed bytes separately; no other source rewrite is valid.
+    """
+    def blob(data):
+        return sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+    if type(raw) is not bytes or not 0 < len(raw) <= 128 * 1024:
+        raise ValueError('The installed Marian converter exceeds its source bound.')
+    original_blob = blob(raw)
+    normalized = raw
+    line_endings = 'LF'
+    if b'\r' in raw:
+        normalized = raw.replace(b'\r\n', b'\n')
+        # Refuse lone CRs and mixed LF/CRLF, including whitespace-only edits.
+        if b'\r' in normalized or normalized.replace(b'\n', b'\r\n') != raw:
+            raise ValueError('The installed Marian converter has mixed or unsupported line endings.')
+        line_endings = 'CRLF'
+    reviewed_blob = blob(normalized)
+    if reviewed_blob != CONVERTER_BLOB:
+        raise ValueError('The installed Marian converter differs from the reviewed upstream source; '
+            'raw_git_blob=' + original_blob + '; normalized_git_blob=' + reviewed_blob +
+            '; raw_sha256=' + digest(raw))
+    return {'converter_git_blob': reviewed_blob, 'converter_raw_git_blob': original_blob,
+            'converter_sha256': digest(raw), 'converter_line_endings': line_endings}
+
+
 def runtime_info():
     if (sys.implementation.name != 'cpython' or sys.version_info[:3] != (3, 11, 18)
             or struct.calcsize('P') != 8):
@@ -216,10 +244,9 @@ def runtime_info():
         raise ValueError('The explicit HPLT conversion/runtime versions changed.')
     import numpy as np
     from ctranslate2.converters import marian
-    raw = Path(marian.__file__).read_bytes()
-    blob = sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
-    if blob != CONVERTER_BLOB:
-        raise ValueError('The installed Marian converter differs from the reviewed upstream bytes.')
+    with Path(marian.__file__).open('rb') as stream:
+        raw = stream.read(128 * 1024 + 1)
+    converter = converter_identity(raw)
     if inspect.signature(np.load).parameters['allow_pickle'].default is not False:
         raise ValueError('The upstream converter cannot use an unrestricted NumPy loader.')
     executable = Path(sys.executable).resolve(strict=True)
@@ -227,7 +254,7 @@ def runtime_info():
             'python_version': '3.11.18', 'python_implementation': sys.implementation.name,
             'executable': str(executable),
             'executable_observation': file_row(executable, maximum=64 * 1024**2),
-            'converter_git_blob': blob, 'converter_sha256': digest(raw),
+            **converter,
             'quantization': 'float32', 'device': 'cpu', 'compute_type': 'float32'}
 
 
