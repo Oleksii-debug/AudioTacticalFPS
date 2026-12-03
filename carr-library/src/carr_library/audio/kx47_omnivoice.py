@@ -22,6 +22,9 @@ _SCRIPT = 'Багатомовне ядро/Runtime/unified_model.py'
 _CATALOG = 'Багатомовне ядро/omnivoice_languages.tsv'
 _MODELS = 'Моделі/GGUF'
 _NATIVE = 'Інструменти/OmniVoiceVulkan'
+_CPU_NATIVE = 'Інструменти/OmniVoiceCPU'
+# Two reproducible Windows builds and native ABI acceptance: run 47145374195.
+_CPU_DLL_SHA256 = 'b119b3335bb17a4d16971ccf6165e32b7981a7f3f01b6a44210817d4c7765665'
 _ASSETS = {
     _SCRIPT: 'cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc',
     _CATALOG: '0dd1fe85553a32c7b303740065186e64941ea7571ad49c2708ca8c0aaa603a27',
@@ -169,12 +172,32 @@ def _reference(path, *, cancelled=lambda: False):
     _cancelled(cancelled)
 
 
+def _runtime_spec(device=None, *, runtime_sha=None, root=None):
+    """Select a pinned inventory; existing manifests never auto-switch packs."""
+    cpu = {name: checksum for name, checksum in _ASSETS.items()
+           if not name.startswith(_NATIVE + '/')}
+    cpu[_CPU_NATIVE + '/libomnivoice.dll'] = _CPU_DLL_SHA256
+    if runtime_sha is None:
+        # Only new enrollment can opt into the separately installed CPU pack.
+        if device == 'CPU' and root is not None and os.path.lexists(Path(root) / _CPU_NATIVE):
+            return _CPU_NATIVE, cpu
+        return _NATIVE, _ASSETS
+    if runtime_sha == digest(_ASSETS):
+        return _NATIVE, _ASSETS
+    if device == 'CPU' and runtime_sha == digest(cpu):
+        return _CPU_NATIVE, cpu
+    raise ModelManifestError('The OmniVoice runtime identity is not reviewed for this device.')
+
+
 @contextmanager
-def _runtime(root, cancelled, *, interpreter_sha=None):
+def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=None):
+    _cancelled(cancelled)
+    native, assets = _runtime_spec(device, runtime_sha=runtime_sha)
     root = checked_directory(local_path(root))
-    if os.name == 'nt':
-        expected_dlls = {Path(name).name for name in _ASSETS if name.startswith(_NATIVE + '/')}
-        if {path.name for path in checked_directory(root / _NATIVE).glob('*.dll')} != expected_dlls:
+    if os.name == 'nt' or native == _CPU_NATIVE:
+        expected_dlls = {Path(name).name for name in assets if name.startswith(native + '/')}
+        if {path.name for path in checked_directory(root / native).iterdir()
+                if path.suffix.casefold() == '.dll'} != expected_dlls:
             raise ModelManifestError('The KX-47 OmniVoice DLL set differs from the reviewed package.')
     python = local_path(_interpreter(root))
     with ExitStack() as stack:
@@ -183,7 +206,7 @@ def _runtime(root, cancelled, *, interpreter_sha=None):
         if interpreter_sha is not None and python_sha != interpreter_sha:
             raise ModelManifestError('The reviewed local Python executable changed.')
         streams = {}
-        for component, expected in _ASSETS.items():
+        for component, expected in assets.items():
             path = local_path(root / component)
             info = regular_file(path)
             streams[component] = stack.enter_context(verified_reader(path, expected_identity=file_identity(info)))
@@ -203,8 +226,11 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
             or type(cfg['toolkit_root']) is not str or not Path(cfg['toolkit_root']).is_absolute()
             or type(cfg['device']) is not str or not _DEVICE.fullmatch(cfg['device'])
             or type(cfg['interpreter_sha256']) is not str or not re.fullmatch('[a-f0-9]{64}', cfg['interpreter_sha256'])
-            or cfg['runtime'] != digest(_ASSETS) or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
+            or type(cfg['runtime']) is not str
+            or (not portable and cfg['runtime'] != digest(_ASSETS))
+            or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
         raise ModelManifestError('Choose an authorized profile for the reviewed personal OmniVoice GGUF package.')
+    _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
     _reference(manifest.asset(_WAV), cancelled=cancelled)
     with verified_reader(manifest.asset(_TRANSCRIPT)) as transcript:
         raw = transcript.read(16001)
@@ -227,7 +253,7 @@ def portable_binding(manifest):
 
 
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
-                    cancelled=lambda: False, return_manifest_sha=False):
+                    cancelled=lambda: False, return_manifest_sha=False, runtime_sha=None):
     """Prepare a private profile; optionally return its exact intended manifest SHA."""
     _cancelled(cancelled)
     if type(return_manifest_sha) is not bool:
@@ -243,10 +269,12 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
     with TemporaryDirectory(prefix='.omnivoice-profile-', dir=destination.parent) as temp:
         stage = Path(temp) / 'profile'
         stage.mkdir()
-        with _runtime(toolkit, cancelled) as (root, _, python_sha, available):
+        _, assets = _runtime_spec(device, runtime_sha=runtime_sha, root=local_path(toolkit))
+        runtime_sha = digest(assets)
+        with _runtime(toolkit, cancelled, device=device, runtime_sha=runtime_sha) as (root, _, python_sha, available):
             settings = {'profile_format': 2, 'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
                         'languages': list(_languages(languages, available)), 'interpreter_sha256': python_sha,
-                        'runtime': digest(_ASSETS)}
+                        'runtime': runtime_sha}
             _, wav_sha = _copy_input(local_path(recording), stage / _WAV, maximum=_REF_BYTES, cancelled=cancelled)
             _reference(stage / _WAV, cancelled=cancelled)
             raw = transcript.encode('utf-8')
@@ -296,7 +324,8 @@ class OmniVoiceEngine:
     def cache_identity(self, voice, *, cancelled=lambda: False):
         manifest, languages = self._selected(voice, cancelled)
         cfg = manifest.settings
-        with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
+        with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+                      device=cfg['device'], runtime_sha=cfg['runtime']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
                 'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-4'}
@@ -328,7 +357,9 @@ class OmniVoiceEngine:
             env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                        MKL_NUM_THREADS='1')
             device = cfg['device']
-            with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (root, python, _, codes):
+            native, runtime_assets = _runtime_spec(device, runtime_sha=cfg['runtime'])
+            with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+                      device=cfg['device'], runtime_sha=cfg['runtime']) as (root, python, _, codes):
                 _languages(languages, codes)
                 # Re-admit both private copies after runtime checks and retain
                 # their readers until the child settles, as in direct OpenVoice.
@@ -338,8 +369,8 @@ class OmniVoiceEngine:
                         guard.enter_context(verified_reader(candidate))
                         if digest_file(candidate, cancelled=cancelled, max_bytes=_REF_BYTES) != assets[name]:
                             raise ModelManifestError('A staged OmniVoice reference changed before launch.')
-                    _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
-                          root / _MODELS, root / _NATIVE, device, locale, '1' if device == 'CPU' else '2', ready],
+                    _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, runtime_assets[_SCRIPT],
+                          root / _MODELS, root / native, device, locale, '1' if device == 'CPU' else '2', ready],
                          data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
                 # Retain exact output identity through geometry, gain and
                 # registration checks; publication admits that same identity.
