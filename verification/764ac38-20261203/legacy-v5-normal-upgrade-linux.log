@@ -1,0 +1,642 @@
+﻿2026-12-03T18:57:43.0206441Z Current runner version: '2.338.2'
+2026-12-03T18:57:43.0230365Z ##[group]Runner Image Provisioner
+2026-12-03T18:57:43.0231329Z Hosted Compute Agent
+2026-12-03T18:57:43.0231846Z Version: 20261111.635
+2026-12-03T18:57:43.0232389Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T18:57:43.0233091Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T18:57:43.0233705Z Worker ID: {7aaedc74-cb98-4f3d-8a69-02fe6e2119b8}
+2026-12-03T18:57:43.0234349Z Region: eastus
+2026-12-03T18:57:43.0234890Z Cloud: Azure
+2026-12-03T18:57:43.0235377Z ##[endgroup]
+2026-12-03T18:57:43.0236596Z ##[group]Operating System
+2026-12-03T18:57:43.0237402Z Ubuntu
+2026-12-03T18:57:43.0238339Z 24.04.5
+2026-12-03T18:57:43.0238819Z LTS
+2026-12-03T18:57:43.0239286Z ##[endgroup]
+2026-12-03T18:57:43.0239822Z ##[group]Runner Image
+2026-12-03T18:57:43.0240372Z Image: ubuntu-24.04
+2026-12-03T18:57:43.0240882Z Version: 20261129.29.1
+2026-12-03T18:57:43.0242049Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T18:57:43.0243423Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T18:57:43.0244255Z ##[endgroup]
+2026-12-03T18:57:43.0245454Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T18:57:43.0247596Z Contents: read
+2026-12-03T18:57:43.0248109Z Metadata: read
+2026-12-03T18:57:43.0248698Z ##[endgroup]
+2026-12-03T18:57:43.0250560Z Secret source: Actions
+2026-12-03T18:57:43.0251490Z Cache mode: write
+2026-12-03T18:57:43.0252395Z Prepare workflow directory
+2026-12-03T18:57:43.0594312Z Prepare all required actions
+2026-12-03T18:57:43.0652455Z Getting action download info
+2026-12-03T18:57:43.3756242Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T18:57:43.4901701Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T18:57:43.6135968Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T18:57:43.8213997Z Complete job name: ubuntu-24.04 actual 513 MiB legacy playback queue
+2026-12-03T18:57:43.9052819Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T18:57:43.9054217Z with:
+2026-12-03T18:57:43.9054934Z   ref: 5434475d4551ee088620098a3069e4d697891d21
+2026-12-03T18:57:43.9055894Z   persist-credentials: false
+2026-12-03T18:57:43.9056939Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:43.9063955Z   token: ***
+2026-12-03T18:57:43.9064669Z   ssh-strict: true
+2026-12-03T18:57:43.9065378Z   ssh-user: git
+2026-12-03T18:57:43.9066069Z   clean: true
+2026-12-03T18:57:43.9066969Z   sparse-checkout-cone-mode: true
+2026-12-03T18:57:43.9067840Z   fetch-depth: 1
+2026-12-03T18:57:43.9068546Z   fetch-tags: false
+2026-12-03T18:57:43.9069262Z   show-progress: true
+2026-12-03T18:57:43.9069986Z   lfs: false
+2026-12-03T18:57:43.9070679Z   submodules: false
+2026-12-03T18:57:43.9071409Z   set-safe-directory: true
+2026-12-03T18:57:43.9072263Z   allow-unsafe-pr-checkout: false
+2026-12-03T18:57:43.9073418Z env:
+2026-12-03T18:57:43.9074063Z   PYTHONUTF8: 1
+2026-12-03T18:57:43.9074801Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:57:43.9075542Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:57:43.9076272Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T18:57:43.9077189Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T18:57:43.9077947Z ##[endgroup]
+2026-12-03T18:57:44.1724900Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:44.1728132Z ##[group]Getting Git version info
+2026-12-03T18:57:44.1729849Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T18:57:44.1731876Z [command]/usr/bin/git version
+2026-12-03T18:57:44.1819784Z git version 2.56.1
+2026-12-03T18:57:44.1836404Z ##[endgroup]
+2026-12-03T18:57:44.1849814Z Temporarily overriding HOME='/home/runner/work/_temp/cae6b403-7179-4940-b851-a48e38b2d092' before making global git config changes
+2026-12-03T18:57:44.1853915Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:57:44.1857310Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T18:57:44.1909348Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T18:57:44.1912524Z ##[group]Determining repository object format
+2026-12-03T18:57:44.1914978Z ##[endgroup]
+2026-12-03T18:57:44.1917369Z ##[group]Initializing the repository
+2026-12-03T18:57:44.1919787Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T18:57:44.2029787Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T18:57:44.2032370Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T18:57:44.2034477Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T18:57:44.2036329Z hint: call:
+2026-12-03T18:57:44.2037515Z hint:
+2026-12-03T18:57:44.2038669Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T18:57:44.2040061Z hint:
+2026-12-03T18:57:44.2041448Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T18:57:44.2043628Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T18:57:44.2045180Z hint:
+2026-12-03T18:57:44.2045995Z hint: 	git branch -m <name>
+2026-12-03T18:57:44.2047287Z hint:
+2026-12-03T18:57:44.2048826Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T18:57:44.2051519Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T18:57:44.2063161Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:44.2127632Z ##[endgroup]
+2026-12-03T18:57:44.2129200Z ##[group]Disabling automatic garbage collection
+2026-12-03T18:57:44.2130757Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T18:57:44.2162241Z ##[endgroup]
+2026-12-03T18:57:44.2164070Z ##[group]Setting up auth
+2026-12-03T18:57:44.2164912Z Removing SSH command configuration
+2026-12-03T18:57:44.2171254Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:57:44.2210158Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T18:57:44.2553985Z Removing HTTP extra header
+2026-12-03T18:57:44.2559645Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:57:44.2614184Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T18:57:44.2824226Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:57:44.2829353Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:57:44.2876244Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T18:57:44.3092192Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T18:57:44.3137761Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:44.3176430Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:44.3221869Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:44.3261160Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:44.3298638Z ##[endgroup]
+2026-12-03T18:57:44.3300447Z ##[group]Fetching the repository
+2026-12-03T18:57:44.3305394Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5434475d4551ee088620098a3069e4d697891d21
+2026-12-03T18:57:45.8922058Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:45.8923678Z  * branch            5434475d4551ee088620098a3069e4d697891d21 -> FETCH_HEAD
+2026-12-03T18:57:45.8937934Z [command]/usr/bin/git rev-parse --verify --quiet 5434475d4551ee088620098a3069e4d697891d21^{object}
+2026-12-03T18:57:45.8964892Z 5434475d4551ee088620098a3069e4d697891d21
+2026-12-03T18:57:45.8969299Z ##[endgroup]
+2026-12-03T18:57:45.8969909Z ##[group]Determining the checkout info
+2026-12-03T18:57:45.8970532Z ##[endgroup]
+2026-12-03T18:57:45.8973108Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T18:57:45.9037159Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T18:57:45.9074905Z ##[group]Checking out the ref
+2026-12-03T18:57:45.9078177Z [command]/usr/bin/git checkout --progress --force 5434475d4551ee088620098a3069e4d697891d21
+2026-12-03T18:57:46.1295637Z Note: switching to '5434475d4551ee088620098a3069e4d697891d21'.
+2026-12-03T18:57:46.1296025Z 
+2026-12-03T18:57:46.1296252Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T18:57:46.1296983Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T18:57:46.1297714Z state without impacting any branches by switching back to a branch.
+2026-12-03T18:57:46.1298173Z 
+2026-12-03T18:57:46.1298468Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T18:57:46.1299256Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T18:57:46.1299615Z 
+2026-12-03T18:57:46.1299781Z   git switch -c <new-branch-name>
+2026-12-03T18:57:46.1300396Z 
+2026-12-03T18:57:46.1300619Z Or undo this operation with:
+2026-12-03T18:57:46.1300859Z 
+2026-12-03T18:57:46.1300998Z   git switch -
+2026-12-03T18:57:46.1301214Z 
+2026-12-03T18:57:46.1301518Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T18:57:46.1301955Z 
+2026-12-03T18:57:46.1302362Z HEAD is now at 5434475 Use the normal explicit catalog upgrade before historical queue recovery
+2026-12-03T18:57:46.1314142Z ##[endgroup]
+2026-12-03T18:57:46.1380306Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T18:57:46.1412838Z 5434475d4551ee088620098a3069e4d697891d21
+2026-12-03T18:57:46.1420267Z ##[group]Removing auth
+2026-12-03T18:57:46.1420766Z Removing SSH command configuration
+2026-12-03T18:57:46.1423389Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:57:46.1460907Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T18:57:46.1674088Z Removing HTTP extra header
+2026-12-03T18:57:46.1677184Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:57:46.1717755Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T18:57:46.1928933Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:57:46.1932494Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:57:46.1968585Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T18:57:46.1970450Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T18:57:46.1971258Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T18:57:46.1971868Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T18:57:46.1978176Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T18:57:46.2012345Z /home/runner/work/_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:46.2021505Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8e6ed21f\-f6af\-4550\-858e\-e105854e666d\.config
+2026-12-03T18:57:46.2064853Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T18:57:46.2094926Z /home/runner/work/_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:46.2102356Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8e6ed21f\-f6af\-4550\-858e\-e105854e666d\.config
+2026-12-03T18:57:46.2143504Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T18:57:46.2173918Z /github/runner_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:46.2181149Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8e6ed21f\-f6af\-4550\-858e\-e105854e666d\.config
+2026-12-03T18:57:46.2222009Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T18:57:46.2250768Z /github/runner_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config
+2026-12-03T18:57:46.2257146Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8e6ed21f\-f6af\-4550\-858e\-e105854e666d\.config
+2026-12-03T18:57:46.2297053Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T18:57:46.2505715Z Removing credentials config '/home/runner/work/_temp/git-credentials-8e6ed21f-f6af-4550-858e-e105854e666d.config'
+2026-12-03T18:57:46.2515478Z ##[endgroup]
+2026-12-03T18:57:46.2816075Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T18:57:46.2816483Z with:
+2026-12-03T18:57:46.2816861Z   python-version: 3.11
+2026-12-03T18:57:46.2817128Z   check-latest: false
+2026-12-03T18:57:46.2819190Z   token: ***
+2026-12-03T18:57:46.2819530Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T18:57:46.2819934Z   update-environment: true
+2026-12-03T18:57:46.2820211Z   allow-prereleases: false
+2026-12-03T18:57:46.2820493Z   freethreaded: false
+2026-12-03T18:57:46.2820734Z env:
+2026-12-03T18:57:46.2820954Z   PYTHONUTF8: 1
+2026-12-03T18:57:46.2821189Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:57:46.2821432Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:57:46.2821679Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T18:57:46.2821953Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T18:57:46.2822213Z ##[endgroup]
+2026-12-03T18:57:46.3787469Z ##[group]Installed versions
+2026-12-03T18:57:46.3855285Z Successfully set up CPython (3.11.18)
+2026-12-03T18:57:46.3856881Z ##[endgroup]
+2026-12-03T18:57:46.4005236Z ##[group]Run set -euo pipefail
+2026-12-03T18:57:46.4005667Z [36;1mset -euo pipefail[0m
+2026-12-03T18:57:46.4006015Z [36;1mmkdir -p legacy-queue-results[0m
+2026-12-03T18:57:46.4006450Z [36;1mgit rev-parse HEAD > legacy-queue-results/tested-commit.txt[0m
+2026-12-03T18:57:46.4007138Z [36;1mpython -m pip install '.[test,sync]'[0m
+2026-12-03T18:57:46.4007512Z [36;1mpython -m pip check[0m
+2026-12-03T18:57:46.4007962Z [36;1mpython -m pip list --format=json > legacy-queue-results/installed-packages.json[0m
+2026-12-03T18:57:46.4138768Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T18:57:46.4139420Z env:
+2026-12-03T18:57:46.4139812Z   PYTHONUTF8: 1
+2026-12-03T18:57:46.4140210Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:57:46.4140640Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:57:46.4141059Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T18:57:46.4141549Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T18:57:46.4142070Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:57:46.4142878Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T18:57:46.4143615Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:57:46.4144266Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:57:46.4144934Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:57:46.4145629Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T18:57:46.4146225Z ##[endgroup]
+2026-12-03T18:57:48.4560572Z Processing ./.
+2026-12-03T18:57:48.4576246Z   Installing build dependencies: started
+2026-12-03T18:57:49.2162021Z   Installing build dependencies: finished with status 'done'
+2026-12-03T18:57:49.2166865Z   Getting requirements to build wheel: started
+2026-12-03T18:57:49.7507965Z   Getting requirements to build wheel: finished with status 'done'
+2026-12-03T18:57:49.7515708Z   Preparing metadata (pyproject.toml): started
+2026-12-03T18:57:50.0081320Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T18:57:50.0663425Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.1042251Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T18:57:50.1790881Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.1831812Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T18:57:50.2043714Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.2077800Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T18:57:50.2220148Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.2256107Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T18:57:50.2464422Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.2500334Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T18:57:50.3644403Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.3683210Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T18:57:50.3786297Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.3819992Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T18:57:50.3928074Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.3961487Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T18:57:50.4060185Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.4092817Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T18:57:50.4243215Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.4297425Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T18:57:50.5604071Z Collecting cryptography==50.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.5642474Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-03T18:57:50.5827252Z Collecting pytest==9.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.5865835Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T18:57:50.6007184Z Collecting beautifulsoup4<5,>=4.12 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.6044365Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-03T18:57:50.6164681Z Collecting openpyxl<4,>=3.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.6200392Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T18:57:50.6271363Z Collecting packaging<27,>=25 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.6282248Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T18:57:50.6565325Z Collecting huggingface-hub==1.16.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.6607038Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-03T18:57:50.7326951Z Collecting reportlab==4.4.9 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.7362511Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T18:57:50.7451438Z Collecting pytesseract==0.3.13 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:50.7539386Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-03T18:57:51.0872041Z Collecting rapidfuzz==3.14.6 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.0910822Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-12-03T18:57:51.1040836Z Collecting nltk==3.9.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.1074556Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-03T18:57:51.1505639Z Collecting zstandard==0.25.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.1543696Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-12-03T18:57:51.2443909Z Collecting cffi>=2.0.0 (from cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.2482230Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-03T18:57:51.2696611Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.2736412Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-03T18:57:51.3116810Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.3155343Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-03T18:57:51.3284915Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.3323137Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T18:57:51.3609124Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.3647623Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-03T18:57:51.3871006Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.3918074Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-03T18:57:51.4099943Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.4159918Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-03T18:57:51.4392690Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.4428104Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T18:57:51.4565183Z Collecting click (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.4602950Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T18:57:51.4741420Z Collecting joblib (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.4776534Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-03T18:57:51.7983938Z Collecting regex>=2021.8.3 (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.8025861Z   Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-03T18:57:51.8159774Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.8193474Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T18:57:51.8292870Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.8331564Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T18:57:51.8552297Z Collecting pygments>=2.7.2 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:51.8587345Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T18:57:52.0631225Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.0667454Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-03T18:57:52.1559347Z Collecting charset-normalizer (from reportlab==4.4.9->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.1604594Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T18:57:52.1768933Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.1802976Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-03T18:57:52.1949623Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.1985422Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-03T18:57:52.2135899Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.2174813Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T18:57:52.2289871Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.2324669Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-03T18:57:52.2455379Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.2491941Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-03T18:57:52.2586174Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.2622082Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-03T18:57:52.2710983Z Collecting et-xmlfile (from openpyxl<4,>=3.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.2747207Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T18:57:52.2850570Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.2888336Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-03T18:57:52.3623486Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.3663012Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-03T18:57:52.3846524Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.3886120Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T18:57:52.4086077Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.4123005Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-03T18:57:52.4219015Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.4256471Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-03T18:57:52.4353921Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:52.4393471Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-03T18:57:53.0156163Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:53.0212984Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-03T18:57:53.0318951Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:53.0359740Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T18:57:53.0500199Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:53.0536464Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T18:57:53.0765867Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:53.0803944Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-03T18:57:53.0971275Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T18:57:53.1006492Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T18:57:53.1093418Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T18:57:53.1687541Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 125.2 MB/s  0:00:00
+2026-12-03T18:57:53.1735705Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T18:57:53.1809090Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T18:57:53.1865429Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T18:57:53.2176429Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 157.0 MB/s  0:00:00
+2026-12-03T18:57:53.2213042Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T18:57:53.2268348Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T18:57:53.2320046Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T18:57:53.2531945Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 21.2 MB/s  0:00:00
+2026-12-03T18:57:53.2656483Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-03T18:57:53.2781779Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 123.5 MB/s  0:00:00
+2026-12-03T18:57:53.2822950Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T18:57:53.2875959Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T18:57:53.2966003Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T18:57:53.3175062Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 184.6 MB/s  0:00:00
+2026-12-03T18:57:53.3215164Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-03T18:57:53.3292425Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T18:57:53.3360075Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T18:57:53.3502967Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T18:57:53.3769994Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 91.9 MB/s  0:00:00
+2026-12-03T18:57:53.3865524Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-12-03T18:57:53.4128739Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 125.3 MB/s  0:00:00
+2026-12-03T18:57:53.4174922Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T18:57:53.4469713Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 67.6 MB/s  0:00:00
+2026-12-03T18:57:53.4508233Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-12-03T18:57:53.4836351Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 173.0 MB/s  0:00:00
+2026-12-03T18:57:53.4884103Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-03T18:57:53.4949991Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-03T18:57:53.5378507Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 98.9 MB/s  0:00:00
+2026-12-03T18:57:53.5421932Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-03T18:57:53.5478883Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T18:57:53.5531953Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T18:57:53.5565214Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T18:57:53.5602523Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T18:57:53.5669808Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T18:57:53.5729279Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T18:57:53.5798219Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T18:57:53.5864948Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T18:57:53.5933337Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-03T18:57:53.6433917Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 106.1 MB/s  0:00:00
+2026-12-03T18:57:53.6517689Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T18:57:53.6647163Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 108.3 MB/s  0:00:00
+2026-12-03T18:57:53.6700081Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-03T18:57:53.6776899Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 134.7 MB/s  0:00:00
+2026-12-03T18:57:53.6815134Z Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (814 kB)
+2026-12-03T18:57:53.6861023Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.3/814.3 kB 201.5 MB/s  0:00:00
+2026-12-03T18:57:53.6897615Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-03T18:57:53.6955745Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T18:57:53.7014208Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T18:57:53.7067231Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T18:57:53.7117807Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T18:57:53.7180335Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-03T18:57:53.7524629Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 61.3 MB/s  0:00:00
+2026-12-03T18:57:53.7569555Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T18:57:53.7624320Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T18:57:53.7693967Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T18:57:53.7772720Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T18:57:53.7858971Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T18:57:53.8354335Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T18:57:53.8413375Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T18:57:53.8481473Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T18:57:53.8648679Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T18:57:53.8704072Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T18:57:53.8762668Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T18:57:53.8825232Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-03T18:57:53.8901648Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T18:57:53.8991874Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-03T18:57:53.9061960Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-03T18:57:53.9125645Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T18:57:54.0491182Z Building wheels for collected packages: universal-research-library
+2026-12-03T18:57:54.0498865Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T18:57:54.8147068Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T18:57:54.8171947Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2726169 sha256=d378e4097269e8b827a4c0f325a8c050688488ca5f7687f9c3ba2fb8c68a8bf5
+2026-12-03T18:57:54.8173394Z   Stored in directory: /tmp/pip-ephem-wheel-cache-jfzmwnqj/wheels/8c/4a/13/69c77a7a70caad6cbb87efa216817814a8429d6f623984ab19
+2026-12-03T18:57:54.8221917Z Successfully built universal-research-library
+2026-12-03T18:57:54.9025916Z Installing collected packages: pylatexenc, zstandard, typing-extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, universal-research-library, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-12-03T18:58:01.2980716Z 
+2026-12-03T18:58:01.3004017Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 universal-research-library-0.2.0.dev3 zstandard-0.25.0
+2026-12-03T18:58:01.7240404Z No broken requirements found.
+2026-12-03T18:58:01.9177278Z ##[group]Run set -euo pipefail
+2026-12-03T18:58:01.9177581Z [36;1mset -euo pipefail[0m
+2026-12-03T18:58:01.9178426Z [36;1mpython -I -B scripts/ci_check.py --installed --jobs 3 tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py 2>&1 | tee legacy-queue-results/contracts.txt[0m
+2026-12-03T18:58:01.9219972Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T18:58:01.9220261Z env:
+2026-12-03T18:58:01.9220436Z   PYTHONUTF8: 1
+2026-12-03T18:58:01.9220627Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:58:01.9220823Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:58:01.9221011Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T18:58:01.9221234Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T18:58:01.9221483Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:01.9221836Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T18:58:01.9222233Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:01.9222566Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:01.9222888Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:01.9223205Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T18:58:01.9223479Z ##[endgroup]
+2026-12-03T18:58:02.0279930Z RUN: required suite: tests/storage/test_legacy_playlist_backup.py
+2026-12-03T18:58:02.0283022Z RUN: required suite: tests/ui/test_legacy_playlist_controls.py
+2026-12-03T18:58:02.0284633Z RUN: required suite: tests/audio/test_legacy_playlist.py
+2026-12-03T18:58:02.6788130Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+2026-12-03T18:58:02.6789157Z ============================= test session starts ==============================
+2026-12-03T18:58:02.6790188Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T18:58:02.6791024Z cachedir: .pytest_cache
+2026-12-03T18:58:02.6791658Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T18:58:02.6792398Z configfile: pyproject.toml
+2026-12-03T18:58:02.6792897Z collecting ... collected 8 items
+2026-12-03T18:58:02.6793265Z 
+2026-12-03T18:58:02.6794097Z tests/ui/test_legacy_playlist_controls.py::test_review_confirmation_only_admits_worker_after_exact_native_choice PASSED [ 12%]
+2026-12-03T18:58:02.6795336Z tests/ui/test_legacy_playlist_controls.py::test_cancel_or_changed_library_during_modal_never_imports PASSED [ 25%]
+2026-12-03T18:58:02.6796573Z tests/ui/test_legacy_playlist_controls.py::test_changed_project_cancels_queued_work_before_service_admission PASSED [ 37%]
+2026-12-03T18:58:02.6798066Z tests/ui/test_legacy_playlist_controls.py::test_committed_project_identity_survives_stale_callbacks_and_is_not_replayed PASSED [ 50%]
+2026-12-03T18:58:02.6799394Z tests/ui/test_legacy_playlist_controls.py::test_declined_current_unsaved_replacement_still_reports_new_durable_project PASSED [ 62%]
+2026-12-03T18:58:02.6800618Z tests/ui/test_legacy_playlist_controls.py::test_busy_or_closed_owner_does_not_start_another_import PASSED [ 75%]
+2026-12-03T18:58:02.6801882Z tests/ui/test_legacy_playlist_controls.py::test_real_worker_result_retains_identity_when_stale_native_callback_is_suppressed PASSED [ 87%]
+2026-12-03T18:58:02.6803314Z tests/ui/test_legacy_playlist_controls.py::test_committed_cleanup_failure_keeps_warning_even_after_confirmed_durable_publication PASSED [100%]
+2026-12-03T18:58:02.6804292Z 
+2026-12-03T18:58:02.6804730Z ------------- generated xml file: /tmp/carr-ci-01cudw7v/junit.xml --------------
+2026-12-03T18:58:02.6805480Z ============================= slowest 5 durations ==============================
+2026-12-03T18:58:02.6806442Z 0.00s call     tests/ui/test_legacy_playlist_controls.py::test_committed_project_identity_survives_stale_callbacks_and_is_not_replayed
+2026-12-03T18:58:02.6808330Z 0.00s setup    tests/ui/test_legacy_playlist_controls.py::test_review_confirmation_only_admits_worker_after_exact_native_choice
+2026-12-03T18:58:02.6809612Z 0.00s setup    tests/ui/test_legacy_playlist_controls.py::test_cancel_or_changed_library_during_modal_never_imports
+2026-12-03T18:58:02.6811048Z 0.00s setup    tests/ui/test_legacy_playlist_controls.py::test_changed_project_cancels_queued_work_before_service_admission
+2026-12-03T18:58:02.6812351Z 0.00s setup    tests/ui/test_legacy_playlist_controls.py::test_real_worker_result_retains_identity_when_stale_native_callback_is_suppressed
+2026-12-03T18:58:02.6813357Z ============================== 8 passed in 0.21s ===============================
+2026-12-03T18:58:02.6814327Z PASS: tests/ui/test_legacy_playlist_controls.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.65
+2026-12-03T18:58:02.6815304Z RUN: required suite: tests/storage/test_legacy_playlist_acceptance.py
+2026-12-03T18:58:03.6863348Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+2026-12-03T18:58:03.6875221Z ============================= test session starts ==============================
+2026-12-03T18:58:03.6875860Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T18:58:03.6876523Z cachedir: .pytest_cache
+2026-12-03T18:58:03.6877125Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T18:58:03.6877638Z configfile: pyproject.toml
+2026-12-03T18:58:03.6877967Z collecting ... collected 9 items
+2026-12-03T18:58:03.6878113Z 
+2026-12-03T18:58:03.6878510Z tests/storage/test_legacy_playlist_acceptance.py::test_explicit_physical_queue_budget_covers_all_concurrent_copies[513] PASSED [ 11%]
+2026-12-03T18:58:03.6879293Z tests/storage/test_legacy_playlist_acceptance.py::test_explicit_physical_queue_budget_covers_all_concurrent_copies[1024] PASSED [ 22%]
+2026-12-03T18:58:03.6880406Z tests/storage/test_legacy_playlist_acceptance.py::test_explicit_physical_queue_budget_covers_all_concurrent_copies[3072] PASSED [ 33%]
+2026-12-03T18:58:03.6881411Z tests/storage/test_legacy_playlist_acceptance.py::test_actual_harness_refuses_disk_shortage_before_any_pcm_or_library_is_created PASSED [ 44%]
+2026-12-03T18:58:03.6882254Z tests/storage/test_legacy_playlist_acceptance.py::test_physical_fixture_writer_streams_real_complete_nonempty_pcm PASSED [ 55%]
+2026-12-03T18:58:03.6883405Z tests/storage/test_legacy_playlist_acceptance.py::test_physical_fixture_creation_preserves_existing_files_and_honours_cancellation PASSED [ 66%]
+2026-12-03T18:58:03.6884596Z tests/storage/test_legacy_playlist_acceptance.py::test_historical_base_creates_real_v5_bytes_without_relabelling_current_catalog PASSED [ 77%]
+2026-12-03T18:58:03.6885756Z tests/storage/test_legacy_playlist_acceptance.py::test_failed_historical_seeding_restores_current_schema_authority PASSED [ 88%]
+2026-12-03T18:58:03.6886775Z tests/storage/test_legacy_playlist_acceptance.py::test_restored_v5_catalog_uses_normal_upgrade_before_read_only_current_open PASSED [100%]
+2026-12-03T18:58:03.6887359Z 
+2026-12-03T18:58:03.6887646Z ------------- generated xml file: /tmp/carr-ci-ye1f41hd/junit.xml --------------
+2026-12-03T18:58:03.6888217Z ============================= slowest 5 durations ==============================
+2026-12-03T18:58:03.6889048Z 0.18s call     tests/storage/test_legacy_playlist_acceptance.py::test_restored_v5_catalog_uses_normal_upgrade_before_read_only_current_open
+2026-12-03T18:58:03.6890187Z 0.18s call     tests/storage/test_legacy_playlist_acceptance.py::test_actual_harness_refuses_disk_shortage_before_any_pcm_or_library_is_created
+2026-12-03T18:58:03.6890927Z 0.10s call     tests/storage/test_legacy_playlist_acceptance.py::test_historical_base_creates_real_v5_bytes_without_relabelling_current_catalog
+2026-12-03T18:58:03.6892046Z 0.02s call     tests/storage/test_legacy_playlist_acceptance.py::test_physical_fixture_writer_streams_real_complete_nonempty_pcm
+2026-12-03T18:58:03.6893195Z 0.01s teardown tests/storage/test_legacy_playlist_acceptance.py::test_explicit_physical_queue_budget_covers_all_concurrent_copies[513]
+2026-12-03T18:58:03.6894078Z ============================== 9 passed in 0.60s ===============================
+2026-12-03T18:58:03.6907810Z PASS: tests/storage/test_legacy_playlist_acceptance.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.01
+2026-12-03T18:58:05.4347031Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+2026-12-03T18:58:05.4347737Z ============================= test session starts ==============================
+2026-12-03T18:58:05.4348462Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T18:58:05.4349093Z cachedir: .pytest_cache
+2026-12-03T18:58:05.4349550Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T18:58:05.4350062Z configfile: pyproject.toml
+2026-12-03T18:58:05.4350385Z collecting ... collected 21 items
+2026-12-03T18:58:05.4350656Z 
+2026-12-03T18:58:05.4351223Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm8] PASSED [  4%]
+2026-12-03T18:58:05.4352252Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm16] PASSED [  9%]
+2026-12-03T18:58:05.4353142Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm24] PASSED [ 14%]
+2026-12-03T18:58:05.4354122Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm32] PASSED [ 19%]
+2026-12-03T18:58:05.4355012Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[missing] PASSED [ 23%]
+2026-12-03T18:58:05.4355781Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[wrong-sha] PASSED [ 28%]
+2026-12-03T18:58:05.4357029Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[wrong-size] PASSED [ 33%]
+2026-12-03T18:58:05.4357822Z tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[wrong-pcm] PASSED [ 38%]
+2026-12-03T18:58:05.4358600Z tests/storage/test_legacy_playlist_backup.py::test_queue_schema_limits_precede_item_construction PASSED [ 42%]
+2026-12-03T18:58:05.4359655Z tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[bool-frame] PASSED [ 47%]
+2026-12-03T18:58:05.4360851Z tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[negative-index] PASSED [ 52%]
+2026-12-03T18:58:05.4361664Z tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[nan-volume] PASSED [ 57%]
+2026-12-03T18:58:05.4362693Z tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[infinite-balance] PASSED [ 61%]
+2026-12-03T18:58:05.4363624Z tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[skips] PASSED [ 66%]
+2026-12-03T18:58:05.4364547Z tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[output] PASSED [ 71%]
+2026-12-03T18:58:05.4365425Z tests/storage/test_legacy_playlist_backup.py::test_queue_duplicate_json_fields_and_traversal_fail_before_path_use PASSED [ 76%]
+2026-12-03T18:58:05.4366540Z tests/storage/test_legacy_playlist_backup.py::test_declared_large_input_allowance_is_conditional_on_exact_queue_references PASSED [ 80%]
+2026-12-03T18:58:05.4367954Z tests/storage/test_legacy_playlist_backup.py::test_cancelled_queue_hash_never_acknowledges_or_rewrites_original PASSED [ 85%]
+2026-12-03T18:58:05.4369403Z tests/storage/test_legacy_playlist_backup.py::test_standalone_pcm_verification_refuses_actual_close_boundary_rewrite PASSED [ 90%]
+2026-12-03T18:58:05.4370531Z tests/storage/test_legacy_playlist_backup.py::test_standalone_pcm_rechecks_bytes_when_final_metadata_pin_is_unchanged PASSED [ 95%]
+2026-12-03T18:58:05.4371818Z tests/storage/test_legacy_playlist_backup.py::test_standalone_pcm_second_content_pass_remains_cancellable PASSED [100%]
+2026-12-03T18:58:05.4372404Z 
+2026-12-03T18:58:05.4372678Z ------------- generated xml file: /tmp/carr-ci-ji4gc5w6/junit.xml --------------
+2026-12-03T18:58:05.4373250Z ============================= slowest 5 durations ==============================
+2026-12-03T18:58:05.4374109Z 0.39s call     tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm8]
+2026-12-03T18:58:05.4375371Z 0.39s call     tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm32]
+2026-12-03T18:58:05.4376508Z 0.38s call     tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm16]
+2026-12-03T18:58:05.4377764Z 0.35s call     tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm24]
+2026-12-03T18:58:05.4378871Z 0.08s call     tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[wrong-sha]
+2026-12-03T18:58:05.4379659Z ============================== 21 passed in 2.96s ==============================
+2026-12-03T18:58:05.4711152Z PASS: tests/storage/test_legacy_playlist_backup.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.44
+2026-12-03T18:58:07.6581018Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+2026-12-03T18:58:07.6581532Z ============================= test session starts ==============================
+2026-12-03T18:58:07.6599891Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T18:58:07.6600494Z cachedir: .pytest_cache
+2026-12-03T18:58:07.6600930Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T18:58:07.6601297Z configfile: pyproject.toml
+2026-12-03T18:58:07.6601539Z collecting ... collected 21 items
+2026-12-03T18:58:07.6601690Z 
+2026-12-03T18:58:07.6602054Z tests/audio/test_legacy_playlist.py::test_review_import_and_current_store_use_exact_originals_without_starting_audio PASSED [  4%]
+2026-12-03T18:58:07.6602721Z tests/audio/test_legacy_playlist.py::test_current_broker_is_used_for_private_staging_not_a_second_policy PASSED [  9%]
+2026-12-03T18:58:07.6603367Z tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[saved-queue] PASSED [ 14%]
+2026-12-03T18:58:07.6603980Z tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[original-pcm] PASSED [ 19%]
+2026-12-03T18:58:07.6604627Z tests/audio/test_legacy_playlist.py::test_cancellation_at_final_publication_keeps_source_and_existing_projects PASSED [ 23%]
+2026-12-03T18:58:07.6605293Z tests/audio/test_legacy_playlist.py::test_postmove_failure_retains_one_exact_project_and_acknowledges_its_identity PASSED [ 28%]
+2026-12-03T18:58:07.6605941Z tests/audio/test_legacy_playlist.py::test_new_project_collision_never_replaces_an_existing_directory PASSED [ 33%]
+2026-12-03T18:58:07.6606583Z tests/audio/test_legacy_playlist.py::test_backups_preserve_raw_queue_and_originals_even_after_current_queue_is_cleared PASSED [ 38%]
+2026-12-03T18:58:07.6607471Z tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm8] PASSED [ 42%]
+2026-12-03T18:58:07.6608216Z tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm24] PASSED [ 47%]
+2026-12-03T18:58:07.6609193Z tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm32] PASSED [ 52%]
+2026-12-03T18:58:07.6609908Z tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device PASSED [ 57%]
+2026-12-03T18:58:07.6610689Z tests/audio/test_legacy_playlist.py::test_actual_original_change_after_copy_with_restored_mtime_is_refused PASSED [ 61%]
+2026-12-03T18:58:07.6611371Z tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[document] PASSED [ 66%]
+2026-12-03T18:58:07.6612114Z tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[provenance] PASSED [ 71%]
+2026-12-03T18:58:07.6612842Z tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[queue] PASSED [ 76%]
+2026-12-03T18:58:07.6613560Z tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[pcm] PASSED [ 80%]
+2026-12-03T18:58:07.6614298Z tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[extra-member] PASSED [ 85%]
+2026-12-03T18:58:07.6615086Z tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[same-byte-replacement] PASSED [ 90%]
+2026-12-03T18:58:07.6615823Z tests/audio/test_legacy_playlist.py::test_empty_imported_queue_keeps_provenance_through_exact_project_snapshot PASSED [ 95%]
+2026-12-03T18:58:07.6616484Z tests/audio/test_legacy_playlist.py::test_last_publication_boundary_has_no_external_callback_after_any_staged_pin PASSED [100%]
+2026-12-03T18:58:07.6617016Z 
+2026-12-03T18:58:07.6617197Z ------------- generated xml file: /tmp/carr-ci-8wfhzzzl/junit.xml --------------
+2026-12-03T18:58:07.6617569Z ============================= slowest 5 durations ==============================
+2026-12-03T18:58:07.6618117Z 0.69s call     tests/audio/test_legacy_playlist.py::test_backups_preserve_raw_queue_and_originals_even_after_current_queue_is_cleared
+2026-12-03T18:58:07.6618798Z 0.41s call     tests/audio/test_legacy_playlist.py::test_review_import_and_current_store_use_exact_originals_without_starting_audio
+2026-12-03T18:58:07.6619442Z 0.37s call     tests/audio/test_legacy_playlist.py::test_current_broker_is_used_for_private_staging_not_a_second_policy
+2026-12-03T18:58:07.6620060Z 0.37s call     tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device
+2026-12-03T18:58:07.6620698Z 0.34s call     tests/audio/test_legacy_playlist.py::test_postmove_failure_retains_one_exact_project_and_acknowledges_its_identity
+2026-12-03T18:58:07.6621186Z ============================== 21 passed in 5.19s ==============================
+2026-12-03T18:58:07.6907090Z PASS: tests/audio/test_legacy_playlist.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.66
+2026-12-03T18:58:07.6909520Z Required suites complete: 4; passed=4; failed=0
+2026-12-03T18:58:07.7038531Z ##[group]Run set -euo pipefail
+2026-12-03T18:58:07.7038820Z [36;1mset -euo pipefail[0m
+2026-12-03T18:58:07.7039092Z [36;1mfixture_work="$RUNNER_TEMP/carr-legacy-queue-513"[0m
+2026-12-03T18:58:07.7039524Z [36;1mexpected_package=$(python -I -B -c "import carr_library; print(carr_library.__file__)")[0m
+2026-12-03T18:58:07.7040453Z [36;1mpython -I -B scripts/legacy_playlist_acceptance.py --workdir "$fixture_work" --expected-package "$expected_package" --output legacy-queue-results/actual-513-mib.json --mib 513 --seconds 3600 2>&1 | tee legacy-queue-results/actual-513-mib.txt[0m
+2026-12-03T18:58:07.7082650Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T18:58:07.7082937Z env:
+2026-12-03T18:58:07.7083109Z   PYTHONUTF8: 1
+2026-12-03T18:58:07.7083298Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:58:07.7083489Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:58:07.7083680Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T18:58:07.7083897Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T18:58:07.7084173Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:07.7084541Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T18:58:07.7085088Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:07.7085404Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:07.7085721Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:07.7086039Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T18:58:07.7086312Z ##[endgroup]
+2026-12-03T18:58:20.1501983Z PASS: restore leaves historical queue inactive
+2026-12-03T18:58:20.1502363Z PASS: restore preserves exact old queue bytes
+2026-12-03T18:58:20.1502689Z PASS: actual retained historical input exceeds 512 MiB
+2026-12-03T18:58:30.5577792Z PASS: saved order and historical coordinate survive explicit import
+2026-12-03T18:58:30.5578321Z PASS: old controls and device do not become current settings
+2026-12-03T18:58:30.5578685Z PASS: current project retains exact raw provenance
+2026-12-03T18:58:30.5620978Z PASS: current PCM is a separate unaliased retained file
+2026-12-03T18:58:59.1460854Z PASS: relocated managed queue preserves exact typed state
+2026-12-03T18:58:59.1461256Z PASS: relocated project preserves original provenance bytes
+2026-12-03T18:58:59.1461586Z PASS: relocated history preserves raw queue independently
+2026-12-03T18:58:59.4763468Z PASS: relocated PCM matches every original byte
+2026-12-03T18:58:59.4770319Z {"status": "PASS", "fixture": "physically_written_pcm16", "bytes": 537919532, "frames": 268959744, "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79", "selected_mib": 513, "required_free_bytes": 6450839904, "observed_initial_free_bytes": 90612928512, "phases_seconds": {"create_empty_base": 0.115, "write_physical_pcm": 2.768, "hash_original": 0.356, "verify_actual_historical_backup": 1.416, "restore_inert_history": 7.529, "upgrade_restored_catalog": 0.009, "review_retained_history": 1.378, "import_current_managed_queue": 8.331, "verify_current_queue": 0.674, "complete_backup": 14.375, "verify_complete_backup": 3.433, "restore_complete_under_new_root": 10.108, "review_relocated_queue": 0.666, "hash_final_retained_pcm": 0.33}, "checks": ["restore leaves historical queue inactive", "restore preserves exact old queue bytes", "actual retained historical input exceeds 512 MiB", "saved order and historical coordinate survive explicit import", "old controls and device do not become current settings", "current project retains exact raw provenance", "current PCM is a separate unaliased retained file", "relocated managed queue preserves exact typed state", "relocated project preserves original provenance bytes", "relocated history preserves raw queue independently", "relocated PCM matches every original byte"], "historical_backup": "PASS", "explicit_current_import": "PASS", "complete_rebackup": "PASS", "actual_audio_output": "NOT_RUN", "nvda": "NOT_RUN", "four_gib_capacity": "NOT_RUN"}
+2026-12-03T18:58:59.5104219Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T18:58:59.5104564Z with:
+2026-12-03T18:58:59.5104860Z   name: carr-legacy-queue-ubuntu-24.04-5434475d4551ee088620098a3069e4d697891d21-1
+2026-12-03T18:58:59.5105265Z   path: carr-library/legacy-queue-results/
+2026-12-03T18:58:59.5105525Z   if-no-files-found: error
+2026-12-03T18:58:59.5105732Z   retention-days: 7
+2026-12-03T18:58:59.5105926Z   compression-level: 6
+2026-12-03T18:58:59.5106119Z   overwrite: false
+2026-12-03T18:58:59.5106310Z   include-hidden-files: false
+2026-12-03T18:58:59.5106525Z   archive: true
+2026-12-03T18:58:59.5106842Z env:
+2026-12-03T18:58:59.5107008Z   PYTHONUTF8: 1
+2026-12-03T18:58:59.5107187Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:58:59.5107380Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:58:59.5107563Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T18:58:59.5107786Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T18:58:59.5108037Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:59.5108417Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T18:58:59.5108767Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:59.5109260Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:59.5109565Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T18:58:59.5109875Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T18:58:59.5110145Z ##[endgroup]
+2026-12-03T18:58:59.6368290Z With the provided path, there will be 5 files uploaded
+2026-12-03T18:58:59.6368754Z Artifact name is valid!
+2026-12-03T18:58:59.6368970Z Root directory input is valid!
+2026-12-03T18:58:59.8378229Z Uploading artifact: carr-legacy-queue-ubuntu-24.04-5434475d4551ee088620098a3069e4d697891d21-1.zip
+2026-12-03T18:58:59.8410064Z Beginning upload of artifact content to blob storage
+2026-12-03T18:58:59.9258022Z Uploaded bytes 5344
+2026-12-03T18:58:59.9412759Z Finished uploading artifact content to blob storage!
+2026-12-03T18:58:59.9413365Z SHA256 digest of uploaded artifact is 077a7e778ba142f220d8c635f2ea1953868007e820d08dbebe919a764d9564c8
+2026-12-03T18:58:59.9413835Z Finalizing artifact upload
+2026-12-03T18:59:00.3146862Z Artifact carr-legacy-queue-ubuntu-24.04-5434475d4551ee088620098a3069e4d697891d21-1 successfully finalized. Artifact ID 15762895863
+2026-12-03T18:59:00.3147830Z Artifact carr-legacy-queue-ubuntu-24.04-5434475d4551ee088620098a3069e4d697891d21-1 has been successfully uploaded! Final size is 5344 bytes. Artifact ID is 15762895863
+2026-12-03T18:59:00.3150603Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47179516139/artifacts/15762895863
+2026-12-03T18:59:00.3317530Z Post job cleanup.
+2026-12-03T18:59:00.4443843Z Post job cleanup.
+2026-12-03T18:59:00.5195010Z [command]/usr/bin/git version
+2026-12-03T18:59:00.5264349Z git version 2.56.1
+2026-12-03T18:59:00.5308439Z Temporarily overriding HOME='/home/runner/work/_temp/b0adf8ed-a3bf-4330-8136-203932e3b2e9' before making global git config changes
+2026-12-03T18:59:00.5309617Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:59:00.5314454Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T18:59:00.5359829Z Removing SSH command configuration
+2026-12-03T18:59:00.5367465Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:59:00.5422949Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T18:59:00.5779172Z Removing HTTP extra header
+2026-12-03T18:59:00.5785597Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:59:00.5849424Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T18:59:00.6164588Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:59:00.6172655Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:59:00.6255552Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T18:59:00.6614265Z Cleaning up orphan processes

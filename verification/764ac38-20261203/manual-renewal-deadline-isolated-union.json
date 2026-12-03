@@ -1,0 +1,42 @@
+{
+  "schema": "isolated-full-trust-gate-deadline-fixture/1",
+  "parent": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+  "base_tree": "23588b5dc40f56c55212aa80db1ff586567489ee",
+  "candidate_tree": "c00803bdad41c4884b1d625aeff56b6c93fc401a",
+  "branch": "resonance/manual-renewal-deadline-20261203-764ac38",
+  "source_packet": "3f7cb94bad9fd0c7122b55b0fcab68fa8fc5997e",
+  "peer": "c7d104906c89a67be6f4ed82cbe52f7878207850",
+  "original_failure_log": "ee38999fd154ac1c3b75126fc5178293c9412f96",
+  "changes": [
+    {
+      "path": "carr-library/tests/security/test_controller.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73fffe5cdb8cc4a0b7e5da4a5c9f4833143ac29c"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "220e2fb8ee254c2b16030435a2576638edebc7da"
+    }
+  ],
+  "workflow_transform": {
+    "before": "    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/ui-locale-candidate-20261203-764ac38]\n",
+    "after": "    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/ui-locale-candidate-20261203-764ac38, resonance/manual-renewal-deadline-20261203-764ac38]\n"
+  },
+  "full_tree": {
+    "base_leaves": 3254,
+    "candidate_leaves": 3254,
+    "changed": [
+      ".github/workflows/carr-trusted-client.yml",
+      "carr-library/tests/security/test_controller.py"
+    ],
+    "new_paths": 0,
+    "deletions": 0,
+    "application_or_packaging_changes": 0
+  },
+  "root_source_review": "Full17-case file exact3transform inversion; controller/refresh deadline and read-before-transport paths read. Module-local time views leave real thread/Event bounds and all production guards unchanged.",
+  "workflow": "One additive isolated push branch; all original full Windows/Linux source, native and signature/replay/recovery gates unchanged.",
+  "actual_corrected_execution": "NOT_RUN"
+}

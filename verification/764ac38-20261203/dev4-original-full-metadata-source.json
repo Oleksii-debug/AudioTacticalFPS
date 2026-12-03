@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "status": "SOURCE_CANDIDATE_EXECUTION_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent": "51433a2f7b681c0ef6d3f6b0a23b406ddae41678",
+  "base_tree": "d9c6af3982d30500e138ec6b5ab9aa0f629995c1",
+  "branch": "resonance/inspect-supplied-dev4-runtime-20261203-764ac38",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "input_application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "files": [
+    {
+      "path": "carr-library/scripts/inspect_dev4_owner_runtime.py",
+      "blob": "a0045da6f45ac9238d20220a2f42c4ca03e0d1ef",
+      "bytes": 25421,
+      "sha256": "f6e7051182cae08a004ac379500836c729ae6841a52507dae18705ebef8adca9"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_dev4_runtime_metadata.py",
+      "blob": "07e2ac03276ae3ab3b07cb7b8cd42a505aca6111",
+      "bytes": 10617,
+      "sha256": "c4ae7343f6953098e8d5c7c6b9470abe67aec8c09e4c339132e95061da7c2a32"
+    },
+    {
+      "path": ".github/workflows/resonance-dev4-runtime-metadata.yml",
+      "blob": "b5511d8c38780c3a4714e64053b0f69f83e5d1d9",
+      "bytes": 5093,
+      "sha256": "8d24603cad31f3c19284d43d0159350327abd54ec2fcc016220fdadf35da791f"
+    }
+  ],
+  "original_small_inspection": {
+    "receipt": "cb833157d0b0e43f8a4b51aafb5f22cf74e9f152",
+    "run_id": 47177854555,
+    "job_id": 144508567925,
+    "contracts": 29,
+    "metadata_members": 179,
+    "exact_python_patch_candidates": 0
+  },
+  "workflow_origin": {
+    "blob": "0d9115521d662e6634c5fd1b31a4a6d49ee8aa6e",
+    "transforms": [
+      {
+        "before": "name: Inspect the supplied dev4 owner metadata privately",
+        "after": "name: Inspect the exact original dev4 runtime metadata privately",
+        "count": 1
+      },
+      {
+        "before": "run-name: Exact dev4 metadata only /",
+        "after": "run-name: Exact original dev4 full metadata only /",
+        "count": 1
+      },
+      {
+        "before": "branches: [resonance/inspect-supplied-dev4-metadata-20261203-764ac38]",
+        "after": "branches: [resonance/inspect-supplied-dev4-runtime-20261203-764ac38]",
+        "count": 1
+      },
+      {
+        "before": "      - .github/workflows/resonance-dev4-metadata-inspection.yml",
+        "after": "      - .github/workflows/resonance-dev4-runtime-metadata.yml\n      - carr-library/scripts/inspect_dev4_owner_runtime.py\n      - carr-library/tests/packaging/test_dev4_runtime_metadata.py",
+        "count": 1
+      },
+      {
+        "before": "group: resonance-dev4-metadata-${{ github.ref }}",
+        "after": "group: resonance-dev4-runtime-metadata-${{ github.ref }}",
+        "count": 1
+      },
+      {
+        "before": "  inspect-private-metadata:",
+        "after": "  inspect-private-runtime-metadata:",
+        "count": 1
+      },
+      {
+        "before": "    timeout-minutes: 25",
+        "after": "    timeout-minutes: 50",
+        "count": 1
+      },
+      {
+        "before": "          names = ('scripts/inspect_dev4_owner_metadata.py',",
+        "after": "          names = ('scripts/inspect_dev4_owner_runtime.py',\n              'tests/packaging/test_dev4_runtime_metadata.py',\n              'scripts/inspect_dev4_owner_metadata.py',",
+        "count": 1
+      },
+      {
+        "before": "                  ('test_dev4_metadata_inspection.py', 8))):",
+        "after": "                  ('test_dev4_metadata_inspection.py', 8),\n                  ('test_dev4_runtime_metadata.py', 12))):",
+        "count": 1
+      },
+      {
+        "before": "          print('PASS: complete13+8+8 contracts and exact source; private inputs have not been read.')",
+        "after": "          print('PASS: complete13+8+8+12 contracts and exact source; private inputs have not been read.')",
+        "count": 1
+      },
+      {
+        "before": "      - name: Inspect only the two admitted small archives and retain the report privately\n        timeout-minutes: 15",
+        "after": "      - name: Reconstruct only the exact original parts and inspect data without payload execution\n        timeout-minutes: 40",
+        "count": 1
+      },
+      {
+        "before": "          & python -I -B -X utf8 carr-library/scripts/inspect_dev4_owner_metadata.py --qualification-root",
+        "after": "          & python -I -B -X utf8 carr-library/scripts/inspect_dev4_owner_runtime.py --qualification-root",
+        "count": 1
+      },
+      {
+        "before": "          if ($LASTEXITCODE -ne 0) { throw 'The protected metadata inspection did not complete.' }",
+        "after": "          if ($LASTEXITCODE -ne 0) { throw 'The protected original runtime metadata inspection did not complete.' }",
+        "count": 1
+      }
+    ],
+    "unique_forward_and_exact_inverse": true
+  },
+  "reused_sources": {
+    "metadata": "5bf7d1ba60e7fdbfc772112676713bceb186d7b6",
+    "reader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+  },
+  "bounds": {
+    "new_contracts": 12,
+    "complete_source_methods": 41,
+    "outer_job_minutes": 50,
+    "inspection_step_minutes": 40,
+    "acquisition_and_inspection_seconds": 1800,
+    "minimum_free_bytes": 3221225472,
+    "whole_addon_bytes": 1767223748,
+    "whole_addon_sha256": "b80f0f2a428ba097b37437ccfd028ce41630b73fd92c5cfa9539da1b08a1b90e",
+    "expected_addon_members": 10220,
+    "maximum_expanded_bytes": 3221225472,
+    "maximum_selected_metadata_bytes": 67108864,
+    "maximum_private_report_bytes": 16777216,
+    "maximum_private_body_bytes": 60000
+  },
+  "privacy_and_scope": [
+    "Only the four exact original dev4 parts and two already admitted small inputs are downloaded from the existing same-repository private draft; no new runtime/model source is selected.",
+    "One stored outer part is held at a time; its sole raw member is streamed in order and the outer part removed. Whole1767223748 bytes and b80f... identity are independently reread before and after inventory.",
+    "All10220 ordinary members are streamed through SHA256/CRC with no full extraction; every file in the protected sidecar's candidate manifest must be present and byte-identical. The enclosed release metadata must match its sidecar copy.",
+    "Only the three admitted Python PE files are copied into an owned metadata directory. Windows system Version APIs read their resources without loading or running those payloads; the immutable SHA is checked before and after.",
+    "The worker is parsed as AST only. A newer grammar is explicitly HOST_GRAMMAR_UNAVAILABLE, not a runtime failure or execution claim.",
+    "The complete report and bounded version/launcher projection go only to a newly verified private draft via unchanged publisher7abb; the original input draft stays read-only. No public payload artifact or raw private metadata is emitted.",
+    "The original full addon itself is not republished by this inspection. Runtime execution and usable-product qualification remain NOT_RUN."
+  ],
+  "primary_api_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winver/nf-winver-getfileversioninfow",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winver/nf-winver-verqueryvaluew",
+    "https://raw.githubusercontent.com/python/cpython/v3.14.0/PC/python_ver_rc.h",
+    "https://raw.githubusercontent.com/python/cpython/v3.14.0/PC/python_nt.rc"
+  ],
+  "validation": "Exact remote source readback and workflow inverse only; no local compilation or new tests executed."
+}

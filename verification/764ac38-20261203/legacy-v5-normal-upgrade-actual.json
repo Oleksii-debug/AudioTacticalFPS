@@ -1,0 +1,182 @@
+{
+  "schema": "resonance-legacy-513mib-v5-actual/1",
+  "status": "PASS",
+  "qualification_commit": "5434475d4551ee088620098a3069e4d697891d21",
+  "qualification_tree": "43a3f72e9aeba610470463e12706ad90123bb901",
+  "source_application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "run": 47179516139,
+  "correction_packet": "6cf1031bae89fbe9ad97251fca8c366c05e767e5",
+  "peer_review": "1eda2b7aafe3c2c8e63af31892aac28936b97930",
+  "source_blob": "86beb1d6477759aad991a7c09418e6b40ee0c5c1",
+  "tests_blob": "b4448113f51fd91d9cb5a8ea16a52a13c23fb10a",
+  "jobs": [
+    {
+      "job": 144514525271,
+      "platform": "windows-2022",
+      "conclusion": "success",
+      "raw_log_blob": "f01674492c665befdf659cb96cc2c9946fe9542c",
+      "source_modules": [
+        {
+          "module": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "actual_report": {
+        "status": "PASS",
+        "fixture": "physically_written_pcm16",
+        "bytes": 537919532,
+        "frames": 268959744,
+        "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+        "selected_mib": 513,
+        "required_free_bytes": 6450839904,
+        "observed_initial_free_bytes": 235994537984,
+        "phases_seconds": {
+          "create_empty_base": 0.156,
+          "write_physical_pcm": 2.078,
+          "hash_original": 0.578,
+          "verify_actual_historical_backup": 2.36,
+          "restore_inert_history": 10.25,
+          "upgrade_restored_catalog": 0.015,
+          "review_retained_history": 2.39,
+          "import_current_managed_queue": 9.672,
+          "verify_current_queue": 1.156,
+          "complete_backup": 20.672,
+          "verify_complete_backup": 5.906,
+          "restore_complete_under_new_root": 12.344,
+          "review_relocated_queue": 1.203,
+          "hash_final_retained_pcm": 0.594
+        },
+        "checks": [
+          "restore leaves historical queue inactive",
+          "restore preserves exact old queue bytes",
+          "actual retained historical input exceeds 512 MiB",
+          "saved order and historical coordinate survive explicit import",
+          "old controls and device do not become current settings",
+          "current project retains exact raw provenance",
+          "current PCM is a separate unaliased retained file",
+          "relocated managed queue preserves exact typed state",
+          "relocated project preserves original provenance bytes",
+          "relocated history preserves raw queue independently",
+          "relocated PCM matches every original byte"
+        ],
+        "historical_backup": "PASS",
+        "explicit_current_import": "PASS",
+        "complete_rebackup": "PASS",
+        "actual_audio_output": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "four_gib_capacity": "NOT_RUN"
+      }
+    },
+    {
+      "job": 144514525955,
+      "platform": "ubuntu-24.04",
+      "conclusion": "success",
+      "raw_log_blob": "5f13dbdc48951c7cf03e5923932a60da27394f8a",
+      "source_modules": [
+        {
+          "module": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "actual_report": {
+        "status": "PASS",
+        "fixture": "physically_written_pcm16",
+        "bytes": 537919532,
+        "frames": 268959744,
+        "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+        "selected_mib": 513,
+        "required_free_bytes": 6450839904,
+        "observed_initial_free_bytes": 90612928512,
+        "phases_seconds": {
+          "create_empty_base": 0.115,
+          "write_physical_pcm": 2.768,
+          "hash_original": 0.356,
+          "verify_actual_historical_backup": 1.416,
+          "restore_inert_history": 7.529,
+          "upgrade_restored_catalog": 0.009,
+          "review_retained_history": 1.378,
+          "import_current_managed_queue": 8.331,
+          "verify_current_queue": 0.674,
+          "complete_backup": 14.375,
+          "verify_complete_backup": 3.433,
+          "restore_complete_under_new_root": 10.108,
+          "review_relocated_queue": 0.666,
+          "hash_final_retained_pcm": 0.33
+        },
+        "checks": [
+          "restore leaves historical queue inactive",
+          "restore preserves exact old queue bytes",
+          "actual retained historical input exceeds 512 MiB",
+          "saved order and historical coordinate survive explicit import",
+          "old controls and device do not become current settings",
+          "current project retains exact raw provenance",
+          "current PCM is a separate unaliased retained file",
+          "relocated managed queue preserves exact typed state",
+          "relocated project preserves original provenance bytes",
+          "relocated history preserves raw queue independently",
+          "relocated PCM matches every original byte"
+        ],
+        "historical_backup": "PASS",
+        "explicit_current_import": "PASS",
+        "complete_rebackup": "PASS",
+        "actual_audio_output": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "four_gib_capacity": "NOT_RUN"
+      }
+    }
+  ],
+  "boundaries": [
+    "Real historical v5 fixture upgraded through normal LibraryApp after verified restore; read-only opening remains non-migrating.",
+    "Both physical 513 MiB PCM workloads ran on installed exact474 source modules; every original byte and historical provenance survived complete backup and new-root restore.",
+    "Production source, backup manifest admission, and original strict gates unchanged. Original failing harness attempts remain failures.",
+    "No actual audio output, NVDA or 4 GiB capacity claim from this workload."
+  ]
+}

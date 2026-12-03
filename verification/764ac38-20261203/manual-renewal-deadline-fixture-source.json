@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "scope": "Deterministic admission of the existing late signed-renewal transport fixture; production unchanged",
+  "application": {
+    "commit": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+    "tree": "23588b5dc40f56c55212aa80db1ff586567489ee"
+  },
+  "observed": {
+    "run": 47175602590,
+    "job": 144500462721,
+    "test": "test_manual_job_rejects_late_transport_reply_without_advancing_grant[deadline]",
+    "failure": "assert entered.wait(1)",
+    "reported_scope": "16 other cases passed; only deadline failed before Provider.renew entry",
+    "evidence_source": "Parent root actual job observation; raw artifact not independently reread in this preparation"
+  },
+  "file": {
+    "path": "carr-library/tests/security/test_controller.py",
+    "before": "ecce112a57d8ef651a9e0fa42a652c6ef7a04477",
+    "after": "73fffe5cdb8cc4a0b7e5da4a5c9f4833143ac29c",
+    "bytes": 17754,
+    "sha256": "0dcf5174477011e99422098591099bd695043231f2cf12ceeb573721a067e577"
+  },
+  "production_sources": {
+    "controller": "1c08c11ebbe8877897b0bb7422e3a05f9ded3185",
+    "refresh": "66b355d4a209032bceb4be0bded5abab78f6771f"
+  },
+  "causal_source_path": [
+    "TrustController.check_renewal begins its timeout before refresh.tick and all local vault/signature admission.",
+    "RefreshWorker.tick rechecks the controller cancellation/deadline predicate after schedule and current-grant reads, before transport start.",
+    "RefreshWorker._run begins its separate same-duration budget before the real durable pre-request schedule save and checks it again before transport. A 60ms wall-clock fixture can expire without entering Provider.renew.",
+    "The test intends transport-entry → caller deadline → late signed reply rejection; local-admission deadline refusal already has a separate unchanged regression."
+  ],
+  "fixture_change": [
+    "Only the deadline variant replaces the controller and refresh module bindings named time with one SimpleNamespace; Python's global time module and Event/join real-time bounds remain unchanged.",
+    "Fixture monotonic returns0 throughout genuine admission and becomes1 only after entered is observed. The original0.06 configured time budget and all production guards are unchanged.",
+    "The provider stays blocked until caller rejection and worker.running assertions finish; cleanup releases it and joins both original threads, then unchanged assertions verify exactly one transport and original grant sequence/bytes."
+  ],
+  "verification": {
+    "unique_forward_transforms": 3,
+    "exact_inverse": true,
+    "readback_exact": true,
+    "outside_single_parameterized_test_byte_identical": true,
+    "existing_test_functions": 14,
+    "expected_collected_cases": 17,
+    "compile": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "transforms": [
+    {
+      "before": "def test_manual_job_rejects_late_transport_reply_without_advancing_grant(\n        tmp_path, signer, policy, clock, integration_context, stop):",
+      "after": "def test_manual_job_rejects_late_transport_reply_without_advancing_grant(\n        tmp_path, signer, policy, clock, integration_context, stop, monkeypatch):"
+    },
+    {
+      "before": "    original = envelope(signer, grant(clock))\n    accept(store, original)\n\n    class Provider(RenewalProvider):",
+      "after": "    original = envelope(signer, grant(clock))\n    accept(store, original)\n    expired = threading.Event()\n    if stop == 'deadline':\n        from types import SimpleNamespace\n        from carr_library.security import controller as controller_module\n        from carr_library.security import refresh as refresh_module\n        # Admit the real request before expiring its unchanged 60 ms budget.\n        # Slow vault reads and durable schedule writes are not this case's subject.\n        timeline = SimpleNamespace(monotonic=lambda: 1.0 if expired.is_set() else 0.0,\n                                   sleep=time.sleep)\n        monkeypatch.setattr(controller_module, 'time', timeline)\n        monkeypatch.setattr(refresh_module, 'time', timeline)\n\n    class Provider(RenewalProvider):"
+    },
+    {
+      "before": "        if stop == 'cancel':\n            cancelled.set()\n        thread.join(.5)",
+      "after": "        if stop == 'cancel':\n            cancelled.set()\n        else:\n            expired.set()\n        thread.join(.5)"
+    }
+  ]
+}

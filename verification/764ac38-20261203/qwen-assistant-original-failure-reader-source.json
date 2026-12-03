@@ -1,0 +1,80 @@
+{
+  "schema": "qwen-assistant-original-failure-reader/1",
+  "base_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "base_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "baseline_blob": "445afd6eaa767570d01fbb96728383c981fa7af5",
+  "after_blob": "2954e2e18cbb2ce227a115a939ffd0b3ef0fd441",
+  "new_path": ".github/workflows/resonance-inspect-qwen-planner.yml",
+  "branch": "resonance/inspect-qwen-planner-20261203-764ac38",
+  "transforms": [
+    {
+      "before": "Inspect the original Qwen64 boundary failure",
+      "after": "Inspect the original Qwen assistant request failure",
+      "count": 1
+    },
+    {
+      "before": "resonance/inspect-qwen64-boundary-20261203-764ac38",
+      "after": "resonance/inspect-qwen-planner-20261203-764ac38",
+      "count": 1
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-qwen64-boundary.yml",
+      "after": ".github/workflows/resonance-inspect-qwen-planner.yml",
+      "count": 1
+    },
+    {
+      "before": "ARTIFACT_ID = 15757821904",
+      "after": "ARTIFACT_ID = 15761163358",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SIZE = 17005",
+      "after": "EXPECTED_SIZE = 37787",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SHA = \"493212abe3c20af5dd3a770a708a1497885ccb4443598e04b921b288efe9e428\"",
+      "after": "EXPECTED_SHA = \"c90fbde6c1e15e783ed8408479ce37205851ee682ae8d3d95c6ebdf65a5d0613\"",
+      "count": 1
+    },
+    {
+      "before": "SOURCE = \"94795158f0522646e0185c340932346c28fca1d5\"",
+      "after": "SOURCE = \"95f47404afce10578eadfd5f811b533af238bada\"",
+      "count": 1
+    },
+    {
+      "before": "The original artifact bytes differ from the failed Qwen boundary run.",
+      "after": "The original artifact bytes differ from the failed Qwen assistant run.",
+      "count": 1
+    },
+    {
+      "before": "required = (\"run/firewall-0-Apply-stderr.log\", \"run/qualification.json\")",
+      "after": "required = (\"run/owned-server.log\", \"run/qualification.json\", \"run/planning/planning-evidence.json\")",
+      "count": 1
+    },
+    {
+      "before": "\"original_run\": 47170032445",
+      "after": "\"original_run\": 47176439242",
+      "count": 1
+    },
+    {
+      "before": "QWEN64_BOUNDARY_EVIDENCE_JSON_BEGIN",
+      "after": "QWEN_ASSISTANT_EVIDENCE_JSON_BEGIN",
+      "count": 1
+    },
+    {
+      "before": "QWEN64_BOUNDARY_EVIDENCE_JSON_END",
+      "after": "QWEN_ASSISTANT_EVIDENCE_JSON_END",
+      "count": 1
+    }
+  ],
+  "all_forward_inverse": "PASS",
+  "original_run": 47176439242,
+  "original_job": 144503477179,
+  "original_qualification_commit": "95f47404afce10578eadfd5f811b533af238bada",
+  "artifact_id": 15761163358,
+  "artifact_bytes": 37787,
+  "artifact_sha256": "c90fbde6c1e15e783ed8408479ce37205851ee682ae8d3d95c6ebdf65a5d0613",
+  "scope": "Original public synthetic-planner evidence only. Full archive byte/CRC/hash inventory; bounded .json/.txt/.log. No extract/import/model download/native execution. Token not forwarded to artifact redirect. Original failure preserved.",
+  "execution": "NOT_RUN"
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "independent-qwen-planner-reader-review/1",
+  "reviewer": "product_failures",
+  "packet": "0bcf49a831aeeef05cefecc6a5443b081bea9c25",
+  "baseline": {
+    "blob": "445afd6eaa767570d01fbb96728383c981fa7af5",
+    "bytes": 6833,
+    "sha256": "4c1b581ceb40088ac4520321186aa16e415943bbf8768b0eaf378e4d11459bb9"
+  },
+  "candidate": {
+    "blob": "2954e2e18cbb2ce227a115a939ffd0b3ef0fd441",
+    "bytes": 6861,
+    "sha256": "43e67e33446b080f88f2b53b497eb312f387d63e9de31c5a538bdbb7744029c1"
+  },
+  "transforms": 12,
+  "forward_inverse": "PASS",
+  "source_review": "NO_CONCRETE_BLOCKER",
+  "findings": [
+    "All twelve literal transformations reconstruct the complete candidate and reverse byte-for-byte.",
+    "The fixed planner artifact ID, exact byte count, digest, original run/commit, and three required member suffixes match the parent-supplied actual failure metadata.",
+    "Token removal and credential-free single HTTPS redirect, bounded complete ZIP CRC/hash reading, and bounded selected JSON/text/log decoding remain byte-identical.",
+    "No checkout, import, extraction, native/model execution, source modification, or artifact payload publication is added.",
+    "Original overall FAIL is preserved; this reader produces evidence only."
+  ],
+  "execution": "NOT_RUN",
+  "limitation": "Selected member presence and actual receipt contents remain to be established by the reader execution."
+}

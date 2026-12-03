@@ -1,0 +1,219 @@
+﻿2026-12-03T18:50:33.6877467Z Current runner version: '2.338.2'
+2026-12-03T18:50:33.6905390Z ##[group]Runner Image Provisioner
+2026-12-03T18:50:33.6906247Z Hosted Compute Agent
+2026-12-03T18:50:33.6906795Z Version: 20261111.635
+2026-12-03T18:50:33.6907386Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T18:50:33.6908035Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T18:50:33.6908642Z Worker ID: {3aa508de-7217-4790-b0fd-5b8fa7924a5e}
+2026-12-03T18:50:33.6909274Z Region: westus
+2026-12-03T18:50:33.6909736Z Cloud: Azure
+2026-12-03T18:50:33.6910199Z ##[endgroup]
+2026-12-03T18:50:33.6911534Z ##[group]Operating System
+2026-12-03T18:50:33.6912127Z Microsoft Windows Server 2022
+2026-12-03T18:50:33.6912732Z 10.0.20348
+2026-12-03T18:50:33.6913188Z Datacenter
+2026-12-03T18:50:33.6913644Z ##[endgroup]
+2026-12-03T18:50:33.6914146Z ##[group]Runner Image
+2026-12-03T18:50:33.6914654Z Image: windows-2022
+2026-12-03T18:50:33.6915159Z Version: 20261129.381.1
+2026-12-03T18:50:33.6916531Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T18:50:33.6918020Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T18:50:33.6918875Z ##[endgroup]
+2026-12-03T18:50:33.6920013Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T18:50:33.6921932Z Actions: read
+2026-12-03T18:50:33.6922518Z Contents: write
+2026-12-03T18:50:33.6923008Z Metadata: read
+2026-12-03T18:50:33.6923522Z ##[endgroup]
+2026-12-03T18:50:33.6925722Z Secret source: Actions
+2026-12-03T18:50:33.6926700Z Cache mode: write
+2026-12-03T18:50:33.6927508Z Prepare workflow directory
+2026-12-03T18:50:33.7336649Z Prepare all required actions
+2026-12-03T18:50:33.7438450Z Getting action download info
+2026-12-03T18:50:34.2357539Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T18:50:34.3540239Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T18:50:34.6480925Z Complete job name: existing-private-delivery
+2026-12-03T18:50:34.8133252Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T18:50:34.8134151Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T18:50:34.8134826Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:50:34.8297238Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:50:34.8298577Z ##[endgroup]
+2026-12-03T18:50:35.7120236Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T18:50:35.7121190Z with:
+2026-12-03T18:50:35.7121655Z   ref: d5d7ad526942713cb4116c11e84e96b1d4f10ca4
+2026-12-03T18:50:35.7122269Z   persist-credentials: false
+2026-12-03T18:50:35.7122836Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:50:35.7126934Z   token: ***
+2026-12-03T18:50:35.7127355Z   ssh-strict: true
+2026-12-03T18:50:35.7127789Z   ssh-user: git
+2026-12-03T18:50:35.7128259Z   clean: true
+2026-12-03T18:50:35.7128719Z   sparse-checkout-cone-mode: true
+2026-12-03T18:50:35.7129250Z   fetch-depth: 1
+2026-12-03T18:50:35.7129675Z   fetch-tags: false
+2026-12-03T18:50:35.7130104Z   show-progress: true
+2026-12-03T18:50:35.7130547Z   lfs: false
+2026-12-03T18:50:35.7130962Z   submodules: false
+2026-12-03T18:50:35.7131432Z   set-safe-directory: true
+2026-12-03T18:50:35.7131940Z   allow-unsafe-pr-checkout: false
+2026-12-03T18:50:35.7132460Z ##[endgroup]
+2026-12-03T18:50:35.8998332Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:50:35.9001473Z ##[group]Getting Git version info
+2026-12-03T18:50:35.9002795Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T18:50:36.0210320Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T18:50:36.0604821Z git version 2.56.1.windows.1
+2026-12-03T18:50:36.0654043Z ##[endgroup]
+2026-12-03T18:50:36.0665580Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e31545f5-cc80-4537-b903-74e1d3d4df7a\.gitconfig'
+2026-12-03T18:50:36.0691203Z Temporarily overriding HOME='D:\a\_temp\e31545f5-cc80-4537-b903-74e1d3d4df7a' before making global git config changes
+2026-12-03T18:50:36.0693670Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:50:36.0702410Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T18:50:36.1066014Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T18:50:36.1070764Z ##[group]Determining repository object format
+2026-12-03T18:50:36.1072471Z ##[endgroup]
+2026-12-03T18:50:36.1073739Z ##[group]Initializing the repository
+2026-12-03T18:50:36.1083234Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T18:50:36.1893890Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T18:50:36.1942006Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:50:36.2750333Z ##[endgroup]
+2026-12-03T18:50:36.2752139Z ##[group]Disabling automatic garbage collection
+2026-12-03T18:50:36.2759160Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T18:50:36.3108960Z ##[endgroup]
+2026-12-03T18:50:36.3110699Z ##[group]Setting up auth
+2026-12-03T18:50:36.3111999Z Removing SSH command configuration
+2026-12-03T18:50:36.3120643Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:50:36.3565793Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:50:37.8668617Z Removing HTTP extra header
+2026-12-03T18:50:37.8679526Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:50:37.9039184Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:50:38.4629500Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:50:38.4646677Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:50:38.5014963Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:50:39.0871844Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T18:50:39.1225133Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:39.1547463Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:39.1959643Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:39.2315596Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:39.2637290Z ##[endgroup]
+2026-12-03T18:50:39.2649083Z ##[group]Fetching the repository
+2026-12-03T18:50:39.2650036Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin d5d7ad526942713cb4116c11e84e96b1d4f10ca4
+2026-12-03T18:50:44.1107631Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:50:44.1108919Z  * branch            d5d7ad526942713cb4116c11e84e96b1d4f10ca4 -> FETCH_HEAD
+2026-12-03T18:50:44.1162030Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet d5d7ad526942713cb4116c11e84e96b1d4f10ca4^{object}
+2026-12-03T18:50:44.1529185Z d5d7ad526942713cb4116c11e84e96b1d4f10ca4
+2026-12-03T18:50:44.1563421Z ##[endgroup]
+2026-12-03T18:50:44.1564145Z ##[group]Determining the checkout info
+2026-12-03T18:50:44.1565004Z ##[endgroup]
+2026-12-03T18:50:44.1575065Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T18:50:44.2045773Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T18:50:44.2368579Z ##[group]Checking out the ref
+2026-12-03T18:50:44.2378697Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force d5d7ad526942713cb4116c11e84e96b1d4f10ca4
+2026-12-03T18:50:45.0718672Z Note: switching to 'd5d7ad526942713cb4116c11e84e96b1d4f10ca4'.
+2026-12-03T18:50:45.0719236Z 
+2026-12-03T18:50:45.0719601Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T18:50:45.0720381Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T18:50:45.0721131Z state without impacting any branches by switching back to a branch.
+2026-12-03T18:50:45.0721586Z 
+2026-12-03T18:50:45.0721835Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T18:50:45.0722479Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T18:50:45.0722867Z 
+2026-12-03T18:50:45.0723087Z   git switch -c <new-branch-name>
+2026-12-03T18:50:45.0723321Z 
+2026-12-03T18:50:45.0723449Z Or undo this operation with:
+2026-12-03T18:50:45.0723656Z 
+2026-12-03T18:50:45.0723766Z   git switch -
+2026-12-03T18:50:45.0723935Z 
+2026-12-03T18:50:45.0724222Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T18:50:45.0724666Z 
+2026-12-03T18:50:45.0725002Z HEAD is now at d5d7ad5 Independently audit the existing completed private ASR handoff
+2026-12-03T18:50:45.0875340Z ##[endgroup]
+2026-12-03T18:50:45.1338282Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T18:50:45.1663597Z d5d7ad526942713cb4116c11e84e96b1d4f10ca4
+2026-12-03T18:50:45.1703285Z ##[group]Removing auth
+2026-12-03T18:50:45.1704744Z Removing SSH command configuration
+2026-12-03T18:50:45.1714333Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:50:45.2035433Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:50:45.7522803Z Removing HTTP extra header
+2026-12-03T18:50:45.7532989Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:50:45.7894983Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:50:46.3462187Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:50:46.3476170Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:50:46.3779146Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T18:50:46.3780032Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T18:50:46.3780735Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T18:50:46.3781223Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T18:50:46.3823435Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T18:50:46.4131812Z D:\a\_temp\git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:46.4174520Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-a579da75\-8228\-40de\-b1c4\-ce5c8a3c40e0\.config
+2026-12-03T18:50:46.4510642Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T18:50:46.4807986Z D:\a\_temp\git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:46.4848327Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-a579da75\-8228\-40de\-b1c4\-ce5c8a3c40e0\.config
+2026-12-03T18:50:46.5188862Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T18:50:46.5486317Z /github/runner_temp/git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:46.5529212Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a579da75\-8228\-40de\-b1c4\-ce5c8a3c40e0\.config
+2026-12-03T18:50:46.5874102Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T18:50:46.6170152Z /github/runner_temp/git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config
+2026-12-03T18:50:46.6206625Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a579da75\-8228\-40de\-b1c4\-ce5c8a3c40e0\.config
+2026-12-03T18:50:46.6524784Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:50:47.1759899Z Removing credentials config 'D:\a\_temp\git-credentials-a579da75-8228-40de-b1c4-ce5c8a3c40e0.config'
+2026-12-03T18:50:47.1772190Z ##[endgroup]
+2026-12-03T18:50:47.2196720Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T18:50:47.2197209Z with:
+2026-12-03T18:50:47.2197406Z   python-version: 3.11.9
+2026-12-03T18:50:47.2197628Z   architecture: x64
+2026-12-03T18:50:47.2197817Z   check-latest: false
+2026-12-03T18:50:47.2200270Z   token: ***
+2026-12-03T18:50:47.2200586Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T18:50:47.2200982Z   update-environment: true
+2026-12-03T18:50:47.2201224Z   allow-prereleases: false
+2026-12-03T18:50:47.2201439Z   freethreaded: false
+2026-12-03T18:50:47.2201641Z ##[endgroup]
+2026-12-03T18:50:47.3690084Z ##[group]Installed versions
+2026-12-03T18:50:47.3739983Z Successfully set up CPython (3.11.9)
+2026-12-03T18:50:47.3740561Z ##[endgroup]
+2026-12-03T18:50:47.4020232Z ##[group]Run $source = @'
+2026-12-03T18:50:47.4020580Z [36;1m$source = @'[0m
+2026-12-03T18:50:47.4020799Z [36;1mimport ast, pathlib[0m
+2026-12-03T18:50:47.4021348Z [36;1mfor name in ('audit_existing_asr_owner_delivery.py', 'materialize_supplied_asr_inputs.py', 'publish_owner_draft.py'):[0m
+2026-12-03T18:50:47.4022006Z [36;1m    raw = pathlib.Path('carr-library/scripts', name).read_bytes()[0m
+2026-12-03T18:50:47.4022450Z [36;1m    ast.parse(raw, filename=name, feature_version=(3, 11))[0m
+2026-12-03T18:50:47.4022836Z [36;1m    compile(raw, name, 'exec', dont_inherit=True)[0m
+2026-12-03T18:50:47.4023119Z [36;1m'@[0m
+2026-12-03T18:50:47.4023320Z [36;1m$source | & python -I -B -X utf8 -[0m
+2026-12-03T18:50:47.4023639Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:50:47.4121641Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:50:47.4122158Z env:
+2026-12-03T18:50:47.4122463Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:47.4122945Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:50:47.4123385Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:47.4123779Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:47.4124163Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:47.4124468Z ##[endgroup]
+2026-12-03T18:50:48.6819442Z ##[group]Run python -I -B -X utf8 carr-library/scripts/audit_existing_asr_owner_delivery.py --qualification-root $env:GITHUB_WORKSPACE --qualification-commit $env:GITHUB_SHA
+2026-12-03T18:50:48.6820781Z [36;1mpython -I -B -X utf8 carr-library/scripts/audit_existing_asr_owner_delivery.py --qualification-root $env:GITHUB_WORKSPACE --qualification-commit $env:GITHUB_SHA[0m
+2026-12-03T18:50:48.6821596Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:50:48.6862826Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:50:48.6863169Z env:
+2026-12-03T18:50:48.6863436Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:48.6863890Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:50:48.6864338Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:48.6864729Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:48.6865204Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:50:48.6867838Z   GH_TOKEN: ***
+2026-12-03T18:50:48.6868034Z ##[endgroup]
+2026-12-03T18:51:08.5468749Z ASR_EXISTING_DELIVERY_SAFE_JSON {"accepted_export_hashes": 24, "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492", "archive_member_bytes_recheck": "ACCEPTED_ORIGINAL_PREPARER_AND_CONSUMER", "archive_members": 5994, "archive_redownload": "NOT_RUN", "archive_replacement": false, "archive_sha256": "e6a6afb7fa3d1ce450260185e095248eac76cee33b694b57d919e720e493ff6c", "archive_upload_byte_integrity": "EXACT_GITHUB_SHA256_MATCHES_PASSED_ARCHIVE", "assets": {"archive": {"bytes": 560956804, "id": 828475379, "name": "Resonance-Whisper-Small-Windows.zip", "sha256": "e6a6afb7fa3d1ce450260185e095248eac76cee33b694b57d919e720e493ff6c"}, "en": {"bytes": 2612, "id": 828477082, "name": "START_ASR_EN.txt", "sha256": "74d40b5e80347007a37fb383c5bde2e2d37d78b5b600df4598641eeda72a3bb5"}, "qualification": {"bytes": 60106, "id": 828477292, "name": "Owner-ASR-Qualification.json", "sha256": "7f0b3d4465f60769d97a2c5ebb62a3c8307ecaaf0422650c6012d37998ba8a7e"}, "uk": {"bytes": 4750, "id": 828476882, "name": "START_ASR_UK.txt", "sha256": "1815adace19361a035ea87015b402dd13f4506d54fe2e428f5af02bd16388045"}}, "current_private_visibility": "PASS_ANONYMOUS_API_JSON_BINARY_AND_DIRECT_DOWNLOAD_404", "formats_per_mode": {"json": 3, "srt": 3, "txt": 3, "vtt": 3}, "full_corpus_quality": "NOT_CLAIMED", "human_listening": "NOT_RUN", "inferences": 6, "installed_non_record_members": 562, "installed_python_files": 474, "native_egress_rules": 24, "natural_inputs": 3, "new_model_inference": "NOT_RUN", "original_execution": {"accepted_native_and_binding_steps": ["Check exact tooling and complete private-input contracts before access", "Materialize only the two exact anonymously hidden owner inputs", "Acquire the exact previously inspected public natural fixture", "Build and install the exact sealed CORE18 through its ordinary offline route", "Prepare the original supplied companion and verify its complete moved ZIP copy", "Run manual Ukrainian and automatic recognition in the actual installed application", "Bind only the complete passed owner delivery"], "job_conclusion": "failure", "job_id": 144487796569, "original_failed_publisher_steps": ["Deliver the verified ready component only to a private owner draft", "Retain diagnostics only in a separately hidden owner draft"], "qualification_commit": "0f3afbbccf2b97c115768036026987031a3a24f8", "run_id": 47172062144}, "original_publication_failure_cause": "UNOBSERVED", "original_publication_step": "FAIL_PRESERVED", "original_qualification_bytes": 60106, "original_qualification_sha256": "7f0b3d4465f60769d97a2c5ebb62a3c8307ecaaf0422650c6012d37998ba8a7e", "raw_exports_redownload": "NOT_RUN", "release": {"asset_count": 4, "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8", "id": 468170343, "tag": "resonance-owner-47172062144-1-50fcb640"}, "remote_mutation": false, "report_and_guide_bytes_rechecked": true, "runtime_manifest_sha256": "ade1cd3883984bca36eb5630c34b32c9aa40d5ef4e8ef61832fc0bacf01687ee", "schema": 1, "status": "EXACT_EXISTING_PRIVATE_ASR_DELIVERY_VERIFIED", "wheel_archive_members": 563}
+2026-12-03T18:51:08.6740888Z Post job cleanup.
+2026-12-03T18:51:08.8451202Z Post job cleanup.
+2026-12-03T18:51:09.0636561Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T18:51:09.0926824Z git version 2.56.1.windows.1
+2026-12-03T18:51:09.0999537Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\0b345c4b-fe94-4181-af92-0829cda9cafe\.gitconfig'
+2026-12-03T18:51:09.1024455Z Temporarily overriding HOME='D:\a\_temp\0b345c4b-fe94-4181-af92-0829cda9cafe' before making global git config changes
+2026-12-03T18:51:09.1025662Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:51:09.1040485Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T18:51:09.1367446Z Removing SSH command configuration
+2026-12-03T18:51:09.1383323Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:51:09.1722679Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:51:09.6909975Z Removing HTTP extra header
+2026-12-03T18:51:09.6919847Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:51:09.7226150Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:51:10.2534887Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:51:10.2546093Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:51:10.2862820Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:51:10.8115033Z Cleaning up orphan processes

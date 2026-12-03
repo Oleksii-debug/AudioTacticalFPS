@@ -1,0 +1,160 @@
+{
+  "schema": "resonance-qwen-original-p01-timing-diagnostic-source/1",
+  "base_commit": "95f47404afce10578eadfd5f811b533af238bada",
+  "base_tree": "8c56c7f7ef22ed4772e0004df76cc9af4b66a013",
+  "branch": "resonance/qwen-assistant-timing-20261203-764ac38",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "original_failure": {
+    "run": 47176439242,
+    "job": 144503477179,
+    "raw_blob": "bfd8c9cbe4fe599cd101bd27aa5c1138df990aa7",
+    "original_evidence_blob": "6ba740bb78f74c9e0eff903268c7abb89e8e7a6e",
+    "first_request_seconds": 300.282,
+    "original_budget_seconds": 300,
+    "prompt_tokens": 1852,
+    "complete_response": false
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_assistant_timing_probe.py",
+      "blob": "ed666d18bd372acdde5f4ed6e6764e00a84a9ab7"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/diagnose_qwen_assistant.py",
+      "blob": "eee56f865aa5dc8cde980d2bc6beec99c1998f6c"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-assistant-timing.yml",
+      "blob": "f32e02b78ba29600bf4652cc6758866af9dd6fd9"
+    }
+  ],
+  "controller_baseline": "321e731491f255a2f896c231d9973aff95402384",
+  "controller_transforms": [
+    {
+      "before": "qualify_qwen_assistant.py",
+      "after": "diagnose_qwen_assistant.py",
+      "count": 1
+    },
+    {
+      "before": "qwen_assistant_probe.py",
+      "after": "qwen_assistant_timing_probe.py",
+      "count": 1
+    },
+    {
+      "before": "RUN_SECONDS = 3000",
+      "after": "RUN_SECONDS = 1200",
+      "count": 1
+    },
+    {
+      "before": "        require(result[\"status\"] == \"PASS\" and len(result[\"cases\"]) == 6\n                and result[\"model_requests\"] == 6\n                and all(row[\"status\"] == \"PASS\" for row in result[\"cases\"]),\n                \"The complete actual assistant model path did not pass.\")\n        report[\"application_probe\"] = result\n        report[\"planning_cases\"] = len(result[\"cases\"])\n        report[\"model_requests\"] = result[\"model_requests\"]",
+      "after": "        require(result[\"status\"] == \"DIAGNOSTIC_COMPLETE\" and result[\"requests_sent\"] == 1\n                and result[\"product_qualification\"] == \"NOT_RUN\"\n                and result[\"request_body_changes\"] == [],\n                \"The one unchanged diagnostic request was not observed.\")\n        report[\"timing_diagnostic\"] = result\n        report[\"model_requests\"] = result[\"requests_sent\"]\n        report[\"product_qualification\"] = \"NOT_RUN\"",
+      "count": 1
+    },
+    {
+      "before": "\"execution\": \"SOURCE_APPLICATION\", \"installed_desktop\": \"NOT_RUN_BY_THIS_ROUTE\",",
+      "after": "\"execution\": \"ONE_REQUEST_TIMING_DIAGNOSTIC\", \"installed_desktop\": \"NOT_RUN_BY_THIS_ROUTE\",",
+      "count": 1
+    },
+    {
+      "before": "\"planning_semantics\": \"EXACT_AUTHORED_FIXTURES\", \"nvda\": \"NOT_RUN\",",
+      "after": "\"planning_semantics\": \"ORIGINAL_P01_NO_PLAN_EXECUTION\", \"nvda\": \"NOT_RUN\",",
+      "count": 1
+    },
+    {
+      "before": "            report[\"status\"] = \"PASS\"",
+      "after": "            report[\"status\"] = \"PASS\" if args.stage == \"prepare\" else \"DIAGNOSTIC_COMPLETE\"",
+      "count": 1
+    },
+    {
+      "before": "\"\"\"Qualify actual local assistant proposals through the stock owned Windows Qwen runtime.",
+      "after": "\"\"\"Diagnose one unchanged P01 request with the stock owned Windows Qwen runtime.",
+      "count": 1
+    },
+    {
+      "before": "This route qualifies SOURCE_APPLICATION and does not claim installed desktop use.",
+      "after": "This route is a timing diagnostic only and grants no product or installed-desktop qualification.",
+      "count": 1
+    }
+  ],
+  "workflow_baseline": "bfa1257e3d1c19a24e9ad8264192b5cf0eaf5046",
+  "workflow_transforms": [
+    {
+      "before": "name: Actual local Qwen assistant planning",
+      "after": "name: Diagnose original Qwen assistant timing",
+      "count": 1
+    },
+    {
+      "before": "run-name: Actual assistant stock Qwen / APP52d8 /",
+      "after": "run-name: Diagnostic original P01 stock Qwen / APP52d8 /",
+      "count": 1
+    },
+    {
+      "before": "resonance/qwen-assistant-20261203-764ac38",
+      "after": "resonance/qwen-assistant-timing-20261203-764ac38",
+      "count": 1
+    },
+    {
+      "before": "resonance-qwen-assistant.yml",
+      "after": "resonance-qwen-assistant-timing.yml",
+      "count": 1
+    },
+    {
+      "before": "qualify_qwen_assistant.py",
+      "after": "diagnose_qwen_assistant.py",
+      "count": 4
+    },
+    {
+      "before": "qwen_assistant_probe.py",
+      "after": "qwen_assistant_timing_probe.py",
+      "count": 2
+    },
+    {
+      "before": "resonance-qwen-assistant-${{ github.sha }}",
+      "after": "resonance-qwen-assistant-timing-${{ github.sha }}",
+      "count": 1
+    },
+    {
+      "before": "resonance-actual-qwen-planner",
+      "after": "resonance-qwen-p01-timing",
+      "count": 7
+    },
+    {
+      "before": "Run six actual model planning cases with native loopback-only boundary",
+      "after": "Observe one original P01 request beyond its known product timeout",
+      "count": 1
+    },
+    {
+      "before": "timeout-minutes: 60",
+      "after": "timeout-minutes: 25",
+      "count": 1
+    },
+    {
+      "before": "The actual assistant planning path or owned cleanup failed; retain original output.",
+      "after": "The timing diagnostic or owned cleanup failed; retain the original observation.",
+      "count": 1
+    },
+    {
+      "before": "planning_semantics='EXACT_AUTHORED_FIXTURES'",
+      "after": "planning_semantics=value.get('planning_semantics'),product_qualification='NOT_RUN'",
+      "count": 1
+    },
+    {
+      "before": "resonance-qwen-assistant-52d8-",
+      "after": "resonance-qwen-p01-timing-52d8-",
+      "count": 1
+    }
+  ],
+  "request_sha256": "2bb1c3805a1223d916181ea64ba4b3607e0d122ae3392e5838f8843159d1dec3",
+  "request_bytes": 8867,
+  "observation_seconds": 900,
+  "controller_seconds": 1200,
+  "step_minutes": 25,
+  "scope": [
+    "One exact original P01 request, complete original system/instruction/model/json_object/stream=false body; no prompt, decoding, token limit or weight substitutions.",
+    "Only diagnostic stdlib HTTP uses900-second first-header observation, fixed numeric127.0.0.1:18089 route; production300-second constant is asserted and never patched.",
+    "No profile/job/action plan is created or executed; raw response stays evidence. Actual source assistant/current acceptance remains failed until separately fixed and rerun.",
+    "Existing exact asset prep, native owner callback, full original source modules, WFP native/controller block, second-start negative control, cleanup and complete source-before/after verification are retained.",
+    "Run status is DIAGNOSTIC_COMPLETE, never productPASS. Prepare remains exact stock preparationPASS.",
+    "Only public authored synthetic request/response evidence; no private file or credential input."
+  ]
+}

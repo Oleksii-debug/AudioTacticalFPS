@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-original-dev4-full-metadata-peer/1",
+  "source_packet": "32d5f4f9302f020263eea9abb4b71a7e31ac2f9e",
+  "reviewer": "root",
+  "status": "NO_SOURCE_BLOCKER_TO_ISOLATED_EXECUTION",
+  "reviewed_blobs": [
+    {
+      "path": "carr-library/scripts/inspect_dev4_owner_runtime.py",
+      "blob": "a0045da6f45ac9238d20220a2f42c4ca03e0d1ef",
+      "bytes": 25421,
+      "sha256": "f6e7051182cae08a004ac379500836c729ae6841a52507dae18705ebef8adca9"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_dev4_runtime_metadata.py",
+      "blob": "07e2ac03276ae3ab3b07cb7b8cd42a505aca6111",
+      "bytes": 10617,
+      "sha256": "c4ae7343f6953098e8d5c7c6b9470abe67aec8c09e4c339132e95061da7c2a32"
+    },
+    {
+      "path": ".github/workflows/resonance-dev4-runtime-metadata.yml",
+      "blob": "b5511d8c38780c3a4714e64053b0f69f83e5d1d9",
+      "bytes": 5093,
+      "sha256": "8d24603cad31f3c19284d43d0159350327abd54ec2fcc016220fdadf35da791f"
+    }
+  ],
+  "reused_admission": {
+    "metadata": "5bf7d1ba60e7fdbfc772112676713bceb186d7b6",
+    "reader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+  },
+  "workflow_exact_forward_inverse": "PASS",
+  "new_test_methods": 12,
+  "full_required_source_methods": 41,
+  "findings": [
+    "Each original outer part is authenticated, completely CRC/hash streamed, removed after ordered append; the exact whole archive hash and size are checked in the original file and independently reread before and after inventory.",
+    "All10220 names pass the corrected Windows original-name check, case alias/inventory/expanded/member bounds, and full CRC/SHA streams. Every protected required-file pin and the unique enclosed release copy must match.",
+    "Only three pinned AMD64 Python PE files are copied to an owned metadata directory. Only the Windows system version.dll is loaded; supplied PE files are read as data with bounded resource pointer/string checks and before/after hashes.",
+    "Source worker inspection is AST-only; unavailable newer grammar remains unknown. No supplied runtime/worker is imported or executed.",
+    "The original private draft is read-only. Full metadata is retained in one newly verified private draft; public output contains only bounded counts, hashes, status and release ID.",
+    "Private access follows all41 original+new source methods; original reader/publisher protections and workflow semantics are unchanged except documented isolated additions."
+  ],
+  "boundaries": [
+    "This is source review only; no local compilation, new contracts, full private acquisition, native runtime execution or usable voice engine is claimed.",
+    "Exact Python patch remains unresolved until the actual resource reader completes. A wrong geometry or incomplete metadata remains a failure rather than guessed compatibility."
+  ]
+}

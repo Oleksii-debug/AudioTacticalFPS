@@ -1,0 +1,197 @@
+{
+  "schema": "resonance-owner-component-flow-review/1",
+  "status": "SOURCE_REVIEW_COMPLETE_DELIVERY_GUIDE_DRAFT",
+  "application": {
+    "current_commit": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+    "current_tree": "23588b5dc40f56c55212aa80db1ff586567489ee",
+    "runtime_execution_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "runtime_execution_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+    "carry": {
+      "base": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+      "current": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+      "leaves": 3254,
+      "source_leaves": 529,
+      "packaging_leaves": 121,
+      "source_packaging_exact": true,
+      "diffs": [
+        {
+          "path": ".github/workflows/carr-windows.yml",
+          "before": "41c3e46308270dccae461de8b8aba1cee964b69e",
+          "after": "8a7cb42af5c88969b50ccf927953dbf4966e5e45"
+        },
+        {
+          "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+          "before": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+          "after": "5ef99fd88bc78a3950e555e4e099117cfc74ee8e"
+        },
+        {
+          "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+          "before": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+          "after": "bc0ac9b544511964410d851be11b81315a50100c"
+        },
+        {
+          "path": "carr-library/tests/ui/native_source_review_smoke.py",
+          "before": "981af2a2dd1d951fde59954b1e1930fadbcf8b51",
+          "after": "3652ff0dd5c3eb33957ee16d5084226636be70d8"
+        },
+        {
+          "path": "carr-library/tests/ui/test_local_component_setup.py",
+          "before": "608664ac292c5cfddaab755af774df560954c558",
+          "after": "80caf317587558525bda49db6f9005c7df8668bc"
+        },
+        {
+          "path": "carr-library/tests/ui/test_res13_engine_locale.py",
+          "before": "0aae9c619f6480392db3c9acd40ab5b695fe4a66",
+          "after": "cb1d230591e7071e04a462b0a2352a1343a33af1"
+        },
+        {
+          "path": "carr-library/tests/ui/test_res13_engine_projection.py",
+          "before": "198ace23e7f0578926ba4491a28d0fa524af5f02",
+          "after": "24058025f19a981d3c1237d0019cfd17d19db978"
+        }
+      ]
+    }
+  },
+  "conclusion": "No missing production registration/selection bridge was found for the delivered Piper, AudioCraft MusicGen or supplied Whisper packs. A consolidated owner route is needed to distinguish these packs from separate shipped acquisition recipes. Qwen documentation omits the mandatory Preview plan action between proposal and Run; two narrow prose corrections are prepared.",
+  "guide": {
+    "proposed_path": "carr-library/docs/OWNER_COMPONENTS_START_UK.md",
+    "blob": "189723b342815471d4bf53caafbe5c318d90790c",
+    "utf8_bytes": 20177,
+    "sha256": "8d2706e1855ff89ef5a8b80d164efd68eafaf54ef4bed186d6702c9f5b8a307c",
+    "scope": "Standard installer, bundled MiniLM/OCR/FFmpeg, ready Piper/MusicGen/ASR, shipped Qwen setup/start plus translation/assistant UI, conditional separate NeMo timed-editor companion. No developer shell or JSON editing is required."
+  },
+  "documentation_corrections": [
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_UK.txt",
+      "baseline": "0ecc382f33aa77b496efdbfed7631b573db5d5cd",
+      "candidate": "72050af23c74c54be0d8b3732a5d8b51611376c3",
+      "sha256": "2cd72b3894bf52105d36e432a2e50d70e06d5a18b785b7673cc4c54627bfb63f",
+      "utf8_bytes": 8608,
+      "transforms": [
+        {
+          "before": "Кнопка «Propose with local model» запитує пропозицію у вибраної моделі.\nПерегляньте запропоновані дії, обрані голоси та файли, а потім натисніть\n«Run / resume». Для синтезу й обробки аудіо спочатку налаштуйте потрібні\nлокальні голоси та аудіокомпоненти. Пропозицію можна змінити до запуску.",
+          "after": "Кнопка «Propose with local model» запитує пропозицію у вибраної моделі.\nПерегляньте запропонований текст і за потреби змініть його. Натисніть\n«Preview plan», щоб перевірити поточні дії, дозволені папки та файли;\nякщо програма запропонує голос, виберіть його. Прочитайте остаточний\nперегляд плану. Лише після успішного перегляду стане доступною кнопка\n«Run / resume», яка окремо дозволяє виконання. Після зміни завдання або\nпапок повторіть «Preview plan». Для синтезу й обробки аудіо спочатку\nналаштуйте потрібні локальні голоси та аудіокомпоненти."
+        }
+      ],
+      "unique_forward_and_inverse": true
+    },
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_EN.txt",
+      "baseline": "030cd74280b45273d893fa9fa62aabc70bb97e3b",
+      "candidate": "a9bd2db3e2f4b609da913a2ef9adedd290006d33",
+      "sha256": "5b594ee27ad77f5a35390959893eebad4b1083e2f4dc81ea8b53e17e4a5e75b9",
+      "utf8_bytes": 4524,
+      "transforms": [
+        {
+          "before": "a proposal from the selected server. Review the actions, voices and files,\nthen choose Run / resume. Speech and audio tasks need their local voices and\naudio components prepared first. The proposal can be edited before execution.",
+          "after": "a proposal from the selected server. Review and, if needed, edit the returned\ndraft. Choose Preview plan to validate the current actions, permitted folders\nand files; choose a voice if prompted. Read the final plan preview. Only a\nsuccessful preview enables Run / resume, which separately authorizes execution.\nPreview again after changing the task or folders. Speech and audio tasks need\ntheir local voices and audio components prepared first."
+        }
+      ],
+      "unique_forward_and_inverse": true
+    }
+  ],
+  "source_map": [
+    {
+      "purpose": "Standard Setup retention guide and lifecycle handoff",
+      "path": "carr-library/scripts/retain_standard_setup.py",
+      "blob": "6b47aa300106252ddb693b04cd9560151d440c9e"
+    },
+    {
+      "purpose": "Full bundled components; FFmpeg/MiniLM/OCR already included",
+      "path": "carr-library/scripts/ci_windows_full_bundle.ps1",
+      "blob": "68ae18b2ff505958d5350e158ee9d11b8aac6f30"
+    },
+    {
+      "purpose": "Native launch automatically supplies bundled MiniLM paths",
+      "path": "carr-library/packaging/native-launcher/launcher.c",
+      "blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17"
+    },
+    {
+      "purpose": "Installed FFmpeg resolution",
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "blob": "31d49f2133ac8fa66d96ec7f0e56896c6595d491"
+    },
+    {
+      "purpose": "Common ready-engine profile registration and MusicGen relocation",
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "blob": "6e5632bd3a7e860203748ebfc43f84934f5b4e8d"
+    },
+    {
+      "purpose": "Separate installed component acquisition recipes",
+      "path": "carr-library/src/carr_library/ui/local_component_setup.py",
+      "blob": "5806eecc358a080e353f1d449d01c95fa175d209"
+    },
+    {
+      "purpose": "Studio voice and production actions",
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob": "825923c374903b0427a984c521653e57c975fc0b"
+    },
+    {
+      "purpose": "Actual generation picker uses saved or directly selected MusicGen manifest",
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "blob": "039e26e718e5abd3b539e3c1014e48413968e27a"
+    },
+    {
+      "purpose": "Supplied Whisper manifest/profile preparation/run/export UI",
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "blob": "36be94a47a7c3922ebce04935017f42c491ecde1"
+    },
+    {
+      "purpose": "Qwen setup/start explicit consent and owned server console",
+      "path": "carr-library/packaging/setup_local_model.py",
+      "blob": "056417b51a8a61ae2d2783a532ae5830fc8d376f"
+    },
+    {
+      "purpose": "Distinct translation and local OpenAI-compatible profiles",
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "blob": "c153aecc8747341a5c927ea906e6db0f2a2bc06b"
+    },
+    {
+      "purpose": "Qwen cached-language discovery, exact preview, explicit transfer, exports",
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "blob": "026565c0524a3f5c0928d287e225ff92a7f867ee"
+    },
+    {
+      "purpose": "Propose leaves plan unset; Preview validates/binds and enables Run",
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "blob": "a826458639c4832281c8859f906224c4e1c3cf50"
+    },
+    {
+      "purpose": "Ukrainian menus and independent language setting",
+      "path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "blob": "81c8e95458dd39f3393f0e4626714f0eab21fea6"
+    },
+    {
+      "purpose": "Options Interface language native action",
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "blob": "bbeb6ae651ed2c23c21b8121b5974e148951f57c"
+    },
+    {
+      "purpose": "Separate NeMo timed-editor manifest path",
+      "path": "carr-library/packaging/NEMO_DIARIZATION.md",
+      "blob": "bdcef0b4358da6220c636614e07f304832c903d1"
+    }
+  ],
+  "ready_evidence": {
+    "aggregate_index": "493a337bd5763936cda1b18006768abbc0321903",
+    "piper_actual": "94140d5ffeba7919ad6ef521734b7a71993f27d6",
+    "piper_full_member_audit": "97086c7adeefc90755f3b15cada60f08369a0a3c",
+    "musicgen_actual": "0e2c42b4a1ae95e4d5654d9fef9bb49b3f102589",
+    "musicgen_full_member_audit": "5dd451e1957e19d3910f3410b311194fcf041638",
+    "asr_actual": "bab4d3ee38b7f6eb11d05cd06525957b37d944be",
+    "asr_existing_delivery_verified": "102229c4eab35dd3c7294f378499331ddf45c671",
+    "nemo_historical_actual": "e9d0228bc5fcacd3aa184fcce33e386fa15f1739",
+    "nemo_boundary_review": "74c68c322b6a3b5b53597f7f669fc26651037fbb"
+  },
+  "boundaries": [
+    "The main 40a standard installer is still being qualified by root; this draft guide does not claim that the final Setup.exe has already been delivered.",
+    "Existing actual component execution receipts remain bound to application52; exact complete source/packaging carry to40 is recorded separately.",
+    "The existing ASR late publication failure remains preserved; the later read-only audit verifies its unchanged four complete private assets.",
+    "No native GUI picker or physical listening claim is added by this source/guide review.",
+    "The ready MusicGen kit requires explicit acquisition of its six pinned model files; its existing code/runtime ZIP is complete and compiler-free.",
+    "Qwen linguistic quality remains a separate in-progress evaluation; the guide explains actual source-supported use without granting a quality verdict.",
+    "Nemotron current installed requalification/private companion is in preparation. Its guide section is explicitly conditional on that separate pack being supplied.",
+    "The assistant retains existing English control labels; the guide uses their exact names rather than claiming translated labels.",
+    "No source/qualifier pin, engine backend, runtime dependency, public payload or repository ref was changed."
+  ]
+}

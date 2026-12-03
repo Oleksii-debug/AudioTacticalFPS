@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "status": "NO_CONCRETE_TEMPLATE_OR_NATIVE_ENDPOINT_MISMATCH_FOUND",
+  "scope": "Read-only source and retained72-response review; no new inference or model acquisition",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "adapter_blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+  "lock_blob": "fe41486242086f745062a45c06d460fbad36c749",
+  "runtime_sources": [
+    {
+      "name": "server",
+      "repository": "ggml-org/llama.cpp",
+      "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "path": "tools/server/server.cpp",
+      "git_blob": "022b5d0b310340044bfa3e3233d7700cfa83246f",
+      "sha256": "eb2aa4d97ce0986f5edb2295c6066f180870a5e8043760b5ae99cfdc2a9b3fe7"
+    },
+    {
+      "name": "utils",
+      "repository": "ggml-org/llama.cpp",
+      "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "path": "tools/server/utils.hpp",
+      "git_blob": "f3dfc8225da4dfb8651121b6d813c735c84e7dcf",
+      "sha256": "e809e3531807f8b1118ae96be395b5d92b0f38bf2b722225170fb8a6f5ad40b7"
+    },
+    {
+      "name": "common",
+      "repository": "ggml-org/llama.cpp",
+      "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "path": "common/common.cpp",
+      "git_blob": "d8c4d988b6f8b6d2d7edf2a6704ddcedacb66e63",
+      "sha256": "17cbfee077a0257154657ef8193fc14837de71b6c3a5460de0e1e80b07b30a46"
+    },
+    {
+      "name": "chat",
+      "repository": "ggml-org/llama.cpp",
+      "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "path": "src/llama-chat.cpp",
+      "git_blob": "d34bb26878c2a971cc978cc08592974ad14b4586",
+      "sha256": "a3a1f7367c42b58b533935a6264283e557dc4a7a9259e19255f200203a40ef88"
+    },
+    {
+      "name": "vocab",
+      "repository": "ggml-org/llama.cpp",
+      "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "path": "src/llama-vocab.cpp",
+      "git_blob": "e8bae645088dded8d15be3b0b58ecafec53c8c19",
+      "sha256": "ddf05e50eff12f9bae4ff6690913a00d9d8ea09160263db721e7820399e63633"
+    }
+  ],
+  "original_evidence": {
+    "reports_blob": "7985b8920bf67a3fcbe79e75edb5b23034362c87",
+    "compact64_blob": "ae09ba6ebec82baf8b5f4b5e0e741bd626806ab1",
+    "run": 47172899356,
+    "attempt": 2,
+    "qualification_commit": "3637823fff28973c643564ad47674e5eb7ef766a",
+    "artifact_id": 15762078118,
+    "artifact_bytes": 226499,
+    "artifact_sha256": "253226b4d4c420223e75411091483ee891c876de070addfeafe37e9717de3c97",
+    "server_log": {
+      "path": "_temp/resonance-qwen64-evidence/run/owned-server.log",
+      "bytes": 74375,
+      "sha256": "c81382a8b8a2b4bdaef8ff02d3359b9b67d3b33fb80d894f3f2264d0474b5f24"
+    }
+  },
+  "actual_prompt_check": {
+    "counts": {
+      "en_uk": 36,
+      "uk_en": 36
+    },
+    "mismatches": []
+  },
+  "all72_eos_untruncated_expected_json_grammar": true,
+  "findings": [
+    "The pinned /completion route directly parses request JSON and calls handle_completions_impl with OAICOMPAT_TYPE_NONE. The chat-template parser is called by the separate chat endpoint, not this native route.",
+    "The native prompt is passed through tokenize_input_prompts(vocab,prompt,true,true) to common_tokenize and llama_tokenize. parse_special=true admits the declared ChatML control tokens; they are not treated as ordinary BPE prose.",
+    "The application's rendered_prompt format exactly matches b6000's built-in ChatML branch for its explicit system+user messages and assistant generation prefix.",
+    "The actual retained server log identifies qwen2 BPE,152064 tokens, add_bos_token=false, EOS/EOT151645 and the matching embedded ChatML template.",
+    "All72 retained completion prompts independently match the application's literal system template and exactly one JSON source_text user block plus assistant prefix. All72 receipts are untruncated, terminate at EOS, and retain the expected translation-only JSON grammar.",
+    "The official Qwen tokenizer reference likewise treats im_start/im_end as special, disables BOS addition and uses this no-tool message layout when an explicit system message is supplied."
+  ],
+  "official_model_references": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/config.json",
+      "scope": "Exact existing license/model-card source revision config: architecture and BOS/EOS IDs."
+    },
+    {
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/929d90a7473be218ae132181708d94dbf08a0420/tokenizer_config.json",
+      "scope": "Independently readable immutable official tokenizer/template reference, not relabeled as the selected GGUF conversion source."
+    }
+  ],
+  "limitations": [
+    "The exact a09 tokenizer_config URL was unavailable through the browsing reader; the comparison explicitly uses a different immutable official tokenizer reference plus the actual selected GGUF's retained metadata/template.",
+    "This rules out the concrete inspected endpoint/template mismatch; it does not establish the sole cause of translation errors or certify linguistic quality.",
+    "No alternative decoding settings, models, prompt edits or runtime executions were introduced."
+  ]
+}

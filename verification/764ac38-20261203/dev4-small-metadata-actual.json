@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "status": "ACTUAL_PRIVATE_METADATA_INSPECTION_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "qualification": {
+    "commit": "51433a2f7b681c0ef6d3f6b0a23b406ddae41678",
+    "tree": "d9c6af3982d30500e138ec6b5ab9aa0f629995c1",
+    "run_id": 47177854555,
+    "job_id": 144508567925,
+    "job_name": "inspect-private-metadata",
+    "conclusion": "success"
+  },
+  "contracts": {
+    "publisher": 13,
+    "reader": 8,
+    "metadata": 8,
+    "total": 29,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source": {
+    "helper": "5bf7d1ba60e7fdbfc772112676713bceb186d7b6",
+    "tests": "4d8112adc6b8bc9f7c6e7d3b1c526c91132f0bcc",
+    "workflow": "0d9115521d662e6634c5fd1b31a4a6d49ee8aa6e",
+    "fix_peer": "90e91fb68dd23d0bd08fa0101a7ac2ab85531c04"
+  },
+  "safe_result": {
+    "status": "PRIVATE_DEV4_METADATA_INSPECTED",
+    "input_archives": 2,
+    "input_bytes": 2102869,
+    "archive_members": 179,
+    "metadata_report_sha256": "56739abb982a5f265b65356e139fcf50b6ba58355f5c69a2d5cb05fd5a9b6901",
+    "private_body_sha256": "503483799ba1c0fb7996d96c8e4b18ad17bcdf95cfb33d9c8ee0cad0072becab",
+    "private_release_id": 468207456,
+    "private_assets": 1,
+    "payload_execution": "NOT_RUN",
+    "full_addon_acquisition": "NOT_RUN"
+  },
+  "raw_log_blob": "cb124a02cea7444bfdbfba394cacf0db0c465737",
+  "independent_private_read": {
+    "body_sha256_verified": true,
+    "report_sha256_verified": true,
+    "draft": true,
+    "published_at": null,
+    "assets": 1,
+    "projected_facts": 255,
+    "available_facts": 255,
+    "exact_python_patch_candidates": 0
+  },
+  "original_failure": {
+    "run_id": 47175316299,
+    "job_id": 144499446830,
+    "raw_blob": "d9ae3fe6edfbe670f894c6d91105b5aacf344838",
+    "cause": "Windows ZipInfo normalizes os.sep before filename inspection; orig_filename equality is now required.",
+    "production_or_payload_execution": "NOT_RUN"
+  },
+  "limits": [
+    "Private member paths and metadata facts are retained only in the authenticated owner report.",
+    "Metadata inspection does not qualify the supplied runtime or establish an exact CPython patch version.",
+    "No original dev4 part was replaced with a newer owner backup."
+  ]
+}

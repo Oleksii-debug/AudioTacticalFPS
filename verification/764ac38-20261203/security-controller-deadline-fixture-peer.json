@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "status": "SOURCE_PEER_CLEAR_EXECUTION_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": "carr-library/tests/security/test_controller.py",
+  "baseline_blob": "ecce112a57d8ef651a9e0fa42a652c6ef7a04477",
+  "candidate_blob": "73fffe5cdb8cc4a0b7e5da4a5c9f4833143ac29c",
+  "baseline_bytes": 17030,
+  "candidate_bytes": 17754,
+  "production_sources": {
+    "controller": "1c08c11ebbe8877897b0bb7422e3a05f9ded3185",
+    "refresh": "66b355d4a209032bceb4be0bded5abab78f6771f"
+  },
+  "verified": {
+    "three_unique_transforms_and_exact_inverse": true,
+    "only_target_test_function_changed": true,
+    "test_functions": 14,
+    "parametrized_cases": 17,
+    "production_source_changed": false
+  },
+  "findings": [
+    "The deadline parameter alone replaces the controller and refresh modules' time references with a local proxy; the global time module and threading's real Event/wait/join clocks remain unchanged.",
+    "The proxy is 0 until the real provider has set entered; expiring it to 1 crosses both unchanged 0.06-second deadlines after actual provider admission and durable pending-state save.",
+    "The real controller still calls cancel_current on expiry, and the real worker still applies its original cancellation/deadline guard before accepting the late signed response.",
+    "The cancel parameter, real release.wait(2), entered.wait(1), join(0.5/2), worker.close, provider call count, anchor sequence and exact retained signed bytes are unchanged.",
+    "The separate real slow-vault-read test still verifies that expiration during admission never launches transport; this change does not remove that coverage."
+  ],
+  "limitations": [
+    "No compilation or test execution was performed by this source review.",
+    "The first observed pre-transport failure remains separate evidence; this receipt does not claim a production fix."
+  ]
+}

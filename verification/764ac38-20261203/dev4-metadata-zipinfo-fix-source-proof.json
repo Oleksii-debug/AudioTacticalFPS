@@ -1,0 +1,57 @@
+{
+  "schema": "dev4-metadata-original-zip-name-admission/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent": "7f15c002a28e73a38663c12af1ae1766143c77f3",
+  "base_tree": "8555b1c90e93e2f36c97c0c591cb6434af382063",
+  "branch": "resonance/inspect-supplied-dev4-metadata-20261203-764ac38",
+  "change": {
+    "path": "carr-library/scripts/inspect_dev4_owner_metadata.py",
+    "before": "1694e0028b083b21744770503e78d23646561f1b",
+    "after": "5bf7d1ba60e7fdbfc772112676713bceb186d7b6",
+    "bytes": 17242,
+    "sha256": "99f9551b2284db1f1f535971b30f5c82df4961a00910adff4aee5e6465acc26a",
+    "transforms": [
+      {
+        "before": "    require(name and path.parts and str(path) != \".\" and not path.is_absolute()\n",
+        "after": "    require(name and row.orig_filename == name and path.parts and str(path) != \".\" and not path.is_absolute()\n",
+        "count": 1
+      }
+    ],
+    "inverse_exact": true
+  },
+  "actual_failure": {
+    "run_id": 47175316299,
+    "job_id": 144499446830,
+    "raw": "d9ae3fe6edfbe670f894c6d91105b5aacf344838",
+    "original_13_and_8_methods": "PASS",
+    "new_8_methods": "7_PASS_1_FAILED_SUBCASE",
+    "failed_case": "test_unsafe_archive_names_and_types_are_refused / a\\\\x",
+    "message": "Refused not raised",
+    "private_input_access": "NOT_RUN"
+  },
+  "primary_source": {
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.11.9/Lib/zipfile.py",
+    "git_blob": "86829abce4edaa41a168d0b2e841c0964f35e2ae",
+    "sha256": "8c9811fa6cffdd8af880a4db66e046ba9dd2a97a95676a4a053736f6ab4a1a66",
+    "bytes": 93652,
+    "lines": [
+      374,
+      379,
+      384,
+      385,
+      387,
+      1421,
+      1604
+    ],
+    "finding": "ZipInfo saves orig_filename before null truncation and Windows os.sep normalization; central-directory read constructs ZipInfo(filename). The original archive spelling must equal the canonical filename before ordinary-path admission."
+  },
+  "unchanged": {
+    "test_blob": "4d8112adc6b8bc9f7c6e7d3b1c526c91132f0bcc",
+    "workflow_blob": "0d9115521d662e6634c5fd1b31a4a6d49ee8aa6e",
+    "all_29_methods_and_assertions": true,
+    "input_pins": true,
+    "private_body_guards": true,
+    "no_payload_execution": true
+  },
+  "fixed_execution": "NOT_RUN"
+}

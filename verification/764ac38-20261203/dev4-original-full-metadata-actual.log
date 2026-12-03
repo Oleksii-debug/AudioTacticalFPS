@@ -1,0 +1,332 @@
+﻿2026-12-03T19:19:46.7040492Z Current runner version: '2.338.2'
+2026-12-03T19:19:46.7064693Z ##[group]Runner Image Provisioner
+2026-12-03T19:19:46.7065518Z Hosted Compute Agent
+2026-12-03T19:19:46.7066040Z Version: 20261111.635
+2026-12-03T19:19:46.7066585Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T19:19:46.7067251Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T19:19:46.7067848Z Worker ID: {7ca63bf2-5951-4786-b619-67f07ff45e1d}
+2026-12-03T19:19:46.7068464Z Region: westus
+2026-12-03T19:19:46.7068939Z Cloud: Azure
+2026-12-03T19:19:46.7069393Z ##[endgroup]
+2026-12-03T19:19:46.7070636Z ##[group]Operating System
+2026-12-03T19:19:46.7071261Z Microsoft Windows Server 2022
+2026-12-03T19:19:46.7071843Z 10.0.20348
+2026-12-03T19:19:46.7072301Z Datacenter
+2026-12-03T19:19:46.7072746Z ##[endgroup]
+2026-12-03T19:19:46.7073217Z ##[group]Runner Image
+2026-12-03T19:19:46.7073727Z Image: windows-2022
+2026-12-03T19:19:46.7074204Z Version: 20261129.381.1
+2026-12-03T19:19:46.7075556Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T19:19:46.7077007Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T19:19:46.7077875Z ##[endgroup]
+2026-12-03T19:19:46.7078908Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:19:46.7080619Z Contents: write
+2026-12-03T19:19:46.7081165Z Metadata: read
+2026-12-03T19:19:46.7081714Z ##[endgroup]
+2026-12-03T19:19:46.7083599Z Secret source: Actions
+2026-12-03T19:19:46.7084466Z Cache mode: write
+2026-12-03T19:19:46.7085068Z Prepare workflow directory
+2026-12-03T19:19:46.7540977Z Prepare all required actions
+2026-12-03T19:19:46.7611274Z Getting action download info
+2026-12-03T19:19:47.4837268Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T19:19:47.6662512Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T19:19:48.0013087Z Complete job name: inspect-private-runtime-metadata
+2026-12-03T19:19:48.2140183Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T19:19:48.2141472Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T19:19:48.2142462Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:19:48.2802574Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:19:48.2803826Z env:
+2026-12-03T19:19:48.2804347Z   PYTHONUTF8: 1
+2026-12-03T19:19:48.2804927Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:19:48.2805565Z ##[endgroup]
+2026-12-03T19:19:49.1603551Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T19:19:49.1604810Z with:
+2026-12-03T19:19:49.1605345Z   ref: 61fa9da730b955e8c4d1326da6848092452155ec
+2026-12-03T19:19:49.1606185Z   persist-credentials: false
+2026-12-03T19:19:49.1606917Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:19:49.1614253Z   token: ***
+2026-12-03T19:19:49.1614766Z   ssh-strict: true
+2026-12-03T19:19:49.1615271Z   ssh-user: git
+2026-12-03T19:19:49.1615747Z   clean: true
+2026-12-03T19:19:49.1616263Z   sparse-checkout-cone-mode: true
+2026-12-03T19:19:49.1616945Z   fetch-depth: 1
+2026-12-03T19:19:49.1617437Z   fetch-tags: false
+2026-12-03T19:19:49.1617964Z   show-progress: true
+2026-12-03T19:19:49.1618504Z   lfs: false
+2026-12-03T19:19:49.1618968Z   submodules: false
+2026-12-03T19:19:49.1619500Z   set-safe-directory: true
+2026-12-03T19:19:49.1620145Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:19:49.1620808Z env:
+2026-12-03T19:19:49.1621275Z   PYTHONUTF8: 1
+2026-12-03T19:19:49.1621831Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:19:49.1622449Z ##[endgroup]
+2026-12-03T19:19:49.3008260Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:19:49.3010450Z ##[group]Getting Git version info
+2026-12-03T19:19:49.3011499Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T19:19:49.3886351Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:19:49.4158380Z git version 2.56.1.windows.1
+2026-12-03T19:19:49.4201677Z ##[endgroup]
+2026-12-03T19:19:49.4210657Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\b3a92c25-2f3f-4e10-9858-9b2913bdf2be\.gitconfig'
+2026-12-03T19:19:49.4231170Z Temporarily overriding HOME='D:\a\_temp\b3a92c25-2f3f-4e10-9858-9b2913bdf2be' before making global git config changes
+2026-12-03T19:19:49.4233460Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:19:49.4241525Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T19:19:49.4521203Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T19:19:49.4524964Z ##[group]Determining repository object format
+2026-12-03T19:19:49.4526611Z ##[endgroup]
+2026-12-03T19:19:49.4528067Z ##[group]Initializing the repository
+2026-12-03T19:19:49.4536089Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T19:19:49.5280159Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T19:19:49.5321102Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:19:49.5953799Z ##[endgroup]
+2026-12-03T19:19:49.5954869Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:19:49.5961399Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T19:19:49.6252832Z ##[endgroup]
+2026-12-03T19:19:49.6254806Z ##[group]Setting up auth
+2026-12-03T19:19:49.6256219Z Removing SSH command configuration
+2026-12-03T19:19:49.6264091Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:19:49.6564402Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:19:51.1229791Z Removing HTTP extra header
+2026-12-03T19:19:51.1239036Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:19:51.1536912Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:19:51.6039376Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:19:51.6048180Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:19:51.6339391Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:19:52.0905175Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T19:19:52.1230854Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:19:52.1521725Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:19:52.1861089Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:19:52.2154461Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:19:52.2460875Z ##[endgroup]
+2026-12-03T19:19:52.2462042Z ##[group]Fetching the repository
+2026-12-03T19:19:52.2472380Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 61fa9da730b955e8c4d1326da6848092452155ec
+2026-12-03T19:19:58.0737715Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:19:58.0738440Z  * branch            61fa9da730b955e8c4d1326da6848092452155ec -> FETCH_HEAD
+2026-12-03T19:19:58.0781494Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 61fa9da730b955e8c4d1326da6848092452155ec^{object}
+2026-12-03T19:19:58.1100556Z 61fa9da730b955e8c4d1326da6848092452155ec
+2026-12-03T19:19:58.1129785Z ##[endgroup]
+2026-12-03T19:19:58.1130397Z ##[group]Determining the checkout info
+2026-12-03T19:19:58.1130974Z ##[endgroup]
+2026-12-03T19:19:58.1138570Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T19:19:58.1584412Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T19:19:58.1867097Z ##[group]Checking out the ref
+2026-12-03T19:19:58.1874995Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 61fa9da730b955e8c4d1326da6848092452155ec
+2026-12-03T19:19:59.0036693Z Note: switching to '61fa9da730b955e8c4d1326da6848092452155ec'.
+2026-12-03T19:19:59.0037453Z 
+2026-12-03T19:19:59.0037764Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T19:19:59.0038523Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T19:19:59.0039261Z state without impacting any branches by switching back to a branch.
+2026-12-03T19:19:59.0039688Z 
+2026-12-03T19:19:59.0039967Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T19:19:59.0041378Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T19:19:59.0041698Z 
+2026-12-03T19:19:59.0041841Z   git switch -c <new-branch-name>
+2026-12-03T19:19:59.0042040Z 
+2026-12-03T19:19:59.0042139Z Or undo this operation with:
+2026-12-03T19:19:59.0042317Z 
+2026-12-03T19:19:59.0042407Z   git switch -
+2026-12-03T19:19:59.0042534Z 
+2026-12-03T19:19:59.0042772Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T19:19:59.0043130Z 
+2026-12-03T19:19:59.0043454Z HEAD is now at 61fa9da Inspect original dev4 runtime metadata privately without payload execution
+2026-12-03T19:19:59.0157570Z ##[endgroup]
+2026-12-03T19:19:59.0622537Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T19:19:59.0962888Z 61fa9da730b955e8c4d1326da6848092452155ec
+2026-12-03T19:19:59.0997634Z ##[group]Removing auth
+2026-12-03T19:19:59.0997930Z Removing SSH command configuration
+2026-12-03T19:19:59.1006278Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:19:59.1301727Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:19:59.6000101Z Removing HTTP extra header
+2026-12-03T19:19:59.6009929Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:19:59.6303900Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:20:00.1467142Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:20:00.1475864Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:20:00.1736329Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T19:20:00.1737891Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T19:20:00.1738650Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:20:00.1739226Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:20:00.1773779Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T19:20:00.2040823Z D:\a\_temp\git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:20:00.2076273Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-137702f5\-1bfa\-4f19\-b709\-a48f6bd0126f\.config
+2026-12-03T19:20:00.2373877Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T19:20:00.2651082Z D:\a\_temp\git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:20:00.2687948Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-137702f5\-1bfa\-4f19\-b709\-a48f6bd0126f\.config
+2026-12-03T19:20:00.2981970Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:20:00.3243911Z /github/runner_temp/git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:20:00.3277009Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-137702f5\-1bfa\-4f19\-b709\-a48f6bd0126f\.config
+2026-12-03T19:20:00.3576048Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:20:00.3838668Z /github/runner_temp/git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config
+2026-12-03T19:20:00.3872312Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-137702f5\-1bfa\-4f19\-b709\-a48f6bd0126f\.config
+2026-12-03T19:20:00.4162386Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:20:00.8838889Z Removing credentials config 'D:\a\_temp\git-credentials-137702f5-1bfa-4f19-b709-a48f6bd0126f.config'
+2026-12-03T19:20:00.8849665Z ##[endgroup]
+2026-12-03T19:20:00.9248012Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T19:20:00.9248470Z with:
+2026-12-03T19:20:00.9248666Z   python-version: 3.11.9
+2026-12-03T19:20:00.9248900Z   architecture: x64
+2026-12-03T19:20:00.9249091Z   check-latest: false
+2026-12-03T19:20:00.9251282Z   token: ***
+2026-12-03T19:20:00.9251589Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T19:20:00.9251990Z   update-environment: true
+2026-12-03T19:20:00.9252218Z   allow-prereleases: false
+2026-12-03T19:20:00.9252421Z   freethreaded: false
+2026-12-03T19:20:00.9252608Z env:
+2026-12-03T19:20:00.9252760Z   PYTHONUTF8: 1
+2026-12-03T19:20:00.9252952Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:20:00.9253165Z ##[endgroup]
+2026-12-03T19:20:01.0640087Z ##[group]Installed versions
+2026-12-03T19:20:01.0686449Z Successfully set up CPython (3.11.9)
+2026-12-03T19:20:01.0687195Z ##[endgroup]
+2026-12-03T19:20:01.0920806Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:20:01.0921264Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:20:01.0921533Z [36;1m$check = @'[0m
+2026-12-03T19:20:01.0921874Z [36;1mimport ast, importlib.util, os, pathlib, shutil, subprocess, sys, unittest[0m
+2026-12-03T19:20:01.0922356Z [36;1mroot = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T19:20:01.0922778Z [36;1mgit = pathlib.Path(shutil.which('git')).resolve(strict=True)[0m
+2026-12-03T19:20:01.0923328Z [36;1mcommit = os.environ['GITHUB_SHA'][0m
+2026-12-03T19:20:01.0923586Z [36;1mdef original(relative):[0m
+2026-12-03T19:20:01.0924001Z [36;1m    return subprocess.check_output([str(git), '--no-replace-objects', '-C', str(root),[0m
+2026-12-03T19:20:01.0924478Z [36;1m        'show', commit + ':' + relative], timeout=20)[0m
+2026-12-03T19:20:01.0924801Z [36;1massert sys.version_info[:3] == (3, 11, 9)[0m
+2026-12-03T19:20:01.0925265Z [36;1massert subprocess.check_output([str(git), '--no-replace-objects', '-C', str(root),[0m
+2026-12-03T19:20:01.0925770Z [36;1m    'rev-parse', 'HEAD'], text=True, timeout=20).strip() == commit[0m
+2026-12-03T19:20:01.0926234Z [36;1msubprocess.check_call([str(git), '--no-replace-objects', '-C', str(root),[0m
+2026-12-03T19:20:01.0926632Z [36;1m    'diff', '--exit-code', 'HEAD', '--'])[0m
+2026-12-03T19:20:01.0926947Z [36;1mnames = ('scripts/inspect_dev4_owner_runtime.py',[0m
+2026-12-03T19:20:01.0927300Z [36;1m    'tests/packaging/test_dev4_runtime_metadata.py',[0m
+2026-12-03T19:20:01.0927644Z [36;1m    'scripts/inspect_dev4_owner_metadata.py',[0m
+2026-12-03T19:20:01.0928084Z [36;1m    'scripts/materialize_supplied_asr_inputs.py', 'scripts/publish_owner_draft.py',[0m
+2026-12-03T19:20:01.0928547Z [36;1m    'packaging/supplied-asr-owner-inputs.json',[0m
+2026-12-03T19:20:01.0928899Z [36;1m    'tests/packaging/test_dev4_metadata_inspection.py',[0m
+2026-12-03T19:20:01.0929279Z [36;1m    'tests/packaging/test_supplied_asr_owner_inputs.py',[0m
+2026-12-03T19:20:01.0929643Z [36;1m    'tests/packaging/test_owner_draft_delivery.py')[0m
+2026-12-03T19:20:01.0929933Z [36;1mfor name in names:[0m
+2026-12-03T19:20:01.0930203Z [36;1m    raw = (root / 'carr-library' / name).read_bytes()[0m
+2026-12-03T19:20:01.0930547Z [36;1m    assert raw == original('carr-library/' + name)[0m
+2026-12-03T19:20:01.0930844Z [36;1m    if name.endswith('.py'):[0m
+2026-12-03T19:20:01.0931155Z [36;1m        ast.parse(raw, filename=name, feature_version=(3, 11))[0m
+2026-12-03T19:20:01.0931528Z [36;1m        compile(raw, name, 'exec', dont_inherit=True)[0m
+2026-12-03T19:20:01.0931846Z [36;1mfor index, (name, count) in enumerate(([0m
+2026-12-03T19:20:01.0932221Z [36;1m        ('test_owner_draft_delivery.py', 13),[0m
+2026-12-03T19:20:01.0932561Z [36;1m        ('test_supplied_asr_owner_inputs.py', 8),[0m
+2026-12-03T19:20:01.0932878Z [36;1m        ('test_dev4_metadata_inspection.py', 8),[0m
+2026-12-03T19:20:01.0933189Z [36;1m        ('test_dev4_runtime_metadata.py', 12))):[0m
+2026-12-03T19:20:01.0933521Z [36;1m    path = root / 'carr-library/tests/packaging' / name[0m
+2026-12-03T19:20:01.0934014Z [36;1m    spec = importlib.util.spec_from_file_location('dev4_private_contract_' + str(index), path)[0m
+2026-12-03T19:20:01.0934498Z [36;1m    module = importlib.util.module_from_spec(spec)[0m
+2026-12-03T19:20:01.0934809Z [36;1m    spec.loader.exec_module(module)[0m
+2026-12-03T19:20:01.0935186Z [36;1m    suite = unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T19:20:01.0935592Z [36;1m    assert suite.countTestCases() == count[0m
+2026-12-03T19:20:01.0935943Z [36;1m    result = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T19:20:01.0936429Z [36;1m    assert result.wasSuccessful() and not result.skipped and result.testsRun == count[0m
+2026-12-03T19:20:01.0937112Z [36;1mfor name in names:[0m
+2026-12-03T19:20:01.0939275Z [36;1m    assert (root / 'carr-library' / name).read_bytes() == original('carr-library/' + name)[0m
+2026-12-03T19:20:01.0940001Z [36;1mprint('PASS: complete13+8+8+12 contracts and exact source; private inputs have not been read.')[0m
+2026-12-03T19:20:01.0940457Z [36;1m'@[0m
+2026-12-03T19:20:01.0940729Z [36;1m$check | & python -I -B -X utf8 - $env:GITHUB_WORKSPACE[0m
+2026-12-03T19:20:01.0941252Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete metadata/private-boundary source gate failed.' }[0m
+2026-12-03T19:20:01.1049289Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:20:01.1050256Z env:
+2026-12-03T19:20:01.1050419Z   PYTHONUTF8: 1
+2026-12-03T19:20:01.1050615Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:20:01.1050939Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:01.1051393Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:20:01.1051834Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:01.1052222Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:01.1052606Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:01.1052909Z ##[endgroup]
+2026-12-03T19:20:03.9016533Z test_application_identity_is_separate_from_owner_container_repository (dev4_private_contract_0.OwnerDraftTests.test_application_identity_is_separate_from_owner_container_repository) ... ok
+2026-12-03T19:20:03.9035997Z test_credentials_cannot_be_sent_to_download_or_arbitrary_host (dev4_private_contract_0.OwnerDraftTests.test_credentials_cannot_be_sent_to_download_or_arbitrary_host) ... ok
+2026-12-03T19:20:03.9079960Z test_duplicate_paths_names_and_probe_name_are_rejected (dev4_private_contract_0.OwnerDraftTests.test_duplicate_paths_names_and_probe_name_are_rejected) ... ok
+2026-12-03T19:20:03.9112314Z test_linked_payload_is_rejected (dev4_private_contract_0.OwnerDraftTests.test_linked_payload_is_rejected) ... ok
+2026-12-03T19:20:03.9130475Z test_manifest_rejects_application_substitution (dev4_private_contract_0.OwnerDraftTests.test_manifest_rejects_application_substitution) ... ok
+2026-12-03T19:20:03.9163626Z test_manifest_rejects_missing_or_changed_bytes (dev4_private_contract_0.OwnerDraftTests.test_manifest_rejects_missing_or_changed_bytes) ... ok
+2026-12-03T19:20:03.9206968Z test_no_path_traversal_or_windows_path_aliases (dev4_private_contract_0.OwnerDraftTests.test_no_path_traversal_or_windows_path_aliases) ... ok
+2026-12-03T19:20:03.9230526Z test_probe_only_rejects_payload_before_any_api_access (dev4_private_contract_0.OwnerDraftTests.test_probe_only_rejects_payload_before_any_api_access) ... ok
+2026-12-03T19:20:03.9259636Z test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft (dev4_private_contract_0.OwnerDraftTests.test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft) ... ok
+2026-12-03T19:20:03.9297143Z test_real_payload_waits_for_all_anonymous_probe_routes (dev4_private_contract_0.OwnerDraftTests.test_real_payload_waits_for_all_anonymous_probe_routes) ... ok
+2026-12-03T19:20:03.9315756Z test_redirect_is_not_followed_and_anonymous_request_has_no_token (dev4_private_contract_0.OwnerDraftTests.test_redirect_is_not_followed_and_anonymous_request_has_no_token) ... ok
+2026-12-03T19:20:03.9345059Z test_upload_refuses_input_changed_after_review_before_network (dev4_private_contract_0.OwnerDraftTests.test_upload_refuses_input_changed_after_review_before_network) ... ok
+2026-12-03T19:20:03.9475121Z test_visibility_and_remote_digest_failures_never_upload_payload (dev4_private_contract_0.OwnerDraftTests.test_visibility_and_remote_digest_failures_never_upload_payload) ... ok
+2026-12-03T19:20:03.9476744Z 
+2026-12-03T19:20:03.9477026Z ----------------------------------------------------------------------
+2026-12-03T19:20:03.9477615Z Ran 13 tests in 0.061s
+2026-12-03T19:20:03.9477829Z 
+2026-12-03T19:20:03.9477939Z OK
+2026-12-03T19:20:03.9627550Z test_committed_contract_requires_exact_two_original_names_sizes_and_distinct_ids (dev4_private_contract_1.PrivateInputContracts.test_committed_contract_requires_exact_two_original_names_sizes_and_distinct_ids) ... ok
+2026-12-03T19:20:03.9639971Z test_existing_output_is_never_replaced (dev4_private_contract_1.PrivateInputContracts.test_existing_output_is_never_replaced) ... ok
+2026-12-03T19:20:04.2390632Z test_expired_deadline_prevents_native_download_connection (dev4_private_contract_1.PrivateInputContracts.test_expired_deadline_prevents_native_download_connection) ... ok
+2026-12-03T19:20:04.2392885Z test_guard_requires_hidden_draft_and_both_exact_asset_memberships (dev4_private_contract_1.PrivateInputContracts.test_guard_requires_hidden_draft_and_both_exact_asset_memberships) ... ok
+2026-12-03T19:20:04.4973929Z test_length_and_stream_growth_refuse_an_output (dev4_private_contract_1.PrivateInputContracts.test_length_and_stream_growth_refuse_an_output) ... ok
+2026-12-03T19:20:04.6457666Z test_redirect_sends_credentials_only_to_api_and_rechecks_exact_downloaded_bytes (dev4_private_contract_1.PrivateInputContracts.test_redirect_sends_credentials_only_to_api_and_rechecks_exact_downloaded_bytes) ... ok
+2026-12-03T19:20:05.3121392Z test_unapproved_redirect_is_refused_before_another_connection (dev4_private_contract_1.PrivateInputContracts.test_unapproved_redirect_is_refused_before_another_connection) ... ok
+2026-12-03T19:20:05.4483881Z test_wrong_digest_refuses_publication_and_removes_only_its_partial (dev4_private_contract_1.PrivateInputContracts.test_wrong_digest_refuses_publication_and_removes_only_its_partial) ... ok
+2026-12-03T19:20:05.4485330Z 
+2026-12-03T19:20:05.4486372Z ----------------------------------------------------------------------
+2026-12-03T19:20:05.4487031Z Ran 8 tests in 1.491s
+2026-12-03T19:20:05.4487316Z 
+2026-12-03T19:20:05.4487490Z OK
+2026-12-03T19:20:05.5004320Z test_casefold_archive_alias_is_refused (dev4_private_contract_2.Dev4MetadataContracts.test_casefold_archive_alias_is_refused) ... ok
+2026-12-03T19:20:05.5022140Z test_directory_entries_are_inventory_only (dev4_private_contract_2.Dev4MetadataContracts.test_directory_entries_are_inventory_only) ... ok
+2026-12-03T19:20:05.5023764Z test_git_blob_identity_uses_the_binary_separator (dev4_private_contract_2.Dev4MetadataContracts.test_git_blob_identity_uses_the_binary_separator) ... ok
+2026-12-03T19:20:05.5039470Z test_metadata_inspection_does_not_execute_source (dev4_private_contract_2.Dev4MetadataContracts.test_metadata_inspection_does_not_execute_source) ... ok
+2026-12-03T19:20:05.5041437Z test_private_projection_preserves_draft_identity (dev4_private_contract_2.Dev4MetadataContracts.test_private_projection_preserves_draft_identity) ... ok
+2026-12-03T19:20:05.5043055Z test_private_projection_refuses_a_published_reply (dev4_private_contract_2.Dev4MetadataContracts.test_private_projection_refuses_a_published_reply) ... ok
+2026-12-03T19:20:05.5044207Z test_sensitive_fields_and_urls_are_not_projected (dev4_private_contract_2.Dev4MetadataContracts.test_sensitive_fields_and_urls_are_not_projected) ... ok
+2026-12-03T19:20:05.5047473Z test_unsafe_archive_names_and_types_are_refused (dev4_private_contract_2.Dev4MetadataContracts.test_unsafe_archive_names_and_types_are_refused) ... ok
+2026-12-03T19:20:05.5048539Z 
+2026-12-03T19:20:05.5048701Z ----------------------------------------------------------------------
+2026-12-03T19:20:05.5049057Z Ran 8 tests in 0.027s
+2026-12-03T19:20:05.5049198Z 
+2026-12-03T19:20:05.5049273Z OK
+2026-12-03T19:20:05.5534515Z test_candidate_ambiguity_and_case_aliases_are_refused (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_candidate_ambiguity_and_case_aliases_are_refused) ... ok
+2026-12-03T19:20:05.5538616Z test_candidate_requires_exact_duplicate_documents_and_admitted_paths (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_candidate_requires_exact_duplicate_documents_and_admitted_paths) ... ok
+2026-12-03T19:20:05.6143917Z test_complete_small_inventory_and_three_pe_metadata_copies (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_complete_small_inventory_and_three_pe_metadata_copies) ... ok
+2026-12-03T19:20:05.6159983Z test_corrupt_crc_never_returns_a_verified_part (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_corrupt_crc_never_returns_a_verified_part) ... ok
+2026-12-03T19:20:05.6203563Z test_extra_directory_compressed_and_wrong_length_parts_are_refused (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_extra_directory_compressed_and_wrong_length_parts_are_refused) ... ok
+2026-12-03T19:20:05.6205216Z test_four_original_part_contract_is_closed (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_four_original_part_contract_is_closed) ... ok
+2026-12-03T19:20:05.6378809Z test_manifest_changed_member_or_missing_member_is_refused (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_manifest_changed_member_or_missing_member_is_refused) ... ok
+2026-12-03T19:20:05.6386132Z test_real_host_version_resource_is_read_as_data (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_real_host_version_resource_is_read_as_data) ... ok
+2026-12-03T19:20:05.6399104Z test_stored_raw_member_is_appended_not_the_outer_zip (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_stored_raw_member_is_appended_not_the_outer_zip) ... ok
+2026-12-03T19:20:05.6421590Z test_streamed_file_hash_rejects_a_real_late_change (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_streamed_file_hash_rejects_a_real_late_change) ... ok
+2026-12-03T19:20:05.6423712Z test_unavailable_host_grammar_is_reported_without_execution (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_unavailable_host_grammar_is_reported_without_execution) ... ok
+2026-12-03T19:20:05.6426070Z test_worker_ast_never_executes_or_projects_arbitrary_literals (dev4_private_contract_3.Dev4RuntimeMetadataContracts.test_worker_ast_never_executes_or_projects_arbitrary_literals) ... ok
+2026-12-03T19:20:05.6427003Z 
+2026-12-03T19:20:05.6427182Z ----------------------------------------------------------------------
+2026-12-03T19:20:05.6427585Z Ran 12 tests in 0.090s
+2026-12-03T19:20:05.6427747Z 
+2026-12-03T19:20:05.6427837Z OK
+2026-12-03T19:20:05.8962640Z PASS: complete13+8+8+12 contracts and exact source; private inputs have not been read.
+2026-12-03T19:20:06.0037116Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:20:06.0037520Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:20:06.0038249Z [36;1m& python -I -B -X utf8 carr-library/scripts/inspect_dev4_owner_runtime.py --qualification-root $env:GITHUB_WORKSPACE --qualification-commit $env:GITHUB_SHA[0m
+2026-12-03T19:20:06.0039214Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The protected original runtime metadata inspection did not complete.' }[0m
+2026-12-03T19:20:06.0078135Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:20:06.0078463Z env:
+2026-12-03T19:20:06.0078630Z   PYTHONUTF8: 1
+2026-12-03T19:20:06.0078829Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:20:06.0079139Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:06.0079574Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:20:06.0080009Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:06.0080444Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:06.0080833Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:20:06.0083352Z   GH_TOKEN: ***
+2026-12-03T19:20:06.0083547Z ##[endgroup]
+2026-12-03T19:22:13.3336071Z {"status": "PRIVATE_DEV4_FULL_METADATA_INSPECTED", "parts": 4, "input_archives": 6, "addon_bytes": 1767223748, "addon_members": 10220, "candidate_required_files": 10220, "python_resource_versions_observed": true, "metadata_report_sha256": "f3372b60443260079b511cd1531799c19a4ddc7fcb091e48b93959137fe1ef6c", "private_body_sha256": "7e8e45bcd7aa21cc2b815467d61620d01cfd654ed3f3c6bd5e56f0ae3da494a3", "private_release_id": 468232176, "private_assets": 1, "payload_execution": "NOT_RUN", "runtime_qualification": "NOT_RUN"}
+2026-12-03T19:22:13.4540382Z Post job cleanup.
+2026-12-03T19:22:13.6145406Z Post job cleanup.
+2026-12-03T19:22:13.8107960Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:22:13.8379571Z git version 2.56.1.windows.1
+2026-12-03T19:22:13.8428335Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\cdce281e-f438-4192-8e6d-6fd8bd5158d7\.gitconfig'
+2026-12-03T19:22:13.8449340Z Temporarily overriding HOME='D:\a\_temp\cdce281e-f438-4192-8e6d-6fd8bd5158d7' before making global git config changes
+2026-12-03T19:22:13.8450955Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:22:13.8462037Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T19:22:13.8746582Z Removing SSH command configuration
+2026-12-03T19:22:13.8756333Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:22:13.9068786Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:22:14.4165332Z Removing HTTP extra header
+2026-12-03T19:22:14.4175063Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:22:14.4462317Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:22:14.9186238Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:22:14.9198204Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:22:14.9488619Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:22:15.5156393Z Cleaning up orphan processes

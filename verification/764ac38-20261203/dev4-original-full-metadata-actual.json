@@ -1,0 +1,70 @@
+{
+  "schema": "resonance-supplied-dev4-full-metadata-actual/1",
+  "status": "PRIVATE_METADATA_INSPECTION_PASS",
+  "qualification": {
+    "commit": "61fa9da730b955e8c4d1326da6848092452155ec",
+    "tree": "0b6d363ad991de439deb8ad53bfb8742c07c1d58",
+    "branch": "resonance/inspect-supplied-dev4-runtime-20261203-764ac38"
+  },
+  "actual": {
+    "run": 47183757614,
+    "job": 144529894696,
+    "job_name": "inspect-private-runtime-metadata",
+    "conclusion": "success",
+    "host_os": "Windows Server 2022",
+    "host_python": "3.11.9",
+    "source_contracts": {
+      "publisher": 13,
+      "reader": 8,
+      "metadata": 8,
+      "runtime_metadata": 12,
+      "total": 41,
+      "failures": 0,
+      "skips": 0
+    },
+    "source_before_after": "PASS",
+    "observed_completed_utc": "2026-12-03T19:22:13.3336071Z"
+  },
+  "safe_result": {
+    "status": "PRIVATE_DEV4_FULL_METADATA_INSPECTED",
+    "parts": 4,
+    "input_archives": 6,
+    "addon_bytes": 1767223748,
+    "addon_members": 10220,
+    "candidate_required_files": 10220,
+    "python_resource_versions_observed": true,
+    "metadata_report_sha256": "f3372b60443260079b511cd1531799c19a4ddc7fcb091e48b93959137fe1ef6c",
+    "private_body_sha256": "7e8e45bcd7aa21cc2b815467d61620d01cfd654ed3f3c6bd5e56f0ae3da494a3",
+    "private_release_id": 468232176,
+    "private_assets": 1,
+    "payload_execution": "NOT_RUN",
+    "runtime_qualification": "NOT_RUN"
+  },
+  "private_report": {
+    "release_id": 468232176,
+    "asset_id": 828665697,
+    "bytes": 2779656,
+    "sha256": "f3372b60443260079b511cd1531799c19a4ddc7fcb091e48b93959137fe1ef6c",
+    "remote_digest_exact": true,
+    "draft": true,
+    "published_at": null,
+    "private_body_sha256": "7e8e45bcd7aa21cc2b815467d61620d01cfd654ed3f3c6bd5e56f0ae3da494a3",
+    "authenticated_body_hash_verified": true
+  },
+  "complete_original_identity": {
+    "parts": 4,
+    "raw_concatenation_bytes": 1767223748,
+    "raw_concatenation_sha256": "b80f0f2a428ba097b37437ccfd028ce41630b73fd92c5cfa9539da1b08a1b90e",
+    "all_members_hashed": 10220,
+    "all_candidate_required_hashes_match": true,
+    "original_input_release_unchanged": true
+  },
+  "original_completed_log_blob": "5388122797ff7af21eba20a7611eeb5910d18e9f",
+  "scope": [
+    "Exact original supplied dev4 parts and sidecar only, no substitution with a newer backup.",
+    "All member bytes streamed and verified without full extraction; only three admitted PE files copied for data-only resource inspection.",
+    "Python resource version observed in all three selected PE files; exact private paths/versions and worker metadata remain in the protected report.",
+    "System version-resource APIs only; private PE, worker, models and code were not loaded or executed.",
+    "No ready native engine qualification or user-facing model quality claim is granted by this metadata inspection."
+  ]
+}

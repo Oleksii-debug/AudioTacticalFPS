@@ -1,0 +1,59 @@
+{
+  "schema": "legacy513-explicit-current-catalog-open-correction/1",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "qualification_parent": "ac6cdcd8e672dffa28675c618fa5e67e736ef54e",
+  "base_tree": "5c8f2161f0247c9114c382fa90391248f0e3aabb",
+  "branch": "resonance/legacy-513-v5-20261203-764ac38",
+  "observed_failures": [
+    {
+      "application": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+      "run_id": 47175602714,
+      "job_id": 144500463957,
+      "platform": "Windows",
+      "raw": "5a29df34fad055ee8801856d3983b887751e80eb"
+    },
+    {
+      "application": "ac6cdcd8e672dffa28675c618fa5e67e736ef54e",
+      "run_id": 47174669249,
+      "job_id": 144497126439,
+      "platform": "Linux",
+      "raw": "032e5fd63c4f43d394c9fd514e1e6743a4f050b9"
+    }
+  ],
+  "cause": "Genuine released-v5 backup now verifies and restores successfully. The harness then calls the intentionally nonmigrating current-only open_existing_library, which correctly rejects the historical schema. Normal LibraryApp construction is the existing explicit catalog-upgrade route.",
+  "authorities": {
+    "application": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+    "existing_historical_rebackup_tests": "2760f5bd89443b845b6ce909dc16d69cd0141992",
+    "first_real_v5_packet": "258a84b5d7eb6240d91f61dd2407d1ac9bbfee59"
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "before": "5ef99fd88bc78a3950e555e4e099117cfc74ee8e",
+      "after": "86beb1d6477759aad991a7c09418e6b40ee0c5c1",
+      "transform": {
+        "before": "    restored = open_existing_library(restored_path)\n",
+        "after": "    restored = phase('upgrade_restored_catalog', lambda: LibraryApp(restored_path))\n",
+        "count": 1,
+        "inverse_exact": true
+      }
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "before": "bc0ac9b544511964410d851be11b81315a50100c",
+      "after": "b4448113f51fd91d9cb5a8ea16a52a13c23fb10a",
+      "existing_complete_prefix_unchanged": true,
+      "added_tests": 1,
+      "expected_collected_cases": 9
+    }
+  ],
+  "preserved": [
+    "All original and first-correction tests, actual513MiB writer and complete workload.",
+    "The current-only read-only opener remains unchanged, including its schema rejection, and still reopens the final newly created current backup.",
+    "Normal production LibraryApp migration runs as a separately timed explicit phase. No catalog bytes/version/fingerprint are manually relabelled.",
+    "The new actual small restore regression proves historical read-only refusal, existing normal migration, unchanged original v5 archive and a real current rebackup/reopen."
+  ],
+  "workflow": "1f4028d2ebddfcb68246d915f20ff17c948ecef6 unchanged; entire original Linux/Windows job",
+  "production_changes": 0,
+  "corrected_execution": "NOT_RUN"
+}

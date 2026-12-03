@@ -1,0 +1,114 @@
+{
+  "schema": "qwen52-exact-export-inventory-correction/1",
+  "base_commit": "3637823fff28973c643564ad47674e5eb7ef766a",
+  "base_tree": "7adf37ead2ea7162b8d8f483a8530bf765858512",
+  "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "original_failure": {
+    "run": 47172899356,
+    "attempt": 2,
+    "job": 144494656088,
+    "raw_blob": "5aab7e5ece8d61e8705c161f5742a2df9557dd9f",
+    "receipt": "10f94fd76aafc772f5fd9c0346fafd5e15f1de27",
+    "artifact_id": 15762078118,
+    "original_inventory_blob": "7985b8920bf67a3fcbe79e75edb5b23034362c87"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py",
+      "before_blob": "bfe0379e198d929baefb75b7786d310d8534613c",
+      "after_blob": "a4793081704c7181bb8fc24449eb893d8f8858e3",
+      "bytes": 24587,
+      "sha256": "441808846d1c2f2e2ded7efe715ef6b0f16911c183b44759958b42b72bee1a57",
+      "transforms": [
+        {
+          "before": "def exact_reviews(probe, output):\n    records, exports = [], []\n    require(len(probe.quality.CASES) == 32, \"The original corpus count changed.\")\n    for direction in (\"en-uk\", \"uk-en\"):\n        source, target = direction.split(\"-\")\n        folder = output / direction\n        raw = (folder / \"quality-review.json\").read_bytes()\n        review = json.loads(raw)\n        require(len(review[\"cases\"]) == 32, \"The complete frozen direction is missing.\")\n        for actual, expected in zip(review[\"cases\"], probe.quality.CASES, strict=True):\n            require(actual[\"id\"] == expected[0]\n                    and actual[\"source\"] == expected[1 if source == \"en\" else 2]\n                    and actual[\"reference\"] == expected[2 if source == \"en\" else 1],\n                    \"An original quality case or authored reference changed.\")\n            require(type(actual[\"derivative\"]) is str, \"A raw translated result is missing.\")\n            records.append({\"direction\": direction, **actual})\n        files = sorted((folder / \"export\").iterdir())\n        require(len(files) == 6, \"The complete application export count changed.\")\n        for path in files:\n            local(path)\n            require(path.is_file() and path.stat().st_nlink == 1, \"An application export is not ordinary.\")\n            exports.append({\"path\": path.relative_to(output).as_posix(),\n                            \"bytes\": path.stat().st_size, \"sha256\": digest(path)})\n    require(len(records) == 64 and len(exports) == 12, \"The complete frozen matrix is missing.\")\n    return records, exports\n",
+          "after": "def exact_reviews(probe, output):\n    records, exports = [], []\n    payload_names = {\n        \"translation.narration.json\", \"translated.txt\", \"original.txt\", \"bilingual.txt\",\n        \"structured-translation.json\", \"structured-bilingual.html\",\n    }\n    marker = \"translation-provenance.json\"\n    require(len(probe.quality.CASES) == 32, \"The original corpus count changed.\")\n    for direction in (\"en-uk\", \"uk-en\"):\n        source, target = direction.split(\"-\")\n        folder = output / direction\n        raw = (folder / \"quality-review.json\").read_bytes()\n        review = json.loads(raw)\n        require(len(review[\"cases\"]) == 32, \"The complete frozen direction is missing.\")\n        for actual, expected in zip(review[\"cases\"], probe.quality.CASES, strict=True):\n            require(actual[\"id\"] == expected[0]\n                    and actual[\"source\"] == expected[1 if source == \"en\" else 2]\n                    and actual[\"reference\"] == expected[2 if source == \"en\" else 1],\n                    \"An original quality case or authored reference changed.\")\n            require(type(actual[\"derivative\"]) is str, \"A raw translated result is missing.\")\n            records.append({\"direction\": direction, **actual})\n        export = local(folder / \"export\")\n        files = sorted(export.iterdir())\n        require({path.name for path in files} == payload_names | {marker},\n                \"The complete application export inventory changed.\")\n        observed = {}\n        for path in files:\n            local(path)\n            require(path.is_file() and path.stat().st_nlink == 1, \"An application export is not ordinary.\")\n            observed[path.name] = digest(path)\n            exports.append({\"path\": path.relative_to(output).as_posix(),\n                            \"bytes\": path.stat().st_size, \"sha256\": observed[path.name],\n                            \"role\": \"provenance\" if path.name == marker else \"payload\"})\n        provenance = json.loads((export / marker).read_bytes())\n        require(type(provenance) is dict\n                and provenance.get(\"schema\") == \"carr-translation-export/4\"\n                and provenance.get(\"source_language\") == source\n                and provenance.get(\"target_language\") == target\n                and provenance.get(\"source_is_immutable\") is True\n                and provenance.get(\"quotation_authority\") is False\n                and type(provenance.get(\"files\")) is dict\n                and set(provenance[\"files\"]) == payload_names,\n                \"The complete application export provenance changed.\")\n        require(provenance[\"files\"] == {name: observed[name] for name in payload_names},\n                \"An application export differs from its final provenance marker.\")\n        original = probe.quality.render_cases(source).encode(\"utf-8\")\n        require((export / \"original.txt\").read_bytes() == original\n                and provenance.get(\"source_sha256\") == hashlib.sha256(original).hexdigest(),\n                \"The exported source differs from the frozen corpus.\")\n    require(len(records) == 64 and len(exports) == 14\n            and sum(row[\"role\"] == \"payload\" for row in exports) == 12\n            and sum(row[\"role\"] == \"provenance\" for row in exports) == 2,\n            \"The complete frozen matrix is missing.\")\n    return records, exports"
+        },
+        {
+          "before": "        report[\"exports\"] = exports\n        report[\"quality_rows\"] = len(rows)\n",
+          "after": "        report[\"exports\"] = exports\n        report[\"export_payloads\"] = sum(row[\"role\"] == \"payload\" for row in exports)\n        report[\"provenance_manifests\"] = sum(row[\"role\"] == \"provenance\" for row in exports)\n        report[\"quality_rows\"] = len(rows)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_qwen_full_corpus_exports.py",
+      "before_blob": null,
+      "after_blob": "34b9e9de145d2248cb92ef672dadb6f50ee61586",
+      "bytes": 8442,
+      "sha256": "035fd7e675ca9104b887ca35165181618f3e664ce16d72d70c466f7c6aea8026",
+      "expected_methods": 13
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-full64.yml",
+      "before_blob": "1c14dfcdaa9416fca1497ff10fed8d95e3223c51",
+      "after_blob": "cd3a9022367391046ed81c53aab08613902601fc",
+      "bytes": 17397,
+      "sha256": "f76abe36f1c26b6a562d516c12a8e6c401697f712ed681ba04959fd7c2143cac",
+      "transforms": [
+        {
+          "before": "      - carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\n",
+          "after": "      - carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\n      - carr-library/tests/qualification/test_qwen_full_corpus_exports.py\n"
+        },
+        {
+          "before": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),\n",
+          "after": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),\n              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_full_corpus_exports.py'),\n"
+        },
+        {
+          "before": "      - name: Prepare only the exact already selected Qwen7B and b6000 assets\n",
+          "after": "      - name: Verify complete export inventories before model acquisition\n        timeout-minutes: 3\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $contracts = @'\n          import importlib.util, json, pathlib, sys, unittest\n          path = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          spec = importlib.util.spec_from_file_location('qwen_export_source_contracts', path)\n          assert spec is not None and spec.loader is not None\n          module = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(module)\n          suite = unittest.defaultTestLoader.loadTestsFromModule(module)\n          assert suite.countTestCases() == 13\n          result = unittest.TextTestRunner(verbosity=2).run(suite)\n          assert result.testsRun == 13 and result.wasSuccessful() and not result.skipped\n          print(json.dumps(dict(status='PASS',tests=13,skips=0,model_execution='NOT_RUN'),sort_keys=True))\n          '@\n          $path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_full_corpus_exports.py'\n          $contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |\n            Tee-Object \"$env:QWEN_EVIDENCE/export-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'The complete13 export contracts failed or skipped.' }\n      - name: Prepare only the exact already selected Qwen7B and b6000 assets\n"
+        }
+      ]
+    }
+  ],
+  "source_contracts": {
+    "translation": "c1da91e5b0098f73cf45fc6b43850d7354a441e0",
+    "translation_structure": "14180814455addc6e47f9dbb0bf74fa62a291078",
+    "corpus": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+  },
+  "observed_original_inventory": [
+    {
+      "direction": "en-uk",
+      "names": [
+        "bilingual.txt",
+        "original.txt",
+        "structured-bilingual.html",
+        "structured-translation.json",
+        "translated.txt",
+        "translation-provenance.json",
+        "translation.narration.json"
+      ],
+      "provenance_schema": "carr-translation-export/4",
+      "payload_hashes": "SIX_MATCH_ORIGINAL_ARCHIVE",
+      "source_hash": "MATCH",
+      "payloads": 6,
+      "raw_files": 7,
+      "frozen_corpus_render": "EXACT_MATCH",
+      "source_sha256": "14094f919c7a6b5f9b3ebdba44a6652e58a56a8abf01fad93df1ded358698290"
+    },
+    {
+      "direction": "uk-en",
+      "names": [
+        "bilingual.txt",
+        "original.txt",
+        "structured-bilingual.html",
+        "structured-translation.json",
+        "translated.txt",
+        "translation-provenance.json",
+        "translation.narration.json"
+      ],
+      "provenance_schema": "carr-translation-export/4",
+      "payload_hashes": "SIX_MATCH_ORIGINAL_ARCHIVE",
+      "source_hash": "MATCH",
+      "payloads": 6,
+      "raw_files": 7,
+      "frozen_corpus_render": "EXACT_MATCH",
+      "source_sha256": "b4a3b7e19e7e68f2a6037adaee60130fc494f759d9a09830ac60006e12408d31"
+    }
+  ],
+  "scope": "Qualification-only exact seven-name inventory and six-payload provenance admission; 14 raw files explicitly distinguished from 12 payload exports and two final manifests. Original64/corpus/probe/model/prompt/HTTP/native-policy/ownership/deadlines unchanged.",
+  "checks": "Thirteen stdlib real-file cases cover success, missing marker/payload, extra member, payload/hash changes, resealed changed source, schema/direction/authority, changed reference/order/count, directory and hardlink. All source candidate execution remains NOT_RUN.",
+  "original_status": "FAIL_RETAINED",
+  "later_original_outer_gates": "NOT_COMPLETED",
+  "new_execution": "NOT_RUN",
+  "publication": "NOT_PUBLISHED"
+}
