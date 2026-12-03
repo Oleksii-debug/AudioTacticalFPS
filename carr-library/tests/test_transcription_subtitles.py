@@ -207,3 +207,81 @@ def test_cli_create_edit_import_export_full_offline_path(prepared_environment, r
     assert main(base + ['subtitle-export', '--project', str(updated), '--output', str(target)]) == 0
     assert 'Це виправлений сегмент.' in (target / 'transcript.srt').read_text('utf-8')
     assert edits.load_project(original)[0]['cues'][0]['text'] == 'Добрий день.'
+
+
+def test_split_preserves_unicode_text_ids_labels_and_source_with_overlapping_cues(project):
+    project['cues'][0].update(id='cue-999999', text='А😀Б В', end_ms=3000, speakers=['Олена'])
+    before = deepcopy(project)
+    result = edits.split_cue(project, 0, at_ms=2000, text_index=2)
+    assert project == before and result['source'] == project['source']
+    assert [row['id'] for row in result['cues']] == ['cue-999999', 'cue-000002', 'cue-000001', 'cue-000003']
+    first, second = result['cues'][0], result['cues'][2]
+    assert first['text'] == 'А😀' and second['text'] == 'Б В'
+    assert first['text'] + second['text'] == before['cues'][0]['text']
+    assert (first['start_ms'], first['end_ms'], second['start_ms'], second['end_ms']) == (100, 2000, 2000, 3000)
+    assert first['speakers'] == second['speakers'] == ['Олена']
+    assert first['speakers'] is not second['speakers']
+
+
+@pytest.mark.parametrize('at_ms,text_index', [(100, 6), (1500, 6), (True, 6), (800, True),
+    (800, 0), (800, 12), (800, 1.5)])
+def test_split_rejects_endpoints_nonintegers_and_empty_text_parts(project, at_ms, text_index):
+    before = deepcopy(project)
+    with pytest.raises(ValueError):
+        edits.split_cue(project, 0, at_ms=at_ms, text_index=text_index)
+    assert project == before
+
+
+def test_split_cannot_create_blank_part_or_exceed_project_capacity(project, monkeypatch):
+    project['cues'][0]['text'] = '   Hello'
+    with pytest.raises(ValueError, match='nonempty'):
+        edits.split_cue(project, 0, at_ms=800, text_index=3)
+    monkeypatch.setattr(edits, 'MAX_CUES', len(project['cues']))
+    with pytest.raises(ValueError, match='100,000'):
+        edits.split_cue(project, 1, at_ms=2000, text_index=5)
+
+
+def test_merge_keeps_first_id_outer_timing_all_text_and_distinct_speakers(project):
+    project['cues'][0].update(end_ms=3200, speakers=['Олена', 'Богдан'])
+    project['cues'][1]['speakers'] = ['Богдан', 'Софія']
+    before = deepcopy(project)
+    result = edits.merge_cues(project, 0)
+    assert project == before and result['source'] == project['source']
+    assert len(result['cues']) == 2 and result['cues'][1] == before['cues'][2]
+    assert result['cues'][0] == dict(id='cue-000001', start_ms=100, end_ms=3200,
+        text='Добрий день.\nHello world.', speakers=['Олена', 'Богдан', 'Софія'])
+    with pytest.raises(ValueError):
+        edits.merge_cues(project, len(project['cues']) - 1)
+
+
+def test_merge_refuses_speaker_and_text_overflow_without_losing_either_cue(project):
+    for text, labels in [('x' * 65536, []), ('safe', [str(i) for i in range(12)])]:
+        candidate = deepcopy(project)
+        candidate['cues'][0].update(text=text, speakers=labels)
+        candidate['cues'][1]['speakers'] = ['different']
+        before = deepcopy(candidate)
+        with pytest.raises(ValueError):
+            edits.merge_cues(candidate, 0)
+        assert candidate == before
+
+
+def test_cli_split_and_merge_saved_project_without_runtime(project, tmp_path, capsys):
+    root = tmp_path / 'library'; root.mkdir()
+    original = tmp_path / 'original.json'
+    edits.save_project(project, original, private_root=root)
+    before = original.read_bytes()
+    split = tmp_path / 'split.json'
+    merged = tmp_path / 'merged.json'
+    base = ['--data-dir', str(root)]
+    assert main(base + ['subtitle-split', '--project', str(original), '--cue-id', 'cue-000001',
+        '--at', '00:00:00.800', '--text-index', '7', '--output', str(split)]) == 0
+    capsys.readouterr()
+    split_project, _ = edits.load_project(split)
+    assert [row['text'] for row in split_project['cues'][:2]] == ['Добрий ', 'день.']
+    assert main(base + ['subtitle-merge', '--project', str(split), '--cue-id', 'cue-000001',
+        '--output', str(merged)]) == 0
+    capsys.readouterr()
+    merged_project, _ = edits.load_project(merged)
+    assert merged_project['cues'][0]['text'] == 'Добрий \nдень.'
+    assert len(merged_project['cues']) == len(project['cues'])
+    assert original.read_bytes() == before and split.exists()

@@ -225,7 +225,8 @@ def _parser():
     subtitle_project.add_argument('job_id')
     subtitle_project.add_argument('--source-output', required=True)
     subtitle_project.add_argument('--output', type=Path, required=True)
-    for name in ('subtitle-show', 'subtitle-update', 'subtitle-speakers', 'subtitle-export'):
+    for name in ('subtitle-show', 'subtitle-update', 'subtitle-split', 'subtitle-merge',
+                 'subtitle-speakers', 'subtitle-export'):
         command = commands.add_parser(name, help='Work with a saved timed subtitle project without an engine')
         command.add_argument('--project', type=Path, required=True)
         if name != 'subtitle-show':
@@ -240,6 +241,12 @@ def _parser():
             command.add_argument('--end', help='HH:MM:SS.mmm')
             command.add_argument('--speaker', action='append')
             command.add_argument('--clear-speakers', action='store_true')
+        elif name in ('subtitle-split', 'subtitle-merge'):
+            command.add_argument('--cue-id', required=True)
+            if name == 'subtitle-split':
+                command.add_argument('--at', required=True, help='Explicit split time, HH:MM:SS.mmm')
+                command.add_argument('--text-index', required=True, type=int,
+                                     help='Number of Unicode characters before the split')
         elif name == 'subtitle-speakers':
             command.add_argument('--observation', type=Path, required=True)
         else:
@@ -381,16 +388,22 @@ def main(argv=None):
                 else:
                     if args.command == 'subtitle-speakers':
                         project = subtitles.import_speakers(project, args.observation, cancelled=cancelled)
-                    elif args.command == 'subtitle-update':
+                    elif args.command in ('subtitle-update', 'subtitle-split', 'subtitle-merge'):
                         index = next((i for i, row in enumerate(project['cues']) if row['id'] == args.cue_id), None)
                         if index is None:
                             raise ValueError('Choose an existing stable cue ID from subtitle-show.')
-                        cue = project['cues'][index]
-                        project = subtitles.revise_cue(project, index,
-                            text=cue['text'] if args.text_file is None else _edit_text(args.text_file, cancelled).replace('\r\n', '\n').replace('\r', '\n'),
-                            start_ms=cue['start_ms'] if args.start is None else subtitles.parse_timestamp(args.start),
-                            end_ms=cue['end_ms'] if args.end is None else subtitles.parse_timestamp(args.end),
-                            speakers=[] if args.clear_speakers else cue['speakers'] if args.speaker is None else args.speaker)
+                        if args.command == 'subtitle-split':
+                            project = subtitles.split_cue(project, index,
+                                at_ms=subtitles.parse_timestamp(args.at), text_index=args.text_index)
+                        elif args.command == 'subtitle-merge':
+                            project = subtitles.merge_cues(project, index)
+                        else:
+                            cue = project['cues'][index]
+                            project = subtitles.revise_cue(project, index,
+                                text=cue['text'] if args.text_file is None else _edit_text(args.text_file, cancelled).replace('\r\n', '\n').replace('\r', '\n'),
+                                start_ms=cue['start_ms'] if args.start is None else subtitles.parse_timestamp(args.start),
+                                end_ms=cue['end_ms'] if args.end is None else subtitles.parse_timestamp(args.end),
+                                speakers=[] if args.clear_speakers else cue['speakers'] if args.speaker is None else args.speaker)
                     result = subtitles.save_project(project, args.output, private_root=root, cancelled=cancelled)
                     result.update(status='saved', project_id=project['id'], edited=True)
             else:
