@@ -150,12 +150,109 @@ try {
     try {
         if ($zip.Entries.Count -lt 1 -or $zip.Entries.Count -gt 64) { throw 'Unexpected driver package entry count.' }
         [long]$expanded = 0
+        [long]$actualExpanded = 0
         $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach ($entry in $zip.Entries) {
             $relative = $entry.FullName.Replace('\', '/')
             $parts = $relative.TrimEnd('/').Split('/')
             if (-not $relative -or $relative.StartsWith('/') -or $relative.Contains(':') -or
-                @($parts | Where-Object { $_ -in @('', '.', '..') }).Count -ne 0 -or
+                @($parts | Where-Object { $_ -in @('', '.', '..') -or
+                    $_ -match '[<>:"|?*\x00-\x1f]' -or $_ -match '[. ]
+                -not $names.Add($relative) -or (($entry.ExternalAttributes -shr 16) -band 61440) -eq 40960) {
+                throw 'An archive member has an unsafe or ambiguous path.'
+            }
+            $expanded += $entry.Length
+            if ($entry.Length -gt 16777216 -or $expanded -gt 33554432) { throw 'Expanded package exceeds the inspection bound.' }
+            $destination = [IO.Path]::GetFullPath((Join-Path $cable $relative))
+            if (-not $destination.StartsWith($cable + '\', [StringComparison]::OrdinalIgnoreCase)) {
+                throw 'An archive member escapes the owned directory.'
+            }
+            if ($relative.EndsWith('/')) {
+                if ($entry.Length -ne 0) { throw 'An archive directory cannot contain bytes.' }
+                New-Item -ItemType Directory -Force -Path $destination | Out-Null
+            } else {
+                New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($destination)) | Out-Null
+                $memberInput = $null; $memberOutput = $null
+                try {
+                    $memberInput = $entry.Open()
+                    $memberOutput = [IO.FileStream]::new($destination, [IO.FileMode]::CreateNew,
+                                                        [IO.FileAccess]::Write, [IO.FileShare]::None)
+                    $buffer = [byte[]]::new(65536)
+                    [long]$actualMember = 0
+                    while (($count = $memberInput.Read($buffer, 0, $buffer.Length)) -ne 0) {
+                        $actualMember += $count
+                        $actualExpanded += $count
+                        if ($actualMember -gt $entry.Length -or $actualMember -gt 16777216 -or
+                            $actualExpanded -gt 33554432) {
+                            throw 'Actual expanded bytes exceed the declared or absolute inspection bounds.'
+                        }
+                        $memberOutput.Write($buffer, 0, $count)
+                    }
+                    if ($actualMember -ne $entry.Length) { throw 'Actual archive member size differs from its declaration.' }
+                    $memberOutput.Flush($true)
+                } finally {
+                    if ($null -ne $memberOutput) { $memberOutput.Dispose() }
+                    if ($null -ne $memberInput) { $memberInput.Dispose() }
+                }
+            }
+        }
+    } finally { $zip.Dispose() }
+
+    $files = @(Get-ChildItem -LiteralPath $scream, $cable -File -Recurse | Sort-Object FullName)
+    if ($files.Count -gt 80) { throw 'Unexpected extracted file count.' }
+    foreach ($file in $files) {
+        $relative = [IO.Path]::GetRelativePath($work, $file.FullName)
+        $receipt.files += Get-FileEvidence $file.FullName $relative
+        if ($file.Extension -in @('.sys', '.cat', '.exe', '.dll')) {
+            $receipt.authenticode += Get-SignatureEvidence $file.FullName $relative
+        }
+        if ($file.Extension -eq '.inf') {
+            $contents = [IO.File]::ReadAllText($file.FullName)
+            if ($contents.Length -gt 131072) { throw 'Unexpected INF size.' }
+            [ordered]@{ path = $relative; content = $contents } | ConvertTo-Json -Depth 3 |
+                Add-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'driver-inf.ndjson')
+        }
+    }
+    Save-Receipt
+    $os = [Environment]::OSVersion.Version
+    $target = '2:' + $os.Major + '.' + $os.Minor + '.' + $os.Build
+    $checks = @()
+    foreach ($file in $files | Where-Object { $_.Extension -in @('.sys', '.cat') }) {
+        $checks += [ordered]@{ file = $file.FullName; catalog = $null }
+    }
+    foreach ($catalog in $files | Where-Object { $_.Extension -eq '.cat' }) {
+        foreach ($member in $files | Where-Object {
+            $_.Extension -in @('.sys', '.inf') -and $_.DirectoryName -eq $catalog.DirectoryName }) {
+            $checks += [ordered]@{ file = $member.FullName; catalog = $catalog.FullName }
+        }
+    }
+    if ($checks.Count -gt 100) { throw 'Unexpected catalog verification count.' }
+    foreach ($check in $checks) {
+        $arguments = @('verify', '/kp', '/v', '/o', $target)
+        if ($check.catalog) { $arguments += @('/c', $check.catalog) }
+        $arguments += $check.file
+        $logName = 'kernel-signature-' + $receipt.kernel_verifications.Count + '.txt'
+        $lines = @(& $signtool @arguments 2>&1 | ForEach-Object { [string]$_ })
+        $code = $LASTEXITCODE
+        $lines | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence $logName)
+        $receipt.kernel_verifications += [ordered]@{
+            file = [IO.Path]::GetRelativePath($work, $check.file)
+            catalog = if ($check.catalog) { [IO.Path]::GetRelativePath($work, $check.catalog) } else { $null }
+            os_policy = $target; exit_code = $code; log = $logName
+        }
+        Save-Receipt
+    }
+    $receipt.status = 'INSPECTED'
+} catch {
+    $receipt.error = $_.Exception.ToString()
+    throw
+} finally {
+    Save-Receipt
+    if ($null -ne $toolOwner) { $toolOwner.Dispose() }
+}
+Write-Output 'INSPECTED: original package bytes and ordinary kernel-signing verdicts retained; no driver, NVDA, or application was installed or run.'
+ -or
+                    $_ -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)' }).Count -ne 0 -or
                 -not $names.Add($relative) -or (($entry.ExternalAttributes -shr 16) -band 61440) -eq 40960) {
                 throw 'An archive member has an unsafe or ambiguous path.'
             }
