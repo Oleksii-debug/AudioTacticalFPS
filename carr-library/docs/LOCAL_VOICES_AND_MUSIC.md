@@ -35,9 +35,21 @@ English speech; they explicitly reject another language or unsupported native
 prosody. The studio's separate audio effects can change rendered audio, which
 does not constitute native pronunciation or expressive speech synthesis.
 
-Legacy SAPI 4 is explicitly unavailable pending a tested compatible helper.
-The Balabolka command-line utility supports SAPI 4. Its publisher requires
-permission for commercial use or distribution. [Vendor manual and license](https://www.cross-plus-a.com/bconsole.htm)
+Legacy SAPI 4 has an explicit local setup route: **Tools → Local engine profiles →
+Review installed SAPI 4…**. Select the installed voice folder, acknowledge permission
+for direct synthesis and WAV export, choose an exact voice and language, then enter
+a short test text in that language. An optional license document is bound to the
+bytes reviewed by the owner. Registration requires an initial non-silent PCM16
+probe followed by a fresh render while the selected voice and observed runtime
+files remain held against replacement. SAPI 4 does not become available through
+automatic discovery or a fallback to SAPI 5.
+
+The fixed worker runs in the installed 32-bit Windows PowerShell host. It pins the
+selected ModeID, both effective COM runtime registrations, voice files and loaded
+runtime modules; changes require a new local review. No legacy voice or runtime
+installer is bundled. Actual x86 ABI checks and source contracts have their own
+recorded acceptance; they do not qualify an untested third-party voice. See the
+[owner setup guide and compatibility limits](SAPI4_COMPATIBILITY_UK.md).
 Native SAPI 5 has a Windows-only real-speech regression. Linux tests of its fixed
 command/data boundary are not Windows speech or NVDA acceptance.
 
@@ -187,19 +199,37 @@ from total project duration.
 
 ## Optional MusicGen
 
-MusicGen is a first-class selectable optional local engine for the personal
-noncommercial profile. Its adapter follows AudioCraft's local-directory
-`MusicGen.get_pretrained`, `generate`, and `generate_continuation` interfaces at
-source revision `896ec7c47f5e5d1e5aa1e4b260c4405328bf009d`.
+MusicGen is a selectable optional local engine for the personal noncommercial
+profile. The Windows setup command **Set up MusicGen... / Налаштувати MusicGen...**
+in Tools uses the official **Transformers 4.33.3** backend. The same setup is
+available through `SetupLocalMusicGen.cmd`; the six-step user route is in
+[START_V3_UK.txt](START_V3_UK.txt). Set up FFmpeg first, then explicitly accept
+the model terms and review the new component folder; at least 8 GiB must be free.
 
-The installation must contain separately reviewed, hash-pinned
-`state_dict.bin`, `compression_state_dict.bin`, a compatible Python/runtime and
-complete offline text-encoder cache. The manifest must declare the exact
-reviewed source revision, selected device and executable, CC-BY-NC-4.0 weight
-terms, personal noncommercial use and explicit trusted-checkpoint acceptance.
-The fixed worker enables offline framework modes, strips host credentials and
-denies Python socket/network and subprocess audit events before loading the
-model. Missing dependencies fail; there is no remote download fallback.
+The setup prepares its own CPython 3.11.18 CPU environment, pinned wheels and
+`facebook/musicgen-small` at revision
+`4c8334b02c6ec4e8664a91979669a501ec497792`. The explicit
+`settings.backend = "transformers"` profile binds the reviewed Transformers
+source `bffac926ca6bc6c965a92bfbfd00c567a2c0fb90`, exact implementation hash,
+`model.safetensors` and all eight model sidecars. The model weights use
+CC-BY-NC-4.0; the setup requires personal noncommercial acceptance and checks
+its Windows qualification before ordinary installation. It downloads only
+during this explicit setup. The resulting named profile is saved in the
+selected library when setup is launched from the application's menu.
+
+Older registered AudioCraft profiles use the separate local-directory
+`MusicGen.get_pretrained`, `generate`, and `generate_continuation` interfaces at
+source revision `896ec7c47f5e5d1e5aa1e4b260c4405328bf009d`. Those profiles require
+their own reviewed `state_dict.bin`, `compression_state_dict.bin`, compatible
+Python/runtime, offline text-encoder cache and trusted-checkpoint acceptance.
+Their manifests do not become Transformers profiles automatically.
+
+Both paths require the full hash-pinned local inventory and exact selected
+device and executable. The fixed workers enable offline framework modes,
+strip host credentials and deny Python socket/network and subprocess audit
+events before loading a model. Missing dependencies fail; there is no remote
+download fallback during generation. The Transformers setup warms its own
+cache before sealing it, and the worker uses that same owned cache.
 
 Generation uses bounded 25-second chunks with up to five seconds of preceding
 audio as continuation context. Each cached chunk records its parent checksum, so
@@ -210,9 +240,12 @@ this adapter; throughput, GPU compatibility and continuity require measurement
 on the chosen installation. Five seconds of continuation does not guarantee
 musical coherence over hours.
 
-No AudioCraft weights or runtime are present in the validation environment, and
-no real MusicGen inference has been run. The adapter's existence and fail-closed
-manifest tests do not establish successful neural generation. ACE-Step has an optional adapter for the pinned 1.5 interface, with reviewed
+The exact source and native Windows results are tracked separately in
+[WORK_STATUS_UK.md](WORK_STATUS_UK.md). Source tests alone do not establish
+successful model inference, listening quality or long-form continuity; the
+Windows setup's qualification state is bound to the selected pinned runtime.
+An AudioCraft result does not qualify the Transformers runtime or vice versa.
+ACE-Step has an optional adapter for the pinned 1.5 interface, with reviewed
 local manifests and auto-download/code-sync disabled. Its synthetic worker
 contract tests do not establish model inference; see
 [local music adapters](LOCAL_MUSIC_ADAPTERS.md).
@@ -242,6 +275,8 @@ Ukrainian/Slovak neural pronunciation and NVDA acceptance remain separate gates.
 - [FFmpeg audio filter documentation](https://ffmpeg.org/ffmpeg-filters.html)
 - [eSpeak command-line interface](https://espeak.sourceforge.net/commands.html)
 - [Piper official CLI source](https://github.com/OHF-Voice/piper1-gpl/blob/main/src/piper/__main__.py)
+- [Pinned Transformers MusicGen implementation](https://github.com/huggingface/transformers/blob/bffac926ca6bc6c965a92bfbfd00c567a2c0fb90/src/transformers/models/musicgen/modeling_musicgen.py)
+- [Pinned MusicGen Small model and terms](https://huggingface.co/facebook/musicgen-small/tree/4c8334b02c6ec4e8664a91979669a501ec497792)
 - [Pinned AudioCraft MusicGen interface](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/audiocraft/models/musicgen.py)
 - [Pinned AudioCraft local model loading](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/audiocraft/models/loaders.py)
 - [Pinned AudioCraft weight license](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/LICENSE_weights)

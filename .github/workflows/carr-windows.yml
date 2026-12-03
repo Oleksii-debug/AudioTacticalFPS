@@ -8,7 +8,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-windows.yml
   push:
-    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res14-owner-local-final-20261203']
     paths:
       - carr-library/**
       - .github/workflows/carr-windows.yml
@@ -29,6 +29,8 @@ jobs:
     runs-on: windows-2022
     # Preserve all source, optional-component and installed/native acceptance gates.
     timeout-minutes: 240
+    permissions:
+      contents: write
     defaults:
       run:
         shell: pwsh
@@ -103,6 +105,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v 2>&1 | Tee-Object 'ci-results/supplied-asr-diagnostic-helper-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -B -m unittest discover -s scripts/qualification/res07 -p test_product_diarization_probe.py -v 2>&1 | Tee-Object 'ci-results/supplied-asr-product-helper-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the separate exact code-only spelling component
         timeout-minutes: 3
@@ -132,7 +136,7 @@ jobs:
       - name: Require supplied-worker supervision, receipt, recovery and UI contracts
         timeout-minutes: 6
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_timing.py tests/test_res07_timing_cancellation.py tests/test_res07_runtime_finalization.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/test_transcription_stdio.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_timing.py tests/test_res07_timing_cancellation.py tests/test_res07_runtime_finalization.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require shared tasks, V5 publication, local profiles and scoped reading contracts
@@ -143,6 +147,8 @@ jobs:
             'tests/operations/test_portable_policy_location.py',
             'tests/packaging/test_native_launcher_bundle.py',
             'tests/packaging/test_standard_installer.py',
+            'tests/packaging/test_setup_owner_retention.py',
+            'tests/packaging/test_owner_draft_delivery.py',
             'tests/audio/test_capture_ownership.py',
             'tests/audio/test_owned_audio_processes.py',
             'tests/ingest/test_worker_process_ownership.py',
@@ -181,6 +187,8 @@ jobs:
             'tests/storage/test_optional_backup_roots.py',
             'tests/ui/test_audio_native_probe_policy.py',
             'tests/ui/test_native_installed_origin_guard.py',
+            'tests/ui/test_windows_installed_nvda_smoke.py',
+            'tests/ui/test_native_nvda_text_reading.py',
             'tests/audio/test_publication_fsync.py',
             'tests/audio/test_canonical_project_import.py',
             'tests/ui/test_legacy_studio_import.py',
@@ -579,6 +587,67 @@ jobs:
           & $env:CARR_PYTHON scripts/ci_assistant_check.py --output ci-results/assistant-required 2>&1 | Tee-Object 'ci-results/assistant-required.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require complete local model setup and managed translation loopback contracts
+        timeout-minutes: 8
+        run: |
+          & $env:CARR_PYTHON -B scripts/ci_check.py --allow-loopback --jobs 2 tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_managed_translation.py 2>&1 | Tee-Object 'ci-results/integrated-model-loopback.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require integrated setup, voice, reader and transcription source contracts
+        timeout-minutes: 20
+        run: |
+          $suites = @(
+            'tests/audio/test_chunk_cache_budget.py',
+            'tests/audio/test_engines.py',
+            'tests/audio/test_musicgen_transformers.py',
+            'tests/audio/test_res03_master_playback_preflight.py',
+            'tests/audio/test_res05_generation_intent.py',
+            'tests/audio/test_res12_chunk_rollback_owner.py',
+            'tests/audio/test_res12_chunk_rollback_primary.py',
+            'tests/audio/test_res12_manifest_close.py',
+            'tests/audio/test_res12_uncertain_receipt.py',
+            'tests/audio/test_sapi4_contract.py',
+            'tests/e2e/test_desktop_preferences.py',
+            'tests/e2e/test_res06_local_llm_wait.py',
+            'tests/packaging/test_local_native_handoff.py',
+            'tests/packaging/test_microsoft_prerequisite_setup.py',
+            'tests/packaging/test_model_bundle.py',
+            'tests/packaging/test_nemo_diarization_package.py',
+            'tests/packaging/test_ocr_language_detector_inventory.py',
+            'tests/packaging/test_owner_draft_retention.py',
+            'tests/packaging/test_res10_core_delivery.py',
+            'tests/packaging/test_res10_private_package.py',
+            'tests/packaging/test_res14_model_seal.py',
+            'tests/packaging/test_res14_native_preparation.py',
+            'tests/packaging/test_res15_local_ocr_reconstruction.py',
+            'tests/packaging/test_sapi4_native_abi.py',
+            'tests/packaging/test_setup_local_musicgen.py',
+            'tests/packaging/test_setup_ukrainian_voices.py',
+            'tests/reader/test_res02_reader_lifecycle.py',
+            'tests/search/test_semantic_bundle_integrity.py',
+            'tests/security/test_managed_installation.py',
+            'tests/storage/test_res12_backup_writer_close.py',
+            'tests/test_child_package_origin.py',
+            'tests/test_transcription_diarization.py',
+            'tests/ui/test_api_connections_locale.py',
+            'tests/ui/test_live_reading_locale.py',
+            'tests/ui/test_live_reading_preferences.py',
+            'tests/ui/test_local_component_setup.py',
+            'tests/ui/test_res02_voice_status.py',
+            'tests/ui/test_res13_engine_locale.py',
+            'tests/ui/test_res13_engine_projection.py',
+            'tests/ui/test_res13_interface_language_dialog.py',
+            'tests/ui/test_res13_job_control_state.py',
+            'tests/ui/test_sapi4_setup.py',
+            'tests/ui/test_studio_generation_language.py',
+            'tests/ui/test_transcription_diarization.py',
+            'tests/ui/test_translation_locale.py',
+            'tests/ui/test_translation_setup.py'
+          )
+          $suites | Set-Content -Encoding utf8 'ci-results/incoming-feature-test-selection.txt'
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/incoming-feature-tests.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run required integrated source workflows
         timeout-minutes: 30
         run: |
@@ -786,6 +855,7 @@ jobs:
             'tests/storage/test_finish_workspace_integrity.py',
             'tests/extract/test_docx_hidden_styles.py',
             'tests/packaging/test_windows_bundle.py',
+            'tests/packaging/test_full_bundle_evidence.py',
             'tests/packaging/test_native_checks.py',
             'tests/packaging/test_local_audio_setup.py',
             'tests/ingest/test_txt_replay_registration.py',
@@ -948,6 +1018,7 @@ jobs:
           if ($result.authenticode_verified -or $result.nvda_verified -or $result.native_network_trace -ne 'NOT_RUN' -or $result.unprivileged_account_qualification -ne 'NOT_RUN') { throw 'This gate cannot claim unrelated release qualifications.' }
           Copy-Item (Join-Path $buildRoot 'setup-build.json') (Join-Path $report 'setup-build.json')
           Copy-Item (Join-Path $compilerRoot 'toolchain-receipt.json') (Join-Path $report 'toolchain-receipt.json')
+          "CARR_STANDARD_SETUP_ROOT=$buildRoot" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Assemble the source-qualified full application for transfer
         timeout-minutes: 15
@@ -1040,6 +1111,8 @@ jobs:
             & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $source --report ci-results/full-transfer-desktop.json 2>&1 | Tee-Object ci-results/full-transfer-desktop.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 -m unittest discover -s tests/ui -p test_windows_installed_nvda_smoke.py -v 2>&1 | Tee-Object ci-results/full-transfer-nvda-contracts.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m unittest discover -s tests/ui -p test_native_nvda_text_reading.py -v 2>&1 | Tee-Object ci-results/full-transfer-nvda-reading-contracts.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             # The verified installer itself is already covered by $programs.
             & $installed -I -B -X utf8 scripts/windows_installed_nvda_smoke.py --prepare --bundle $bundle --source-commit $source --installer $nvdaInstaller --work-dir $nvdaWork --report ci-results/full-transfer-nvda-prepare.json 2>&1 | Tee-Object ci-results/full-transfer-nvda-prepare.txt
@@ -1262,6 +1335,23 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+      - name: Retain the exact tested standard Setup for its owner
+        if: ${{ github.event_name == 'push' && github.repository == 'Oleksii-debug/AudioTacticalFPS' && startsWith(github.ref, 'refs/heads/carr/v3-acceptance-') }}
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -ne $env:GITHUB_SHA) { throw 'Owner retention requires the exact trusted push source.' }
+          if (-not $env:CARR_STANDARD_SETUP_ROOT -or -not $env:CARR_FULL_DELIVERY_WORK -or -not $env:CARR_CI_BUNDLE) { throw 'The original tested Setup and complete delivery must still be available.' }
+          $output = Join-Path $env:RUNNER_TEMP ('resonance-standard-owner-' + [Guid]::NewGuid().ToString('N'))
+          $delivery = Join-Path $env:CARR_FULL_DELIVERY_WORK 'delivery'
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/retain_standard_setup.py --artifact-dir $env:RUNNER_TEMP --build-root $env:CARR_STANDARD_SETUP_ROOT --complete-bundle $env:CARR_CI_BUNDLE --delivery $delivery --output $output --source-commit $source 2>&1 | Tee-Object ci-results/standard-setup-owner-retention.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/publish_owner_draft.py --repository $env:GITHUB_REPOSITORY --application-commit $source --artifact-dir $env:RUNNER_TEMP --manifest (Join-Path $output 'owner-files.json') --receipt ci-results/standard-setup-owner-delivery.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Preserve exact-commit runtime and test evidence
         if: always()
@@ -1508,6 +1598,7 @@ jobs:
             tests/ui/test_search_panel_accessibility.py \
             tests/test_transcription_receipt.py \
             tests/test_transcription_service.py \
+            tests/test_transcription_stdio.py \
             tests/test_transcription_cli.py \
             tests/test_transcription_exports.py \
             tests/test_transcription_subtitles.py \
@@ -1525,6 +1616,8 @@ jobs:
             tests/operations/test_portable_policy_location.py \
             tests/packaging/test_native_launcher_bundle.py \
             tests/packaging/test_standard_installer.py \
+            tests/packaging/test_setup_owner_retention.py \
+            tests/packaging/test_owner_draft_delivery.py \
             tests/audio/test_capture_ownership.py \
             tests/audio/test_owned_audio_processes.py \
             tests/ingest/test_worker_process_ownership.py \
@@ -1587,6 +1680,8 @@ jobs:
             tests/storage/test_optional_backup_roots.py \
             tests/ui/test_audio_native_probe_policy.py \
             tests/ui/test_native_installed_origin_guard.py \
+            tests/ui/test_windows_installed_nvda_smoke.py \
+            tests/ui/test_native_nvda_text_reading.py \
             tests/audio/test_publication_fsync.py \
             tests/audio/test_canonical_project_import.py \
             tests/ui/test_legacy_studio_import.py \

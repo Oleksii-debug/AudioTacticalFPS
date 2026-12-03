@@ -1,0 +1,59 @@
+{
+  "schema": "res07-native-owner-route-public-scope/1",
+  "status": "DONE",
+  "scope": "Real supplied-worker ASR component through the production TranscriptionService on Windows2022; source qualification, not installed-app or quality acceptance.",
+  "product_commit": "3748e0a16e6533552a3304df00b32b49b3181344",
+  "qualification_commit": "6ab43ec7f8d07789d5c28fa12f5e94754fdc50d2",
+  "acquisition_commit": "c0bfd771de73bd113e899069323fc66914475e09",
+  "run_id": 47086028786,
+  "job_id": 144182186788,
+  "source_cases": {
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0
+  },
+  "owner_component": {
+    "manifest_sha256": "f11b02d48b45470213bdffcc8e9f19cc49b1986679101bb374ac8f8d342d6b32",
+    "payload_files": 5990,
+    "missing": 0,
+    "extra": 0,
+    "changed": 0,
+    "original_owner_archives": "unchanged"
+  },
+  "actual": {
+    "elapsed_seconds": 99.25,
+    "model": "Public Small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "language": "uk",
+    "synthetic_inputs": 3,
+    "initial_exports": 12,
+    "formats": [
+      "txt",
+      "srt",
+      "vtt",
+      "json"
+    ],
+    "fixed_clean_content_smoke": "PASS: three required fixture words matched; threshold unchanged",
+    "stop_and_explicit_restart": "PASS; stop after entered-worker status, not decoder-interruption latency",
+    "independent_restore": "PASS: two jobs, original inputs/runtime/library absent, child processes forbidden, twelve re-exports retain completion authority",
+    "program_outbound_blocks": 3
+  },
+  "primary_evidence": {
+    "private_commit": "05349b8db8ed23c694eca887dab19926ba5c3e56",
+    "path": "evidence/res07/actual6ab43-20261203/result.json",
+    "raw_reports": 9,
+    "raw_report_bytes": 59857,
+    "report_sha256_verification": "9/9 PASS",
+    "raw_qualification_sha256": "1236c278320cdf0fe5dfe4c009e7d790e652f2d9eff6aae638c7c38818f57981",
+    "optional_artifact": "FAILED_QUOTA; no artifact ID; complete report bytes preserved from primary log"
+  },
+  "exclusions": {
+    "acoustic_quality": "NOT_QUALIFIED; all three synthesis-prompt comparisons contain differences and are not listened ground truth",
+    "listening": "NOT_RUN",
+    "diarization": "NOT_RUN in this scope",
+    "nvda": "NOT_RUN in this scope",
+    "installed_app": "NOT_RUN in this scope"
+  },
+  "privacy": "No private source, runtime/model binary, recordings, profiles or transcript text in this public receipt."
+}

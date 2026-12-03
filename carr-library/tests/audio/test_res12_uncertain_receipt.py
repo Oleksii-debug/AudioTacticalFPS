@@ -84,8 +84,9 @@ def test_stop_before_receipt_cleans_uncommitted_payload(tmp_path, monkeypatch):
     original = jobs.publish_new
     def publish(*args, **kwargs):
         nonlocal stopped
-        original(*args, **kwargs)
+        ownership = original(*args, **kwargs)
         stopped = True
+        return ownership
     monkeypatch.setattr(jobs, 'publish_new', publish)
     with pytest.raises(jobs.RenderCancelled):
         cache.seal('c' * 64, source)

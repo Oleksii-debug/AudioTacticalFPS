@@ -284,3 +284,102 @@ def test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source(read
     assert opened == [reader.source.raw.split('\f')[0]], reader.status.value
     assert not reader.cancelled.is_set() and reader.text.focused
     _assert_first_page_unchanged(reader)
+
+
+@pytest.mark.parametrize('language, expected', [('en', 'Reading position 1 of 2.'),
+                                             ('uk', 'Місце читання 1 із 2.')])
+def test_localized_reader_page_preserves_original_and_resume_authority(reader, language, expected):
+    reader.parent = SimpleNamespace(ui_language=language)
+    before = reader.source.state.resume(reader.source.workspace, reader.source.edition)
+    reader._page(reader.controller.start())
+    assert expected in reader.location.value
+    assert reader.controller.current.title in reader.location.value
+    assert reader.text.value == reader.source.raw.split('\f')[0]
+    assert reader.source.state.resume(reader.source.workspace, reader.source.edition) == before
+    assert ('Місце в джерелі відкрито.' if language == 'uk' else 'Source location loaded.') in reader.status.value
+    _assert_first_page_unchanged(reader)
+
+
+@pytest.mark.parametrize('language, title, status', [
+    ('en', 'Add page bookmark', 'Page bookmark saved.'),
+    ('uk', 'Додавання закладки сторінки', 'Закладку сторінки збережено.'),
+])
+def test_localized_bookmark_prompt_saves_exact_user_label(reader, language, title, status):
+    reader.parent = SimpleNamespace(ui_language=language)
+    prompts = []
+    label = 'Назва {title} — Book & chapter — العربية'
+    def answer(parent, caption, message, value):
+        prompts.append((caption, message, value))
+        return label
+    reader.dialogs = SimpleNamespace(text=answer)
+    reader.add_bookmark()
+    assert prompts[0][0] == title
+    reader.executor.complete()
+    _deliver(reader)
+    bookmarks = reader.source.state.bookmarks(reader.source.workspace, reader.source.edition)
+    assert len(bookmarks) == 1 and bookmarks[0].label == label
+    assert bookmarks[0].location == reader.controller.current.location
+    assert reader.status.value == status and reader.status.focused
+    _assert_first_page_unchanged(reader)
+
+
+@pytest.mark.parametrize('language, expected', [('en', 'Enter a reading position from 1 to 2.'),
+                                             ('uk', 'Введіть місце читання від 1 до 2.')])
+def test_localized_navigation_validation_preserves_source_and_state(reader, language, expected):
+    reader.parent = SimpleNamespace(ui_language=language)
+    reader.dialogs = SimpleNamespace(text=lambda *args: '0')
+    reader.go_to()
+    reader.executor.complete()
+    _deliver(reader)
+    assert reader.status.value == expected and reader.status.focused
+    _assert_first_page_unchanged(reader)
+
+
+def test_ukrainian_reader_help_uses_active_remapped_shortcuts(reader):
+    from carr_library.ui.keyboard_settings import KeyboardManager
+    from carr_library.ui.reading_shortcuts import ReaderKeyboardAdapter
+    reader.parent = SimpleNamespace(ui_language='uk')
+    manager = KeyboardManager(frame=reader.parent)
+    manager.overrides = manager.registry.validate({'reader.goto': 'Ctrl+Shift+G', 'reader.first': ''})
+    keyboard = ReaderKeyboardAdapter.__new__(ReaderKeyboardAdapter)
+    keyboard.manager = manager
+    guide = keyboard.guide()
+    assert 'Ctrl+Shift+G: Перейти до позиції читання.' in guide
+    assert 'Не призначено: Почати з першої позиції джерела.' in guide
+    assert 'Ctrl+G: Go to reading position.' not in guide
+    reader.keyboard = SimpleNamespace(guide=lambda: guide, close=lambda: None)
+    shown = []
+    reader.dialogs = SimpleNamespace(show=lambda *args: shown.append(args))
+    reader.help()
+    assert shown[0][1] == 'Посібник з клавіатури читача'
+    assert guide in shown[0][2]
+    assert 'а не позицію курсора NVDA' in shown[0][2]
+    assert reader.text.focused
+    _assert_first_page_unchanged(reader)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind, printed, verified', [
+    ('logical_segment', None, False),
+    ('physical_page', None, False),
+    ('physical_page', 'XIV', False),
+    ('physical_page', 'XIV', True),
+])
+def test_localized_location_retains_verified_printed_label_distinction(language, kind, printed, verified):
+    from carr_library.citations.anchors import Locator
+    from carr_library.ui.reading_desk import location_text
+    locator = Locator(kind, 12, printed, verified)
+    page = SimpleNamespace(title='Назва {total} & τίτλος', author='Автор {ordinal}',
+                           ordinal=2, total=3, locator=locator,
+                           status='Extracted text is unverified and requires independent review before quotation.')
+    rendered = location_text(page, SimpleNamespace(ui_language=language))
+    assert page.title in rendered and page.author in rendered
+    assert ('Місце читання 2 із 3.' if language == 'uk' else 'Reading position 2 of 3.') in rendered
+    assert ('XIV' in rendered) == verified
+    if kind == 'logical_segment':
+        assert ('без поділу на сторінки' if language == 'uk' else 'unpaginated') in rendered
+    elif not verified:
+        assert ('друкований номер не перевірено' if language == 'uk' else 'printed page unverified') in rendered
+    assert ('перед цитуванням потрібна незалежна перевірка' if language == 'uk'
+            else 'requires independent review before quotation') in rendered
+    assert locator == Locator(kind, 12, printed, verified)

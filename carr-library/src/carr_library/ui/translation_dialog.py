@@ -8,7 +8,7 @@ from uuid import uuid4
 from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
-from ..providers import LOCAL_TRANSLATION_PROVIDER
+from ..providers import LOCAL_TRANSLATION_PROVIDER, LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -69,6 +69,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     profiles, source_codes, target_codes = [], [], []
     alive, busy, current_job = True, False, None
     structured_source = None
+    managed_translator = None
     cancel = threading.Event()
     dialog = wx.Dialog(frame, title=t('Translation — selected text derivatives'), size=(900, 900),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
@@ -111,7 +112,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                    style=wx.TE_MULTILINE | wx.TE_READONLY)
     buttons = {}
     for entries in (
-            [('settings', 'AI/API &connections'), ('languages', '&Fetch languages'),
+            [('settings', 'AI/API &connections'), ('local_setup', 'Set up local translator...'), ('languages', '&Fetch languages'),
              ('preview', '&Preview'), ('run', 'T&ranslate / resume'), ('pause', 'Pa&use')],
             [('new', '&New translation'), ('jobs', 'Saved &jobs'), ('charges', 'Charge &history'),
              ('export', '&Export derivative'), ('close', 'Cl&ose')]):
@@ -155,7 +156,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         selected.SetEditable(editable and structured_source is None)
         index = provider.GetSelection()
         glossary.Enable(editable and 0 <= index < len(profiles) and profiles[index].provider == 'google-translation-v3')
-        if 0 <= index < len(profiles) and profiles[index].provider == LOCAL_TRANSLATION_PROVIDER:
+        if 0 <= index < len(profiles) and profiles[index].provider in LOCAL_TRANSLATION_PROVIDERS:
             rate.Enable(False)
             budget.Enable(False)
         for name in ('settings', 'languages', 'preview'):
@@ -163,6 +164,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         for name in ('new', 'jobs', 'run'):
             buttons[name].Enable(not busy)
         buttons['pause'].Enable(busy)
+        buttons['local_setup'].Enable(not busy)
         buttons['charges'].Enable(not busy and current_job is not None)
         buttons['export'].Enable(not busy and current_job is not None)
 
@@ -179,11 +181,20 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                          if rows and all('targets' in row for row in rows) else None)
         target_rows = [row for row in rows if row.get('target', True)
                        and (local_targets is None or row['language'] in local_targets)]
-        source_codes = ['auto'] + [row['language'] for row in source_rows]
+        index = provider.GetSelection()
+        # Managed MADLAD supports only its two reviewed explicit pairs.
+        # Preserve the Qwen adapter's existing explicit-language contract too.
+        managed = (0 <= index < len(profiles) and profiles[index].provider == LOCAL_TRANSLATION_PROVIDER
+                   and profiles[index].id.startswith('madlad-')
+                   and profiles[index].model.startswith('madlad400-3b-mt-ct2-int8@'))
+        auto = not managed and not (profiles and 0 <= provider.GetSelection() < len(profiles)
+                    and profiles[provider.GetSelection()].provider == QWEN_TRANSLATION_PROVIDER)
+        source_codes = (['auto'] if auto else []) + [row['language'] for row in source_rows]
         target_codes = [row['language'] for row in target_rows]
-        source.SetItems([t('auto — detect source language')] +
+        source.SetItems(([t('auto — detect source language')] if auto else []) +
                         [row['language'] + ' — ' + row['name'] for row in source_rows])
-        source.SetSelection(0)
+        if source_codes:
+            source.SetSelection(0)
         target.SetItems([row['language'] + ' — ' + row['name'] for row in target_rows])
         if target_codes:
             target.SetSelection(target_codes.index('uk') if 'uk' in target_codes else 0)
@@ -191,17 +202,17 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         index = provider.GetSelection()
         if not (0 <= index < len(profiles) and profiles[index].provider == 'google-translation-v3'):
             glossary.ChangeValue('')
-        if 0 <= index < len(profiles) and profiles[index].provider == LOCAL_TRANSLATION_PROVIDER:
+        if 0 <= index < len(profiles) and profiles[index].provider in LOCAL_TRANSLATION_PROVIDERS:
             budget.ChangeValue('0')
             rate.ChangeValue('')
         controls()
 
-    def load_profiles():
+    def load_profiles(preferred=None):
         nonlocal profiles
         profiles = list(service.available_profiles())
         provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
         if profiles:
-            provider.SetSelection(0)
+            provider.SetSelection(next((i for i, item in enumerate(profiles) if item.id == preferred), 0))
         load_languages()
 
     def begin(label, operation, complete, on_error=None):
@@ -267,11 +278,37 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         except Exception as exc:
             report(str(exc))
 
+    def local_setup(event):
+        nonlocal managed_translator
+        if busy or not alive or getattr(frame, 'working', False) or getattr(frame, '_closing', False):
+            return
+        try:
+            if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                raise ValueError('The selected library changed. Reopen translation before reviewing a request.')
+            from ..assistant.translation_runtime import ManagedTranslation
+            from .translation_setup import show_translation_setup
+            if managed_translator is None:
+                managed_translator = ManagedTranslation(service.root, providers=service.profiles)
+            preferred = show_translation_setup(frame, dialog, managed_translator)
+            if not alive or frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                managed_translator.close()
+                return
+            # Keep a saved job's original profile and controls intact. The
+            # newly started server can satisfy its same-endpoint resume.
+            if current_job is None:
+                load_profiles(preferred)
+            controls()
+        except Exception as exc:
+            report(str(exc))
+
     def languages(event):
         try:
             chosen = profile()
             if wx.MessageBox(
-                    (t('Contact this selected local translator at {endpoint} for its declared language pairs? '
+                    (t('Check the selected Qwen model at {endpoint}? No selected text is sent. '
+                       'English/Ukrainian are adapter directions, not independently qualified language quality.',
+                       endpoint=chosen.endpoint) if chosen.provider == QWEN_TRANSLATION_PROVIDER else
+                     t('Contact this selected local translator at {endpoint} for its declared language pairs? '
                      'No selected text or credential is sent. This request does not attest its runtime or translation quality.',
                      endpoint=chosen.endpoint)
                      if chosen.local else
@@ -283,7 +320,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             approval = language_approval(chosen)
             def complete(rows):
                 load_languages()
-                report(t('{count} provider-declared language codes cached for this exact profile. '
+                report(t('The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
+                         'model bytes and language quality are not attested by this request.')
+                       if chosen.provider == QWEN_TRANSLATION_PROVIDER else
+                       t('{count} provider-declared language codes cached for this exact profile. '
                        'This list is not a claim of independently verified translation quality.', count=len(rows)))
             begin('Fetching supported translation languages',
                   lambda: service.refresh_languages(chosen, approval=approval, cancelled=stopped), complete)
@@ -513,7 +553,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         alive = False
         dialog.EndModal(wx.ID_CLOSE)
 
-    handlers = {'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
+    handlers = {'settings': settings, 'local_setup': local_setup, 'languages': languages, 'preview': preview, 'run': run,
                 'pause': lambda event: cancel.set(), 'new': new, 'jobs': jobs,
                 'charges': charges, 'export': export, 'close': close}
     for name, handler in handlers.items():
@@ -536,6 +576,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     finally:
         alive = False
         cancel.set()
+        if managed_translator is not None:
+            managed_translator.close()
         dialog.Destroy()
 
 

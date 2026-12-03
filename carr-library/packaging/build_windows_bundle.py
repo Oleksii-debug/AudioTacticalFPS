@@ -852,7 +852,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd", "Setup.cmd"):
+                     "SetupLocalAudio.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
+                     "SetupLocalModel.cmd", "StartLocalModel.cmd", "SetupLocalMusicGen.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -883,6 +884,31 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             native_copy / "native-runtime" / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_COPY_SETUP.md"),
                         staged / "LOCAL_NATIVE_COPY_SETUP.txt")
+        voice_setup = staged / "tools" / "ukrainian-voices"
+        voice_setup.mkdir(parents=True)
+        for name in ("setup_ukrainian_voices.py", "prepare_piper_voice.py", "piper-windows.lock.json"):
+            shutil.copyfile(regular(HERE / name), voice_setup / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES.md"),
+                        staged / "UKRAINIAN_VOICES.txt")
+        # MusicGen downloads its reviewed runtime and model on the owner computer.
+        # Only the setup source, exact input lock and original notices enter the core.
+        musicgen_setup = staged / "tools" / "musicgen-setup"
+        musicgen_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_musicgen.py"), musicgen_setup / "setup_local_musicgen.py")
+        for name in ("source-lock.json", "TRANSFORMERS_LICENSE.txt", "MUSICGEN_MODEL_CARD.md"):
+            shutil.copyfile(regular(HERE / "musicgen-setup" / name), musicgen_setup / name)
+        # Only the reviewed optional controller and notices enter the core.
+        # The model and native runtime are prepared in a new external folder.
+        model_setup = staged / "tools" / "qwen-setup"
+        model_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_model.py"), model_setup / "setup_local_model.py")
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN_LICENSE.txt", "QWEN_MODEL_CARD.md"):
+            shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
+        for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
+            shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP_UK.md"),
+                        staged / "LOCAL_TRANSLATION_SETUP_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

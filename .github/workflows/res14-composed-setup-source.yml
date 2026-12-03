@@ -1,0 +1,256 @@
+# Final owner assembly qualification (2026-12-03).
+name: Resonance composed setup and reader source contracts
+
+on:
+  push:
+    branches: ['resonance/local-setup-source-20261203', 'resonance/res14-owner-local-final-20261203', 'carr/v3-acceptance-completion-764ac38-20261203']
+    paths:
+      - 'carr-library/src/**'
+      - 'carr-library/tests/**'
+      - 'carr-library/packaging/**'
+      - 'carr-library/scripts/**'
+      - 'carr-library/pyproject.toml'
+      - '.github/workflows/res14-composed-setup-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-composed-setup-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  composed-source:
+    name: Linux / composed setup and reader contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare declared source dependencies and attest the checkout
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p composed-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > composed-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > composed-source-results/tested-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection', 'trusted-client'):
+              requirements.extend(project['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '-r', 'packaging/supplied-asr-build-requirements.txt'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate must use the exact source application, not a preinstalled copy.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()),
+                  str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > composed-source-results/dependencies.json
+          python -m compileall -q src tests scripts packaging
+      - name: Require complete setup, reader and common source contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/verify_offline.py --ci --jobs 2 \
+            tests/packaging/test_res10_private_package.py \
+            tests/packaging/test_res10_core_delivery.py \
+            tests/packaging/test_owner_draft_retention.py \
+            tests/test_transcription_diarization.py \
+            tests/ui/test_transcription_diarization.py \
+            tests/packaging/test_nemo_diarization_package.py \
+            scripts/qualification/res07/test_product_diarization_probe.py \
+            tests/packaging/test_local_native_setup.py \
+            tests/packaging/test_local_native_copy.py \
+            tests/packaging/test_microsoft_prerequisite_setup.py \
+            tests/packaging/test_full_bundle_evidence.py \
+            tests/packaging/test_setup_owner_retention.py \
+            tests/packaging/test_owner_draft_delivery.py \
+            tests/ui/test_res13_job_control_state.py \
+            tests/ui/test_windows_installed_nvda_smoke.py \
+            tests/ui/test_native_nvda_text_reading.py \
+            tests/packaging/test_local_native_handoff.py \
+            tests/packaging/test_setup_ukrainian_voices.py \
+            tests/ui/test_local_component_setup.py \
+            tests/ui/test_live_reading_preferences.py \
+            tests/ui/test_live_reading_locale.py \
+            tests/ui/test_reader_command_dispatch.py \
+            tests/ui/test_reading_desk_actions.py \
+            tests/ui/test_research_actions.py \
+            tests/reader/test_reading_desk.py \
+            tests/e2e/test_desktop_preferences.py \
+            tests/e2e/test_import_worker_publication.py \
+            tests/packaging/test_res15_local_ocr_reconstruction.py \
+            tests/packaging/test_model_bundle.py \
+            tests/packaging/test_res14_model_seal.py \
+            tests/search/test_semantic_bundle_integrity.py \
+            tests/ui/test_federated_search.py \
+            tests/ui/test_federated_labels.py \
+            tests/search/test_federated.py \
+            tests/search/test_federated_epub.py \
+            tests/search/test_federated_independent.py \
+            tests/search/test_federated_pagination.py \
+            tests/ui/test_engine_settings.py \
+            tests/ui/test_api_connections_locale.py \
+            tests/ui/test_translation_advanced.py \
+            tests/ui/test_translation_locale.py \
+            tests/ui/test_translation_setup.py \
+            tests/packaging/test_windows_bundle.py \
+            tests/packaging/test_res14_staged_wheel_runtime.py \
+            tests/test_translation_cli.py \
+            scripts/test_madlad_diagnostic.py \
+            tests/ui/test_translation_dialog.py \
+            tests/ui/test_transcription_dialog.py \
+            tests/audio/test_engine_profiles.py \
+            tests/assistant/test_translation_local_wire.py \
+            tests/audio/test_res12_chunk_rollback_owner.py \
+            tests/audio/test_res12_chunk_rollback_primary.py \
+            tests/audio/test_res12_manifest_close.py \
+            tests/storage/test_res12_backup_writer_close.py \
+            tests/audio/test_chunk_cache_budget.py \
+            tests/assistant/test_res09_literal_reconciliation.py \
+            tests/assistant/test_res09_quality_capture.py \
+            tests/assistant/test_res09_quality_cases.py \
+            tests/audio/test_res05_generation_intent.py \
+            tests/ui/test_studio_generation_language.py \
+            tests/packaging/test_setup_local_musicgen.py \
+            tests/ingest/test_publication_config_compatibility.py \
+            tests/audio/test_legacy_playlist.py \
+            tests/audio/test_res03_receipt_provenance.py tests/test_transcription_stdio.py \
+            2>&1 | tee composed-source-results/offline-contracts.txt
+      - name: Require complete CI runner control contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 \
+            tests/packaging/test_ci_check.py \
+            2>&1 | tee composed-source-results/runner-contracts.txt
+
+      - name: Require both real loopback adapters and owned setup boundaries
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/packaging/test_local_model_setup.py \
+            tests/loopback/test_translation_qwen_adapter.py \
+            tests/loopback/test_managed_translation.py \
+            tests/loopback/test_translation_local_adapter.py \
+            2>&1 | tee composed-source-results/loopback-contracts.txt
+      - name: Retain source evidence without masking primary execution results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-composed-setup-source-${{ github.sha }}
+          path: |
+            carr-library/composed-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 14
+
+  wheel-source-proof:
+    name: Exact combined application wheel and runtime inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Build and verify exact source wheel without installing the application
+        run: |
+          set -euo pipefail
+          python -I -B -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4
+          python -I -B -m pip check
+          python -I -B - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import subprocess
+          import sys
+          import zipfile
+          project = Path.cwd()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          subprocess.run(['git', 'diff', '--exit-code', '--'], check=True)
+          destination = Path(os.environ['RUNNER_TEMP']) / 'resonance-combined-source-wheel'
+          destination.mkdir()
+          subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', 'wheel',
+              '--no-build-isolation', '--no-deps', '--wheel-dir', str(destination), '.'], check=True)
+          wheels = list(destination.glob('*.whl'))
+          assert len(wheels) == 1
+          verify = runpy.run_path(str(project / 'packaging/source_wheel.py'))['verify_application_wheel']
+          proof = verify(wheels[0], project.parent, commit)
+          assert proof['source_commit'] == commit and proof['source_tree'] == tree
+          with zipfile.ZipFile(wheels[0]) as archive:
+              members = [entry for entry in archive.infolist() if not entry.is_dir()]
+              python_members = sum(entry.filename.endswith('.py') for entry in members)
+              sql_members = sum(entry.filename.endswith('.sql') for entry in members)
+          subprocess.run(['git', 'diff', '--exit-code', '--'], check=True)
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == commit
+          result = dict(schema=1, status='EXACT_SOURCE_WHEEL_VERIFIED', **proof,
+              wheel_name=wheels[0].name, wheel_bytes=wheels[0].stat().st_size,
+              wheel_members=len(members), python_members=python_members, sql_members=sql_members,
+              application_installation='NOT_RUN', native_execution='NOT_RUN')
+          output = project / 'combined-wheel-source-results'
+          output.mkdir()
+          (output / 'application-wheel-source.json').write_text(
+              json.dumps(result, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print('COMBINED_APPLICATION_WHEEL_SOURCE_JSON ' + json.dumps(result, sort_keys=True), flush=True)
+          PY
+      - name: Retain exact source wheel proof only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: combined-wheel-source-${{ github.sha }}
+          path: carr-library/combined-wheel-source-results/
+          if-no-files-found: error
+          retention-days: 14

@@ -32,7 +32,8 @@ def test_invalid_requests(overrides):
         request(wire(**overrides))
 
 
-@pytest.mark.parametrize('raw', [b'{}', b'null', b'{"q":1,"q":2}', b'NaN', b'\xff', b'x'*65537])
+@pytest.mark.parametrize('raw', [b'{}', b'null', b'{"q":1,"q":2}', b'NaN', b'\xff', b'x'*65537],
+                         ids=['empty-object', 'null', 'duplicate-key', 'non-finite', 'invalid-utf8', 'over-byte-limit'])
 def test_invalid_wire(raw):
     with pytest.raises((ValueError, UnicodeError)):
         request(raw)
@@ -148,6 +149,6 @@ def test_late_missing_eos_returns_no_partial_translation():
 
 
 def test_combined_output_budget_is_not_reset_for_each_internal_unit(monkeypatch):
-    monkeypatch.setattr('res09_madlad_diagnostic.MAX_OUTPUT_TOKENS', 2)
+    monkeypatch.setattr('res09_madlad_diagnostic.core.MAX_OUTPUT_TOKENS', 2)
     with pytest.raises(RuntimeError, match='aggregate output token allowance'):
         infer(Tokenizer(), Model(), 'A complete sentence. ' * 30, 'en', 'uk')

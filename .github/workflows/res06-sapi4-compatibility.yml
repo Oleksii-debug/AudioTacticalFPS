@@ -1,0 +1,119 @@
+name: Resonance SAPI 4 explicit compatibility contracts
+
+on:
+  push:
+    branches: ['resonance/res06-sapi4-compatibility-20261203']
+    paths:
+      - 'carr-library/src/**'
+      - 'carr-library/tests/audio/test_sapi4_contract.py'
+      - 'carr-library/tests/ui/test_sapi4_setup.py'
+      - 'carr-library/tests/ui/test_engine_settings.py'
+      - 'carr-library/tests/ui/test_res02_voice_status.py'
+      - 'carr-library/tests/ui/test_res13_engine_locale.py'
+      - 'carr-library/tests/ui/test_res13_engine_projection.py'
+      - '.github/workflows/res06-sapi4-compatibility.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sapi4-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: Linux / parent, profile and accessible setup contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare declared dependencies and source identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          python - <<'PY'
+          from pathlib import Path
+          import os, subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies']) + list(project['optional-dependencies']['test'])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+      - name: Require complete new and affected source modules under kernel network denial
+        run: |
+          set -euo pipefail
+          python -B scripts/verify_offline.py --ci --jobs 2 \
+            tests/audio/test_sapi4_contract.py \
+            tests/ui/test_sapi4_setup.py \
+            tests/ui/test_engine_settings.py \
+            tests/ui/test_res02_voice_status.py \
+            tests/ui/test_res13_engine_locale.py \
+            tests/ui/test_res13_engine_projection.py \
+            tests/audio/test_engine_profiles.py \
+            tests/audio/test_model_manifest.py \
+            tests/ui/test_transcription_dialog.py
+      - name: Require every portable engine case with exactly three native-only exclusions
+        run: |
+          set -euo pipefail
+          unset PYTEST_ADDOPTS PYTEST_PLUGINS
+          python -B - <<'PY'
+          import runpy
+          runpy.run_path('scripts/verify_offline.py')['deny_network']()
+          import pytest
+          prefix = 'tests/audio/test_engines.py::'
+          excluded = {
+              prefix + 'test_actual_flite_speech_has_nonzero_pcm_and_cannot_overwrite',
+              prefix + 'test_actual_flite_treats_filter_metacharacters_as_text',
+              prefix + 'test_actual_installed_windows_sapi_voice',
+          }
+          class ExactScope:
+              def __init__(self):
+                  self.deselected, self.passed, self.selected, self.invalid = set(), 0, 0, False
+              def pytest_deselected(self, items):
+                  self.deselected.update(item.nodeid for item in items)
+              def pytest_collection_finish(self, session):
+                  self.selected = len(session.items)
+              def pytest_runtest_logreport(self, report):
+                  if report.failed or report.skipped or hasattr(report, 'wasxfail'):
+                      self.invalid = True
+                  if report.when == 'call' and report.passed:
+                      self.passed += 1
+          policy = ExactScope()
+          code = pytest.main(['-q', '--tb=short', '-o', 'addopts=', '-o', 'xfail_strict=true',
+              *('--deselect=' + value for value in sorted(excluded)),
+              'tests/audio/test_engines.py'], plugins=[policy])
+          if (code != 0 or policy.invalid or policy.deselected != excluded
+                  or policy.selected != 56 or policy.passed != 56):
+              raise SystemExit('FAIL: exact portable engine selection or assertions changed')
+          print('PASS: portable engine contracts: 56; exactly 3 named native cases not run; no skips/xfails')
+          print('Native Windows SAPI5 needs its installed gate. The two optional Flite cases need a reviewed Flite-enabled FFmpeg; this job makes neither claim.')
+          PY
+      - name: Record scope without substituting native or voice inference
+        if: always()
+        run: |
+          printf '%s\n' 'Portable source result belongs to this exact commit. Real SAPI 4 engine synthesis is NOT_RUN in this job.'
+

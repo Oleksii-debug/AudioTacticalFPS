@@ -1,8 +1,9 @@
 """Actual child-process races around the catalog's durable SQLite commit.
 
-Only scheduling barriers are injected into the trusted child bootstrap. The
-application, catalog, source retention, extraction, publication and supervisor
-are the real production implementations, with synthetic local documents.
+Scheduling barriers and a small SQLite cache are injected into the trusted
+child bootstrap to expose exact rollback boundaries. The application, catalog,
+source retention, extraction, publication and supervisor remain the real
+production implementations, with synthetic local documents.
 """
 from pathlib import Path
 from contextlib import closing
@@ -84,6 +85,26 @@ _candidate = _worker.record_publication_candidate
 def _before_candidate(*args, **kwargs):
     _pause()
     return _candidate(*args, **kwargs)
+_worker.record_publication_candidate = _before_candidate
+'''
+    elif boundary == 'before-candidate-spilled':
+        # Force a real rollback-journal spill before the sidecar candidate can
+        # exist. The production writer, transaction and native owner remain.
+        code += '''
+from carr_library.storage.revisions import Storage
+_storage = Storage.__init__
+def _small_cache(self, *args, **kwargs):
+    _storage(self, *args, **kwargs)
+    self.db.execute('PRAGMA cache_size=1')
+    self.db.execute('PRAGMA cache_spill=1')
+Storage.__init__ = _small_cache
+_candidate = _worker.record_publication_candidate
+def _before_candidate(root, *args, **kwargs):
+    with (Path(root) / 'library.sqlite-journal').open('rb') as journal:
+        if journal.read(8) != bytes.fromhex('d9d505f920a163d7'):
+            raise RuntimeError('The fixture did not spill a real rollback journal.')
+    _pause()
+    return _candidate(root, *args, **kwargs)
 _worker.record_publication_candidate = _before_candidate
 '''
     elif boundary == 'after':
@@ -201,6 +222,42 @@ def test_stopped_child_before_commit_never_reports_completion(tmp_path, monkeypa
     record = worker.load_request(app.root, result['request_id'])
     assert record['publication_candidate'] is not None
     assert record['state'] == result['state']
+
+
+@pytest.mark.parametrize('termination', ('cancel', 'crash'))
+def test_stopped_child_before_candidate_recovers_hot_catalog_and_resumes_owned_source(
+        tmp_path, monkeypatch, termination):
+    app = LibraryApp(tmp_path / 'private')
+    workspace = app.create_workspace('Rollback before candidate')
+    source = _source(tmp_path, 'txt')
+    original = ('Hot journal proof.\n' + ('Uncommitted source ' + 'x' * 8192 + '\f') * 4).encode('utf-8')
+    source.write_bytes(original)
+    marker = tmp_path / 'before-candidate'
+    with monkeypatch.context() as scheduling:
+        _barrier(scheduling, marker, boundary='before-candidate-spilled',
+                 exit_after=termination == 'crash')
+        result = worker.run_request(app.root, workspace, source, _metadata(), Config(),
+            cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=15.0)
+    # The barrier requires a real SQLite journal header before creating its
+    # marker. Native cleanup happens before ordinary guarded recovery.
+    assert marker.exists(), result
+    assert result['state'] == {'cancel': 'cancelled', 'crash': 'failed'}[termination], result
+    assert not result.get('publication_recovered')
+    record = worker.load_request(app.root, result['request_id'])
+    assert record['publication_candidate'] is None
+    assert record['job'] and record['asset_sha256']
+    assert app.browse(workspace) == ()
+    with app.read(workspace) as db:
+        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+        assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+    assert source.read_bytes() == original
+    source.unlink()
+    resumed = app.resume_import(workspace, result['request_id'])
+    assert resumed['state'] == 'complete', resumed
+    assert resumed['id'] == record['job']
+    assert app.assets.resolve(resumed['asset']).read_bytes() == original
+    assert app.search(workspace, 'Hot journal proof')[0].verified
 
 
 @pytest.mark.parametrize('kind', ('txt', 'pdf', 'docx'))

@@ -1,9 +1,25 @@
-# Optional local translation adapter
+# Local translation: managed model and optional adapter
+
+The Translation workspace includes **Set up local translator...** for the
+owner-local MADLAD English/Ukrainian model. It downloads the exact model and
+inference components only after explicit consent, verifies their complete
+inventory, and provides Start, Stop and health controls. Setup keeps its files
+outside the application and library. The owned process uses the existing local
+translation protocol, job receipts and resume rules described below.
+
+See [the Ukrainian setup and daily-use guide](LOCAL_TRANSLATION_SETUP_UK.md)
+for the keyboard workflow, resource requirements and recovery. The managed
+model has material known language errors; verified file identity and successful
+execution do not establish translation quality. Its supported pairs here are
+explicitly English to Ukrainian and Ukrainian to English.
+
+## Independently configured local server
 
 The same Translation workspace and CLI now accept an explicitly configured
-LibreTranslate-compatible loopback origin. This is a client protocol adapter;
-it neither installs nor starts a server, downloads a model, discovers localhost
-services, attests model files or establishes translation quality.
+LibreTranslate-compatible loopback origin. This adapter alone does not install
+or start a separately configured server, download its model, discover localhost
+services, attest its model files or establish its translation quality. The
+managed setup above is the explicit product-owned model path.
 
 The reviewed narrow protocol is GET /languages with exact directional targets
 and POST /translate with a bounded q, source, target and format=text. The current
@@ -16,7 +32,7 @@ The adapter does not expose optional alternatives, file upload, glossary or a
 cloud fallback. New server capabilities require separate explicit review.
 The pure request/response mapping is reconciled from this repository's reviewed
 PR173 source ed74d168c81a21e68bbe1673a729181dfef96ee4. No upstream engine code or
-weights are copied.
+weights are copied into this protocol adapter.
 
 ## Configure and run
 

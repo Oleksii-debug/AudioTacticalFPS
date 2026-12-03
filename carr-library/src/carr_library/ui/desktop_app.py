@@ -76,6 +76,7 @@ def show_text(parent, title, text):
     dialog = wx.Dialog(parent, title=title, size=(800, 600))
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label=title), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
@@ -662,7 +663,8 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
-    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
+    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en',
+                 remember_ui_language=None):
         if trust_controller is not None:
             from ..security.controller import TrustController
             if not isinstance(trust_controller, TrustController):
@@ -670,6 +672,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
+        self.remember_ui_language = remember_ui_language
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self.cancel_event = threading.Event()
         self.working = False
@@ -734,6 +737,18 @@ class DesktopFrame(WorkspaceFrame):
             self.report(tr('Choose one item from the list.'))
             return
         self.set_interface_language(UI_LANGUAGES[selection])
+        remember = getattr(self, 'remember_ui_language', None)
+        if remember is not None:
+            try:
+                remember(self.ui_language)
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.report(('Мову змінено для цього сеансу, але зберегти вибір не вдалося: '
+                             if self.ui_language == 'uk' else
+                             'The language changed for this session, but could not be saved: ') + str(exc))
+                return
+            self.report('Українську мову збережено для наступних запусків.' if self.ui_language == 'uk' else
+                        'English is saved for future launches.')
+            return
         self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
                     'English menus are active for this session.')
 
@@ -1084,6 +1099,7 @@ class DesktopFrame(WorkspaceFrame):
             self.report('An operation is already running. Wait or choose Cancel current operation.')
             return False
         from ..ingest.writer_guard import _private_root, _regular_if_present
+        from ..backup_files import optional_present
 
         path = Path(path).absolute()
         if not (path / 'library.sqlite').is_file():
@@ -1092,6 +1108,8 @@ class DesktopFrame(WorkspaceFrame):
         def selected_identity():
             # Retain the selected objects through validation and the UI handoff.
             root = _private_root(path)
+            if optional_present(root / '.restore-incomplete'):
+                raise ValueError('This restore is incomplete. Restore again to a new directory.')
             catalog = root / 'library.sqlite'
             _regular_if_present(catalog)
             folder_info, catalog_info = root.lstat(), catalog.lstat()
@@ -1137,8 +1155,25 @@ class DesktopFrame(WorkspaceFrame):
                 self.report(cancelled_after_validation)
                 return
             require_selected()
+            preference_notice = ''
             if self.remember_data_dir is not None:
-                self.remember_data_dir(candidate.root)
+                try:
+                    self.remember_data_dir(candidate.root)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    # Remembering the next startup location is optional. Keep
+                    # invalid or busy settings intact and open this validated
+                    # library for the current session.
+                    preference_notice = (
+                        'Папку відкрито для цього сеансу, але зберегти її для наступних запусків не вдалося: '
+                        if getattr(self, 'ui_language', 'en') == 'uk' else
+                        'The folder opened for this session, but its location could not be saved for future launches: '
+                    ) + str(exc)
+            # Preference callbacks must not hide a changed source, an
+            # incomplete restore or a cancellation before the UI handoff.
+            if stopped():
+                self.report(cancelled_after_validation)
+                return
+            require_selected()
             self._drop()
             self.library = candidate
             progress = getattr(self, 'operation_progress', None)
@@ -1153,7 +1188,11 @@ class DesktopFrame(WorkspaceFrame):
             if self.scopes:
                 self.choice.SetSelection(0)
                 self.open_selected()
-            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+            message = (f'Відкрито папку бібліотеки: {candidate.root}'
+                       if getattr(self, 'ui_language', 'en') == 'uk' else
+                       f'Opened library folder: {candidate.root}')
+            self.report('\n'.join(part for part in
+                                  (message, keyboard_notice, preference_notice) if part))
 
         return self.run_job('Checking library folder before opening', prepare, opened) is not None
 

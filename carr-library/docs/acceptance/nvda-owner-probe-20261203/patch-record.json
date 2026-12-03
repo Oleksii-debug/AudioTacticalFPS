@@ -1,0 +1,177 @@
+{
+  "schema": "resonance-nvda-probe-donor-composition/1",
+  "status": "PREPARED_SOURCE_ONLY",
+  "base_commit": "5160f15f553e19c6bb94f1047d5e96c977a51dfc",
+  "base_tree": "f811b653875233293a540f80da844dd7ca798227",
+  "path": "carr-library/scripts/windows_nvda_smoke.py",
+  "before_blob": "b30e07124d2ec8cb84ba0991b2371ba5852f3cc2",
+  "after_blob": "e969e5e3cec96c48e4793d6fe6f2245f492e9ea9",
+  "donor": {
+    "pr": 1454,
+    "head": "ddc791a4ab570c35ef10052428a0cd8567b7ba97",
+    "probe_blob": "f0b1b338aefd1fa6304bc6141c1381295129c7bb",
+    "scope": "Only deterministic chooser fixture/preconditions and explicit ASCII Text bytes. Full donor overlay rejected because it lacks the receiver's exact Ukrainian captions."
+  },
+  "execution": "NOT_RUN",
+  "actual_gate": "Existing final owner installed EN and UK NVDA gate remains mandatory; no original failed run is relabeled.",
+  "readback_exact": true,
+  "preservation": {
+    "reverseExact": true,
+    "allOldYieldDoLinesPreserved": true,
+    "captionBlockPreserved": true,
+    "oldChecks": 18,
+    "newChecks": 18,
+    "oldChars": 25871,
+    "newChars": 27923
+  },
+  "primary_failures": [
+    {
+      "run_id": 47021224876,
+      "job_id": 143963127839,
+      "source_commit": "a3979875c662f7ce0392317e066ef2e064a2858f",
+      "status": "FAIL",
+      "ui_language": "en",
+      "passed_checks": 5,
+      "checks": [
+        {
+          "name": "NVDA observes the initial search field",
+          "result": "PASS"
+        },
+        {
+          "name": "Tab reaches advanced-query button",
+          "result": "PASS"
+        },
+        {
+          "name": "Shift+Tab returns to the search edit",
+          "result": "PASS"
+        },
+        {
+          "name": "F1 opens the main keyboard guide",
+          "result": "PASS"
+        },
+        {
+          "name": "Escape closes the main guide",
+          "result": "PASS"
+        }
+      ],
+      "errors": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 342, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the real book chooser: focus='Full source page or text segment'; required speech=('Read a book', 'Resonance fixture')\n"
+      ],
+      "installed_module_record_and_source": "PASS",
+      "fixture": null
+    },
+    {
+      "run_id": 47038165796,
+      "job_id": 144019518582,
+      "source_commit": "a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7",
+      "status": "FAIL",
+      "ui_language": "en",
+      "passed_checks": 8,
+      "checks": [
+        {
+          "name": "NVDA observes the initial search field",
+          "result": "PASS"
+        },
+        {
+          "name": "Tab reaches advanced-query button",
+          "result": "PASS"
+        },
+        {
+          "name": "Shift+Tab returns to the search edit",
+          "result": "PASS"
+        },
+        {
+          "name": "F1 opens the main keyboard guide",
+          "result": "PASS"
+        },
+        {
+          "name": "Escape closes the main guide",
+          "result": "PASS"
+        },
+        {
+          "name": "Ctrl+R opens the real book chooser",
+          "result": "PASS"
+        },
+        {
+          "name": "Enter opens the selected source reader",
+          "result": "PASS"
+        },
+        {
+          "name": "Ctrl+G opens reading position",
+          "result": "PASS"
+        }
+      ],
+      "errors": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 335, in tick\n    current = next(scenarios)\n              ^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 227, in scenario\n    yield do(\"Invalid reading position remains accessible\",\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 196, in do\n    action()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 228, in <lambda>\n    lambda: (keys(\"CTRL\", \"A\"), write_text(\"0\"), keys(\"ENTER\")),\n                                ^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 187, in write_text\n    if not value.isascii() or not simulator.Text(value):\n                                  ^^^^^^^^^^^^^^^^^^^^^\nTypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'\n"
+      ],
+      "installed_module_record_and_source": "PASS",
+      "fixture": {
+        "workspace": "8f2d64d43cef432f99e0a8e8c2cb637b",
+        "primary_edition": "nvda-acceptance-01",
+        "chooser_order": [
+          "nvda-acceptance-01",
+          "nvda-acceptance-02"
+        ],
+        "selected_catalog_edition": null
+      }
+    }
+  ],
+  "separate_cloud_failure": {
+    "run_id": 47045563244,
+    "job_id": 144044344716,
+    "source_commit": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+    "probe_blob": "e47cc0131dfeaf7ceebb7bd3654331478d2efa21",
+    "status": "FAIL",
+    "observed_error": "UnicodeEncodeError while printing the original child failure to cp1252; underlying child error not yet read.",
+    "artifact": {
+      "id": 15698748228,
+      "bytes": 42885,
+      "sha256": "01a5f0195fc7fab216c45d77a00d64be83039c8b360dbb0b4d3bb6be73cedf53"
+    },
+    "receiver_disposition": "Receiver uses a different in-process probe without that child-print site. Owner invokes it with explicit -X utf8. This does not establish the unseen underlying child's cause."
+  },
+  "primary_api_reference": {
+    "repository": "wxWidgets/Phoenix",
+    "ref": "wxPython-4.2.4",
+    "path": "unittests/test_uiaction.py",
+    "blob": "1186453c7fe9a30bb06755f958657ecfbfc3ef13",
+    "observed_contract": "UIActionSimulator.Text receives b'This is a test'."
+  },
+  "edits": [
+    {
+      "label": "wxPython pinned native Text bytes",
+      "old": "        if not value.isascii() or not simulator.Text(value):\n",
+      "new": "        if not value.isascii() or not simulator.Text(value.encode('ascii')):\n"
+    },
+    {
+      "label": "fixed two-book identities",
+      "old": "        added = library.add_text(workspace, \"Resonance fixture\",\n",
+      "new": "        primary_id, other_id = \"nvda-acceptance-01\", \"nvda-acceptance-02\"\n        added = library.add_text(workspace, \"Resonance fixture\",\n"
+    },
+    {
+      "label": "primary edition binding",
+      "old": "                                 authors=(\"Synthetic acceptance\",))\n",
+      "new": "                                 authors=(\"Synthetic acceptance\",), edition_id=primary_id)\n"
+    },
+    {
+      "label": "second real book and catalogue order",
+      "old": "        frame = DesktopFrame(library, ui_language=args.ui_language)\n",
+      "new": "        other = library.add_text(workspace, \"Unrelated reference\",\n                                 \"A quiet garden contains an oak tree and a stone path.\",\n                                 authors=(\"Synthetic acceptance\",), edition_id=other_id)\n        if other[\"state\"] != \"complete\":\n            raise RuntimeError(\"The second synthetic source import did not complete.\")\n        # The real chooser orders by edition ID, not title or import time.\n        ordered = library.browse(workspace, limit=201)\n        if tuple((row.edition_id, row.title) for row in ordered) != (\n                (primary_id, \"Resonance fixture\"), (other_id, \"Unrelated reference\")):\n            raise AssertionError(\"Synthetic chooser order does not match the primary source.\")\n        frame = DesktopFrame(library, ui_language=args.ui_language)\n"
+    },
+    {
+      "label": "explicit no-selection fixture",
+      "old": "        simulator = wx.UIActionSimulator()\n",
+      "new": "        catalog = frame.book.GetPage(1)\n        if (not catalog.ready or catalog.workspace != workspace\n                or tuple(catalog.book_ids) != (primary_id, other_id)):\n            raise AssertionError(\"The real catalog did not load both fixture editions.\")\n        # Catalog refresh selects its first book. Establish the no-selection\n        # fixture before NVDA/native input so Ctrl+R exercises the real chooser.\n        catalog.books.SetSelection(wx.NOT_FOUND)\n        if catalog._selection()[2] is not None:\n            raise AssertionError(\"The chooser fixture still has a selected catalog edition.\")\n        report[\"fixture\"] = dict(workspace=workspace, primary_edition=primary_id,\n                                chooser_order=[row.edition_id for row in ordered],\n                                selected_catalog_edition=catalog._selection()[2])\n        simulator = wx.UIActionSimulator()\n"
+    },
+    {
+      "label": "verify chooser precondition before native Ctrl+R",
+      "old": "        yield do(\"Ctrl+R opens the real book chooser\",",
+      "new": "        if frame.book.GetPage(1)._selection()[2] is not None:\n            raise AssertionError(\"The chooser fixture unexpectedly selected a catalog edition.\")\n        yield do(\"Ctrl+R opens the real book chooser\","
+    },
+    {
+      "label": "verify first real localized chooser choice",
+      "old": "        yield do(\"Enter opens the selected source reader\",",
+      "new": "        if modal(reader_caption(\"Read a book\")).GetSelection() != 0:\n            raise AssertionError(\"The real chooser did not select the first fixture edition.\")\n        yield do(\"Enter opens the selected source reader\","
+    }
+  ]
+}

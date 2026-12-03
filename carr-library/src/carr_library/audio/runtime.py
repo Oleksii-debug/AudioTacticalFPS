@@ -208,6 +208,11 @@ def resolve_ffmpeg(explicit: str | os.PathLike | None = None) -> Path | None:
         bundled = bundled_ffmpeg()
         if bundled is not None:
             return bundled
+        from ..preferences import selected_audio_runtime
+        prepared = selected_audio_runtime()
+        if prepared is not None:
+            verify_runtime(prepared)
+            return prepared / 'ffmpeg.exe'
     # Passing only a name to shutil.which may search the current directory on
     # Windows. Inspect explicit absolute PATH entries instead; empty/relative
     # entries are not application runtime locations.

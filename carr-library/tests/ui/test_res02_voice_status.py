@@ -37,7 +37,9 @@ def test_system_route_status_is_explicit_and_never_confuses_sapi4(system, presen
     assert set(registry.engines) == {identities[directory] for directory in present}
     notices = {row['engine']: row for row in registry.notices}
     assert notices['sapi4']['available'] is False
-    assert 'not yet supported' in notices['sapi4']['reason']
+    assert notices['sapi4']['reason'] == (
+        'SAPI 4 needs an explicitly verified installed 32-bit voice. Open Local engine profiles, '
+        'then Review installed SAPI 4. No voice is selected automatically.')
     for directory, identity in identities.items():
         if directory in present:
             assert identity not in notices
@@ -80,21 +82,25 @@ def test_non_windows_discloses_both_sapi5_routes(system, monkeypatch):
 class Choice:
     def __init__(self):
         self.items = []
-        self.selection = None
+        self.selection = -1
     def SetItems(self, items):
         self.items = list(items)
     def SetSelection(self, selection):
         self.selection = selection
+    def GetSelection(self):
+        return self.selection
 
 
-def refresh(voices, notices, registered):
+def refresh(voices, notices, registered, *, language='en'):
     messages = []
     registry = SimpleNamespace(voices=Mock(return_value=tuple(voices)), notices=notices,
                                engines={identity: object() for identity in registered})
-    reader = SimpleNamespace(registry=registry, cancelled=Event(), guard=lambda: None,
+    reader = SimpleNamespace(registry=registry, ui_language=language, cancelled=Event(), guard=lambda: None,
         _stopped=lambda: False, player=SimpleNamespace(native=None), voice=Choice(), device=Choice(),
         wx=SimpleNamespace(NOT_FOUND=-1), _say=messages.append, closed=False, close_pending=False,
         cleanup_pending=False, future=None, session=None)
+    reader.voice_rows = []
+    reader._restore_choice = live_reading.LiveReadingDialog._restore_choice.__get__(reader)
     reader._work = lambda action, done: done(action())
     live_reading.LiveReadingDialog.reload(reader)
     registry.voices.assert_called_once_with(refresh=True, cancelled=reader._stopped)
@@ -134,3 +140,28 @@ def test_voice_without_reason_is_disclosed_and_no_automatic_selection():
     reader, status = refresh([unavailable], [], ['dordiai-voices'])
     assert reader.voice_rows == [] and reader.voice.selection == -1
     assert 'dordiai-voices:uk: Voice unavailable.' in status
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'invalid'])
+def test_unconfigured_sapi4_guidance_is_localized_in_reader_and_studio(system, language):
+    from carr_library.ui.audio_studio import AudioStudioDialog
+    registry = engines.default_registry()
+    reason, = [row['reason'] for row in registry.notices if row['engine'] == 'sapi4']
+    expected = ("Для SAPI 4 потрібна явна локальна перевірка встановленого 32-бітного голосу. Відкрийте «Профілі локальних рушіїв», потім «Перевірити встановлений SAPI 4». Голос не вибирається автоматично."
+                if language == 'uk' else reason)
+    reader, message = refresh([], registry.notices, [], language=language)
+    assert 'sapi4: ' + expected in message
+    assert reader.voice.selection == -1 and reader.voice_rows == []
+
+    opaque = 'owner-engine: D:/Original {English} & voice.dat'
+    raw = 'sapi4: ' + reason + '\n' + opaque
+    messages = []
+    studio = SimpleNamespace(parent=SimpleNamespace(ui_language=language),
+        controller=SimpleNamespace(voice='', voices=Mock(return_value=()), voice_status=lambda: raw),
+        voice=Choice(), cancelled=Event(), wx=SimpleNamespace(NOT_FOUND=-1),
+        _message=lambda value, **kwargs: messages.append(value))
+    studio._run = lambda label, operation, complete: complete(operation())
+    AudioStudioDialog.reload_voices(studio)
+    assert 'sapi4: ' + expected in messages[-1] and opaque in messages[-1]
+    assert studio.voice_rows == []
+    studio.controller.voices.assert_called_once_with(reload=False, cancelled=studio.cancelled.is_set)

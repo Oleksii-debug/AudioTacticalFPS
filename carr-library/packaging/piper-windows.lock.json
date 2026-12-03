@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "name": "Ukrainian TTS — Lada, Mykyta, Tetiana",
+  "platform": "windows-amd64",
+  "runtime_release": "2023.11.14-2",
+  "runtime_source_commit": "38917ffd8c0e219c6581d73e07b30ef1d572fce1",
+  "model_revision": "0f820d155f56c1eff931a0089e248431b2194181",
+  "archive": {
+    "name": "piper_windows_amd64.zip",
+    "package_root": "piper",
+    "entries": 363,
+    "regular_files": 361,
+    "unpacked_bytes": 38846222
+  },
+  "downloads": [
+    {
+      "name": "piper_windows_amd64.zip",
+      "bytes": 22477236,
+      "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+      "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip"
+    },
+    {
+      "name": "uk_UA-ukrainian_tts-medium.onnx",
+      "bytes": 76735663,
+      "sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx"
+    },
+    {
+      "name": "uk_UA-ukrainian_tts-medium.onnx.json",
+      "bytes": 2002,
+      "sha256": "4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json"
+    },
+    {
+      "name": "MODEL_CARD",
+      "bytes": 266,
+      "sha256": "cb77fd7742b78f3bdfd2457c7ef712cfb153193af3b21325821df4ca8d8030de",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/MODEL_CARD"
+    },
+    {
+      "name": "PIPER_LICENSE",
+      "bytes": 1071,
+      "sha256": "4cd71dece7037f1d6d93cce7570c57ab75ea9ac566fd4990be2f3ab08d15b47f",
+      "url": "https://raw.githubusercontent.com/rhasspy/piper/38917ffd8c0e219c6581d73e07b30ef1d572fce1/LICENSE.md"
+    }
+  ],
+  "model": {
+    "file": "uk_UA-ukrainian_tts-medium.onnx",
+    "config": "uk_UA-ukrainian_tts-medium.onnx.json",
+    "language": "uk-UA",
+    "sample_rate": 22050,
+    "phoneme_type": "text",
+    "speakers": {
+      "lada": 0,
+      "mykyta": 1,
+      "tetiana": 2
+    }
+  },
+  "rights": {
+    "piper_source_notice": "MIT; retained as PIPER_LICENSE",
+    "model_card_dataset_declaration": "CC0; retained as MODEL_CARD",
+    "model_separate_license_statement": "Not provided in the pinned model card",
+    "native_dependencies": "Upstream runtime includes additional native dependencies; corresponding-source and redistribution review is separate",
+    "public_redistribution_cleared": false
+  },
+  "inventory_binding": "The complete immutable ZIP is SHA-256 and size pinned before extraction. Preparation hashes every retained runtime, model and notice file into the existing LocalModelManifest."
+}

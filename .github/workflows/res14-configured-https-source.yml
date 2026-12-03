@@ -1,10 +1,13 @@
 name: RES-14 configured HTTPS source qualification
 on:
   push:
-    branches: ['res14/compose-https-update-current-trust-*']
+    branches: ['res14/compose-https-update-current-trust-*', 'carr/v3-acceptance-product-e28-20261203', 'resonance/res14-owner-local-final-20261203']
   pull_request:
     branches: ['resonance/cloud-handoff']
     paths:
+      - 'carr-library/src/carr_library/security/updates.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/tests/security/test_res14_download_identity.py'
       - 'carr-library/src/carr_library/security/update_transport.py'
       - 'carr-library/src/carr_library/security/update_http_worker.py'
       - 'carr-library/tests/security/test_update_https.py'

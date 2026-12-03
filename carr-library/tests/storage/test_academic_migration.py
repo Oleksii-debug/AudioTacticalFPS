@@ -279,7 +279,7 @@ def test_process_exit_during_v4_migration(tmp_path, mode, committed):
     project_root = str(Path(source_root).parent)
     env["PYTHONPATH"] = os.pathsep.join(filter(None, (source_root, project_root, env.get("PYTHONPATH"))))
     result = subprocess.run(
-        [sys.executable, str(Path(__file__).resolve()), str(path), str(int(committed))],
+        [sys.executable, '-B', str(Path(__file__).resolve()), str(path), str(int(committed))],
         env=env, capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 73, (result.returncode, result.stdout, result.stderr)

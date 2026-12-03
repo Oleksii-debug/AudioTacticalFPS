@@ -200,6 +200,7 @@ class NativeDialogs:
         dialog = wx.Dialog(parent, title=title, size=(800, 600))
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
+            layout.Add(wx.StaticText(dialog, label=title), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
             reader = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY | wx.TE_MULTILINE)
             reader.SetName(title)
             layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)

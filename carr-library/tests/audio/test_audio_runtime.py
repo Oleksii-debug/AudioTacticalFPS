@@ -1,11 +1,18 @@
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from carr_library.audio.runtime import (ARCHIVE_MEMBERS, FFMPEG_ARCHIVE_SHA256, FFMPEG_SOURCE_COMMIT,
                                         bundled_ffmpeg, resolve_ffmpeg, verify_runtime)
+
+
+@pytest.fixture(autouse=True)
+def isolated_audio_preferences(tmp_path, monkeypatch):
+    from carr_library import preferences
+    monkeypatch.setattr(preferences, 'preference_file', lambda: tmp_path / 'preferences' / 'settings.json')
 
 
 def test_full_runtime_preserves_every_reviewed_publisher_file():
@@ -79,7 +86,7 @@ def test_explicit_and_environment_discovery_do_not_execute_or_fall_back(tmp_path
 def test_discovery_refuses_working_directory_and_relative_path_entries(tmp_path, monkeypatch):
     import carr_library.audio.runtime as runtime
     monkeypatch.delenv("CARR_FFMPEG", raising=False)
-    monkeypatch.setattr(runtime.sys, "platform", "win32")
+    monkeypatch.setattr(runtime, "sys", SimpleNamespace(platform="win32", prefix=runtime.sys.prefix))
     monkeypatch.setattr(runtime, "bundled_ffmpeg", lambda: None)
     monkeypatch.chdir(tmp_path)
     (tmp_path / "ffmpeg.exe").write_bytes(b"untrusted working-directory executable")
@@ -90,7 +97,7 @@ def test_discovery_refuses_working_directory_and_relative_path_entries(tmp_path,
 def test_invalid_windows_bundle_is_not_silently_replaced_by_path(tmp_path, monkeypatch):
     import carr_library.audio.runtime as runtime
     monkeypatch.delenv("CARR_FFMPEG", raising=False)
-    monkeypatch.setattr(runtime.sys, "platform", "win32")
+    monkeypatch.setattr(runtime, "sys", SimpleNamespace(platform="win32", prefix=runtime.sys.prefix))
     install = tmp_path / "installed"
     (install / ".venv").mkdir(parents=True)
     (install / "audio-runtime").mkdir()

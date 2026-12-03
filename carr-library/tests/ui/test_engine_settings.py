@@ -20,7 +20,7 @@ def view_fixture(tmp_path):
     for name in ('list', 'name', 'details', 'status'):
         setattr(view, name, Control(''))
     view.buttons = {name: Control() for name in
-        ('choose', 'register', 'review', 'relocate', 'toggle', 'remove', 'refresh', 'references', 'close')}
+        ('choose', 'register', 'review', 'relocate', 'toggle', 'remove', 'refresh', 'references', 'sapi4', 'close')}
     view.session = TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock())
     def finish():
@@ -107,8 +107,11 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 1
-    assert registered.call_args.args[1].command_id == 'engines.local'
+    assert len(menu.items) == registered.call_count == 6
+    assert [call.args[1].command_id for call in registered.call_args_list] == [
+        'engines.local', 'engines.audio_setup', 'engines.ukrainian_setup', 'engines.musicgen_setup',
+        'engines.local_model_setup', 'engines.local_model_start',
+    ]
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
@@ -169,6 +172,60 @@ def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_
     admission.assert_called_once_with(library, cancelled=cancelled)
     resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
 
+
+@pytest.mark.parametrize('component', [
+    'audio', 'ukrainian_voices', 'local_model_setup', 'local_model_start', 'musicgen',
+])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_component_menu_passes_current_library_only_to_library_components(tmp_path, monkeypatch, component, language):
+    from carr_library.ui import local_component_setup
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path / 'current-library'), report=Mock(),
+                            ui_language=language)
+    launch = Mock()
+    monkeypatch.setattr(local_component_setup, 'launch_component_setup', launch)
+    ui.show_component_setup(frame, component)
+    expected = {'library_root': frame.library.root} if component in ('ukrainian_voices', 'musicgen') else {}
+    if component == 'audio':
+        expected['ui_language'] = language
+    launch.assert_called_once_with(component, **expected)
+    assert frame.report.call_count == 1
+    assert ('Opening' if language == 'en' else 'Відкриваємо') in frame.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('state', ['working', '_closing'])
+def test_component_commands_cannot_start_while_working_or_closing(tmp_path, monkeypatch, state):
+    from carr_library.ui import local_component_setup
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path), report=Mock(), **{state: True})
+    launch = Mock()
+    monkeypatch.setattr(local_component_setup, 'launch_component_setup', launch)
+    ui.show_component_setup(frame, 'local_model_start')
+    launch.assert_not_called()
+
+
+def test_component_launcher_failure_is_reported_in_ukrainian_without_success(tmp_path, monkeypatch):
+    from carr_library.ui import local_component_setup
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path), report=Mock(), ui_language='uk')
+    monkeypatch.setattr(local_component_setup, 'launch_component_setup', Mock(side_effect=ValueError(
+        'A local setup helper changed. Repair the application before continuing.')))
+    ui.show_component_setup(frame, 'local_model_setup')
+    message = frame.report.call_args.args[0]
+    assert 'Не вдалося' in message and 'Відновіть програму' in message
+    assert 'Opening' not in message and 'Відкриваємо' not in message
+
+
+def test_sapi4_setup_is_explicit_and_reuses_current_store(tmp_path, monkeypatch):
+    from carr_library.ui import sapi4_setup
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    show = Mock()
+    monkeypatch.setattr(sapi4_setup, 'show_sapi4_setup', show)
+    view.refresh()
+    show.assert_not_called()
+    view.sapi4()
+    show.assert_called_once_with(view.frame, parent=view.dialog, store=view.store)
+    view.session.busy = True
+    view.sapi4()
+    assert show.call_count == 1
 
 def moved_music_picker(view, tmp_path, *, result=1, on_show=lambda: None):
     from carr_library.runtime_settings import EngineProfile

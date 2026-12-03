@@ -6,6 +6,8 @@ import wave
 
 import pytest
 
+from carr_library.audio import production
+from carr_library.audio.jobs import RenderCancelled
 from carr_library.audio.models import digest
 from carr_library.audio.production import _verified_output, parse_script
 
@@ -42,13 +44,14 @@ def make_receipt(root, *, chapters=2, with_book=False):
     return plan, receipt, correct, book
 
 
-def verify(root, plan, data, book):
+def verify(root, plan, data, book, *, cancelled=lambda: False, **options):
     marker = root / 'complete.json'
     marker.write_text(json.dumps(data), encoding='utf-8')
     before = {p.name: hashlib.sha256(p.read_bytes()).digest() for p in root.iterdir()}
-    result = _verified_output(root, 'key', lambda: False, plan=plan, book_source=book)
-    assert {p.name: hashlib.sha256(p.read_bytes()).digest() for p in root.iterdir()} == before
-    return result
+    try:
+        return _verified_output(root, 'key', cancelled, plan=plan, book_source=book, **options)
+    finally:
+        assert {p.name: hashlib.sha256(p.read_bytes()).digest() for p in root.iterdir()} == before
 
 
 @pytest.mark.parametrize('chapters', (1, 3))
@@ -81,3 +84,41 @@ def test_changed_source_with_same_geometry_is_not_same_plan(tmp_path, with_book)
                            '# Chapter 1\nAlice: Інший текст.\n# Chapter 2\nAlice: Інший текст.')
     assert plan.source_sha256 != changed.source_sha256
     assert verify(tmp_path, changed, receipt, book) is None
+
+
+@pytest.mark.parametrize('bad', (None, True, 1, [], {}, '', '0' * 64, 'narration'))
+def test_explicit_resume_refuses_conflicting_plan_before_any_publication(tmp_path, bad):
+    plan, receipt, correct, book = make_receipt(tmp_path)
+    receipt.update(correct)
+    receipt['plan_sha256'] = bad
+    with pytest.raises(ValueError, match='different typed-plan'):
+        verify(tmp_path, plan, receipt, book, reject_plan_conflict=True)
+
+
+@pytest.mark.parametrize('with_plan_binding', (False, True), ids=('legacy-missing-plan', 'current-plan'))
+def test_explicit_resume_keeps_verified_legacy_and_current_receipts(tmp_path, with_plan_binding):
+    plan, receipt, correct, book = make_receipt(tmp_path)
+    receipt.update(correct)
+    if not with_plan_binding:
+        del receipt['plan_sha256']
+    assert verify(tmp_path, plan, receipt, book, reject_plan_conflict=True) == receipt
+
+
+def test_stop_takes_precedence_over_an_explicit_plan_conflict(tmp_path, monkeypatch):
+    plan, receipt, correct, book = make_receipt(tmp_path)
+    receipt.update(correct)
+    receipt['plan_sha256'] = '0' * 64
+    stopped = False
+    original_read = production._read_json
+
+    def stop_after_receipt_read(path, *args, **kwargs):
+        nonlocal stopped
+        result = original_read(path, *args, **kwargs)
+        if path.name == 'complete.json':
+            stopped = True
+        return result
+
+    monkeypatch.setattr(production, '_read_json', stop_after_receipt_read)
+    with pytest.raises(RenderCancelled):
+        verify(tmp_path, plan, receipt, book, cancelled=lambda: stopped,
+               reject_plan_conflict=True)

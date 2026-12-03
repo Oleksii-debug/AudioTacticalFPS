@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 from time import monotonic
 import traceback
@@ -39,7 +40,8 @@ def _qualified_voice_identity(voice, language, settings, excerpt):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
-    parser.parse_args()
+    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en')
+    args = parser.parse_args()
     if os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows required.', 'nvda': 'NOT_RUN'}))
         return 77
@@ -53,12 +55,14 @@ def main():
     from carr_library.reader.reading_desk import ReadingDesk
     from carr_library.reader.reading_state import ReadingState
     from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets
+    from carr_library.ui.live_reading_labels import reading_text
 
     checks, failures, timers, metrics = [], [], [], {}
     state = {'active': True, 'window': None, 'phase': 'ready', 'done': False}
     deadline = monotonic() + 90
     gui = wx.App(False)
     frame = wx.Frame(None, title='Live source reading acceptance')
+    frame.ui_language = args.ui_language
     frame.Show()
     gui.SetTopWindow(frame)
 
@@ -113,13 +117,28 @@ def main():
                     return
                 if phase == 'ready':
                     check('named read-only native source control', isinstance(window.text, wx.TextCtrl)
-                          and not window.text.IsEditable() and window.dialog.GetName() == 'Live source reading')
+                          and not window.text.IsEditable()
+                          and window.dialog.GetName() == reading_text(window, 'Live source reading'))
                     required_actions = {'voices', 'language_voices', 'read', 'prepare', 'play', 'pause',
                                         'stop', 'seek', 'resume', 'where', 'close'}
                     controls = (*window.controls.values(), window.appearance_button, window.pacing_button)
                     check('required live reading actions are present and all buttons have native names',
                           required_actions <= window.controls.keys()
                           and all(isinstance(control, wx.Button) and control.GetName() for control in controls))
+                    labels = []
+                    def collect(control):
+                        if isinstance(control, (wx.StaticText, wx.Button)):
+                            labels.append(control.GetLabel())
+                        for child in control.GetChildren():
+                            collect(child)
+                    collect(window.dialog)
+                    mnemonics = [m.group(1).lower() for label in labels if (m := re.search('&([A-Za-z])', label))]
+                    check('reader keyboard mnemonics are unique in the selected UI language',
+                          len(mnemonics) == len(set(mnemonics)) == 14)
+                    check('selected UI language reaches source, settings and action accessible names',
+                          window.controls['read'].GetName() == ('Читати вголос' if args.ui_language == 'uk' else 'Read aloud')
+                          and all('&' not in control.GetName() for control in controls)
+                          and window.language.GetValue() == 'en')
                     check('native emoji and newline selection identifies exact source',
                           selected_source_offsets(window.text, source) == (first, last))
                     for offset in (0, source.index('😀'), source.index('😀') + 1, first, last, len(source)):
@@ -223,7 +242,8 @@ def main():
                           and window.modes[window.mode.GetSelection()] == 'cursor')
                     press(window.controls['where'])
                     check('where-am-I is exposed through named native status',
-                          'Source location 1 of 1.' in window.status.GetValue())
+                          reading_text(window, 'Source location {ordinal} of {total}. ', ordinal=1, total=1)
+                          in window.status.GetValue())
                     state['done'] = True
                     state['phase'] = 'closing'
                     press(window.controls['close'])
@@ -254,6 +274,7 @@ def main():
     if failures:
         print('\n'.join(failures), flush=True)
     result = {'status': 'PASS' if state['done'] and not failures else 'FAIL',
+              'ui_language': args.ui_language,
               'checks': checks, 'actual_sapi_pcm': metrics, 'native_controls': 'EXECUTED',
               'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN',
               'word_alignment': 'NOT_CLAIMED', 'language_quality': 'NOT_CLAIMED'}

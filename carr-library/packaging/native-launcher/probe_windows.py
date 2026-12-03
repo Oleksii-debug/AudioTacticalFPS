@@ -67,8 +67,8 @@ def run_probe(launcher, child):
         assert str(ready / "ocr") in report
         results.append("unicode-spaces-fixed-argv-offline-optional-runtimes")
         execute(ready)
-        assert arguments(ready) == [*application_args, "--ui-language", "uk"]
-        results.append("normal-launch-selects-ukrainian")
+        assert arguments(ready) == application_args
+        results.append("normal-launch-defers-language-selection")
         before = (ready / "probe-app.txt").read_bytes()
         assert json.loads(execute(ready, ["--launcher-check"]).stdout)["state"] == "ready"
         assert (ready / "probe-app.txt").read_bytes() == before
@@ -102,7 +102,7 @@ def run_probe(launcher, child):
         assert (fresh / "probe-install.txt").is_file() and (fresh / "probe-app.txt").is_file()
         assert (fresh / ".venv/.installation-complete").is_file()
         assert arguments(fresh) == [str(fresh / ".venv/Scripts/python.exe"), "-I", "-B", "-X", "utf8",
-                                    "-m", "carr_library", "--ui-language", "uk"]
+                                    "-m", "carr_library"]
         results.append("fresh-package-reuses-fixed-offline-installer")
 
         assert sentinel.read_bytes() == b"existing research bytes stay untouched"

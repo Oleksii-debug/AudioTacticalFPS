@@ -2,7 +2,8 @@
 
 Adapted from the canonical source-only setup flow. A plan never downloads or
 prepares a runtime. --interactive asks for YES; --download is explicit consent.
-The runtime stays outside the installation and no engine setting is changed.
+The runtime stays outside the installation. Explicit --activate also remembers
+the verified local runtime for the application's existing audio discovery.
 """
 from __future__ import annotations
 
@@ -56,6 +57,12 @@ MESSAGES = {
         "cancelled": "Скасовано до завантаження та підготовки аудіокомпонентів.",
         "prepared": "Файли підготовлено й перевірено. Аудіопрограми ще не запускалися.",
         "choose": "Відкрийте аудіостудію, вкладку «{production}», потім «{choose}»:",
+        "activate_plan": "Після успішної перевірки цей локальний аудіокомпонент буде вибрано для наступних запусків програми.",
+        "activation_failed": "Підготовку завершено, але вибір аудіокомпонента не вдалося зберегти: {error}",
+        "manual_selection": "Перевірені файли збережено. Виберіть показаний виконуваний файл FFmpeg в аудіостудії:",
+        "activated": "Локальне аудіо налаштовано. Відкрийте аудіостудію повторно або перезапустіть програму.",
+        "speaker_audio": "Для визначення мовців виберіть цей самий файл ffmpeg.exe.",
+        "pause": "Натисніть Enter, щоб закрити це вікно налаштування: ",
         "keep": "Збережіть усю папку аудіокомпонентів. FFprobe розташовано поруч із FFmpeg:",
         "no_confirmation": "Скасовано: підтвердження не отримано.",
         "interrupted": "\nПідготовку перервано. Налаштування рушіїв не змінено; збережіть створену папку для перевірки.",
@@ -80,6 +87,12 @@ MESSAGES = {
         "cancelled": "Cancelled before download or runtime preparation.",
         "prepared": "The pinned files were prepared and verified. No audio program was executed.",
         "choose": "Open Audio Studio, {production}, then {choose}:",
+        "activate_plan": "After successful verification, select this local audio runtime for future application launches.",
+        "activation_failed": "Preparation completed, but the audio selection could not be saved: {error}",
+        "manual_selection": "The verified runtime is retained. Select its FFmpeg executable in Audio Studio:",
+        "activated": "Local audio is now configured. Reopen Audio Studio or restart the application to use it.",
+        "speaker_audio": "In Detect speakers, use Choose FFmpeg... to select the same ffmpeg.exe.",
+        "pause": "Press Enter to close this setup window: ",
         "keep": "Keep the entire runtime folder. FFprobe is beside FFmpeg:",
         "no_confirmation": "Cancelled: no confirmation was received.",
         "interrupted": "\nInterrupted. Engine settings were not changed; retain any created folder for review.",
@@ -315,7 +328,7 @@ def _prepare(output, record, *, archive=None, language='en'):
             'registration_changed': False}
 
 
-def _show_plan(record, output, archive, *, language='en'):
+def _show_plan(record, output, archive, *, language='en', activate=False):
     print(_text(language, 'title'))
     print(_text(language, 'version', version=runtime.FFMPEG_VERSION, sha256=record['sha256']))
     print(_text(language, 'output', path=output))
@@ -326,6 +339,8 @@ def _show_plan(record, output, archive, *, language='en'):
         print(_text(language, 'local_archive', path=archive))
     print(_text(language, 'licenses'))
     print(_text(language, 'no_upload'))
+    if activate:
+        print(_text(language, 'activate_plan'))
     print(_text(language, 'rights'))
 
 
@@ -337,6 +352,9 @@ def main(argv=None):
     consent = parser.add_mutually_exclusive_group()
     consent.add_argument('--interactive', action='store_true', help='Require YES before download or preparation.')
     consent.add_argument('--download', action='store_true', help='Explicitly download and prepare the reviewed archive.')
+    parser.add_argument('--pause', action='store_true', help='Keep the setup console open until Enter is pressed.')
+    parser.add_argument('--activate', action='store_true',
+                        help='Remember the verified audio runtime for future application launches after preparation.')
     parser.add_argument('--language', choices=('uk', 'en'), default='en', help='Language of the setup instructions.')
     args = parser.parse_args(argv)
     try:
@@ -345,7 +363,7 @@ def main(argv=None):
         record = inputs()
         output = _external_output(args.output if args.output is not None else _default_output())
         archive = local_path(args.archive) if args.archive is not None else None
-        _show_plan(record, output, archive, language=args.language)
+        _show_plan(record, output, archive, language=args.language, activate=args.activate)
         if not args.download:
             if not args.interactive:
                 print(_text(args.language, 'plan'))
@@ -356,11 +374,23 @@ def main(argv=None):
                 return 0
         report = _prepare(output, record, archive=archive, language=args.language)
         print(_text(args.language, 'prepared'))
-        print(_text(args.language, 'choose', production=studio_text(args.language, 'Production'),
-                    choose=studio_text(args.language, 'Choose FFmpeg executable')))
+        if args.activate:
+            from carr_library.preferences import remember_audio_runtime
+            try:
+                remember_audio_runtime(report['runtime'])
+            except (OSError, ValueError, RuntimeError) as error:
+                print(_text(args.language, 'activation_failed', error=str(error)), file=sys.stderr)
+                print(_text(args.language, 'manual_selection'))
+                print(report['ffmpeg'])
+                return 1
+            print(_text(args.language, 'activated'))
+        else:
+            print(_text(args.language, 'choose', production=studio_text(args.language, 'Production'),
+                        choose=studio_text(args.language, 'Choose FFmpeg executable')))
         print(report['ffmpeg'])
         print(_text(args.language, 'keep'))
         print(report['ffprobe'])
+        print(_text(args.language, 'speaker_audio'))
         return 0
     except EOFError:
         print(_text(args.language, 'no_confirmation'))
@@ -372,6 +402,12 @@ def main(argv=None):
         print(_text(args.language, 'failed', kind=type(error).__name__, error=str(error)), file=sys.stderr)
         print(_text(args.language, 'retained'), file=sys.stderr)
         return 1
+    finally:
+        if args.pause:
+            try:
+                input(_text(args.language, 'pause'))
+            except (EOFError, KeyboardInterrupt):
+                pass
 
 
 if __name__ == '__main__':

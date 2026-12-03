@@ -14,6 +14,7 @@ import runpy
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
+from types import SimpleNamespace
 import traceback
 
 
@@ -23,6 +24,8 @@ def run_native(*, source=False, provider_observations=None):
     import wx
     from carr_library.ui import transcription_dialog as ui
     from carr_library.ui import transcription_subtitle_editor as editor
+    from carr_library.ui import transcription_diarization as speaker_ui
+    from carr_library import transcription_diarization as speaker_service
     from carr_library import transcription_subtitles as subtitles
     from carr_library.transcription_receipt import validate_settings
 
@@ -72,7 +75,7 @@ def run_native(*, source=False, provider_observations=None):
     checks, errors, timers = [], [], []
     settled = Event()
     def watchdog():
-        if not settled.wait(45):
+        if not settled.wait(75):
             print('FAIL: native transcription controls exceeded the watchdog', flush=True)
             os._exit(124)
     Thread(target=watchdog, daemon=True).start()
@@ -106,7 +109,9 @@ def run_native(*, source=False, provider_observations=None):
 
     for label, module, relative in (
             ('timed subtitle editor', editor, 'ui/transcription_subtitle_editor.py'),
-            ('timed subtitle data and publication', subtitles, 'transcription_subtitles.py')):
+            ('timed subtitle data and publication', subtitles, 'transcription_subtitles.py'),
+            ('speaker detection UI', speaker_ui, 'ui/transcription_diarization.py'),
+            ('speaker detection service', speaker_service, 'transcription_diarization.py')):
         if source:
             expected = Path(__file__).resolve().parents[1] / 'src/carr_library' / relative
             check(label + ' loaded from exact source checkout',
@@ -670,6 +675,139 @@ def run_native(*, source=False, provider_observations=None):
             finally:
                 frame.ui_language = 'en'
 
+        def speaker_probe(language, *, cancel=False):
+            frame.ui_language = language
+            project, _ = subtitles.load_project(Path(public_directory) / 'Український-проєкт.json')
+            expected = deepcopy(project)
+            expected['cues'][0]['speakers'] = ['speaker_0', 'speaker_1']
+            entered, release, finished = Event(), Event(), Event()
+            speaker_state = dict(view=None, phase=0, active=True)
+            speaker_deadline = monotonic() + 8
+            manifest_path, media_path = root / 'speaker-model.json', root / 'recording.wav'
+            ffmpeg_path = None if cancel else root / 'локальний-FFmpeg' / 'ffmpeg.exe'
+            reviewed = SimpleNamespace(manifest=SimpleNamespace(path=manifest_path,
+                manifest_sha256='a' * 64, model_id='Synthetic speaker model',
+                revision='synthetic-ui-only', license='No model is loaded'))
+            original_inspect, original_diarize = speaker_service.inspect_runtime, speaker_service.diarize_project
+
+            def inspect_model(manifest, *, cancelled):
+                if manifest != manifest_path or cancelled():
+                    raise AssertionError('Unexpected synthetic speaker model review.')
+                return reviewed
+
+            def detect(project_arg, media, manifest, *, expected_manifest_sha256, private_root, cancelled, ffmpeg=None):
+                if (project_arg != project or media != media_path or manifest != manifest_path
+                        or expected_manifest_sha256 != 'a' * 64 or private_root != root
+                        or ffmpeg != ffmpeg_path):
+                    raise AssertionError('Native speaker action did not retain its reviewed inputs.')
+                entered.set()
+                try:
+                    while not release.wait(.01):
+                        if cancelled():
+                            raise InterruptedError('Synthetic speaker child acknowledged cancellation.')
+                        if monotonic() > speaker_deadline:
+                            raise TimeoutError('Synthetic speaker operation exceeded its bound.')
+                    if cancelled():
+                        raise InterruptedError('Synthetic speaker child acknowledged cancellation.')
+                    return deepcopy(expected)
+                finally:
+                    finished.set()
+
+            def schedule_speaker():
+                timers.append(wx.CallLater(20, poll_speaker))
+
+            def poll_speaker():
+                if not speaker_state['active']:
+                    return
+                view = speaker_state['view']
+                try:
+                    if monotonic() > speaker_deadline:
+                        raise TimeoutError('Native speaker controls did not settle within their bound.')
+                    if speaker_state['phase'] == 0:
+                        check(language + ' native speaker dialog is modal, owned and named',
+                              view.dialog.IsModal() and view.dialog.GetParent() is frame
+                              and view.dialog.GetName() == ('Розрізнення мовців' if language == 'uk' else 'Detect speakers'))
+                        check(language + ' native speaker input fields expose exact accessible names',
+                              {key: field.GetName() for key, field in view.fields.items()} == (
+                                  {'media': 'Початковий запис', 'manifest': 'Маніфест локального рушія мовців',
+                                   'ffmpeg': 'Виконуваний файл FFmpeg (необов’язково)'}
+                                  if language == 'uk' else {'media': 'Original recording', 'manifest': 'Speaker runtime manifest',
+                                                           'ffmpeg': 'FFmpeg executable (optional)'}))
+                        check(language + ' native speaker model and status are named read-only fields',
+                              not view.details.IsEditable() and not view.status.IsEditable()
+                              and bool(view.details.GetName()) and bool(view.status.GetName()))
+                        accelerators = [button.GetLabel().split('&', 1)[1][0].casefold()
+                                        for button in view.buttons.values() if '&' in button.GetLabel()]
+                        check(language + ' native speaker mnemonics are distinct',
+                              len(accelerators) == len(view.buttons) == len(set(accelerators)))
+                        check(language + ' native speaker start requires a reviewed model',
+                              not view.buttons['start'].IsEnabled())
+                        view.fields['media'].SetValue(str(media_path))
+                        view.fields['manifest'].SetValue(str(manifest_path))
+                        view.fields['ffmpeg'].SetValue(str(ffmpeg_path) if ffmpeg_path else '')
+                        speaker_state['phase'] = 1
+                        press(view, 'review')
+                        schedule_speaker()
+                    elif speaker_state['phase'] == 1:
+                        if view.session.busy:
+                            schedule_speaker()
+                            return
+                        check(language + ' native model review enables Start and preserves model name as data',
+                              view.buttons['start'].IsEnabled() and view.reviewed is reviewed
+                              and 'Synthetic speaker model' in view.details.GetValue())
+                        speaker_state['phase'] = 2
+                        press(view, 'start')
+                        schedule_speaker()
+                    elif speaker_state['phase'] == 2:
+                        if not entered.is_set():
+                            schedule_speaker()
+                            return
+                        check(language + ' native running speaker operation freezes selections and permits Stop',
+                              view.session.busy and view.buttons['stop'].IsEnabled()
+                              and not view.buttons['start'].IsEnabled()
+                              and all(not field.IsEnabled() for field in view.fields.values())
+                              and not view.buttons['ffmpeg'].IsEnabled())
+                        if cancel:
+                            press(view, 'close')
+                            check('native speaker Close waits for owned cancellation to settle',
+                                  view.dialog.IsModal() and not view.session.closed and view.session.cancel.is_set())
+                        else:
+                            release.set()
+                        speaker_state['phase'] = 3
+                except Exception:
+                    errors.append(traceback.format_exc())
+                    release.set()
+                    view.session.cancel.set()
+                    view.close()
+
+            def speaker_ready(view):
+                speaker_state['view'] = view
+                schedule_speaker()
+
+            speaker_service.inspect_runtime, speaker_service.diarize_project = inspect_model, detect
+            try:
+                result = speaker_ui.detect_speakers(frame, project, frame=frame,
+                    private_root=root, on_ready=speaker_ready)
+                if errors:
+                    raise AssertionError('\n'.join(errors))
+                check(language + ' native speaker action preserves explicit FFmpeg or the empty default', entered.is_set())
+                check(language + ' native speaker operation settles before the modal returns',
+                      finished.is_set() and not frame.working and speaker_state['view'].session.closed)
+                if cancel:
+                    check('native speaker cancellation preserves the previous project without late labels',
+                          result is None and speaker_state['view'].project == project)
+                else:
+                    check(language + ' native speaker completion returns an independent bound project',
+                          result == expected and result is not project
+                          and speaker_state['view'].project == project)
+            finally:
+                speaker_state['active'] = False
+                release.set()
+                if speaker_state['view'] is not None:
+                    speaker_state['view'].session.cancel.set()
+                speaker_service.inspect_runtime, speaker_service.diarize_project = original_inspect, original_diarize
+                frame.ui_language = 'en'
+
         try:
             ui.show_transcription(frame, service=service, on_ready=ready)
             state['active'] = False
@@ -679,6 +817,9 @@ def run_native(*, source=False, provider_observations=None):
                   state['complete'] and service.stopped.is_set())
             subtitle_probe()
             ukrainian_probe()
+            speaker_probe('en', cancel=True)
+            speaker_probe('en')
+            speaker_probe('uk')
             if errors:
                 raise AssertionError('\n'.join(errors))
         finally:
@@ -707,7 +848,7 @@ def run_native(*, source=False, provider_observations=None):
     return dict(status='PASS', checks=checks, provider_observations=provider_observations,
                 inference='NOT_RUN', nvda='NOT_RUN',
                 mode='source' if source else 'installed',
-                scope='Actual English and Ukrainian Windows transcription and timed-subtitle controls and lifecycle with public synthetic fixtures.')
+                scope='Actual English and Ukrainian Windows transcription, timed-subtitle and local-speaker controls and lifecycle with public synthetic fixtures.')
 
 
 def main():

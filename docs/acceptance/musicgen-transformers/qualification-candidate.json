@@ -1,0 +1,36 @@
+{
+  "schema": "res05-transformers-qualification-candidate/1",
+  "base_commit": "324e424e35b739b961859b25464025296b0f1ae9",
+  "base_tree": "711530b4bf74e1319ec12b3ae0b52b3232db17ad",
+  "record_scope": "Prepared source checkpoint, before the new native qualification executes.",
+  "previous_source_run": {
+    "status": "DONE",
+    "base_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+    "passed": 313,
+    "failed": 0,
+    "skipped": 0,
+    "record_blob": "c7012e9a5e88e0df33a4a9b84e9c1bc1b876d7af",
+    "scope": "The exact earlier code listed in that record; this result does not cover the subsequent cache fix."
+  },
+  "cache_fix": {
+    "upstream_repository": "huggingface/transformers",
+    "upstream_commit": "bffac926ca6bc6c965a92bfbfd00c567a2c0fb90",
+    "upstream_path": "src/transformers/utils/hub.py",
+    "upstream_blob": "b900311003b85a9cd86e38e8085f44cd9c536a62",
+    "finding": "The first actual import creates hub/version.txt. Warm the same explicit cache before sealing and preserve the complete inventory.",
+    "independent_review": "ACCEPT",
+    "source_execution": "NOT_RUN",
+    "expected_full_modules": 7,
+    "expected_cases": 320
+  },
+  "inputs": {
+    "qualification_mode": "Exact committed support inputs are preserved; only the isolated developer qualification may acquire the missing pair before any tests or runtime execution.",
+    "owner_mode": "Committed immutable binary-wheel lock only; no owner-side metadata resolver.",
+    "generated_input_origin_must_be_recorded": true,
+    "model_payload_downloaded_locally": false
+  },
+  "actual_windows_native_imports": "NOT_RUN",
+  "actual_registered_music_synthesis": "NOT_RUN",
+  "actual_25_second_continuation": "NOT_RUN",
+  "owner_runtime_qualified": false
+}

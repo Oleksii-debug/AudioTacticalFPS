@@ -1,4 +1,8 @@
-"""Desktop launcher and installed-package diagnostic entrypoint."""
+"""Desktop launcher and installed-package diagnostic entrypoint.
+
+CLI JSON uses ASCII escapes so redirected legacy Windows pipes preserve every
+Unicode value after decoding, independently of the console's active code page.
+"""
 import argparse
 from dataclasses import asdict
 import json
@@ -99,8 +103,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Resonance — offline libraries, reading and audio')
     parser.add_argument('--version', action='version', version=__version__)
     parser.add_argument('--data-dir', type=Path, help='Private persistent data directory')
-    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en',
-                        help='Language of the main desktop menus')
+    parser.add_argument('--ui-language', choices=('en', 'uk'),
+                        help='Override the saved desktop language for this launch (initial default: uk)')
     parser.add_argument('--self-test', action='store_true', help='Check an isolated synthetic library and exit')
     parser.add_argument('--model-dir', type=Path, help='Verified local MiniLM model directory')
     parser.add_argument('--model-manifest', type=Path, help='Pinned model manifest outside the model directory')
@@ -223,10 +227,10 @@ def main(argv=None):
                 result = asdict(store.install(args.ocr_profile, args.install_ocr_models, selected))
             else:
                 result = store.select(args.ocr_profile, args.verify_ocr_models).fingerprint()
-            print(json.dumps(result, ensure_ascii=False, indent=2))
+            print(json.dumps(result, ensure_ascii=True, indent=2))
             return 0
         if args.self_test:
-            print(json.dumps(self_test(), ensure_ascii=False))
+            print(json.dumps(self_test(), ensure_ascii=True))
             return 0
         if args.restore:
             if not args.data_dir or not args.manifest_sha256:
@@ -266,7 +270,7 @@ def main(argv=None):
             from .acquisition.cli import run
             return run(app, args)
         if args.list_libraries:
-            print(json.dumps([asdict(row) for row in app.workspaces()], ensure_ascii=False, indent=2))
+            print(json.dumps([asdict(row) for row in app.workspaces()], ensure_ascii=True, indent=2))
             return 0
         if args.search is not None:
             from .search.federated import FederatedSearch
@@ -300,7 +304,7 @@ def main(argv=None):
                     scanned_segments=page.scanned_segments,
                     ordering='Selected libraries in order; source windows in edition/segment order; '
                              'relevance is local to each bounded window.')
-            print(json.dumps(report, ensure_ascii=False, indent=2))
+            print(json.dumps(report, ensure_ascii=True, indent=2))
             return 0
         if args.backup:
             checksum = app.backup(args.backup, capacity_profile=args.backup_capacity_profile)
@@ -311,9 +315,20 @@ def main(argv=None):
         except ImportError as exc:
             raise RuntimeError('The desktop components are missing. Run the supplied installer or install the desktop extra.') from exc
         from .ui.desktop_app import DesktopFrame
-        from .preferences import remember_directory
+        from .preferences import (DEFAULT_UI_LANGUAGE, remember_directory,
+                                  remember_interface_language, selected_interface_language)
+        language_notice = ''
+        if args.ui_language is None:
+            try:
+                args.ui_language = selected_interface_language()
+            except (OSError, ValueError, RuntimeError) as exc:
+                args.ui_language = DEFAULT_UI_LANGUAGE
+                language_notice = f'Не вдалося прочитати збережену мову інтерфейсу: {exc}. У цьому сеансі використовується українська.'
         desktop = wx.App(False)
-        frame = DesktopFrame(app, remember_data_dir=remember_directory, ui_language=args.ui_language)
+        frame = DesktopFrame(app, remember_data_dir=remember_directory, ui_language=args.ui_language,
+                             remember_ui_language=remember_interface_language)
+        if language_notice:
+            frame.report(language_notice)
         frame.Show()
         desktop.MainLoop()
         return 0

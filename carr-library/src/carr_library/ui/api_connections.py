@@ -15,9 +15,12 @@ from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGatewa
                          ProviderProfile, ProviderRequest, ProviderError,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS,
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
+                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
                          google_v3_parent)
 from ..research.export_file import _filename, _destination
 from ..audio.jobs import publish_noreplace
+from .studio_dialog_language import accessible_caption, dialog_translator
+from .api_connection_labels import UK
 
 
 def parse_budget(text):
@@ -90,29 +93,40 @@ class ConnectionsController:
 
 def show_api_connections(frame):
     import wx
+    t = dialog_translator(frame, UK)
     controller = ConnectionsController(frame.library.root)
 
     class Dialog(wx.Dialog):
         def __init__(self):
-            super().__init__(frame, title='AI and API connections', size=(800, 650))
+            super().__init__(frame, title=t('AI and API connections'), size=(800, 650))
+            self.SetName(t('AI and API connections'))
             self.rows = []
             self.layout = wx.BoxSizer(wx.VERTICAL)
-            self.layout.Add(wx.StaticText(self, label='Default: LOCAL ONLY. Profiles do not enable automatic external requests.'), 0, wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Default: LOCAL ONLY. Profiles do not enable automatic external requests.')), 0, wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Saved provider accounts')), 0, wx.ALL, 8)
             self.profiles = wx.ListBox(self)
-            self.profiles.SetName('Saved provider accounts')
+            self.profiles.SetName(t('Saved provider accounts'))
             self.layout.Add(self.profiles, 1, wx.EXPAND | wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Connection status')), 0, wx.ALL, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-            self.status.SetName('Connection status')
+            self.status.SetName(t('Connection status'))
             self.layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 8)
-            buttons = wx.BoxSizer(wx.HORIZONTAL)
+            buttons = wx.WrapSizer(wx.HORIZONTAL)
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
-                                  ('&Remove profile and key', self.remove), ('&Export profiles', self.export),
+                                  ('&Remove profile and key', self.remove), ('E&xport profiles', self.export),
                                   ('Run a re&viewed task', self.run)]:
-                button = wx.Button(self, label=label)
+                caption = t(label)
+                button = wx.Button(self, label=caption)
+                button.SetName(accessible_caption(caption))
                 button.Bind(wx.EVT_BUTTON, action)
                 buttons.Add(button, 0, wx.ALL, 4)
-            self.layout.Add(buttons)
+            self.layout.Add(buttons, 0, wx.EXPAND)
             self.layout.Add(self.CreateButtonSizer(wx.CLOSE), 0, wx.ALL, 8)
+            close = self.FindWindow(wx.ID_CLOSE)
+            if close is not None:
+                close.SetLabel(t('Cl&ose'))
+                close.SetName(accessible_caption(t('Cl&ose')))
+            self.SetEscapeId(wx.ID_CLOSE)
             self.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CLOSE), id=wx.ID_CLOSE)
             self.SetSizer(self.layout)
             self.profiles.Bind(wx.EVT_LISTBOX, self.describe)
@@ -120,8 +134,9 @@ def show_api_connections(frame):
 
         def refresh(self):
             self.rows = list(controller.store.profiles())
-            self.profiles.SetItems([f'{p.name}: {p.provider}, {p.model}, '
-                + ('local service' if p.local else 'remote, approval required') for p in self.rows])
+            self.profiles.SetItems([t('{name}: {provider}, {model}, {scope}',
+                name=p.name, provider=p.provider, model=p.model,
+                scope=t('local service' if p.local else 'remote, approval required')) for p in self.rows])
             if self.rows:
                 self.profiles.SetSelection(0)
             self.describe()
@@ -134,24 +149,25 @@ def show_api_connections(frame):
 
         def describe(self, event=None):
             if not self.rows:
-                self.status.ChangeValue('No profiles. Local voices and local music do not require API keys.')
+                self.status.ChangeValue(t('No profiles. Local voices and local music do not require API keys.'))
                 return
             p = self.selected()
-            self.status.ChangeValue(f'{p.name}\nEndpoint: {p.endpoint}\nModel: {p.model}\n'
-                f'Capabilities: {", ".join(p.capabilities)}\n'
-                f'Credential: {"stored in Windows vault" if p.credential_ref else "not connected"}\n'
-                'No requests have been sent by opening this dialog.')
+            self.status.ChangeValue(t('{name}\nEndpoint: {endpoint}\nModel: {model}\n'
+                'Capabilities: {capabilities}\nCredential: {credential}\n'
+                'No requests have been sent by opening this dialog.',
+                name=p.name, endpoint=p.endpoint, model=p.model, capabilities=', '.join(p.capabilities),
+                credential=t('stored in Windows vault' if p.credential_ref else 'not connected')))
 
         def prompt(self, title, label, value='', *, password=False, multiline=False):
             style = wx.OK | wx.CANCEL | (wx.TE_PASSWORD if password else 0) | (wx.TE_MULTILINE if multiline else 0)
-            dialog = wx.TextEntryDialog(self, label, title, value, style=style)
+            dialog = wx.TextEntryDialog(self, t(label), t(title), value, style=style)
             try:
                 return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
             finally:
                 dialog.Destroy()
 
         def choose(self, title, items):
-            dialog = wx.SingleChoiceDialog(self, title, title, items)
+            dialog = wx.SingleChoiceDialog(self, t(title), t(title), [t(item) for item in items])
             try:
                 return dialog.GetSelection() if dialog.ShowModal() == wx.ID_OK else None
             finally:
@@ -163,7 +179,8 @@ def show_api_connections(frame):
                 'ElevenLabs speech, music and sound effects',
                 'Google Cloud Translation Basic v2 (NMT)',
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
-                'Local LibreTranslate service (explicit loopback; no credentials)'])
+                'Local LibreTranslate service (explicit loopback; no credentials)',
+                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS)[provider_index]
@@ -186,6 +203,11 @@ def show_api_connections(frame):
                 fields.update(endpoint='https://translation.googleapis.com/v3/projects/' + project.strip()
                               + '/locations/' + location.strip(), model='general/nmt')
                 google_v3_parent(fields['endpoint'])
+            elif provider == QWEN_TRANSLATION_PROVIDER:
+                from ..assistant.translation_qwen import MODEL
+                fields['model'] = MODEL
+                prompts.append(('endpoint', 'Selected llama.cpp b6000 origin; explicit loopback IP and port',
+                                'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
                 prompts.extend([
                     ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
@@ -208,14 +230,14 @@ def show_api_connections(frame):
                     return
                 local, capabilities = kind == 0, ('llm',)
             elif provider in TRANSLATION_PROVIDERS:
-                local, capabilities = provider == LOCAL_TRANSLATION_PROVIDER, ('translation',)
+                local, capabilities = provider in LOCAL_TRANSLATION_PROVIDERS, ('translation',)
             else:
                 cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects'])
                 if cap is None:
                     return
                 local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)
             advanced = provider == 'google-translation-v3'
-            key = '' if provider == LOCAL_TRANSLATION_PROVIDER else self.prompt('OAuth access token' if advanced else 'API key',
+            key = '' if provider in LOCAL_TRANSLATION_PROVIDERS else self.prompt('OAuth access token' if advanced else 'API key',
                 ('IAM/ADC OAuth access token (masked), not an API key or JSON file. '
                  'Leave blank only to keep an unchanged profile credential.' if advanced else
                  'API key (masked). Leave blank for local access or to keep an unchanged profile key.'),
@@ -226,7 +248,7 @@ def show_api_connections(frame):
                 profile = ProviderProfile(previous.id if previous else uuid.uuid4().hex,
                     provider=provider, capabilities=capabilities, local=local,
                     credential_ref=(previous.credential_ref if previous and (not key or advanced)
-                                    and provider != LOCAL_TRANSLATION_PROVIDER else None), **fields)
+                                    and provider not in LOCAL_TRANSLATION_PROVIDERS else None), **fields)
                 if advanced and key:
                     expires = self.prompt('OAuth token expiry',
                         'Actual expiry with UTC offset, for example 2026-11-27T15:30:00Z. '
@@ -247,7 +269,7 @@ def show_api_connections(frame):
             finally:
                 key = ''
             self.refresh()
-            self.status.SetValue('Profile saved. No credential test or generation request was sent.'
+            self.status.SetValue(t('Profile saved. No credential test or generation request was sent.')
                                  + (' ' + controller.store.warning if controller.store.warning else ''))
             self.status.SetFocus()
 
@@ -255,30 +277,30 @@ def show_api_connections(frame):
             try:
                 self.configure()
             except Exception as exc:
-                self.status.SetValue(str(exc))
+                self.status.SetValue(t(str(exc)))
 
         def edit(self, event):
             try:
                 self.configure(self.selected())
             except Exception as exc:
-                self.status.SetValue(str(exc))
+                self.status.SetValue(t(str(exc)))
 
         def remove(self, event):
             try:
                 profile = self.selected()
-                if wx.MessageBox(f'Remove {profile.name} and its saved API key?', 'Remove connection',
+                if wx.MessageBox(t('Remove {name} and its saved API key?', name=profile.name), t('Remove connection'),
                     wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     return
                 controller.store.remove(profile.id)
                 self.refresh()
-                self.status.SetValue('Profile removed.'
+                self.status.SetValue(t('Profile removed.')
                                      + (' ' + controller.store.warning if controller.store.warning else ''))
                 self.status.SetFocus()
             except Exception as exc:
-                self.status.SetValue(str(exc))
+                self.status.SetValue(t(str(exc)))
 
         def export(self, event):
-            dialog = wx.FileDialog(self, 'Export profiles without API keys', wildcard='JSON files (*.json)|*.json', style=wx.FD_SAVE)
+            dialog = wx.FileDialog(self, t('Export profiles without API keys'), wildcard=t('JSON files (*.json)|*.json'), style=wx.FD_SAVE)
             try:
                 if dialog.ShowModal() != wx.ID_OK:
                     return
@@ -288,9 +310,9 @@ def show_api_connections(frame):
             try:
                 with path.open('x', encoding='utf-8') as output:
                     json.dump(controller.store.export_profiles(), output, ensure_ascii=False, indent=2)
-                self.status.SetValue('Profiles exported without keys or credential references. Reconnect on the destination computer.')
+                self.status.SetValue(t('Profiles exported without keys or credential references. Reconnect on the destination computer.'))
             except Exception as exc:
-                self.status.SetValue(str(exc))
+                self.status.SetValue(t(str(exc)))
 
         def run(self, event):
             try:
@@ -321,27 +343,30 @@ def show_api_connections(frame):
                 if value is None:
                     return
                 estimate = parse_budget(value)
-                dialog = wx.FileDialog(self, 'Choose a new result file', defaultFile='result.txt' if capability == 'llm' else 'result.mp3', style=wx.FD_SAVE)
+                dialog = wx.FileDialog(self, t('Choose a new result file'), defaultFile='result.txt' if capability == 'llm' else 'result.mp3', style=wx.FD_SAVE)
                 try:
                     if dialog.ShowModal() != wx.ID_OK:
                         return
                     output = Path(dialog.GetPath())
                 finally:
                     dialog.Destroy()
-                notice = (f'Provider: {profile.name}\nEndpoint: {profile.endpoint}\nModel: {profile.model}\n'
-                    f'Task: {capability}\nText length: {len(text)} characters.\nEstimated cost approved: USD {value}.\n'
-                    f'Output: {output}\nOne request only. No automatic retry or fallback. '
-                    'The provider may retain submitted text according to its terms. Send this exact task now?')
-                if wx.MessageBox(notice, 'Approve task data and estimated cost',
+                notice = t('Provider: {name}\nEndpoint: {endpoint}\nModel: {model}\n'
+                    'Task: {capability}\nText length: {characters} characters.\nEstimated cost approved: USD {value}.\n'
+                    'Output: {output}\nOne request only. No automatic retry or fallback. '
+                    'The provider may retain submitted text according to its terms. Send this exact task now?',
+                    name=profile.name, endpoint=profile.endpoint, model=profile.model,
+                    capability=capability, characters=len(text), value=value, output=output)
+                if wx.MessageBox(notice, t('Approve task data and estimated cost'),
                     wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     return
                 self.EndModal(wx.ID_OK)
-                frame.run_job('Running approved provider task', lambda: controller.run(profile, request, output,
+                frame.run_job(t('Running approved provider task'), lambda: controller.run(profile, request, output,
                     approved=True, estimate_micros=estimate, cancelled=frame.cancel_event.is_set),
-                    done=lambda result: frame.report(f'Provider output saved: {result["output"]}. '
-                        'Recorded cost is an estimate; actual billing was not supplied by the provider.'))
+                    done=lambda result: frame.report(t('Provider output saved: {output}. '
+                        'Recorded cost is an estimate; actual billing was not supplied by the provider.',
+                        output=result['output'])))
             except Exception as exc:
-                self.status.SetValue(str(exc))
+                self.status.SetValue(t(str(exc)))
                 self.status.SetFocus()
 
     dialog = Dialog()

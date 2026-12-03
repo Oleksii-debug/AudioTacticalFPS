@@ -10,10 +10,14 @@ import pytest
 
 
 class Control:
-    def __init__(self, enabled):
+    def __init__(self, enabled, parent=None):
         self.enabled = enabled
+        self.parent = parent
 
     def IsEnabled(self):
+        return self.enabled and (self.parent is None or self.parent.IsEnabled())
+
+    def IsThisEnabled(self):
         return self.enabled
 
     def Enable(self):
@@ -154,3 +158,41 @@ def test_submit_error_restores_disabled_controls_and_menu(frame):
     assert value.menu_bar.enabled == dict(zip(menus, enabled))
     assert not value.choice.enabled and not value.book.enabled and not value.cancel_button.enabled
     assert failed == [error] and not done
+
+
+@pytest.mark.parametrize('mask', range(4))
+@pytest.mark.parametrize('outcome', ['success', 'failure', 'submit_error'])
+def test_modal_job_preserves_intrinsic_states_until_owner_is_reenabled(frame, mask, outcome):
+    value, queued, future, _, done, failed = frame
+    setup(value, 15, False)
+    parent = Control(False)
+    expected = (bool(mask & 1), bool(mask & 2), False)
+    value.choice = Control(expected[0], parent)
+    value.book = Control(expected[1], parent)
+    value.cancel_button = Control(expected[2], parent)
+    controls = (value.choice, value.book, value.cancel_button)
+    assert not any(control.IsEnabled() for control in controls)
+    assert tuple(control.IsThisEnabled() for control in controls) == expected
+    error = OSError('synthetic modal worker failure')
+    if outcome == 'submit_error':
+        def reject(operation):
+            raise error
+        value.executor.submit = reject
+    value.run_job('Modal job', lambda: 'result', done.append, failed.append)
+    if outcome != 'submit_error':
+        assert value.working and value.busy
+        assert tuple(control.IsThisEnabled() for control in controls) == (False, False, True)
+        if outcome == 'success':
+            future.set_result('result')
+        else:
+            future.set_exception(error)
+        queued.pop()()
+    assert not value.working and not value.busy
+    # The modal owner remains disabled until dismissal; intrinsic flags survive.
+    assert not parent.IsThisEnabled()
+    assert not any(control.IsEnabled() for control in controls)
+    assert tuple(control.IsThisEnabled() for control in controls) == expected
+    parent.Enable()
+    assert tuple(control.IsEnabled() for control in controls) == expected
+    assert done == (['result'] if outcome == 'success' else [])
+    assert failed == ([] if outcome == 'success' else [error])

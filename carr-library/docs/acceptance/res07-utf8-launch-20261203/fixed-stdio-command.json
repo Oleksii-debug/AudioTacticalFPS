@@ -1,0 +1,19 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+    "-B",
+    "scripts/verify_offline.py",
+    "--ci",
+    "--jobs",
+    "1",
+    "tests/test_transcription_stdio.py"
+  ],
+  "exit_code": 0,
+  "seconds": 0.752,
+  "log_bytes": 1825,
+  "log_sha256": "05689a91c2131a64cb438ab428a5feedc282f3100eecc0b2f2a5f7f581a79035",
+  "fixture_correction": "Explicitly request all four output formats while preserving original expected output_count4; default settings select TXT only."
+}

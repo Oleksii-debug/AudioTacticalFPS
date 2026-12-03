@@ -1,0 +1,63 @@
+{
+  "schema": "res05-owned-qualification-concurrency/1",
+  "status": "REVIEWED_SCOPED_QUEUE_CLEANUP",
+  "base_commit": "54f8d4d8026cbe7194ccf0fa9d7c3f90c6b1efdb",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "owned_branch": "refs/heads/resonance/res05-musicgen-transformers-windows-20261203",
+  "unchanged_group": "res05-transformers-windows-${{ github.ref }}",
+  "cancellation_expression": "${{ github.ref == 'refs/heads/resonance/res05-musicgen-transformers-windows-20261203' }}",
+  "owner_branch_cancellation": false,
+  "workflow": {
+    "path": ".github/workflows/res05-musicgen-transformers-windows.yml",
+    "before_blob": "d4a1b387c2a558adbf698dd1d6196db821868d08",
+    "after_blob": "3c99a378769f792a9306f37f2a24d270ab25af08",
+    "change": "Only the cancel-in-progress expression; existing group and every qualification step unchanged.",
+    "reverse_edit_restores_previous_bytes": true
+  },
+  "official_semantics": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
+  "prior_active_runs": [
+    {
+      "id": 47083549976,
+      "source_commit": "29e913f87ed6b089b41fc7ae37b89776a18b6752",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "workflow_id": 439349651
+    },
+    {
+      "id": 47087951722,
+      "source_commit": "54f8d4d8026cbe7194ccf0fa9d7c3f90c6b1efdb",
+      "event": "push",
+      "status": "pending",
+      "conclusion": null,
+      "workflow_id": 439349651
+    }
+  ],
+  "namespace_verification": {
+    "source_commit": "54f8d4d8026cbe7194ccf0fa9d7c3f90c6b1efdb",
+    "workflow_blobs_read": 58,
+    "group_prefix_matches": [
+      {
+        "path": ".github/workflows/res05-musicgen-transformers-windows.yml",
+        "sha": "d4a1b387c2a558adbf698dd1d6196db821868d08",
+        "groups": [
+          "  group: res05-transformers-windows-${{ github.ref }}"
+        ]
+      }
+    ],
+    "owned_head_push_and_manual_history_verified": true,
+    "other_active_run_found": false
+  },
+  "mechanism": "GitHub's native workflow concurrency condition is limited to the owned qualification ref. The existing ref-qualified group separates final owner runs. Current queued/pending results are preserved as observed states; cancellation is not assumed.",
+  "browser_fallback": "Originating browser context unavailable; no browser navigation or actions performed.",
+  "direct_group_endpoint": "Connector rejected its encoded repository path; no retry or URL transformation used. Supported per-run reads and exact-head history retained.",
+  "access_control_or_token_changes": false,
+  "permission_changes": false,
+  "production_source_changes": false,
+  "source_model_runtime_pins_changed": false,
+  "required_tests_or_native_checks_changed": false,
+  "windows_qualified": false,
+  "native_acceptance": "NOT_RUN",
+  "cancellation_outcomes": "PENDING_API_CONFIRMATION_AFTER_PUBLICATION",
+  "independent_review": "ACCEPT"
+}

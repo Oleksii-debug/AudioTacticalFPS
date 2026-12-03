@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import platform
+import runpy
 import subprocess
 import sys
 import time
@@ -50,16 +51,22 @@ def main():
     parser.add_argument('--ffmpeg', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--kernel-offline', action='store_true')
+    parser.add_argument('--bundle', type=Path, help='Require this actual installed Windows bundle.')
+    parser.add_argument('--source-commit', help='Exact source commit of the selected installed bundle.')
     args = parser.parse_args()
+    if (args.bundle is None) != (args.source_commit is None):
+        parser.error('--bundle and --source-commit must be supplied together.')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
     report = {'status': 'RUNNING', 'platform': platform.platform(), 'python': sys.version,
               'runtime_manifest_sha256': sha(args.manifest), 'ffmpeg_sha256': sha(args.ffmpeg),
               'kernel_offline': False, 'phases': [], 'limitations': [
                   'No human speech/listening quality verdict or voice cloning claim.',
-                  'No physical playback, microphone, NVDA or installed application claim.']}
+                  ('No physical playback, microphone, NVDA or installed application claim.'
+                   if args.bundle is None else 'No physical playback, microphone or NVDA claim.')]}
     started = time.monotonic()
     registry = None
+    installed_package = None
     try:
         product = Path(__file__).resolve().parents[1]
         report['source_commit'] = subprocess.check_output(
@@ -70,6 +77,17 @@ def main():
             'src/carr_library/audio/production.py', 'src/carr_library/audio/backup.py',
             'src/carr_library/audio/mp3_gapless.py', 'src/carr_library/audio/ffmpeg.py',
             'src/carr_library/runtime_settings.py', 'src/carr_library/ui/audio_studio.py')}
+        if args.bundle is not None:
+            helper_path = product / 'scripts/installed_qualification.py'
+            qualification = runpy.run_path(str(helper_path))
+            admit_installed = qualification['admit_installed']
+            installed_modules = qualification['installed_modules']
+            installed_package, binding = admit_installed(args.bundle, args.source_commit, product)
+            report['installed_helper_sha256'] = sha(helper_path)
+            if args.source_commit != report['source_commit']:
+                raise AssertionError('The installed qualification source differs from this checkout.')
+            report['installed_binding'] = binding
+            installed_modules(installed_package, product)
         if args.kernel_offline:
             if sys.platform != 'linux':
                 raise RuntimeError('Kernel offline qualification requires the existing Linux runner.')
@@ -83,6 +101,8 @@ def main():
         from carr_library.audio.model_manifest import LocalModelManifest
         from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
         from carr_library.ui.audio_studio import StudioController
+        if installed_package is not None:
+            installed_modules(installed_package, product)
 
         def phase(name, **details):
             report['phases'].append({'name': name, 'status': 'PASS', **details})
@@ -237,6 +257,17 @@ def main():
         assert manifest.verify(require_complete=True) == report['runtime_inventory']
         assert sha(args.manifest) == report['runtime_manifest_sha256']
         assert sha(original) == original_hash
+        if installed_package is not None:
+            package_after, binding_after = admit_installed(args.bundle, args.source_commit, product)
+            assert package_after == installed_package and binding_after == report['installed_binding']
+            module_hashes = installed_modules(installed_package, product, required=(
+                'carr_library.ui.audio_studio', 'carr_library.runtime_settings',
+                'carr_library.audio.backup', 'carr_library.audio.engines',
+                'carr_library.audio.model_manifest', 'carr_library.audio.production',
+                'carr_library.audio.ffmpeg', 'carr_library.audio.mp3_gapless',
+                'carr_library.audio.piper_module_worker'))
+            phase('installed_studio_module_origins', modules=len(module_hashes),
+                  module_sha256=module_hashes, manifest_sha256=binding_after['manifest_sha256'])
         report['status'] = 'PASS'
     except Exception as error:
         report['status'] = 'FAIL'

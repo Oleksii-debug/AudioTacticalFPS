@@ -1,14 +1,22 @@
+# Final owner assembly qualification (2026-12-03).
 name: RES-07 public native Windows diarization
 
 on:
   workflow_dispatch:
   workflow_call:
   push:
-    branches: ['resonance/res07-product-final-20261203']
+    branches: ['resonance/res07-product-final-20261203', 'carr/v3-acceptance-product-e28-20261203', 'resonance/res14-owner-local-final-20261203']
     paths:
       - '.github/workflows/res07-native-diarization.yml'
       - 'carr-library/scripts/qualification/res07/native_diarization_probe.py'
       - 'carr-library/scripts/qualification/res07/test_native_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/product_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/test_product_diarization_probe.py'
+      - 'carr-library/src/carr_library/transcription_diarization.py'
+      - 'carr-library/src/carr_library/transcription_subtitles.py'
+      - 'carr-library/src/carr_library/audio/model_manifest.py'
+      - 'carr-library/src/carr_library/audio/capture_process.py'
+      - 'carr-library/src/carr_library/audio/media_worker.py'
 
 permissions:
   contents: read
@@ -31,6 +39,10 @@ jobs:
       DO_NOT_TRACK: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
     steps:
+      - name: Preserve exact committed line endings before checkout
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -38,13 +50,22 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
+      - name: Install declared base dependencies for source product observation
+        id: product_dependencies
+        run: |
+          python -m pip install .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the exact source and synthetic admission contracts
         run: |
           $actual = git rev-parse HEAD
           if ($actual -ne $env:RES07_SOURCE_SHA) { throw 'Checkout identity mismatch' }
-          python -B -m py_compile scripts/qualification/res07/native_diarization_probe.py
+          python -B -m py_compile scripts/qualification/res07/native_diarization_probe.py scripts/qualification/res07/product_diarization_probe.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s scripts/qualification/res07 -p test_product_diarization_probe.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Materialize exact public model, CPU runtime and attributed reference
         id: prepare
@@ -59,6 +80,7 @@ jobs:
           "manifest_sha256=$($prepared.manifest_sha256)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
           "executable=$($prepared.executable)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
       - name: Observe actual native CPU diarization with local bytes only
+        id: native_model
         env:
           RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
           RES07_NATIVE_EXE: ${{ steps.prepare.outputs.executable }}
@@ -87,11 +109,76 @@ jobs:
             }
           }
           exit $exitCode
-      - name: Retain bounded public fixture observations, provenance and failures
+      - name: Prepare an independent runtime through the real product admission contract
+        id: product_prepare
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && steps.product_dependencies.outcome == 'success' }}
+        env:
+          RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+          $evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'
+          $output = python -B scripts/qualification/res07/product_diarization_probe.py prepare `
+            --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
+            --manifest-sha256 $env:RES07_MANIFEST_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $prepared = ($output -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($prepared.product_manifest_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing product runtime identity' }
+          "manifest_sha256=$($prepared.product_manifest_sha256)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
+          "executable=$($prepared.executable)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
+      - name: Observe actual source product speaker detection, silence, save, reopen and export
+        id: product_model
+        if: ${{ !cancelled() && steps.product_prepare.outcome == 'success' && steps.product_dependencies.outcome == 'success' }}
+        env:
+          RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
+          RES07_PRODUCT_SHA: ${{ steps.product_prepare.outputs.manifest_sha256 }}
+          RES07_NATIVE_EXE: ${{ steps.product_prepare.outputs.executable }}
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+          $evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'
+          $rule = 'RES07-Native-' + [Guid]::NewGuid().ToString('N')
+          $created = $false
+          $exitCode = 1
+          try {
+            try {
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound `
+                -Action Block -Program $env:RES07_NATIVE_EXE -Profile Any -Enabled True `
+                -ErrorAction Stop | Out-Null
+              $created = $true
+            } catch {
+              Write-Warning 'Per-program outbound rule unavailable; the report will not claim OS isolation.'
+            }
+            python -B scripts/qualification/res07/product_diarization_probe.py qualify `
+              --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
+              --manifest-sha256 $env:RES07_MANIFEST_SHA --product-sha256 $env:RES07_PRODUCT_SHA `
+              --firewall-rule $rule
+            $exitCode = $LASTEXITCODE
+          } finally {
+            if ($created) {
+              Remove-NetFirewallRule -Name $rule -ErrorAction Stop
+            }
+          }
+          exit $exitCode
+      - name: Retain an additional copy of bounded public fixture observations
+        id: qualification_artifact
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: res07-native-diarization-${{ github.sha }}
           path: ${{ runner.temp }}/res07-native-diar-evidence/
           if-no-files-found: warn
           retention-days: 14
+      - name: Record actual execution and optional artifact outcomes
+        if: always()
+        run: |
+          $record = [ordered]@{
+            source_commit = $env:RES07_SOURCE_SHA
+            native_model = '${{ steps.native_model.outcome }}'
+            product_model = '${{ steps.product_model.outcome }}'
+            qualification_artifact = '${{ steps.qualification_artifact.outcome }}'
+            primary_success_reports = 'Exact JSON emitted by the native and product qualify commands above'
+          }
+          $record | ConvertTo-Json -Compress | Write-Output
+          if ($record.qualification_artifact -eq 'failure') {
+            Write-Warning 'The optional artifact copy failed. This is not an artifact PASS; actual command outcomes and primary JSON reports remain in this job log.'
+          }

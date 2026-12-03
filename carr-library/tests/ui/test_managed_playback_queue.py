@@ -302,6 +302,7 @@ def test_save_all_adopts_committed_receipt_and_requires_review_without_repeating
     writes = []
     real = playlist.replace_json_file
     def replace_once(source, destination, *, guard=None):
+        assert callable(guard)
         writes.append(destination)
         return real(source, destination, guard=guard)
     def refuse(directory):

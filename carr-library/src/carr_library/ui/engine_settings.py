@@ -63,7 +63,7 @@ class EngineSettingsDialog:
             ('review', 'Rechec&k selected profile'), ('relocate', '&Locate moved music installation...'),
             ('toggle', '&Enable or disable selected'),
             ('remove', 'Remove re&gistration'), ('refresh', 'Re&fresh list'),
-            ('references', 'Managed &voice references...'), ('close', '&Close')):
+            ('references', 'Managed &voice references...'), ('sapi4', 'Review installed SAPI &4...'), ('close', '&Close')):
             label = self._text(label)
             button = wx.Button(window, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=label)
             button.SetName(accessible_caption(label).replace('...', ''))
@@ -76,7 +76,7 @@ class EngineSettingsDialog:
     def _bind(self):
         for key, handler in dict(choose=self.choose, register=self.register, review=self.review,
                                  relocate=self.relocate, toggle=self.toggle, remove=self.remove, refresh=self.refresh,
-                                 references=self.references, close=self.close).items():
+                                 references=self.references, sapi4=self.sapi4, close=self.close).items():
             self.buttons[key].Bind(self.wx.EVT_BUTTON, handler)
         self.list.Bind(self.wx.EVT_LISTBOX, self.selected)
         self.dialog.Bind(self.wx.EVT_CLOSE, self.close)
@@ -97,7 +97,7 @@ class EngineSettingsDialog:
         selected = 0 <= self.list.GetSelection() < len(self.profiles)
         self.list.Enable(idle)
         self.name.Enable(idle)
-        for key in ('choose', 'refresh', 'references'):
+        for key in ('choose', 'refresh', 'references', 'sapi4'):
             self.buttons[key].Enable(idle)
         self.buttons['register'].Enable(idle and self.reviewed is not None)
         for key in ('review', 'toggle', 'remove'):
@@ -305,6 +305,18 @@ class EngineSettingsDialog:
         except Exception as exc:
             self.report(_error_text(exc))
 
+    def sapi4(self, event=None):
+        if not self._idle():
+            return
+        from .sapi4_setup import show_sapi4_setup
+
+        try:
+            show_sapi4_setup(self.frame, parent=self.dialog, store=self.store)
+            if self._idle():
+                self.refresh()
+        except Exception as exc:
+            self.report(_error_text(exc))
+
     def close(self, event=None):
         finished = self.session.request_close()
         if not finished and event is not None and callable(getattr(event, 'CanVeto', None)) and event.CanVeto():
@@ -327,6 +339,43 @@ def show_engine_settings(frame, *, parent=None):
     return EngineSettingsDialog(frame, parent=parent).show()
 
 
+_COMPONENT_ACTIONS = (
+    ('audio', 'engines.audio_setup', 'Set up local audio', 'Set up local &audio...',
+     'Opening local audio setup. Review and confirm in its window; close it after setup finishes.'),
+    ('ukrainian_voices', 'engines.ukrainian_setup', 'Set up Ukrainian voices', 'Set up &Ukrainian voices...',
+     'Opening Ukrainian voice setup for the current library. Confirm in its window, then refresh voices in the reader.'),
+    ('musicgen', 'engines.musicgen_setup', 'Set up MusicGen', 'Set up &MusicGen...',
+     'Opening MusicGen setup for the current library. Review the noncommercial model terms and confirm in its window.'),
+    ('local_model_setup', 'engines.local_model_setup', 'Set up local model', 'Set up local &model...',
+     'Opening local model setup. Review the licenses and confirm the download in its window.'),
+    ('local_model_start', 'engines.local_model_start', 'Start local model', 'Start local mo&del...',
+     'Opening local model start. Choose qwen-runtime.json and confirm there. Keep its window open while using the model; Ctrl+C stops it.'),
+)
+
+
+def show_component_setup(frame, component, event=None):
+    from .local_component_setup import launch_component_setup
+    if getattr(frame, '_closing', False):
+        return
+    translate = engine_translator(frame)
+    if getattr(frame, 'working', False):
+        frame.report(translate('Finish or stop the current operation before starting another.'))
+        return
+    try:
+        selected = next((row for row in _COMPONENT_ACTIONS if row[0] == component), None)
+        if selected is None:
+            raise ValueError('Choose a supported local component.')
+        options = {'library_root': frame.library.root} if component in ('ukrainian_voices', 'musicgen') else {}
+        if component == 'audio':
+            options['ui_language'] = 'uk' if getattr(frame, 'ui_language', 'en') == 'uk' else 'en'
+        launch_component_setup(component, **options)
+    except (OSError, ValueError, RuntimeError) as error:
+        frame.report(translate('The component command could not start. Check this installation and try again.')
+                     + '\n' + translate(str(error)))
+    else:
+        frame.report(translate(selected[4]))
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -342,5 +391,10 @@ def install_engine_settings_actions(frame):
     item = menu.Append(wx.ID_ANY, 'Local engine &profiles...')
     frame.Bind(wx.EVT_MENU, action, item)
     register_menu_command(frame, CommandSpec('engines.local', 'Local engine profiles', 'main'), item)
+    for component, command, caption, label, message in _COMPONENT_ACTIONS:
+        item = menu.Append(wx.ID_ANY, label)
+        frame.Bind(wx.EVT_MENU,
+            lambda event, component=component: show_component_setup(frame, component, event), item)
+        register_menu_command(frame, CommandSpec(command, caption, 'main'), item)
     frame.engine_settings_actions = action
     return action

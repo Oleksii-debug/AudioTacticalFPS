@@ -242,7 +242,8 @@ class LocalModelManifest:
             raise ModelManifestError('Unsupported model manifest fields.')
         actual_engine = _text(raw.get('engine'), 'engine')
         if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth',
-                                 'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'}:
+                                 'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice',
+                                 'nemo-diarization', 'madlad-local', 'sapi4'}:
             raise ModelManifestError('Unsupported local model engine.')
         if engine is not None and actual_engine != engine:
             raise ModelManifestError('The model manifest belongs to another engine.')
@@ -303,14 +304,27 @@ class LocalModelManifest:
             raise ModelManifestError('Review the exact ACE-Step checkpoints and installed code before execution.')
         if self.engine == 'supplied-whisper' and not self.trusted_weights:
             raise ModelManifestError('Review the supplied transcription worker, interpreter and exact local model before execution.')
+        if self.engine == 'sapi4' and not self.trusted_weights:
+            raise ModelManifestError('Review and locally verify the exact installed SAPI 4 voice before execution.')
+        if self.engine == 'madlad-local' and not self.trusted_weights:
+            raise ModelManifestError('Review the local translator runtime and exact model before execution.')
+        if self.engine == 'nemo-diarization' and not self.trusted_weights:
+            raise ModelManifestError('Review the exact local diarization executable, libraries and model before execution.')
         if self.engine == 'musicgen':
             if self.license != 'CC-BY-NC-4.0' or not self.personal_noncommercial:
                 raise ModelManifestError('MusicGen weights require the personal noncommercial profile.')
             if not self.trusted_weights:
                 raise ModelManifestError('Review the exact trusted MusicGen checkpoint before execution.')
-            for name in ('state_dict.bin', 'compression_state_dict.bin'):
-                if name not in dict(self.files):
-                    raise ModelManifestError('Both MusicGen checkpoints must be installed and pinned.')
+            backend = self.settings.get('backend', 'audiocraft')
+            if backend == 'transformers':
+                from .musicgen_transformers import validate_profile
+                validate_profile(self)
+            elif backend == 'audiocraft':
+                for name in ('state_dict.bin', 'compression_state_dict.bin'):
+                    if name not in dict(self.files):
+                        raise ModelManifestError('Both MusicGen checkpoints must be installed and pinned.')
+            else:
+                raise ModelManifestError('Choose the AudioCraft or Transformers MusicGen backend explicitly.')
         if type(max_asset_bytes) is not int or max_asset_bytes < 1:
             raise ModelManifestError('Invalid local asset verification budget.')
         if type(require_unlinked) is not bool:

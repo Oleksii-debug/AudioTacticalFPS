@@ -815,6 +815,117 @@ def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     f._drop.assert_called_once()
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('failure', ['malformed', 'future', 'busy', 'publish'])
+def test_valid_folder_opens_for_this_session_when_preferences_cannot_be_saved(
+        classes, tmp_path, monkeypatch, language, failure):
+    from contextlib import nullcontext
+    from filelock import FileLock
+    from carr_library import preferences
+
+    f = frame(classes)
+    f.ui_language = language
+    previous = f.library = LibraryApp(tmp_path / 'old')
+    selected = LibraryApp(tmp_path / 'selected')
+    settings = tmp_path / 'settings.json'
+    preferences.remember_directory(previous.root, settings)
+    if failure == 'malformed':
+        settings.write_bytes(b'{broken')
+    elif failure == 'future':
+        settings.write_bytes(b'{"version":99,"future":"retain exactly"}')
+    before = settings.read_bytes()
+    if failure == 'publish':
+        original_replace = preferences.os.replace
+        def fail_settings_replace(source, destination):
+            if Path(destination) == settings:
+                raise OSError('Synthetic preference disk failure')
+            return original_replace(source, destination)
+        monkeypatch.setattr(preferences.os, 'replace', fail_settings_replace)
+    f._confirm = Mock(return_value=True)
+    f._drop, f.refresh_scopes = Mock(), Mock()
+    f.scopes = []
+    f.remember_data_dir = Mock(side_effect=lambda root: preferences.remember_directory(root, settings))
+    classes[0]['LibraryApp'].side_effect = LibraryApp
+    future = Future()
+    f.executor.submit.return_value = future
+    lock = FileLock(str(settings) + '.lock') if failure == 'busy' else nullcontext()
+    with lock:
+        assert f._open_data_root(selected.root)
+        future.set_result(f.executor.submit.call_args.args[0]())
+        assert f.library is previous
+        f.remember_data_dir.assert_not_called()
+        classes[1].pop(0)()
+    assert f.library.root == selected.root
+    f.remember_data_dir.assert_called_once_with(selected.root)
+    f._drop.assert_called_once()
+    f.refresh_scopes.assert_called_once()
+    assert settings.read_bytes() == before
+    assert not list(tmp_path.glob('settings-*.tmp'))
+    message = f.report.call_args.args[0]
+    assert str(selected.root) in message
+    assert ('зберегти її для наступних запусків не вдалося' if language == 'uk'
+            else 'could not be saved for future launches') in message
+    assert ('Відкрито папку бібліотеки' if language == 'uk' else 'Opened library folder') in message
+    assert 'display failed' not in message
+
+
+@pytest.mark.parametrize('change', ['catalog', 'incomplete_restore', 'cancelled'])
+def test_preference_failure_cannot_hide_a_changed_or_cancelled_library_handoff(
+        classes, tmp_path, change):
+    f = frame(classes)
+    previous = f.library = LibraryApp(tmp_path / 'old')
+    selected = LibraryApp(tmp_path / 'selected')
+    f._confirm = Mock(return_value=True)
+    f._drop, f.refresh_scopes = Mock(), Mock()
+    f.scopes = []
+    def unavailable_preferences(root):
+        if change == 'catalog':
+            replacement = root / 'replacement.sqlite'
+            replacement.write_bytes((root / 'library.sqlite').read_bytes())
+            replacement.replace(root / 'library.sqlite')
+        elif change == 'incomplete_restore':
+            (root / '.restore-incomplete').write_text('Restore is not complete', encoding='utf-8')
+        else:
+            f.cancel_event.set()
+        raise RuntimeError('Settings are unavailable')
+    f.remember_data_dir = Mock(side_effect=unavailable_preferences)
+    classes[0]['LibraryApp'].side_effect = LibraryApp
+    future = Future()
+    f.executor.submit.return_value = future
+    assert f._open_data_root(selected.root)
+    future.set_result(f.executor.submit.call_args.args[0]())
+    classes[1].pop(0)()
+    assert f.library is previous
+    f._drop.assert_not_called()
+    f.refresh_scopes.assert_not_called()
+    message = f.report.call_args.args[0]
+    expected = {'catalog': 'catalog changed', 'incomplete_restore': 'restore is incomplete',
+                'cancelled': 'opening was cancelled'}
+    assert expected[change] in message
+    assert 'Opened library folder:' not in message
+
+
+@pytest.mark.parametrize('save_failed', [False, True])
+def test_folder_preference_fallback_does_not_bypass_the_current_draft_guard(
+        classes, tmp_path, save_failed):
+    f = frame(classes)
+    previous = f.library = LibraryApp(tmp_path / 'old')
+    selected = LibraryApp(tmp_path / 'selected')
+    f._confirm = Mock(side_effect=RuntimeError('Draft save failed') if save_failed else None,
+                      return_value=False)
+    f._drop = Mock()
+    f.remember_data_dir = Mock(side_effect=ValueError('Invalid settings'))
+    if save_failed:
+        with pytest.raises(RuntimeError, match='Draft save failed'):
+            f._open_data_root(selected.root)
+    else:
+        assert f._open_data_root(selected.root) is False
+    assert f.library is previous
+    f._drop.assert_not_called()
+    f.executor.submit.assert_not_called()
+    f.remember_data_dir.assert_not_called()
+
+
 def test_bound_services_recheck_topic_in_the_source_transaction(classes,tmp_path):
     app = LibraryApp(tmp_path / 'library')
     a = app.create_workspace('A')

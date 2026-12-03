@@ -27,8 +27,8 @@ def simulate(monkeypatch):
         endpoint = ('http://127.0.0.1:18089/v1' if local
                     else 'https://example.com/v1')
         profile = SimpleNamespace(local=local, provider=adapter, endpoint=endpoint)
-        route = ('/languages' if method == 'GET' else '/translate') if (
-            adapter == api.LOCAL_TRANSLATION_PROVIDER) else '/chat/completions'
+        route = (('/translate' if method == 'POST' else '/languages')
+                 if adapter == api.LOCAL_TRANSLATION_PROVIDER else '/chat/completions')
         monkeypatch.setattr(api, 'monotonic', lambda: state.now)
         monkeypatch.setattr(api.socket, 'getaddrinfo', lambda *args, **kwargs: [
             (socket.AF_INET, socket.SOCK_STREAM, 6, '', (address, 18089))])
@@ -141,6 +141,8 @@ def test_late_http_error_is_not_a_completed_proposal(simulate):
 
 @pytest.mark.parametrize('options', [
     {'local': False},
+    # Translation inference has its own bounded quiet interval. Language
+    # discovery still uses the ordinary short I/O timeout.
     {'adapter': api.LOCAL_TRANSLATION_PROVIDER, 'method': 'GET'},
 ])
 def test_other_routes_keep_original_short_io_timeout(simulate, options):

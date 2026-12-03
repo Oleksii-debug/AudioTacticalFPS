@@ -16,6 +16,7 @@ from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
 from ..research.topic_tree import TopicTree
 from .research_actions import NativeDialogs
+from .reading_desk_labels import reading_error, reading_locator, reading_text
 
 
 def _chosen(index, values):
@@ -154,12 +155,16 @@ class ReaderController:
                                    cancelled=self._stopped)
 
 
-def location_text(page):
-    return (f'{page.title}; author {page.author or "unknown"}.\n'
-            f'Reading position {page.ordinal} of {page.total}. {page.locator.display()}.\n'
-            f'{page.status}\n'
+def location_text(page, parent=None):
+    return reading_text(parent,
+            '{title}; author {author}.\n'
+            'Reading position {ordinal} of {total}. {locator}.\n'
+            '{status}\n'
             'Resume and bookmarks retain this source page or text segment, '
-            'not the screen reader cursor.')
+            'not the screen reader cursor.', title=page.title,
+            author=page.author or reading_text(parent, 'unknown'), ordinal=page.ordinal,
+            total=page.total, locator=reading_locator(parent, page.locator),
+            status=reading_text(parent, page.status))
 
 
 class ReadingDialog:
@@ -169,7 +174,7 @@ class ReadingDialog:
         import wx
 
         self.wx, self.parent = wx, parent
-        self.dialog = wx.Dialog(parent, title='Read book — ' + desk.title, size=(880, 700))
+        self.dialog = wx.Dialog(parent, title=self._caption('Read book — {title}', title=desk.title), size=(880, 700))
         self.dialogs = NativeDialogs()
         self.cancelled = threading.Event()
         # Native source validation must observe this dialog's cancel action,
@@ -183,16 +188,16 @@ class ReadingDialog:
         self.accelerators = []
         self._accelerator_ids = []
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(self.dialog, label='Current source location and verification status'),
+        layout.Add(wx.StaticText(self.dialog, label=self._caption('Current source location and verification status')),
                    0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.location = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.location.SetName('Current source location and verification status')
+        self.location.SetName(self._caption('Current source location and verification status'))
         self.location.SetMinSize((-1, 90))
         layout.Add(self.location, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self.dialog, label='Full source page or text segment'),
+        layout.Add(wx.StaticText(self.dialog, label=self._caption('Full source page or text segment')),
                    0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.text = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.text.SetName('Full source page or text segment')
+        self.text.SetName(self._caption('Full source page or text segment'))
         layout.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         navigation = wx.WrapSizer(wx.HORIZONTAL)
         self._button(navigation, 'Previous source location', lambda _: self.navigate(-1),
@@ -225,18 +230,20 @@ class ReadingDialog:
         self._button(bookmarks, 'Read aloud from this source...', self.read_aloud,
                      command_id='reader.speak')
         layout.Add(bookmarks, 0, wx.EXPAND | wx.ALL, 4)
-        layout.Add(wx.StaticText(self.dialog, label='Reading operation status'),
+        layout.Add(wx.StaticText(self.dialog, label=self._caption('Reading operation status')),
                    0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('Reading operation status')
+        self.status.SetName(self._caption('Reading operation status'))
         self.status.SetMinSize((-1, 65))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         footer = wx.BoxSizer(wx.HORIZONTAL)
-        self.cancel = wx.Button(self.dialog, label='Cancel reader operation')
+        self.cancel = wx.Button(self.dialog, label=self._caption('Cancel reader operation'))
+        self.cancel.SetName(self._caption('Cancel reader operation'))
         self.cancel.Bind(wx.EVT_BUTTON, lambda _: self.cancelled.set())
         self.cancel.Disable()
         footer.Add(self.cancel, 0, wx.ALL, 4)
-        close = wx.Button(self.dialog, wx.ID_CANCEL, 'Close reader')
+        close = wx.Button(self.dialog, wx.ID_CANCEL, self._caption('Close reader'))
+        close.SetName(self._caption('Close reader'))
         close.Bind(wx.EVT_BUTTON, self.close)
         footer.Add(close, 0, wx.ALL, 4)
         layout.Add(footer, 0, wx.ALIGN_RIGHT)
@@ -246,8 +253,12 @@ class ReadingDialog:
         self.keyboard = ReaderKeyboardAdapter(self, getattr(parent, 'keyboard_commands', None))
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
 
+    def _caption(self, message, **values):
+        return reading_text(getattr(self, 'parent', None), message, **values)
+
     def _button(self, sizer, label, handler, modifier=None, key=None, *, command_id=None):
         wx = self.wx
+        label = self._caption(label)
         button = wx.Button(self.dialog, label=label)
         button.SetName(label)
         button.Bind(wx.EVT_BUTTON, handler)
@@ -263,7 +274,7 @@ class ReadingDialog:
         return button
 
     def _error(self, error):
-        self.status.ChangeValue(str(error))
+        self.status.ChangeValue(reading_error(getattr(self, 'parent', None), error))
         self.status.SetFocus()
 
     def edit_reading_copy(self, event=None):
@@ -318,7 +329,7 @@ class ReadingDialog:
         for button in self.buttons:
             button.Disable()
         self.cancel.Enable()
-        self.status.ChangeValue(title + '…')
+        self.status.ChangeValue(self._caption(title) + '…')
 
         def work():
             self.controller.check()
@@ -354,14 +365,17 @@ class ReadingDialog:
         page = navigation.page
         self.text.ChangeValue(page.raw_text)
         self.text.SetInsertionPoint(0)
-        self.location.ChangeValue(location_text(page))
+        self.location.ChangeValue(location_text(page, getattr(self, 'parent', None)))
         # Only this UI-thread acceptance can change resume/history. A worker
         # completed after cancellation or close never reaches this point.
         self.controller.accept(navigation)
         help_shortcut = self.keyboard.shortcut('reader.help') if hasattr(self, 'keyboard') else 'F1'
-        self.status.ChangeValue(self.controller.save_warning or
-            ('Source location loaded. Page-level resume saved. '
-             + (f'Use {help_shortcut} for reader shortcuts.' if help_shortcut else 'Choose Reader keyboard guide for shortcuts.')))
+        self.status.ChangeValue(
+            reading_error(getattr(self, 'parent', None), self.controller.save_warning)
+            if self.controller.save_warning else
+            (self._caption('Source location loaded. Page-level resume saved. ')
+             + (self._caption('Use {shortcut} for reader shortcuts.', shortcut=help_shortcut)
+                if help_shortcut else self._caption('Choose Reader keyboard guide for shortcuts.'))))
         self.text.SetFocus()
 
     def navigate(self, direction):
@@ -376,9 +390,10 @@ class ReadingDialog:
     def go_to(self, event=None):
         if self.busy:
             return
-        value = self.dialogs.text(self.dialog, 'Go to reading position',
-            f'Position from 1 to {len(self.controller.desk.pages)} in source order. '
-            'This is not an asserted printed page number.',
+        value = self.dialogs.text(self.dialog, self._caption('Go to reading position'),
+            self._caption('Position from 1 to {total} in source order. '
+                          'This is not an asserted printed page number.',
+                          total=len(self.controller.desk.pages)),
             str(self.controller.current.ordinal if self.controller.current else 1))
         if value is None:
             self.text.SetFocus()
@@ -393,7 +408,7 @@ class ReadingDialog:
 
     def where(self, event=None):
         def show(page):
-            self.location.ChangeValue(location_text(page))
+            self.location.ChangeValue(location_text(page, getattr(self, 'parent', None)))
             self.location.SetInsertionPoint(0)
             self.location.SetFocus()
         self._run('Checking current source location', self.controller.where, show)
@@ -405,8 +420,9 @@ class ReadingDialog:
         if page is None:
             self._error('Open a reading position first.')
             return
-        label = self.dialogs.text(self.dialog, 'Add page bookmark',
-            'Bookmark name. The bookmark saves this source page or text segment.', page.locator.display())
+        label = self.dialogs.text(self.dialog, self._caption('Add page bookmark'),
+            self._caption('Bookmark name. The bookmark saves this source page or text segment.'),
+            reading_locator(getattr(self, 'parent', None), page.locator))
         if label is None:
             self.text.SetFocus()
             return
@@ -414,25 +430,29 @@ class ReadingDialog:
                   lambda _: self._message('Page bookmark saved.'))
 
     def _message(self, value):
-        self.status.ChangeValue(value)
+        self.status.ChangeValue(self._caption(value))
         self.status.SetFocus()
 
     def manage_bookmarks(self, event=None):
         def choose(rows):
             if not rows:
                 shortcut = self.keyboard.shortcut('reader.bookmark_add') if hasattr(self, 'keyboard') else 'Ctrl+B'
-                self._message('This book has no page bookmarks yet. '
-                              + (f'Use {shortcut} to add one.' if shortcut else 'Choose Add named page bookmark.'))
+                self._message(self._caption('This book has no page bookmarks yet. ')
+                              + (self._caption('Use {shortcut} to add one.', shortcut=shortcut)
+                                 if shortcut else self._caption('Choose Add named page bookmark.')))
                 return
-            labels = [f'{item.label}; {item.location.kind.replace("_", " ")} '
-                      f'{item.location.index}; source revision {item.location.revision[:12]}' for item in rows]
-            index = self.dialogs.choose(self.dialog, 'Page bookmarks', 'Choose a bookmark.', labels)
+            labels = [self._caption('{label}; {kind} {index}; source revision {revision}',
+                      label=item.label, kind=item.location.kind.replace('_', ' '),
+                      index=item.location.index, revision=item.location.revision[:12]) for item in rows]
+            index = self.dialogs.choose(self.dialog, self._caption('Page bookmarks'),
+                                        self._caption('Choose a bookmark.'), labels)
             if index is None:
                 self.text.SetFocus()
                 return
             item = _chosen(index, rows)
-            action = self.dialogs.choose(self.dialog, 'Bookmark action', item.label,
-                                         ('Open bookmark', 'Rename bookmark', 'Delete bookmark'))
+            action = self.dialogs.choose(self.dialog, self._caption('Bookmark action'), item.label,
+                                         tuple(self._caption(label) for label in
+                                               ('Open bookmark', 'Rename bookmark', 'Delete bookmark')))
             if action is None:
                 self.text.SetFocus()
                 return
@@ -440,15 +460,19 @@ class ReadingDialog:
             if action == 0:
                 self._run('Opening bookmarked source', lambda: self.controller.open_bookmark(item), self._page)
             elif action == 1:
-                label = self.dialogs.text(self.dialog, 'Rename bookmark', 'Bookmark name', item.label)
+                label = self.dialogs.text(self.dialog, self._caption('Rename bookmark'),
+                                          self._caption('Bookmark name'), item.label)
                 if label is not None:
                     self._run('Renaming bookmark', lambda: self.controller.rename_bookmark(item, label),
                               lambda _: self._message('Bookmark renamed.'))
             else:
                 confirmation = self.wx.MessageDialog(self.dialog,
-                    f'Delete the page bookmark "{item.label}"?', 'Delete bookmark',
+                    self._caption('Delete the page bookmark "{label}"?', label=item.label),
+                    self._caption('Delete bookmark'),
                     self.wx.YES_NO | self.wx.NO_DEFAULT | self.wx.ICON_QUESTION)
                 try:
+                    from .research_actions import localize_dialog_buttons
+                    localize_dialog_buttons(confirmation, self.dialog, self.wx)
                     accepted = confirmation.ShowModal() == self.wx.ID_YES
                 finally:
                     confirmation.Destroy()
@@ -461,17 +485,17 @@ class ReadingDialog:
         if self.busy:
             return
         shortcuts = (self.keyboard.guide() if hasattr(self, 'keyboard') else
-                     'Use the named reader buttons for navigation and bookmarks.')
-        self.dialogs.show(self.dialog, 'Reader keyboard guide',
-            'Tab and Shift+Tab move among named native controls.\n'
-            'The full source text is read-only; use your usual screen-reader text navigation.\n'
+                     self._caption('Use the named reader buttons for navigation and bookmarks.'))
+        self.dialogs.show(self.dialog, self._caption('Reader keyboard guide'),
+            self._caption('Tab and Shift+Tab move among named native controls.\n'
+            'The full source text is read-only; use your usual screen-reader text navigation.\n')
             + shortcuts + '\n'
-            'Escape: close this reader and return to the library.\n\n'
+            + self._caption('Escape: close this reader and return to the library.\n\n'
             'Resume and bookmarks save the current source page or text segment, not the NVDA cursor. '
             'Unknown printed pagination remains unknown. Unverified extracted text remains unverified. '
             'Reading and bookmarks do not approve quotations.\n\n'
             'Reading, Export reading positions and bookmarks saves a separate JSON backup. '
-            'Complete library backups include validated reader bookmarks, positions and live-reading cursors.')
+            'Complete library backups include validated reader bookmarks, positions and live-reading cursors.'))
         self.text.SetFocus()
 
     def close(self, event=None):
@@ -567,6 +591,7 @@ class ReadingActions:
         return operation()
 
     def open_book(self, event=None):
+        tr = lambda message, **values: reading_text(self.frame, message, **values)
         try:
             scope = self._scope()
             panel = self.frame.book.GetPage(1) if self.frame.book is not None else None
@@ -578,7 +603,7 @@ class ReadingActions:
 
             def build(selected):
                 self._guard(scope)
-                self.frame.run_job('Opening source reader',
+                self.frame.run_job(tr('Opening source reader'),
                     lambda: self._run(scope, lambda: self.desk_factory(scope.library,
                         scope.workspace, selected, topic=scope.topic,
                         cancelled=self.frame.cancel_event.is_set)), opened)
@@ -596,27 +621,29 @@ class ReadingActions:
             def choose(rows):
                 self._completion_guard(scope)
                 if not rows:
-                    self.frame.report('This library has no books. Import a source first.')
+                    self.frame.report(tr('This library has no books. Import a source first.'))
                     return
-                labels = [f'{row.title or "Untitled"}; {"; ".join(row.authors) or "unknown author"}; '
-                          f'edition {row.edition or "unknown"}; ID {row.edition_id}' for row in rows[:200]]
-                index = self.dialogs.choose(self.frame, 'Read a book',
-                    'Choose a book.' + (' Showing the first 200 books; use Books and Collections for other books.'
-                                        if len(rows) > 200 else ''), labels)
+                labels = [tr('{title}; {authors}; edition {edition}; ID {identity}',
+                          title=row.title or tr('Untitled'),
+                          authors='; '.join(row.authors) or tr('unknown author'),
+                          edition=row.edition or tr('unknown'), identity=row.edition_id) for row in rows[:200]]
+                index = self.dialogs.choose(self.frame, tr('Read a book'),
+                    tr('Choose a book.') + (tr(' Showing the first 200 books; use Books and Collections for other books.')
+                                           if len(rows) > 200 else ''), labels)
                 if index is None:
                     self._focus(scope, focus)
                     return
                 build(_chosen(index, rows[:200]).edition_id)
 
             if edition is None:
-                self.frame.run_job('Loading books for reading',
+                self.frame.run_job(tr('Loading books for reading'),
                     lambda: self._run(scope, lambda: scope.library.browse(scope.workspace, limit=201)), choose)
             else:
                 if edition not in panel.rows:
                     raise ValueError('The selected book changed. Refresh Books and Collections.')
                 build(edition)
         except Exception as exc:
-            self.frame.report(f'Reader not opened: {exc}')
+            self.frame.report(tr('Reader not opened: {error}', error=reading_error(self.frame, exc)))
 
     def export_state(self, event=None):
         try:

@@ -2,9 +2,10 @@
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_installed_nvda_smoke.py'
@@ -96,6 +97,127 @@ class RetainedAnnouncementContracts(unittest.TestCase):
             self.assertEqual(value['nvda_generated_speech'], 'NOT_RUN')
             self.assertEqual(value['audio_listening'], 'NOT_RUN')
             self.assertFalse(work.exists())
+
+
+
+class ObserverLifetimeContracts(unittest.TestCase):
+    def test_waits_for_main_loop_before_touching_application_wrapper(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            error = Path(temporary) / 'observer-error.json'
+            application, callback = object(), Mock()
+            states = iter((False, False, True))
+            ready = {'value': False}
+
+            def running():
+                ready['value'] = next(states)
+                return ready['value']
+
+            def current():
+                self.assertTrue(ready['value'], 'GetApp was touched before MainLoop.')
+                return application
+
+            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(side_effect=running)),
+                                 GetApp=Mock(side_effect=current), CallAfter=Mock())
+            stop = Mock()
+            stop.wait.return_value = False
+            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=0):
+                self.assertTrue(probe.queue_observer_when_ready(stop, 1, callback, error))
+            self.assertEqual(wx.App.IsMainLoopRunning.call_count, 3)
+            wx.GetApp.assert_called_once_with()
+            wx.CallAfter.assert_called_once_with(callback, application)
+            callback.assert_not_called()
+            self.assertFalse(error.exists())
+
+    def test_partial_wx_import_waits_for_complete_running_application(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            error = Path(temporary) / 'observer-error.json'
+            application, callback = object(), Mock()
+            partial = SimpleNamespace(GetApp=Mock(side_effect=AssertionError('partial application access')))
+            complete = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(return_value=True)),
+                                       GetApp=Mock(return_value=application), CallAfter=Mock())
+            turn = {'value': 0}
+
+            def wait(_):
+                turn['value'] += 1
+                probe.sys.modules['wx'] = partial if turn['value'] == 1 else complete
+                return False
+
+            stop = Mock()
+            stop.wait.side_effect = wait
+            with patch.dict(probe.sys.modules, {'wx': partial}), patch.object(probe, 'monotonic', return_value=0):
+                self.assertTrue(probe.queue_observer_when_ready(stop, 1, callback, error))
+            partial.GetApp.assert_not_called()
+            complete.GetApp.assert_called_once_with()
+            complete.CallAfter.assert_called_once_with(callback, application)
+            self.assertEqual(turn['value'], 2)
+            self.assertFalse(error.exists())
+
+    def test_stop_before_start_never_touches_or_queues_an_application(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            error = Path(temporary) / 'observer-error.json'
+            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock()),
+                                 GetApp=Mock(), CallAfter=Mock())
+            stop = Mock()
+            stop.wait.return_value = True
+            with patch.dict(probe.sys.modules, {'wx': wx}):
+                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))
+            wx.App.IsMainLoopRunning.assert_not_called()
+            wx.GetApp.assert_not_called()
+            wx.CallAfter.assert_not_called()
+            self.assertFalse(error.exists())
+
+    def test_native_post_failure_is_retained_once_instead_of_silent_daemon_death(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            error = Path(temporary) / 'observer-error.json'
+            application = object()
+            message = 'wrapped C/C++ object of type PyApp has been deleted'
+            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(return_value=True)),
+                                 GetApp=Mock(return_value=application),
+                                 CallAfter=Mock(side_effect=RuntimeError(message)))
+            stop = Mock()
+            stop.wait.return_value = False
+            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=0), \
+                    patch.object(probe.traceback, 'print_exc'):
+                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))
+            value = json.loads(error.read_bytes())
+            self.assertEqual(value['status'], 'FAIL')
+            self.assertEqual(value['error_type'], 'RuntimeError')
+            self.assertEqual(value['error'], message)
+            self.assertIn('RuntimeError: ' + message, value['traceback'])
+            self.assertEqual(wx.CallAfter.call_count, 1)
+            self.assertEqual(stop.wait.call_count, 1)
+
+    def test_readiness_deadline_retains_failure_without_posting(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            error = Path(temporary) / 'observer-error.json'
+            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock()),
+                                 GetApp=Mock(), CallAfter=Mock())
+            stop = Mock()
+            stop.wait.return_value = False
+            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=1), \
+                    patch.object(probe.traceback, 'print_exc'):
+                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))
+            value = json.loads(error.read_bytes())
+            self.assertEqual(value['status'], 'FAIL')
+            self.assertEqual(value['error_type'], 'AssertionError')
+            self.assertIn('main loop did not become ready', value['error'])
+            wx.App.IsMainLoopRunning.assert_not_called()
+            wx.GetApp.assert_not_called()
+            wx.CallAfter.assert_not_called()
+
+    def test_parent_fails_on_observer_marker_without_waiting_for_process_timeout(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            error = Path(temporary) / 'observer-error.json'
+            error.write_text('{"status":"FAIL","error":"native post failed"}', encoding='utf-8')
+            for poll_result in (None, 0):
+                with self.subTest(poll_result=poll_result):
+                    child = Mock()
+                    child.poll.return_value = poll_result
+                    child.returncode = 0
+                    with patch.object(probe, 'monotonic', side_effect=AssertionError('unnecessary deadline wait')):
+                        with self.assertRaisesRegex(AssertionError, 'application observer failed'):
+                            probe.wait_owned(child, 1, (), observer_error=error)
+                    child.wait.assert_not_called()
 
 
 if __name__ == '__main__':

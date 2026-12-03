@@ -1,0 +1,123 @@
+# Final owner assembly qualification (2026-12-03).
+name: RES09 explicit Windows local model
+on:
+  push:
+    branches:
+      - resonance/local-qwen-setup-20261203
+      - resonance/res14-owner-local-final-20261203
+    paths:
+      - carr-library/packaging/setup_local_model.py
+      - carr-library/packaging/qwen-setup/**
+      - carr-library/packaging/SetupLocalModel.cmd
+      - carr-library/packaging/StartLocalModel.cmd
+      - carr-library/scripts/res09_windows_local_model_smoke.py
+      - carr-library/tests/packaging/test_local_model_setup.py
+      - .github/workflows/res09-windows-local-model.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: res09-windows-local-model-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 80
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Reuse the exact shipped CPython controller
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Unexpected source SHA' }
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          $lock = Get-Content 'carr-library/packaging/windows-python.json' -Raw | ConvertFrom-Json
+          $stage = Join-Path $env:RUNNER_TEMP 'res09-qwen-shipped-python'
+          if (Test-Path -LiteralPath $stage) { throw 'Shipped Python staging already exists.' }
+          New-Item -ItemType Directory $stage | Out-Null
+          $archive = Join-Path $stage 'python.tar.gz'
+          Invoke-WebRequest -Uri $lock.download.url -OutFile $archive -TimeoutSec 300
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.download.sha256) { throw 'Shipped Python archive checksum mismatch.' }
+          $extract = @'
+          import hashlib, json, pathlib, sys, tarfile
+          root = pathlib.Path(sys.argv[1])
+          archive = root / 'python.tar.gz'
+          lock = json.loads(pathlib.Path('carr-library/packaging/windows-python.json').read_bytes())
+          assert (lock['download']['major'], lock['download']['minor'], lock['download']['patch']) == (3, 11, 18)
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == lock['download']['sha256']
+          with tarfile.open(archive, 'r:gz') as source:
+              members = source.getmembers()
+              assert len(members) <= 50000 and sum(item.size for item in members) <= 512 * 1024**2
+              for item in members:
+                  parts = pathlib.Path(item.name).parts
+                  assert parts and parts[0] == 'python' and '..' not in parts
+                  assert item.isfile() or item.isdir()
+              source.extractall(root / 'expanded', filter='data')
+          print(json.dumps(lock, sort_keys=True))
+          '@
+          $extract | python -I -B - $stage | Set-Content -LiteralPath 'evidence/shipped-python.json' -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $shippedPython = Join-Path $stage 'expanded/python/python.exe'
+          & $shippedPython -I -B -c "import sys; assert sys.version_info[:3] == (3, 11, 18); print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $shippedPython -I -B -m venv (Join-Path $stage 'environment')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $controller = Join-Path $stage 'environment/Scripts/python.exe'
+          "QWEN_CONTROLLER=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $controller -I -B -m pip install --disable-pip-version-check "./carr-library[test,sync]" "installer==0.7.0"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $controller -I -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real controller and sealed bundle source regressions
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          & $env:QWEN_CONTROLLER -B -m pytest -q carr-library/tests/packaging/test_local_model_setup.py carr-library/tests/packaging/test_windows_bundle.py --junitxml=evidence/source-contracts.xml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual pinned Windows preparation, owned start, application translation and stop
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
+          $runtime = Join-Path $env:RUNNER_TEMP 'resonance-qwen-explicit-runtime'
+          & $env:QWEN_CONTROLLER -B -X utf8 carr-library/scripts/res09_windows_local_model_smoke.py --product $PWD --source-commit $env:GITHUB_SHA --runtime $runtime --output evidence/native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve primary exact-source and native outcome logs
+        if: always()
+        shell: pwsh
+        run: |
+          $report = @'
+          import hashlib, json, pathlib
+          root = pathlib.Path('evidence')
+          for name in ('source-contracts.xml', 'native/windows-runtime-evidence.json', 'native/owned-server.log'):
+              path = root / name
+              if not path.is_file():
+                  print(json.dumps({'evidence': name, 'present': False}, ensure_ascii=True))
+                  continue
+              raw = path.read_bytes()
+              print(json.dumps({'evidence': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                  'tail': raw[-131072:].decode('utf-8', errors='replace')}, ensure_ascii=True), flush=True)
+          '@
+          $report | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve actual results without model weights
+        continue-on-error: true
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-windows-local-model-${{ github.sha }}
+          path: evidence/**
+          if-no-files-found: error
+          retention-days: 14

@@ -83,6 +83,29 @@ def test_exact_selected_payload_and_receipt(setup):
     assert not list(s.output.parent.glob('carr-native-prepare-*'))
 
 
+def test_manifest_identity_survives_host_text_newline_changes(setup, monkeypatch, tmp_path):
+    """Both host text defaults must emit the same admitted native inventory."""
+    original_open = Path.open
+    default_newline = '\n'
+
+    def host_text_open(path, mode='r', buffering=-1, encoding=None, errors=None, newline=None):
+        if 'b' not in mode and any(flag in mode for flag in 'wax') and newline is None:
+            newline = default_newline
+        return original_open(path, mode, buffering, encoding, errors, newline)
+
+    monkeypatch.setattr(Path, 'open', host_text_open)
+    first = prepare(setup)
+    first_manifest = (setup.output / native.MANIFEST).read_bytes()
+    assert b'\n' in first_manifest and b'\r\n' not in first_manifest
+
+    default_newline = '\r\n'
+    setup.output = tmp_path / 'windows-text-default-output'
+    second = prepare(setup)
+    assert (setup.output / native.MANIFEST).read_bytes() == first_manifest
+    assert second == first == native.verify_native_runtime(setup.output)
+    assert second['native_execution'] == 'NOT_RUN'
+
+
 def test_archive_is_not_reopened_after_checksum_admission(setup, monkeypatch):
     s = setup
     original = s.package.read_bytes()

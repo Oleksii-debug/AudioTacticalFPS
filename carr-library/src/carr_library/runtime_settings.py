@@ -25,8 +25,8 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
 ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
-                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'))
-SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice'))
+                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'madlad-local', 'sapi4'))
+SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice', 'sapi4'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
 SHA256 = re.compile(r'[0-9a-f]{64}')
@@ -220,6 +220,12 @@ class EngineProfileStore:
         if not manifest.trusted_weights:
             raise ModelManifestError('Review the runtime and model before setting trusted_weights in its local manifest.')
         report = manifest.verify(require_complete=True, cancelled=cancelled)
+        if manifest.engine == 'sapi4':
+            from .audio.sapi4 import review_profile
+            review_profile(manifest, cancelled=cancelled)
+        if manifest.engine == 'madlad-local':
+            from .assistant.translation_setup import review_parameters
+            review_parameters(manifest, cancelled=cancelled)
         if manifest.engine == 'piper':
             executable = manifest.settings.get('executable')
             if type(executable) is not str:
@@ -390,9 +396,13 @@ class _ProfileSpeechEngine:
         if self._adapter is None:
             from .audio.engines import DordiaiVoicesEngine, PiperEngine
             manifest = reviewed.manifest
-            self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path,
-                                        verify_assets=self._verify_registered_piper)
-                             if self.engine == 'piper' else DordiaiVoicesEngine(manifest.path))
+            if self.engine == 'sapi4':
+                from .audio.sapi4 import SAPI4Engine
+                self._adapter = SAPI4Engine(manifest.path)
+            else:
+                self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path,
+                                            verify_assets=self._verify_registered_piper)
+                                 if self.engine == 'piper' else DordiaiVoicesEngine(manifest.path))
         if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
             raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
         return self._adapter

@@ -92,3 +92,33 @@ def test_exception_destroys_without_attempting_language_change(monkeypatch):
         desktop_app.DesktopFrame.choose_interface_language(owner)
     assert log == ['show', 'destroy']
     assert owner.ui_language == 'uk' and dialog.reads == 0
+
+
+@pytest.mark.parametrize('language, selection', [('en', 1), ('uk', 0)])
+def test_accepted_language_is_saved_only_after_the_modal_is_destroyed(monkeypatch, language, selection):
+    owner, dialog, log = setup(monkeypatch, language, selection)
+    owner.remember_ui_language = lambda value: log.append(('save', value))
+    desktop_app.DesktopFrame.choose_interface_language(owner)
+    target = ('en', 'uk')[selection]
+    assert log[:4] == ['show', 'destroy', ('change', target), ('save', target)]
+    assert ('збережено' if target == 'uk' else 'saved') in log[4][1]
+
+
+@pytest.mark.parametrize('language, selection', [('en', 1), ('uk', 0)])
+def test_persistence_failure_keeps_chosen_session_language_and_explains_it(monkeypatch, language, selection):
+    owner, dialog, log = setup(monkeypatch, language, selection)
+    def failed(value):
+        raise OSError('disk full')
+    owner.remember_ui_language = failed
+    desktop_app.DesktopFrame.choose_interface_language(owner)
+    target = ('en', 'uk')[selection]
+    assert owner.ui_language == target
+    assert 'disk full' in log[-1][1]
+    assert ('не вдалося' if target == 'uk' else 'could not be saved') in log[-1][1]
+
+
+def test_cancel_does_not_call_persistent_preference_writer(monkeypatch):
+    owner, dialog, log = setup(monkeypatch, 'en', 1, outcome=2)
+    owner.remember_ui_language = lambda value: pytest.fail('A cancelled choice must not be saved.')
+    desktop_app.DesktopFrame.choose_interface_language(owner)
+    assert log == ['show', 'destroy']

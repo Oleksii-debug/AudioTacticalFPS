@@ -1,3 +1,4 @@
+# Final owner assembly qualification (2026-12-03).
 name: CARR local audio studio
 
 on:
@@ -7,7 +8,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-audio.yml
   push:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*', 'resonance/res14-owner-local-final-20261203']
     paths:
       - carr-library/**
       - .github/workflows/carr-audio.yml
@@ -78,6 +79,13 @@ jobs:
           git rev-parse HEAD
           & $binary -version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require fixture imports under the unchanged audio collection mode
+        timeout-minutes: 3
+        run: |
+          python scripts/ci_audio_check.py --collect-only -qq --import-mode=importlib tests/assistant/test_res09_archive_pair_content.py tests/assistant/test_res09_archive_pair_freshness.py tests/assistant/test_res09_quality_literal_slices.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_res04_book_provenance_inventory.py tests/audio/test_res04_output_inventory.py tests/audio/test_res04_recording_publication.py tests/audio/test_res04_short_fixed_effects.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_dordiai_native_child.py tests/audio/test_dordiai_output_identity.py 2>&1 | Tee-Object audio-ci-results/audio-fixture-collection.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Require native MP3 decoded boundaries before the full audio selection
         timeout-minutes: 15
         run: |

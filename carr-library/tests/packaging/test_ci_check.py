@@ -484,7 +484,10 @@ def test_local_only():
                      'tests/assistant/test_res09_gateway_loopback.py',
                      'tests/assistant/test_res09_runtime_probe_wire.py',
                      'tests/loopback/test_local_planning.py',
-                     'tests/loopback/test_translation_local_adapter.py'):
+                     'tests/loopback/test_translation_local_adapter.py',
+                     'tests/loopback/test_managed_translation.py',
+                     'tests/loopback/test_translation_qwen_adapter.py',
+                     'tests/packaging/test_local_model_setup.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -804,6 +807,15 @@ class InstalledIdentityTests(unittest.TestCase):
             '[tool.setuptools]\npackages = ["carr_library", "carr_library.ingest", '
             '"bootstrap", "bootstrap.vendor"]\n', encoding='utf-8')
         modules = {'src/carr_library/__init__.py': '',
+                   'src/carr_library/native_runtime.py': (
+                       'import weakref\n'
+                       'active = None\n'
+                       'class SyntheticDirectoryHandle: pass\n'
+                       'def activate_bundled_runtime():\n'
+                       '    global active\n'
+                       '    handle = SyntheticDirectoryHandle()\n'
+                       '    active = weakref.ref(handle)\n'
+                       '    return handle\n'),
                    'src/carr_library/ingest/__init__.py': '',
                    'src/carr_library/ingest/actual.py': 'VALUE = 7\n',
                    'bootstrap/__init__.py': '',
@@ -824,7 +836,7 @@ class InstalledIdentityTests(unittest.TestCase):
         self.verify = namespace['verify_packaged_python']
 
     def test_declared_wheel_python_excludes_unshipped_developer_probe(self):
-        self.assertEqual(self.verify(self.checkout, self.selected), 5)
+        self.assertEqual(self.verify(self.checkout, self.selected), 6)
 
     def test_changed_shipped_python_is_rejected(self):
         path = self.selected['carr_library'] / 'ingest/actual.py'
@@ -855,7 +867,8 @@ class InstalledIdentityTests(unittest.TestCase):
             self.verify(self.checkout, self.selected)
 
 
-    def _sync_probe_child(self, *, change_installed=False):
+    def _sync_probe_child(self, *, change_installed=False, native_probe=False,
+                          native_failure=False):
         import runpy
         import xml.etree.ElementTree as ET
         namespace = runpy.run_path(str(SCRIPT.with_name('installed_sync_probe.py')))
@@ -872,6 +885,22 @@ class InstalledIdentityTests(unittest.TestCase):
             encoding='utf-8')
         if change_installed:
             (self.selected['carr_library'] / 'ingest/actual.py').write_text('VALUE = 8\n', encoding='utf-8')
+        if native_probe:
+            # This explicit synthetic extension checks actual child ordering and
+            # handle lifetime; it cannot represent Windows DLL qualification.
+            (self.installed / 'onnxruntime.py').write_text(
+                'from carr_library import native_runtime\n'
+                'assert native_runtime.active is not None, "native import before activation"\n'
+                'assert native_runtime.active() is not None, "native handle was released"\n'
+                'def disable_telemetry_events():\n'
+                '    assert native_runtime.active() is not None\n'
+                '    print("PASS: native handle is retained in the actual installed child")\n',
+                encoding='utf-8')
+        if native_failure:
+            refused = 'def activate_bundled_runtime():\n    raise ValueError("native inventory fixture rejected")\n'
+            for path in (self.checkout / 'src/carr_library/native_runtime.py',
+                         self.selected['carr_library'] / 'native_runtime.py'):
+                path.write_text(refused, encoding='utf-8')
         report = target / 'results.xml'
         # Only these explicit synthetic installed roots are placed before the
         # real child policy. Source roots remain distinct and fully hashed by
@@ -899,6 +928,19 @@ class InstalledIdentityTests(unittest.TestCase):
         result, cases = self._sync_probe_child(change_installed=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('differs from the tested source', result.stdout + result.stderr)
+        self.assertEqual(cases, [])
+
+    def test_installed_child_activates_and_holds_native_handle_before_extension_import(self):
+        result, cases = self._sync_probe_child(native_probe=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('native handle is retained in the actual installed child', result.stdout)
+        self.assertTrue(cases)
+
+    def test_installed_child_rejects_native_inventory_before_tests_can_run(self):
+        result, cases = self._sync_probe_child(native_probe=True, native_failure=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('native inventory fixture rejected', result.stdout + result.stderr)
+        self.assertNotIn('native handle is retained', result.stdout)
         self.assertEqual(cases, [])
 
 

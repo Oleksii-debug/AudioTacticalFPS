@@ -40,10 +40,11 @@ MAX_FILE = 2 * 1024 ** 3
 MAX_TOTAL = 2 * 1024 ** 3 - 1
 INSTRUCTIONS = ("Extract both archives into the same destination so their shared "
                 "Universal-Research-Library folder contains the complete manifest inventory. "
-                "When Setup.cmd is included, run it to prepare the official Microsoft prerequisite "
-                "and start the local installation. Otherwise, if SetupLocalNative.cmd is included "
-                "and native-runtime is absent, run that setup first and use Install.cmd in its "
-                "reported new local folder. Otherwise run Install.cmd in the extracted folder. "
+                "If SetupLocalNative.cmd is included and native-runtime is absent, run it to prepare "
+                "and install a complete local copy, then use its Start-menu shortcut. Otherwise run "
+                "Install.cmd in the extracted folder. Setup.cmd, when included, remains the separate "
+                "official Microsoft system-prerequisite and local-install alternative. It does not "
+                "add the reviewed local native supplement used by optional voice and MusicGen setup. "
                 "The application ZIP alone is incomplete.")
 
 
@@ -383,27 +384,31 @@ def _cleanup(stage, identity, parent_fd):
 def _start_here(application_name, source_name, reused, *, setup=False):
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
-    preparation = (
-        "4. Запустіть Setup.cmd. Якщо потрібні компоненти Microsoft, програма покаже план "
-        "і запитає YES перед завантаженням. У вікні офіційного інсталятора перегляньте "
-        "ліцензію та дозвольте встановлення. Якщо потрібен перезапуск Windows, виконайте "
-        "його та знову відкрийте Setup.cmd. Дочекайтеся завершення встановлення програми.\n\n"
-        if setup else
-        "4. Якщо є SetupLocalNative.cmd, а теки native-runtime немає, відкрийте "
-        "SetupLocalNative.cmd. Перегляньте план, введіть YES і натисніть Enter. "
-        "Після підготовки відкрийте надрукований повний шлях до нового Install.cmd. "
-        "Якщо додаткова підготовка не потрібна, запустіть Install.cmd у розпакованій теці. "
-        "Дочекайтеся успішного завершення.\n\n")
+    alternative = (
+        "Окремий Setup.cmd є альтернативою для офіційного системного компонента Microsoft "
+        "та встановлення у розпакованій теці. Він запитує YES перед завантаженням; "
+        "перегляньте ліцензію й дозвольте встановлення у звичайному вікні Microsoft. "
+        "Якщо потрібен перезапуск Windows, повторно відкрийте Setup.cmd після нього. "
+        "Для помічників голосів і MusicGen використовуйте повну локальну копію, створену "
+        "через SetupLocalNative.cmd. Подробиці: LOCAL_NATIVE_SETUP.txt та "
+        "LOCAL_NATIVE_COPY_SETUP.txt.\n\n" if setup else "")
     return ("Universal Research Library — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
-            "Обидва архіви мають утворити одну спільну папку Universal-Research-Library.\n\n"
+            "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
+            "утворити одну спільну папку Universal-Research-Library.\n\n"
             "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
             "Самого архіву програми недостатньо. Файл .tar залиште як є: установник "
-            "перевірить його разом з іншими файлами комплекту.\n\n"
-            + preparation +
-            "5. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            "перевірить його разом з іншими файлами комплекту. Якщо є SetupLocalNative.cmd, а теки "
+            "native-runtime немає, запустіть SetupLocalNative.cmd. Перегляньте план, "
+            "для підготовки й встановлення введіть YES і натисніть Enter. Дочекайтеся "
+            "повідомлення про завершення. Програма встановиться й додасть ярлик у меню Пуск.\n\n"
+            "4. Натисніть клавішу Windows і введіть Резонанс. Відкрийте створений ярлик. "
+            "Якщо тека native-runtime вже входить до комплекту, спочатку запустіть Install.cmd "
+            "у його початковій теці, а потім ResearchLibrary.cmd.\n\n"
+            + alternative +
+            "Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
             "Якщо в комплекті є SetupLocalAudio.cmd, після встановлення через нього "
             "можна підготувати FFmpeg для аудіостудії. Подробиці: LOCAL_AUDIO_SETUP.txt.\n\n"

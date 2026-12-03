@@ -37,6 +37,9 @@ LOOPBACK_SUITES = frozenset((
     'tests/assistant/test_res09_runtime_probe_wire.py',
     'tests/loopback/test_local_planning.py',
     'tests/loopback/test_translation_local_adapter.py',
+    'tests/loopback/test_managed_translation.py',
+    'tests/loopback/test_translation_qwen_adapter.py',
+    'tests/packaging/test_local_model_setup.py',
     'tests/security/test_update_https.py',
 ))
 # Sampled live-file caps; each suite can retain at most this admitted prefix
@@ -293,6 +296,10 @@ if execution_mode == 'installed':
     checked = verify_packaged_python(source_checkout, selected)
     print('PASS: isolated installed package bytes match this exact source checkout; '
           + str(checked) + ' declared Python files', flush=True)
+    # Native DLL search handles are process-local. Retain the application's
+    # verified handle in this actual test child before importing ONNX or wx.
+    from carr_library.native_runtime import activate_bundled_runtime
+    installed_runtime_handle = activate_bundled_runtime()
 
 try:
     import onnxruntime

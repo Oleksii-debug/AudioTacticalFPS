@@ -1,0 +1,287 @@
+name: RES-09 managed MADLAD on Windows (source application)
+
+on:
+  push:
+    branches: [res09/managed-finalization-20261203, res09/managed-owner-qualification-20261203, resonance/res14-owner-local-final-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res09-managed-windows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  managed-windows:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact numeric firewall boundaries (18 source cases)
+        run: |
+          python -I -B -X utf8 scripts/test_windows_loopback_boundary.py
+          if ($LASTEXITCODE -ne 0) { throw 'Numeric firewall boundary source checks failed.' }
+
+      - name: Prepare the pinned interpreter and native supplement fixture
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP ('res09-managed-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'res09-managed-windows-evidence'
+          if (Test-Path -LiteralPath $stage) { throw 'Qualification requires a new owned stage.' }
+          New-Item -ItemType Directory $stage, $evidence | Out-Null
+          $bundle = Join-Path $stage 'pinned-interpreter-fixture'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -ne $env:GITHUB_SHA) { throw 'Wrong source revision.' }
+          if (git status --porcelain --untracked-files=no) { throw 'Source checkout is modified.' }
+          $source | Set-Content (Join-Path $evidence 'source-commit.txt')
+          git rev-parse HEAD:carr-library | Set-Content (Join-Path $evidence 'source-tree.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot bind the source tree.' }
+          "RES09_MANAGED_STAGE=$stage" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES09_MANAGED_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES09_MANAGED_BUNDLE=$bundle" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -I -B -m pip install --disable-pip-version-check zstandard==0.25.0 --report (Join-Path $evidence 'fixture-tool-install.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot prepare the pinned native supplement tool.' }
+          $prepare = @'
+          import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tarfile
+          from pathlib import Path, PurePosixPath
+          project, stage, evidence, source = Path.cwd(), Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+          bundle = stage / 'pinned-interpreter-fixture'
+          bundle.mkdir()
+          pin = json.loads((project / 'packaging/windows-python.json').read_text(encoding='utf-8'))
+          lock_path = project / 'packaging/native-runtime/source-lock.json'
+          lock = json.loads(lock_path.read_text(encoding='utf-8'))
+          assert pin['download']['sha256'] == lock['host_python']['archive_sha256']
+          assert pin['download']['url'] == lock['host_python']['url']
+          curl = shutil.which('curl.exe')
+          if curl is None:
+              raise RuntimeError('The bounded HTTPS download tool is unavailable.')
+          def digest(path):
+              with path.open('rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+          def fetch(url, path, expected, maximum, exact=None):
+              subprocess.run([curl, '--fail', '--silent', '--show-error', '--location',
+                  '--max-redirs', '4', '--proto', '=https', '--proto-redir', '=https',
+                  '--connect-timeout', '30', '--max-time', '600', '--max-filesize', str(maximum),
+                  '--output', str(path), url], check=True, timeout=630)
+              size = path.stat().st_size
+              if not 0 < size <= maximum or (exact is not None and size != exact) or digest(path) != expected:
+                  raise RuntimeError('Pinned runtime acquisition failed: ' + path.name)
+              return {'url': url, 'bytes': size, 'sha256': expected}
+          python_archive, native_package = stage / 'python.tar.gz', stage / 'native.conda'
+          downloads = {'python': fetch(pin['download']['url'], python_archive,
+                       pin['download']['sha256'], 512 * 1024 * 1024),
+                       'native': fetch(lock['package']['url'], native_package,
+                       lock['package']['sha256'], lock['package']['size'], lock['package']['size'])}
+          unpacked = stage / 'python-unpacked'
+          unpacked.mkdir()
+          with tarfile.open(python_archive, 'r:gz') as archive:
+              members = archive.getmembers()
+              if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024 * 1024:
+                  raise RuntimeError('The pinned Python archive exceeds its extraction budget.')
+              names = set()
+              for item in members:
+                  parts = PurePosixPath(item.name).parts
+                  key = item.name.casefold().rstrip('/')
+                  if (not parts or parts[0] != 'python' or '..' in parts or '\\' in item.name
+                          or ':' in item.name or not (item.isfile() or item.isdir()) or key in names):
+                      raise RuntimeError('Unsupported member in the pinned Python archive.')
+                  names.add(key)
+              archive.extractall(unpacked, filter='data')
+          shutil.move(str(unpacked / 'python'), bundle / 'runtime')
+          spec = importlib.util.spec_from_file_location('prepare_native', project / 'packaging/prepare_native_runtime.py')
+          prepare_native = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(prepare_native)
+          native = prepare_native.prepare(native_package, bundle / 'native-runtime')
+          files = {p.relative_to(bundle).as_posix(): digest(p)
+                   for p in (bundle / 'native-runtime').rglob('*') if p.is_file()}
+          for name in ('python.exe', 'pythonw.exe', 'python311.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'):
+              files['runtime/' + name] = digest(bundle / 'runtime' / name)
+          if any(files['runtime/' + name] != expected for name, expected in lock['host_python']['dll_sha256'].items()):
+              raise RuntimeError('The extracted Python host DLLs differ from the reviewed pins.')
+          manifest = dict(schema=1, target='Windows x64 / CPython 3.11', bundled_native_runtime=True,
+                          scope='source-qualification-interpreter-fixture', source_commit=source, files=files)
+          (bundle / 'bundle-manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True)+'\n', encoding='utf-8')
+          # Retain the existing hash-locked dependency closure, excluding only the
+          # two desktop packages. No application wheel is built or installed.
+          raw = (project / 'packaging/windows-cp311.lock').read_text(encoding='utf-8')
+          blocks = re.split(r'(?m)(?=^[A-Za-z0-9][A-Za-z0-9._-]*==)', raw)
+          requirements = ''.join(block for block in blocks
+              if re.match(r'[A-Za-z0-9][A-Za-z0-9._-]*==', block)
+              and block.split('==', 1)[0].lower() not in {'wxpython', 'comtypes'})
+          assert requirements and '--hash=sha256:' in requirements
+          (evidence / 'source-client.lock').write_text(requirements, encoding='utf-8')
+          receipt = dict(schema='res09-windows-interpreter-fixture/1', status='PREPARED', source_commit=source,
+                         downloads=downloads, native=native, application_origin='source-checkout',
+                         application_build='NOT_RUN', application_install='NOT_RUN',
+                         fixture_manifest_sha256=digest(bundle / 'bundle-manifest.json'),
+                         source_client_lock_sha256=digest(evidence / 'source-client.lock'))
+          (evidence / 'interpreter-fixture.json').write_text(json.dumps(receipt, indent=2)+'\n', encoding='utf-8')
+          shutil.copyfile(bundle / 'bundle-manifest.json', evidence / 'interpreter-fixture-manifest.json')
+          shutil.copyfile(lock_path, evidence / 'native-source-lock.json')
+          print(json.dumps(receipt, sort_keys=True))
+          '@
+          $prepare | python -I -B -X utf8 - $stage $evidence $source 2>&1 | Tee-Object (Join-Path $evidence 'fixture-prepare.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned interpreter fixture preparation failed.' }
+          $runtimePython = Join-Path $bundle 'runtime/python.exe'
+          & $runtimePython -I -B -m venv (Join-Path $bundle '.venv')
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned interpreter venv creation failed.' }
+          $python = Join-Path $bundle '.venv/Scripts/python.exe'
+          & $python -I -B -m pip install --disable-pip-version-check --require-hashes --no-deps -r (Join-Path $evidence 'source-client.lock') --report (Join-Path $evidence 'source-client-install.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source-client dependency installation failed.' }
+          & $python -I -B -m pip check | Tee-Object (Join-Path $evidence 'source-client-check.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Source-client dependency closure is incomplete.' }
+          & $python -I -B -m pip list --format=json | Set-Content (Join-Path $evidence 'source-client-packages.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot record source-client packages.' }
+      - name: Run the explicit product setup against the exact public model and wheels
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = Join-Path $env:RES09_MANAGED_BUNDLE '.venv/Scripts/python.exe'
+          $project = (Get-Location).Path
+          $entry = "import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); sys.path[:0]=[str(p/'src'),str(p),str(p/'scripts')]; sys.argv=[str(p/'scripts/res09_managed_runtime_probe.py'),*sys.argv[2:]]; runpy.run_path(sys.argv[0],run_name='__main__')"
+          & $python -I -B -X utf8 -c $entry $project setup --library-root (Join-Path $env:RES09_MANAGED_STAGE 'library') --runtime-root (Join-Path $env:RES09_MANAGED_STAGE 'managed-model') --output $env:RES09_MANAGED_EVIDENCE --source-sha $env:GITHUB_SHA --port 5091 --allow-download 2>&1 | Tee-Object (Join-Path $env:RES09_MANAGED_EVIDENCE 'managed-setup.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Actual managed setup failed.' }
+      - name: Qualify actual owned inference and restart with verified private DLL origins
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle, $evidence = $env:RES09_MANAGED_BUNDLE, $env:RES09_MANAGED_EVIDENCE
+          $python = Join-Path $bundle '.venv/Scripts/python.exe'
+          $programs = @('runtime/python.exe', 'runtime/pythonw.exe', '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe') | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $bundle $_)) }
+          foreach ($program in $programs) { if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A firewall-covered interpreter is missing.' } }
+          # Leave numeric IPv4 loopback available; block all other IPv4 and all IPv6.
+          # Use nonzero-length CIDRs for the exact complement of 127/8.
+          # The previous range plus /0 rule failed native address admission.
+          $addresses = @('0.0.0.0/2', '64.0.0.0/3', '96.0.0.0/4', '112.0.0.0/5',
+            '120.0.0.0/6', '124.0.0.0/7', '126.0.0.0/8', '128.0.0.0/1',
+            '::/1', '8000::/1')
+          $prefix = 'CARR-res09-managed-' + [guid]::NewGuid().ToString('N')
+          $rules = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          $runFailure = $null
+          $cleanupErrors = @()
+          function Save-ActiveBoundary([string]$path) {
+            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Windows Firewall profiles are not all active.' }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Owned outbound rules are not active.' }
+            $observedPrograms = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($programs | Sort-Object) ($observedPrograms | Sort-Object)).Count -ne 0) { throw 'Outbound rules cover different executables.' }
+            foreach ($rule in $active) {
+              $filter = $rule | Get-NetFirewallAddressFilter -ErrorAction Stop
+              $observedAddresses = @($filter.RemoteAddress)
+              if ($observedAddresses.Count -lt 1 -or $observedAddresses.Count -gt 64 -or
+                  @($observedAddresses | Where-Object { $_ -isnot [string] -or $_.Length -gt 128 }).Count -ne 0) {
+                Write-Host ('RES09_FIREWALL_ADDRESS_READBACK ' + (@{status='REFUSED'; rule=$rule.Name; observed_count=$observedAddresses.Count; reason='address observation exceeds its bound'} | ConvertTo-Json -Compress))
+                throw 'The outbound address observation exceeds its bound.'
+              }
+              $comparison = @{ expected=$addresses; observed=$observedAddresses } | ConvertTo-Json -Depth 4 -Compress
+              Write-Host ('RES09_FIREWALL_ADDRESS_READBACK ' + $comparison)
+              $comparison | & $python -I -B -X utf8 (Join-Path (Get-Location).Path 'scripts/verify_windows_loopback_boundary.py')
+              if ($LASTEXITCODE -ne 0) { throw 'The outbound numeric address boundary differs.' }
+            }
+            @{ status='PASS'; profiles_enabled=@($profiles.Name); owned_rule_names=$rules; programs=$observedPrograms; blocked_remote_addresses=$addresses; allowed_inference_origin='http://127.0.0.1:5091'; scope='owned Python interpreters on disposable hosted Windows' } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $path
+          }
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              $rule = $prefix + '-' + $rules.Count
+              $rules += $rule
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -RemoteAddress $addresses -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+            }
+            Save-ActiveBoundary (Join-Path $evidence 'firewall-before.json')
+            $egressCheck = @'
+          import json, socket
+          try:
+              connection = socket.create_connection(('1.1.1.1', 443), timeout=3)
+          except OSError as error:
+              print(json.dumps({'status': 'REFUSED', 'address': '1.1.1.1:443', 'error_type': type(error).__name__}))
+          else:
+              connection.close()
+              raise RuntimeError('The firewall-covered interpreter reached a non-loopback address.')
+          '@
+            $egressCheck | & $python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $evidence 'outbound-negative-control.json')
+            if ($LASTEXITCODE -ne 0) { throw 'Non-loopback negative control failed.' }
+            $entry = "import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); sys.path[:0]=[str(p/'src'),str(p),str(p/'scripts')]; sys.argv=[str(p/'scripts/res09_managed_runtime_probe.py'),*sys.argv[2:]]; runpy.run_path(sys.argv[0],run_name='__main__')"
+            & $python -I -B -X utf8 -c $entry (Get-Location).Path run --library-root (Join-Path $env:RES09_MANAGED_STAGE 'library') --output $evidence --bundle-root $bundle --allow-loopback 2>&1 | Tee-Object (Join-Path $evidence 'managed-runtime.log')
+            if ($LASTEXITCODE -ne 0) { throw 'Actual managed Windows qualification failed.' }
+            Save-ActiveBoundary (Join-Path $evidence 'firewall-after.json')
+          } catch {
+            $runFailure = $_
+          } finally {
+            foreach ($rule in $rules) {
+              try { Remove-NetFirewallRule -Name $rule -ErrorAction Stop } catch { $cleanupErrors += $_.Exception.Message }
+            }
+            foreach ($profile in $profilesBefore) {
+              try { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop } catch { $cleanupErrors += $_.Exception.Message }
+            }
+            $remaining = @(Get-NetFirewallRule -Name ($prefix + '*') -ErrorAction SilentlyContinue)
+            if ($remaining.Count -ne 0) { $cleanupErrors += 'Owned firewall rules remain after cleanup.' }
+            @{ status=$(if ($cleanupErrors.Count -eq 0) { 'PASS' } else { 'FAIL' }); removed_rule_names=$rules; errors=$cleanupErrors } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $evidence 'firewall-cleanup.json')
+          }
+          if ($runFailure) { throw $runFailure }
+          if ($cleanupErrors.Count -ne 0) { throw 'Owned firewall cleanup did not complete.' }
+      - name: Bind actual Windows evidence without a product or quality release verdict
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $verify = @'
+          import hashlib, json, os, sys
+          from pathlib import Path
+          root, expected = Path(sys.argv[1]), sys.argv[2]
+          def read(name):
+              return json.loads((root / name).read_text(encoding='utf-8-sig'))
+          def digest(name):
+              return hashlib.sha256((root / name).read_bytes()).hexdigest()
+          setup, runtime, restart = read('managed-setup.json'), read('managed-runtime.json'), read('managed-restart-job.json')
+          assert setup['schema'] == 'res09-managed-setup/1' and setup['status'] == 'SETUP_PASS'
+          assert runtime['schema'] == 'res09-managed-runtime/1' and runtime['status'] == 'MANAGED_RUNTIME_PASS'
+          assert setup['source_commit'] == runtime['source_commit'] == expected
+          assert setup['module_sha256'] == runtime['module_sha256']
+          assert runtime['restart_job_sha256'] == digest('managed-restart-job.json')
+          assert runtime['full_fixture_sha256'] == digest('probe/runtime-evidence.json')
+          assert restart['status'] == 'RESTART_RESUME_PASS' and restart['calls'] == ['GET', 'POST', 'POST']
+          for stopped in (restart['stopped'], restart['final_stop']):
+              assert stopped['status'] == 'STOPPED' and stopped['port_closed'] and stopped['leases_released']
+          observations = [runtime['first_start']['native_runtime'], restart['restarted']['native_runtime']]
+          for observed in observations:
+              assert observed['schema'] == 'res09-windows-worker-modules/1' and observed['status'] == 'PASS'
+              assert observed['modules']['msvcp140.dll']['status'] == 'PRIVATE_PATH_AND_SHA256_PASS'
+              assert observed['modules']['msvcp140.dll']['sha256'] == '59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685'
+              for name in ('vcruntime140.dll', 'vcruntime140_1.dll'):
+                  assert observed['modules'][name]['status'] == 'PRIVATE_PATH_AND_SHA256_PASS'
+          for name in ('firewall-before.json', 'firewall-after.json', 'firewall-cleanup.json'):
+              assert read(name)['status'] == 'PASS'
+          assert read('outbound-negative-control.json')['status'] == 'REFUSED'
+          assert runtime['known_professional_quality'] == 'FAIL' and runtime['human_review'] == runtime['nvda'] == 'NOT_RUN'
+          assert runtime['distribution'] == 'NOT_CLEARED'
+          assert read('runtime-manifest-before.json') == read('runtime-manifest-after.json')
+          fixture = read('interpreter-fixture.json')
+          assert fixture['source_commit'] == expected and fixture['application_origin'] == 'source-checkout'
+          assert fixture['application_build'] == fixture['application_install'] == 'NOT_RUN'
+          report = dict(schema='res09-managed-windows-qualification/1', status='WINDOWS_MANAGED_RUNTIME_PASS',
+                        source_commit=expected, application_origin='source-checkout',
+                        actual_owned_start_health_inference_stop_restart='PASS', native_dll_origin='PASS',
+                        non_loopback_boundary='ENFORCED_FOR_OWNED_INTERPRETERS',
+                        managed_runtime_sha256=digest('managed-runtime.json'),
+                        interpreter_fixture_sha256=digest('interpreter-fixture.json'),
+                        application_build='NOT_RUN', application_install='NOT_RUN',
+                        linguistic_quality='NOT_REVIEWED_THIS_RUN', known_professional_quality='FAIL',
+                        distribution='NOT_CLEARED', human_review='NOT_RUN', nvda='NOT_RUN')
+          (root / 'windows-qualification.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
+          print(json.dumps(report, sort_keys=True))
+          '@
+          $verify | python -I -B -X utf8 - $env:RES09_MANAGED_EVIDENCE $env:GITHUB_SHA 2>&1 | Tee-Object (Join-Path $env:RES09_MANAGED_EVIDENCE 'qualification-bind.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Managed Windows evidence did not bind.' }
+      - name: Preserve the actual logs and receipts on every outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: res09-managed-windows-${{ github.sha }}
+          path: res09-managed-windows-evidence/
+          if-no-files-found: error
+          retention-days: 14

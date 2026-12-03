@@ -1,0 +1,19 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+    "-B",
+    "scripts/verify_offline.py",
+    "--ci",
+    "--jobs",
+    "1",
+    "tests/test_transcription_stdio.py"
+  ],
+  "exit_code": 1,
+  "seconds": 0.848,
+  "log_bytes": 32659,
+  "log_sha256": "a6cfd8304e13d4829de8299c4e09518e287011b112bfb417ca66f173ec3d0c71",
+  "scope": "Same original production, new synthetic test with explicit child encoding failure diagnostics"
+}

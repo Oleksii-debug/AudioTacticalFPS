@@ -414,6 +414,34 @@ def test_complete_rebuild_survives_launcher_clock_changes(assembly, monkeypatch,
     assert second["manifest_sha256"] == first["manifest_sha256"]
 
 
+def test_complete_rebuild_survives_host_text_newline_changes(assembly, monkeypatch, tmp_path):
+    """Exercise both host defaults without rewriting any generated payload."""
+    original_open = Path.open
+    default_newline = "\n"
+
+    def host_text_open(path, mode="r", buffering=-1, encoding=None, errors=None, newline=None):
+        if "b" not in mode and any(flag in mode for flag in "wax") and newline is None:
+            newline = default_newline
+        return original_open(path, mode, buffering, encoding, errors, newline)
+
+    monkeypatch.setattr(Path, "open", host_text_open)
+    first = assembly.module.build(**assembly.args)
+    first_root = assembly.args["output"]
+    first_manifest = (first_root / "runtime-manifest.json").read_bytes()
+    first_readme = (first_root / "READ-ME.txt").read_bytes()
+    assert b"\n" in first_readme and b"\r\n" not in first_readme
+
+    default_newline = "\r\n"
+    assembly.args["output"] = tmp_path / "windows-text-default-output"
+    second = assembly.module.build(**assembly.args)
+    second_root = assembly.args["output"]
+    assert (second_root / "READ-ME.txt").read_bytes() == first_readme
+    assert (second_root / "runtime-manifest.json").read_bytes() == first_manifest
+    assert second["manifest_sha256"] == first["manifest_sha256"]
+    assert LocalModelManifest.load(second_root / "runtime-manifest.json").verify(
+        require_complete=True, require_unlinked=True)["manifest_sha256"] == first["manifest_sha256"]
+
+
 @pytest.mark.parametrize("version", ["2.3.5", "2.4.6", "9.9.9"])
 def test_shared_packages_use_one_exact_inference_profile(assembly, version):
     inference = assembly.module.BUNDLE.read_lock(assembly.module.HERE / "windows-semantic-cp311.lock")

@@ -1,0 +1,355 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+RUN: required suite: tests/test_transcription_service.py
+RUN: required suite: tests/test_transcription_stdio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0] FAILED [ 50%]
+tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1] FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0] _____
+
+prepared_environment = <function prepared_environment.<locals>.make at 0x7fb3e99e6f20>
+real_protocol_child = ['b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895', 'b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb3e9acb5c0>
+tmp_path = PosixPath('/tmp/carr-ci-cud3hv_i/pytest/test_isolated_worker_can_log_u0')
+ambient_utf8 = '0'
+
+    @pytest.mark.parametrize('ambient_utf8', ['0', '1'])
+    def test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding(
+            prepared_environment, real_protocol_child, monkeypatch, tmp_path, ambient_utf8):
+        # The real Windows 3.11 redirected stream can use a legacy code page.
+        # Explicit UTF-8 mode must work independently of inherited PYTHON* values.
+        # C.UTF-8 also makes the pre-fix missing-mode failure reproducible on Linux.
+        monkeypatch.setenv('LC_ALL', 'C.UTF-8')
+        monkeypatch.setenv('PYTHONUTF8', ambient_utf8)
+        monkeypatch.setenv('PYTHONIOENCODING', 'cp1252:strict')
+        foreign = tmp_path / 'foreign-python'
+        foreign.mkdir()
+        (foreign / 'sitecustomize.py').write_text(
+            'import sys\nsys.stdout.reconfigure(encoding="cp1252", errors="strict")\n',
+            encoding='utf-8')
+        monkeypatch.setenv('PYTHONPATH', str(foreign))
+        prelude = r'''
+    import json, sys
+    from pathlib import Path
+    job = Path(sys.argv[sys.argv.index('--job-dir') + 1])
+    observation = dict(utf8_mode=sys.flags.utf8_mode, isolated=sys.flags.isolated,
+                      ignore_environment=sys.flags.ignore_environment,
+                      no_user_site=sys.flags.no_user_site,
+                      dont_write_bytecode=sys.flags.dont_write_bytecode,
+                      stdout=sys.stdout.encoding, stderr=sys.stderr.encoding,
+                      search_path=list(sys.path))
+    (job / 'stdio-observation.json').write_text(json.dumps(observation), encoding='utf-8')
+    assert observation['utf8_mode'] == 1, 'The isolated worker did not enable UTF-8 mode'
+    assert all(observation[key] == 1 for key in
+               ('isolated', 'ignore_environment', 'no_user_site', 'dont_write_bytecode'))
+    print('Завантажую локальну модель: Україна — 日本語 🎧', flush=True)
+    print('Діагностика: український текст — 日本語 🎧', file=sys.stderr, flush=True)
+    '''
+        monkeypatch.setattr(protocol, 'CHILD', prelude + protocol.CHILD)
+        original_file = service.tempfile.TemporaryFile
+        retained = []
+    
+        @contextmanager
+        def observe_output(*args, **kwargs):
+            with original_file(*args, **kwargs) as output:
+                try:
+                    yield output
+                finally:
+                    output.seek(0)
+                    retained.append(output.read(4097))
+    
+        monkeypatch.setattr(service.tempfile, 'TemporaryFile', observe_output)
+        app, manifest, source, settings = prepared_environment()
+        identity = app.prepare([source], manifest, settings, title='Unicode worker logging')
+        try:
+            completed = app.run(identity, manifest, timeout=10)
+        except Exception as error:
+            observed = app._job(identity) / 'stdio-observation.json'
+            if observed.is_file():
+                error.add_note('Synthetic child stdio: ' + observed.read_text(encoding='utf-8'))
+            if retained:
+                error.add_note('Synthetic child output: ' + retained[0].decode('utf-8', errors='replace'))
+            raise
+        observation = json.loads((app._job(identity) / 'stdio-observation.json').read_text(encoding='utf-8'))
+>       assert completed['output_count'] == 4
+E       assert 1 == 4
+
+tests/test_transcription_stdio.py:70: AssertionError
+____ test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1] _____
+
+prepared_environment = <function prepared_environment.<locals>.make at 0x7fb3e99e6de0>
+real_protocol_child = ['b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895', 'b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb3e9acb080>
+tmp_path = PosixPath('/tmp/carr-ci-cud3hv_i/pytest/test_isolated_worker_can_log_u1')
+ambient_utf8 = '1'
+
+    @pytest.mark.parametrize('ambient_utf8', ['0', '1'])
+    def test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding(
+            prepared_environment, real_protocol_child, monkeypatch, tmp_path, ambient_utf8):
+        # The real Windows 3.11 redirected stream can use a legacy code page.
+        # Explicit UTF-8 mode must work independently of inherited PYTHON* values.
+        # C.UTF-8 also makes the pre-fix missing-mode failure reproducible on Linux.
+        monkeypatch.setenv('LC_ALL', 'C.UTF-8')
+        monkeypatch.setenv('PYTHONUTF8', ambient_utf8)
+        monkeypatch.setenv('PYTHONIOENCODING', 'cp1252:strict')
+        foreign = tmp_path / 'foreign-python'
+        foreign.mkdir()
+        (foreign / 'sitecustomize.py').write_text(
+            'import sys\nsys.stdout.reconfigure(encoding="cp1252", errors="strict")\n',
+            encoding='utf-8')
+        monkeypatch.setenv('PYTHONPATH', str(foreign))
+        prelude = r'''
+    import json, sys
+    from pathlib import Path
+    job = Path(sys.argv[sys.argv.index('--job-dir') + 1])
+    observation = dict(utf8_mode=sys.flags.utf8_mode, isolated=sys.flags.isolated,
+                      ignore_environment=sys.flags.ignore_environment,
+                      no_user_site=sys.flags.no_user_site,
+                      dont_write_bytecode=sys.flags.dont_write_bytecode,
+                      stdout=sys.stdout.encoding, stderr=sys.stderr.encoding,
+                      search_path=list(sys.path))
+    (job / 'stdio-observation.json').write_text(json.dumps(observation), encoding='utf-8')
+    assert observation['utf8_mode'] == 1, 'The isolated worker did not enable UTF-8 mode'
+    assert all(observation[key] == 1 for key in
+               ('isolated', 'ignore_environment', 'no_user_site', 'dont_write_bytecode'))
+    print('Завантажую локальну модель: Україна — 日本語 🎧', flush=True)
+    print('Діагностика: український текст — 日本語 🎧', file=sys.stderr, flush=True)
+    '''
+        monkeypatch.setattr(protocol, 'CHILD', prelude + protocol.CHILD)
+        original_file = service.tempfile.TemporaryFile
+        retained = []
+    
+        @contextmanager
+        def observe_output(*args, **kwargs):
+            with original_file(*args, **kwargs) as output:
+                try:
+                    yield output
+                finally:
+                    output.seek(0)
+                    retained.append(output.read(4097))
+    
+        monkeypatch.setattr(service.tempfile, 'TemporaryFile', observe_output)
+        app, manifest, source, settings = prepared_environment()
+        identity = app.prepare([source], manifest, settings, title='Unicode worker logging')
+        try:
+            completed = app.run(identity, manifest, timeout=10)
+        except Exception as error:
+            observed = app._job(identity) / 'stdio-observation.json'
+            if observed.is_file():
+                error.add_note('Synthetic child stdio: ' + observed.read_text(encoding='utf-8'))
+            if retained:
+                error.add_note('Synthetic child output: ' + retained[0].decode('utf-8', errors='replace'))
+            raise
+        observation = json.loads((app._job(identity) / 'stdio-observation.json').read_text(encoding='utf-8'))
+>       assert completed['output_count'] == 4
+E       assert 1 == 4
+
+tests/test_transcription_stdio.py:70: AssertionError
+------------- generated xml file: /tmp/carr-ci-cud3hv_i/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0]
+0.10s call     tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+0.00s setup    tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0]
+0.00s setup    tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+0.00s teardown tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+=========================== short test summary info ============================
+FAILED tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0] - assert 1 == 4
+FAILED tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1] - assert 1 == 4
+============================== 2 failed in 0.41s ===============================
+FAIL: tests/test_transcription_stdio.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.68
+RUN: required suite: tests/test_transcription_terminal_diagnostics.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/test_transcription_service.py::test_standalone_status_peer_matches_native_path_and_handle_binding PASSED [  2%]
+tests/test_transcription_service.py::test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it PASSED [  4%]
+tests/test_transcription_service.py::test_status_peer_retries_only_the_same_owned_stage[5] PASSED [  6%]
+tests/test_transcription_service.py::test_status_peer_retries_only_the_same_owned_stage[32] PASSED [  8%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[unrelated-error] PASSED [ 10%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[changed-stage] PASSED [ 12%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[changed-target] PASSED [ 14%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[deadline] PASSED [ 16%]
+tests/test_transcription_service.py::test_complete_manifest_accepts_only_explicit_reviewed_local_assets PASSED [ 18%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[license] PASSED [ 20%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[trust] PASSED [ 22%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[model_bytes] PASSED [ 24%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[extra_file] PASSED [ 26%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[language] PASSED [ 28%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[device] PASSED [ 30%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[protocol] PASSED [ 32%]
+tests/test_transcription_service.py::test_pending_job_owns_inputs_and_preserves_originals PASSED [ 34%]
+tests/test_transcription_service.py::test_explicit_folder_selection_does_not_adopt_later_files PASSED [ 36%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[overlap] PASSED [ 38%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[empty] PASSED [ 40%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[unsupported] PASSED [ 42%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[cancel] PASSED [ 44%]
+tests/test_transcription_service.py::test_copy_failure_removes_only_owned_preparation PASSED [ 46%]
+tests/test_transcription_service.py::test_post_move_sync_failure_retains_recoverable_published_job PASSED [ 48%]
+tests/test_transcription_service.py::test_actual_child_exit_and_complete_receipt_accept_all_selected_formats[separate-8] PASSED [ 50%]
+tests/test_transcription_service.py::test_actual_child_exit_and_complete_receipt_accept_all_selected_formats[one_per_folder-7] PASSED [ 52%]
+tests/test_transcription_service.py::test_actual_child_exit_and_complete_receipt_accept_all_selected_formats[one_whole_job-7] PASSED [ 54%]
+tests/test_transcription_service.py::test_exit_zero_alone_or_partial_outputs_never_complete[zero_only] PASSED [ 56%]
+tests/test_transcription_service.py::test_exit_zero_alone_or_partial_outputs_never_complete[nonzero] PASSED [ 58%]
+tests/test_transcription_service.py::test_exit_zero_alone_or_partial_outputs_never_complete[tamper] PASSED [ 60%]
+tests/test_transcription_service.py::test_real_child_stop_is_acknowledged_and_retains_restart_inputs[False] PASSED [ 62%]
+tests/test_transcription_service.py::test_real_child_stop_is_acknowledged_and_retains_restart_inputs[True] PASSED [ 64%]
+tests/test_transcription_service.py::test_observational_status_replacement_does_not_kill_healthy_worker PASSED [ 66%]
+tests/test_transcription_service.py::test_restart_archives_prior_bindings_and_live_settings PASSED [ 68%]
+tests/test_transcription_service.py::test_changed_input_fails_before_restart PASSED [ 70%]
+tests/test_transcription_service.py::test_existing_project_admission_prevents_second_supervisor PASSED [ 72%]
+tests/test_transcription_service.py::test_saved_config_must_remain_bound_to_immutable_settings PASSED [ 74%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[path-../outside.mp3] PASSED [ 76%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[root-inputs/../outside] PASSED [ 78%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[bytes-True] PASSED [ 80%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 82%]
+tests/test_transcription_service.py::test_runtime_removed_after_accepted_execution_does_not_destroy_saved_transcript PASSED [ 84%]
+tests/test_transcription_service.py::test_restored_owned_inputs_support_fresh_execution_with_historical_bindings PASSED [ 86%]
+tests/test_transcription_service.py::test_preparation_reserves_worker_capture_space_before_copy PASSED [ 88%]
+tests/test_transcription_service.py::test_restored_completed_transcript_is_readable_without_old_runtime PASSED [ 90%]
+tests/test_transcription_service.py::test_progress_observer_failure_does_not_revoke_a_verified_execution PASSED [ 92%]
+tests/test_transcription_service.py::test_parallel_preparation_reserves_each_simultaneous_worker_capture PASSED [ 94%]
+tests/test_transcription_service.py::test_stop_during_resource_wait_starts_no_child_and_keeps_owned_inputs PASSED [ 96%]
+tests/test_transcription_service.py::test_resources_are_released_after_success_or_worker_failure PASSED [ 98%]
+tests/test_transcription_service.py::test_standalone_worker_lock_preserves_live_controls_and_execution_before_admission PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-gp_dkzuw/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.38s call     tests/test_transcription_service.py::test_progress_observer_failure_does_not_revoke_a_verified_execution
+0.36s call     tests/test_transcription_service.py::test_observational_status_replacement_does_not_kill_healthy_worker
+0.21s call     tests/test_transcription_service.py::test_resources_are_released_after_success_or_worker_failure
+0.20s call     tests/test_transcription_service.py::test_restored_owned_inputs_support_fresh_execution_with_historical_bindings
+0.20s call     tests/test_transcription_service.py::test_restart_archives_prior_bindings_and_live_settings
+============================== 50 passed in 3.47s ==============================
+PASS: tests/test_transcription_service.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.73
+RUN: required suite: tests/test_res07_runtime_finalization.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/test_transcription_terminal_diagnostics.py::test_observed_signal_exit_survives_restart_archive PASSED [  3%]
+tests/test_transcription_terminal_diagnostics.py::test_supervisor_limit_preserves_actual_cleanup_exit_without_child_output[wait-deadline_exceeded] PASSED [  7%]
+tests/test_transcription_terminal_diagnostics.py::test_supervisor_limit_preserves_actual_cleanup_exit_without_child_output[diagnostic_limit-diagnostic_limit] PASSED [ 11%]
+tests/test_transcription_terminal_diagnostics.py::test_cancellation_records_observation_separately_from_stop_acknowledgement[False] PASSED [ 14%]
+tests/test_transcription_terminal_diagnostics.py::test_cancellation_records_observation_separately_from_stop_acknowledgement[True] PASSED [ 18%]
+tests/test_transcription_terminal_diagnostics.py::test_launcher_failure_is_retained_without_inventing_a_child_exit PASSED [ 22%]
+tests/test_transcription_terminal_diagnostics.py::test_stop_and_terminal_write_failures_preserve_timeout_and_reap_child PASSED [ 25%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>0] PASSED [ 29%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>1] PASSED [ 33%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>2] PASSED [ 37%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>3] PASSED [ 40%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>4] PASSED [ 44%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>5] PASSED [ 48%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>6] PASSED [ 51%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>7] PASSED [ 55%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>8] PASSED [ 59%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>9] PASSED [ 62%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>10] PASSED [ 66%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>11] PASSED [ 70%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>12] PASSED [ 74%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>13] PASSED [ 77%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>14] PASSED [ 81%]
+tests/test_transcription_terminal_diagnostics.py::test_forged_or_unbounded_terminal_diagnostics_cannot_enter_saved_state[<lambda>15] PASSED [ 85%]
+tests/test_transcription_terminal_diagnostics.py::test_portable_observed_exit_codes_are_valid_in_terminal_metadata[-9] PASSED [ 88%]
+tests/test_transcription_terminal_diagnostics.py::test_portable_observed_exit_codes_are_valid_in_terminal_metadata[3] PASSED [ 92%]
+tests/test_transcription_terminal_diagnostics.py::test_portable_observed_exit_codes_are_valid_in_terminal_metadata[3221225477] PASSED [ 96%]
+tests/test_transcription_terminal_diagnostics.py::test_portable_observed_exit_codes_are_valid_in_terminal_metadata[4294967295] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9c6fc0gi/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.08s call     tests/test_transcription_terminal_diagnostics.py::test_stop_and_terminal_write_failures_preserve_timeout_and_reap_child
+1.08s call     tests/test_transcription_terminal_diagnostics.py::test_supervisor_limit_preserves_actual_cleanup_exit_without_child_output[wait-deadline_exceeded]
+0.25s call     tests/test_transcription_terminal_diagnostics.py::test_observed_signal_exit_survives_restart_archive
+0.17s call     tests/test_transcription_terminal_diagnostics.py::test_cancellation_records_observation_separately_from_stop_acknowledgement[True]
+0.15s call     tests/test_transcription_terminal_diagnostics.py::test_cancellation_records_observation_separately_from_stop_acknowledgement[False]
+============================== 27 passed in 3.06s ==============================
+PASS: tests/test_transcription_terminal_diagnostics.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.33
+RUN: required suite: tests/test_transcription_cli.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/test_transcription_cli.py::test_inspection_registration_and_explicit_submit_do_not_launch PASSED [  5%]
+tests/test_transcription_cli.py::test_invalid_flags_do_not_create_a_library[missing-pin] PASSED [ 10%]
+tests/test_transcription_cli.py::test_invalid_flags_do_not_create_a_library[invalid-pin] PASSED [ 15%]
+tests/test_transcription_cli.py::test_invalid_flags_do_not_create_a_library[nonfinite-timeout] PASSED [ 21%]
+tests/test_transcription_cli.py::test_invalid_flags_do_not_create_a_library[invalid-setting] PASSED [ 26%]
+tests/test_transcription_cli.py::test_invalid_flags_do_not_create_a_library[duplicate-format] PASSED [ 31%]
+tests/test_transcription_cli.py::test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted PASSED [ 36%]
+tests/test_transcription_cli.py::test_disabled_registered_profile_cannot_prepare PASSED [ 42%]
+tests/test_transcription_cli.py::test_recursive_scan_is_explicit_and_frozen_at_prepare PASSED [ 47%]
+tests/test_transcription_cli.py::test_status_is_recorded_metadata_not_completion_authority PASSED [ 52%]
+tests/test_transcription_cli.py::test_status_exposes_observed_failure_without_certifying_outputs PASSED [ 57%]
+tests/test_transcription_cli.py::test_controls_request_existing_worker_flags_without_claiming_acknowledgement PASSED [ 63%]
+tests/test_transcription_cli.py::test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal PASSED [ 68%]
+tests/test_transcription_cli.py::test_zero_exit_without_receipt_does_not_become_cli_success PASSED [ 73%]
+tests/test_transcription_cli.py::test_reprepare_uses_retained_inputs_and_keeps_old_job_immutable PASSED [ 78%]
+tests/test_transcription_cli.py::test_separate_reading_edit_and_export_preserve_accepted_transcript PASSED [ 84%]
+tests/test_transcription_cli.py::test_top_level_route_and_isolated_installed_origin PASSED [ 89%]
+tests/test_transcription_cli.py::test_unicode_json_receipt_survives_actual_cp1252_output[stdout] PASSED [ 94%]
+tests/test_transcription_cli.py::test_unicode_json_receipt_survives_actual_cp1252_output[stderr] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-30xh69lv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.32s call     tests/test_transcription_cli.py::test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal
+0.23s call     tests/test_transcription_cli.py::test_separate_reading_edit_and_export_preserve_accepted_transcript
+0.17s call     tests/test_transcription_cli.py::test_top_level_route_and_isolated_installed_origin
+0.13s call     tests/test_transcription_cli.py::test_zero_exit_without_receipt_does_not_become_cli_success
+0.11s call     tests/test_transcription_cli.py::test_status_exposes_observed_failure_without_certifying_outputs
+============================== 19 passed in 1.44s ==============================
+PASS: tests/test_transcription_cli.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.65
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[models/small/model.bin-same-size] PASSED [  4%]
+tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[models/small/config.json-append] PASSED [  9%]
+tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[models/small/tokenizer.json-remove] PASSED [ 14%]
+tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[worker.py-append] PASSED [ 19%]
+tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[python-fixture-same-size] PASSED [ 23%]
+tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[new-unlisted.py-add] PASSED [ 28%]
+tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[manifest.json-append] PASSED [ 33%]
+tests/test_res07_runtime_finalization.py::test_stop_control_remains_authoritative_until_supervisor_commit[child-exit] PASSED [ 38%]
+tests/test_res07_runtime_finalization.py::test_stop_control_remains_authoritative_until_supervisor_commit[runtime-review] PASSED [ 42%]
+tests/test_res07_runtime_finalization.py::test_stop_control_remains_authoritative_until_supervisor_commit[receipt-review] PASSED [ 47%]
+tests/test_res07_runtime_finalization.py::test_stop_control_remains_authoritative_until_supervisor_commit[definition-review] PASSED [ 52%]
+tests/test_res07_runtime_finalization.py::test_unchanged_runtime_is_rechecked_after_child_and_accepted PASSED [ 57%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[config-write] PASSED [ 61%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[config-hash] PASSED [ 66%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[temporary-log] PASSED [ 71%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[callback-after-config] PASSED [ 76%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[marker-after-config] PASSED [ 80%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[callback-after-running] PASSED [ 85%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[marker-after-running] PASSED [ 90%]
+tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[marker-before-launch] PASSED [ 95%]
+tests/test_res07_runtime_finalization.py::test_res12_secondary_state_write_failure_preserves_primary_error PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-26n8r9n3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.17s call     tests/test_res07_runtime_finalization.py::test_changed_runtime_after_successful_child_is_not_accepted[models/small/model.bin-same-size]
+0.15s call     tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[config-hash]
+0.14s call     tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[config-write]
+0.14s call     tests/test_res07_runtime_finalization.py::test_stop_control_remains_authoritative_until_supervisor_commit[definition-review]
+0.14s call     tests/test_res07_runtime_finalization.py::test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry[callback-after-running]
+============================== 21 passed in 2.93s ==============================
+PASS: tests/test_res07_runtime_finalization.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.13
+Required suites complete: 5; passed=4; failed=1

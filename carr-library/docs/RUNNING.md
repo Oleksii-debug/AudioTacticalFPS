@@ -14,30 +14,38 @@ requires the applicable Microsoft redistribution grant.
 ## Windows offline package
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
-own Python runtime. Extract the complete package into a new folder, then open
-`Setup.cmd`. It verifies the package and checks the Microsoft C++ prerequisite
-before invoking `Install.cmd`. If the prerequisite is missing, review the
-explicit download plan and the ordinary Microsoft setup prompts, which may
-request administrator permission. See `LOCAL_NATIVE_SETUP.txt` in the package.
-The application installation creates a local environment inside that folder
-using only included, hash-checked wheels. This offline application step does
-not contact a package index and does not require administrator access.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher and uses `Install.cmd`. Its manifest identifies whether Python is included.
+own Python runtime. Extract the complete package into a new folder. If it has
+**SetupLocalNative.cmd** and no `native-runtime` folder, follow the setup steps
+below. If `native-runtime` is already included, open **Install.cmd**.
+The offline installer creates a local environment and uses only included,
+hash-checked wheels. It does not contact a package index and does not require
+administrator access. The smaller wheel-only variant requires CPython 3.11
+through the Windows `py` launcher. Its manifest identifies whether Python is included.
 
-For a transferable package without a `native-runtime` folder,
-**SetupLocalNative.cmd** can prepare a separate local copy instead of running
-**Setup.cmd** on the extracted package. Run it before **Install.cmd**. It uses
-the included Python, explains the two small pinned downloads and asks for
-**YES**. It prints the new folder's **Install.cmd** path; continue installation
-from that copy. The extracted source package and existing research data remain
-unchanged. This command also accepts exact previously downloaded inputs; see
-`LOCAL_NATIVE_COPY_SETUP.txt` in the package.
+Open **SetupLocalNative.cmd** when the transferred package has no `native-runtime`
+folder. It uses the included Python, explains the two small pinned downloads and
+asks for **YES**. After confirmation it prepares a complete local copy in a new
+folder, runs the offline installer and creates the checked Start-menu shortcut.
+Wait for **Installation complete**, press the Windows key, search for **Resonance**
+(or **Резонанс** in Ukrainian) and open the shortcut. The extracted package and
+existing research data remain unchanged. No separate **Install.cmd** step is needed
+for this setup route. The setup command also accepts exact previously downloaded
+inputs; see **LOCAL_NATIVE_COPY_SETUP.txt** in the package.
 
-After installation, open `ResearchLibrary.cmd`; its normal launch uses the
-Ukrainian interface. `ResearchLibrary.exe`, when included, also opens in Ukrainian.
-For English, run `ResearchLibrary.cmd --ui-language en`. The terminal stays visible
-if startup fails, so a screen reader can read the error. Installation and
+The separate **Setup.cmd** route remains available for the official Microsoft
+system prerequisite and installation in the extracted folder. It verifies the
+package, asks for **YES** before an official download and may require Windows
+administrator permission or a restart. See **LOCAL_NATIVE_SETUP.txt**.
+This route does not add the reviewed local native supplement used by the optional
+voice and MusicGen setup helpers. To use those helpers, complete the
+**SetupLocalNative.cmd** route above from a fresh extracted core package.
+
+The initial interface language is Ukrainian. Later launches retain your saved
+language choice; an explicit `ResearchLibrary.cmd --ui-language en` selects English.
+
+For a package installed directly with **Install.cmd**, open `ResearchLibrary.cmd`
+in that installed folder. The terminal stays visible if
+startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
 When OCR is included, the checks also recognize a generated test image.
@@ -81,10 +89,27 @@ The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd
 to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
 external destination. Only explicit confirmation starts preparation. This flow
 keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See `LOCAL_AUDIO_SETUP.txt` in the package.
+models. After successful verification, the CMD and desktop setup remember the
+verified runtime for later launches. Reopen Audio Studio or restart the application,
+and retain the whole runtime directory with its notices. For manual selection,
+use **Audio Studio → Production → Choose FFmpeg executable**. See
+**LOCAL_AUDIO_SETUP.txt** in the installed package; pass **--language en** to
+the setup CMD for English instructions.
+
+## Managed local English/Ukrainian translation
+
+Open the Translation workspace and choose **Set up local translator...**.
+After explicit consent, setup downloads and verifies the owner-local MADLAD
+model and inference components outside the application and library. Start the
+saved runtime, return to Translation, fetch its language inventory and choose
+English to Ukrainian or Ukrainian to English. Closing the main Translation
+workspace stops its owned server while retaining prepared files and accepted
+results. The model has known language errors; review its output against the
+original. See [the Ukrainian setup guide](LOCAL_TRANSLATION_SETUP_UK.md) for
+keyboard steps, resource needs, resume and recovery. The Windows package includes
+the same guide as **LOCAL_TRANSLATION_SETUP_UK.txt**. See
+[the local protocol guide](LOCAL_TRANSLATION_ADAPTER.md) for separately managed
+LibreTranslate-compatible servers.
 
 ## Installation from a source checkout
 

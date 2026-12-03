@@ -65,6 +65,8 @@ def test_full_detector_inventory_uses_reviewed_numpy_and_exact_model():
     detector = components["py3langid"]
     assert detector["hashes"] == [{"alg": "SHA-256", "content": manifest["wheel"]["sha256"]}]
     assert detector["licenses"] == [{"expression": "BSD-3-Clause"}]
+    assert {row["name"]: row["value"] for row in detector["properties"]}[
+        "carr:license-source"] == "wheel-metadata:License-Expression"
     assert detector["purl"] == "pkg:pypi/py3langid@0.4.0"
     graph = {row["ref"]: set(row.get("dependsOn", ())) for row in bom["dependencies"]}
     assert detector["bom-ref"] in graph[bom["metadata"]["component"]["bom-ref"]]

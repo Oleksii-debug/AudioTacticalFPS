@@ -1,0 +1,27 @@
+2026-12-03T08:30:54.8688720Z =================================== FAILURES ===================================
+2026-12-03T08:30:54.8689059Z ______ test_conflicting_complete_plan_binding_is_never_silently_repaired _______
+2026-12-03T08:30:54.8689263Z 
+2026-12-03T08:30:54.8689800Z rendered = (<carr_library.application.LibraryApp object at 0x7f2858f05c50>, <carr_library.ui.audio_studio.StudioController object...': 'timeline.json', 'sha256': '130f036960855c0d1437e35469c35cfb24064944c5f31e14e5bab9be9fabb29b', 'size': 1951}], ...})
+2026-12-03T08:30:54.8690515Z 
+2026-12-03T08:30:54.8690675Z     def test_conflicting_complete_plan_binding_is_never_silently_repaired(rendered):
+2026-12-03T08:30:54.8690987Z         _, studio, tone, service, result = rendered
+2026-12-03T08:30:54.8691212Z         marker = Path(result['manifest'])
+2026-12-03T08:30:54.8691456Z         saved = json.loads(marker.read_text(encoding='utf-8'))
+2026-12-03T08:30:54.8691755Z         saved['plan_sha256'] = '0' * 64
+2026-12-03T08:30:54.8691954Z         atomic_json(marker, saved)
+2026-12-03T08:30:54.8692143Z         before = marker.read_bytes()
+2026-12-03T08:30:54.8692386Z >       with pytest.raises(ValueError, match='different typed-plan'):
+2026-12-03T08:30:54.8692661Z E       Failed: DID NOT RAISE <class 'ValueError'>
+2026-12-03T08:30:54.8692811Z 
+2026-12-03T08:30:54.8692904Z tests/audio/test_publication.py:144: Failed
+2026-12-03T08:30:54.8693189Z ------------- generated xml file: /tmp/carr-ci-h7cctllm/junit.xml --------------
+2026-12-03T08:30:54.8693493Z ============================= slowest 5 durations ==============================
+2026-12-03T08:30:54.8693943Z 0.73s call     tests/audio/test_publication.py::test_complete_backup_restores_receipt_and_bound_audio_without_reactivating_external_path
+2026-12-03T08:30:54.8694503Z 0.65s call     tests/audio/test_publication.py::test_literal_page_boundaries_keep_exact_source_in_provenance_without_invalid_xml
+2026-12-03T08:30:54.8695063Z 0.58s setup    tests/audio/test_publication.py::test_cancellation_during_final_book_flush_keeps_prepared_receipt_without_output[epub]
+2026-12-03T08:30:54.8695610Z 0.54s setup    tests/audio/test_publication.py::test_current_studio_rejects_an_old_render_after_same_source_settings_change
+2026-12-03T08:30:54.8696157Z 0.54s setup    tests/audio/test_publication.py::test_cancellation_during_final_book_flush_keeps_prepared_receipt_without_output[daisy]
+2026-12-03T08:30:54.8696762Z =========================== short test summary info ============================
+2026-12-03T08:30:54.8697230Z FAILED tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired - Failed: DID NOT RAISE <class 'ValueError'>
+2026-12-03T08:30:54.8697696Z ======================== 1 failed, 22 passed in 13.67s =========================
+2026-12-03T08:30:54.8845659Z FAIL: tests/audio/test_publication.py: junit_passed=22, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=13.88

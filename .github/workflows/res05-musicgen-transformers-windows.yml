@@ -1,0 +1,515 @@
+name: RES-05 Windows official Transformers MusicGen qualification
+
+on:
+  push:
+    branches:
+      - 'resonance/res05-musicgen-transformers-windows-20261203'
+      - 'resonance/res14-owner-local-*'
+    paths:
+      - 'carr-library/src/carr_library/audio/music.py'
+      - 'carr-library/src/carr_library/audio/musicgen_transformers.py'
+      - 'carr-library/src/carr_library/audio/model_manifest.py'
+      - 'carr-library/packaging/setup_local_musicgen.py'
+      - 'carr-library/packaging/musicgen-setup/**'
+      - 'carr-library/scripts/qualify_musicgen_transformers.py'
+      - 'carr-library/tests/audio/test_musicgen_transformers.py'
+      - 'carr-library/tests/packaging/test_setup_local_musicgen.py'
+      - '.github/workflows/res05-musicgen-transformers-windows.yml'
+  workflow_dispatch:
+    inputs:
+      accept_nc_weights:
+        description: Qualify the exact MusicGen CC-BY-NC-4.0 model for personal noncommercial use
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res05-transformers-windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/resonance/res05-musicgen-transformers-windows-20261203' }}
+
+jobs:
+  official-backend-windows:
+    if: github.event_name == 'push' || inputs.accept_nc_weights == true
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      SSLKEYLOGFILE: ''
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Admit committed inputs or acquire exact developer qualification inputs
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          # Developer-only acquisition for this qualification. The shipped owner helper
+          # never resolves PyPI metadata; it consumes the permanently committed lock.
+          import base64, hashlib, importlib.util, json, os, re, stat, subprocess, sys
+          from pathlib import Path
+          repo = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          source = repo / 'carr-library'
+          support = source / 'packaging/musicgen-setup'
+          inputs_root = Path(os.environ['RUNNER_TEMP']) / 'res05-transformers-inputs'
+          inputs_root.mkdir()
+          git_env = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
+          def git_value(argument):
+              result = subprocess.run(['git', 'rev-parse', argument], cwd=repo, env=git_env,
+                                      capture_output=True, check=False, timeout=5)
+              if result.returncode:
+                  raise ValueError('Cannot attest the exact qualification checkout')
+              value = result.stdout.decode('ascii').strip()
+              if not re.fullmatch('[0-9a-f]{40}', value):
+                  raise ValueError('Invalid Git identity returned for qualification inputs')
+              return value
+          def tracked_blob(name):
+              relative = 'carr-library/packaging/musicgen-setup/' + name
+              result = subprocess.run(['git', 'ls-tree', '-z', os.environ['GITHUB_SHA'], '--', relative],
+                                      cwd=repo, env=git_env, capture_output=True, check=False, timeout=5)
+              if result.returncode:
+                  raise ValueError('Cannot inspect the committed qualification input inventory')
+              if not result.stdout:
+                  return None
+              match = re.fullmatch(rb'100644 blob ([0-9a-f]{40})\t' +
+                                   re.escape(relative.encode('ascii')) + rb'\x00', result.stdout)
+              if match is None:
+                  raise ValueError('Qualification input is not one committed ordinary blob')
+              return match.group(1).decode('ascii')
+          if git_value('HEAD') != os.environ['GITHUB_SHA']:
+              raise ValueError('Metadata acquisition checkout differs from the immutable run')
+          def git_blob(raw):
+              return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          def read_plain(path, limit):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, 'st_file_attributes', 0) & 0x400
+                      or not 0 < before.st_size <= limit):
+                  raise ValueError('Qualification input is not a bounded ordinary file')
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  raw = stream.read(limit + 1)
+                  after = os.fstat(stream.fileno())
+              def identity(info):
+                  return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                          getattr(info, 'st_birthtime_ns', info.st_ctime_ns), info.st_nlink)
+              final = path.lstat()
+              if (not stat.S_ISREG(final.st_mode) or getattr(final, 'st_file_attributes', 0) & 0x400
+                      or len(raw) != before.st_size
+                      or not identity(before) == identity(opened) == identity(after) == identity(final)):
+                  raise ValueError('Qualification input changed during its bounded snapshot')
+              return raw
+          def emit_input(name, raw):
+              if len(raw) > 131072:
+                  raise ValueError('Qualification input exceeds its primary-log bound')
+              record = {'name': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                        'git_blob': git_blob(raw)}
+              print('RES05_QUALIFICATION_INPUT ' + json.dumps(dict(record,
+                    base64=base64.b64encode(raw).decode('ascii')), sort_keys=True), flush=True)
+              return record
+          def recover_inputs():
+              import base64, concurrent.futures, hashlib, json, os, re, ssl, time, urllib.parse, urllib.request
+              VERSIONS = json.loads("{\"Jinja2\":\"3.1.6\",\"MarkupSafe\":\"2.1.5\",\"PyYAML\":\"6.0.4\",\"certifi\":\"2022.12.7\",\"charset-normalizer\":\"2.1.1\",\"filelock\":\"4.2.4\",\"fsspec\":\"2026.9.0\",\"huggingface-hub\":\"0.19.4\",\"idna\":\"3.4\",\"mpmath\":\"1.3.0\",\"networkx\":\"3.6.1\",\"numpy\":\"1.26.4\",\"packaging\":\"26.4\",\"pip\":\"24.3.1\",\"protobuf\":\"4.25.3\",\"regex\":\"2026.12.2\",\"requests\":\"2.28.1\",\"safetensors\":\"0.4.3\",\"sentencepiece\":\"0.1.99\",\"setuptools\":\"68.2.2\",\"sympy\":\"1.12\",\"tokenizers\":\"0.13.3\",\"torch\":\"2.1.0+cpu\",\"tqdm\":\"4.70.1\",\"transformers\":\"4.33.3\",\"typing_extensions\":\"4.16.0\",\"urllib3\":\"1.26.13\",\"wheel\":\"0.43.0\",\"colorama\":\"0.4.6\"}")
+              EXPECTED_LOCK_BLOB = "7c90f15690b8de735986dd20b25d5904ead98e0b"
+              EXPECTED_TOTAL = 236069254
+              START = time.monotonic()
+              class Redirects(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, req, fp, code, msg, headers, url):
+                      p = urllib.parse.urlsplit(url)
+                      if p.scheme != "https" or p.hostname not in ("pypi.org", "huggingface.co") or p.username or p.password or p.port not in (None, 443):
+                          raise ValueError("Metadata redirect left the reviewed public origins")
+                      return super().redirect_request(req, fp, code, msg, headers, url)
+              def fetch(url, limit):
+                  if time.monotonic() - START > 420:
+                      raise TimeoutError("Bounded metadata recovery expired")
+                  context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                  context.load_default_certs()
+                  opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), Redirects(), urllib.request.HTTPSHandler(context=context))
+                  with opener.open(urllib.request.Request(url, headers={"User-Agent": "Resonance-source-metadata-recovery/1"}), timeout=45) as response:
+                      data = response.read(limit + 1)
+                  if len(data) > limit:
+                      raise ValueError("Public metadata exceeded its bound")
+                  return data
+              def canonical(value):
+                  return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+              def blob_sha(raw):
+                  return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              def emit(name, raw):
+                  if len(raw) > 131072:
+                      raise ValueError("Recovery output exceeded its bound")
+                  print("RES05_METADATA_FILE " + json.dumps({"name": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "git_blob": blob_sha(raw), "base64": base64.b64encode(raw).decode("ascii")}, sort_keys=True), flush=True)
+              def normalized(name):
+                  return re.sub(r"[-_.]+", "-", name).lower()
+              def rank(filename):
+                  if not filename.endswith(".whl"):
+                      return None
+                  fields = filename[:-4].rsplit("-", 3)
+                  if len(fields) != 4:
+                      return None
+                  _, interpreter, abi, platform = fields
+                  if platform == "any" and abi == "none" and "py3" in interpreter.split("."):
+                      return (0, 0)
+                  if platform != "win_amd64":
+                      return None
+                  if interpreter == "cp311" and abi in ("cp311", "none"):
+                      return (2, 311)
+                  m = re.fullmatch(r"cp(3\d+)", interpreter)
+                  if abi == "abi3" and m and int(m.group(1)) <= 311:
+                      return (1, int(m.group(1)))
+                  return None
+              def recover(item):
+                  name, version = item
+                  url = "https://pypi.org/pypi/" + urllib.parse.quote(name, safe="") + "/" + urllib.parse.quote(version, safe="") + "/json"
+                  raw = fetch(url, 2 * 1024**2)
+                  data = json.loads(raw)
+                  info = data["info"]
+                  if normalized(info["name"]) != normalized(name) or info["version"] != version:
+                      raise ValueError("Exact PyPI project/version changed")
+                  choices = [(rank(row["filename"]), row) for row in data["urls"] if row.get("packagetype") == "bdist_wheel" and row.get("yanked") is False and rank(row["filename"]) is not None]
+                  if not choices:
+                      raise ValueError("No reviewed Windows/Python wheel for " + name)
+                  priority = max(row[0] for row in choices)
+                  rows = [row for current, row in choices if current == priority]
+                  if len(rows) != 1:
+                      raise ValueError("Ambiguous exact wheel for " + name)
+                  row = rows[0]
+                  p = urllib.parse.urlsplit(row["url"])
+                  if p.scheme != "https" or p.hostname != "files.pythonhosted.org" or p.username or p.password or p.port not in (None,443) or p.fragment:
+                      raise ValueError("Wheel URL left the original public index host")
+                  if urllib.parse.unquote(p.path.rsplit("/", 1)[-1]) != row["filename"]:
+                      raise ValueError("Wheel URL/filename mismatch")
+                  if type(row["size"]) is not int or not 0 < row["size"] < 1024**3 or not re.fullmatch("[0-9a-f]{64}", row["digests"]["sha256"]):
+                      raise ValueError("Unpinned wheel metadata")
+                  wheel = {"name": name, "version": version, "filename": row["filename"], "url": row["url"], "bytes": row["size"], "sha256": row["digests"]["sha256"]}
+                  evidence = {"source": url, "response_bytes": len(raw), "response_sha256": hashlib.sha256(raw).hexdigest(), "requires_python": info.get("requires_python"), "requires_dist": info.get("requires_dist"), "wheel": wheel}
+                  return wheel, evidence
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                  result = list(pool.map(recover, [(name, version) for name, version in VERSIONS.items() if name != "torch"]))
+              torch = {"name": "torch", "version": "2.1.0+cpu", "filename": "torch-2.1.0+cpu-cp311-cp311-win_amd64.whl", "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.1.0%2Bcpu-cp311-cp311-win_amd64.whl", "bytes": 194384016, "sha256": "c2ec46e3c00d9c642448c92243d9d7de64b3934d746e5ea8661791c2155bd2b9"}
+              wheels = [item[0] for item in result] + [torch]
+              metadata = {"schema": "res05-public-metadata-recovery/1", "source_commit": os.environ["GITHUB_SHA"], "python_target": "3.11.18", "architecture": "AMD64", "pypi": [item[1] for item in result], "torch": {"wheel": torch, "original_index": "https://download.pytorch.org/whl/cpu/torch/", "original_index_sha256": "4e24695cdfe96fa1102f848a298e8301afafd82de19200e8aa565de96f6d6c29", "scope": "Previously observed official index URL/SHA and exact HEAD size; no wheel payload acquired by this recovery."}, "wheel_payloads_downloaded": False, "model_payloads_downloaded": False}
+              emit("recovered-wheel-metadata.json", canonical(metadata))
+              if len(wheels) != 29 or sum(row["bytes"] for row in wheels) != EXPECTED_TOTAL:
+                  raise ValueError("Recovered wheel inventory differs from the reviewed 29-file total")
+              card_url = "https://huggingface.co/facebook/musicgen-small/resolve/4c8334b02c6ec4e8664a91979669a501ec497792/README.md?download=true"
+              card = fetch(card_url, 12309)
+              if len(card) != 12309 or hashlib.sha256(card).hexdigest() != "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d":
+                  raise ValueError("The original reviewed model card changed")
+              emit("MUSICGEN_MODEL_CARD.md", card)
+              lock = {"schema": "res05-musicgen-transformers-windows/1", "python": "3.11.18", "architecture": "AMD64", "backend": {"name": "transformers", "version": "4.33.3", "source_revision": "bffac926ca6bc6c965a92bfbfd00c567a2c0fb90", "modeling_sha256": "54780b6c1272a16ac96b95c6d035016b250244a4dc742206d826bba0eb9ec653"}, "model": {"id": "facebook/musicgen-small", "revision": "4c8334b02c6ec4e8664a91979669a501ec497792", "license": "CC-BY-NC-4.0"}, "notices": {"TRANSFORMERS_LICENSE.txt": "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049", "MUSICGEN_MODEL_CARD.md": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d"}, "versions": VERSIONS, "windows_qualified": False, "wheels": sorted(wheels, key=lambda row: normalized(row["name"]))}
+              lock_raw = canonical(lock)
+              emit("candidate-source-lock.json", lock_raw)
+              print("RES05_METADATA_RECOVERY " + json.dumps({"status": "PASS", "wheel_count": 29, "wheel_bytes": EXPECTED_TOTAL, "card_bytes": len(card), "candidate_lock_blob": blob_sha(lock_raw), "previous_observed_lock_blob": EXPECTED_LOCK_BLOB, "exact_previous_lock_bytes": blob_sha(lock_raw) == EXPECTED_LOCK_BLOB, "actual_windows_qualification": "NOT_RUN", "scope": "Public metadata recovery only; original byte/hash equality still requires source admission."}, sort_keys=True))
+              return lock_raw, card, canonical(metadata)
+          
+          names = ('source-lock.json', 'MUSICGEN_MODEL_CARD.md')
+          tracked = {name: tracked_blob(name) for name in names}
+          metadata_raw = None
+          if all(tracked.values()):
+              origin = 'committed-inputs'
+              raw_inputs = {name: read_plain(support / name, 131072) for name in names}
+              if any(git_blob(raw_inputs[name]) != tracked[name] for name in names):
+                  raise ValueError('Committed qualification input bytes differ from the selected source')
+          elif not any(tracked.values()):
+              origin = 'developer-acquired-inputs'
+              if any((support / name).exists() or (support / name).is_symlink() for name in names):
+                  raise ValueError('Never replace an existing untracked qualification input')
+              lock_raw, card, metadata_raw = recover_inputs()
+              raw_inputs = dict(zip(names, (lock_raw, card)))
+              for name in names:
+                  with (support / name).open('xb') as stream:
+                      stream.write(raw_inputs[name])
+          else:
+              raise ValueError('Qualification requires both committed inputs or neither; no partial substitution')
+          card = raw_inputs['MUSICGEN_MODEL_CARD.md']
+          if (len(card) != 12309 or hashlib.sha256(card).hexdigest() !=
+                  'fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d'):
+              raise ValueError('The exact original model card is required before source/runtime checks')
+          sys.path.insert(0, str(source / 'src'))
+          spec = importlib.util.spec_from_file_location('res05_locked_inputs', source / 'packaging/setup_local_musicgen.py')
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          lock = helper.inputs(qualification=True)
+          if (len(lock['wheels']) != 29 or sum(row['bytes'] for row in lock['wheels']) != 236069254
+                  or type(lock['windows_qualified']) is not bool):
+              raise ValueError('Qualification input inventory differs from the reviewed exact closure')
+          records = []
+          for name in names:
+              if read_plain(support / name, 131072) != raw_inputs[name]:
+                  raise ValueError('Qualification input changed before admission')
+              with (inputs_root / name).open('xb') as stream:
+                  stream.write(raw_inputs[name])
+              records.append(emit_input(name, raw_inputs[name]))
+          if metadata_raw is not None:
+              with (inputs_root / 'recovered-wheel-metadata.json').open('xb') as stream:
+                  stream.write(metadata_raw)
+          receipt = {'schema': 'res05-qualification-inputs/1', 'source_commit': os.environ['GITHUB_SHA'],
+                     'origin': origin, 'git_tracked_inputs': origin == 'committed-inputs',
+                     'records': records, 'wheel_count': 29, 'wheel_bytes': 236069254,
+                     'windows_qualified': lock['windows_qualified'],
+                     'previous_observed_lock_blob': '7c90f15690b8de735986dd20b25d5904ead98e0b',
+                     'exact_previous_lock_bytes': git_blob(raw_inputs['source-lock.json']) ==
+                                                   '7c90f15690b8de735986dd20b25d5904ead98e0b',
+                     'actual_windows_inference': 'NOT_RUN',
+                     'owner_policy': 'The shipped helper consumes committed locked inputs; no owner metadata resolver.'}
+          with (inputs_root / 'qualification-inputs.json').open('xb') as stream:
+              stream.write(json.dumps(receipt, sort_keys=True).encode('utf-8'))
+          print(json.dumps(receipt, sort_keys=True), flush=True)
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install source-test tools only
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: pytest==9.0.2 filelock==4.2.4 packaging==26.4 zstandard==0.25.0 platformdirs==4.10.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Record exact source and prepare original CPython, native supplement and FFmpeg
+        env:
+          GIT_NO_LAZY_FETCH: '1'
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_ALLOW_PROTOCOL: ''
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Checkout differs from this immutable run.' }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import ast, hashlib, importlib.util, json, os, sys
+          from pathlib import Path
+          source = Path(os.environ['GITHUB_WORKSPACE']) / 'carr-library'
+          sys.path.insert(0, str(source / 'src'))
+          work = Path(os.environ['RUNNER_TEMP']) / 'res05-transformers'
+          work.mkdir()
+          evidence = work / 'evidence'
+          evidence.mkdir()
+          input_root = Path(os.environ['RUNNER_TEMP']) / 'res05-transformers-inputs'
+          input_raw = (input_root / 'qualification-inputs.json').read_bytes()
+          if len(input_raw) > 128*1024:
+              raise ValueError('Qualification input receipt exceeded its bound.')
+          input_receipt = json.loads(input_raw)
+          if input_receipt['source_commit'] != os.environ['GITHUB_SHA']:
+              raise ValueError('Acquired inputs belong to a different source run.')
+          if (len(input_receipt['records']) != 2 or
+                  {row['name'] for row in input_receipt['records']} !=
+                  {'source-lock.json', 'MUSICGEN_MODEL_CARD.md'}):
+              raise ValueError('Unexpected qualification input record inventory.')
+          for row in input_receipt['records']:
+              raw = (source / 'packaging/musicgen-setup' / row['name']).read_bytes()
+              if len(raw) != row['bytes'] or hashlib.sha256(raw).hexdigest() != row['sha256']:
+                  raise ValueError('Admitted input changed before source/runtime qualification.')
+          (evidence / 'qualification-inputs.json').write_bytes(input_raw)
+          def module(name, path):
+              spec = importlib.util.spec_from_file_location(name, path)
+              value = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(value)
+              return value
+          setup = module('musicgen_setup', source / 'packaging/setup_local_musicgen.py')
+          records = {}
+          for name in ('src/carr_library/audio/music.py', 'src/carr_library/audio/model_manifest.py',
+                       'src/carr_library/audio/musicgen_transformers.py',
+                       'packaging/setup_local_musicgen.py', 'scripts/qualify_musicgen_transformers.py',
+                       'tests/audio/test_musicgen_transformers.py', 'tests/packaging/test_setup_local_musicgen.py'):
+              raw = (source / name).read_bytes()
+              ast.parse(raw, filename=name)
+              records[name] = hashlib.sha256(raw).hexdigest()
+          payload = {'schema':'res05-transformers-source/1','source_commit':os.environ['GITHUB_SHA'],
+                     'source_sha256':records,'actual_windows_inference':'NOT_RUN',
+                     'input_receipt_sha256':hashlib.sha256(input_raw).hexdigest(),
+                     'input_origin':input_receipt['origin'],
+                     'source_scope':'Committed code; separate input receipt binds acquired or committed data.',
+                     'controller_python':sys.version,
+                     'runner_image':os.environ.get('ImageVersion')}
+          (evidence / 'source.json').write_text(json.dumps(payload, sort_keys=True), encoding='utf-8')
+          print(json.dumps(payload, sort_keys=True))
+          pin = json.loads((source / 'packaging/windows-python.json').read_text())
+          if pin['target'] != 'cpython-3.11.18-windows-x86_64-none' or pin['download']['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise ValueError('The original core Python source pin changed.')
+          archive = work / 'python.tar.gz'
+          setup.acquire(pin['download']['url'], archive, expected_sha=pin['download']['sha256'],
+                        maximum=256*1024**2, allowed=setup.VENDOR_HOSTS)
+          builder = module('existing_asr_companion', source / 'packaging/build_supplied_asr_companion.py')
+          seed = work / 'seed'
+          seed.mkdir()
+          runtime = builder._extract_python(archive, seed)
+          from carr_library import native_runtime
+          for name, expected in native_runtime.HOST_DLLS.items():
+              if setup.digest(runtime / name) != expected:
+                  raise ValueError('Original standalone Python host DLL mismatch.')
+          native_lock_path = source / 'packaging/native-runtime/source-lock.json'
+          if setup.digest(native_lock_path) != native_runtime.SOURCE_LOCK_SHA256:
+              raise ValueError('Original native supplement source lock changed.')
+          native_lock = json.loads(native_lock_path.read_text())
+          native_archive = work / 'native.conda'
+          setup.acquire(native_lock['package']['url'], native_archive,
+                        expected_sha=native_lock['package']['sha256'],
+                        exact_bytes=native_lock['package']['size'],
+                        allowed=frozenset(('conda.anaconda.org',)))
+          native_prepare = module('existing_native_prepare', source / 'packaging/prepare_native_runtime.py')
+          native_prepare.prepare(native_archive, work / 'native-runtime')
+          ffmpeg_archive = work / 'ffmpeg.zip'
+          setup.acquire('https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip',
+                        ffmpeg_archive, expected_sha='f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48',
+                        exact_bytes=264268459, allowed=setup.VENDOR_HOSTS)
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B carr-library/packaging/prepare_ffmpeg_runtime.py --archive "$env:RUNNER_TEMP/res05-transformers/ffmpeg.zip" --destination "$env:RUNNER_TEMP/res05-transformers/ffmpeg" --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run all seven full source modules with executable egress blocked
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = "$env:RUNNER_TEMP/res05-transformers"
+          $env:PATH = "$work/ffmpeg;$env:PATH"
+          $env:PYTHONPATH = "$env:GITHUB_WORKSPACE/carr-library/src"
+          $programs = @((Get-Command python).Source, "$work/ffmpeg/ffmpeg.exe", "$work/ffmpeg/ffprobe.exe", "$work/ffmpeg/ffplay.exe")
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must be enabled.' }
+          $names = @()
+          try {
+            for ($i = 0; $i -lt $programs.Count; $i++) {
+              $program = (Resolve-Path -LiteralPath $programs[$i]).Path
+              $name = "res05-tf-source-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$i"
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'Source-test egress denial is not active.' }
+            }
+            Push-Location carr-library
+            try {
+              python -B -m pytest -q --tb=short tests/audio/test_musicgen_transformers.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_musicgen_context.py tests/audio/test_musicgen_receipt.py tests/audio/test_music.py tests/audio/test_model_manifest.py tests/packaging/test_setup_local_musicgen.py --junitxml="$work/evidence/source-tests.xml"
+              $testExit = $LASTEXITCODE
+            } finally {
+              Pop-Location
+            }
+            @'
+          import collections, json, os, xml.etree.ElementTree as ET
+          from pathlib import Path
+          path = Path(os.environ['RUNNER_TEMP']) / 'res05-transformers/evidence'
+          root = ET.parse(path / 'source-tests.xml').getroot()
+          cases = list(root.iter('testcase'))
+          rejected = len(list(root.iter('failure'))) + len(list(root.iter('error'))) + len(list(root.iter('skipped')))
+          summary = {'source_commit':os.environ['GITHUB_SHA'],'tests':len(cases),'rejected':rejected,
+                     'modules':dict(collections.Counter(x.attrib['classname'] for x in cases))}
+          (path / 'source-summary.json').write_text(json.dumps(summary,sort_keys=True),encoding='utf-8')
+          print(json.dumps(summary,sort_keys=True))
+          if len(cases) != 320 or rejected:
+              raise SystemExit('All 320 source cases must pass without skips before model preparation.')
+          '@ | python -I -B -
+            if ($LASTEXITCODE -ne 0 -or $testExit -ne 0) { throw 'Mandatory complete source tests failed.' }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
+            Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+          }
+
+      - name: Prepare exact owner component with every new interpreter execution blocked from egress
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = "$env:RUNNER_TEMP/res05-transformers"
+          $program = [IO.Path]::GetFullPath("$work/component/runtime/python.exe")
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must be enabled.' }
+          $name = "res05-tf-prepare-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          try {
+            New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+            $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+            $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+            if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The future component interpreter must already be blocked.' }
+            @{ program=$program; policy_store='ActiveStore'; action='Block'; direction='Outbound'; enabled=$true } |
+              ConvertTo-Json -Compress | Set-Content -LiteralPath "$work/evidence/preparation-wfp.json" -Encoding utf8
+            & "$work/seed/python/python.exe" -I -B -X utf8 carr-library/scripts/qualify_musicgen_transformers.py prepare --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$work/component" --native-runtime "$work/native-runtime" --evidence "$work/evidence" --accept-personal-noncommercial
+            if ($LASTEXITCODE -ne 0) { throw 'Actual owner preparation, native imports or model sealing failed.' }
+          } finally {
+            Remove-NetFirewallRule -Name $name -ErrorAction Continue
+          }
+
+      - name: Execute official upstream mask, registered synthesis and five-second-context continuation
+        timeout-minutes: 75
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = "$env:RUNNER_TEMP/res05-transformers"
+          $programs = @("$work/component/runtime/python.exe", (Get-Command python).Source,
+                        "$work/ffmpeg/ffmpeg.exe", "$work/ffmpeg/ffprobe.exe", "$work/ffmpeg/ffplay.exe")
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must remain enabled.' }
+          $names = @()
+          $records = @()
+          try {
+            for ($i = 0; $i -lt $programs.Count; $i++) {
+              $program = (Resolve-Path -LiteralPath $programs[$i]).Path
+              $name = "res05-tf-render-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$i"
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'Actual inference egress denial is not active.' }
+              $records += @{ program=$program; policy_store='ActiveStore'; action='Block'; direction='Outbound'; enabled=$true }
+            }
+            ConvertTo-Json -InputObject $records -Depth 5 -Compress | Set-Content -LiteralPath "$work/evidence/render-wfp.json" -Encoding utf8
+            & "$work/component/runtime/python.exe" -I -B -X utf8 carr-library/scripts/qualify_musicgen_transformers.py render --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$work/component" --evidence "$work/evidence" --output "$work/audio" --ffmpeg "$work/ffmpeg/ffmpeg.exe"
+            if ($LASTEXITCODE -ne 0) { throw 'Actual registered MusicGen generation or continuation failed.' }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
+          }
+
+      - name: Preserve bounded original metadata in the primary job log
+        if: always()
+        run: |
+          @'
+          import hashlib, json, os, stat
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'res05-transformers/evidence'
+          names = ('source.json', 'qualification-inputs.json', 'source-summary.json', 'preparation-wfp.json',
+                   'preparation.json', 'render-wfp.json', 'actual.json', 'actual-failure.json')
+          count = 0
+          for name in names:
+              path = root / name
+              if not path.exists():
+                  continue
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or before.st_file_attributes & 0x400 or not 0 < before.st_size <= 128*1024):
+                  raise ValueError('Unbounded or nonregular qualification metadata.')
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  raw = stream.read(128*1024+1)
+                  after = os.fstat(stream.fileno())
+              def identity(info):
+                  return (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,
+                          getattr(info,'st_birthtime_ns',info.st_ctime_ns),info.st_nlink)
+              if not (identity(before) == identity(opened) == identity(after) == identity(path.lstat())):
+                  raise ValueError('Qualification metadata changed during capture.')
+              if len(raw) != before.st_size:
+                  raise ValueError('Qualification metadata size changed.')
+              value = json.loads(raw)
+              print(json.dumps({'file':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                                'original_json':value},sort_keys=True,ensure_ascii=True,allow_nan=False))
+              count += 1
+          if count == 0:
+              raise SystemExit('No original metadata was retained; inspect the failed prerequisite step.')
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
