@@ -1,0 +1,279 @@
+"""Synthetic private-input assembly using the real PyPA Windows installer.
+
+No owner worker, model weights, real recognition or Windows execution is part
+of these fixtures. The existing source preparer's identities are patched only
+inside this test process; the production CLI has no identity override.
+"""
+import base64
+import csv
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import tarfile
+from types import SimpleNamespace
+from zipfile import ZipFile
+
+import pytest
+
+from carr_library.audio.model_manifest import LocalModelManifest
+from carr_library.transcription_service import review_runtime
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def wheel(root, name, version, *, requires=(), tag="py3-none-any", extra=None):
+    directory = name + "-" + version + ".dist-info"
+    path = root / (name + "-" + version + "-" + tag + ".whl")
+    metadata = f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\nRequires-Python: >=3.11\n"
+    metadata += "".join("Requires-Dist: " + item + "\n" for item in requires)
+    files = {
+        name + "/__init__.py": b"# Independent packaging fixture; no inference.\n",
+        directory + "/METADATA": metadata.encode(),
+        directory + "/WHEEL": ("Wheel-Version: 1.0\nGenerator: synthetic-test\nRoot-Is-Purelib: true\nTag: " + tag + "\n").encode(),
+        directory + "/licenses/LICENSE": b"Independent test fixture.\n",
+    }
+    if name == "faster_whisper":
+        files[directory + "/entry_points.txt"] = b"[console_scripts]\ncompanion-probe = faster_whisper:main\n"
+    if extra:
+        files.update(extra)
+    record = io.StringIO(newline="")
+    writer = csv.writer(record)
+    for filename, raw in files.items():
+        checksum = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).rstrip(b"=").decode()
+        writer.writerow((filename, "sha256=" + checksum, str(len(raw))))
+    writer.writerow((directory + "/RECORD", "", ""))
+    files[directory + "/RECORD"] = record.getvalue().encode()
+    with ZipFile(path, "w") as archive:
+        for filename, raw in files.items():
+            archive.writestr(filename, raw)
+    return path
+
+
+@pytest.fixture
+def assembly(tmp_path, monkeypatch):
+    module = load("supplied_companion_test", ROOT / "packaging/build_supplied_asr_companion.py")
+    preparer_test = load("supplied_preparer_fixture", ROOT / "tests/test_supplied_asr_preparer.py")
+    inputs = tmp_path / "inputs"
+    inputs.mkdir()
+    worker = inputs / "worker.py"
+    raw = preparer_test.SYNTHETIC.encode("utf-8")
+    worker.write_bytes(raw)
+    monkeypatch.setattr(module.PREPARER, "SOURCE_BYTES", len(raw))
+    monkeypatch.setattr(module.PREPARER, "SOURCE_SHA256", digest(worker))
+    prepared = module.PREPARER.prepare(raw)
+    monkeypatch.setattr(module.PREPARER, "PREPARED_SHA256", hashlib.sha256(prepared).hexdigest())
+    python_archive = inputs / "python.tar.gz"
+    with tarfile.open(python_archive, "w:gz") as archive:
+        for name, payload in {
+            "python/python.exe": b"MZ independent Python placeholder, not executable",
+            "python/Lib/os.py": b"# synthetic standard library\n",
+            "python/Lib/site-packages/old-bootstrap.py": b"must not survive\n",
+            "python/Scripts/old-tool.exe": b"must not survive\n",
+        }.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(payload)
+            archive.addfile(info, io.BytesIO(payload))
+    pin = inputs / "python-pin.json"
+    pin.write_text(json.dumps({"download": {"sha256": digest(python_archive)}}))
+    monkeypatch.setattr(module, "PYTHON_PIN", pin)
+    wheels = inputs / "wheels"
+    wheels.mkdir()
+    wheel(wheels, "faster_whisper", "1.2.1", requires=(
+        "ctranslate2==4.8.0", "av==17.1.0",
+        "companion-windows-only==1.0; sys_platform == 'win32'",
+        "companion-linux-only==1.0; sys_platform == 'linux'"))
+    wheel(wheels, "ctranslate2", "4.8.0", tag="cp311-cp311-win_amd64")
+    wheel(wheels, "av", "17.1.0", tag="cp311-abi3-win_amd64")
+    wheel(wheels, "companion_windows_only", "1.0")
+    lock = inputs / "windows.lock"
+    model_dir = inputs / "model"
+    model_dir.mkdir()
+    for name in ("model.bin", "config.json", "tokenizer.json"):
+        (model_dir / name).write_bytes(("synthetic " + name).encode())
+    model_path = model_dir / "model-review.json"
+    model = {"schema_version": 1, "engine": "supplied-whisper", "model_id": "independent/small",
+             "revision": "a" * 40, "license": "Synthetic test fixture", "license_accepted": True,
+             "trusted_weights": True, "files": {p.name: digest(p) for p in model_dir.iterdir()},
+             "settings": {"model": "small", "languages": ["en", "uk"]}}
+    model_path.write_text(json.dumps(model))
+    args = dict(worker=worker, python_archive=python_archive, wheelhouse=wheels, lock=lock,
+                reviewed_lock_sha256="", model_manifest=model_path, reviewed_model_sha256=digest(model_path),
+                output=tmp_path / "private-output")
+
+    def relock():
+        rows = []
+        for path in sorted(wheels.iterdir()):
+            name, version, _metadata = module.BUNDLE.wheel_metadata(path)
+            rows.append(f"{name}=={version} --hash=sha256:{digest(path)}")
+        lock.write_text("\n".join(rows) + "\n")
+        args["reviewed_lock_sha256"] = digest(lock)
+
+    relock()
+    return SimpleNamespace(module=module, args=args, inputs=inputs, wheels=wheels,
+                           model_path=model_path, model=model, relock=relock)
+
+
+def test_complete_companion_uses_real_windows_install_and_existing_runtime_review(assembly, tmp_path):
+    receipt = assembly.module.build(**assembly.args)
+    output = assembly.args["output"]
+    manifest_path = output / "runtime-manifest.json"
+    runtime = review_runtime(manifest_path, {"language": "uk"}, expected_sha256=receipt["manifest_sha256"])
+    assert runtime.interpreter == output / "runtime/python.exe"
+    assert receipt["status"] == "PREPARED"
+    assert receipt["windows_runtime_execution"] == receipt["acoustic_acceptance"] == "NOT_RUN"
+    assert not (output / "runtime/Lib/site-packages/old-bootstrap.py").exists()
+    assert not (output / "runtime/Scripts/old-tool.exe").exists()
+    launcher = (output / "runtime/Scripts/companion-probe.exe").read_bytes()
+    assert launcher.startswith(b"MZ")
+    assert b"#!<launcher_dir>\\..\\python.exe\n" in launcher
+    assert not (output / "runtime/bin").exists()
+    assert not list(output.rglob("*.pyc"))
+    assert all(str(tmp_path).encode() not in path.read_bytes() for path in output.rglob("*") if path.is_file())
+    relocated = tmp_path / "relocated companion"
+    shutil.copytree(output, relocated)
+    assert review_runtime(relocated / "runtime-manifest.json", {"language": "uk"}).manifest.manifest_sha256 == receipt["manifest_sha256"]
+    assembly.args["output"] = tmp_path / "second-output"
+    assert assembly.module.build(**assembly.args)["manifest_sha256"] == receipt["manifest_sha256"]
+
+
+@pytest.mark.parametrize("kind", ["worker", "python", "lock", "model"])
+def test_changed_reviewed_inputs_publish_nothing(assembly, kind):
+    key = {"worker": "worker", "python": "python_archive", "lock": "lock", "model": "model_manifest"}[kind]
+    path = assembly.args[key]
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(ValueError):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+@pytest.mark.parametrize("kind", ["unlisted", "hardlink", "untrusted"])
+def test_unreviewed_model_tree_is_rejected(assembly, kind):
+    if kind == "unlisted":
+        (assembly.model_path.parent / "extra.py").write_text("unreviewed")
+    elif kind == "hardlink":
+        os.link(assembly.model_path.parent / "model.bin", assembly.inputs / "model-alias.bin")
+    else:
+        assembly.model["trusted_weights"] = False
+        assembly.model_path.write_text(json.dumps(assembly.model))
+        assembly.args["reviewed_model_sha256"] = digest(assembly.model_path)
+    with pytest.raises(ValueError):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+def test_missing_windows_only_dependency_is_not_hidden_by_linux_host(assembly):
+    next(assembly.wheels.glob("companion_windows_only-*.whl")).unlink()
+    assembly.relock()
+    with pytest.raises(ValueError, match="Unsatisfied Windows dependency"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+def test_transitive_extra_dependency_is_checked(assembly):
+    wheel(assembly.wheels, "ctranslate2", "4.8.0", requires=("companion-windows-only[feature]==1.0",), tag="cp311-cp311-win_amd64")
+    wheel(assembly.wheels, "companion_windows_only", "1.0", requires=("missing-extra==1.0; extra == 'feature'",))
+    assembly.relock()
+    with pytest.raises(ValueError, match="missing-extra"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+def test_linux_wheel_cannot_be_used_in_windows_companion(assembly):
+    original = next(assembly.wheels.glob("av-*.whl"))
+    original.rename(assembly.wheels / "av-17.1.0-cp311-cp311-manylinux_2_17_x86_64.whl")
+    with pytest.raises(ValueError, match="does not target"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+def test_reviewed_wheel_with_unsafe_member_is_not_extracted(assembly):
+    wheel(assembly.wheels, "companion_windows_only", "1.0", extra={"../escape.py": b"escape"})
+    assembly.relock()
+    with pytest.raises(ValueError, match="relative paths"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+    assert not (assembly.args["output"].parent / "escape.py").exists()
+
+
+def test_existing_destination_is_untouched(assembly):
+    output = assembly.args["output"]
+    output.mkdir()
+    marker = output / "existing.txt"
+    marker.write_text("keep")
+    with pytest.raises(FileExistsError):
+        assembly.module.build(**assembly.args)
+    assert marker.read_text() == "keep"
+    assert list(output.iterdir()) == [marker]
+
+
+def test_private_payload_cannot_be_published_inside_repository(assembly, monkeypatch):
+    monkeypatch.setattr(assembly.module, "REPOSITORY", assembly.args["output"].parent)
+    with pytest.raises(ValueError, match="outside the public repository"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+def test_competing_publication_is_preserved(assembly, monkeypatch):
+    publish = assembly.module.BUNDLE.publish_bundle
+
+    def competing(stage, output):
+        output.mkdir()
+        (output / "winner.txt").write_text("another complete publication")
+        return publish(stage, output)
+
+    monkeypatch.setattr(assembly.module.BUNDLE, "publish_bundle", competing)
+    with pytest.raises(FileExistsError):
+        assembly.module.build(**assembly.args)
+    assert [path.name for path in assembly.args["output"].iterdir()] == ["winner.txt"]
+
+
+def test_complete_manifest_covers_provenance_and_rejects_later_addition(assembly):
+    assembly.module.build(**assembly.args)
+    output = assembly.args["output"]
+    manifest = LocalModelManifest.load(output / "runtime-manifest.json")
+    assert "provenance/owner-original.py" in dict(manifest.files)
+    assert "provenance/preparation.json" in dict(manifest.files)
+    (output / "runtime/unlisted.py").write_text("unreviewed")
+    with pytest.raises(ValueError, match="missing from its reviewed manifest"):
+        manifest.verify(require_complete=True, require_unlinked=True)
+
+
+@pytest.mark.parametrize("kind", ["hardlink", "directory"])
+def test_wheel_file_admission_precedes_zip_parsing(assembly, monkeypatch, kind):
+    path = next(assembly.wheels.glob("av-*.whl"))
+    if kind == "hardlink":
+        os.link(path, assembly.inputs / "wheel-alias.whl")
+    else:
+        path.unlink()
+        path.mkdir()
+    monkeypatch.setattr(assembly.module.BUNDLE, "wheel_metadata",
+                        lambda *args, **kwargs: pytest.fail("An unadmitted wheel reached ZIP parsing"))
+    with pytest.raises(ValueError, match="bounded independent"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+def test_unapproved_wheel_bytes_are_rejected_before_zip_parsing(assembly, monkeypatch):
+    path = next(assembly.wheels.glob("av-*.whl"))
+    path.write_bytes(path.read_bytes() + b"unreviewed appended bytes")
+    monkeypatch.setattr(assembly.module.BUNDLE, "wheel_metadata",
+                        lambda *args, **kwargs: pytest.fail("Unapproved bytes reached ZIP parsing"))
+    with pytest.raises(ValueError, match="not uniquely admitted"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
