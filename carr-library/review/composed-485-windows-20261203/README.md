@@ -1,0 +1,5 @@
+# Original composed Windows failure, 485435
+
+The exact Windows job 144241725054 in run 47103115880 completed FAILURE on product 8d4c3306f4c7ad88ae25a8a1287d65b260753cf5. The complete original primary log is retained byte-for-byte as returned by the job-log connector. The four completed groups contain 161 full module verdicts and 5912 passing cases, with no failures or skips in those completed verdicts. The required 162nd module, `tests/loopback/test_translation_qwen_adapter.py`, did not produce JUnit after its first case timed out and the process emitted actual Windows access-violation diagnostics. Its 38 planned cases are not counted as passed.
+
+The original common 152/5511, native-platform 2/133 and media 5/209 phases are PASS; loopback and final are FAIL. The third loopback suite is incomplete. This evidence records the observed failure without attributing an unproven cause or changing the source, gate, deadline, or expected assertions. Artifact identity is from API metadata and the original upload log; the ZIP was not downloaded here. No application build/install, model inference, native accessibility, NVDA or managed-update acceptance is claimed.
