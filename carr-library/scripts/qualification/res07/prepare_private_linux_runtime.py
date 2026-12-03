@@ -310,7 +310,7 @@ def run_checked(arguments, environment, log=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path)
-    parser.add_argument("--work", required=True, type=Path, help="New private directory under /home/agent")
+    parser.add_argument("--work", required=True, type=Path, help="New private direct child of /home/agent or /tmp")
     args = parser.parse_args()
     if (sys.platform != "linux" or sys.implementation.name != "cpython"
             or sys.version_info[:3] != (3,12,16) or platform.machine() != "x86_64"):
@@ -321,8 +321,9 @@ def main():
         raise ValueError("The base executable is outside the admitted host prefix.")
     work = args.work.absolute()
     parent = work.parent.resolve(strict=True)
-    if work.exists() or work.parent != parent or not parent.is_relative_to(Path("/home/agent").resolve(strict=True)):
-        raise ValueError("Use a new private ordinary directory under /home/agent.")
+    allowed_parents = {Path("/home/agent").resolve(strict=True), Path("/tmp").resolve(strict=True)}
+    if work.exists() or work.parent != parent or parent not in allowed_parents:
+        raise ValueError("Use a new private ordinary direct child of /home/agent or /tmp.")
     probe, shared = git_bytes(args.repo, PROBE), git_bytes(args.repo, SHARED)
     constants = literals(probe)
     if (constants["MODEL_REVISION"] != "536b0662742c02347bc0e980a01041f333bce120"

@@ -22,7 +22,7 @@ ORIGINAL_SHA = "1df2a1694b35bdf69dab614f91f1e8dea99716dfb039182ef5b83ca5ccb46ec9
 PREPARED_SHA = "992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08"
 PROTOCOL = "supplied-whisper-v43-hardened-1"
 BRIDGE = "carr-library/scripts/supplied_asr_v43_bridge.py"
-PREPARATION_SHA256 = "6078d9ec1d176e4f9e2abdc834940e5e1edccb585fc605fa0845ace4ede642df"
+PREPARATION_SHA256 = "de2b94d80f35c2ede480155d5d82d5f5b51897f055252adf729ad66518b4e3c9"
 SOURCE_WHEEL = "carr-library/packaging/source_wheel.py"
 SOURCE_WHEEL_SHA256 = "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
 
