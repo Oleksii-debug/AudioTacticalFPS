@@ -89,7 +89,7 @@ jobs:
 
       - name: Require complete local native setup and unchanged transfer boundaries
         run: |
-          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py tests/ui/test_local_component_setup.py tests/ui/test_desktop_handlers.py tests/packaging/test_local_audio_setup.py tests/packaging/test_setup_ukrainian_voices.py tests/packaging/test_res10_private_package.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/e2e/test_desktop_preferences.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py tests/audio/test_res03_stem_inventory.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_prerequisite_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_wheel_admission.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py tests/ui/test_local_component_setup.py tests/ui/test_desktop_handlers.py tests/packaging/test_local_audio_setup.py tests/packaging/test_setup_ukrainian_voices.py tests/packaging/test_res10_private_package.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/e2e/test_desktop_preferences.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py tests/audio/test_res03_stem_inventory.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the separate exact code-only spelling component
@@ -120,7 +120,7 @@ jobs:
       - name: Require supplied-worker supervision, receipt, recovery and UI contracts
         timeout-minutes: 6
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_res07_runtime_finalization.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_res07_runtime_finalization.py tests/test_res07_timing_cancellation.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require shared tasks, V5 publication, local profiles and scoped reading contracts
@@ -175,6 +175,7 @@ jobs:
             'tests/ui/test_legacy_studio_import.py',
             'tests/conversion/test_selected_adapters.py',
             'tests/conversion/test_office_selection.py',
+            'tests/conversion/test_office_profile.py',
             'tests/storage/test_legacy_ui_preferences.py',
             'tests/audio/test_model_inventory.py',
             'tests/audio/test_model_snapshot.py',
@@ -1199,6 +1200,7 @@ jobs:
                             'tests/test_transcription_cli.py',
                             'tests/test_transcription_exports.py',
                             'tests/test_res07_runtime_finalization.py',
+                            'tests/test_res07_timing_cancellation.py',
                             'tests/test_transcription_subtitles.py',
                             'tests/test_transcription_subtitle_safety.py',
                             'tests/ui/test_transcription_subtitle_editor.py',
@@ -1357,6 +1359,7 @@ jobs:
                             'tests/conversion/test_conversion.py',
                             'tests/conversion/test_selected_adapters.py',
                             'tests/conversion/test_office_selection.py',
+                            'tests/conversion/test_office_profile.py',
                             'tests/audio/test_publication_fsync.py',
                             'tests/conversion/test_selected_adapters_native.py::test_real_existing_ocr_bridge_reads_every_selected_image_frame',
                             'tests/conversion/test_selected_adapters_native.py::test_cancel_settles_existing_ocr_family_before_removing_its_private_files',
@@ -1686,6 +1689,7 @@ jobs:
             tests/test_transcription_cli.py \
             tests/test_transcription_exports.py \
             tests/test_res07_runtime_finalization.py \
+            tests/test_res07_timing_cancellation.py \
             tests/test_transcription_subtitles.py \
             tests/test_transcription_subtitle_safety.py \
             tests/ui/test_transcription_subtitle_editor.py \
@@ -1698,6 +1702,8 @@ jobs:
             tests/operations/test_portable_policy_location.py \
             tests/packaging/test_native_launcher_bundle.py \
             tests/packaging/test_standard_installer.py \
+            tests/packaging/test_windows_prerequisite_setup.py \
+            tests/packaging/test_res14_wheel_admission.py \
             tests/packaging/test_install_system_runtime.py \
             tests/packaging/test_installed_desktop_probe.py \
             tests/audio/test_capture_ownership.py \
@@ -1774,6 +1780,7 @@ jobs:
             tests/ui/test_legacy_studio_import.py \
             tests/conversion/test_selected_adapters.py \
             tests/conversion/test_office_selection.py \
+            tests/conversion/test_office_profile.py \
             tests/conversion/test_selected_adapters_native.py \
             tests/storage/test_legacy_ui_preferences.py \
             tests/audio/test_model_inventory.py \

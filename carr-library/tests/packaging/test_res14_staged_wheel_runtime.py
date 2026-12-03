@@ -28,11 +28,13 @@ def layout(tmp_path, monkeypatch):
                  'SetupUkrainianVoices.cmd', 'setup_ukrainian_voices.py',
                  'prepare_piper_voice.py', 'piper-windows.lock.json',
                  'SetupLocalNative.cmd', 'setup_local_native.py', 'prepare_native_runtime.py',
-                 'add_native_runtime.py', 'setup-dependencies.json'):
+                 'add_native_runtime.py', 'setup-dependencies.json',
+                 'Setup.cmd', 'setup_windows_prerequisite.py'):
         (here / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'UKRAINIAN_VOICES.md', 'LOCAL_NATIVE_SETUP.md',
+                 'WINDOWS_PREREQUISITE_SETUP.md',
                  'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)

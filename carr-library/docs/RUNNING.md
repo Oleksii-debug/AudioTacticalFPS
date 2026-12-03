@@ -32,9 +32,16 @@ the Windows `py` launcher; its manifest identifies whether Python is included.
 
 For the separate portable two-archive delivery, extract both Application and
 Sources ZIPs into the same new destination before running any command. When
-it includes **SetupLocalNative.cmd** and has no `native-runtime` folder, run
-that command first. It uses the
-included Python, explains the two small pinned downloads and asks for **YES**.
+it includes **Setup.cmd**, run it first. It uses the included Python, checks
+the installed Microsoft Visual C++ x64 runtime, and asks for **YES** before
+downloading the pinned official installer when needed. Review Microsoft's
+license and Windows elevation prompt. It then starts **Install.cmd** from
+the extracted package; if Windows requests a restart, restart and run
+**Setup.cmd** again. See [Windows prerequisite setup](WINDOWS_PREREQUISITE_SETUP.md).
+
+**SetupLocalNative.cmd** is the separate private prepared-copy route for a
+package without `native-runtime`. It uses the included Python, explains the
+two small pinned downloads and asks for **YES**.
 It prepares a complete local copy in a new folder and prints that folder's
 **Install.cmd** path. Continue installation from the new copy. The extracted
 source package and existing research data remain unchanged. The setup command
@@ -51,8 +58,9 @@ These checks do not change your research data.
 
 The launchers require the installation-complete marker created after all install
 checks succeed. After an interrupted portable installation, extract both archives
-to a fresh program folder, complete **SetupLocalNative.cmd** when required, and
-run **Install.cmd** from the new prepared copy it reports. Keep research data in
+to a fresh program folder and complete **Setup.cmd** when included. If using the
+separate **SetupLocalNative.cmd** route, run **Install.cmd** from the new prepared
+copy it reports. Keep research data in
 its existing separate location; the installer does not overwrite an environment.
 For a managed installation, use **Repair Resonance** or the same verified
 **ResonanceSetup.exe** and read any retained-file or recovery message before

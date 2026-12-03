@@ -151,7 +151,10 @@ def wheel_metadata(path, *, raw=None):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
-        metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+        # The wheel's distribution identity lives directly below its root.
+        # Vendored packages may retain nested metadata as ordinary payload.
+        metadata = [n for n in archive.namelist()
+                    if n.count("/") == 1 and n.endswith(".dist-info/METADATA")]
         if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
         reject_archive_aliases(archive, [expected], label="wheel metadata")
@@ -849,7 +852,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd"):
+                     "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd", "Setup.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -875,6 +878,14 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             native_setup / "native-runtime" / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
                         staged / "LOCAL_NATIVE_SETUP.txt")
+        # Preserve the official system-prerequisite route in its own source
+        # namespace. The private prepared-copy helper above keeps its contract.
+        windows_prerequisite = staged / "tools" / "windows-prerequisite"
+        windows_prerequisite.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_windows_prerequisite.py"),
+                        windows_prerequisite / "setup_windows_prerequisite.py")
+        shutil.copyfile(regular(HERE.parent / "docs" / "WINDOWS_PREREQUISITE_SETUP.md"),
+                        staged / "WINDOWS_PREREQUISITE_SETUP.txt")
         voice_setup = staged / "tools" / "ukrainian-voices"
         voice_setup.mkdir(parents=True)
         for name in ("setup_ukrainian_voices.py", "prepare_piper_voice.py", "piper-windows.lock.json"):

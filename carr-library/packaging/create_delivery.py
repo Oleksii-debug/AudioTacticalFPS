@@ -378,23 +378,39 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused):
+def _start_here(application_name, source_name, reused, *, setup=False):
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
+    installation = (
+        "3. У спільній папці повинні бути Setup.cmd, Install.cmd та ocr-corresponding-source.tar. "
+        "Самого архіву програми недостатньо. Запустіть Setup.cmd. Якщо потрібен "
+        "Microsoft Visual C++ x64, перегляньте план і введіть YES, щоб відкрити "
+        "офіційний інсталятор Microsoft. У його вікні перегляньте ліцензію та "
+        "підтвердьте дозвіл Windows.\n\n"
+        "4. Після перевірки системних компонентів Setup.cmd сам запустить локальне "
+        "встановлення програми. Дочекайтеся завершення. Якщо Microsoft попросить "
+        "перезапуск, перезавантажте Windows і знову відкрийте Setup.cmd. Окремий "
+        "підготовлений приватний комплект через SetupLocalNative.cmd залишається "
+        "явною альтернативою; його кроки описані у LOCAL_NATIVE_SETUP.txt. "
+        "Офіційний системний шлях описаний у WINDOWS_PREREQUISITE_SETUP.txt.\n\n"
+        if setup else
+        "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
+        "Самого архіву програми недостатньо. Якщо є SetupLocalNative.cmd, а теки "
+        "native-runtime немає, запустіть SetupLocalNative.cmd. Перегляньте план, "
+        "для підготовки введіть YES і натисніть Enter. Програма назве нову локальну "
+        "теку та повний шлях до її Install.cmd. Початкова папка збережеться.\n\n"
+        "4. Запустіть Install.cmd у новій підготовленій теці або в початковій теці, "
+        "якщо додаткова підготовка не потрібна. Дочекайтеся успішного завершення.\n\n"
+    )
     return ("Резонанс / Resonance — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
-            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Самого архіву програми недостатньо. Якщо є SetupLocalNative.cmd, а теки "
-            "native-runtime немає, запустіть SetupLocalNative.cmd. Перегляньте план, "
-            "для підготовки введіть YES і натисніть Enter. Програма назве нову локальну "
-            "теку та повний шлях до її Install.cmd. Початкова папка збережеться.\n\n"
-            "4. Запустіть Install.cmd у новій підготовленій теці або в початковій теці, "
-            "якщо додаткова підготовка не потрібна. Дочекайтеся успішного завершення.\n\n"
-            "5. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            + installation +
+            "5. Запускайте ResearchLibrary.exe, якщо він входить до комплекту, або ResearchLibrary.cmd. "
+            "Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
             "6. Виберіть мову меню: Параметри → Мова інтерфейсу / Options → Interface language, "
             "далі Українська або English. Програма запам’ятовує цей вибір для наступного запуску. "
@@ -528,7 +544,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
         instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                       source_companion is not None).encode("utf-8")
+                                       source_companion is not None, setup="Setup.cmd" in data["files"]).encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
         if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp

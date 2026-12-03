@@ -8,12 +8,14 @@ on:
         type: boolean
         default: true
   push:
-    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203']
+    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203', 'resonance/res02-complete-20261203']
     paths:
       - '.github/workflows/res07-public-windows-runtime.yml'
       - 'carr-library/scripts/public_windows_asr_probe.py'
       - 'carr-library/scripts/public_windows_asr_uk_quality.py'
       - 'carr-library/packaging/build_supplied_asr_companion.py'
+      - 'carr-library/packaging/build_windows_bundle.py'
+      - 'carr-library/packaging/windows-semantic-cp311.lock'
       - 'carr-library/packaging/supplied-asr-build-requirements.txt'
       - 'carr-library/packaging/windows-python.json'
       - 'carr-library/packaging/prepare_native_runtime.py'
@@ -24,8 +26,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: res07-public-windows-${{ github.ref }}
-  cancel-in-progress: false
+  group: res07-public-windows-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
+  # A newer final-candidate push supersedes this public-only probe. Preserve
+  # manual runs and other branches; source and installed-native gates are separate.
+  cancel-in-progress: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/resonance/res07-product-final-20261203' || github.ref == 'refs/heads/resonance/res02-complete-20261203') }}
 
 jobs:
   public-runtime:
