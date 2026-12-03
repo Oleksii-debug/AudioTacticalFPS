@@ -431,7 +431,17 @@ def desktop_environment():
     passed('Win32 exposes the current input desktop to this owned process session')
 
 
-def installed_origin():
+def selected_source_commit(value=None):
+    """Keep source identity separate from a cross-repository workflow event."""
+    selected = os.environ.get('GITHUB_SHA') if value is None else value
+    if (type(selected) is not str or len(selected) != 40
+            or any(character not in '0123456789abcdef' for character in selected)):
+        raise ValueError('Qualification requires a full lowercase source commit SHA.')
+    return selected
+
+
+def installed_origin(source_commit=None):
+    expected = selected_source_commit(source_commit)
     import bootstrap
     import carr_library
     checkout = Path(__file__).resolve().parents[3]
@@ -442,7 +452,7 @@ def installed_origin():
         {'carr_library': Path(carr_library.__file__).parent, 'bootstrap': Path(bootstrap.__file__).parent})
     actual = subprocess.check_output(['git', '-C', str(checkout.parent), 'rev-parse', 'HEAD'],
                                     text=True, timeout=15).strip()
-    require(actual == os.environ.get('GITHUB_SHA'), 'Checked-out source differs from the event commit.')
+    require(actual == expected, 'Checked-out source differs from the selected source commit.')
     REPORT['source_commit'] = actual
     REPORT['installed_origin'] = str(Path(carr_library.__file__).resolve())
     REPORT['installed_python_files'] = checked
@@ -517,10 +527,15 @@ def run(args):
     report = args.report.resolve()
     report.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH = report
+    expected = selected_source_commit(args.source_commit)
+    REPORT['workflow_commit'] = selected_source_commit()
+    REPORT['requested_source_commit'] = expected
     phase('Verifying exact upstream preparation and installed candidate')
     preparation = json.loads(args.preparation.read_text(encoding='utf-8'))
-    require(preparation['source_commit'] == os.environ['GITHUB_SHA'] and preparation['status'] == 'PASS',
-            'The NVDA preparation receipt is not for this exact source.')
+    require(preparation['source_commit'] == expected
+            and preparation['workflow_commit'] == REPORT['workflow_commit']
+            and preparation['status'] == 'PASS',
+            'The NVDA preparation receipt is not for this exact source and workflow.')
     executable = Path(preparation['portable']) / 'nvda.exe'
     require(sha256(executable.read_bytes()).hexdigest() == preparation['nvda_executable']['sha256'],
             'The prepared NVDA executable changed before the gate.')
@@ -540,7 +555,7 @@ def run(args):
     REPORT['original_sha256'] = original_hash
     nvda = application = desktop = spy = None
     try:
-        installed_origin()
+        installed_origin(expected)
         desktop_environment()
         phase('Starting the owned official NVDA spy')
         with socket.socket() as reservation:
@@ -697,4 +712,6 @@ if __name__ == '__main__':
     parser.add_argument('--preparation', type=Path, required=True)
     parser.add_argument('--private', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--source-commit',
+                        help='Exact source checkout commit; defaults to the workflow event SHA.')
     raise SystemExit(run(parser.parse_args()))

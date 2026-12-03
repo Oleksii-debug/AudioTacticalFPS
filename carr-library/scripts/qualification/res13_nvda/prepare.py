@@ -14,6 +14,15 @@ import urllib.request
 from zipfile import ZipFile
 
 
+def selected_source_commit(value=None):
+    """Keep source identity separate from a cross-repository workflow event."""
+    selected = os.environ.get('GITHUB_SHA') if value is None else value
+    if (type(selected) is not str or len(selected) != 40
+            or any(character not in '0123456789abcdef' for character in selected)):
+        raise ValueError('Qualification requires a full lowercase source commit SHA.')
+    return selected
+
+
 def digest(path):
     raw = path.read_bytes()
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
@@ -33,9 +42,16 @@ def retrieve(entry):
     return raw
 
 
-def prepare(destination, report):
+def prepare(destination, report, source_commit=None):
     if sys.platform != 'win32' or os.environ.get('GITHUB_ACTIONS') != 'true':
         raise RuntimeError('This qualification uses a disposable Windows Actions runner only.')
+    expected = selected_source_commit(source_commit)
+    workflow_commit = selected_source_commit()
+    checkout = Path(__file__).resolve().parents[3]
+    actual = subprocess.check_output(['git', '-C', str(checkout.parent), 'rev-parse', 'HEAD'],
+                                    text=True, timeout=15).strip()
+    if actual != expected:
+        raise ValueError('Checked-out source differs from the selected source commit.')
     pins_path = Path(__file__).with_name('inputs.json')
     pins = json.loads(pins_path.read_text(encoding='utf-8'))
     destination = destination.resolve()
@@ -77,7 +93,7 @@ def prepare(destination, report):
     if not executable.is_file():
         raise RuntimeError('The official installer did not create its portable executable.')
     receipt = {'schema': 'res13-nvda-inputs/1', 'status': 'PASS',
-        'source_commit': os.environ['GITHUB_SHA'],
+        'source_commit': actual, 'workflow_commit': workflow_commit,
         'nvda_release': pins['nvda_release'], 'nvda_commit': pins['nvda_commit'],
         'pins': digest(pins_path), 'installer': digest(installer),
         'upstream_sources': received, 'robotremoteserver_wheel': digest(wheel),
@@ -93,5 +109,7 @@ if __name__ == '__main__':
     parser = ArgumentParser()
     parser.add_argument('--destination', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--source-commit',
+                        help='Exact source checkout commit; defaults to the workflow event SHA.')
     args = parser.parse_args()
-    prepare(args.destination, args.report)
+    prepare(args.destination, args.report, args.source_commit)

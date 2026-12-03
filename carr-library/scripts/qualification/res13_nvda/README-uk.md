@@ -77,3 +77,20 @@ Primary API documentation:
 [OpenInputDesktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-openinputdesktop),
 [GetThreadDesktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getthreaddesktop),
 [ProcessIdToSessionId](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-processidtosessionid).
+
+## Окремий репозиторій workflow
+
+У звичайному public workflow обидва helper за замовчуванням перевіряють точний
+`GITHUB_SHA`. Якщо приватний packaging workflow використовує checkout іншого
+репозиторію, передайте повний commit вихідного коду через `--source-commit` і в
+`prepare.py`, і в `first_run.py`. Не змінюйте `GITHUB_SHA`: receipts зберігають
+`source_commit` та `workflow_commit` окремо. Короткі SHA, назви гілок і відмінний
+checkout HEAD відхиляються. Installed gate як і раніше порівнює кожен Python-файл
+обох пакетів із точним checkout та відхиляє source-shadowing, відсутні, зайві або
+змінені файли. Receipt підготовки має збігатися за обома commit.
+
+Підготовку pinned NVDA/unchanged spy виконуйте до межі offline execution у новій
+приватній папці. Перед запуском охопіть усі EXE її portable tree тими самими
+outbound firewall rules, що й встановлену програму. Локальний XML-RPC протокол
+SystemTestSpy залишається на `127.0.0.1:8270`. Нові текстові receipts і transcript
+належать до доказів CI; portable NVDA і синтетична бібліотека не входять у продукт.
