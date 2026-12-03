@@ -1,0 +1,86 @@
+name: RES-02 native SAPI exact source and COM
+on:
+  push:
+    branches:
+      - resonance/res02-native-sapi-qualification-385460b
+permissions:
+  contents: read
+jobs:
+  source-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: carr-library
+    env:
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 385460b3dfc444b2eb1220e1ded42862eca43776
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==9.0.2
+      - run: |
+          git rev-parse HEAD
+          python -B -m pytest -q -ra tests/audio/test_sapi_native_worker_admission.py --junitxml="$RUNNER_TEMP/sapi-linux.xml"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res02-sapi-linux
+          path: ${{ runner.temp }}/sapi-linux.xml
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Pin source and retain diagnostic script separately
+        run: |
+          $probe = Join-Path $env:RUNNER_TEMP 'native-sapi-probe.py'
+          Copy-Item scripts/res02_native_sapi_probe.py $probe
+          git checkout --detach 385460b3dfc444b2eb1220e1ded42862eca43776
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES02_NATIVE_PROBE=$probe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "PYTHONPATH=$(Join-Path (Get-Location) 'src')" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          git rev-parse HEAD
+      - name: Install source-only dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native worker admission regressions
+        run: |
+          python -B -m pytest -q -ra tests/audio/test_sapi_native_worker_admission.py "--junitxml=$env:RUNNER_TEMP/sapi-windows.xml"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Force actual native COM route and attest each installed English or Ukrainian voice
+        if: always()
+        run: |
+          python -B $env:RES02_NATIVE_PROBE (Join-Path $env:RUNNER_TEMP 'sapi-native.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res02-native-sapi-windows
+          path: |
+            ${{ runner.temp }}/sapi-windows.xml
+            ${{ runner.temp }}/sapi-native.json
+          if-no-files-found: warn
