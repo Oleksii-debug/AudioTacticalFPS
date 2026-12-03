@@ -126,12 +126,27 @@ def _decode(raw, worker):
     return document
 
 
+def _spellings(path):
+    value = str(path)
+    # The reviewed Windows worker uses extended local DOS paths. Admit only
+    # this exact alternate spelling of a path already checked by _decode().
+    # Never normalize arbitrary device, UNC, relative or parent-traversal paths.
+    if os.name == 'nt' and re.fullmatch(r'[A-Za-z]:\\.*', value):
+        return (value, '\\\\?\\' + value)
+    return (value,)
+
+
 def run(worker, document, arguments):
     """Install the narrow gate before importing separately installed worker code."""
     environment = dict(os.environ)
     expected = [document['executable']['path'], 'serve-pipe', '--config',
                 document['config']['path'], '--profiles', document['profiles']]
     expected_cwd = document['cwd']
+    commands = [[binary, 'serve-pipe', '--config', config, '--profiles', profiles]
+                for binary in _spellings(expected[0])
+                for config in _spellings(expected[3])
+                for profiles in _spellings(expected[5])]
+    working_directories = _spellings(expected_cwd)
     original_popen = subprocess.Popen
     expected_flags = (subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0
     launch_started = False
@@ -139,11 +154,12 @@ def run(worker, document, arguments):
 
     def same_call(executable, argv, cwd, env):
         return (type(executable) is str and executable == expected[0]
-                and ((type(argv) is str and argv == subprocess.list2cmdline(expected))
+                and ((type(argv) is str and any(argv == subprocess.list2cmdline(command)
+                                               for command in commands))
                      if os.name == 'nt' else
                      (type(argv) in (list, tuple) and list(argv) == expected
                       and all(type(item) is str for item in argv)))
-                and cwd is not None and os.fspath(cwd) == expected_cwd
+                and cwd is not None and os.fspath(cwd) in working_directories
                 and type(env) is dict and env == environment)
 
     def offline_audit(event, args):
@@ -158,9 +174,9 @@ def run(worker, document, arguments):
         allowed = {'cwd', 'stdin', 'stdout', 'stderr', 'creationflags', 'env'}
         if (launch_started or positional or set(options) - allowed
                 or not {'cwd', 'stdin', 'stdout', 'stderr', 'creationflags'} <= set(options)
-                or type(argv) is not list or argv != expected
+                or type(argv) is not list or argv not in commands
                 or any(type(item) is not str for item in argv)
-                or options['cwd'] is None or os.fspath(options['cwd']) != expected_cwd
+                or options['cwd'] is None or os.fspath(options['cwd']) not in working_directories
                 or type(options['creationflags']) is not int or options['creationflags'] != expected_flags
                 or type(options['stdin']) is not int or options['stdin'] != subprocess.PIPE
                 or type(options['stdout']) is not int or options['stdout'] != subprocess.PIPE
