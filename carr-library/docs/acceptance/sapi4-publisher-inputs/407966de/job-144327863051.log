@@ -1,0 +1,260 @@
+﻿2026-12-03T14:50:28.8384636Z Current runner version: '2.338.2'
+2026-12-03T14:50:28.8411351Z ##[group]Runner Image Provisioner
+2026-12-03T14:50:28.8412138Z Hosted Compute Agent
+2026-12-03T14:50:28.8412672Z Version: 20261111.635
+2026-12-03T14:50:28.8413234Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T14:50:28.8413904Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T14:50:28.8414526Z Worker ID: {bbe550d4-f08d-4ae1-a7fd-998b969bd4f7}
+2026-12-03T14:50:28.8415201Z Region: westus2
+2026-12-03T14:50:28.8415686Z Cloud: Azure
+2026-12-03T14:50:28.8416157Z ##[endgroup]
+2026-12-03T14:50:28.8417424Z ##[group]Operating System
+2026-12-03T14:50:28.8418031Z Microsoft Windows Server 2022
+2026-12-03T14:50:28.8418577Z 10.0.20348
+2026-12-03T14:50:28.8419055Z Datacenter
+2026-12-03T14:50:28.8419515Z ##[endgroup]
+2026-12-03T14:50:28.8419995Z ##[group]Runner Image
+2026-12-03T14:50:28.8420556Z Image: windows-2022
+2026-12-03T14:50:28.8421043Z Version: 20261129.381.1
+2026-12-03T14:50:28.8422330Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T14:50:28.8423733Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T14:50:28.8424638Z ##[endgroup]
+2026-12-03T14:50:28.8425609Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T14:50:28.8427468Z Contents: read
+2026-12-03T14:50:28.8428004Z Metadata: read
+2026-12-03T14:50:28.8428530Z ##[endgroup]
+2026-12-03T14:50:28.8430427Z Secret source: Actions
+2026-12-03T14:50:28.8431269Z Cache mode: write
+2026-12-03T14:50:28.8431900Z Prepare workflow directory
+2026-12-03T14:50:28.8906487Z Prepare all required actions
+2026-12-03T14:50:28.8974633Z Getting action download info
+2026-12-03T14:50:29.4006048Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T14:50:29.6452466Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T14:50:30.2561262Z Complete job name: observe
+2026-12-03T14:50:30.7235095Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T14:50:30.7237351Z with:
+2026-12-03T14:50:30.7238443Z   ref: 407966de1a2fab4c29d07bce8ea200217d1951a8
+2026-12-03T14:50:30.7239873Z   persist-credentials: false
+2026-12-03T14:50:30.7241190Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:50:30.7248767Z   token: ***
+2026-12-03T14:50:30.7249552Z   ssh-strict: true
+2026-12-03T14:50:30.7250400Z   ssh-user: git
+2026-12-03T14:50:30.7251199Z   clean: true
+2026-12-03T14:50:30.7252030Z   sparse-checkout-cone-mode: true
+2026-12-03T14:50:30.7253014Z   fetch-depth: 1
+2026-12-03T14:50:30.7253837Z   fetch-tags: false
+2026-12-03T14:50:30.7254684Z   show-progress: true
+2026-12-03T14:50:30.7255530Z   lfs: false
+2026-12-03T14:50:30.7256311Z   submodules: false
+2026-12-03T14:50:30.7257166Z   set-safe-directory: true
+2026-12-03T14:50:30.7258131Z   allow-unsafe-pr-checkout: false
+2026-12-03T14:50:30.7259328Z env:
+2026-12-03T14:50:30.7260111Z   PYTHONUTF8: 1
+2026-12-03T14:50:30.7260928Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:50:30.7261829Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T14:50:30.7262812Z ##[endgroup]
+2026-12-03T14:50:30.8944456Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:50:30.8951547Z ##[group]Getting Git version info
+2026-12-03T14:50:30.8955280Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T14:50:31.0378449Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T14:50:32.1952301Z git version 2.56.1.windows.1
+2026-12-03T14:50:32.2001952Z ##[endgroup]
+2026-12-03T14:50:32.2018346Z Temporarily overriding HOME='D:\a\_temp\b6192a24-a639-4a7b-817b-62d516739b78' before making global git config changes
+2026-12-03T14:50:32.2019786Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:50:32.2029807Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T14:50:32.3407197Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T14:50:32.3411278Z ##[group]Determining repository object format
+2026-12-03T14:50:32.3413847Z ##[endgroup]
+2026-12-03T14:50:32.3414803Z ##[group]Initializing the repository
+2026-12-03T14:50:32.3424548Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T14:50:32.5318408Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T14:50:32.5367075Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:50:32.6754736Z ##[endgroup]
+2026-12-03T14:50:32.6755870Z ##[group]Disabling automatic garbage collection
+2026-12-03T14:50:32.6765972Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T14:50:32.7075334Z ##[endgroup]
+2026-12-03T14:50:32.7076312Z ##[group]Setting up auth
+2026-12-03T14:50:32.7077236Z Removing SSH command configuration
+2026-12-03T14:50:32.7089313Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:50:32.7491407Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:50:36.9838817Z Removing HTTP extra header
+2026-12-03T14:50:36.9848625Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:50:37.0155769Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:50:37.4809445Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:50:37.4822899Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:50:37.5105000Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:50:37.9706102Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T14:50:37.9997310Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:38.0282775Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:38.1061458Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:38.1354742Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:38.1637014Z ##[endgroup]
+2026-12-03T14:50:38.1637511Z ##[group]Fetching the repository
+2026-12-03T14:50:38.1648543Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 407966de1a2fab4c29d07bce8ea200217d1951a8
+2026-12-03T14:50:42.4772494Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:50:42.4773103Z  * branch            407966de1a2fab4c29d07bce8ea200217d1951a8 -> FETCH_HEAD
+2026-12-03T14:50:42.4814531Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 407966de1a2fab4c29d07bce8ea200217d1951a8^{object}
+2026-12-03T14:50:42.5237332Z 407966de1a2fab4c29d07bce8ea200217d1951a8
+2026-12-03T14:50:42.5262825Z ##[endgroup]
+2026-12-03T14:50:42.5263426Z ##[group]Determining the checkout info
+2026-12-03T14:50:42.5267196Z ##[endgroup]
+2026-12-03T14:50:42.5275090Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T14:50:42.6123486Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T14:50:42.6417050Z ##[group]Checking out the ref
+2026-12-03T14:50:42.6429334Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 407966de1a2fab4c29d07bce8ea200217d1951a8
+2026-12-03T14:50:43.4545869Z Note: switching to '407966de1a2fab4c29d07bce8ea200217d1951a8'.
+2026-12-03T14:50:43.4546719Z 
+2026-12-03T14:50:43.4547264Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T14:50:43.4548106Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T14:50:43.4548987Z state without impacting any branches by switching back to a branch.
+2026-12-03T14:50:43.4549459Z 
+2026-12-03T14:50:43.4549779Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T14:50:43.4550543Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T14:50:43.4550990Z 
+2026-12-03T14:50:43.4551161Z   git switch -c <new-branch-name>
+2026-12-03T14:50:43.4551464Z 
+2026-12-03T14:50:43.4551614Z Or undo this operation with:
+2026-12-03T14:50:43.4551891Z 
+2026-12-03T14:50:43.4552037Z   git switch -
+2026-12-03T14:50:43.4552232Z 
+2026-12-03T14:50:43.4552585Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T14:50:43.4553108Z 
+2026-12-03T14:50:43.4553544Z HEAD is now at 407966d Inspect only the raw view of the same captured Microsoft SAPI4 SDK
+2026-12-03T14:50:43.4750572Z ##[endgroup]
+2026-12-03T14:50:43.5342301Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T14:50:43.5623132Z 407966de1a2fab4c29d07bce8ea200217d1951a8
+2026-12-03T14:50:43.5654709Z ##[group]Removing auth
+2026-12-03T14:50:43.5655024Z Removing SSH command configuration
+2026-12-03T14:50:43.5662958Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:50:43.5994542Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:50:44.0699115Z Removing HTTP extra header
+2026-12-03T14:50:44.0708032Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:50:44.1017100Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:50:44.5931248Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:50:44.5939169Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:50:44.6289535Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T14:50:44.6290489Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T14:50:44.6291310Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:50:44.6291945Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:50:44.6331080Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T14:50:44.6594722Z D:\a\_temp\git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:44.6627582Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-76ca1bc1\-4839\-4e2b\-b56e\-e33d93af6887\.config
+2026-12-03T14:50:44.6915575Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T14:50:44.7180323Z D:\a\_temp\git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:44.7217523Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-76ca1bc1\-4839\-4e2b\-b56e\-e33d93af6887\.config
+2026-12-03T14:50:44.7512870Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:50:44.7768519Z /github/runner_temp/git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:44.7797073Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-76ca1bc1\-4839\-4e2b\-b56e\-e33d93af6887\.config
+2026-12-03T14:50:44.8085338Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:50:44.8341155Z /github/runner_temp/git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config
+2026-12-03T14:50:44.8371393Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-76ca1bc1\-4839\-4e2b\-b56e\-e33d93af6887\.config
+2026-12-03T14:50:44.8660999Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:50:45.3121995Z Removing credentials config 'D:\a\_temp\git-credentials-76ca1bc1-4839-4e2b-b56e-e33d93af6887.config'
+2026-12-03T14:50:45.3132894Z ##[endgroup]
+2026-12-03T14:50:45.3518215Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T14:50:45.3518705Z with:
+2026-12-03T14:50:45.3518906Z   python-version: 3.11.9
+2026-12-03T14:50:45.3519145Z   architecture: x64
+2026-12-03T14:50:45.3519348Z   check-latest: false
+2026-12-03T14:50:45.3521673Z   token: ***
+2026-12-03T14:50:45.3522000Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T14:50:45.3522394Z   update-environment: true
+2026-12-03T14:50:45.3522620Z   allow-prereleases: false
+2026-12-03T14:50:45.3522839Z   freethreaded: false
+2026-12-03T14:50:45.3523038Z env:
+2026-12-03T14:50:45.3523201Z   PYTHONUTF8: 1
+2026-12-03T14:50:45.3523388Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:50:45.3523595Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T14:50:45.3523830Z ##[endgroup]
+2026-12-03T14:50:45.4965977Z ##[group]Installed versions
+2026-12-03T14:50:45.5010431Z Successfully set up CPython (3.11.9)
+2026-12-03T14:50:45.5011665Z ##[endgroup]
+2026-12-03T14:50:45.5239524Z ##[group]Run if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong controller source' }
+2026-12-03T14:50:45.5240355Z [36;1mif ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong controller source' }[0m
+2026-12-03T14:50:45.5240878Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:50:45.5241509Z [36;1m$actual = (Get-FileHash -LiteralPath 'scripts/sapi4_publisher_inputs.py' -Algorithm SHA256).Hash.ToLowerInvariant()[0m
+2026-12-03T14:50:45.5242412Z [36;1mif ($actual -ne 'b5f04b4aaaaffbf4b3e3018fdce28d23f51528b6988b2caaa04d86a2bd7c5785') { throw 'Metadata observer identity differs' }[0m
+2026-12-03T14:50:45.5243154Z [36;1mpython -I -B -X utf8 -m py_compile scripts/sapi4_publisher_inputs.py[0m
+2026-12-03T14:50:45.5243591Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:50:45.5854310Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:50:45.5854715Z env:
+2026-12-03T14:50:45.5854987Z   PYTHONUTF8: 1
+2026-12-03T14:50:45.5855445Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:50:45.5855697Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T14:50:45.5856069Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:45.5856599Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:50:45.5857110Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:45.5857562Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:45.5858026Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:45.5858407Z ##[endgroup]
+2026-12-03T14:50:49.3138649Z ##[group]Run python -I -B -X utf8 scripts/sapi4_publisher_inputs.py --archive-only --report ci-results/sapi4-publisher-metadata.json
+2026-12-03T14:50:49.3139700Z [36;1mpython -I -B -X utf8 scripts/sapi4_publisher_inputs.py --archive-only --report ci-results/sapi4-publisher-metadata.json[0m
+2026-12-03T14:50:49.3140357Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:50:49.3180315Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:50:49.3180658Z env:
+2026-12-03T14:50:49.3180838Z   PYTHONUTF8: 1
+2026-12-03T14:50:49.3181037Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:50:49.3181260Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T14:50:49.3181584Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:49.3182028Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:50:49.3182465Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:49.3182890Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:49.3183282Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:50:49.3183594Z ##[endgroup]
+2026-12-03T14:51:13.2230041Z SAPI4_METADATA_BYTES=4848
+2026-12-03T14:51:13.2230602Z SAPI4_METADATA_SHA256=eb3beadb03bb14674dcb2dd8faa803ba32cf0bc55bf838ff25dafacbe4582305
+2026-12-03T14:51:13.2610620Z SAPI4_METADATA_BASE64_0=ewogICJhcmNoaXZlX2NhcHR1cmUiOiB7CiAgICAibG9jYXRvciI6ICJodHRwczovL3dlYi5hcmNoaXZlLm9yZy93ZWIvMjAxNjA0MTgyMTM4NTRpZF8vaHR0cHM6Ly9kb3dubG9hZC5taWNyb3NvZnQuY29tL2Rvd25sb2FkL3NwZWVjaFNESy9JbnN0YWxsLzQuMGEvV0lOOTgvRU4tVVMvU0FQSTRTREtTVUlURS5leGUiLAogICAgIm9yaWdpbmFsX3VybCI6ICJodHRwczovL2Rvd25sb2FkLm1pY3Jvc29mdC5jb20vZG93bmxvYWQvc3BlZWNoU0RLL0luc3RhbGwvNC4wYS9XSU45OC9FTi1VUy9TQVBJNFNES1NVSVRFLmV4ZSIsCiAgICAicmlnaHRzIjogIk5PVF9JTkZFUlJFRF9GUk9NX0FWQUlMQUJJTElUWSIsCiAgICAidGltZXN0YW1wIjogIjIwMTYwNDE4MjEzODU0IgogIH0sCiAgImNvbmZpZ3VyZWRfaW5wdXRfY291bnQiOiA0LAogICJjb250cm9sbGVyX2NvbW1pdCI6ICI0MDc5NjZkZTFhMmZhYjRjMjlkMDdiY2U4ZWEyMDAyMTdkMTk1MWE4IiwKICAiaW1hZ2VfdmVyc2lvbiI6ICIyMDI2MTEyOS4zODEuMSIsCiAgImlucHV0cyI6IFsKICAgIHsKICAgICAgImVycm9yX21lc3NhZ2UiOiAiVGhlIHJlYWQgb3BlcmF0aW9uIHRpbWVkIG91dCIsCiAgICAgICJlcnJvcl90eXBlIjogIlRpbWVvdXRFcnJvciIsCiAgICAgICJsb2NhdG9yX3NvdXJjZSI6ICJodHRwczovL2xlYXJuLm1pY3Jvc29mdC5jb20vZW4tdXMvYW5zd2Vycy9xdWVzdGlvbnMvNTc2NjQ1NC9pLXdhbnRlZC10by1kb3dubG9hZC10aGUtc2FwaTQtc2RrLXN1aXRlLWZvci1hLWhvYiIsCiAgICAgICJuYW1lIjogIm1pY3Jvc29mdC1zZGstYXJjaGl2ZWQtMjAxNjA0MTgiLAogICAgICAib2JzZXJ2YXRpb24iOiAiSU5DT01QTEVURSIsCiAgICAgICJyZWRpcmVjdHMiOiBbXSwKICAgICAgInJlcXVlc3RlZF91cmwiOiAiaHR0cHM6Ly93ZWIuYXJjaGl2ZS5vcmcvd2ViLzIwMTYwNDE4MjEzODU0aWRfL2h0dHBzOi8vZG93bmxvYWQubWljcm9zb2Z0LmNvbS9kb3dubG9hZC9zcGVlY2hTREsvSW5zdGFsbC80LjBhL1dJTjk4L0VOLVVTL1NBUEk0U0RLU1VJVEUuZXhlIiwKICAgICAgInJvbGUiOiAiQVJDSElWRURfUFVCTElTSEVSX09SSUdJTl9ESVNDT1ZFUllfTk9UX0VORE9SU0VNRU5UIgogICAgfQogIF0sCiAgImluc3RhbGxhdGlvbiI6ICJOT1RfUlVOIiwKICAibWV0YWRhdGFfdG9vbHMiOiB7CiAgICAiN3ppcCI6IHsKICAgICAgImJ5dGVzIjogNTc0NDY0LAogICAgICAiZXhpdF9jb2RlIjogMCwKICAgICAgInBhdGgiOiAiQzpcXFByb2dyYW0gRmlsZXNcXDctWmlwXFw3ei5leGUiLAogICAgICAic2hhMjU2IjogImRjMDQ5MzQyOWZlMjgxMzZmY2IxNzdhMGU3N2M5ODc1Y2JiM2IwYmZmNWYyZjhlZWJhNGRmMzAyZTk4Y2VmNzYiLAogICAgICAic2lnbmF0dXJlIjogewogICAgICAgICJpc3N1ZXIiOiBudWxsLAogICAgICAgICJub3RfYWZ0ZXIiOiBudWxsLAogICAgICAgICJub3RfYmVmb3JlIjogbnVsbCwKICAgICAgICAic2lnbmVyX3N1YmplY3QiOiBudWxsLAogICAgICAgICJzaWduZXJfdGh1bWJwcmludCI6IG51bGwsCiAgICAgICAgInN0YXR1cyI6ICJOb3RTaWduZWQiLAogICAgICAgICJ0aW1lc3RhbXBfc3ViamVjdCI6IG51bGwKICAgICAgfSwKICAgICAgInZlcnNpb25fc3Rkb3V0X3NoYTI1NiI6ICI3MzhlNWU4NWQ5NDZjYzBjNTEwYTdhNzllOTk4N2Q0ZGNmNWYzNmE2YTYwYzQxNjEwMTMxYTY5MTZjZmJhMzRiIiwKICAgICAgInZlcnNpb25fdGV4dCI6ICJcclxuNy1aaXAgMjYuMDYgKHg2NCkgOiBDb3B5cmlnaHQgKGMpIDE5OTktMjAyNiBJZ29yIFBhdmxvdiA6IDIwMjYtMTEtMDZcclxuXHJcblVzYWdlOiA3eiA8Y29tbWFuZD4gWzxzd2l0Y2hlcz4uLi5dIDxhcmNoaXZlX25hbWU+IFs8ZmlsZV9uYW1lcz4uLi5dIFtAbGlzdGZpbGVdXHJcblxyXG48Q29tbWFuZHM+XHJcbiAgYSA6IEFkZCBmaWxlcyB0byBhcmNoaXZlXHJcbiAgYiA6IEJlbmNobWFya1xyXG4gIGQgOiBEZWxldGUgZmlsZXMgZnJvbSBhcmNoaXZlXHJcbiAgZSA6IEV4dHJhY3QgZmlsZXMgZnJvbSBhcmNoaXZlICh3aXRob3V0IHVzaW5nIGRpcmVjdG9yeSBuYW1lcylcclxuICBoIDogQ2FsY3VsYXRlIGhhc2ggdmFsdWVzIGZvciBmaWxlc1xyXG4gIGkgOiBTaG93IGluZm9ybWF0aW9uIGFib3V0IHN1cHBvcnRlZCBmb3JtYXRzXHJcbiAgbCA6IExpc3QgY29udGVudHMgb2YgYXJjaGl2ZVxyXG4gIHJuIDogUmVuYW1lIGZpbGVzIGluIGFyY2hpdmVcclxuICB0IDogVGVzdCBpbnRlZ3JpdHkgb2YgYXJjaGl2ZVxyXG4gIHUgOiBVcGRhdGUgZmlsZXMgdG8gYXJjaGl2ZVxyXG4gIHggOiBlWHRyYWN0IGZpbGVzIHdpdGggZnVsbCBwYXRoc1xyXG5cclxuPFN3aXRjaGVzPlxyXG4gIC0tIDogU3RvcCBzd2l0Y2hlcyBhbmQgQGxpc3RmaWxlIHBhcnNpbmdcclxuICAtYWlbclstfDBdXVttWy18Ml1dW3dbLV1de0BsaXN0ZmlsZXwhd2lsZGNhcmR9IDogSW5jbHVkZSBhcmNoaXZlc1xyXG4gIC1heFtyWy18MF1dW21bLXwyXV1bd1stXV17QGxpc3RmaWxlfCF3aWxkY2FyZH0gOiBlWGNsdWRlIGFyY2hpdmVzXHJcbiAgLWFve2F8c3x0fHV9IDogc2V0IE92ZXJ3cml0ZSBtb2RlXHJcbiAgLWFuIDogZGlzYWJsZSBhcmNoaXZlX25hbWUgZmllbGRcclxuICAtYmJbMC0zXSA6IHNldCBvdXRwdXQgbG9nIGxldmVsXHJcbiAgLWJkIDogZGlzYWJsZSBwcm9ncmVzcyBpbmRpY2F0b3JcclxuICAtYnN7b3xlfHB9ezB8MXwyfSA6IHNldCBvdXRwdXQgc3RyZWFtIGZvciBvdXRwdXQvZXJyb3IvcHJvZ3Jlc3MgbGluZVxyXG4gIC1idCA6IHNob3cgZXhlY3V0aW9uIHRpbWUgc3RhdGlzdGljc1xyXG4gIC1pW3JbLXwwXV1bbVstfDJdXVt3Wy1dXXtAbGlzdGZpbGV8IXdpbGRjYXJkfSA6IEluY2x1ZGUgZmlsZW5hbWVzXHJcbiAgLW17UGFyYW1ldGVyc30gOiBzZXQgY29tcHJlc3Npb24gTWV0aG9kXHJcbiAgICAtbW10W05dIDogc2V0IG51bWJlciBvZiBDUFUgdGhyZWFkc1xyXG4gICAgLW14W05dIDogc2V0IGNvbXByZXNzaW9uIGxldmVsOiAtbXgxIChmYXN0ZXN0KSAuLi4gLW14OSAodWx0cmEpXHJcbiAgLW97RGlyZWN0b3J5fSA6IHNldCBPdXRwdXQgZGlyZWN0b3J5XHJcbiAgLXB7UGFzc3dvcmR9IDogc2V0IFBhc3N3b3JkXHJcbiAgLXJbLXwwXSA6IFJlY3Vyc2Ugc3ViZGlyZWN0b3JpZXMgZm9yIG5hbWUgc2VhcmNoXHJcbiAgLXNhe2F8ZXxzfSA6IHNldCBBcmNoaXZlIG5hbWUgbW9kZVxyXG4gIC1zY2N7VVRGLTh8V0lOfERPU30gOiBzZXQgY2hhcnNldCBmb3IgY29uc29sZSBpbnB1dC9vdXRwdXRcclxuICAtc2Nze1VURi04fFVURi0xNkxFfFVURi0xNkJFfFdJTnxET1N8e2lkfX0gOiBzZXQgY2hhcnNldCBmb3IgbGlzdCBmaWxlc1xyXG4gIC1zY3JjW0NSQzMyfENSQzY0fFNIQTI1NnxTSEExfFhYSDY0fCpdIDogc2V0IGhhc2ggZnVuY3Rpb24gZm9yIHgsIGUsIGggY29tbWFuZHNcclxuICAtc2RlbCA6IGRlbGV0ZSBmaWxlcyBhZnRlciBjb21wcmVzc2lvblxyXG4gIC1zZW1sWy5dIDogc2VuZCBhcmNoaXZlIGJ5IGVtYWlsXHJcbiAgLXNmeFt7bmFtZX1dIDogQ3JlYXRlIFNGWCBhcmNoaXZlXHJcbiAgLXNpW3tuYW1lfV0gOiByZWFkIGRhdGEgZnJvbSBzdGRpblxyXG4gIC1zbHAgOiBzZXQgTGFyZ2UgUGFnZXMgbW9kZVxyXG4gIC1zbHQgOiBzaG93IHRlY2huaWNhbCBpbmZvcm1hdGlvbiBmb3IgbCAoTGlzdCkgY29tbWFuZFxyXG4gIC1zbmggOiBzdG9yZSBoYXJkIGxpbmtzIGFzIGxpbmtzXHJcbiAgLXNubCA6IHN0b3JlIHN5bWJvbGljIGxpbmtzIGFzIGxpbmtzXHJcbiAgLXNuaSA6IHN0b3JlIE5UIHNlY3VyaXR5IGluZm9ybWF0aW9uXHJcbiAgLXNuc1stXSA6IHN0b3JlIE5URiIKICAgIH0sCiAgICAicG93ZXJzaGVsbCI6IHsKICAgICAgImJ5dGVzIjogMzAxMzg0LAogICAgICAicGF0aCI6ICJDOlxcUHJvZ3JhbSBGaWxlc1xcUG93ZXJTaGVsbFxcN1xccHdzaC5FWEUiLAogICAgICAic2hhMjU2IjogImU5NDE2NmVkOWYzNzY1NTljMTM1OWJhZmIwOGJjNDllNDYzYTQ5NGMzMzBmNjc2NDRlYzFkOWYxZmZlYjVlZTUiCiAgICB9LAogICAgInByb3ZlbmFuY2UiOiAiSG9zdGVkIHdpbmRvd3MtMjAyMiBpbWFnZSB0b29sOyBvYnNlcnZlZCBpZGVudGl0eSwgbm90IGEgbmV3bHkgcXVhbGlmaWVkIHByb2R1Y3QgZGVwZW5kZW5jeSIsCiAgICAicnVubmVyX2RvY3VtZW50YXRpb25fYmxvYiI6ICI3ZjQyMjQwMjdjM2IyMWI2M2U4ZGEwOGQ4YjRkYzRiZDBhM2Y1MGEwIgogIH0sCiAgInByaW1hcnlfcmlnaHRzX3NvdXJjZSI6ICJodHRwczovL2dpdGh1Yi5jb20vTWljcm9zb2Z0RG9jcy93aW4zMi9ibG9iL2JjODJhNjVmNzRlZjJjNGYyZjQ0YTNkN2RiNWY3Y2ZlYmZkYzM1ODMvZGVza3RvcC1zcmMvbHdlZi91c2luZy1zcGVlY2gtZW5naW5lcy13aXRoLW1pY3Jvc29mdC1hZ2VudC5tZCIsCiAgInJlZGlzdHJpYnV0aW9uIjogIk5PVF9DTEVBUkVEIiwKICAicnVudGltZV9leGVjdXRpb24iOiAiTk9UX1JVTiIsCiAgInNjaGVtYSI6ICJyZXNvbmFuY2Utc2FwaTQtb3JpZ2luYWwtcHVibGlzaGVyLW9ic2VydmF0aW9uLzEiLAogICJzZWxlY3RlZF9pbnB1dF9uYW1lcyI6IFsKICAgICJtaWNyb3NvZnQtc2RrLWFyY2hpdmVkLTIwMTYwNDE4IgogIF0sCiAgInNlbGZfY2hlY2tzIjogMTgsCiAgInN0YXR1cyI6ICJJTlBVVF9PQlNFUlZBVElPTl9PTkxZIiwKICAic3ludGhlc2lzIjogIk5PVF9SVU4iLAogICJ2b2ljZV9yaWdodHNfYm91bmRhcnkiOiAiQWdlbnQtcHJvdmlkZWQgZW5naW5lcyBhcmUgc3ViamVjdCB0byBBZ2VudCBBUEkvdmlzaWJsZS1jaGFyYWN0ZXIgdGVybXMgYW5kIGluc3RhbGxlciBhZGRlbmR1bTsgZGlyZWN0LUNPTSByaWdodHMgYXJlIG5vdCBpbmZlcnJlZC4iCn0K
+2026-12-03T14:51:13.2977546Z SAPI4_METADATA_BASE64_END
+2026-12-03T14:51:13.3460974Z ##[group]Run $verify = @'
+2026-12-03T14:51:13.3461353Z [36;1m$verify = @'[0m
+2026-12-03T14:51:13.3461597Z [36;1mimport hashlib, json, pathlib[0m
+2026-12-03T14:51:13.3462211Z [36;1mpath = pathlib.Path("ci-results/sapi4-publisher-metadata.json")[0m
+2026-12-03T14:51:13.3462962Z [36;1massert path.is_file() and not path.is_symlink()[0m
+2026-12-03T14:51:13.3463289Z [36;1mdata = path.read_bytes()[0m
+2026-12-03T14:51:13.3463575Z [36;1massert 0 < len(data) <= 5 * 1024 * 1024[0m
+2026-12-03T14:51:13.3463880Z [36;1mreport = json.loads(data)[0m
+2026-12-03T14:51:13.3464167Z [36;1massert report["self_checks"] == 18[0m
+2026-12-03T14:51:13.3464479Z [36;1massert report["configured_input_count"] == 4[0m
+2026-12-03T14:51:13.3464914Z [36;1massert report["selected_input_names"] == ["microsoft-sdk-archived-20160418"][0m
+2026-12-03T14:51:13.3465343Z [36;1massert len(report["inputs"]) == 1[0m
+2026-12-03T14:51:13.3465708Z [36;1massert report["status"] == "INPUT_OBSERVATION_ONLY"[0m
+2026-12-03T14:51:13.3466225Z [36;1massert report["runtime_execution"] == report["synthesis"] == report["installation"] == "NOT_RUN"[0m
+2026-12-03T14:51:13.3467821Z [36;1massert report["redistribution"] == "NOT_CLEARED"[0m
+2026-12-03T14:51:13.3468611Z [36;1mprint(json.dumps({"metadata_observation": "COMPLETE", "bytes": len(data),[0m
+2026-12-03T14:51:13.3469107Z [36;1m                  "sha256": hashlib.sha256(data).hexdigest(),[0m
+2026-12-03T14:51:13.3469594Z [36;1m                  "input_states": [{"name": x["name"], "acquisition": x.get("acquisition"),[0m
+2026-12-03T14:51:13.3470217Z [36;1m                                    "observation": x.get("observation"), "http_status": x.get("http_status")}[0m
+2026-12-03T14:51:13.3470693Z [36;1m                                   for x in report["inputs"]],[0m
+2026-12-03T14:51:13.3471114Z [36;1m                  "voice_and_runtime_qualification": "NOT_RUN"}, sort_keys=True))[0m
+2026-12-03T14:51:13.3471485Z [36;1m'@[0m
+2026-12-03T14:51:13.3471699Z [36;1m$verify | python -I -B -X utf8 -[0m
+2026-12-03T14:51:13.3472029Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:51:13.3511889Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:51:13.3512233Z env:
+2026-12-03T14:51:13.3512415Z   PYTHONUTF8: 1
+2026-12-03T14:51:13.3512614Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:51:13.3512836Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T14:51:13.3513459Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:51:13.3514010Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:51:13.3514481Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:51:13.3514886Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:51:13.3515287Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:51:13.3515603Z ##[endgroup]
+2026-12-03T14:51:13.6908025Z {"bytes": 4848, "input_states": [{"acquisition": null, "http_status": null, "name": "microsoft-sdk-archived-20160418", "observation": "INCOMPLETE"}], "metadata_observation": "COMPLETE", "sha256": "eb3beadb03bb14674dcb2dd8faa803ba32cf0bc55bf838ff25dafacbe4582305", "voice_and_runtime_qualification": "NOT_RUN"}
+2026-12-03T14:51:13.7807579Z Post job cleanup.
+2026-12-03T14:51:13.9409022Z Post job cleanup.
+2026-12-03T14:51:14.1456508Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T14:51:14.1742833Z git version 2.56.1.windows.1
+2026-12-03T14:51:14.1806837Z Temporarily overriding HOME='D:\a\_temp\9614fb87-5850-4a0e-a79c-95edc3efcf5f' before making global git config changes
+2026-12-03T14:51:14.1808446Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:51:14.1819848Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T14:51:14.2144687Z Removing SSH command configuration
+2026-12-03T14:51:14.2156351Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:51:14.2613329Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:51:14.7338812Z Removing HTTP extra header
+2026-12-03T14:51:14.7348728Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:51:14.7648754Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:51:15.2494303Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:51:15.2505604Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:51:15.2801639Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:51:15.7666663Z Cleaning up orphan processes
