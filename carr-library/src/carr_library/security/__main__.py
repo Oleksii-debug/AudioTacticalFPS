@@ -28,18 +28,32 @@ def main(argv=None):
     entitlement.add_argument('--device')
     entitlement.add_argument('--policy-version', action='append', required=True)
     entitlement.add_argument('--feature', action='append', default=[])
-    for name in ('check-update', 'download-update'):
+    for name in ('check-update', 'download-update', 'apply-update', 'recover-update'):
         action = commands.add_parser(name)
-        action.add_argument('--repository', type=Path, required=True)
+        if name != 'recover-update':
+            action.add_argument('--repository', type=Path, required=True)
         action.add_argument('--bootstrap', type=Path, required=True)
         action.add_argument('--bootstrap-sha256', required=True, help='Digest obtained independently from the chosen repository.')
         action.add_argument('--product', required=True)
         action.add_argument('--channel', required=True)
         action.add_argument('--current-build', type=int, required=True)
         action.add_argument('--cache', type=Path, required=True)
-        action.add_argument('--target', required=True)
-        if name == 'download-update':
+        if name != 'recover-update':
+            action.add_argument('--target', required=True)
+        if name in ('download-update', 'apply-update'):
             action.add_argument('--reviewed-sha256', required=True)
+        if name in ('apply-update', 'recover-update'):
+            action.add_argument('--program', type=Path, required=True,
+                                help='Existing owner-local program folder, outside this external maintenance host.')
+            action.add_argument('--data-dir', type=Path, required=True, help='Existing research data folder.')
+            action.add_argument('--work', type=Path, required=True, help='Stable recovery folder on the program filesystem.')
+            action.add_argument('--profile-id', required=True)
+            action.add_argument('--anchor-reference', required=True, help='Existing owner-provisioned protected update reference.')
+            action.add_argument('--anchor-binding', required=True)
+            action.add_argument('--trusted-installer', type=Path, required=True,
+                                help='Reviewed host install_windows.py; never a proposed update helper.')
+            action.add_argument('--trusted-installer-sha256', required=True,
+                                help='Installer-verifier digest obtained independently from the update repository.')
     args = parser.parse_args(argv)
     try:
         if args.command == 'status':
@@ -59,6 +73,25 @@ def main(argv=None):
         client = LocalRepositoryClient(args.cache, policy)
         if args.command == 'check-update':
             result = asdict(client.check(args.repository, args.target))
+        elif args.command in ('apply-update', 'recover-update'):
+            from ..application import open_existing_library
+            from .anchors import WindowsVaultAnchor
+            from .owner_local_updates import owner_local_transaction, trusted_installer_verifier
+            anchor = WindowsVaultAnchor(args.anchor_reference, args.anchor_binding,
+                                        product=args.product, profile_id=args.profile_id)
+            # Missing protected state is an owner-recovery condition. Never
+            # provision an anchor from repository metadata or current files.
+            anchor.load()
+            verify_bundle = trusted_installer_verifier(args.trusted_installer, args.trusted_installer_sha256)
+            transaction = owner_local_transaction(open_existing_library(args.data_dir), args.program,
+                args.work, policy, anchor, verify_bundle)
+            if args.command == 'recover-update':
+                result = {'status': transaction.recover()}
+            else:
+                release = client.check(args.repository, args.target)
+                package = client.download(args.repository, args.target,
+                    reviewed_sha256=args.reviewed_sha256, reviewed_release=release)
+                result = transaction.apply(package)
         else:
             package = client.download(args.repository, args.target, reviewed_sha256=args.reviewed_sha256)
             result = {'release': asdict(package.release), 'package': str(package.path), 'activated': False}
@@ -66,7 +99,7 @@ def main(argv=None):
         return 0
     except Exception:
         # Repository/provider diagnostics can include private paths or headers.
-        print('Verification failed. Check the independently trusted key/root, product, device, channel, validity, current build and input files.', file=sys.stderr)
+        print('Verification or maintenance failed. Check the independently trusted key/root, product, device, channel, validity, current build and input files. For installation, close Resonance and use the reviewed external host, existing protected anchor and original recovery workspace.', file=sys.stderr)
         return 2
 
 

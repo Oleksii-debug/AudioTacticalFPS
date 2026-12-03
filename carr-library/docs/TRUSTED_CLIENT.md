@@ -197,8 +197,10 @@ downloads are reusable; partial byte-range download resume is not claimed.
 `UpdateTransaction` requires disjoint program, update-work and data directories,
 with program/work on the same filesystem. Its host idle lease must prevent
 new library/audio/jobs for the entire transaction. A running application must
-use an external restart supervisor outside the program directory. A no-op
-lease is permitted only in explicit synthetic fixtures.
+use an external maintenance host outside the program directory. The owner-local
+adapter additionally acquires its actual cross-process installation lease;
+its external worker has no desktop jobs. Ordinary adapters still require a
+real host idle lease, except in explicit synthetic fixtures.
 
 B is verified/staged, the existing complete-library backup is created, the
 transaction is journaled, A is retained, and B is placed at its final program
@@ -225,11 +227,53 @@ lease until quiescence, before any rollback. The program-only adapter rejects a
 standard managed installation: its setup/repair ownership receipts must be
 updated by a reviewed managed-upgrade protocol, never by swapping just `app`.
 
-A production restart/idle supervisor is not implemented by this adoption.
-Independent root material, a real signed Windows bundle and its qualification
-are also still required before managed activation can be exposed. UI exposes
-working check/download, without an unimplemented activation button. Update
-server polling is absent; manual local checks are the implemented route.
+The existing trusted-client CLI provides explicit owner-local activation and
+recovery from an independently trusted external host. Independent root material,
+a provisioned protected anchor and a real signed core remain owner inputs; the
+application never creates a publisher identity or resets missing protected
+state. The desktop reviews and downloads the release, then directs the owner to
+close the application and use that configured host. It does not replace its own
+running interpreter or start automatic server polling.
+
+### Owner-local native preparation
+
+`OwnerLocalWindowsBundleAdapter` reuses `UpdateTransaction`. Its transported
+target contains the complete native-free core at the ZIP root, including the
+OCR corresponding-source archive. The existing producer supports
+`create_update_target.py --bundle CORE --source-commit COMMIT --output NEW_FOLDER`;
+its `owner-local-update.zip` still requires independent TUF signing. The existing
+audio/native transfer admission gate remains authoritative.
+
+Before any program directory moves, the adapter verifies the signed release,
+the exact application wheel receipt, the previous installation and the current
+owner's pinned native supplement. The proposed core's sealed source lock,
+compatibility receipt and original native notices must match those local files.
+It executes the previous installation's admitted attachment helper and
+installer snapshots, never the proposed helper during preparation. Previously
+shipped three-argument attachment helpers remain supported through a private
+snapshot mirror; cancellation is checked before and after that bounded legacy
+copy. New helpers also check cancellation between copies and hashing blocks.
+
+The local candidate must retain every original core byte and add exactly the
+eight admitted supplement files plus its manifest. The opaque `VerifiedPackage`
+and the protected anchor retain the original signed ZIP identity. A version 3
+transaction journal captures both previous and actual derived manifest hashes,
+plus the bounded original-core and native-binding proofs in its existing work
+directory. Candidate verification rechecks this relationship before activation,
+after installation and health, and during recovery. Version 1 and version 2
+recovery formats remain supported with their existing guarantees.
+
+The normal installed entrypoints share a native OS lease in a stable sibling
+control directory, outside the program being renamed. At the durable prepared
+checkpoint, the control state binds the program, original recovery journal and
+transaction and marks maintenance pending. If the updater dies after B has a
+completion marker, ordinary launches remain refused until checked recovery
+restores A or finalizes the protected B. Only the exact primary `--self-test`
+bootstrap/health operation may run while this lease is exclusive; it cannot
+open a user library or the desktop. Existing standard-installer ownership and
+lease handling are unchanged. Older programs that predate this entrypoint
+cannot retroactively supply the new live-process exclusion; close such an A
+before its first upgrade.
 
 This transaction delegates backup and restoration to the current canonical
 complete-library backup. It does not introduce a competing journal, media
@@ -263,6 +307,28 @@ review for explicit consent to all displayed signed release fields.
 `verify-permission` verifies explicit public inputs without importing or
 activating a grant. There are no signing, billing or account-management
 commands.
+
+For an owner-local installation, the reviewed **external** Windows maintenance
+host can use the same check/download inputs with `apply-update` and these
+additional options:
+
+~~~powershell
+research-library-trust apply-update --repository OWNER_REPOSITORY `
+  --bootstrap INDEPENDENT_ROOT_JSON --bootstrap-sha256 INDEPENDENT_ROOT_DIGEST `
+  --product OWNER_PRODUCT --channel OWNER_CHANNEL --current-build INSTALLED_BUILD `
+  --cache PRIVATE_UPDATE_CACHE --target SIGNED_TARGET_PATH --reviewed-sha256 REVIEWED_PACKAGE_DIGEST `
+  --program EXISTING_PROGRAM --data-dir EXISTING_RESEARCH --work STABLE_RECOVERY_FOLDER `
+  --profile-id OWNER_PROFILE --anchor-reference EXISTING_VAULT_REFERENCE --anchor-binding INSTALLATION_BINDING `
+  --trusted-installer REVIEWED_HOST_INSTALL_WINDOWS_PY --trusted-installer-sha256 INDEPENDENT_VERIFIER_DIGEST
+~~~
+
+The pinned verifier is trusted host code, not a helper selected from the proposed
+update. The host interpreter and application code must remain outside the
+program being replaced. `recover-update` uses the same policy, protected anchor,
+verifier, program, data and recovery-folder arguments; it does not take
+`--repository`, `--target` or `--reviewed-sha256`. Missing protected state,
+changed recovery work, a live new-code application or mismatched proof refuses
+activation. Standard managed setups retain their own setup/maintenance route.
 
 ~~~console
 python -m pytest tests/security -q

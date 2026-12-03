@@ -849,7 +849,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd"):
+                     "SetupLocalAudio.cmd", "SetupOnThisPC.cmd", "SetupUkrainianVoices.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -861,6 +861,51 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # Ship source helpers only. The owner-local entrypoint obtains and
+        # verifies private native inputs on that same user's computer.
+        native_setup = staged / "tools" / "native-setup"
+        (native_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_native.py", "prepare_native_runtime.py",
+                     "add_native_runtime.py", "install_windows.py"):
+            shutil.copyfile(regular(HERE / name), native_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            native_setup / "native-runtime" / name)
+        # Only first-party setup source and reviewed pins travel here. The owner
+        # acquires the helper wheel and C++ supplement directly on this PC.
+        install_setup = staged / "tools" / "install-setup"
+        (install_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_install.py", "local-install-helper.lock.json",
+                     "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py"):
+            shutil.copyfile(regular(HERE / name), install_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            install_setup / "native-runtime" / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_INSTALL_SETUP_UK.md"),
+                        staged / "LOCAL_INSTALL_SETUP_UK.txt")
+        # Ship the existing first-party transcription preparation sources only.
+        # The supplied private worker, interpreter and models stay owner-local.
+        transcription_setup = staged / "tools" / "transcription-setup"
+        transcription_setup.mkdir(parents=True)
+        for name in ("prepare_supplied_asr.py", "supplied_asr_v43_bridge.py"):
+            shutil.copyfile(regular(HERE.parent / "scripts" / name),
+                            transcription_setup / name)
+        # Optional speech setup uses the installed controller, then prepares a
+        # new external runtime. Only reviewed source helpers/notices ship here;
+        # no model weights, downloaded wheels or automatic registrations.
+        speech_setup = staged / "tools" / "piper-setup"
+        (speech_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_piper.py", "prepare_native_runtime.py"):
+            shutil.copyfile(regular(HERE / name), speech_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            speech_setup / "native-runtime" / name)
+        speech_notices = speech_setup / "runtime-notices"
+        speech_notices.mkdir()
+        for source_notice in sorted((HERE / "runtime-notices").iterdir()):
+            shutil.copyfile(regular(source_notice), speech_notices / source_notice.name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES_SETUP.txt"),
+                        staged / "UKRAINIAN_VOICES_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

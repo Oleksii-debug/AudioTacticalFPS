@@ -60,7 +60,8 @@ def sha_file(path):
         return file_digest(stream, 'sha256').hexdigest()
 
 
-def _repository(root, package, build):
+def _repository(root, package, build, *, target_name='managed-update.zip',
+                product='carr-managed-native-probe'):
     """Synthetic publisher exists only in this probe's fresh isolated directory."""
     from securesystemslib.signer import CryptoSigner
     from tuf.api.metadata import Metadata, MetaFile, Root, Snapshot, TargetFile, Targets, Timestamp
@@ -83,14 +84,14 @@ def _repository(root, package, build):
 
     bootstrap = encode('root')
     (root / 'metadata/1.root.json').write_bytes(bootstrap)
-    target = TargetFile.from_file('managed-update.zip', str(package), ['sha256'])
+    target = TargetFile.from_file(target_name, str(package), ['sha256'])
     target.unrecognized_fields['custom'] = dict(
-        schema=1, kind='carr-application', product='carr-managed-native-probe',
+        schema=1, kind='carr-application', product=product,
         channel='synthetic', version=build['application_version'], build=2,
         source_commit=build['source_commit'], data_schema=max(SCHEMAS),
         notes='Synthetic isolated native acceptance; no production publisher authority.')
-    metadata['targets'].signed.targets = {'managed-update.zip': target}
-    destination = root / 'targets' / (target.hashes['sha256'] + '.managed-update.zip')
+    metadata['targets'].signed.targets = {target_name: target}
+    destination = root / 'targets' / (target.hashes['sha256'] + '.' + target_name)
     shutil.copyfile(package, destination)
     if sha_file(destination) != target.hashes['sha256']:
         raise RuntimeError('The native fixture target changed while copying.')
@@ -101,7 +102,7 @@ def _repository(root, package, build):
     (root / 'metadata/1.snapshot.json').write_bytes(snapshot)
     metadata['timestamp'].signed.snapshot_meta = MetaFile.from_data(1, snapshot, ['sha256'])
     (root / 'metadata/timestamp.json').write_bytes(encode('timestamp'))
-    return UpdatePolicy(product='carr-managed-native-probe', channel='synthetic',
+    return UpdatePolicy(product=product, channel='synthetic',
         bootstrap=bootstrap, bootstrap_sha256=sha256(bootstrap).hexdigest(), current_build=1)
 
 

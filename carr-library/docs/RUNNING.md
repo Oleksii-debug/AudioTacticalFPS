@@ -11,17 +11,38 @@ The prepared Windows bundle is for your private installation. Its Microsoft
 runtime terms are included; publishing or redistributing that binary package
 requires the applicable Microsoft redistribution grant.
 
+## Початок роботи українською
+
+1. Повністю розпакуйте отриманий архів у нову папку.
+2. Відкрийте `Install.cmd`. Програма покаже місце встановлення та потрібні
+   компоненти. Введіть `YES`, щоб почати встановлення.
+3. Дочекайтеся повідомлення «Встановлення завершено». Запускайте програму через
+   **Резонанс — Resonance** в меню «Пуск» або через `ResearchLibrary.cmd` у
+   папці програми, яку покаже інсталятор.
+4. Зберігайте бібліотеки, записи та резервні копії в окремих папках. Початкове
+   місце для бібліотек — `%LOCALAPPDATA%\Universal Research Library`.
+
+Під час першого встановлення потрібне завантаження двох перевірених компонентів.
+Після встановлення локальні функції працюють без доступу до інтернету.
+Якщо встановлення перерване, повторно відкрийте `Install.cmd`: буде обрана нова
+папка програми, а журнали попередньої спроби залишаться для перевірки.
+
 ## Windows offline package
 
-The Windows x64 package targets CPython 3.11. The complete package includes its
-own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
-environment inside that folder and uses only included, hash-checked wheels.
-It does not contact a package index and does not require administrator access.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. Its manifest identifies whether Python is included.
+The Windows x64 package targets CPython 3.11 and includes its own Python runtime.
+Extract the complete package into a new folder, then open `Install.cmd`.
+For the owner-local package, the installer displays the destination and asks
+you to type `YES` before retrieving two small, hash-checked setup components.
+It then installs into a new folder under
+`%LOCALAPPDATA%\Programs\Resonance`, using only the included, verified wheels.
+No package index or administrator access is required. The extracted package
+stays unchanged; your existing research data stays in its own location.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
+After installation, open **Резонанс — Resonance** from the Windows Start menu.
+The shortcut includes the build identifier. The installer also prints the exact
+program folder; `ResearchLibrary.cmd` in that folder starts the same application.
+Use this installed shortcut or program folder for normal use and after updates.
+The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
@@ -29,9 +50,17 @@ When OCR is included, the checks also recognize a generated test image.
 These checks do not change your research data.
 
 The launchers require the installation-complete marker created after all install
-checks succeed. If installation fails or is interrupted, extract the package to
-a fresh program folder and run `Install.cmd` there. Keep research data in its
-existing separate location; the installer does not overwrite an environment.
+checks succeed. If installation fails or is interrupted, read the displayed
+setup log and run `Install.cmd` again. The owner-local installer selects a new
+program folder and preserves the earlier attempt for diagnosis. Keep research
+data in its existing separate location; installation does not overwrite an
+environment.
+
+A package that already includes the native runtime installs its environment
+inside the extracted program folder. This variant needs no setup download.
+An already completed in-place installation continues to use that same folder.
+The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
+launcher. The package manifest identifies the included runtime components.
 
 A private complete package may include the verified Microsoft C++ runtime
 supplement required by wxPython and ONNX Runtime. Its original licenses and
@@ -53,10 +82,12 @@ library data and backup/restore destinations inside that folder, including paths
 that resolve there through an alias or junction. Existing saved library locations
 use the same check. Choose a separate location for your research and backups.
 
-To uninstall, close the application and check your selected library, backup and
-export locations first. Earlier builds may have allowed research or backups
-inside the extracted program folder. Copy any such personal files to a separate
-location and verify the copy before deleting that program folder. Never delete
+To remove an owner-local installation, close the application and check your
+selected library, backup and export locations first. Delete its exact program
+folder printed during installation and its matching Start-menu shortcut.
+The extracted download is a separate folder. Earlier builds may have allowed
+research or backups inside the program folder. Copy any such personal files to
+a separate location and verify the copy before deleting that folder. Never delete
 a folder containing your only research copy. The application does not silently
 move existing data. The installer refuses to replace an existing environment.
 

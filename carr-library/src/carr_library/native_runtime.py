@@ -238,6 +238,37 @@ def verify_native_runtime(runtime_dir):
     return report
 
 
+def bind_core_extension(core, local, native_files):
+    """Require an unchanged core plus the exact verified local supplement.
+
+    Callers supply the inventory returned by the native verifier, including
+    its manifest digest. This establishes a byte relationship, not permission
+    to distribute native files or authority to install an unsigned update.
+    """
+    if (type(core) is not dict or type(local) is not dict
+            or type(core.get('files')) is not dict or type(local.get('files')) is not dict
+            or type(native_files) is not dict or set(native_files) != FILES | {MANIFEST}):
+        raise ValueError('The local extension lacks an exact core and native inventory.')
+    if (core.get('bundled_native_runtime', False) is not False
+            or local.get('bundled_native_runtime') is not True
+            or any(core.get(flag, False) is not False
+                   for flag in ('bundled_audio', 'bundled_audio_runtime'))):
+        raise ValueError('The update core must not contain an owner-local runtime.')
+    for name, digest in core['files'].items():
+        _entry(name, digest)
+        if name.split('/', 1)[0].casefold() in ('native-runtime', 'audio-runtime', 'audio'):
+            raise ValueError('The update core contains a private runtime namespace.')
+    for name, digest in native_files.items():
+        _entry(name, digest)
+    ignored = {'files', 'bundled_native_runtime'}
+    if ({key: value for key, value in core.items() if key not in ignored}
+            != {key: value for key, value in local.items() if key not in ignored}):
+        raise ValueError('Local native preparation changed the source or core profile.')
+    additions = {DIRECTORY + '/' + name: digest for name, digest in native_files.items()}
+    if local['files'] != {**core['files'], **additions}:
+        raise ValueError('Local preparation must preserve every core byte and add only the exact native inventory.')
+
+
 def _bundle_admission(root):
     root = _absolute(root)
     _directory(root)
