@@ -1,0 +1,214 @@
+RUN: required suite: tests/packaging/test_local_native_setup.py
+RUN: required suite: tests/packaging/test_online_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/5ff7f0c67f1d/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-source-779dd1e-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 37 items
+
+tests/packaging/test_online_setup.py::test_locked_download_publishes_exact_bytes PASSED [  2%]
+tests/packaging/test_online_setup.py::test_locked_download_rejects_bad_size_or_hash_without_partial[too much data] PASSED [  5%]
+tests/packaging/test_online_setup.py::test_locked_download_rejects_bad_size_or_hash_without_partial[modified] PASSED [  8%]
+tests/packaging/test_online_setup.py::test_locked_download_rejects_bad_size_or_hash_without_partial[short] PASSED [ 10%]
+tests/packaging/test_online_setup.py::test_download_keeps_existing_different_file PASSED [ 13%]
+tests/packaging/test_online_setup.py::test_publication_race_preserves_competing_file PASSED [ 16%]
+tests/packaging/test_online_setup.py::test_download_cancellation_removes_only_own_partial PASSED [ 18%]
+tests/packaging/test_online_setup.py::test_slow_stream_stops_at_total_deadline PASSED [ 21%]
+tests/packaging/test_online_setup.py::test_unapproved_redirect_or_origin_is_rejected[http://files.pythonhosted.org/file.whl] PASSED [ 24%]
+tests/packaging/test_online_setup.py::test_unapproved_redirect_or_origin_is_rejected[https://files.pythonhosted.org.evil.invalid/file.whl] PASSED [ 27%]
+tests/packaging/test_online_setup.py::test_unapproved_redirect_or_origin_is_rejected[https://secret@files.pythonhosted.org/file.whl] PASSED [ 29%]
+tests/packaging/test_online_setup.py::test_unapproved_redirect_or_origin_is_rejected[https://files.pythonhosted.org:444/file.whl] PASSED [ 32%]
+tests/packaging/test_online_setup.py::test_unapproved_redirect_or_origin_is_rejected[https://files.pythonhosted.org/file.whl#fragment] PASSED [ 35%]
+tests/packaging/test_online_setup.py::test_kit_excludes_all_third_party_binary_partitions[runtime/python.exe] PASSED [ 37%]
+tests/packaging/test_online_setup.py::test_kit_excludes_all_third_party_binary_partitions[ocr/tesseract.exe] PASSED [ 40%]
+tests/packaging/test_online_setup.py::test_kit_excludes_all_third_party_binary_partitions[ocr-corresponding-source.tar] PASSED [ 43%]
+tests/packaging/test_online_setup.py::test_kit_excludes_all_third_party_binary_partitions[wheelhouse/third_party-1.0-py3-none-any.whl] PASSED [ 45%]
+tests/packaging/test_online_setup.py::test_restricted_owner_local_payload_is_never_transferred[native-runtime/vcruntime140.dll] PASSED [ 48%]
+tests/packaging/test_online_setup.py::test_restricted_owner_local_payload_is_never_transferred[audio-runtime/ffmpeg.exe] PASSED [ 51%]
+tests/packaging/test_online_setup.py::test_restricted_owner_local_payload_is_never_transferred[models/model.onnx] PASSED [ 54%]
+tests/packaging/test_online_setup.py::test_only_first_party_binary_exceptions_are_allowed PASSED [ 56%]
+tests/packaging/test_online_setup.py::test_pypi_record_must_match_selected_filename_size_and_hash PASSED [ 59%]
+tests/packaging/test_online_setup.py::test_literal_cmd_keeps_encoded_url_and_uses_no_policy_bypass PASSED [ 62%]
+tests/packaging/test_online_setup.py::test_exact_source_only_kit_is_admitted PASSED [ 64%]
+tests/packaging/test_online_setup.py::test_changed_kit_source_is_rejected_before_module_loading PASSED [ 67%]
+tests/packaging/test_online_setup.py::test_unlisted_binary_cannot_hide_in_kit PASSED [ 70%]
+tests/packaging/test_online_setup.py::test_kit_identity_requires_exact_types[schema-True] PASSED [ 72%]
+tests/packaging/test_online_setup.py::test_kit_identity_requires_exact_types[source_commit-123] PASSED [ 75%]
+tests/packaging/test_online_setup.py::test_kit_identity_requires_exact_types[manifest_sha256-False] PASSED [ 78%]
+tests/packaging/test_online_setup.py::test_path_aliases_and_parent_traversal_are_rejected PASSED [ 81%]
+tests/packaging/test_online_setup.py::test_reconstruction_copy_never_overwrites_existing_file PASSED [ 83%]
+tests/packaging/test_online_setup.py::test_online_profile_binds_all_55_exact_selected_wheels PASSED [ 86%]
+tests/packaging/test_online_setup.py::test_changed_python_provenance_cannot_be_substituted PASSED [ 89%]
+tests/packaging/test_online_setup.py::test_core_manifest_must_remain_exact PASSED [ 91%]
+tests/packaging/test_online_setup.py::test_module_load_requires_the_exact_record_before_execution PASSED [ 94%]
+tests/packaging/test_online_setup.py::test_bootstrap_build_probe_consumes_both_literal_process_preambles PASSED [ 97%]
+tests/packaging/test_online_setup.py::test_native_child_failure_returns_one_preserves_files_and_keeps_the_useful_error PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-37rd7m0v/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/packaging/test_online_setup.py::test_online_profile_binds_all_55_exact_selected_wheels
+0.00s call     tests/packaging/test_online_setup.py::test_changed_python_provenance_cannot_be_substituted
+0.00s call     tests/packaging/test_online_setup.py::test_changed_kit_source_is_rejected_before_module_loading
+0.00s call     tests/packaging/test_online_setup.py::test_exact_source_only_kit_is_admitted
+0.00s call     tests/packaging/test_online_setup.py::test_bootstrap_build_probe_consumes_both_literal_process_preambles
+============================== 37 passed in 0.20s ==============================
+PASS: tests/packaging/test_online_setup.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+RUN: required suite: tests/packaging/test_resonance_release.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/5ff7f0c67f1d/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-source-779dd1e-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/packaging/test_resonance_release.py::test_exact_qualified_kit_produces_only_four_public_assets PASSED [  2%]
+tests/packaging/test_resonance_release.py::test_failed_identity_or_gate_prevents_preparation[gate] PASSED [  4%]
+tests/packaging/test_resonance_release.py::test_failed_identity_or_gate_prevents_preparation[commit] PASSED [  7%]
+tests/packaging/test_resonance_release.py::test_failed_identity_or_gate_prevents_preparation[zip] PASSED [  9%]
+tests/packaging/test_resonance_release.py::test_failed_identity_or_gate_prevents_preparation[checksum] PASSED [ 11%]
+tests/packaging/test_resonance_release.py::test_publishes_only_after_all_remote_asset_hashes_and_tag_are_verified PASSED [ 14%]
+tests/packaging/test_resonance_release.py::test_existing_tag_or_draft_is_preserved_without_any_write[options0] PASSED [ 16%]
+tests/packaging/test_resonance_release.py::test_existing_tag_or_draft_is_preserved_without_any_write[options1] PASSED [ 19%]
+tests/packaging/test_resonance_release.py::test_changed_remote_asset_or_tag_never_publishes_the_draft[options0] PASSED [ 21%]
+tests/packaging/test_resonance_release.py::test_changed_remote_asset_or_tag_never_publishes_the_draft[options1] PASSED [ 23%]
+tests/packaging/test_resonance_release.py::test_permission_denial_is_explicit_and_never_retried_or_bypassed PASSED [ 26%]
+tests/packaging/test_resonance_release.py::test_authenticated_api_refuses_redirect_or_foreign_origin_before_network PASSED [ 28%]
+tests/packaging/test_resonance_release.py::test_failed_publication_never_writes_a_success_result_file PASSED [ 30%]
+tests/packaging/test_resonance_release.py::test_git_hashes_match_independent_known_objects PASSED [ 33%]
+tests/packaging/test_resonance_release.py::test_content_publication_preserves_main_and_workflows_and_distinguishes_source PASSED [ 35%]
+tests/packaging/test_resonance_release.py::test_content_existing_branch_path_or_incomplete_tree_stops_before_writes[options0] PASSED [ 38%]
+tests/packaging/test_resonance_release.py::test_content_existing_branch_path_or_incomplete_tree_stops_before_writes[options1] PASSED [ 40%]
+tests/packaging/test_resonance_release.py::test_content_existing_branch_path_or_incomplete_tree_stops_before_writes[options2] PASSED [ 42%]
+tests/packaging/test_resonance_release.py::test_content_wrong_blob_workflow_or_parent_never_creates_branch[options0] PASSED [ 45%]
+tests/packaging/test_resonance_release.py::test_content_wrong_blob_workflow_or_parent_never_creates_branch[options1] PASSED [ 47%]
+tests/packaging/test_resonance_release.py::test_content_wrong_blob_workflow_or_parent_never_creates_branch[options2] PASSED [ 50%]
+tests/packaging/test_resonance_release.py::test_content_permission_denial_never_retries_or_changes_modes[blob] PASSED [ 52%]
+tests/packaging/test_resonance_release.py::test_content_permission_denial_never_retries_or_changes_modes[ref] PASSED [ 54%]
+tests/packaging/test_resonance_release.py::test_content_ref_replacement_prevents_public_success PASSED [ 57%]
+tests/packaging/test_resonance_release.py::test_content_asset_admission_rejects_unqualified_shape_before_api[extra] PASSED [ 59%]
+tests/packaging/test_resonance_release.py::test_content_asset_admission_rejects_unqualified_shape_before_api[name] PASSED [ 61%]
+tests/packaging/test_resonance_release.py::test_content_asset_admission_rejects_unqualified_shape_before_api[bytes] PASSED [ 64%]
+tests/packaging/test_resonance_release.py::test_content_asset_admission_rejects_unqualified_shape_before_api[limit] PASSED [ 66%]
+tests/packaging/test_resonance_release.py::test_raw_download_is_anonymous_and_checks_actual_bytes[False] PASSED [ 69%]
+tests/packaging/test_resonance_release.py::test_raw_download_is_anonymous_and_checks_actual_bytes[True] PASSED [ 71%]
+tests/packaging/test_resonance_release.py::test_source_defined_content_mode_never_calls_release_and_writes_only_verified_result[False] PASSED [ 73%]
+tests/packaging/test_resonance_release.py::test_source_defined_content_mode_never_calls_release_and_writes_only_verified_result[True] PASSED [ 76%]
+tests/packaging/test_resonance_release.py::test_tree_hash_matches_real_git_mktree_for_unsorted_names_and_modes PASSED [ 78%]
+tests/packaging/test_resonance_release.py::test_content_propagation_retries_only_the_same_post_publication_anonymous_reads PASSED [ 80%]
+tests/packaging/test_resonance_release.py::test_public_metadata_propagation_is_bounded_and_never_retries_denial[404-5] PASSED [ 83%]
+tests/packaging/test_resonance_release.py::test_public_metadata_propagation_is_bounded_and_never_retries_denial[401-1] PASSED [ 85%]
+tests/packaging/test_resonance_release.py::test_public_metadata_propagation_is_bounded_and_never_retries_denial[403-1] PASSED [ 88%]
+tests/packaging/test_resonance_release.py::test_public_propagation_deadline_stops_a_late_missing_response PASSED [ 90%]
+tests/packaging/test_resonance_release.py::test_public_raw_propagation_keeps_exact_bytes_origins_and_anonymous_requests[exact] PASSED [ 92%]
+tests/packaging/test_resonance_release.py::test_public_raw_propagation_keeps_exact_bytes_origins_and_anonymous_requests[changed] PASSED [ 95%]
+tests/packaging/test_resonance_release.py::test_public_raw_propagation_keeps_exact_bytes_origins_and_anonymous_requests[denied] PASSED [ 97%]
+tests/packaging/test_resonance_release.py::test_public_raw_propagation_keeps_exact_bytes_origins_and_anonymous_requests[foreign_redirect] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-y82i63nt/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.16s call     tests/packaging/test_resonance_release.py::test_exact_qualified_kit_produces_only_four_public_assets
+0.11s call     tests/packaging/test_resonance_release.py::test_failed_identity_or_gate_prevents_preparation[checksum]
+0.11s call     tests/packaging/test_resonance_release.py::test_failed_identity_or_gate_prevents_preparation[zip]
+0.02s setup    tests/packaging/test_resonance_release.py::test_exact_qualified_kit_produces_only_four_public_assets
+0.02s setup    tests/packaging/test_resonance_release.py::test_failed_identity_or_gate_prevents_preparation[gate]
+============================== 42 passed in 0.68s ==============================
+PASS: tests/packaging/test_resonance_release.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/5ff7f0c67f1d/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-source-779dd1e-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 80 items
+
+tests/packaging/test_local_native_setup.py::test_decoder_import_admission_covers_eager_and_delay_dependencies PASSED [  1%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_missing_cpp_runtime_and_other_external_libraries[MSVCP140.dll-False] PASSED [  2%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_missing_cpp_runtime_and_other_external_libraries[MSVCP140_1.dll-True] PASSED [  3%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_missing_cpp_runtime_and_other_external_libraries[msvcr120.dll-False] PASSED [  5%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_missing_cpp_runtime_and_other_external_libraries[foreign-helper.dll-True] PASSED [  6%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_missing_cpp_runtime_and_other_external_libraries[../python311.dll-False] PASSED [  7%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_malformed_or_unbounded_import_directories[x86] PASSED [  8%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_malformed_or_unbounded_import_directories[truncated] PASSED [ 10%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_malformed_or_unbounded_import_directories[name-range] PASSED [ 11%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_malformed_or_unbounded_import_directories[no-terminator] PASSED [ 12%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_malformed_or_unbounded_import_directories[delay-va] PASSED [ 13%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_malformed_or_unbounded_import_directories[directory-count] PASSED [ 15%]
+tests/packaging/test_local_native_setup.py::test_observed_pinned_decoder_import_tables_keep_each_members_distinct_abi[zstandard/_cffi.cp311-win_amd64.pyd-python3.dll-imports0] PASSED [ 16%]
+tests/packaging/test_local_native_setup.py::test_observed_pinned_decoder_import_tables_keep_each_members_distinct_abi[zstandard/backend_c.cp311-win_amd64.pyd-python311.dll-imports1] PASSED [ 17%]
+tests/packaging/test_local_native_setup.py::test_decoder_admits_the_cffi_stable_abi_without_changing_the_c_backend_contract PASSED [ 18%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python3.dll-imports0-delayed0] PASSED [ 20%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python3.dll-imports1-delayed1] PASSED [ 21%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python311.dll-imports2-delayed2] PASSED [ 22%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python311.dll-imports3-delayed3] PASSED [ 23%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python3.dll-imports4-delayed4] PASSED [ 25%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python311.dll-imports5-delayed5] PASSED [ 26%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python3.dll-imports6-delayed6] PASSED [ 27%]
+tests/packaging/test_local_native_setup.py::test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports[python3.dll-imports7-delayed7] PASSED [ 28%]
+tests/packaging/test_local_native_setup.py::test_decoder_abi_selection_cannot_admit_another_python_dll[python.dll] PASSED [ 30%]
+tests/packaging/test_local_native_setup.py::test_decoder_abi_selection_cannot_admit_another_python_dll[python312.dll] PASSED [ 31%]
+tests/packaging/test_local_native_setup.py::test_decoder_abi_selection_cannot_admit_another_python_dll[../python3.dll] PASSED [ 32%]
+tests/packaging/test_local_native_setup.py::test_decoder_extraction_binds_each_native_member_to_its_python_abi[zstandard/backend_c.cp311-win_amd64.pyd] PASSED [ 33%]
+tests/packaging/test_local_native_setup.py::test_decoder_extraction_binds_each_native_member_to_its_python_abi[zstandard/_cffi.cp311-win_amd64.pyd] PASSED [ 35%]
+tests/packaging/test_local_native_setup.py::test_real_builder_seals_only_setup_source_and_transfer_gate_stays_closed PASSED [ 36%]
+tests/packaging/test_local_native_setup.py::test_plan_or_refusal_creates_no_cache_process_or_program[arguments0-None] PASSED [ 37%]
+tests/packaging/test_local_native_setup.py::test_plan_or_refusal_creates_no_cache_process_or_program[arguments1-NO] PASSED [ 38%]
+tests/packaging/test_local_native_setup.py::test_plan_or_refusal_creates_no_cache_process_or_program[arguments2-] PASSED [ 40%]
+tests/packaging/test_local_native_setup.py::test_changed_helper_is_rejected_before_download_or_execution PASSED [ 41%]
+tests/packaging/test_local_native_setup.py::test_exact_download_cached_bytes_and_original_are_retained PASSED [ 42%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_foreign_data_and_publishes_nothing[wrong-hash] PASSED [ 43%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_foreign_data_and_publishes_nothing[overlong] PASSED [ 45%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_foreign_data_and_publishes_nothing[redirect] PASSED [ 46%]
+tests/packaging/test_local_native_setup.py::test_failed_download_keeps_foreign_data_and_publishes_nothing[cancel] PASSED [ 47%]
+tests/packaging/test_local_native_setup.py::test_network_retry_is_bounded_and_can_resume_after_transient_failure PASSED [ 48%]
+tests/packaging/test_local_native_setup.py::test_slow_drip_cannot_hide_overall_download_deadline PASSED [ 50%]
+tests/packaging/test_local_native_setup.py::test_atomic_receipt_failure_leaves_no_partial_final_and_no_foreign_overwrite PASSED [ 51%]
+tests/packaging/test_local_native_setup.py::test_existing_prepare_attach_and_install_composition_preserves_source_and_data PASSED [ 52%]
+tests/packaging/test_local_native_setup.py::test_installer_failure_retains_owned_program_and_never_advertises_ready PASSED [ 53%]
+tests/packaging/test_local_native_setup.py::test_retry_after_removed_old_program_preserves_historical_receipt PASSED [ 55%]
+tests/packaging/test_local_native_setup.py::test_forwarding_ignores_partial_source_environment PASSED [ 56%]
+tests/packaging/test_local_native_setup.py::test_forward_child_matches_existing_model_and_ocr_launch_contract PASSED [ 57%]
+tests/packaging/test_local_native_setup.py::test_native_diagnostic_does_not_install_without_receipt[launcher-check] PASSED [ 58%]
+tests/packaging/test_local_native_setup.py::test_native_diagnostic_does_not_install_without_receipt[self-test] PASSED [ 60%]
+tests/packaging/test_local_native_setup.py::test_native_diagnostic_does_not_install_without_receipt[check-installation] PASSED [ 61%]
+tests/packaging/test_local_native_setup.py::test_native_diagnostic_invalid_receipt_is_not_readiness PASSED [ 62%]
+tests/packaging/test_local_native_setup.py::test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction[Install.cmd] PASSED [ 63%]
+tests/packaging/test_local_native_setup.py::test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction[ResearchLibrary.cmd] PASSED [ 65%]
+tests/packaging/test_local_native_setup.py::test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction[CheckInstallation.cmd] PASSED [ 66%]
+tests/packaging/test_local_native_setup.py::test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction[SetupLocalAudio.cmd] PASSED [ 67%]
+tests/packaging/test_local_native_setup.py::test_verified_reuse_writes_a_new_report_without_claiming_reinstallation PASSED [ 68%]
+tests/packaging/test_local_native_setup.py::test_reuse_never_substitutes_an_existing_program_for_a_different_explicit_output PASSED [ 70%]
+tests/packaging/test_local_native_setup.py::test_shortcut_stages_a_new_link_and_preserves_a_preexisting_user_shortcut PASSED [ 71%]
+tests/packaging/test_local_native_setup.py::test_shortcut_publication_race_never_replaces_the_competing_link PASSED [ 72%]
+tests/packaging/test_local_native_setup.py::test_failed_shortcut_creation_leaves_no_empty_final_link PASSED [ 73%]
+tests/packaging/test_local_native_setup.py::test_shortcut_producer_rejects_an_empty_or_wrong_class_link PASSED [ 75%]
+tests/packaging/test_local_native_setup.py::test_native_shortcut_probe_rejects_wrong_target_context_or_activation[target-another-program.exe] PASSED [ 76%]
+tests/packaging/test_local_native_setup.py::test_native_shortcut_probe_rejects_wrong_target_context_or_activation[working_directory-another-program-folder] PASSED [ 77%]
+tests/packaging/test_local_native_setup.py::test_native_shortcut_probe_rejects_wrong_target_context_or_activation[arguments---unexpected] PASSED [ 78%]
+tests/packaging/test_local_native_setup.py::test_native_shortcut_probe_rejects_wrong_target_context_or_activation[window_style-7] PASSED [ 80%]
+tests/packaging/test_local_native_setup.py::test_native_shortcut_probe_rejects_wrong_target_context_or_activation[window_style-True] PASSED [ 81%]
+tests/packaging/test_local_native_setup.py::test_native_shortcut_probe_report_publication_preserves_foreign_report PASSED [ 82%]
+tests/packaging/test_local_native_setup.py::test_failed_shortcut_is_not_ready_and_default_retry_uses_a_fresh_preserved_program PASSED [ 83%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_preserves_the_persisted_paths_and_balances_s_false_initialization PASSED [ 85%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_hresult_failure_releases_every_acquired_interface[SetPath] PASSED [ 86%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_hresult_failure_releases_every_acquired_interface[Save] PASSED [ 87%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_hresult_failure_releases_every_acquired_interface[Load] PASSED [ 88%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_partial_acquisition_releases_only_owned_interfaces[Initialize-0-0] PASSED [ 90%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_partial_acquisition_releases_only_owned_interfaces[Create-1-0] PASSED [ 91%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_partial_acquisition_releases_only_owned_interfaces[QueryInterface-1-1] PASSED [ 92%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_rejects_successful_save_with_wrong_persisted_fields[target-foreign.exe] PASSED [ 93%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_rejects_successful_save_with_wrong_persisted_fields[working_directory-foreign-folder] PASSED [ 95%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_rejects_successful_save_with_wrong_persisted_fields[arguments---foreign-option] PASSED [ 96%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_rejects_successful_save_with_wrong_persisted_fields[window_style-7] PASSED [ 97%]
+tests/packaging/test_local_native_setup.py::test_unicode_com_existing_private_destination_is_preserved_without_native_calls PASSED [ 98%]
+tests/packaging/test_local_native_setup.py::test_shortcut_probe_uses_the_installed_unicode_reader_and_rejects_its_failure PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bo23aswb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.13s call     tests/packaging/test_local_native_setup.py::test_failed_shortcut_is_not_ready_and_default_retry_uses_a_fresh_preserved_program
+0.11s call     tests/packaging/test_local_native_setup.py::test_retry_after_removed_old_program_preserves_historical_receipt
+0.09s call     tests/packaging/test_local_native_setup.py::test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction[CheckInstallation.cmd]
+0.09s call     tests/packaging/test_local_native_setup.py::test_verified_reuse_writes_a_new_report_without_claiming_reinstallation
+0.08s call     tests/packaging/test_local_native_setup.py::test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction[ResearchLibrary.cmd]
+============================== 80 passed in 1.47s ==============================
+PASS: tests/packaging/test_local_native_setup.py: junit_passed=80, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.73
+Required suites complete: 3; passed=3; failed=0
