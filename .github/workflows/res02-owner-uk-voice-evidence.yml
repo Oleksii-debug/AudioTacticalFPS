@@ -1,0 +1,117 @@
+name: Inspect retained owner Ukrainian voice failure
+
+on:
+  push:
+    branches: ['evidence/owner-uk-voice-6d-20261203']
+    paths: ['.github/workflows/res02-owner-uk-voice-evidence.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect-existing-evidence:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the exact historical run and retained artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, ssl, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  raise RuntimeError('Unexpected metadata redirect.')
+          context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+          context.load_default_certs()
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),
+                                              urllib.request.HTTPSHandler(context=context))
+          token = os.environ.pop('GH_TOKEN')
+          def read(suffix):
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/' + suffix,
+                  headers={'Authorization': 'Bearer ' + token,
+                           'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2026-03-10'})
+              with opener.open(request, timeout=30) as response:
+                  assert response.status == 200
+                  raw = response.read(128 * 1024 + 1)
+              assert len(raw) <= 128 * 1024
+              return json.loads(raw)
+          run = read('actions/runs/47018811818')
+          assert run['id'] == 47018811818
+          assert run['head_sha'] == '6d214d6f21e0e23f50c6b1748d3bd32d5af10af3'
+          assert run['status'] == 'completed' and run['conclusion'] == 'failure'
+          artifact = read('actions/artifacts/15683254733')
+          assert artifact['id'] == 15683254733
+          assert artifact['name'] == 'res14-owner-local-package-evidence-6d214d6f21e0e23f50c6b1748d3bd32d5af10af3'
+          assert artifact['expired'] is False
+          assert artifact['size_in_bytes'] == 3224810
+          assert artifact['digest'] == 'sha256:6c5ee23571e03fb8276b8ae683ae6a21bb2e07b3612cbd747bc5dd2a3819ebe7'
+          assert artifact['workflow_run']['id'] == run['id']
+          assert artifact['workflow_run']['head_sha'] == run['head_sha']
+          print(json.dumps({'run_id': run['id'], 'artifact_id': artifact['id'],
+                            'source_commit': run['head_sha'], 'artifact_bytes': artifact['size_in_bytes'],
+                            'artifact_digest': artifact['digest']}, sort_keys=True))
+          PY
+
+      - name: Download only the already retained historical evidence artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: '15683254733'
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47018811818'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/owner-uk-voice-evidence-6d
+
+      - name: Print only the two bounded original UTF-8 evidence files with their hashes
+        env:
+          EVIDENCE_DIR: ${{ runner.temp }}/owner-uk-voice-evidence-6d
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, secrets, stat, sys
+          root = pathlib.Path(os.environ['EVIDENCE_DIR']).absolute()
+          selected = (('installed-ukrainian-voices/setup.log', 256 * 1024),
+                      ('installed-ukrainian-voices/installed-ukrainian-voices.json', 128 * 1024))
+          admitted = []
+          for relative, limit in selected:
+              path = root / relative
+              for parent in reversed(path.parents):
+                  assert stat.S_ISDIR(parent.lstat().st_mode), 'Linked or non-directory evidence ancestor.'
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert 0 < before.st_size <= limit, 'Evidence file exceeds its fixed byte limit.'
+              with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+                  actual = os.fstat(stream.fileno())
+                  assert (actual.st_dev, actual.st_ino, actual.st_size) == (before.st_dev, before.st_ino, before.st_size)
+                  raw = stream.read(limit + 1)
+                  assert len(raw) == before.st_size
+                  after = os.fstat(stream.fileno())
+                  assert (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)
+              raw.decode('utf-8', errors='strict')
+              if relative.endswith('.json'):
+                  receipt = json.loads(raw)
+                  assert receipt['schema'] == 'res02-installed-ukrainian-voice-setup/1'
+                  assert receipt['commit'] == '6d214d6f21e0e23f50c6b1748d3bd32d5af10af3'
+                  assert receipt['status'] == 'FAIL'
+              admitted.append((relative, raw))
+          for relative, raw in admitted:
+              marker = secrets.token_hex(32)
+              while marker.encode() in raw:
+                  marker = secrets.token_hex(32)
+              print('BEGIN_ORIGINAL_FILE ' + json.dumps(
+                  {'path': relative, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()},
+                  sort_keys=True), flush=True)
+              print('::stop-commands::' + marker, flush=True)
+              sys.stdout.buffer.write(raw)
+              if not raw.endswith(b'\n'):
+                  sys.stdout.buffer.write(b'\n')
+              sys.stdout.buffer.flush()
+              print('::' + marker + '::', flush=True)
+              print('END_ORIGINAL_FILE ' + relative, flush=True)
+          PY
