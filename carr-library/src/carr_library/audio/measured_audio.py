@@ -152,7 +152,11 @@ def content_review(project, timeline, source, pcm, maximum_ms, name_template, ch
     count = (pcm['frames'] + frames_per_part - 1) // frames_per_part
     if not 1 <= count <= MAX_PARTS:
         raise ValueError('The measured split exceeds 256 parts; choose a longer interval.')
-    windows = [row for row in segments if row['kind'] == 'line']
+    windows = []
+    for row in segments:
+        check()
+        if row['kind'] == 'line':
+            windows.append(row)
     parts, names, cursor, mapping_count = [], set(), 0, 0
     for index, start in enumerate(range(0, pcm['frames'], frames_per_part), 1):
         check()
@@ -167,7 +171,10 @@ def content_review(project, timeline, source, pcm, maximum_ms, name_template, ch
         if name.casefold() in names:
             raise ValueError('Measured part names collide on a case-insensitive filesystem.')
         names.add(name.casefold())
-        while cursor < len(windows) and windows[cursor]['end_frame'] <= start:
+        while cursor < len(windows):
+            check()
+            if windows[cursor]['end_frame'] > start:
+                break
             cursor += 1
         mapped, position = [], cursor
         while position < len(windows) and windows[position]['start_frame'] < end:
@@ -189,7 +196,9 @@ def content_review(project, timeline, source, pcm, maximum_ms, name_template, ch
                       'frames': end - start, 'source_lines': mapped})
     value = {'schema': 'carr-measured-audio-content/2', 'source': source, 'pcm': pcm,
              'maximum_ms': maximum_ms, 'name_template': name_template, 'parts': parts, 'notice': NOTICE}
+    check()
     encode(value)
+    check()
     return value
 
 
