@@ -1,0 +1,42 @@
+{
+  "schema": "res09-translategemma-prospective-source/1",
+  "product": {
+    "commit": "004119276a4850bcea64f8a29d6d4dfc9b0232eb",
+    "tree": "b58d9727c4f2400623fdad98a6071b2abf26095a",
+    "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"
+  },
+  "groups": {
+    "common": [
+      "tests/packaging/test_res09_translategemma_protocol.py",
+      "tests/packaging/test_res09_translategemma_gguf.py",
+      "tests/packaging/test_res09_translategemma_source_qualification.py"
+    ],
+    "loopback": [
+      "tests/loopback/test_translategemma_native_protocol.py"
+    ]
+  },
+  "counts": {
+    "common": 3,
+    "loopback": 1,
+    "unique_modules": 4,
+    "linux": 4,
+    "windows": 4
+  },
+  "exact_new_cases": {
+    "tests/packaging/test_res09_translategemma_protocol.py": 12,
+    "tests/packaging/test_res09_translategemma_gguf.py": 8,
+    "tests/packaging/test_res09_translategemma_source_qualification.py": 8,
+    "tests/loopback/test_translategemma_native_protocol.py": 7
+  },
+  "boundaries": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "source_before_weights": "REQUIRED_35_ZERO_FAILURE_SKIP",
+    "native_platform": "Windows-x64 only",
+    "linguistic_quality": "NOT_REVIEWED",
+    "default_profiles": "UNCHANGED"
+  },
+  "scope": "Prospective fixed community TranslateGemma12BQ6 native protocol: unchanged80 plus16new, reference-free wire. Selected source is an explicit a477 qualification descendant, not a claim about later product heads."
+}
