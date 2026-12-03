@@ -178,6 +178,34 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
     return reopened, service, scope, job, row, source, source_sha, saved, saved_sha
 
 
+def verify_direct_receipt(actual, scope, plan):
+    """Independently bind the assistant journal to the shared renderer receipt."""
+    from carr_library.audio.jobs import verified_reader
+    from carr_library.audio.models import digest
+
+    raw = Path(actual['output'])
+    master = raw.resolve(strict=True)
+    require(not raw.is_symlink() and raw == master
+            and master.is_relative_to(scope.output_root.resolve(strict=True))
+            and master.name == 'master.mp3',
+            'Direct output escaped its approved destination or changed format.')
+    with verified_reader(master.parent / 'complete.json') as stream:
+        manifest = json.load(stream)
+    require(manifest['status'] == 'complete' and manifest['output_name'] == master.name
+            and actual['run_key'] == manifest['run_key']
+            and actual['input_kind'] == manifest['input_kind'] == plan.input_kind
+            and actual['source_sha256'] == manifest['source_sha256'] == plan.source_sha256
+            and manifest['plan_sha256'] == digest(plan.to_dict())
+            and actual['duration_seconds'] == manifest['duration_seconds'],
+            'Direct job and shared renderer disagree on reviewed plan or output identity.')
+    expected = {(str(master.parent / item['name']), item['size'], item['sha256'])
+                for item in manifest['files']}
+    observed = {(item['path'], item['size'], item['sha256']) for item in actual['artifacts']}
+    require(expected == observed and len(expected) == len(actual['artifacts']) == len(manifest['files']),
+            'Direct job did not retain the complete renderer receipt.')
+    return {**manifest, 'output': str(master)}
+
+
 def render_checked(handoff, voice, languages):
     from carr_library.assistant import Plan, Step
     from carr_library.assistant.studio_handoff import current_studio_result, studio_results
@@ -204,19 +232,26 @@ def render_checked(handoff, voice, languages):
     verify_render(result, expected, stem_label=stem_label)
     verify_requested_timeline(result, plan)
     require(result['engines']['Narrator']['voice'] == voice, 'Studio rendered a different profile.')
+    before = service.store.identities()
     direct = service.review(Plan(scope, (Step('audio.produce', {'script': plan.to_dict()}),)))
-    require(not list(scope.output_root.iterdir()), 'Direct review rendered audio.')
-    direct_report = service.run(service.submit(direct))
-    require(direct_report.status == 'complete', direct_report.message)
+    typed = service.production.plan(dict(direct.steps[0].arguments), max_bytes=scope.max_bytes)
+    require(typed == plan and service.store.identities() == before
+            and not list(scope.output_root.iterdir()), 'Direct review changed or executed the typed plan.')
+    direct_job = service.submit(direct)
+    require(not list(scope.output_root.iterdir()), 'Direct submission rendered audio.')
+    direct_report = service.run(direct_job)
+    require(direct_report.status == 'complete' and direct_report.completed == direct_report.total == 1
+            and len(direct_report.results) == 1, 'Direct production failed: ' + direct_report.message)
     actual = direct_report.results[0]
-    master = Path(actual['output'])
-    manifest = json.loads((master.parent / 'complete.json').read_text(encoding='utf-8'))
-    direct_result = {**manifest, 'output': str(master)}
+    direct_result = verify_direct_receipt(actual, scope, plan)
     verify_render(direct_result, expected, stem_label=stem_label)
     verify_requested_timeline(direct_result, plan)
+    persisted = service.get(direct_job)
+    require(persisted.status == 'complete' and persisted.results == direct_report.results,
+            'Direct completed receipt did not survive reopen.')
     require(actual['source_sha256'] == result['source_sha256'] == plan.source_sha256,
             'Typed and manual production source identities differ.')
-    require(manifest['engines']['Narrator'] == result['engines']['Narrator'],
+    require(direct_result['engines']['Narrator'] == result['engines']['Narrator'],
             'Typed and manual production selected different profile identities.')
     require(sha(source) == source_sha and sha(saved) == saved_sha
             and current_studio_result(service, studio_results(service.get(job)), 0) == row,
@@ -225,7 +260,8 @@ def render_checked(handoff, voice, languages):
     return {'handoff': 'PASS', 'cancelled_render': 'PASS', 'manual_render': 'PASS',
             'direct_render': 'PASS', 'profile_identity_parity': 'PASS',
             'source_identity_parity': 'PASS', 'manual_frames': result['frames'],
-            'direct_frames': manifest['frames'], 'waveform_parity': 'NOT_REQUIRED'}
+            'direct_frames': direct_result['frames'], 'journal_receipt_parity': 'PASS',
+            'waveform_parity': 'NOT_REQUIRED'}
 
 
 def main():
