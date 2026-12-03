@@ -720,7 +720,7 @@ def run(args, report):
             report['checks'].append('real non-silent loopback render PCM recorded during product reading')
         finally:
             try:
-                if nvda is not None and nvda.poll() is None:
+                if nvda is not None:
                     report['nvda_shutdown'] = {}
                     shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
                     report['checks'].append('only the owned NVDA process shut down normally')

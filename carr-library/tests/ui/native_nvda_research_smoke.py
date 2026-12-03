@@ -46,7 +46,7 @@ def read_events(path):
     return [json.loads(line) for line in raw.split(b"\n")[:-1] if line]
 
 
-def start_nvda(root, profile, log, requested_synth):
+def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events):
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -89,7 +89,7 @@ def start_nvda(root, profile, log, requested_synth):
         while monotonic() < deadline:
             if process.poll() is not None:
                 raise RuntimeError(f"Owned NVDA exited during startup: {process.returncode}.")
-            ready = [row for row in read_events(events_path) if row["kind"] == "ready"]
+            ready = [row for row in event_reader(events_path) if row["kind"] == "ready"]
             if ready:
                 if (len(ready) != 1 or ready[0]["nvda_version"] != NVDA_VERSION
                         or ready[0]["pid"] != process.pid
@@ -168,12 +168,14 @@ def main():
     support = native = capture = events_path = None
     capture_started = False
     resources = ExitStack()
+    event_reader = read_events
     try:
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
         owned = owned_source_options(args)
         if owned:
             support = owned_source_support()
+            event_reader = support.read_events
             receipt, runner_temp, executable = support.admit_owned_runtime(
                 args.owned_source_receipt, args.source_commit)
             checkout = support.CHECKOUT.resolve(strict=True)
@@ -189,7 +191,11 @@ def main():
             support.require_no_nvda(native)
             report.update(identity, mode="source", source_commit=args.source_commit,
                           owned_source_runtime=receipt, application_build="NOT_RUN",
-                          application_install="NOT_RUN", owned_source_contract=True)
+                          application_install="NOT_RUN", owned_source_contract=True,
+                          product_pid=os.getpid(),
+                          probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
+                          owned_support_sha256=sha256(Path(support.__file__).read_bytes()).hexdigest(),
+                          profile_isolation={key: os.environ[key] for key in ("APPDATA", "LOCALAPPDATA")})
         if args.source is not None:
             args.source = args.source.resolve()
             sys.path[:0] = [str(args.source / "src"), str(args.source)]
@@ -211,7 +217,8 @@ def main():
         report.update(python=sys.version, windows=platform.platform(), wx=wx.version(),
                       source_override=str(args.source) if args.source else None, origins=origins)
         process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
-                                                  output / "nvda.log", requested_synth)
+                                                  output / "nvda.log", requested_synth,
+                                                  event_reader=event_reader)
         report["nvda"] = identity
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
@@ -252,12 +259,12 @@ def main():
             print("PASS: " + name, flush=True)
 
         def speech_since(mark):
-            return [row for row in read_events(events_path)[marks[mark]:]
+            return [row for row in event_reader(events_path)[marks[mark]:]
                     if row["kind"] == event_kind
                     and row.get("focus", {}).get("process_id") == os.getpid()]
 
         def mark(name):
-            marks[name] = len(read_events(events_path))
+            marks[name] = len(event_reader(events_path))
 
         def spoken(mark_name, required):
             text = " ".join(row["text"] for row in speech_since(mark_name))
@@ -445,7 +452,7 @@ def main():
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
                 yield from speech("close", [DRAFT], "original unsaved research note")
-                captured = read_events(events_path)
+                captured = event_reader(events_path)
                 check("observed text came from the owned NVDA and the requested bundled driver",
                       all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
                           for row in captured if row["kind"] == event_kind))
@@ -484,7 +491,7 @@ def main():
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
             gui.MainLoop()
             report["keyboard_events"] = actions
-            report["speech_event_count"] = len([r for r in read_events(events_path)
+            report["speech_event_count"] = len([r for r in event_reader(events_path)
                                                 if r["kind"] == event_kind])
             if frame is not None:
                 frame.cancel_event.set()

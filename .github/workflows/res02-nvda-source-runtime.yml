@@ -16,7 +16,7 @@ concurrency:
 jobs:
   native-nvda-source:
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 55
     defaults:
       run:
         shell: pwsh
@@ -107,7 +107,8 @@ jobs:
           import unittest
           suite = unittest.TestSuite()
           loader = unittest.TestLoader()
-          modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py")
+          modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
+                     "test_nvda_owned_research.py")
           for pattern in modules:
               suite.addTests(loader.discover("tests/ui", pattern=pattern))
           result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -119,28 +120,88 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 34 and result.wasSuccessful()
+          assert result.testsRun == 47 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual reader UIA and MSAA labels values and native keys
+        id: reader_providers
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_reading_provider_smoke.py --source-commit $env:EXPECTED_SOURCE --report nvda-source-results/providers/reader.json --timeout 90 2>&1 | Tee-Object nvda-source-results/reader-providers.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual research search providers independently in both locales
+        id: research_providers
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
+          foreach ($language in @('en','uk')) {
+            $code = 1
+            $exception = $null
+            $log = "nvda-source-results/research-providers-$language.txt"
+            try {
+              & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_federated_provider_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "nvda-source-results/providers/research-$language.json" --timeout 90 2>&1 | Tee-Object $log
+              $code = $LASTEXITCODE
+            } catch {
+              $exception = $_.Exception.ToString()
+              $exception | Tee-Object -FilePath $log -Append
+            }
+            $outcomes += [ordered]@{ language = $language; exit_code = $code; exception = $exception; log = $log }
+          }
+          $outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 nvda-source-results/research-provider-outcomes.json
+          if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
+            throw 'At least one required research provider flow failed; both outcomes are retained.'
+          }
       - name: Qualify the actual installed signed WDK tool and held copy
         id: native_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
         timeout-minutes: 2
         run: |
           pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/devcon-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare owned signed audio and official portable NVDA
         id: prepare
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
         timeout-minutes: 8
         run: |
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real NVDA speech native keys focus and non-silent render output
         id: source
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
         timeout-minutes: 4
         run: |
           & $env:NVDA_SOURCE_PYTHON -I -B scripts/windows_nvda_reader_smoke.py --nvda-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --mode source --require-uninstalled --report nvda-source-results/source/result.json 2>&1 | Tee-Object nvda-source-results/source-console.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing real research NVDA keyboard and eSpeak flows in both locales
+        id: research
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
+          foreach ($language in @('en','uk')) {
+            $code = 1
+            $exception = $null
+            $log = "nvda-source-results/research-$language-console.txt"
+            try {
+              & $env:NVDA_SOURCE_PYTHON -I -B tests/ui/native_nvda_research_smoke.py --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output "nvda-source-results/research-$language" --ui-language $language --source . --speech-output espeak --owned-source-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object $log
+              $code = $LASTEXITCODE
+            } catch {
+              $exception = $_.Exception.ToString()
+              $exception | Tee-Object -FilePath $log -Append
+            }
+            $outcomes += [ordered]@{ language = $language; exit_code = $code; exception = $exception; log = $log }
+          }
+          $outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 nvda-source-results/research-outcomes.json
+          if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
+            throw 'At least one required real research NVDA flow failed; both independent outcomes are retained.'
+          }
       - name: Remove only the temporary audio endpoint owned by this runner attempt
         id: cleanup
         if: ${{ always() && steps.identity.outcome == 'success' }}
@@ -168,6 +229,9 @@ jobs:
           DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
           CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
           NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
+          READER_PROVIDERS_OUTCOME: ${{ steps.reader_providers.outcome }}
+          RESEARCH_PROVIDERS_OUTCOME: ${{ steps.research_providers.outcome }}
+          RESEARCH_OUTCOME: ${{ steps.research.outcome }}
           PREPARATION_OUTCOME: ${{ steps.prepare.outcome }}
           SOURCE_OUTCOME: ${{ steps.source.outcome }}
           CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
@@ -180,6 +244,9 @@ jobs:
             dependency_runtime = $env:DEPENDENCIES_OUTCOME
             source_contracts = $env:CONTRACTS_OUTCOME
             native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME
+            actual_reader_providers = $env:READER_PROVIDERS_OUTCOME
+            actual_research_providers = $env:RESEARCH_PROVIDERS_OUTCOME
+            actual_research_nvda_both_locales = $env:RESEARCH_OUTCOME
             signed_prerequisites = $env:PREPARATION_OUTCOME
             actual_source_nvda = $env:SOURCE_OUTCOME
             owned_audio_cleanup = $env:CLEANUP_OUTCOME
@@ -192,7 +259,7 @@ jobs:
             language_quality = 'NOT_RUN'
           }
           $outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-source-results/outcomes.json
-          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:PREPARATION_OUTCOME, $env:SOURCE_OUTCOME, $env:CLEANUP_OUTCOME)) {
+          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:READER_PROVIDERS_OUTCOME, $env:RESEARCH_PROVIDERS_OUTCOME, $env:PREPARATION_OUTCOME, $env:SOURCE_OUTCOME, $env:RESEARCH_OUTCOME, $env:CLEANUP_OUTCOME)) {
             if ($gate -cne 'success') { throw 'A required source NVDA or cleanup gate did not pass.' }
           }
           $audio = Get-Content -LiteralPath nvda-source-results/nvda-audio.json -Raw | ConvertFrom-Json
@@ -201,14 +268,69 @@ jobs:
           if ($source.status -cne 'PASS' -or $source.automated_nvda -cne 'EXECUTED' -or $source.mode -cne 'source' -or $source.source_commit -cne $env:EXPECTED_SOURCE -or $source.application_installed -cne $false -or $source.source_uninstalled_required -cne $true) {
             throw 'Actual NVDA must qualify this exact uninstalled source.'
           }
-          & $env:NVDA_SOURCE_PYTHON -I -B -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          @'
+          from hashlib import sha256
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(".").resolve(strict=True)
+          results = root / "nvda-source-results"
+          expected = os.environ["EXPECTED_SOURCE"]
+          assert not list(metadata.distributions(name="universal-research-library"))
+          required = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
+                      "carr_library.ui.federated_search"}
+          for language in ("en", "uk"):
+              directory = results / ("research-" + language)
+              report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
+              assert report["status"] == "PASS" and not report["failures"]
+              assert report["ui_language"] == language and report["mode"] == "source"
+              assert report["source_commit"] == expected
+              assert report["application_installed"] is False and report["source_uninstalled_required"] is True
+              assert report["owned_source_contract"] is True and report["speech_output"] == "espeak"
+              assert report["requested_synth"] == "espeak" and report["nvda"]["synth"] == "espeak"
+              assert Path(report["source_override"]).resolve() == root
+              receipt = report["owned_source_runtime"]
+              assert receipt["run_id"] == os.environ["GITHUB_RUN_ID"]
+              assert receipt["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+              shutdown = report["nvda_shutdown"]
+              assert shutdown["status"] == "PASS" and shutdown["forced_termination"] is False
+              assert shutdown["owned_pid"] == report["nvda"]["pid"] and shutdown["exit_code"] == 0
+              assert type(report["product_pid"]) is int and report["product_pid"] > 0
+              audio = report["loopback_render_audio"]
+              assert audio["capture_error"] is None and audio["packet_count"] >= 10 and audio["nonzero_packets"] >= 10
+              assert audio["captured_bytes"] > 0
+              assert sha256((directory / "synthetic-research-output.wav").read_bytes()).hexdigest() == audio["wav_sha256"]
+              transcript = directory / "profile/resonance-speech.jsonl"
+              assert sha256(transcript.read_bytes()).hexdigest() == report["transcript_sha256"]
+              modules = report["product_module_sha256"]
+              assert required.issubset(modules)
+              for name, digest in modules.items():
+                  pieces = name.split(".")
+                  source = root / ("bootstrap" if pieces[0] == "bootstrap" else "src/carr_library")
+                  assert pieces[0] in ("bootstrap", "carr_library")
+                  source = source.joinpath(*pieces[1:])
+                  source = source / "__init__.py" if source.is_dir() else source.with_suffix(".py")
+                  assert sha256(source.read_bytes()).hexdigest() == digest
+              assert report["probe_sha256"] == sha256((root / "tests/ui/native_nvda_research_smoke.py").read_bytes()).hexdigest()
+              assert report["owned_support_sha256"] == sha256((root / "scripts/windows_nvda_reader_smoke.py").read_bytes()).hexdigest()
+              assert report["observer_sha256"] == sha256((root / "tests/ui/nvda_capture_plugin.py").read_bytes()).hexdigest()
+              for private in report["profile_isolation"].values():
+                  assert Path(private).is_relative_to(Path(os.environ["RUNNER_TEMP"]).resolve())
+              native = json.loads((results / ("providers/research-" + language + ".json")).read_text(encoding="utf-8"))
+              assert native["status"] == "PASS" and native["source_commit"] == expected and native["language"] == language
+          reader = json.loads((results / "providers/reader.json").read_text(encoding="utf-8"))
+          assert reader["status"] == "PASS" and reader["source_commit"] == expected
+          print("PASS: both actual owned research NVDA reports, source bytes, render/transcript evidence and native providers match.")
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Expose bounded diagnostics from the owned synthetic scenario
         if: always()
         run: |
-          foreach ($relative in @('source/nvda-events.ndjson', 'source/nvda.log')) {
+          foreach ($relative in @('source/nvda-events.ndjson', 'source/nvda.log', 'research-en/profile/resonance-speech.jsonl', 'research-en/nvda.log', 'research-uk/profile/resonance-speech.jsonl', 'research-uk/nvda.log')) {
             $diagnostic = Join-Path 'nvda-source-results' $relative
             if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
               [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } | ConvertTo-Json -Depth 4
