@@ -44,7 +44,8 @@ def preflight(tmp_path, monkeypatch):
 
     module('carr_library.audio.kx47_omnivoice',
            __file__=str(Path(probe.__file__).resolve().parents[2] / 'carr-library/src/carr_library/audio/kx47_omnivoice.py'),
-           _DEVICE=re.compile('CPU'), _ASSETS={'test-model': 'b' * 64},
+           _DEVICE=re.compile('CPU|Vulkan[0-9]{1,2}'), _ASSETS={'test-model': 'b' * 64},
+           _CPU_NATIVE='fixture-cpu',
            _runtime=runtime, _reference=admitted.append,
            _runtime_spec=lambda *args, **kwargs: ('fixture', {'test-model': 'b' * 64}),
            digest=lambda assets: 'd' * 64,
@@ -86,6 +87,8 @@ def test_preflight_names_requested_and_attested_languages(preflight, languages):
     assert receipt['declared_languages'] == sorted(declared)
     assert receipt['rendered_languages'] == []
     assert receipt['inference'] == 'NOT_RUN'
+    assert receipt['runtime_pack'] == 'fixture'
+    assert receipt['runtime_sha256'] == 'd' * 64
     assert admitted == [args.reference]
 
 
@@ -120,3 +123,33 @@ def test_missing_declared_target_never_publishes_preflight(preflight):
         probe.run(args)
     assert not admitted
     assert not (args.output / 'preflight.json').exists()
+
+
+@pytest.mark.parametrize('device,installed,required,accepted', [
+    ('CPU', False, True, False),
+    ('CPU', True, True, True),
+    ('Vulkan0', False, True, False),
+    ('Vulkan0', True, True, False),
+])
+def test_preflight_dedicated_cpu_pack_gate(preflight, monkeypatch, device, installed, required, accepted):
+    args, _, admitted = preflight
+    args.device = device
+    args.require_cpu_pack = required
+    omni = sys.modules['carr_library.audio.kx47_omnivoice']
+    native = 'fixture-cpu' if installed and device == 'CPU' else 'fixture'
+    assets = {native + '/libomnivoice.dll': 'e' * 64}
+    monkeypatch.setattr(omni, '_runtime_spec', lambda *args, **kwargs: (native, assets))
+    if not accepted:
+        with pytest.raises(ValueError, match='dedicated.*CPU pack'):
+            probe.run(args)
+        assert not admitted
+        assert not args.output.exists()
+        return
+    probe.run(args)
+    receipt = json.loads((args.output / 'preflight.json').read_text(encoding='utf-8'))
+    assert receipt['runtime_pack'] == 'fixture-cpu'
+    assert receipt['runtime_sha256'] == 'd' * 64
+    assert receipt['runtime_hashes'] == assets
+    assert receipt['rendered_languages'] == []
+    assert receipt['inference'] == 'NOT_RUN'
+    assert admitted == [args.reference]
