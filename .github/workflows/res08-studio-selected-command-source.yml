@@ -1,0 +1,141 @@
+name: RES-08 explicit Studio choice source regression
+
+on:
+  push:
+    branches: ['verification/res08-studio-selected-command-20261203']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res08-selected-command-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / paired source regression
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Preserve exact source bytes on both platforms
+        run: git config --global core.autocrlf false
+      - name: Check out the source-only verification control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: verification
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the immutable test-only baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 36e79f4dcb85f42d1cb47403865206146844b31b
+          path: baseline
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the immutable composed fix
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1
+          path: fixed
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Create an isolated third-party-only test runtime
+        run: |
+          set -euo pipefail
+          mkdir -p studio-choice-results/dependencies
+          test "$(git -C verification rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C verification rev-parse HEAD > studio-choice-results/control-commit.txt
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import venv
+          for relative in ('pyproject.toml', 'packaging/trusted-client.lock',
+                           'packaging/windows-sync-test-cp311.lock',
+                           'scripts/ci_check.py', 'tests/ui/test_res08_selected_command.py'):
+              before = Path('baseline/carr-library') / relative
+              after = Path('fixed/carr-library') / relative
+              if before.read_bytes() != after.read_bytes():
+                  raise SystemExit('Paired source input differs unexpectedly: ' + relative)
+          root = Path(os.environ['RUNNER_TEMP']) / 'res08-choice-third-party'
+          venv.EnvBuilder(with_pip=True).create(root)
+          executable = root / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('SOURCE_PYTHON=' + str(executable) + '\n')
+          PY
+      - name: Install only pinned third-party source dependencies
+        id: dependencies
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -m pip install --only-binary=:all: --no-deps --require-hashes \
+            -r fixed/carr-library/packaging/windows-sync-test-cp311.lock \
+            -r fixed/carr-library/packaging/trusted-client.lock
+          "$SOURCE_PYTHON" -m pip install --only-binary=:all: --no-deps \
+            -r verification/carr-library/packaging/res08-choice-source-test-requirements.txt
+          "$SOURCE_PYTHON" -m pip check
+          "$SOURCE_PYTHON" -m pip list --format=json > studio-choice-results/dependencies/installed.json
+      - name: Reproduce only the two exact original-choice failures
+        id: baseline
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B verification/carr-library/scripts/qualify_res08_selected_command.py \
+            --phase baseline --project baseline/carr-library \
+            --evidence studio-choice-results/baseline \
+            2>&1 | tee studio-choice-results/baseline.log
+      - name: Require every case in all nine complete fixed modules
+        id: fixed
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B verification/carr-library/scripts/qualify_res08_selected_command.py \
+            --phase fixed --project fixed/carr-library \
+            --evidence studio-choice-results/fixed \
+            2>&1 | tee studio-choice-results/fixed.log
+      - name: Require both actual source verdicts
+        if: always()
+        env:
+          BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
+          FIXED_OUTCOME: ${{ steps.fixed.outcome }}
+        run: |
+          set -euo pipefail
+          test "$BASELINE_OUTCOME" = success
+          test "$FIXED_OUTCOME" = success
+      - name: Retain only source verdicts, dependencies and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res08-studio-choice-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            studio-choice-results/*.txt
+            studio-choice-results/*.log
+            studio-choice-results/dependencies/*.json
+            studio-choice-results/baseline/*.json
+            studio-choice-results/baseline/*.xml
+            studio-choice-results/fixed/*.json
+          if-no-files-found: error
+          retention-days: 14
