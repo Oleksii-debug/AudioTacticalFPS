@@ -1,0 +1,287 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+RUN: required suite: tests/ui/test_engine_settings.py
+RUN: required suite: tests/ui/test_local_component_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 43 items
+
+tests/ui/test_local_component_setup.py::test_audio_uses_verified_installed_python_and_explicit_console_consent PASSED [  2%]
+tests/ui/test_local_component_setup.py::test_voice_setup_receives_only_the_explicit_current_library PASSED [  4%]
+tests/ui/test_local_component_setup.py::test_musicgen_setup_receives_the_current_library_and_keeps_explicit_consent PASSED [  6%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[audio-0] PASSED [  9%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[audio-1] PASSED [ 11%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[audio-2] PASSED [ 13%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[ukrainian_voices-0] PASSED [ 16%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[ukrainian_voices-1] PASSED [ 18%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[ukrainian_voices-2] PASSED [ 20%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[musicgen-0] PASSED [ 23%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[musicgen-1] PASSED [ 25%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[musicgen-2] PASSED [ 27%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[musicgen-3] PASSED [ 30%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_setup-0] PASSED [ 32%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_setup-1] PASSED [ 34%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_setup-2] PASSED [ 37%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_setup-3] PASSED [ 39%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_setup-4] PASSED [ 41%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_setup-5] PASSED [ 44%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-0] PASSED [ 46%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-1] PASSED [ 48%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-2] PASSED [ 51%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-3] PASSED [ 53%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-4] PASSED [ 55%]
+tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-5] PASSED [ 58%]
+tests/ui/test_local_component_setup.py::test_incomplete_installation_never_starts_setup[.venv/.installation-complete] PASSED [ 60%]
+tests/ui/test_local_component_setup.py::test_incomplete_installation_never_starts_setup[.venv/Scripts/python.exe] PASSED [ 62%]
+tests/ui/test_local_component_setup.py::test_incomplete_installation_never_starts_setup[bundle-manifest.json] PASSED [ 65%]
+tests/ui/test_local_component_setup.py::test_incomplete_installation_never_starts_setup[tools/audio-setup/prepare_ffmpeg_runtime.py] PASSED [ 67%]
+tests/ui/test_local_component_setup.py::test_missing_manifest_entry_is_not_admitted_as_an_unmanaged_helper PASSED [ 69%]
+tests/ui/test_local_component_setup.py::test_oversized_helper_is_refused_before_hashing_or_startup PASSED [ 72%]
+tests/ui/test_local_component_setup.py::test_invalid_operation_cannot_launch_an_arbitrary_program[unknown-None] PASSED [ 74%]
+tests/ui/test_local_component_setup.py::test_invalid_operation_cannot_launch_an_arbitrary_program[ukrainian_voices-None] PASSED [ 76%]
+tests/ui/test_local_component_setup.py::test_invalid_operation_cannot_launch_an_arbitrary_program[ukrainian_voices-relative-library] PASSED [ 79%]
+tests/ui/test_local_component_setup.py::test_invalid_operation_cannot_launch_an_arbitrary_program[audio-unexpected-library] PASSED [ 81%]
+tests/ui/test_local_component_setup.py::test_invalid_operation_cannot_launch_an_arbitrary_program[musicgen-None] PASSED [ 83%]
+tests/ui/test_local_component_setup.py::test_invalid_operation_cannot_launch_an_arbitrary_program[musicgen-relative-library] PASSED [ 86%]
+tests/ui/test_local_component_setup.py::test_source_environment_does_not_find_a_helper_on_path PASSED [ 88%]
+tests/ui/test_local_component_setup.py::test_non_windows_desktop_has_a_clear_error PASSED [ 90%]
+tests/ui/test_local_component_setup.py::test_model_commands_use_verified_controller_and_preserve_readable_console[local_model_setup---interactive] PASSED [ 93%]
+tests/ui/test_local_component_setup.py::test_model_commands_use_verified_controller_and_preserve_readable_console[local_model_start---start-interactive] PASSED [ 95%]
+tests/ui/test_local_component_setup.py::test_model_commands_refuse_an_unrelated_library_argument[local_model_setup] PASSED [ 97%]
+tests/ui/test_local_component_setup.py::test_model_commands_refuse_an_unrelated_library_argument[local_model_start] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vhn5baqh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_local_component_setup.py::test_oversized_helper_is_refused_before_hashing_or_startup
+0.00s call     tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-5]
+0.00s call     tests/ui/test_local_component_setup.py::test_model_commands_use_verified_controller_and_preserve_readable_console[local_model_start---start-interactive]
+0.00s setup    tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_setup-2]
+0.00s call     tests/ui/test_local_component_setup.py::test_changed_helper_or_source_lock_never_starts_a_process[local_model_start-2]
+============================== 43 passed in 0.28s ==============================
+PASS: tests/ui/test_local_component_setup.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.63
+RUN: required suite: tests/audio/test_res05_generation_intent.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/ui/test_engine_settings.py::test_selecting_another_profile_clears_previous_registration_authority PASSED [  6%]
+tests/ui/test_engine_settings.py::test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker PASSED [ 13%]
+tests/ui/test_engine_settings.py::test_changed_manifest_error_preserves_registration_review_and_never_reports_success PASSED [ 20%]
+tests/ui/test_engine_settings.py::test_close_waits_for_cancelled_verification_before_releasing_modal PASSED [ 26%]
+tests/ui/test_engine_settings.py::test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install PASSED [ 33%]
+tests/ui/test_engine_settings.py::test_voice_references_use_the_active_library_and_parent_dialog PASSED [ 40%]
+tests/ui/test_engine_settings.py::test_studio_default_pipeline_resolves_music_only_through_local_profiles PASSED [ 46%]
+tests/ui/test_engine_settings.py::test_component_menu_passes_current_library_only_to_library_components[audio] PASSED [ 53%]
+tests/ui/test_engine_settings.py::test_component_menu_passes_current_library_only_to_library_components[ukrainian_voices] PASSED [ 60%]
+tests/ui/test_engine_settings.py::test_component_menu_passes_current_library_only_to_library_components[local_model_setup] PASSED [ 66%]
+tests/ui/test_engine_settings.py::test_component_menu_passes_current_library_only_to_library_components[local_model_start] PASSED [ 73%]
+tests/ui/test_engine_settings.py::test_component_menu_passes_current_library_only_to_library_components[musicgen] PASSED [ 80%]
+tests/ui/test_engine_settings.py::test_component_commands_cannot_start_while_working_or_closing[working] PASSED [ 86%]
+tests/ui/test_engine_settings.py::test_component_commands_cannot_start_while_working_or_closing[_closing] PASSED [ 93%]
+tests/ui/test_engine_settings.py::test_component_launcher_failure_is_reported_in_ukrainian_without_success PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-koz1xw4b/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s call     tests/ui/test_engine_settings.py::test_studio_default_pipeline_resolves_music_only_through_local_profiles
+0.09s call     tests/ui/test_engine_settings.py::test_voice_references_use_the_active_library_and_parent_dialog
+0.02s call     tests/ui/test_engine_settings.py::test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install
+0.00s call     tests/ui/test_engine_settings.py::test_component_menu_passes_current_library_only_to_library_components[audio]
+0.00s call     tests/ui/test_engine_settings.py::test_component_menu_passes_current_library_only_to_library_components[local_model_setup]
+============================== 15 passed in 0.55s ==============================
+PASS: tests/ui/test_engine_settings.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+RUN: required suite: tests/ui/test_studio_generation_language.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 113 items
+
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-mode] PASSED [  0%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-engine] PASSED [  1%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-mood] PASSED [  2%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-manifest] PASSED [  3%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-fields] PASSED [  4%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-direction] PASSED [  5%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-target] PASSED [  6%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[busy-mode] PASSED [  7%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[busy-engine] PASSED [  7%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[busy-mood] PASSED [  8%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[busy-manifest] PASSED [  9%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[busy-fields] PASSED [ 10%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[busy-direction] PASSED [ 11%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[busy-target] PASSED [ 12%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[job-mode] PASSED [ 13%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[job-engine] PASSED [ 14%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[job-mood] PASSED [ 15%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[job-manifest] PASSED [ 15%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[job-fields] PASSED [ 16%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[job-direction] PASSED [ 17%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[job-target] PASSED [ 18%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[controller-mode] PASSED [ 19%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[controller-engine] PASSED [ 20%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[controller-mood] PASSED [ 21%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[controller-manifest] PASSED [ 22%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[controller-fields] PASSED [ 23%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[controller-direction] PASSED [ 23%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[controller-target] PASSED [ 24%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[parent-mode] PASSED [ 25%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[parent-engine] PASSED [ 26%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[parent-mood] PASSED [ 27%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[parent-manifest] PASSED [ 28%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[parent-fields] PASSED [ 29%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[parent-direction] PASSED [ 30%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[parent-target] PASSED [ 30%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[deleted-mode] PASSED [ 31%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[deleted-engine] PASSED [ 32%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[deleted-mood] PASSED [ 33%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[deleted-manifest] PASSED [ 34%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[deleted-fields] PASSED [ 35%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[deleted-direction] PASSED [ 36%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[deleted-target] PASSED [ 37%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[ffmpeg-mode] PASSED [ 38%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[ffmpeg-engine] PASSED [ 38%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[ffmpeg-mood] PASSED [ 39%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[ffmpeg-manifest] PASSED [ 40%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[ffmpeg-fields] PASSED [ 41%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[ffmpeg-direction] PASSED [ 42%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[ffmpeg-target] PASSED [ 43%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[library-mode] PASSED [ 44%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[library-engine] PASSED [ 45%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[library-mood] PASSED [ 46%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[library-manifest] PASSED [ 46%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[library-fields] PASSED [ 47%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[library-direction] PASSED [ 48%]
+tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[library-target] PASSED [ 49%]
+tests/audio/test_res05_generation_intent.py::test_sound_modal_does_not_outlive_original_job[mode] PASSED [ 50%]
+tests/audio/test_res05_generation_intent.py::test_sound_modal_does_not_outlive_original_job[cue] PASSED [ 51%]
+tests/audio/test_res05_generation_intent.py::test_sound_modal_does_not_outlive_original_job[fields] PASSED [ 52%]
+tests/audio/test_res05_generation_intent.py::test_sound_modal_does_not_outlive_original_job[target] PASSED [ 53%]
+tests/audio/test_res05_generation_intent.py::test_nested_generation_is_not_admitted PASSED [ 53%]
+tests/audio/test_res05_generation_intent.py::test_stale_modal_error_does_not_overwrite_new_job PASSED [ 54%]
+tests/audio/test_res05_generation_intent.py::test_current_error_releases_intent_and_allows_retry PASSED [ 55%]
+tests/audio/test_res05_generation_intent.py::test_live_request_dispatches_through_original_owner[True-0] PASSED [ 56%]
+tests/audio/test_res05_generation_intent.py::test_live_request_dispatches_through_original_owner[False-0] PASSED [ 57%]
+tests/audio/test_res05_generation_intent.py::test_live_request_dispatches_through_original_owner[False-1] PASSED [ 58%]
+tests/audio/test_res05_generation_intent.py::test_live_request_dispatches_through_original_owner[False-2] PASSED [ 59%]
+tests/audio/test_res05_generation_intent.py::test_live_request_dispatches_through_original_owner[False-3] PASSED [ 60%]
+tests/audio/test_res05_generation_intent.py::test_normal_routes_keep_completion_and_settings[True-0] PASSED [ 61%]
+tests/audio/test_res05_generation_intent.py::test_normal_routes_keep_completion_and_settings[False-0] PASSED [ 61%]
+tests/audio/test_res05_generation_intent.py::test_normal_routes_keep_completion_and_settings[False-1] PASSED [ 62%]
+tests/audio/test_res05_generation_intent.py::test_normal_routes_keep_completion_and_settings[False-2] PASSED [ 63%]
+tests/audio/test_res05_generation_intent.py::test_normal_routes_keep_completion_and_settings[False-3] PASSED [ 64%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[True-0-False-en] PASSED [ 65%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[True-0-False-uk] PASSED [ 66%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-0-True-en] PASSED [ 67%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-0-True-uk] PASSED [ 68%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-1-True-en] PASSED [ 69%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-1-True-uk] PASSED [ 69%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-2-False-en] PASSED [ 70%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-2-False-uk] PASSED [ 71%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-3-False-en] PASSED [ 72%]
+tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-3-False-uk] PASSED [ 73%]
+tests/audio/test_res05_generation_intent.py::test_saved_music_profile_uses_name_and_admits_only_inside_reservation PASSED [ 74%]
+tests/audio/test_res05_generation_intent.py::test_only_enabled_matching_profiles_are_offered[disabled] PASSED [ 75%]
+tests/audio/test_res05_generation_intent.py::test_only_enabled_matching_profiles_are_offered[different_engine] PASSED [ 76%]
+tests/audio/test_res05_generation_intent.py::test_manual_reviewed_installation_remains_an_explicit_choice PASSED [ 76%]
+tests/audio/test_res05_generation_intent.py::test_cancel_saved_profile_does_not_open_further_dialogs_or_dispatch PASSED [ 77%]
+tests/audio/test_res05_generation_intent.py::test_invalid_profile_selection_does_not_dispatch[-1] PASSED [ 78%]
+tests/audio/test_res05_generation_intent.py::test_invalid_profile_selection_does_not_dispatch[2] PASSED [ 79%]
+tests/audio/test_res05_generation_intent.py::test_invalid_profile_selection_does_not_dispatch[True] PASSED [ 80%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_change_before_worker_is_rejected[removed] PASSED [ 81%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_change_before_worker_is_rejected[disabled] PASSED [ 82%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_change_before_worker_is_rejected[renamed] PASSED [ 83%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_change_before_worker_is_rejected[manifest] PASSED [ 84%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_change_before_worker_is_rejected[digest] PASSED [ 84%]
+tests/audio/test_res05_generation_intent.py::test_selection_change_while_waiting_for_resources_is_rejected[library] PASSED [ 85%]
+tests/audio/test_res05_generation_intent.py::test_selection_change_while_waiting_for_resources_is_rejected[profile] PASSED [ 86%]
+tests/audio/test_res05_generation_intent.py::test_selection_is_rechecked_after_full_profile_admission[library] PASSED [ 87%]
+tests/audio/test_res05_generation_intent.py::test_selection_is_rechecked_after_full_profile_admission[profile] PASSED [ 88%]
+tests/audio/test_res05_generation_intent.py::test_selection_is_rechecked_after_full_profile_admission[admitted_digest] PASSED [ 89%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_admission_uses_the_captured_cancellation PASSED [ 90%]
+tests/audio/test_res05_generation_intent.py::test_library_change_before_deferred_worker_is_rejected PASSED [ 91%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[closed] PASSED [ 92%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[busy] PASSED [ 92%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[job] PASSED [ 93%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[controller] PASSED [ 94%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[parent] PASSED [ 95%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[deleted] PASSED [ 96%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[ffmpeg] PASSED [ 97%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_picker_cannot_outlive_its_original_intent[library] PASSED [ 98%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_caption_is_localized_but_its_name_is_literal[en] PASSED [ 99%]
+tests/audio/test_res05_generation_intent.py::test_saved_profile_caption_is_localized_but_its_name_is_literal[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-phb_y6po/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res05_generation_intent.py::test_saved_profile_caption_is_localized_but_its_name_is_literal[uk]
+0.00s setup    tests/audio/test_res05_generation_intent.py::test_abandoned_music_modal_never_advances[closed-mode]
+0.00s call     tests/audio/test_res05_generation_intent.py::test_completion_announces_actual_midi_companion[False-2-False-uk]
+0.00s call     tests/audio/test_res05_generation_intent.py::test_saved_profile_admission_uses_the_captured_cancellation
+0.00s call     tests/audio/test_res05_generation_intent.py::test_library_change_before_deferred_worker_is_rejected
+============================= 113 passed in 0.42s ==============================
+PASS: tests/audio/test_res05_generation_intent.py: junit_passed=113, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[uk-0] PASSED [  2%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[uk-1] PASSED [  4%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[uk-2] PASSED [  7%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[uk-3] PASSED [  9%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[en-0] PASSED [ 11%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[en-1] PASSED [ 14%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[en-2] PASSED [ 16%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[en-3] PASSED [ 19%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[None-0] PASSED [ 21%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[None-1] PASSED [ 23%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[None-2] PASSED [ 26%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[None-3] PASSED [ 28%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[future-0] PASSED [ 30%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[future-1] PASSED [ 33%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[future-2] PASSED [ 35%]
+tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[future-3] PASSED [ 38%]
+tests/ui/test_studio_generation_language.py::test_ukrainian_sound_cue_preserves_id[0] PASSED [ 40%]
+tests/ui/test_studio_generation_language.py::test_ukrainian_sound_cue_preserves_id[1] PASSED [ 42%]
+tests/ui/test_studio_generation_language.py::test_ukrainian_sound_cue_preserves_id[2] PASSED [ 45%]
+tests/ui/test_studio_generation_language.py::test_ukrainian_sound_cue_preserves_id[3] PASSED [ 47%]
+tests/ui/test_studio_generation_language.py::test_direction_options_keep_engine_tokens[uk] PASSED [ 50%]
+tests/ui/test_studio_generation_language.py::test_direction_options_keep_engine_tokens[en] PASSED [ 52%]
+tests/ui/test_studio_generation_language.py::test_invalid_ukrainian_number_does_not_dispatch[duration-1,5-\u0422\u0440\u0438\u0432\u0430\u043b\u0456\u0441\u0442\u044c] PASSED [ 54%]
+tests/ui/test_studio_generation_language.py::test_invalid_ukrainian_number_does_not_dispatch[seed-1.5-\u041f\u043e\u0447\u0430\u0442\u043a\u043e\u0432\u0435 \u0447\u0438\u0441\u043b\u043e] PASSED [ 57%]
+tests/ui/test_studio_generation_language.py::test_invalid_ukrainian_number_does_not_dispatch[tempo-a-\u0422\u0435\u043c\u043f] PASSED [ 59%]
+tests/ui/test_studio_generation_language.py::test_invalid_ukrainian_number_does_not_dispatch[gain-x-\u0420\u0456\u0432\u0435\u043d\u044c \u0434\u0436\u0435\u0440\u0435\u043b\u0430] PASSED [ 61%]
+tests/ui/test_studio_generation_language.py::test_invalid_direction_number_does_not_dispatch[intensity-\u0406\u043d\u0442\u0435\u043d\u0441\u0438\u0432\u043d\u0456\u0441\u0442\u044c] PASSED [ 64%]
+tests/ui/test_studio_generation_language.py::test_invalid_direction_number_does_not_dispatch[fade_in-\u041f\u043b\u0430\u0432\u043d\u0438\u0439 \u043f\u043e\u0447\u0430\u0442\u043e\u043a] PASSED [ 66%]
+tests/ui/test_studio_generation_language.py::test_invalid_direction_number_does_not_dispatch[fade_out-\u041f\u043b\u0430\u0432\u043d\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u043d\u044f] PASSED [ 69%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices0-fields0-files0] PASSED [ 71%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices1-fields1-files1] PASSED [ 73%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices2-fields2-files2] PASSED [ 76%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices3-fields3-files3] PASSED [ 78%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices4-fields4-files4] PASSED [ 80%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices5-fields5-files5] PASSED [ 83%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices6-fields6-files6] PASSED [ 85%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices7-fields7-files7] PASSED [ 88%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices8-fields8-files8] PASSED [ 90%]
+tests/ui/test_studio_generation_language.py::test_cancelled_dialogs_never_dispatch[choices9-fields9-files9] PASSED [ 92%]
+tests/ui/test_studio_generation_language.py::test_busy_or_closed_studio_does_not_open_dialogs[True-False] PASSED [ 95%]
+tests/ui/test_studio_generation_language.py::test_busy_or_closed_studio_does_not_open_dialogs[False-True] PASSED [ 97%]
+tests/ui/test_studio_generation_language.py::test_missing_ffmpeg_is_localized_and_no_dispatch PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wulywzc1/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[uk-0]
+0.00s call     tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[uk-2]
+0.00s setup    tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[future-1]
+0.00s call     tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[uk-1]
+0.00s call     tests/ui/test_studio_generation_language.py::test_music_route_preserves_engine_and_data[None-1]
+============================== 42 passed in 0.30s ==============================
+PASS: tests/ui/test_studio_generation_language.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.51
+Required suites complete: 4; passed=4; failed=0

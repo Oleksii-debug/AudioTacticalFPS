@@ -1,0 +1,29 @@
+{
+  "source_commit": "98e85750045b0f85f1794cb99f73debb040d334e",
+  "source_tree": "8ee4e01bc12268dd75f266ff819dc1e16e0628df",
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+    "-B",
+    "scripts/verify_offline.py",
+    "--ci",
+    "--jobs",
+    "2",
+    "tests/ui/test_engine_settings.py",
+    "tests/ui/test_local_component_setup.py",
+    "tests/audio/test_res05_generation_intent.py",
+    "tests/ui/test_studio_generation_language.py"
+  ],
+  "modules": [
+    "tests/ui/test_engine_settings.py",
+    "tests/ui/test_local_component_setup.py",
+    "tests/audio/test_res05_generation_intent.py",
+    "tests/ui/test_studio_generation_language.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 1.5509259700775146,
+  "log_sha256": "4e0f590fd8ca4ad659f9fec784c29508566bcc42010b5506d35fb3d47f11250a",
+  "log_bytes": 31898
+}

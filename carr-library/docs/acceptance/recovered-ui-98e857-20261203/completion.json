@@ -1,0 +1,69 @@
+{
+  "schema": "resonance-recovered-ui-source-completion/1",
+  "status": "DONE",
+  "source_commit": "98e85750045b0f85f1794cb99f73debb040d334e",
+  "source_tree": "8ee4e01bc12268dd75f266ff819dc1e16e0628df",
+  "scope": "Four complete source modules for recovered component launch and saved local-generation profile UI; English/Ukrainian contracts, cancellation, deferred ownership and profile admission",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "execution": "Real pytest through existing verify_offline.py --ci --jobs2; kernel network-deny installed before tests",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "checkout_before": "CLEAN",
+  "checkout_after": "CLEAN",
+  "cases": 213,
+  "failed": 0,
+  "skipped": 0,
+  "modules": [
+    {
+      "path": "tests/ui/test_local_component_setup.py",
+      "junit_passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.63
+    },
+    {
+      "path": "tests/ui/test_engine_settings.py",
+      "junit_passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.92
+    },
+    {
+      "path": "tests/audio/test_res05_generation_intent.py",
+      "junit_passed": 113,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.66
+    },
+    {
+      "path": "tests/ui/test_studio_generation_language.py",
+      "junit_passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.51
+    }
+  ],
+  "log": {
+    "path": "ui-exact-source.log",
+    "git_blob": "50d113742513284f0d7886c177dcf58583d60478",
+    "sha256": "4e0f590fd8ca4ad659f9fec784c29508566bcc42010b5506d35fb3d47f11250a",
+    "bytes": 31898
+  },
+  "command_record_git_blob": "a14375db95ad96071cf443e9c1679c4dfa85067c",
+  "junit": "The canonical runner parsed the original temporary JUnit files and then removed its temporary directories; raw XML is not reconstructed.",
+  "not_covered": [
+    "Windows native execution",
+    "installed final package",
+    "real MusicGen model inference",
+    "packaging/test_windows_bundle.py and test_res14_staged_wheel_runtime.py",
+    "listening or physical-device acceptance"
+  ],
+  "historical_source_proofs": "No old58/143 source results transferred to these recovered API bytes."
+}
