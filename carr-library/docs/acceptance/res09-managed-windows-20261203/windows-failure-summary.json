@@ -1,0 +1,34 @@
+{
+  "schema": "res09-windows-original-failure/1",
+  "source_commit": "eda9ec2627285b5c9cc26033f19d55aab1b28df5",
+  "run_id": 47022337589,
+  "job_id": 143966884132,
+  "result": "FAIL",
+  "setup": {
+    "status": "SETUP_PASS",
+    "elapsed_seconds": 1801.312,
+    "manifest_sha256": "fcac15656813483334824d55d1b2f5194f890326bc2d4168520db0faff5187e2",
+    "approved_download_bytes": 2997651500,
+    "neural_execution": "NOT_RUN"
+  },
+  "failed_step": "Qualify actual owned inference and restart with verified private DLL origins",
+  "native_error": "New-NetFirewallRule: One or more of the address prefixes is invalid.",
+  "rejected_argument": [
+    "0.0.0.0-126.255.255.255",
+    "128.0.0.0-255.255.255.255",
+    "::/0"
+  ],
+  "individual_invalid_item": "NOT_ISOLATED_BY_ORIGINAL_ERROR",
+  "inference": "NOT_RUN",
+  "dll_origin_observation": "NOT_RUN",
+  "quality": "NOT_REQUALIFIED",
+  "artifact": {
+    "id": 15688600071,
+    "name": "res09-managed-windows-eda9ec2627285b5c9cc26033f19d55aab1b28df5",
+    "bytes": 143176,
+    "digest": "sha256:658c162bc3598c4362d6f875c21963dff29d974a5caca450757bed46c52724c4"
+  },
+  "source_changes": "NONE",
+  "budget_changes": "NONE",
+  "next_action": "Review and exercise supported owned Block/Any rules with complete source loopback contracts before model setup; then run actual Windows inference under the identical boundary."
+}
