@@ -13,6 +13,7 @@ foreach ($source in @($helper, $preparer)) {
 }
 . $helper
 $script:realExpand = (Get-Command Expand-VbCableArchive).ScriptBlock
+$script:realPackageEvidence = (Get-Command Get-VbCablePackageEvidence).ScriptBlock
 function Assert-True([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
 function Assert-Equal($Expected, $Actual, [string]$Message) {
     if ($Expected -cne $Actual) { throw ($Message + ': expected ' + $Expected + ', observed ' + $Actual) }
@@ -52,6 +53,7 @@ function Reset-Scenario {
     $script:inventoryCalls = 0; $script:preexistingAt = 0; $script:failKernelAt = -1
     $script:kernelCalls = 0; $script:installed = $false; $script:copyCalls = 0
     $script:foreignUse = $false; $script:removed = $false; $script:deleted = $false
+    $script:driverPackage = $null
     $script:saved = $null; $script:commands = [Collections.Generic.List[object]]::new()
     $script:owner = [ordered]@{
         schema = 1; device_id = 'ROOT\MEDIA\0001'; hardware_ids = @('VBAudioVACWDM')
@@ -164,7 +166,28 @@ function Get-VbCablePackageEvidence([string]$PublishedInf) {
     Copy-TestObject $script:owner.package
 }
 function Get-WindowsDriver([switch]$Online) {
-    if (-not $script:deleted) { [pscustomobject]@{ Driver = 'oem42.inf' } }
+    if (-not $script:deleted) {
+        if ($null -ne $script:driverPackage) { $script:driverPackage }
+        else { [pscustomobject]@{ Driver = 'oem42.inf' } }
+    }
+}
+function New-InstalledPackageScenario {
+    Reset-Scenario
+    $leaf = 'vbmmecable64_win10.inf_amd64_' + [Guid]::NewGuid().ToString('N').Substring(0, 16)
+    $directory = Join-Path $env:SystemRoot ('System32\DriverStore\FileRepository\' + $leaf)
+    $null = [IO.Directory]::CreateDirectory($directory)
+    foreach ($name in @('vbMmeCable64_win10.inf', 'vbaudio_cable64_win10.cat', 'vbaudio_cable64_win10.sys')) {
+        [IO.File]::WriteAllBytes((Join-Path $directory $name), $script:payloads[$name])
+    }
+    $publishedDirectory = Join-Path $env:SystemRoot 'INF'
+    $null = [IO.Directory]::CreateDirectory($publishedDirectory)
+    [IO.File]::WriteAllBytes((Join-Path $publishedDirectory 'oem42.inf'), $script:payloads['vbMmeCable64_win10.inf'])
+    $script:driverPackage = [pscustomobject]@{
+        Driver = 'oem42.inf'; ProviderName = 'VB-Audio Software'; ClassName = 'MEDIA'
+        Version = '3.5.2.0'; Inbox = $false
+        OriginalFileName = (Join-Path $directory 'vbMmeCable64_win10.inf')
+    }
+    $directory
 }
 # Capture the real filesystem Test-Path. Only registry observations are a stub.
 function Test-Path {
@@ -182,6 +205,42 @@ try {
         Assert-True ($null -eq $plan[0].catalog) 'Standalone catalog route'
         Assert-Equal 'vbMmeCable64_win10.inf|vbaudio_cable64_win10.sys|vbaudio_cable64arm_win10.sys' (($plan | Select-Object -Skip 1 | ForEach-Object { $_.file }) -join '|') 'Exact declared closure'
         Assert-Equal 3 @($plan | Where-Object { $_.catalog -ceq 'vbaudio_cable64_win10.cat' }).Count 'All member checks bind the same catalog'
+    }
+    Invoke-Contract 'The real amd64 package observer admits exact installed bytes without an ARM64 image' {
+        $directory = New-InstalledPackageScenario
+        $observed = & $script:realPackageEvidence 'oem42.inf'
+        Assert-Equal 3 $observed.files.Count 'Exact installed amd64 file count'
+        Assert-Equal 'vbMmeCable64_win10.inf|vbaudio_cable64_win10.cat|vbaudio_cable64_win10.sys' (($observed.files | ForEach-Object { $_.name }) -join '|') 'Installed architecture closure'
+        Assert-True (-not (Test-Path -LiteralPath (Join-Path $directory 'vbaudio_cable64arm_win10.sys') -PathType Leaf)) 'No synthetic installed ARM64 file'
+        foreach ($entry in $observed.files) {
+            $actual = Get-VbCableFile (Join-Path $directory $entry.name)
+            Assert-Equal $actual.sha256 $entry.file.sha256 'Actual installed file readback'
+            Assert-Equal $actual.path $entry.file.path 'Actual installed file path'
+        }
+        Assert-Equal 4 @(Get-VbCableVerificationPlan $script:sourceText).Count 'Full pre-install signing closure is retained'
+    }
+    Invoke-Contract 'The real installed observer rejects missing changed foreign and wrongly published package bytes' {
+        foreach ($name in @('vbMmeCable64_win10.inf', 'vbaudio_cable64_win10.cat', 'vbaudio_cable64_win10.sys')) {
+            foreach ($change in @('missing', 'changed')) {
+                $directory = New-InstalledPackageScenario
+                $path = Join-Path $directory $name
+                if ($change -ceq 'missing') { [IO.File]::Delete($path) }
+                else { [IO.File]::WriteAllBytes($path, [byte[]]@(0)) }
+                Assert-Throws { & $script:realPackageEvidence 'oem42.inf' } ('Changed installed member admitted: ' + $name + '/' + $change)
+            }
+        }
+        foreach ($change in @('provider', 'class', 'version', 'inbox', 'architecture', 'published')) {
+            $directory = New-InstalledPackageScenario
+            switch ($change) {
+                'provider' { $script:driverPackage.ProviderName = 'Foreign provider' }
+                'class' { $script:driverPackage.ClassName = 'Foreign class' }
+                'version' { $script:driverPackage.Version = '0.0.0.0' }
+                'inbox' { $script:driverPackage.Inbox = $true }
+                'architecture' { $script:driverPackage.OriginalFileName = $script:driverPackage.OriginalFileName.Replace('_amd64_', '_arm64_') }
+                'published' { [IO.File]::WriteAllBytes((Join-Path $env:SystemRoot 'INF\oem42.inf'), [byte[]]@(0)) }
+            }
+            Assert-Throws { & $script:realPackageEvidence 'oem42.inf' } ('Foreign installed observation admitted: ' + $change)
+        }
     }
     Invoke-Contract 'Missing, duplicate, extra or malformed declared sources fail closed' {
         foreach ($text in @(
@@ -492,8 +551,8 @@ try {
         Assert-Throws { Remove-OwnedVbCableEndpoint $receipt } 'Pending native ownership reached cleanup'
         Assert-Equal 0 $script:commands.Count 'No removal while native family settlement is unconfirmed'
     }
-    Assert-Equal 16 $script:passed 'Exact source contract count'
-    Write-Output 'PASS: 16 source-only VBCABLE producer contracts; driver trust/install/audio/NVDA NOT_RUN.'
+    Assert-Equal 18 $script:passed 'Exact source contract count'
+    Write-Output 'PASS: 18 source-only VBCABLE producer contracts; driver trust/install/audio/NVDA NOT_RUN.'
 } finally {
     foreach ($key in $oldEnvironment.Keys) { [Environment]::SetEnvironmentVariable($key, $oldEnvironment[$key]) }
     Microsoft.PowerShell.Management\Remove-Item -LiteralPath $script:temporary -Recurse -Force

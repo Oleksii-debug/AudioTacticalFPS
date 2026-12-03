@@ -58,7 +58,12 @@ literal INF hardware ID is VBAudioVACWDM and the kernel service is VBAudioVACMME
 Only one new healthy native adapter is admitted. Ownership records include its
 actual PnP ID, hardware IDs, Media class, software driver key, OEM INF, version,
 service configuration, resolved DIRID13 image and the actual installed
-INF/CAT/x64/ARM64 package bytes. The service must actually be running.
+INF/CAT/x64 SYS bytes. The observed DriverStore directory must have the exact
+`vbmmecable64_win10.inf_amd64_<16 hex>` name, and the service image must resolve
+to its pinned x64 SYS file. The ARM64 image remains mandatory in the full source
+archive, staging file checks and all four kernel-policy verification commands;
+it is not required in this architecture-specific installed directory. The
+service must actually be running.
 
 The existing topology helper must then find exactly one active render endpoint
 connected to that exact adapter. The runtime receipt must contain the complete
@@ -154,3 +159,30 @@ pre-install ordering remain mandatory. The receiver rejects reintroduced
 success and changed current-run files. Actual ordinary verification,
 installation, endpoint capture and NVDA remain required; source review supplies
 none of those outcomes.
+
+
+## Observed installed-architecture correction
+
+Receiver `444071d4272c3de6e083a72639d9ec3cd77261c1`, run 47107626846 /
+job 144257529017, actually completed all four ordinary current-host `/kp`
+checks with exit zero and settled command ownership. The subsequent installation
+reached native ownership observation, where the producer incorrectly required
+`vbaudio_cable64arm_win10.sys` inside the actual `_amd64_` DriverStore directory.
+The original absent-file failure and refusal to clean up unproved partial
+ownership remain unchanged in evidence commit
+`bed73790f7cb4b82bad365be9df5fe4deaab002c`.
+
+The corrected installed producer/consumer require exactly the pinned INF, CAT
+and x64 SYS observations plus the published OEM INF, already bound to the exact
+amd64 directory and native service image. Full staging and four-command signing
+checks, current-run initial absence, device/service/endpoint ownership and cleanup
+comparison are unchanged. The complete 19 Python receipt methods remain selected;
+two actual temporary-file observer cases extend the PowerShell suite from 16 to
+18 contracts. The new cases admit the real three-file amd64 layout and reject
+missing/changed members, foreign architecture/metadata and a changed published
+INF. They qualify source behavior only; fresh driver, WASAPI and NVDA execution
+is still required.
+
+Microsoft documents source-file location separately from the CopyFiles-selected
+installed set: https://learn.microsoft.com/en-us/windows-hardware/drivers/install/inf-copyfiles-directive
+and https://learn.microsoft.com/en-us/windows-hardware/drivers/install/inf-sourcedisksfiles-section.

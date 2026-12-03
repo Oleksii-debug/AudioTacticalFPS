@@ -80,7 +80,7 @@ def receipt():
                      original_inf=str(store / cable.INF),
                      published_file=observed_file(windows / "INF" / "oem42.inf", pins[cable.INF]),
                      files=[dict(name=name, file=observed_file(store / name, pins[name]))
-                            for name in (cable.INF, cable.CAT, cable.SYS, cable.ARM)]),
+                            for name in (cable.INF, cable.CAT, cable.SYS)]),
         device_status=dict(PNPDeviceID=INSTANCE, ConfigManagerErrorCode=0), driver_state="Running")
     runtime["audio_endpoint"] = dict(
         schema=1, status="PASS", preparation=cable.PREPARATION, official_source="https://vb-audio.com/Cable/",
@@ -117,6 +117,12 @@ class VbCableReceiptTests(unittest.TestCase):
         value = receipt()
         reader.validate_runtime_receipt(value)
         self.assertEqual(binding.receipt_endpoint(value), value["render_capture"]["endpoint"])
+        audio = value["audio_endpoint"]
+        self.assertEqual({row["name"] for row in audio["ownership"]["package"]["files"]},
+                         {cable.INF, cable.CAT, cable.SYS})
+        self.assertIn(cable.ARM, {row["name"] for row in audio["files"]})
+        self.assertEqual([row["file"] for row in audio["kernel_verifications"]],
+                         [cable.CAT, cable.INF, cable.SYS, cable.ARM])
 
     def test_producer_and_consumer_pin_the_same_complete_declared_source_closure(self):
         source = (ROOT / "scripts/vbcable_audio.ps1").read_text(encoding="utf-8")
@@ -320,14 +326,26 @@ class VbCableReceiptTests(unittest.TestCase):
                 self.assert_rejected(value)
 
     def test_driverstore_closure_health_and_original_inventory_are_independent_checks(self):
-        for change in ("arm_missing", "sys_changed", "unhealthy", "bool_health", "preexisting", "foreign_state"):
+        for change in ("sys_missing", "inf_missing", "cat_missing", "duplicate", "arm_substitute",
+                       "arm_extra", "sys_changed", "unhealthy", "bool_health", "preexisting", "foreign_state"):
             value = receipt()
             audio = value["audio_endpoint"]
             owner = audio["ownership"]
-            if change == "arm_missing":
-                owner["package"]["files"].pop()
+            files = owner["package"]["files"]
+            if change in ("sys_missing", "inf_missing", "cat_missing"):
+                missing = {"sys_missing": cable.SYS, "inf_missing": cable.INF, "cat_missing": cable.CAT}[change]
+                owner["package"]["files"] = [row for row in files if row["name"] != missing]
+            elif change == "duplicate":
+                files[-1] = deepcopy(files[0])
+            elif change in ("arm_substitute", "arm_extra"):
+                arm = dict(name=cable.ARM, file=observed_file(
+                    PureWindowsPath(owner["package"]["original_inf"]).parent / cable.ARM, cable.PINS[cable.ARM]))
+                if change == "arm_substitute":
+                    files[2] = arm
+                else:
+                    files.append(arm)
             elif change == "sys_changed":
-                owner["package"]["files"][2]["file"]["sha256"] = "0" * 64
+                files[2]["file"]["sha256"] = "0" * 64
             elif change in ("unhealthy", "bool_health"):
                 owner["device_status"]["ConfigManagerErrorCode"] = True if change == "bool_health" else 10
                 audio["device_status"] = [deepcopy(owner["device_status"])]

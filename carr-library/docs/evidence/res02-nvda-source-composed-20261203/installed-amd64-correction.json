@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "status": "SOURCE_CORRECTION_EXECUTION_PENDING",
+  "parent_commit": "444071d4272c3de6e083a72639d9ec3cd77261c1",
+  "original": {
+    "run": 47107626846,
+    "job": 144257529017,
+    "status": "FAIL",
+    "evidence_commit": "bed73790f7cb4b82bad365be9df5fe4deaab002c",
+    "original_log_blob": "cacf87b682818d580b351a8f681bcbce28dc95a3",
+    "original_log_bytes": 245618,
+    "original_log_sha256": "87a5d9fcd93ac4504ec81def46c6f540586192a427e29c0f90ce01cdaa753799",
+    "kernel_checks": [
+      {
+        "file": "vbaudio_cable64_win10.cat",
+        "catalog": null,
+        "os_policy": null,
+        "exit_code": 0,
+        "stdout": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-0.log",
+          "bytes": 2697,
+          "sha256": "2297f7e12fd89559e83b727c3c63e4a2eb661db46b039ac259fc5687eff4519c"
+        },
+        "stderr": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-0.log.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "owned_family_cleanup": "SETTLED"
+      },
+      {
+        "file": "vbMmeCable64_win10.inf",
+        "catalog": "vbaudio_cable64_win10.cat",
+        "os_policy": null,
+        "exit_code": 0,
+        "stdout": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-1.log",
+          "bytes": 2733,
+          "sha256": "92122bf3b447c5214652bf7b835a819e0d7c6fd48e0249a7ee64e4b786294f66"
+        },
+        "stderr": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-1.log.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "owned_family_cleanup": "SETTLED"
+      },
+      {
+        "file": "vbaudio_cable64_win10.sys",
+        "catalog": "vbaudio_cable64_win10.cat",
+        "os_policy": null,
+        "exit_code": 0,
+        "stdout": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-2.log",
+          "bytes": 2739,
+          "sha256": "9c82ff75bf6a9ded27ce27d04b66d1ebdcdbf3f71686e1a7695fac862d446273"
+        },
+        "stderr": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-2.log.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "owned_family_cleanup": "SETTLED"
+      },
+      {
+        "file": "vbaudio_cable64arm_win10.sys",
+        "catalog": "vbaudio_cable64_win10.cat",
+        "os_policy": null,
+        "exit_code": 0,
+        "stdout": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-3.log",
+          "bytes": 2745,
+          "sha256": "f2b953872d61652aef1dcd302a1ef4cd3ec6abcc34282e707d3c4729ea78467d"
+        },
+        "stderr": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47107626846-1\\vbcable-kernel-3.log.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "owned_family_cleanup": "SETTLED"
+      }
+    ],
+    "failure": "The installed amd64 DriverStore package observer required an absent vbaudio_cable64arm_win10.sys.",
+    "cleanup": "Unproved partial installation ownership retained as failure; no unsafe removal",
+    "nvda": "NOT_RUN",
+    "wasapi": "NOT_RUN"
+  },
+  "correction": {
+    "installed_files": [
+      "vbMmeCable64_win10.inf",
+      "vbaudio_cable64_win10.cat",
+      "vbaudio_cable64_win10.sys"
+    ],
+    "installed_scope": "Existing exact amd64 DIRID13 package path plus published OEM INF and native x64 service image",
+    "full_source_pins": "UNCHANGED",
+    "full_archive_members": 31,
+    "preinstall_kernel_checks": 4,
+    "ordinary_kernel_policy": "UNCHANGED",
+    "native_device_service_ownership": "UNCHANGED",
+    "cleanup_identity_comparison": "UNCHANGED",
+    "python_methods": 19,
+    "powershell_contracts_before": 16,
+    "powershell_contracts_after": 18,
+    "workflow": "UNCHANGED"
+  },
+  "primary_references": [
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/inf-copyfiles-directive",
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/inf-sourcedisksfiles-section"
+  ],
+  "qualification": {
+    "source_contracts": "NOT_RUN",
+    "fresh_driver_install": "NOT_RUN",
+    "fresh_native_ownership": "NOT_RUN",
+    "wasapi": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN"
+  }
+}

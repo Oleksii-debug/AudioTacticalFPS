@@ -422,7 +422,10 @@ function Get-VbCablePackageEvidence([string]$PublishedInf) {
     $null = Resolve-VbCableImage (Join-Path $directory 'vbaudio_cable64_win10.sys') $env:SystemRoot
     $pins = Get-VbCablePins
     $files = @()
-    foreach ($name in @('vbMmeCable64_win10.inf', 'vbaudio_cable64_win10.cat', 'vbaudio_cable64_win10.sys', 'vbaudio_cable64arm_win10.sys')) {
+    # This observed DIRID13 directory is explicitly amd64. Its installed file
+    # set differs from the full staging package, whose ARM64 member still
+    # receives its mandatory ordinary kernel-policy check before installation.
+    foreach ($name in @('vbMmeCable64_win10.inf', 'vbaudio_cable64_win10.cat', 'vbaudio_cable64_win10.sys')) {
         $entry = Get-VbCableFile (Join-Path $directory $name)
         Assert-VbCableFile $entry $pins[$name][0] $pins[$name][1]
         $files += [ordered]@{ name = $name; file = $entry }

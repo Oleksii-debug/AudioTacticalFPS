@@ -218,10 +218,12 @@ def validate_receipt(audio, runtime):
             "The actual INF is outside the x64 DIRID13 package.")
     file_record(installed.get("published_file"), windows / "INF" / installed["published_inf"], PINS[INF])
     installed_files = installed.get("files")
-    require(type(installed_files) is list and len(installed_files) == 4
-            and all(type(row) is dict and set(row) == {"name", "file"} and row["name"] in (INF, CAT, SYS, ARM)
-                    for row in installed_files) and {row["name"] for row in installed_files} == {INF, CAT, SYS, ARM},
-            "The actual DriverStore package closure is incomplete.")
+    # The admitted original path above is amd64; ARM remains mandatory in
+    # the full staging and signing closure, not in this installed image set.
+    require(type(installed_files) is list and len(installed_files) == 3
+            and all(type(row) is dict and set(row) == {"name", "file"} and row["name"] in (INF, CAT, SYS)
+                    for row in installed_files) and {row["name"] for row in installed_files} == {INF, CAT, SYS},
+            "The actual x64 DriverStore package closure is incomplete or unexpected.")
     for row in installed_files:
         file_record(row["file"], original.parent / row["name"], PINS[row["name"]])
     require(path(owner.get("service_image")) == original.parent / SYS and text(owner.get("service_image_raw")),
