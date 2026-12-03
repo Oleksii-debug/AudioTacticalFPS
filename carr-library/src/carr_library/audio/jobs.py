@@ -78,7 +78,7 @@ def verified_reader(path, *, expected_identity=None):
     before = file_identity(regular_file(path))
     if expected_identity is not None and before != expected_identity:
         raise RuntimeError('An audio input changed after it was validated. Restart the production.')
-    with _open_payload_file(Path(path)) as stream:
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
         if file_identity(os.fstat(stream.fileno())) != before:
             raise RuntimeError('An audio input changed while it was being opened.')
         native_before = stream_change_time(stream)
@@ -199,7 +199,7 @@ def read_json_bytes(path, *, limit=65536):
             raise ValueError('JSON state cannot have hard-link aliases.')
         if before.st_size > limit:
             raise ValueError('Audio project manifest is too large.')
-        with _open_json_file(path) as stream:
+        with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:
             opened = os.fstat(stream.fileno())
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink > 1
                     or getattr(opened, 'st_file_attributes', 0) & 0x400):
