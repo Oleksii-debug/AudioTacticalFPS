@@ -1,0 +1,164 @@
+{
+  "schema": "resonance-workflow-status-successor-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": "816536c0bd69af53e38300d38fb120150e289d31",
+  "root": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+  "product": "18fb254fbd9efaf4dafdb5c7e7463d0be1d8214e",
+  "parent": "8e7339290760660b9fe1cf49b4edbf3c369b69c9",
+  "total_entries": 3323,
+  "leaf_count": 3189,
+  "truncated": false,
+  "delta": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4c986d6ab1a567b9dfff62ce4d171cb2e93df08e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "235ea34c2743ba82c621071859e090c342181f75"
+      }
+    },
+    {
+      "path": "carr-library/docs/WORK_STATUS_UK.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1d2c5b18ec25281a992d8b4f9c7a9848c07a2d4f"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "70dd53926c4b7c90d13a0c631f815b136ec8acc7"
+      }
+    }
+  ],
+  "offline_receiver": {
+    "baseline": {
+      "blob": "e574a75c4ee97bb39125ceaf8a31461807bc8739",
+      "bytes": 76217,
+      "sha256": "f9ed6b777dd42f030205fb20b4f73ef0eeef0e52c0130e8380eff3127f69a34d"
+    },
+    "candidate": {
+      "blob": "6da4ebb4eee858158e4043b9310278b4255936da",
+      "bytes": 76217,
+      "sha256": "81fefb5fc61656bdb8382589fd00646b950e5d4e2ca4c70ae53e83d1f96e2f66"
+    },
+    "one_changed_producer_pin": {
+      "old": "4c986d6ab1a567b9dfff62ce4d171cb2e93df08e",
+      "new": "235ea34c2743ba82c621071859e090c342181f75"
+    },
+    "reverse_byte_exact": true,
+    "grammar311": true,
+    "private_join_approval": null,
+    "source_pins": {
+      "carr-library/scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+      "carr-library/scripts/windows_musicgen_setup_smoke.py": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "carr-library/scripts/windows_musicgen_setup_qualification.py": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+      "carr-library/src/carr_library/audio/musicgen_assets.py": "7a92768dcf21380fcd223db6239b9673fedba225",
+      "carr-library/scripts/nvda_observer.py": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+      "carr-library/scripts/windows_nvda_smoke.py": "2d76eb40b7a97de81d8785a2248be009d4c72c2e",
+      "carr-library/tests/ui/test_nvda_observation_contract.py": "44f2007db16ecc956d008b3bc531be13f867c0c8",
+      "carr-library/packaging/build_windows_bundle.py": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+      "carr-library/packaging/windows-semantic-sbom.cdx.json": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "carr-library/packaging/spellcheck-sbom.json": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+      "carr-library/docs/INSTALL_STANDARD_UK.txt": "0066ac70a5baceb8e8a5ba64774a7bef78fb161d",
+      "carr-library/src/carr_library/semantic.py": "05c2db2a2815617a73fd68167d80144e0d5e8256",
+      "carr-library/src/carr_library/security/managed_installation.py": "2adc9461c4426ea648e2e8cd2c403ea36f626b60",
+      "carr-library/packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "carr-library/packaging/windows_installer/create_update_target.py": "a8a706b177e0013578612ce97c74e21f485c6cd5"
+    },
+    "workflow_pins": {
+      "carr": {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "235ea34c2743ba82c621071859e090c342181f75",
+        "required_jobs": [
+          "Linux / portable shared state and process boundaries",
+          "Windows x64 / CPython 3.11 / integrated desktop",
+          "Windows x64 / complete semantic, OCR and native installer delivery",
+          "Windows x64 / native commands and draft recovery"
+        ]
+      },
+      "nvda": {
+        "path": ".github/workflows/res02-actual-nvda.yml",
+        "blob": "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+        "required_jobs": [
+          "Actual NVDA with en application",
+          "Actual NVDA with uk application"
+        ]
+      },
+      "voices": {
+        "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+        "blob": "29084e0b170f42643052da62a725955e8810b586",
+        "required_jobs": [
+          "Windows installed setup, three actual Piper voices and reader cursor"
+        ]
+      },
+      "editions": {
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "blob": "216b8cbd882510ecdcd2434213e85db2ce1dfb94",
+        "required_jobs": [
+          "windows-runtime"
+        ]
+      }
+    }
+  },
+  "api_responses_independently_read": {
+    "commit": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/816536c0bd69af53e38300d38fb120150e289d31",
+      "bytes": 1243,
+      "sha256": "d339f03526ea9ac00625d86945b683d38778a3289b65015ca099dec39c9de12e"
+    },
+    "tree": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/trees/fb8accd0caf88d33b7f58ec0cd471ec609b3617b?recursive=1",
+      "bytes": 931664,
+      "sha256": "31ca28e48e2100962e41a9fdaeb95a62eb91432618afe4597b061774ef5541fc"
+    }
+  },
+  "status_append": {
+    "baseline": {
+      "blob": "1d2c5b18ec25281a992d8b4f9c7a9848c07a2d4f",
+      "bytes": 61880,
+      "sha256": "c0f8a10ace047e39c65f0f8dd1d88b66e9dae29a8c77d91412d6f582ada748f3"
+    },
+    "candidate": {
+      "blob": "70dd53926c4b7c90d13a0c631f815b136ec8acc7",
+      "bytes": 64777,
+      "sha256": "840687cd687efe77c9dd26260d418414ade9284599fd204f3577b4d93abddc00"
+    },
+    "added_bytes": 2897,
+    "added_sha256": "baebbe16ebcd6bc3d8ba47297763149f473831119755c82cfe1f5131eac7b3d0",
+    "old_prefix_exact": true,
+    "actual_helper_scope_only": true,
+    "full_product_explicitly_in_progress": true,
+    "author_append_proof": "ed02fa09e47d20c5270a86ae49b8a09a751b38a4",
+    "accepted_native_scope_reference": "be0c510ae5952f51813bf313e08828611c908adf",
+    "no_independent_model_or_installer_claim": true
+  },
+  "checks": {
+    "all_3189_leaves_compared": true,
+    "only_workflow_and_append_only_canonical_status_changed": true,
+    "all_production_and_tests_unchanged": true,
+    "all_15_source_pins_match": true,
+    "all_4_workflow_pins_match": true,
+    "offline_exact_one_literal_reverse": true,
+    "all_other_offline_bytes_unchanged": true,
+    "private_join_approval": null
+  },
+  "workflow_delta_independent_review": "e6a2ea9e4e9012601ebd98af65c46cc67159f051",
+  "prior_source_tree_review": "d6727403454315aa30f2cdbe0d42aebb43a9d41f",
+  "limits": {
+    "new_8165_CI_acceptance": "NOT_CLAIMED",
+    "receiver_execution": "NOT_RUN",
+    "CORE_manifest_M": "UNBOUND",
+    "private_join_77_15": "UNBOUND",
+    "owner_assembly": "NOT_RUN",
+    "reviewer_new_tests_or_refs": false
+  },
+  "concrete_blockers": []
+}

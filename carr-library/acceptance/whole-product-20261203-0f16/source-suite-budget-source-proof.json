@@ -1,0 +1,72 @@
+{
+  "schema": "resonance-source-suite-aggregate-budget-source/1",
+  "status": "SOURCE_ONLY_TWO_SCALARS",
+  "recorded_utc": "2026-12-03T23:01:06.260428+00:00",
+  "base_source": "8e7339290760660b9fe1cf49b4edbf3c369b69c9",
+  "path": ".github/workflows/carr-windows.yml",
+  "baseline": {
+    "bytes": 225043,
+    "sha256": "d1ea1cb95b8e05482b9198af380c3473271881d8fe960b27361377212c2e1e2b",
+    "git_blob": "4c986d6ab1a567b9dfff62ce4d171cb2e93df08e"
+  },
+  "candidate": {
+    "bytes": 225043,
+    "sha256": "5b119e1af2c5248aada720e9d0b919a765f49bbbff0e7c184225be10455998c1",
+    "git_blob": "235ea34c2743ba82c621071859e090c342181f75"
+  },
+  "parsed_delta": [
+    [
+      [
+        "jobs",
+        "integrated-desktop",
+        "timeout-minutes"
+      ],
+      180,
+      210
+    ],
+    [
+      [
+        "jobs",
+        "integrated-desktop",
+        "steps",
+        45,
+        "timeout-minutes"
+      ],
+      30,
+      45
+    ]
+  ],
+  "original_actual_failure": {
+    "source": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+    "run": 47208709405,
+    "job": 144620061684,
+    "raw": "d4a243e757b772549f16a6aaa660f753b62119da",
+    "explicit_timeout_utc": "2026-12-03T22:52:18.3445065Z",
+    "source_step_budget_minutes": 30,
+    "completed_modules": 297,
+    "completed_junit_passed": 7707,
+    "failed": 0,
+    "skipped": 0,
+    "all_complete_module_exits": 0,
+    "next_module_without_result": "tests/ingest/test_worker_publication_boundary.py",
+    "next_started_utc": "2026-12-03T22:52:14.9294490Z",
+    "full_source_suite": "NOT_COMPLETED"
+  },
+  "reason": "The complete source step was still making forward progress at its actual 30-minute aggregate boundary. Add 15 minutes for the same full source selection and 30 minutes to the outer integrated job for the observed prelude plus source45, installed90 and owned cleanup. No incomplete result is treated as passed.",
+  "checks": {
+    "yaml_parse": true,
+    "only_two_scalar_delta": true,
+    "exact_full_byte_reverse": true,
+    "all_run_bodies_and_test_selections_unchanged": true,
+    "all_inner_process_and_per_module_deadlines_unchanged": true,
+    "all_ownership_and_cleanup_guards_unchanged": true,
+    "installed_step_still_90": true,
+    "all_other_jobs_unchanged": true
+  },
+  "source_run_body": {
+    "bytes": 14810,
+    "sha256": "bca6a91b9af9e2379a5e12b3c8b374bea294c68e051c366f9a7d7634192944bd"
+  },
+  "new_tests": "NOT_RUN_CONFIGURATION_ONLY",
+  "new_actual_full_run": "NOT_RUN"
+}

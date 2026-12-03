@@ -1,0 +1,79 @@
+{
+  "schema": "res05-musicgen-native-owner-observer-source-qualification/1",
+  "status": "PASS_SOURCE_ONLY",
+  "baseline_source": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+  "sources": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "git_blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e",
+      "bytes": 68779
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "git_blob": "841c52ea9a5719c00a6f4bf31fbf9496ff2905e8",
+      "sha256": "0addb225b543fa7824b1cad91e69673232896fa6ab3c38716ccafab1ea5ab24e",
+      "bytes": 80377
+    }
+  },
+  "before_after_source_bytes_equal": true,
+  "old_test_file_exact_prefix": true,
+  "old_test_function_bodies_preserved": 51,
+  "old_cases": 90,
+  "new_cases": 21,
+  "whole_module_cases": 111,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "deselected": 0,
+  "python_311_grammar": "PASS",
+  "actual_compile": "PASS",
+  "execution": {
+    "command": [
+      "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/audio/test_musicgen_setup.py",
+      "-vv",
+      "-ra",
+      "--junitxml=/workspace/scratch/0f16c91ba746/research-e2e/musicgen-worker-observer-8yflf9tx/pytest.xml"
+    ],
+    "cwd": "/workspace/scratch/0f16c91ba746/resonance-current/carr-library",
+    "exit_code": 0,
+    "elapsed_seconds": 1.720896
+  },
+  "evidence": {
+    "stdout.log": {
+      "bytes": 15504,
+      "sha256": "e027c64b4f9d474749e3558b106b66acff6e62347164900310e9c08a352aa781",
+      "git_blob": "61404be434e2e5e50bd564feeca33975a3639e01"
+    },
+    "stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "pytest.xml": {
+      "bytes": 18097,
+      "sha256": "5b09f8dc1ea800678ae21ab81c25fd4bbc5c19ba7a2600855b41cad0be784b0e",
+      "git_blob": "78b8f10461623a22cab5bc21f4002d6795e7292e"
+    },
+    "windows_musicgen_setup_smoke.py.diff": {
+      "bytes": 9600,
+      "sha256": "671c1690a350bd0d77ee7eca9b4b050a22fdfa7fbd1da1274743c430b3016bb2",
+      "git_blob": "a892f1aa62ae3e938586b17f79ed25b90eacf312"
+    },
+    "test_musicgen_setup.py.diff": {
+      "bytes": 12525,
+      "sha256": "e6a8af79e889c49faef70a5acc5f9d27c60876d32847053c18b24aa2c9562ca3",
+      "git_blob": "73b5a027c8ca554f7c1e6ca7f48ad016270957db"
+    }
+  },
+  "observed_boundary": "engines.start_owned_process alias used by original engines._run",
+  "real_portable_child_pid_and_owner_settlement": "PASS",
+  "native_windows_jobprocess": "NOT_RUN",
+  "musicgen_inference": "NOT_RUN",
+  "public_refs_changed": false,
+  "production_modules_changed": false,
+  "original_failure_cause_scope": "Windows JobProcess uses CreateProcessW, while the prior QA generation observer watched subprocess.Popen; the historical launch count was not recorded.",
+  "grammar_and_compile_interpreter": "3.12.16",
+  "pytest_environment_header": "platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python"
+}

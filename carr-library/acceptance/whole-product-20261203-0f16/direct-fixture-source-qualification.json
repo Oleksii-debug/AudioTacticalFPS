@@ -1,0 +1,89 @@
+{
+  "schema": "res05-musicgen-base-python-fixture-local/1",
+  "status": "PASS",
+  "scope": "Complete existing MusicGen setup source module on Linux; native Windows correction NOT_RUN",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": [
+    "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/audio/test_musicgen_setup.py",
+    "-vv",
+    "-ra",
+    "--junitxml",
+    "/workspace/scratch/0f16c91ba746/research-e2e/musicgen-base-python-fixture-5mx2tqgk/pytest.xml"
+  ],
+  "cwd": "/workspace/scratch/0f16c91ba746/resonance-current/carr-library",
+  "environment_explicit": {
+    "PYTHONPATH": "/workspace/scratch/0f16c91ba746/resonance-current/carr-library/src",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "returncode": 0,
+  "elapsed_seconds": 1.8777525430014066,
+  "counts": {
+    "cases": 111,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "unique_cases": 111
+  },
+  "source_before": {
+    "probe": {
+      "bytes": 68779,
+      "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e",
+      "git_blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82"
+    },
+    "tests": {
+      "bytes": 80383,
+      "sha256": "28004cf0b9d54829028a36578a054744e4fbcecdfd04d1f39e886926c2545795",
+      "git_blob": "c3cc609863b96353fedb4ccba7aac02135e7fe02"
+    }
+  },
+  "source_after": {
+    "probe": {
+      "bytes": 68779,
+      "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e",
+      "git_blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82"
+    },
+    "tests": {
+      "bytes": 80383,
+      "sha256": "28004cf0b9d54829028a36578a054744e4fbcecdfd04d1f39e886926c2545795",
+      "git_blob": "c3cc609863b96353fedb4ccba7aac02135e7fe02"
+    }
+  },
+  "source_unchanged": true,
+  "original_failed_windows_outcome": "5ceb9f4ba17cf6c4e71b3bb87ebdf280fd02af5f",
+  "original_failed_windows_raw": "40d57dd3b5404461136346c408301823fbd7bf6c",
+  "change": "One real-child fixture executable uses sys._base_executable; exact PID/ownership assertions retained",
+  "source_validation": {
+    "reverse_byte_exact": true,
+    "only_one_test_line_changed": true,
+    "observer_byte_unchanged": true,
+    "python311_grammar": "PASS",
+    "actual_compile": "PASS",
+    "test_blob": "c3cc609863b96353fedb4ccba7aac02135e7fe02"
+  },
+  "artifacts": {
+    "stdout.log": {
+      "bytes": 15508,
+      "sha256": "a11756169e688c74e37f4d7408bedef1fcd623efc3d51f5332d31279bc0b9cd8",
+      "git_blob": "8b81d9304d31403a826609553c695fdb231a16bb"
+    },
+    "stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "pytest.xml": {
+      "bytes": 18097,
+      "sha256": "e3fcc98ab2f1e2be4c719053ba9ec9e160189f17e06dc40b2da7ea5fc73a055e",
+      "git_blob": "9b21b8eb3ee8b92c012680d7ea237ed66a294a2e"
+    },
+    "test-fixture.diff": {
+      "bytes": 465,
+      "sha256": "281137964738cdd2b3b1d0deb94a57e389e07909e07673cd7dab8632325d044e",
+      "git_blob": "ea6e2e845af63146b4fc9789c13ddbc351625d80"
+    }
+  }
+}

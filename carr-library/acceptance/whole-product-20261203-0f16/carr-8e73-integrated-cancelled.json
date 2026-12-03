@@ -1,0 +1,144 @@
+{
+  "schema": "res-carr-integrated-outcome/1",
+  "classification": "ACTUAL_SUPERSEDED_CANCELLATION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "8e7339290760660b9fe1cf49b4edbf3c369b69c9",
+    "root_tree": "10d3ef7dca8cf23115bbda5e37703d1b12a3bbb6",
+    "product_tree": "6a4a42436c2345e9b32c31b47fa271e8e23b2296",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "workflow": ".github/workflows/carr-windows.yml",
+    "workflow_blob": "4c986d6ab1a567b9dfff62ce4d171cb2e93df08e"
+  },
+  "run": {
+    "id": 47222013709,
+    "attempt": 1,
+    "event": "push",
+    "job_id": 144666521687,
+    "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+    "job_conclusion": "cancelled",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47222013709/job/144666521687"
+  },
+  "evidence": {
+    "raw": {
+      "blob": "5e680b1a5a3ddbbd0bac420d8c1f061c8210fd90",
+      "characters": 1026781,
+      "bytes": 1026783,
+      "sha256": "46539d45e6e362d53ebb7dd758219b29b26e8ab35c8b0dbd9b5792fdab4ce65d",
+      "git_blob": "5e680b1a5a3ddbbd0bac420d8c1f061c8210fd90"
+    },
+    "receipts_blob": "ab757e265ff24d53d3162276101cf07059374e21",
+    "receipts_identity": {
+      "bytes": 64744,
+      "sha256": "6ac1d90fca7fbf6fb21889be85dd061868d96023e51420d93aa29326b0fe5435",
+      "git_blob": "ab757e265ff24d53d3162276101cf07059374e21"
+    },
+    "artifact": {
+      "id": 15783355311,
+      "name": "carr-windows-8e7339290760660b9fe1cf49b4edbf3c369b69c9-1",
+      "size_in_bytes": 97437,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15783355311",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15783355311/zip",
+      "expired": false,
+      "created_at": "2026-12-03T23:03:10Z",
+      "expires_at": "2026-12-10T23:03:10Z",
+      "updated_at": "2026-12-03T23:03:10Z",
+      "digest": "sha256:c40b419624b1155bb78565731fe43231201c17055961c4a38f7f072c41d82e5c",
+      "workflow_run": {
+        "id": 47222013709,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "8e7339290760660b9fe1cf49b4edbf3c369b69c9"
+      }
+    },
+    "artifact_binary_downloaded": false
+  },
+  "cancellation": {
+    "step": 10,
+    "name": "Require shared tasks, V5 publication, local profiles and scoped reading contracts",
+    "time": "2026-12-03T23:03:10.1557025Z",
+    "log_line": 7241,
+    "message": "The operation was canceled.",
+    "context": "Root reported authorized same-branch publication of successor 816536c0bd69af53e38300d38fb120150e289d31 at 23:03:06 UTC; existing workflow concurrency superseded 8e73. The raw cancellation message itself does not name the actor.",
+    "product_failure_proven": false
+  },
+  "completed_prior_cohorts": [
+    {
+      "summary": {
+        "log_line": 1254,
+        "time": "2026-12-03T22:54:42.1128412Z",
+        "suites": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "unique_modules": 16,
+      "junit_passed": 556,
+      "failed": 0,
+      "skipped": 0,
+      "all_exits_zero": true
+    },
+    {
+      "summary": {
+        "log_line": 2213,
+        "time": "2026-12-03T22:55:59.1258533Z",
+        "suites": 14,
+        "passed": 14,
+        "failed": 0
+      },
+      "unique_modules": 14,
+      "junit_passed": 609,
+      "failed": 0,
+      "skipped": 0,
+      "all_exits_zero": true
+    }
+  ],
+  "incomplete_step10": {
+    "status": "CANCELLED_PARTIAL_ONLY",
+    "completed": {
+      "modules": 117,
+      "unique_modules": 117,
+      "junit_passed": 2765,
+      "failed": 0,
+      "skipped": 0,
+      "all_exits_zero": true
+    },
+    "last_completed_module": {
+      "log_line": 7239,
+      "time": "2026-12-03T23:02:59.8137254Z",
+      "status": "PASS",
+      "path": "tests/assistant/test_planning_handlers.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 5.23
+    },
+    "started_without_result": {
+      "path": "tests/ui/test_desktop_handlers.py",
+      "time": "2026-12-03T23:02:59.8138193Z",
+      "log_line": 7240,
+      "counts": "NOT_RECORDED",
+      "pytest_exit": "NOT_RECORDED",
+      "result": "NOT_RECORDED"
+    },
+    "whole_cohort_completion": "NOT_REPORTED",
+    "unclean_module_reports": []
+  },
+  "not_run": {
+    "steps": "11 through 51 skipped after cancellation",
+    "full_main_source_step47": "NOT_RUN",
+    "installed_bundle_step50": "NOT_RUN",
+    "standard_installer_step51": "NOT_RUN"
+  },
+  "evidence_step52": "SUCCESS",
+  "counting_policy": "The two completed prior cohorts and partial step10 cohort overlap; do not add them into a unique whole-product total. No started-but-unfinished module is called failed or passed.",
+  "limits": [
+    "Partial 8e73 PASS does not qualify the superseding 8165 source.",
+    "No final artifact or qualified CORE M exists for this cancelled integrated scope.",
+    "No source, ref, runtime or model execution was changed by this evidence capture."
+  ],
+  "final_core_manifest": null,
+  "private_join": "UNBOUND",
+  "whole_product_qualified": false
+}

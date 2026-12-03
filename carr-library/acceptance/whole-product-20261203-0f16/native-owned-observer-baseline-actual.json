@@ -1,0 +1,204 @@
+{
+  "schema": "res05-owned-worker-preflight-actual-outcome/1",
+  "status": "FAIL",
+  "source": "4ddcf045f055bb0c23f07262cc4ffd49b14dea43",
+  "root_tree": "48630c9eb8b8ce4a160a173957de6b93d0eedf09",
+  "base_source": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+  "run_id": 47218989218,
+  "run_attempt": 1,
+  "job_id": 144655895260,
+  "started_at": "2026-12-03T22:44:06Z",
+  "completed_at": "2026-12-03T22:45:02Z",
+  "raw_log": {
+    "git_blob": "40d57dd3b5404461136346c408301823fbd7bf6c",
+    "bytes": 189170,
+    "sha256": "575085776216006c24a3f4019bf6cc4bc42fc51c0054b36f3f3ca86a854317d3"
+  },
+  "source_contracts": {
+    "tests/audio/test_musicgen_setup.py": {
+      "total": 111,
+      "passed": 110,
+      "failed": 1
+    },
+    "scripts/test_madlad_diagnostic.py": {
+      "total": 46,
+      "passed": 46,
+      "failed": 0
+    }
+  },
+  "source_totals": {
+    "unique_cases": 157,
+    "passed": 156,
+    "failed": 1,
+    "skipped": 0
+  },
+  "native_cases": [
+    {
+      "mode": "open",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 3026,
+      "sha256": "77385e9d0eaea620ad3c11a6b732d13e73d6abc205e9611ee95b255828b59ccb",
+      "git_blob": "5361c7733653d1f9da8d69fdca7245f7ef79c247",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-open.json"
+    },
+    {
+      "mode": "save",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 3544,
+      "sha256": "3704e3ab45111e4e446210f8a9000d6cbb9a57f7b7209659a2118b31ce0163cc",
+      "git_blob": "d9feffe683207d08f9e33d76c7d49f2dc89f0cfa",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-save.json"
+    },
+    {
+      "mode": "folder",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 2933,
+      "sha256": "aaddebc43735f52443a4cee91339f3fc3b3a25c0545c8ad89532db4fbf200ca7",
+      "git_blob": "295182025e8a1d43a96470fe9b90c5ecddc98e8d",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-folder.json"
+    },
+    {
+      "mode": "chain",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 4799,
+      "sha256": "b0d46e0e6e24ee3d098af3923b1f8feb94082ed009d0d6bbf308e5d1be81fced",
+      "git_blob": "ee2d496ee50e26701aa3fa99ca004b8ebaf59be7",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-chain.json"
+    },
+    {
+      "mode": "cleanup-file",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 2499,
+      "sha256": "950b9a228413ec4c98934d9cfea95d1c232a71eae8b490afe17a255a984a889c",
+      "git_blob": "862a6e099b54781fa5bea47d74d355b26a287ff9",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-cleanup-file.json"
+    },
+    {
+      "mode": "cleanup-folder",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 2504,
+      "sha256": "0cb54501f9d55c7de26dff2b2996b6e6e512b7aa7e9757174db2f1b9ee36d361",
+      "git_blob": "a3c0d9a6e394f78b5ae6757600474cd6707d2a69",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-cleanup-folder.json"
+    },
+    {
+      "mode": "save-default",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 5145,
+      "sha256": "fd1c38efecc105a5659dd6b8753a3b4617ebdd65966fd5513d0261b5c93f2f7d",
+      "git_blob": "4905735f29cddaea9456d6220c8a4edfc9ba4f9c",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-save-default.json"
+    },
+    {
+      "mode": "owned-worker",
+      "status": "FAIL",
+      "exit": 1,
+      "bytes": 4055,
+      "sha256": "340e4886a337d2bca48f3dd09c7163a9a790e49f82f77a4656a50403f3948fd8",
+      "git_blob": "53bf5dd2a08b0fbc8fad422043fadeb00c2c85e4",
+      "path": "/workspace/scratch/0f16c91ba746/research-e2e/owned-worker-preflight-owned-worker.json"
+    }
+  ],
+  "aggregate": {
+    "bytes": 43435,
+    "sha256": "3bdfd1b6f0128e5e14dae930cef3a53e773cd1f66da4660282eea31e9ce278bc",
+    "git_blob": "c5d0b423098da2d41749e43a96ef64c5751cd8ae"
+  },
+  "native_totals": {
+    "cases": 8,
+    "passed": 7,
+    "failed": 1,
+    "not_run": 0,
+    "elapsed_seconds": 7.031
+  },
+  "observed_native_owner": {
+    "returned_process_pid": 1396,
+    "returned_process_type": "carr_library.audio.windows_job.JobProcess",
+    "child": {
+      "argv": [
+        "-c"
+      ],
+      "cwd": "D:\\a\\_temp\\res05-picker-python",
+      "dont_write_bytecode": true,
+      "executable": "D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe",
+      "isolated": 1,
+      "offline": "1",
+      "parent_pid": 1396,
+      "pid": 3728,
+      "pythonpath": null,
+      "stdin": "res05-owned-native-observer\n"
+    },
+    "worker_launch_count": 1,
+    "worker_launch_errors": [],
+    "worker_launches": [
+      {
+        "cwd": "D:\\a\\_temp\\res05-picker-python",
+        "executable": "D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe",
+        "pid": 1396,
+        "worker_sha256": "7d77294f9f73e447acee4303bbf501124fadd86cde4feaaaac8e458daacdbdd5"
+      }
+    ],
+    "child_exit": 0,
+    "cleanup_finished": true,
+    "family_quiescent": true,
+    "original_alias_restored": true,
+    "subprocess_popen_audit_events": 0
+  },
+  "failure": {
+    "source_case": "test_musicgen_launch_observer_counts_real_owned_child_once_and_matches_child_pid",
+    "source_child_pid": 5256,
+    "source_owner_pid": 6024,
+    "native_case": "owned-worker",
+    "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 157, in owned_worker\n    require(child_result[\"pid\"] == process.pid == observer.launches[0][\"pid\"]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 35, in require\n    raise AssertionError(message)\nAssertionError: The observer's PID differs from the returned owner or actual native child.\n",
+    "mechanism": "The fixture launched the Windows virtual-environment redirector; the Python self PID is its child, while the observer correctly records the returned native JobProcess PID. Use direct base Python in the fixture while retaining strict equality.",
+    "production_failure_claim": false
+  },
+  "helper_before_after": {
+    "before": {
+      "bytes": 68779,
+      "git_blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e"
+    },
+    "after": {
+      "bytes": 68779,
+      "git_blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e"
+    },
+    "equal": true
+  },
+  "artifacts": [
+    {
+      "id": 15782820011,
+      "name": "res05-native-picker-4ddcf045f055bb0c23f07262cc4ffd49b14dea43",
+      "size_in_bytes": 38965,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15782820011",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15782820011/zip",
+      "expired": false,
+      "created_at": "2026-12-03T22:44:59Z",
+      "expires_at": "2026-12-10T22:44:58Z",
+      "updated_at": "2026-12-03T22:44:59Z",
+      "digest": "sha256:72224501d63404a29c52fd2bdadec8b4a7cd7bd2b70163439a31bd93f8fdb8fc",
+      "workflow_run": {
+        "id": 47218989218,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "diagnostics/res05-native-picker-20261203-0f16",
+        "head_sha": "4ddcf045f055bb0c23f07262cc4ffd49b14dea43"
+      }
+    }
+  ],
+  "limits": {
+    "model_execution": "NOT_RUN",
+    "product_execution": "NOT_RUN",
+    "installer_execution": "NOT_RUN",
+    "artifact_payload_download": "NOT_RUN",
+    "fixture_fix_native_result": "NOT_RUN"
+  }
+}

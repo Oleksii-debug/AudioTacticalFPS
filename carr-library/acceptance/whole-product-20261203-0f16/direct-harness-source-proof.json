@@ -1,0 +1,42 @@
+{
+  "schema": "res05-direct-native-worker-fixture-source-proof/1",
+  "status": "SOURCE_ONLY",
+  "baseline": {
+    "bytes": 26828,
+    "sha256": "f53918c78f4dec95327649cf584ded989b5c76cba94b8119371c2e472739b73b",
+    "git_blob": "d0890e80022aca0478073133fe009bec50e48785"
+  },
+  "candidate": {
+    "bytes": 26834,
+    "sha256": "68a6408e7f1f5383f4f4253fe7e2504257fa2a988d8d18698967c43a0b3cf1a9",
+    "git_blob": "af76d62be5825387bb1168641d1929d7f9587aaa"
+  },
+  "literal_change": {
+    "before": "        executable = Path(sys.executable).resolve(strict=True)\n",
+    "after": "        executable = Path(sys._base_executable).resolve(strict=True)\n",
+    "occurrences": 1
+  },
+  "exact_byte_reverse": true,
+  "grammar_311_and_compile": true,
+  "all_eight_cases_and_pid_equality_and_cleanup_unchanged": true,
+  "observer_unchanged": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+  "workflow_unchanged": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+  "original_actual_failure": {
+    "source": "4ddcf045f055bb0c23f07262cc4ffd49b14dea43",
+    "run": 47218989218,
+    "job": 144655895260,
+    "raw": "40d57dd3b5404461136346c408301823fbd7bf6c",
+    "observer_pid": 1396,
+    "returned_jobprocess_pid": 1396,
+    "python_child_pid": 3728,
+    "python_child_parent_pid": 1396,
+    "child_exit": 0,
+    "owned_family_quiescent": true,
+    "worker_launch_count": 1,
+    "worker_observation_errors": 0,
+    "popen_audit_events": 0,
+    "original_seven_picker_cases": "PASS"
+  },
+  "reason": "Windows venv Scripts/python.exe is a launcher that creates a distinct Python child; launch the actual base interpreter directly, matching the standalone relocated MusicGen runtime and retaining strict owner/child PID equality.",
+  "new_actual_windows": "NOT_RUN"
+}

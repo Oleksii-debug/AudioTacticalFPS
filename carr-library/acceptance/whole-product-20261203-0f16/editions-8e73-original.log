@@ -1,0 +1,617 @@
+﻿2026-12-03T22:53:21.7003685Z Current runner version: '2.338.2'
+2026-12-03T22:53:21.7039003Z ##[group]Runner Image Provisioner
+2026-12-03T22:53:21.7040196Z Hosted Compute Agent
+2026-12-03T22:53:21.7041088Z Version: 20261111.635
+2026-12-03T22:53:21.7041978Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T22:53:21.7043189Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T22:53:21.7044278Z Worker ID: {c9bdb01e-ab10-4ccd-8014-0a552b1d81ba}
+2026-12-03T22:53:21.7045437Z Region: westcentralus
+2026-12-03T22:53:21.7046406Z Cloud: Azure
+2026-12-03T22:53:21.7047233Z ##[endgroup]
+2026-12-03T22:53:21.7049423Z ##[group]Operating System
+2026-12-03T22:53:21.7050497Z Microsoft Windows Server 2022
+2026-12-03T22:53:21.7051497Z 10.0.20348
+2026-12-03T22:53:21.7052323Z Datacenter
+2026-12-03T22:53:21.7053086Z ##[endgroup]
+2026-12-03T22:53:21.7054047Z ##[group]Runner Image
+2026-12-03T22:53:21.7055037Z Image: windows-2022
+2026-12-03T22:53:21.7055840Z Version: 20261129.381.1
+2026-12-03T22:53:21.7058427Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T22:53:21.7061112Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T22:53:21.7062709Z ##[endgroup]
+2026-12-03T22:53:21.7064464Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T22:53:21.7067670Z Contents: read
+2026-12-03T22:53:21.7068510Z Metadata: read
+2026-12-03T22:53:21.7069414Z ##[endgroup]
+2026-12-03T22:53:21.7072200Z Secret source: Actions
+2026-12-03T22:53:21.7073605Z Cache mode: write
+2026-12-03T22:53:21.7074750Z Prepare workflow directory
+2026-12-03T22:53:21.7739026Z Prepare all required actions
+2026-12-03T22:53:21.7820541Z Getting action download info
+2026-12-03T22:53:22.2108932Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T22:53:22.3497570Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T22:53:22.5108892Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T22:53:22.7850623Z Complete job name: windows-runtime
+2026-12-03T22:53:22.9715481Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T22:53:22.9716680Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T22:53:22.9882982Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T22:53:22.9884427Z env:
+2026-12-03T22:53:22.9884944Z   PYTHONUTF8: 1
+2026-12-03T22:53:22.9885496Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:53:22.9886117Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:53:22.9886808Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T22:53:22.9887518Z   PYTHONPATH: src;.
+2026-12-03T22:53:22.9888062Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:53:22.9888624Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:22.9889305Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T22:53:22.9890054Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:53:22.9890677Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:22.9891326Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T22:53:22.9892001Z   DO_NOT_TRACK: 1
+2026-12-03T22:53:22.9892525Z   OMP_NUM_THREADS: 1
+2026-12-03T22:53:22.9893158Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T22:53:22.9893757Z   MKL_NUM_THREADS: 1
+2026-12-03T22:53:22.9894476Z   EXPECTED_SOURCE: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:22.9895365Z ##[endgroup]
+2026-12-03T22:53:23.9433782Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T22:53:23.9435338Z with:
+2026-12-03T22:53:23.9436205Z   ref: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:23.9437390Z   persist-credentials: false
+2026-12-03T22:53:23.9438481Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:53:23.9447755Z   token: ***
+2026-12-03T22:53:23.9448548Z   ssh-strict: true
+2026-12-03T22:53:23.9449371Z   ssh-user: git
+2026-12-03T22:53:23.9450152Z   clean: true
+2026-12-03T22:53:23.9453325Z   sparse-checkout-cone-mode: true
+2026-12-03T22:53:23.9454341Z   fetch-depth: 1
+2026-12-03T22:53:23.9455163Z   fetch-tags: false
+2026-12-03T22:53:23.9456000Z   show-progress: true
+2026-12-03T22:53:23.9456843Z   lfs: false
+2026-12-03T22:53:23.9457624Z   submodules: false
+2026-12-03T22:53:23.9458477Z   set-safe-directory: true
+2026-12-03T22:53:23.9459503Z   allow-unsafe-pr-checkout: false
+2026-12-03T22:53:23.9460485Z env:
+2026-12-03T22:53:23.9461267Z   PYTHONUTF8: 1
+2026-12-03T22:53:23.9462089Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:53:23.9462991Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:53:23.9463998Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T22:53:23.9465032Z   PYTHONPATH: src;.
+2026-12-03T22:53:23.9465859Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:53:23.9466708Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:23.9467681Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T22:53:23.9468677Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:53:23.9469595Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:23.9470554Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T22:53:23.9471570Z   DO_NOT_TRACK: 1
+2026-12-03T22:53:23.9472381Z   OMP_NUM_THREADS: 1
+2026-12-03T22:53:23.9473234Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T22:53:23.9474122Z   MKL_NUM_THREADS: 1
+2026-12-03T22:53:23.9475262Z   EXPECTED_SOURCE: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:23.9476497Z ##[endgroup]
+2026-12-03T22:53:24.0961915Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:53:24.0964820Z ##[group]Getting Git version info
+2026-12-03T22:53:24.0966221Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T22:53:24.1927384Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:53:24.2216886Z git version 2.56.1.windows.1
+2026-12-03T22:53:24.2256704Z ##[endgroup]
+2026-12-03T22:53:24.2267353Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\6943d59f-4aff-4325-8bd5-69fed426b2e7\.gitconfig'
+2026-12-03T22:53:24.2289730Z Temporarily overriding HOME='D:\a\_temp\6943d59f-4aff-4325-8bd5-69fed426b2e7' before making global git config changes
+2026-12-03T22:53:24.2292436Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:53:24.2300644Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T22:53:24.2615692Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T22:53:24.2619705Z ##[group]Determining repository object format
+2026-12-03T22:53:24.2622421Z ##[endgroup]
+2026-12-03T22:53:24.2623998Z ##[group]Initializing the repository
+2026-12-03T22:53:24.2632180Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T22:53:24.3628496Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T22:53:24.3666473Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:53:24.4396310Z ##[endgroup]
+2026-12-03T22:53:24.4397995Z ##[group]Disabling automatic garbage collection
+2026-12-03T22:53:24.4411685Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T22:53:24.4741178Z ##[endgroup]
+2026-12-03T22:53:24.4742587Z ##[group]Setting up auth
+2026-12-03T22:53:24.4743637Z Removing SSH command configuration
+2026-12-03T22:53:24.4752102Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:53:24.5068731Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:53:26.4735887Z Removing HTTP extra header
+2026-12-03T22:53:26.4745834Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:53:26.5045754Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:53:26.9639583Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:53:26.9649435Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:53:26.9941465Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:53:27.4983160Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T22:53:27.5291018Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:27.5598881Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:27.5903194Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:27.6223480Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:27.6565498Z ##[endgroup]
+2026-12-03T22:53:27.6566147Z ##[group]Fetching the repository
+2026-12-03T22:53:27.6577820Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:30.2552268Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:53:30.2553751Z  * branch            8e7339290760660b9fe1cf49b4edbf3c369b69c9 -> FETCH_HEAD
+2026-12-03T22:53:30.2593364Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 8e7339290760660b9fe1cf49b4edbf3c369b69c9^{object}
+2026-12-03T22:53:30.2870768Z 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:30.2898777Z ##[endgroup]
+2026-12-03T22:53:30.2899646Z ##[group]Determining the checkout info
+2026-12-03T22:53:30.2902202Z ##[endgroup]
+2026-12-03T22:53:30.2909143Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T22:53:30.3247096Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T22:53:30.3535745Z ##[group]Checking out the ref
+2026-12-03T22:53:30.3545237Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:31.1326318Z Note: switching to '8e7339290760660b9fe1cf49b4edbf3c369b69c9'.
+2026-12-03T22:53:31.1326836Z 
+2026-12-03T22:53:31.1327197Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T22:53:31.1327757Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T22:53:31.1328293Z state without impacting any branches by switching back to a branch.
+2026-12-03T22:53:31.1328596Z 
+2026-12-03T22:53:31.1329737Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T22:53:31.1331243Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T22:53:31.1331519Z 
+2026-12-03T22:53:31.1331639Z   git switch -c <new-branch-name>
+2026-12-03T22:53:31.1331818Z 
+2026-12-03T22:53:31.1331916Z Or undo this operation with:
+2026-12-03T22:53:31.1332087Z 
+2026-12-03T22:53:31.1332170Z   git switch -
+2026-12-03T22:53:31.1332290Z 
+2026-12-03T22:53:31.1332507Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T22:53:31.1333013Z 
+2026-12-03T22:53:31.1333265Z HEAD is now at 8e73392 Use the direct Python runtime in the native worker identity fixture
+2026-12-03T22:53:31.1400164Z ##[endgroup]
+2026-12-03T22:53:31.1873241Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T22:53:31.2231868Z 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:31.2276278Z ##[group]Removing auth
+2026-12-03T22:53:31.2276729Z Removing SSH command configuration
+2026-12-03T22:53:31.2290842Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:53:31.2630795Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:53:32.2117893Z Removing HTTP extra header
+2026-12-03T22:53:32.2132935Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:53:32.2451553Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:53:32.7467603Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:53:32.7476049Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:53:32.7746706Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T22:53:32.7747402Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T22:53:32.7747861Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T22:53:32.7748205Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T22:53:32.7786524Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T22:53:32.8108602Z D:\a\_temp\git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:32.8146060Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-8c97edbf\-8649\-4a1f\-a223\-5492bac742ff\.config
+2026-12-03T22:53:32.8525670Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T22:53:32.8795097Z D:\a\_temp\git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:32.8834232Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8c97edbf\-8649\-4a1f\-a223\-5492bac742ff\.config
+2026-12-03T22:53:32.9142728Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T22:53:32.9433702Z /github/runner_temp/git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:32.9467346Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8c97edbf\-8649\-4a1f\-a223\-5492bac742ff\.config
+2026-12-03T22:53:32.9776277Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T22:53:33.0118195Z /github/runner_temp/git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config
+2026-12-03T22:53:33.0168021Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8c97edbf\-8649\-4a1f\-a223\-5492bac742ff\.config
+2026-12-03T22:53:33.0651144Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:53:33.5891223Z Removing credentials config 'D:\a\_temp\git-credentials-8c97edbf-8649-4a1f-a223-5492bac742ff.config'
+2026-12-03T22:53:33.5901710Z ##[endgroup]
+2026-12-03T22:53:33.6219030Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T22:53:33.6219491Z with:
+2026-12-03T22:53:33.6219688Z   python-version: 3.11
+2026-12-03T22:53:33.6219919Z   architecture: x64
+2026-12-03T22:53:33.6220116Z   check-latest: false
+2026-12-03T22:53:33.6222681Z   token: ***
+2026-12-03T22:53:33.6223000Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T22:53:33.6223388Z   update-environment: true
+2026-12-03T22:53:33.6223616Z   allow-prereleases: false
+2026-12-03T22:53:33.6223834Z   freethreaded: false
+2026-12-03T22:53:33.6224029Z env:
+2026-12-03T22:53:33.6224201Z   PYTHONUTF8: 1
+2026-12-03T22:53:33.6224390Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:53:33.6224607Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:53:33.6224865Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T22:53:33.6225106Z   PYTHONPATH: src;.
+2026-12-03T22:53:33.6225292Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:53:33.6225544Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:33.6225778Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T22:53:33.6226011Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:53:33.6226224Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:33.6226451Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T22:53:33.6226688Z   DO_NOT_TRACK: 1
+2026-12-03T22:53:33.6226872Z   OMP_NUM_THREADS: 1
+2026-12-03T22:53:33.6227067Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T22:53:33.6227277Z   MKL_NUM_THREADS: 1
+2026-12-03T22:53:33.6227528Z   EXPECTED_SOURCE: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:33.6227842Z ##[endgroup]
+2026-12-03T22:53:33.7664569Z ##[group]Installed versions
+2026-12-03T22:53:34.2180142Z Successfully set up CPython (3.11.9)
+2026-12-03T22:53:34.2180976Z ##[endgroup]
+2026-12-03T22:53:34.2422906Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T22:53:34.2423366Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T22:53:34.2423810Z [36;1mNew-Item -ItemType Directory -Force res11-academic-results | Out-Null[0m
+2026-12-03T22:53:34.2424236Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-03T22:53:34.2424671Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }[0m
+2026-12-03T22:53:34.2425207Z [36;1m$sha | Set-Content res11-academic-results/tested-commit.txt[0m
+2026-12-03T22:53:34.2425753Z [36;1mgit rev-parse HEAD:carr-library/src | Set-Content res11-academic-results/source-tree.txt[0m
+2026-12-03T22:53:34.2426269Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:53:34.2426876Z [36;1m$venv = Join-Path $env:RUNNER_TEMP 'res11-bibliographic-edition-venv'[0m
+2026-12-03T22:53:34.2427514Z [36;1mpython -B -m venv $venv[0m
+2026-12-03T22:53:34.2427853Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:53:34.2428218Z [36;1m$python = Join-Path $venv 'Scripts/python.exe'[0m
+2026-12-03T22:53:34.2428724Z [36;1m& $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T22:53:34.2429255Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:53:34.2429802Z [36;1m& $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-03T22:53:34.2430419Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:53:34.2430724Z [36;1m& $python -B -m pip check[0m
+2026-12-03T22:53:34.2431026Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:53:34.2433234Z [36;1m& $python -B -c "import carr_library,bootstrap,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-academic-results/source-runtime.json[0m
+2026-12-03T22:53:34.2436281Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:53:34.2436770Z [36;1m& $python -B -m pip list --format=json | Set-Content res11-academic-results/dependencies.json[0m
+2026-12-03T22:53:34.2437261Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:53:34.2437743Z [36;1m"CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T22:53:34.2838615Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T22:53:34.2838958Z env:
+2026-12-03T22:53:34.2839142Z   PYTHONUTF8: 1
+2026-12-03T22:53:34.2839335Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:53:34.2839587Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:53:34.2839828Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T22:53:34.2840075Z   PYTHONPATH: src;.
+2026-12-03T22:53:34.2840264Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:53:34.2840456Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:34.2840689Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T22:53:34.2840937Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:53:34.2841149Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T22:53:34.2841370Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T22:53:34.2841592Z   DO_NOT_TRACK: 1
+2026-12-03T22:53:34.2841773Z   OMP_NUM_THREADS: 1
+2026-12-03T22:53:34.2841969Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T22:53:34.2842168Z   MKL_NUM_THREADS: 1
+2026-12-03T22:53:34.2842417Z   EXPECTED_SOURCE: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:53:34.2842812Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:53:34.2843269Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T22:53:34.2845897Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:53:34.2846397Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:53:34.2846799Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:53:34.2847110Z ##[endgroup]
+2026-12-03T22:53:52.9503248Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T22:53:53.1747776Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T22:53:53.2981194Z      -------------------------------------- 325.6/325.6 kB 2.5 MB/s eta 0:00:00
+2026-12-03T22:53:53.3560592Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T22:53:53.3770218Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T22:53:53.5260233Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T22:53:53.5469138Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T22:53:54.0235286Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T22:53:54.0514159Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T22:53:54.1632832Z      ---------------------------------------- 4.0/4.0 MB 36.9 MB/s eta 0:00:00
+2026-12-03T22:53:54.5368468Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T22:53:54.5626176Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T22:53:54.7302526Z      --------------------------------------- 12.6/12.6 MB 72.5 MB/s eta 0:00:00
+2026-12-03T22:53:55.0447675Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T22:53:55.0663604Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T22:53:55.1611654Z      ---------------------------------------- 7.3/7.3 MB 77.3 MB/s eta 0:00:00
+2026-12-03T22:53:55.2328337Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T22:53:55.2534529Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T22:53:55.3386731Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T22:53:55.3600332Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T22:53:55.3931182Z      ------------------------------------- 421.0/421.0 kB 12.8 MB/s eta 0:00:00
+2026-12-03T22:53:55.6110133Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T22:53:55.6331706Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T22:53:55.6989392Z      ---------------------------------------- 3.9/3.9 MB 62.5 MB/s eta 0:00:00
+2026-12-03T22:53:55.7467556Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T22:53:55.7676049Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T22:53:55.7918386Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-03T22:53:55.8413922Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T22:53:55.8622477Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T22:53:55.8879756Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-12-03T22:53:55.9590069Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T22:53:55.9822438Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T22:53:56.1856218Z      --------------------------------------- 16.5/16.5 MB 65.5 MB/s eta 0:00:00
+2026-12-03T22:53:56.2520502Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T22:53:56.2739260Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T22:53:56.2939831Z      ---------------------------------------- 50.1/50.1 kB 2.7 MB/s eta 0:00:00
+2026-12-03T22:53:56.3442896Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T22:53:56.3670959Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T22:53:56.4018503Z      -------------------------------------- 137.5/137.5 kB 4.0 MB/s eta 0:00:00
+2026-12-03T22:53:56.4622221Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T22:53:56.4851634Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T22:53:56.5109458Z      ------------------------------------- 401.4/401.4 kB 12.6 MB/s eta 0:00:00
+2026-12-03T22:53:56.8114269Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T22:53:56.8373213Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T22:53:56.9094454Z      ---------------------------------------- 3.8/3.8 MB 60.5 MB/s eta 0:00:00
+2026-12-03T22:53:57.1144401Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T22:53:57.1365928Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T22:53:57.1614167Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-03T22:53:57.2035011Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T22:53:57.2248833Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T22:53:57.2519534Z      ---------------------------------------- 62.6/62.6 kB 3.5 MB/s eta 0:00:00
+2026-12-03T22:53:57.4715611Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T22:54:03.6008189Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T22:54:05.2675900Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T22:54:05.5229549Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T22:54:05.6548778Z      -------------------------------------- 374.8/374.8 kB 2.9 MB/s eta 0:00:00
+2026-12-03T22:54:05.7011709Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T22:54:05.7221723Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T22:54:05.7891189Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T22:54:05.8095423Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T22:54:05.8993233Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T22:54:05.9198686Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T22:54:05.9828148Z      ---------------------------------------- 1.3/1.3 MB 20.0 MB/s eta 0:00:00
+2026-12-03T22:54:06.0367875Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T22:54:06.0570171Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T22:54:06.2758333Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T22:54:06.2965138Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T22:54:06.3276248Z      ------------------------------------- 876.3/876.3 kB 27.9 MB/s eta 0:00:00
+2026-12-03T22:54:06.3899187Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T22:54:06.4102099Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T22:54:06.4785044Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T22:54:06.4988478Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T22:54:06.5267918Z      -------------------------------------- 140.0/140.0 kB 8.1 MB/s eta 0:00:00
+2026-12-03T22:54:06.7549090Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T22:54:06.7550105Z   Attempting uninstall: setuptools
+2026-12-03T22:54:06.7653526Z     Found existing installation: setuptools 65.5.0
+2026-12-03T22:54:06.8232248Z     Uninstalling setuptools-65.5.0:
+2026-12-03T22:54:06.9048166Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T22:54:08.9051262Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T22:54:09.4969480Z No broken requirements found.
+2026-12-03T22:54:09.7094981Z {"source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\__init__.py", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "windows": "Windows-10-10.0.20348-SP0", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "application_installed": false}
+2026-12-03T22:54:10.3333671Z ##[group]Run foreach ($language in @('en','uk')) {
+2026-12-03T22:54:10.3334130Z [36;1mforeach ($language in @('en','uk')) {[0m
+2026-12-03T22:54:10.3334971Z [36;1m  & $env:CARR_SOURCE_PYTHON -B tests/ui/native_res11_academic_edition_smoke.py --language $language --timeout 90 2>&1 | Tee-Object "res11-academic-results/native-academic-edition-$language.txt"[0m
+2026-12-03T22:54:10.3335823Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:54:10.3336120Z [36;1m}[0m
+2026-12-03T22:54:10.3376108Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T22:54:10.3376448Z env:
+2026-12-03T22:54:10.3376624Z   PYTHONUTF8: 1
+2026-12-03T22:54:10.3376814Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:54:10.3377030Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:54:10.3377274Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T22:54:10.3377524Z   PYTHONPATH: src;.
+2026-12-03T22:54:10.3377716Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:54:10.3377956Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T22:54:10.3378191Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T22:54:10.3378588Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:54:10.3378808Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T22:54:10.3379035Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T22:54:10.3379320Z   DO_NOT_TRACK: 1
+2026-12-03T22:54:10.3399078Z   OMP_NUM_THREADS: 1
+2026-12-03T22:54:10.3399319Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T22:54:10.3399549Z   MKL_NUM_THREADS: 1
+2026-12-03T22:54:10.3399832Z   EXPECTED_SOURCE: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:54:10.3400240Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:10.3400701Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T22:54:10.3401147Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:10.3401547Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:10.3401963Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:10.3402429Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-bibliographic-edition-venv\Scripts\python.exe
+2026-12-03T22:54:10.3402835Z ##[endgroup]
+2026-12-03T22:54:13.4015621Z {"status": "PASS", "language": "en", "checks": ["new reference starts with title keyboard focus", "publication edition has its localized native accessible name", "publication edition follows its associated native static label", "From book copies the explicitly selected publication edition", "changing the local source link keeps publication text independent", "native edition control accepts keyboard focus", "Shift+Tab reaches publication year", "Tab returns to publication edition", "invalid save keeps edition and notes with focus on readable status", "asynchronous save prevents conflicting edition edits", "native dialog finished with an explicit successful save", "real native form saved publication edition and independent source link", "native Save ran outside the wx UI thread", "reopened native editor restores publication edition and personal notes", "declined discard retains the edited edition and readable status focus", "native dialog finished with an explicit successful save", "updated publication edition survives application reopen", "reference details and list distinguish publication edition in selected language", "native import opens with focus on selectable references", "preview list distinguishes publications that have the same title", "native selection presents exact publication edition without moving focus", "viewing import metadata saves no reference", "native dialog finished with an explicit successful save", "only the explicitly checked edition is imported without a source link", "text export retains public edition and excludes private notes", "ris export retains public edition and excludes private notes", "bibtex export retains public edition and excludes private notes", "csl-json export retains public edition and excludes private notes", "csv export retains public edition and excludes private notes", "all original catalog metadata remains unchanged", "all retained original source bytes remain unchanged"], "errors": [], "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator", "native_events": "Production button/list handlers via native command events", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "installed_package": "NOT_RUN", "source_sha256": {"academic_library_dialog": "af9694c26f620a054fe7d86747cee4dfa73a0d66ef6859511467d3a8c9b6a4b7"}}
+2026-12-03T22:54:15.6945330Z {"status": "PASS", "language": "uk", "checks": ["new reference starts with title keyboard focus", "publication edition has its localized native accessible name", "publication edition follows its associated native static label", "From book copies the explicitly selected publication edition", "changing the local source link keeps publication text independent", "native edition control accepts keyboard focus", "Shift+Tab reaches publication year", "Tab returns to publication edition", "invalid save keeps edition and notes with focus on readable status", "asynchronous save prevents conflicting edition edits", "native dialog finished with an explicit successful save", "real native form saved publication edition and independent source link", "native Save ran outside the wx UI thread", "reopened native editor restores publication edition and personal notes", "declined discard retains the edited edition and readable status focus", "native dialog finished with an explicit successful save", "updated publication edition survives application reopen", "reference details and list distinguish publication edition in selected language", "native import opens with focus on selectable references", "preview list distinguishes publications that have the same title", "native selection presents exact publication edition without moving focus", "viewing import metadata saves no reference", "native dialog finished with an explicit successful save", "only the explicitly checked edition is imported without a source link", "text export retains public edition and excludes private notes", "ris export retains public edition and excludes private notes", "bibtex export retains public edition and excludes private notes", "csl-json export retains public edition and excludes private notes", "csv export retains public edition and excludes private notes", "all original catalog metadata remains unchanged", "all retained original source bytes remain unchanged"], "errors": [], "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator", "native_events": "Production button/list handlers via native command events", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "installed_package": "NOT_RUN", "source_sha256": {"academic_library_dialog": "af9694c26f620a054fe7d86747cee4dfa73a0d66ef6859511467d3a8c9b6a4b7"}}
+2026-12-03T22:54:15.8077367Z ##[group]Run & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/research/test_academic_editions.py tests/storage/test_res11_bibliographic_edition_compat.py tests/storage/test_academic_edition_backup.py tests/citations/test_bibliography_workbench.py 2>&1 | Tee-Object res11-academic-results/strict-source.txt
+2026-12-03T22:54:15.8079654Z [36;1m& $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/research/test_academic_editions.py tests/storage/test_res11_bibliographic_edition_compat.py tests/storage/test_academic_edition_backup.py tests/citations/test_bibliography_workbench.py 2>&1 | Tee-Object res11-academic-results/strict-source.txt[0m
+2026-12-03T22:54:15.8080896Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T22:54:15.8119671Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T22:54:15.8120013Z env:
+2026-12-03T22:54:15.8120195Z   PYTHONUTF8: 1
+2026-12-03T22:54:15.8120391Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:54:15.8120651Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:54:15.8120903Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T22:54:15.8121155Z   PYTHONPATH: src;.
+2026-12-03T22:54:15.8121349Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:54:15.8121537Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T22:54:15.8121768Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T22:54:15.8122018Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:54:15.8122232Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T22:54:15.8122461Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T22:54:15.8122687Z   DO_NOT_TRACK: 1
+2026-12-03T22:54:15.8122876Z   OMP_NUM_THREADS: 1
+2026-12-03T22:54:15.8123078Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T22:54:15.8123282Z   MKL_NUM_THREADS: 1
+2026-12-03T22:54:15.8123538Z   EXPECTED_SOURCE: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:54:15.8123933Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:15.8124376Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T22:54:15.8124815Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:15.8125212Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:15.8125606Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:54:15.8126059Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-bibliographic-edition-venv\Scripts\python.exe
+2026-12-03T22:54:15.8126688Z ##[endgroup]
+2026-12-03T22:54:16.2484506Z RUN: required suite: tests/research/test_academic_editions.py
+2026-12-03T22:54:16.2487587Z RUN: required suite: tests/storage/test_res11_bibliographic_edition_compat.py
+2026-12-03T22:54:20.9140192Z ============================= test session starts =============================
+2026-12-03T22:54:20.9142855Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-bibliographic-edition-venv\Scripts\python.exe
+2026-12-03T22:54:20.9145487Z cachedir: .pytest_cache
+2026-12-03T22:54:20.9148336Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T22:54:20.9151674Z configfile: pyproject.toml
+2026-12-03T22:54:20.9154492Z collecting ... collected 14 items
+2026-12-03T22:54:20.9156470Z 
+2026-12-03T22:54:20.9160215Z tests/research/test_academic_editions.py::test_edition_is_durable_searchable_and_never_a_source_link PASSED [  7%]
+2026-12-03T22:54:20.9165134Z tests/research/test_academic_editions.py::test_edition_validation_rejects_nontext_controls_and_overflow_without_writes PASSED [ 14%]
+2026-12-03T22:54:20.9168870Z tests/research/test_academic_editions.py::test_real_import_export_roundtrip_retains_edition_without_private_notes[ris-TY  - BOOK\nTI  - Methods\nET  - \u0414\u0440\u0443\u0433\u0435, \u0432\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0435\nN1  - PrivateNoteMarker\nER  - \n] PASSED [ 21%]
+2026-12-03T22:54:20.9175539Z tests/research/test_academic_editions.py::test_real_import_export_roundtrip_retains_edition_without_private_notes[csl-json-[{"type":"book","title":"Methods","edition":"\u0414\u0440\u0443\u0433\u0435, \u0432\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0435","note":"PrivateNoteMarker"}]] PASSED [ 28%]
+2026-12-03T22:54:20.9179119Z tests/research/test_academic_editions.py::test_real_import_export_roundtrip_retains_edition_without_private_notes[bibtex-@book{methods,title={Methods},edition={\u0414\u0440\u0443\u0433\u0435, \u0432\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0435},note={PrivateNoteMarker}}] PASSED [ 35%]
+2026-12-03T22:54:20.9181691Z tests/research/test_academic_editions.py::test_bibtex_edition_export_roundtrip_preserves_literal_characters[balanced-braces] PASSED [ 42%]
+2026-12-03T22:54:20.9183318Z tests/research/test_academic_editions.py::test_bibtex_edition_export_roundtrip_preserves_literal_characters[opening-brace] PASSED [ 50%]
+2026-12-03T22:54:20.9185031Z tests/research/test_academic_editions.py::test_bibtex_edition_export_roundtrip_preserves_literal_characters[closing-brace] PASSED [ 57%]
+2026-12-03T22:54:20.9187098Z tests/research/test_academic_editions.py::test_bibtex_edition_export_roundtrip_preserves_literal_characters[literal-tex-and-escapes] PASSED [ 64%]
+2026-12-03T22:54:20.9188765Z tests/research/test_academic_editions.py::test_csl_numeric_edition_is_preserved_and_nontext_values_are_rejected PASSED [ 71%]
+2026-12-03T22:54:20.9190292Z tests/research/test_academic_editions.py::test_repeated_ris_edition_agrees_or_fails_explicitly PASSED [ 78%]
+2026-12-03T22:54:20.9191691Z tests/research/test_academic_editions.py::test_bibtex_local_crossref_inherits_edition_and_keeps_child_override PASSED [ 85%]
+2026-12-03T22:54:20.9193302Z tests/research/test_academic_editions.py::test_csv_and_text_keep_edition_as_metadata_and_csv_remains_inert PASSED [ 92%]
+2026-12-03T22:54:20.9195303Z tests/research/test_academic_editions.py::test_edition_preserves_duplicate_suggestions_without_inventing_matches PASSED [100%]
+2026-12-03T22:54:20.9196368Z 
+2026-12-03T22:54:20.9198919Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-_uv4c9gg\junit.xml -
+2026-12-03T22:54:20.9200759Z ============================= slowest 5 durations =============================
+2026-12-03T22:54:20.9203226Z 0.24s setup    tests/research/test_academic_editions.py::test_bibtex_local_crossref_inherits_edition_and_keeps_child_override
+2026-12-03T22:54:20.9205607Z 0.22s setup    tests/research/test_academic_editions.py::test_csl_numeric_edition_is_preserved_and_nontext_values_are_rejected
+2026-12-03T22:54:20.9208801Z 0.22s setup    tests/research/test_academic_editions.py::test_bibtex_edition_export_roundtrip_preserves_literal_characters[closing-brace]
+2026-12-03T22:54:20.9211902Z 0.21s setup    tests/research/test_academic_editions.py::test_real_import_export_roundtrip_retains_edition_without_private_notes[csl-json-[{"type":"book","title":"Methods","edition":"\u0414\u0440\u0443\u0433\u0435, \u0432\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0435","note":"PrivateNoteMarker"}]]
+2026-12-03T22:54:20.9215345Z 0.19s setup    tests/research/test_academic_editions.py::test_bibtex_edition_export_roundtrip_preserves_literal_characters[balanced-braces]
+2026-12-03T22:54:20.9216667Z ============================= 14 passed in 4.08s ==============================
+2026-12-03T22:54:20.9218719Z PASS: tests/research/test_academic_editions.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.67
+2026-12-03T22:54:20.9220951Z RUN: required suite: tests/storage/test_academic_edition_backup.py
+2026-12-03T22:54:26.3423712Z ============================= test session starts =============================
+2026-12-03T22:54:26.3426156Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-bibliographic-edition-venv\Scripts\python.exe
+2026-12-03T22:54:26.3428098Z cachedir: .pytest_cache
+2026-12-03T22:54:26.3431067Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T22:54:26.3432894Z configfile: pyproject.toml
+2026-12-03T22:54:26.3434949Z collecting ... collected 21 items
+2026-12-03T22:54:26.3436536Z 
+2026-12-03T22:54:26.3441591Z tests/storage/test_res11_bibliographic_edition_compat.py::test_populated_historical_backup_is_verified_unchanged_then_migrated[4] PASSED [  4%]
+2026-12-03T22:54:26.3444295Z tests/storage/test_res11_bibliographic_edition_compat.py::test_populated_historical_backup_is_verified_unchanged_then_migrated[5] PASSED [  9%]
+2026-12-03T22:54:26.3446477Z tests/storage/test_res11_bibliographic_edition_compat.py::test_corrupt_legacy_search_index_cannot_be_legitimized_by_upgrade_or_backup[4] PASSED [ 14%]
+2026-12-03T22:54:26.3448376Z tests/storage/test_res11_bibliographic_edition_compat.py::test_corrupt_legacy_search_index_cannot_be_legitimized_by_upgrade_or_backup[5] PASSED [ 19%]
+2026-12-03T22:54:26.3450763Z tests/storage/test_res11_bibliographic_edition_compat.py::test_additive_migration_error_rolls_back_old_metadata_and_schema[4-ddl] PASSED [ 23%]
+2026-12-03T22:54:26.3452634Z tests/storage/test_res11_bibliographic_edition_compat.py::test_additive_migration_error_rolls_back_old_metadata_and_schema[5-final_validation] PASSED [ 28%]
+2026-12-03T22:54:26.3454775Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[False-DELETE-4] PASSED [ 33%]
+2026-12-03T22:54:26.3456690Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[False-DELETE-5] PASSED [ 38%]
+2026-12-03T22:54:26.3458896Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[False-WAL-4] PASSED [ 42%]
+2026-12-03T22:54:26.3460743Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[False-WAL-5] PASSED [ 47%]
+2026-12-03T22:54:26.3463201Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[True-DELETE-4] PASSED [ 52%]
+2026-12-03T22:54:26.3464910Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[True-DELETE-5] PASSED [ 57%]
+2026-12-03T22:54:26.3468701Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[True-WAL-4] PASSED [ 61%]
+2026-12-03T22:54:26.3470858Z tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[True-WAL-5] PASSED [ 66%]
+2026-12-03T22:54:26.3473017Z tests/storage/test_res11_bibliographic_edition_compat.py::test_pending_catalog_admission_preserves_exact_version_and_readonly_snapshot[4] PASSED [ 71%]
+2026-12-03T22:54:26.3475067Z tests/storage/test_res11_bibliographic_edition_compat.py::test_pending_catalog_admission_preserves_exact_version_and_readonly_snapshot[5] PASSED [ 76%]
+2026-12-03T22:54:26.3476937Z tests/storage/test_res11_bibliographic_edition_compat.py::test_pending_catalog_admission_preserves_exact_version_and_readonly_snapshot[6] PASSED [ 80%]
+2026-12-03T22:54:26.3479327Z tests/storage/test_res11_bibliographic_edition_compat.py::test_pending_catalog_does_not_trust_v6_number_without_exact_schema[relabelled_old] PASSED [ 85%]
+2026-12-03T22:54:26.3481243Z tests/storage/test_res11_bibliographic_edition_compat.py::test_pending_catalog_does_not_trust_v6_number_without_exact_schema[unknown_extension] PASSED [ 90%]
+2026-12-03T22:54:26.3483414Z tests/storage/test_res11_bibliographic_edition_compat.py::test_updater_still_requires_exact_schema_and_does_not_infer_migration_authority[5-6] PASSED [ 95%]
+2026-12-03T22:54:26.3485351Z tests/storage/test_res11_bibliographic_edition_compat.py::test_updater_still_requires_exact_schema_and_does_not_infer_migration_authority[6-5] PASSED [100%]
+2026-12-03T22:54:26.3486628Z 
+2026-12-03T22:54:26.3487175Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-dwjwj6s6\junit.xml -
+2026-12-03T22:54:26.3487969Z ============================= slowest 5 durations =============================
+2026-12-03T22:54:26.3489361Z 0.83s call     tests/storage/test_res11_bibliographic_edition_compat.py::test_populated_historical_backup_is_verified_unchanged_then_migrated[4]
+2026-12-03T22:54:26.3490901Z 0.64s call     tests/storage/test_res11_bibliographic_edition_compat.py::test_populated_historical_backup_is_verified_unchanged_then_migrated[5]
+2026-12-03T22:54:26.3493224Z 0.60s call     tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[False-WAL-5]
+2026-12-03T22:54:26.3495353Z 0.55s call     tests/storage/test_res11_bibliographic_edition_compat.py::test_corrupt_legacy_search_index_cannot_be_legitimized_by_upgrade_or_backup[4]
+2026-12-03T22:54:26.3499504Z 0.53s call     tests/storage/test_res11_bibliographic_edition_compat.py::test_native_exit_at_v6_commit_keeps_exact_old_or_complete_new_schema[True-WAL-4]
+2026-12-03T22:54:26.3500763Z ============================= 21 passed in 9.49s ==============================
+2026-12-03T22:54:26.3501929Z PASS: tests/storage/test_res11_bibliographic_edition_compat.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.09
+2026-12-03T22:54:26.3503121Z RUN: required suite: tests/citations/test_bibliography_workbench.py
+2026-12-03T22:54:29.7877753Z ============================= test session starts =============================
+2026-12-03T22:54:29.7880534Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-bibliographic-edition-venv\Scripts\python.exe
+2026-12-03T22:54:29.7886233Z cachedir: .pytest_cache
+2026-12-03T22:54:29.7888336Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T22:54:29.7889303Z configfile: pyproject.toml
+2026-12-03T22:54:29.7889724Z collecting ... collected 1 item
+2026-12-03T22:54:29.7890007Z 
+2026-12-03T22:54:29.7891122Z tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots PASSED [100%]
+2026-12-03T22:54:29.7892016Z 
+2026-12-03T22:54:29.7892474Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-31klu7t9\junit.xml -
+2026-12-03T22:54:29.7893306Z ============================= slowest 5 durations =============================
+2026-12-03T22:54:29.7894407Z 7.64s call     tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+2026-12-03T22:54:29.7896220Z 0.02s teardown tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+2026-12-03T22:54:29.7897762Z 0.00s setup    tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+2026-12-03T22:54:29.7898835Z ============================== 1 passed in 8.41s ==============================
+2026-12-03T22:54:29.7899861Z PASS: tests/storage/test_academic_edition_backup.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.88
+2026-12-03T22:57:12.6711049Z ============================= test session starts =============================
+2026-12-03T22:57:12.6714088Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-bibliographic-edition-venv\Scripts\python.exe
+2026-12-03T22:57:12.6715860Z cachedir: .pytest_cache
+2026-12-03T22:57:12.6716750Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T22:57:12.6717470Z configfile: pyproject.toml
+2026-12-03T22:57:12.6718468Z collecting ... collected 38 items
+2026-12-03T22:57:12.6718801Z 
+2026-12-03T22:57:12.6719963Z tests/citations/test_bibliography_workbench.py::test_real_apa_keeps_name_mode_explicit_and_never_infers_quotation_page PASSED [  2%]
+2026-12-03T22:57:12.6721770Z tests/citations/test_bibliography_workbench.py::test_publication_edition_reaches_real_csl_word_and_invalidates_old_preview PASSED [  5%]
+2026-12-03T22:57:12.6724518Z tests/citations/test_bibliography_workbench.py::test_corporate_name_marker_remains_literal[literal] PASSED [  7%]
+2026-12-03T22:57:12.6726407Z tests/citations/test_bibliography_workbench.py::test_corporate_name_marker_remains_literal[family-given] PASSED [ 10%]
+2026-12-03T22:57:12.6729173Z tests/citations/test_bibliography_workbench.py::test_explicit_name_mode_does_not_guess_unseparated_names PASSED [ 13%]
+2026-12-03T22:57:12.6733433Z tests/citations/test_bibliography_workbench.py::test_changed_reference_revoked_workspace_and_cross_scope_prevent_stale_exports PASSED [ 15%]
+2026-12-03T22:57:12.6735266Z tests/citations/test_bibliography_workbench.py::test_all_active_formatting_excludes_archived_foreign_and_personal_notes PASSED [ 18%]
+2026-12-03T22:57:12.6737377Z tests/citations/test_bibliography_workbench.py::test_real_word_and_html_output_keep_italics_but_never_active_metadata PASSED [ 21%]
+2026-12-03T22:57:12.6739059Z tests/citations/test_bibliography_workbench.py::test_private_destination_and_cancelled_export_preserve_files PASSED [ 23%]
+2026-12-03T22:57:12.6741327Z tests/citations/test_bibliography_workbench.py::test_actual_processor_remains_offline PASSED [ 26%]
+2026-12-03T22:57:12.6742922Z tests/citations/test_bibliography_workbench.py::test_cli_preview_commit_duplicates_and_nonoverwriting_format PASSED [ 28%]
+2026-12-03T22:57:12.6744515Z tests/citations/test_bibliography_workbench.py::test_cli_requires_existing_library_and_exposes_offline_styles PASSED [ 31%]
+2026-12-03T22:57:12.6746138Z tests/citations/test_bibliography_workbench.py::test_bibtex_import_uses_existing_atomic_scope_and_preserves_source PASSED [ 34%]
+2026-12-03T22:57:12.6747839Z tests/citations/test_bibliography_workbench.py::test_invalid_name_convention_fails_without_changing_data[guess-Name] PASSED [ 36%]
+2026-12-03T22:57:12.6749856Z tests/citations/test_bibliography_workbench.py::test_invalid_name_convention_fails_without_changing_data[family-given-Family, , Suffix] PASSED [ 39%]
+2026-12-03T22:57:12.6752350Z tests/citations/test_bibliography_workbench.py::test_invalid_name_convention_fails_without_changing_data[family-given-One,Two,Three,Four] PASSED [ 42%]
+2026-12-03T22:57:12.6755042Z tests/citations/test_bibliography_workbench.py::test_destination_approval_preserves_other_work_created_during_real_render[False-html] PASSED [ 44%]
+2026-12-03T22:57:12.6757062Z tests/citations/test_bibliography_workbench.py::test_destination_approval_preserves_other_work_created_during_real_render[False-docx] PASSED [ 47%]
+2026-12-03T22:57:12.6759761Z tests/citations/test_bibliography_workbench.py::test_destination_approval_preserves_other_work_created_during_real_render[True-html] PASSED [ 50%]
+2026-12-03T22:57:12.6762404Z tests/citations/test_bibliography_workbench.py::test_destination_approval_preserves_other_work_created_during_real_render[True-docx] PASSED [ 52%]
+2026-12-03T22:57:12.6764560Z tests/citations/test_bibliography_workbench.py::test_native_citation_document_reuses_scoped_export_and_excludes_private_notes PASSED [ 55%]
+2026-12-03T22:57:12.6767519Z tests/citations/test_bibliography_workbench.py::test_regeneration_cli_preserves_original_and_requires_new_destination PASSED [ 57%]
+2026-12-03T22:57:12.6769612Z tests/citations/test_bibliography_workbench.py::test_regeneration_rechecks_library_access_after_real_render PASSED [ 60%]
+2026-12-03T22:57:12.6771696Z tests/citations/test_bibliography_workbench.py::test_direct_workbench_export_captures_before_render_without_supplied_approval[False-html] PASSED [ 63%]
+2026-12-03T22:57:12.6774052Z tests/citations/test_bibliography_workbench.py::test_direct_workbench_export_captures_before_render_without_supplied_approval[False-docx] PASSED [ 65%]
+2026-12-03T22:57:12.6776184Z tests/citations/test_bibliography_workbench.py::test_direct_workbench_export_captures_before_render_without_supplied_approval[True-html] PASSED [ 68%]
+2026-12-03T22:57:12.6777929Z tests/citations/test_bibliography_workbench.py::test_direct_workbench_export_captures_before_render_without_supplied_approval[True-docx] PASSED [ 71%]
+2026-12-03T22:57:12.6779567Z tests/citations/test_bibliography_workbench.py::test_cli_overwrite_captures_before_real_preview[False] PASSED [ 73%]
+2026-12-03T22:57:12.6782001Z tests/citations/test_bibliography_workbench.py::test_cli_overwrite_captures_before_real_preview[True] PASSED [ 76%]
+2026-12-03T22:57:12.6783432Z tests/citations/test_bibliography_workbench.py::test_cli_explicit_overwrite_still_publishes_unchanged_approved_target PASSED [ 78%]
+2026-12-03T22:57:12.6785038Z tests/citations/test_bibliography_workbench.py::test_receipt_is_additive_and_late_stop_cannot_reverse_saved_bibliography[text] PASSED [ 81%]
+2026-12-03T22:57:12.6786707Z tests/citations/test_bibliography_workbench.py::test_receipt_is_additive_and_late_stop_cannot_reverse_saved_bibliography[html] PASSED [ 84%]
+2026-12-03T22:57:12.6788356Z tests/citations/test_bibliography_workbench.py::test_receipt_is_additive_and_late_stop_cannot_reverse_saved_bibliography[docx] PASSED [ 86%]
+2026-12-03T22:57:12.6790086Z tests/citations/test_bibliography_workbench.py::test_receipt_is_additive_and_late_stop_cannot_reverse_saved_bibliography[docx-citations] PASSED [ 89%]
+2026-12-03T22:57:12.6791755Z tests/citations/test_bibliography_workbench.py::test_invalid_receipt_option_never_touches_output[None] PASSED [ 92%]
+2026-12-03T22:57:12.6793117Z tests/citations/test_bibliography_workbench.py::test_invalid_receipt_option_never_touches_output[0] PASSED [ 94%]
+2026-12-03T22:57:12.6794446Z tests/citations/test_bibliography_workbench.py::test_invalid_receipt_option_never_touches_output[1] PASSED [ 97%]
+2026-12-03T22:57:12.6795872Z tests/citations/test_bibliography_workbench.py::test_invalid_receipt_option_never_touches_output[yes] PASSED [100%]
+2026-12-03T22:57:12.6796636Z 
+2026-12-03T22:57:12.6797080Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-02k3iaaq\junit.xml -
+2026-12-03T22:57:12.6797908Z ============================= slowest 5 durations =============================
+2026-12-03T22:57:12.6799045Z 14.79s call     tests/citations/test_bibliography_workbench.py::test_native_citation_document_reuses_scoped_export_and_excludes_private_notes
+2026-12-03T22:57:12.6800712Z 10.58s call     tests/citations/test_bibliography_workbench.py::test_publication_edition_reaches_real_csl_word_and_invalidates_old_preview
+2026-12-03T22:57:12.6802358Z 10.55s call     tests/citations/test_bibliography_workbench.py::test_real_word_and_html_output_keep_italics_but_never_active_metadata
+2026-12-03T22:57:12.6803945Z 10.55s call     tests/citations/test_bibliography_workbench.py::test_regeneration_cli_preserves_original_and_requires_new_destination
+2026-12-03T22:57:12.6805662Z 10.36s call     tests/citations/test_bibliography_workbench.py::test_regeneration_rechecks_library_access_after_real_render
+2026-12-03T22:57:12.6806731Z ======================= 38 passed in 165.86s (0:02:45) ========================
+2026-12-03T22:57:12.6807880Z PASS: tests/citations/test_bibliography_workbench.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=166.34
+2026-12-03T22:57:12.6808999Z Required suites complete: 4; passed=4; failed=0
+2026-12-03T22:57:12.7451030Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T22:57:12.7451545Z with:
+2026-12-03T22:57:12.7451939Z   name: res11-bibliographic-edition-8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:57:12.7452424Z   path: carr-library/res11-academic-results/
+2026-12-03T22:57:12.7452754Z   if-no-files-found: error
+2026-12-03T22:57:12.7453033Z   retention-days: 7
+2026-12-03T22:57:12.7453306Z   compression-level: 6
+2026-12-03T22:57:12.7453561Z   overwrite: false
+2026-12-03T22:57:12.7453810Z   include-hidden-files: false
+2026-12-03T22:57:12.7454102Z   archive: true
+2026-12-03T22:57:12.7454332Z env:
+2026-12-03T22:57:12.7454602Z   PYTHONUTF8: 1
+2026-12-03T22:57:12.7454861Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:57:12.7455125Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:57:12.7455416Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T22:57:12.7455701Z   PYTHONPATH: src;.
+2026-12-03T22:57:12.7455933Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:57:12.7456258Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T22:57:12.7456542Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T22:57:12.7456837Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:57:12.7457101Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T22:57:12.7457371Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T22:57:12.7457646Z   DO_NOT_TRACK: 1
+2026-12-03T22:57:12.7457880Z   OMP_NUM_THREADS: 1
+2026-12-03T22:57:12.7458145Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T22:57:12.7458399Z   MKL_NUM_THREADS: 1
+2026-12-03T22:57:12.7458707Z   EXPECTED_SOURCE: 8e7339290760660b9fe1cf49b4edbf3c369b69c9
+2026-12-03T22:57:12.7459140Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:57:12.7459627Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T22:57:12.7460119Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:57:12.7460555Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:57:12.7460996Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:57:12.7461495Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-bibliographic-edition-venv\Scripts\python.exe
+2026-12-03T22:57:12.7461931Z ##[endgroup]
+2026-12-03T22:57:12.9184627Z With the provided path, there will be 7 files uploaded
+2026-12-03T22:57:12.9190173Z Artifact name is valid!
+2026-12-03T22:57:12.9192364Z Root directory input is valid!
+2026-12-03T22:57:13.2549784Z Uploading artifact: res11-bibliographic-edition-8e7339290760660b9fe1cf49b4edbf3c369b69c9.zip
+2026-12-03T22:57:13.2591528Z Beginning upload of artifact content to blob storage
+2026-12-03T22:57:13.5079201Z Uploaded bytes 6117
+2026-12-03T22:57:13.5632347Z Finished uploading artifact content to blob storage!
+2026-12-03T22:57:13.5633706Z SHA256 digest of uploaded artifact is ca2f576b452f81a98825a82f097a1717a86e506b05b20ad6a8ab957b92d6b61f
+2026-12-03T22:57:13.5634749Z Finalizing artifact upload
+2026-12-03T22:57:14.0219069Z Artifact res11-bibliographic-edition-8e7339290760660b9fe1cf49b4edbf3c369b69c9 successfully finalized. Artifact ID 15783037197
+2026-12-03T22:57:14.0220596Z Artifact res11-bibliographic-edition-8e7339290760660b9fe1cf49b4edbf3c369b69c9 has been successfully uploaded! Final size is 6117 bytes. Artifact ID is 15783037197
+2026-12-03T22:57:14.0228607Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47222013613/artifacts/15783037197
+2026-12-03T22:57:14.0525952Z Post job cleanup.
+2026-12-03T22:57:14.2091350Z Post job cleanup.
+2026-12-03T22:57:14.4280507Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:57:14.4570636Z git version 2.56.1.windows.1
+2026-12-03T22:57:14.4640247Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\6fced46f-2c4b-479b-90e0-e1775f7ba2a4\.gitconfig'
+2026-12-03T22:57:14.4666505Z Temporarily overriding HOME='D:\a\_temp\6fced46f-2c4b-479b-90e0-e1775f7ba2a4' before making global git config changes
+2026-12-03T22:57:14.4667864Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:57:14.4678692Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T22:57:14.4979529Z Removing SSH command configuration
+2026-12-03T22:57:14.4992165Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:57:14.5335772Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:57:15.0184272Z Removing HTTP extra header
+2026-12-03T22:57:15.0194287Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:57:15.0495978Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:57:15.5203346Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:57:15.5215592Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:57:15.5522695Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:57:16.0565077Z Cleaning up orphan processes

@@ -1,0 +1,176 @@
+--- carr-library/scripts/windows_musicgen_setup_smoke.py@db4
++++ carr-library/scripts/windows_musicgen_setup_smoke.py@candidate
+@@ -92,6 +92,71 @@
+         "event": event, "monotonic_seconds": round(time.monotonic(), 3),
+         "thread": threading.current_thread().name, **values},
+         ensure_ascii=False, sort_keys=True), flush=True)
++
++
++class MusicGenLaunchObserver:
++    """Observe the engine's actual native-owned factory without taking ownership."""
++    def __init__(self, engines, expected_worker):
++        self.engines, self.expected_worker = engines, expected_worker
++        self.delegate = engines.start_owned_process
++        self.launches, self.errors = [], []
++        self.closed = False
++        self.wrapper = self._start
++        engines.start_owned_process = self.wrapper
++
++    def _start(self, command, *args, **kwargs):
++        expected, worker = self.expected_worker()
++        expected = Path(expected)
++        selected = (isinstance(command, (tuple, list)) and bool(command)
++                    and (str(command[0]) == str(expected) or worker in command))
++        if not selected:
++            return self.delegate(command, *args, **kwargs)
++        try:
++            require(list(command) == [str(expected), "-I", "-B", "-u", "-c", worker],
++                    "Neural generation changed its exact isolated MusicGen argument vector.")
++            require(Path(command[0]).resolve(strict=True) == expected.resolve(strict=True),
++                    "Neural generation launched outside the relocated component.")
++            cwd, environment = kwargs.get("cwd"), kwargs.get("env")
++            require(Path(cwd).resolve(strict=True) == expected.parent.parent.resolve(strict=True),
++                    "Neural generation used the original builder working directory.")
++            require(environment is not None and environment.get("HF_HUB_OFFLINE") == "1"
++                    and not environment.get("PYTHONPATH"),
++                    "The MusicGen child lost its offline isolated environment.")
++            entry = {"executable": str(expected), "cwd": str(cwd),
++                     "worker_sha256": hashlib.sha256(worker.encode()).hexdigest(), "pid": None}
++        except BaseException:
++            self.errors.append(traceback.format_exc())
++            raise
++        process = self.delegate(command, *args, **kwargs)
++        # _run receives this owner before entering its try/finally. Never raise
++        # after a successful launch: defer observation errors until it settles.
++        try:
++            self.launches.append(entry)
++            pid = process.pid
++            require(type(pid) is int and pid > 0, "The actual MusicGen owner has no positive process ID.")
++            entry["pid"] = pid
++        except BaseException:
++            self.errors.append(traceback.format_exc())
++        return process
++
++    def record(self, report):
++        report["worker_launches"] = [dict(entry) for entry in self.launches]
++        report["worker_launch_count"] = len(self.launches)
++        report["worker_launch_errors"] = list(self.errors)
++        report["worker_launch_route"] = "carr_library.audio.engines.start_owned_process"
++
++    def verify(self, report):
++        self.record(report)
++        trace_native_ui("musicgen-worker-launches-observed", count=len(self.launches), errors=len(self.errors))
++        require(not self.errors, "The actual MusicGen launch observation failed: " + "\n".join(self.errors))
++        require(len(self.launches) == 1, "Expected exactly one actual relocated MusicGen worker launch.")
++
++    def close(self):
++        if not self.closed:
++            require(self.engines.start_owned_process is self.wrapper,
++                    "The observed native launch alias changed before restoration.")
++            self.engines.start_owned_process = self.delegate
++            self.closed = True
+ 
+ 
+ class PeriodicTraceback:
+@@ -773,7 +838,7 @@
+     import wx
+     from carr_library.application import LibraryApp
+     from carr_library.runtime_settings import EngineProfileStore
+-    from carr_library.audio import musicgen_setup as setup, music
++    from carr_library.audio import musicgen_setup as setup, music, engines as audio_engines
+     from carr_library.ui.desktop_app import DesktopFrame
+     from carr_library.ui.engine_settings_labels import engine_translator
+     from carr_library.ui.musicgen_setup import UK
+@@ -803,33 +868,19 @@
+     app_ok = accessible_caption(_DIALOG_UK["&OK"])
+     stop, errors = threading.Event(), []
+     objects = {}
+-    worker_calls, audit_errors = [], []
++    audit_errors, launch_observer = [], None
+     phase_deadline = time.monotonic() + (2400 if args.phase == "setup" else 900)
+ 
+     def audit(event, values):
+         if event == "subprocess.Popen" and args.phase == "setup":
+             audit_errors.append("MusicGen user setup attempted to launch an executable.")
+             raise AssertionError(audit_errors[-1])
+-        if event == "subprocess.Popen" and args.phase == "generate":
+-            executable, command, cwd, environment = values
+-            profiles = store.snapshot().profiles
+-            require(len(profiles) == 1, "The generation registry must retain one exact selected profile.")
+-            expected = Path(profiles[0].manifest_path).parent / "runtime/python.exe"
+-            expected_command = [str(expected), "-I", "-B", "-u", "-c", music._MUSICGEN_WORKER]
+-            # Windows CPython audits the already encoded CreateProcess command
+-            # line and may leave the separate executable argument as None.
+-            matches = (list(command) == expected_command if isinstance(command, (list, tuple))
+-                       else command == subprocess.list2cmdline(expected_command))
+-            if matches:
+-                require(executable is None or Path(executable).resolve(strict=True) == expected.resolve(strict=True),
+-                        "Neural generation launched outside the relocated component.")
+-                require(Path(cwd).resolve(strict=True) == expected.parent.parent.resolve(strict=True),
+-                        "Neural generation used the original builder working directory.")
+-                require(environment is not None and environment.get("HF_HUB_OFFLINE") == "1"
+-                        and not environment.get("PYTHONPATH"), "The MusicGen child lost its offline isolated environment.")
+-                worker_calls.append({"executable": str(expected), "cwd": str(cwd),
+-                                     "worker_sha256": hashlib.sha256(music._MUSICGEN_WORKER.encode()).hexdigest()})
+     sys.addaudithook(audit)
++
++    def expected_worker():
++        profiles = store.snapshot().profiles
++        require(len(profiles) == 1, "The generation registry must retain one exact selected profile.")
++        return Path(profiles[0].manifest_path).parent / "runtime/python.exe", music._MUSICGEN_WORKER
+ 
+     def close_main_frame():
+         if frame and not frame.IsBeingDeleted():
+@@ -1005,9 +1056,8 @@
+                     value = objects.get("studio")
+                     return value if value is not None and not value.busy else None
+                 studio = controls.until(settled, "settled native generation worker", timeout=30)
+-                require(len(worker_calls) == 1, "Expected exactly one actual relocated MusicGen worker launch.")
++                launch_observer.verify(report)
+                 report["profile"] = asdict(profile)
+-                report["worker_launches"] = worker_calls
+                 report["generation"] = "PASS"
+                 controls.button(studio_window, (st("Close Audio Studio"),))
+                 controls.until(lambda: not any(row["title"] == st("Audio Studio — Local only")
+@@ -1026,7 +1076,6 @@
+             dispatch(close_frame)
+ 
+     watcher = threading.Thread(target=observe, name="musicgen-native-uia", daemon=True)
+-    watcher.start()
+     def deadline():
+         if time.monotonic() >= phase_deadline:
+             trace_native_ui("phase-deadline-reached", phase=args.phase)
+@@ -1040,14 +1089,22 @@
+         wx.CallLater(500, deadline)
+     wx.CallLater(500, deadline)
+     try:
++        if args.phase == "generate":
++            launch_observer = MusicGenLaunchObserver(audio_engines, expected_worker)
++        watcher.start()
+         trace_native_ui("main-loop-begin", phase=args.phase)
+         app.MainLoop()
+         trace_native_ui("main-loop-returned", phase=args.phase)
+     finally:
+         stop.set()
+-        trace_native_ui("observer-join-begin")
+-        watcher.join(timeout=10)
+-        trace_native_ui("observer-join-returned", alive=watcher.is_alive())
++        try:
++            trace_native_ui("observer-join-begin")
++            watcher.join(timeout=10)
++            trace_native_ui("observer-join-returned", alive=watcher.is_alive())
++        finally:
++            if launch_observer is not None:
++                launch_observer.record(report)
++                launch_observer.close()
+     require(not watcher.is_alive(), "The owned native observer did not settle.")
+     require(not errors, "\n".join(errors))
+     require(report.get("ui_path") == "PASS", "The actual UI sequence did not complete.")
+@@ -1058,6 +1115,7 @@
+         require(database.execute("PRAGMA integrity_check").fetchone()[0] == "ok",
+                 "The private setup/generation library failed SQLite integrity.")
+     if args.phase == "generate":
++        launch_observer.verify(report)
+         collect_generation(args, store.snapshot().profile(report["profile"]["id"]), report)
+     report["status"] = "PASS"
+ 

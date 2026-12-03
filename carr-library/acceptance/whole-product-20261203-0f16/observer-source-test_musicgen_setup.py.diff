@@ -1,0 +1,255 @@
+--- carr-library/tests/audio/test_musicgen_setup.py@db4
++++ carr-library/tests/audio/test_musicgen_setup.py@candidate
+@@ -1522,3 +1522,252 @@
+     assert fixture.unicode_packets == []
+     assert fixture.packets == [[(1, 0x0D, 0), (1, 0x0D, 2)]]
+     assert fixture.controls.user.SendInput.call_count == 1
++
++
++def _musicgen_launch_observer(tmp_path, monkeypatch):
++    probe, traces = _cleanup_probe(monkeypatch)
++    root = tmp_path / "relocated-component"
++    executable = root / "runtime/python.exe"
++    executable.parent.mkdir(parents=True)
++    executable.write_bytes(b"fixture identity; the mock delegate never executes this file")
++    worker = "print('worker fixture')"
++    command = [str(executable), "-I", "-B", "-u", "-c", worker]
++    process = SimpleNamespace(pid=31415)
++    delegate = Mock(return_value=process)
++    engines = SimpleNamespace(start_owned_process=delegate)
++    observer = probe.MusicGenLaunchObserver(engines, lambda: (executable, worker))
++    options = dict(cwd=root, env={"HF_HUB_OFFLINE": "1", "retained": "literal"},
++                   stdin_file=object(), stdout=object(), stderr=object())
++    return SimpleNamespace(probe=probe, traces=traces, root=root, executable=executable,
++        worker=worker, command=command, process=process, delegate=delegate,
++        engines=engines, observer=observer, options=options)
++
++
++def test_musicgen_launch_observer_returns_exact_owner_and_preserves_argument_objects(tmp_path, monkeypatch):
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    try:
++        returned = fixture.engines.start_owned_process(fixture.command, **fixture.options)
++        assert returned is fixture.process
++        fixture.delegate.assert_called_once()
++        args, kwargs = fixture.delegate.call_args
++        assert args == (fixture.command,) and args[0] is fixture.command
++        assert set(kwargs) == set(fixture.options)
++        assert all(kwargs[key] is value for key, value in fixture.options.items())
++        report = {}
++        fixture.observer.verify(report)
++        assert report["worker_launch_count"] == 1 and report["worker_launch_errors"] == []
++        assert report["worker_launches"] == [{"executable": str(fixture.executable),
++            "cwd": str(fixture.root), "worker_sha256": hashlib.sha256(fixture.worker.encode()).hexdigest(),
++            "pid": fixture.process.pid}]
++        assert report["worker_launch_route"] == "carr_library.audio.engines.start_owned_process"
++        assert fixture.traces == [("musicgen-worker-launches-observed", {"count": 1, "errors": 0})]
++    finally:
++        fixture.observer.close()
++    assert fixture.engines.start_owned_process is fixture.delegate
++    fixture.observer.close()  # An already-restored observer cannot replace a later alias.
++    assert fixture.engines.start_owned_process is fixture.delegate
++
++
++def test_musicgen_launch_observer_leaves_other_engine_commands_transparent(tmp_path, monkeypatch):
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    command, extra = [str(tmp_path / "ffmpeg.exe"), "-version"], object()
++    try:
++        returned = fixture.engines.start_owned_process(command, extra, unrelated=extra)
++        assert returned is fixture.process
++        args, kwargs = fixture.delegate.call_args
++        assert args[0] is command and args[1] is extra and kwargs["unrelated"] is extra
++        assert fixture.observer.launches == fixture.observer.errors == []
++    finally:
++        fixture.observer.close()
++
++
++@pytest.mark.parametrize("boundary", (
++    "isolated-argv", "different-worker", "foreign-executable", "missing-executable",
++    "builder-cwd", "offline-missing", "offline-disabled", "pythonpath",
++))
++def test_musicgen_launch_observer_refuses_changed_worker_before_delegate(tmp_path, monkeypatch, boundary):
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    if boundary == "isolated-argv":
++        fixture.command.remove("-I")
++    elif boundary == "different-worker":
++        fixture.command[-1] += "\nprint('different')"
++    elif boundary == "foreign-executable":
++        fixture.command[0] = str(tmp_path / "foreign-python.exe")
++    elif boundary == "missing-executable":
++        fixture.executable.unlink()
++    elif boundary == "builder-cwd":
++        fixture.options["cwd"] = tmp_path
++    elif boundary == "offline-missing":
++        fixture.options["env"] = None
++    elif boundary == "offline-disabled":
++        fixture.options["env"]["HF_HUB_OFFLINE"] = "0"
++    else:
++        fixture.options["env"]["PYTHONPATH"] = str(tmp_path)
++    try:
++        with pytest.raises((AssertionError, FileNotFoundError)):
++            fixture.engines.start_owned_process(fixture.command, **fixture.options)
++        fixture.delegate.assert_not_called()
++        assert fixture.observer.launches == [] and len(fixture.observer.errors) == 1
++        report = {}
++        with pytest.raises(AssertionError, match="observation failed"):
++            fixture.observer.verify(report)
++        assert report["worker_launch_count"] == 0 and len(report["worker_launch_errors"]) == 1
++    finally:
++        fixture.observer.close()
++
++
++def test_musicgen_launch_observer_propagates_delegate_failure_without_inventing_launch(tmp_path, monkeypatch):
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    failure = OSError("native creation refused")
++    fixture.delegate.side_effect = failure
++    try:
++        with pytest.raises(OSError) as caught:
++            fixture.engines.start_owned_process(fixture.command, **fixture.options)
++        assert caught.value is failure
++        fixture.delegate.assert_called_once()
++        assert fixture.observer.launches == fixture.observer.errors == []
++    finally:
++        fixture.observer.close()
++    assert fixture.engines.start_owned_process is fixture.delegate
++
++
++@pytest.mark.parametrize("pid", (0, True, "31415"), ids=("zero", "boolean", "text"))
++def test_musicgen_launch_observer_defers_invalid_pid_until_owner_is_returned(tmp_path, monkeypatch, pid):
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    fixture.process.pid = pid
++    try:
++        assert fixture.engines.start_owned_process(fixture.command, **fixture.options) is fixture.process
++        assert len(fixture.observer.launches) == len(fixture.observer.errors) == 1
++        assert fixture.observer.launches[0]["pid"] is None
++        report = {}
++        with pytest.raises(AssertionError, match="positive process ID"):
++            fixture.observer.verify(report)
++        assert report["worker_launch_count"] == 1 and report["worker_launch_errors"]
++    finally:
++        fixture.observer.close()
++
++
++@pytest.mark.parametrize("count", (0, 2), ids=("missing", "duplicate"))
++def test_musicgen_launch_observer_retains_actual_count_before_strict_failure(tmp_path, monkeypatch, count):
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    try:
++        for _ in range(count):
++            assert fixture.engines.start_owned_process(fixture.command, **fixture.options) is fixture.process
++        report = {}
++        with pytest.raises(AssertionError, match="exactly one actual relocated"):
++            fixture.observer.verify(report)
++        assert report["worker_launch_count"] == len(report["worker_launches"]) == count
++        assert fixture.delegate.call_count == count and report["worker_launch_errors"] == []
++        assert fixture.traces[-1] == ("musicgen-worker-launches-observed", {"count": count, "errors": 0})
++    finally:
++        fixture.observer.close()
++
++
++def test_musicgen_launch_observer_refuses_overwriting_a_changed_factory_alias(tmp_path, monkeypatch):
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    foreign = fixture.engines.start_owned_process = Mock()
++    with pytest.raises(AssertionError, match="alias changed"):
++        fixture.observer.close()
++    assert fixture.engines.start_owned_process is foreign
++    fixture.engines.start_owned_process = fixture.observer.wrapper
++    fixture.observer.close()
++    assert fixture.engines.start_owned_process is fixture.delegate
++
++
++@pytest.mark.parametrize("failure", ("pid-read", "worker-exit"))
++def test_musicgen_launch_observer_preserves_real_run_cleanup_after_launch(tmp_path, monkeypatch, failure):
++    from carr_library.audio import engines
++
++    fixture = _musicgen_launch_observer(tmp_path, monkeypatch)
++    fixture.observer.close()
++
++    class Owner:
++        returncode = 1 if failure == "worker-exit" else 0
++
++        @property
++        def pid(self):
++            if failure == "pid-read":
++                raise RuntimeError("PID observation failed after native launch")
++            return 31415
++
++        def poll(self):
++            return self.returncode
++
++    process = Owner()
++    delegate = Mock(return_value=process)
++    stop = Mock()
++    monkeypatch.setattr(engines, "start_owned_process", delegate)
++    monkeypatch.setattr(engines, "_stop", stop)
++    observer = fixture.probe.MusicGenLaunchObserver(engines, lambda: (fixture.executable, fixture.worker))
++    try:
++        if failure == "worker-exit":
++            with pytest.raises(engines.EngineUnavailable, match="exit code 1"):
++                engines._run(fixture.command, env=fixture.options["env"], cwd=fixture.root)
++        else:
++            assert engines._run(fixture.command, env=fixture.options["env"], cwd=fixture.root) == b""
++        stop.assert_called_once_with(process)
++        assert len(observer.launches) == 1
++        if failure == "pid-read":
++            with pytest.raises(AssertionError, match="PID observation failed"):
++                observer.verify({})
++        else:
++            assert observer.errors == []
++    finally:
++        observer.close()
++    assert engines.start_owned_process is delegate
++
++
++def _musicgen_actual_audit(probe, phase):
++    import ast
++    tree = ast.parse(Path(probe.__file__).read_text(encoding="utf-8"))
++    run_ui = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "run_ui")
++    audit = next(node for node in run_ui.body if isinstance(node, ast.FunctionDef) and node.name == "audit")
++    namespace = {"args": SimpleNamespace(phase=phase), "audit_errors": []}
++    exec(compile(ast.Module(body=[audit], type_ignores=[]), probe.__file__, "exec"), namespace)
++    return namespace["audit"], namespace["audit_errors"]
++
++
++def test_musicgen_setup_audit_keeps_executable_prohibition(monkeypatch):
++    probe, _traces = _cleanup_probe(monkeypatch)
++    audit, errors = _musicgen_actual_audit(probe, "setup")
++    audit("open", ())
++    with pytest.raises(AssertionError, match="setup attempted to launch"):
++        audit("subprocess.Popen", ())
++    assert errors == ["MusicGen user setup attempted to launch an executable."]
++
++
++def test_musicgen_launch_observer_counts_real_owned_child_once_and_matches_child_pid(monkeypatch):
++    import sys
++    from carr_library.audio import engines
++
++    probe, _traces = _cleanup_probe(monkeypatch)
++    expected = Path(sys.executable)
++    worker = "import json, os; print(json.dumps({'pid': os.getpid(), 'cwd': os.getcwd()}))"
++    command = [str(expected), "-I", "-B", "-u", "-c", worker]
++    original = engines.start_owned_process
++    owners = []
++    audit, audit_errors = _musicgen_actual_audit(probe, "generate")
++
++    def capture(command, **options):
++        # The actual generation audit must not double-count POSIX Popen after
++        # the native-owned alias has already been selected for observation.
++        audit("subprocess.Popen", (command[0], command, options["cwd"], options["env"]))
++        owner = original(command, **options)
++        owners.append(owner)
++        return owner
++
++    monkeypatch.setattr(engines, "start_owned_process", capture)
++    observer = probe.MusicGenLaunchObserver(engines, lambda: (expected, worker))
++    try:
++        raw = engines._run(command, env={"HF_HUB_OFFLINE": "1"}, cwd=expected.parent.parent, timeout=10)
++        child = json.loads(raw)
++        assert len(owners) == 1 and owners[0].poll() == 0
++        assert child["pid"] == owners[0].pid == observer.launches[0]["pid"]
++        assert Path(child["cwd"]).resolve() == expected.parent.parent.resolve()
++        report = {}
++        observer.verify(report)
++        assert report["worker_launch_count"] == 1 and report["worker_launch_errors"] == []
++        assert audit_errors == []
++    finally:
++        observer.close()
++    assert engines.start_owned_process is capture

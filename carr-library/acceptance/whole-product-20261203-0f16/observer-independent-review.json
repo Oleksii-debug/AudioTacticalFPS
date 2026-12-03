@@ -1,0 +1,116 @@
+{
+  "schema": "res05-native-owner-observer-independent-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_source": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+  "inputs": {
+    "baseline_probe": {
+      "git_blob": "92e97d2d438e6529a01ae99fd4310945bed5c60e",
+      "bytes": 66411,
+      "sha256": "4266dc78b0d2f61fdcbb8de749e4f2aafae86711e7dc7def5d9acec17aa3d5fd"
+    },
+    "candidate_probe": {
+      "git_blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "bytes": 68779,
+      "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e"
+    },
+    "baseline_tests": {
+      "git_blob": "2e68b238ab3a68868b0cd2fb11ffcf6f4c93b659",
+      "bytes": 68407,
+      "sha256": "d894f89838cbbdd25ba7afb5a9e0e34fa95eeb2dafcee5ec15de8728faefc0a2"
+    },
+    "candidate_tests": {
+      "git_blob": "841c52ea9a5719c00a6f4bf31fbf9496ff2905e8",
+      "bytes": 80377,
+      "sha256": "0addb225b543fa7824b1cad91e69673232896fa6ab3c38716ccafab1ea5ab24e"
+    }
+  },
+  "byte_verification": {
+    "reverse_changed_spans_exact": true,
+    "changed_span_count": 11,
+    "only_changed_existing_top_level_definition": "run_ui",
+    "only_added_top_level_definition": "MusicGenLaunchObserver",
+    "whole_old_test_file_exact_prefix": true,
+    "all_old_top_level_test_fixture_blocks_exact": 63,
+    "old_test_functions_exact": 51,
+    "old_native_controls_cleanup_traceback_pcm_helpers_unchanged": true,
+    "python_311_grammar": "PASS"
+  },
+  "production_contracts_read": {
+    "engines": {
+      "git_blob": "dcc94b74cb4462f15cd8c6f66054440e13ac396c",
+      "bytes": 63501,
+      "sha256": "186dfd518c1fcc57fd5c88c7400270cd0e3c31f6a262addc90a74d9608859e59"
+    },
+    "capture_process": {
+      "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "bytes": 18252,
+      "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+    },
+    "windows_job": {
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "bytes": 22256,
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    },
+    "music": {
+      "git_blob": "f94ab4b71aee2a040a6b71dcb285deeb5b432602",
+      "bytes": 90585,
+      "sha256": "908a8d533dc157a034256a04c5f4fd1c58ddf6c413f2d78ca187e318f33b1c6d"
+    }
+  },
+  "findings": [
+    "The observed alias is the actual engines._run factory: capture_process dispatches Windows to JobProcess/CreateProcessW, bypassing the old subprocess.Popen-only audit. Historical worker count was not logged; no inferred numeric count is attached to the original FAIL.",
+    "Prelaunch checks retain exact isolated argv, canonical relocated executable, component cwd, offline environment and no PYTHONPATH. Unrelated commands preserve the original delegate and argument objects under the existing one-profile registry condition.",
+    "The exact delegate return object is returned. Postlaunch PID/recording observation errors are retained and deferred; this matters because production engines._run assigns its process before entering try/finally. Its own stop path therefore remains reachable.",
+    "The observer takes no native process ownership, closes no process and performs no replacement launch. It restores only its own still-installed factory alias and refuses to overwrite a foreign alias.",
+    "UI generation verifies strict one launch after actual WAV publication and worker settlement, then again after UI cleanup/observer join before unchanged PCM/provenance checks. No alternate output is accepted.",
+    "Setup executable prohibition remains. NativeControls, common picker actions, PeriodicTraceback, collection checks and 2400/900 phase, 780 publication, 30 settlement, 10 observer-join budgets remain byte-identical outside reviewed run_ui changes. Parent bridge 2460/960 budgets are unmodified.",
+    "The existing bridge 153ec691b4687ef6acbf7631134e269bdb6b4d47 requires one worker_launches list entry and hashes original evidence; offline ea677e6c9a7e3267b541fb171963436349790749 requires aggregate worker_launches == 1 and all five original evidence hashes. Additive PID/count/error/route fields do not alter those receipt predicates."
+  ],
+  "new_test_coverage": [
+    "same returned owner and same argument objects",
+    "unrelated command transparent delegation",
+    "8 prelaunch refusal cases with no delegate call",
+    "same delegate failure propagated with no invented launch",
+    "3 invalid PID errors deferred until owner returned",
+    "strict observed counts 0 and 2 rejected",
+    "foreign alias not overwritten",
+    "2 cases exercise actual engines._run cleanup after launch",
+    "actual setup audit prohibition",
+    "real benign owned child PID matches owner and observer"
+  ],
+  "author_execution_independently_read": {
+    "scope": "Linux Python 3.12.16 portable full-module execution by research_e2e, not rerun by reviewer",
+    "main_cases": 111,
+    "old_cases": 90,
+    "new_cases": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "qualification": {
+      "git_blob": "1d5bb1152689ec32d28429669c6215d2e969a1b5",
+      "bytes": 3131,
+      "sha256": "5380c07b37aec748c63ca0e4517646d98070a0c4e7f2dde289d2a9ff3e88b4cc"
+    },
+    "stdout": {
+      "git_blob": "61404be434e2e5e50bd564feeca33975a3639e01",
+      "bytes": 15504,
+      "sha256": "e027c64b4f9d474749e3558b106b66acff6e62347164900310e9c08a352aa781"
+    },
+    "junit": {
+      "git_blob": "78b8f10461623a22cab5bc21f4002d6795e7292e",
+      "bytes": 18097,
+      "sha256": "5b09f8dc1ea800678ae21ab81c25fd4bbc5c19ba7a2600855b41cad0be784b0e"
+    },
+    "all_junit_testcase_records_read": true
+  },
+  "concrete_blockers": [],
+  "limits": {
+    "reviewer_test_execution": "NOT_RUN",
+    "native_Windows_observer": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "whole_product_acceptance": "NOT_RUN",
+    "source_ref_or_run_changes_by_reviewer": false
+  }
+}

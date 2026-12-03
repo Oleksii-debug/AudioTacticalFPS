@@ -1,0 +1,72 @@
+{
+  "schema": "res05-direct-native-fixture-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "changes": [
+    {
+      "baseline": {
+        "git_blob": "841c52ea9a5719c00a6f4bf31fbf9496ff2905e8",
+        "bytes": 80377,
+        "sha256": "0addb225b543fa7824b1cad91e69673232896fa6ab3c38716ccafab1ea5ab24e"
+      },
+      "candidate": {
+        "git_blob": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+        "bytes": 80383,
+        "sha256": "28004cf0b9d54829028a36578a054744e4fbcecdfd04d1f39e886926c2545795"
+      },
+      "old_literal": "expected = Path(sys.executable)",
+      "new_literal": "expected = Path(sys._base_executable)",
+      "one_occurrence_each": true,
+      "reverse_whole_byte_exact": true,
+      "python311_grammar": "PASS"
+    },
+    {
+      "baseline": {
+        "git_blob": "d0890e80022aca0478073133fe009bec50e48785",
+        "bytes": 26828,
+        "sha256": "f53918c78f4dec95327649cf584ded989b5c76cba94b8119371c2e472739b73b"
+      },
+      "candidate": {
+        "git_blob": "af76d62be5825387bb1168641d1929d7f9587aaa",
+        "bytes": 26834,
+        "sha256": "68a6408e7f1f5383f4f4253fe7e2504257fa2a988d8d18698967c43a0b3cf1a9"
+      },
+      "old_literal": "Path(sys.executable).resolve(strict=True)",
+      "new_literal": "Path(sys._base_executable).resolve(strict=True)",
+      "one_occurrence_each": true,
+      "reverse_whole_byte_exact": true,
+      "python311_grammar": "PASS"
+    }
+  ],
+  "unchanged_probe": {
+    "git_blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+    "bytes": 68779,
+    "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e"
+  },
+  "unchanged_workflow": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+  "findings": [
+    "Both changes select the actual base interpreter for the benign fixture instead of the Windows virtual-environment launcher. The production observer and its exact command/delegation/return contract are unchanged.",
+    "PID equality remains strict between the actual benign child, returned JobProcess owner and observer record. No launcher/child PID difference is accepted.",
+    "The complete 111-case test body set and all 8 native cases retain all other bytes, assertions, cleanup and deadlines. The original seven picker cases are not rewritten.",
+    "The observed prior native failure distinguishes owner PID1396 from child PID3728 whose parent was1396. Count1/errors0/native factory/cleanup/alias restoration succeeded; this scoped correction does not reclassify that failed run."
+  ],
+  "original_failure": {
+    "run_id": 47218989218,
+    "job_id": 144655895260,
+    "full_raw_log": "40d57dd3b5404461136346c408301823fbd7bf6c",
+    "reviewer_readback": "NOT_REPEATED; exact observations supplied by owning agent research_e2e"
+  },
+  "prior_reviews": [
+    "47688d1ea03c36b0eb5d38a27d09790167a3e691",
+    "b39715da485cc5c8cb0ecff773942a00fe2702b9"
+  ],
+  "concrete_blockers": [],
+  "scope": {
+    "reviewer_execution": "NOT_RUN",
+    "corrected_native": "NOT_RUN",
+    "new_111_case_execution": "IN_PROGRESS_BY_AUTHOR_NOT_CLAIMED",
+    "product_inference": "NOT_RUN",
+    "refs_or_dispatch_by_reviewer": false
+  }
+}

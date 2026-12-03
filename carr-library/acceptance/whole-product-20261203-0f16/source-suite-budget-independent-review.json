@@ -1,0 +1,80 @@
+{
+  "schema": "resonance-source-suite-budget-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/carr-windows.yml",
+  "baseline": {
+    "git_blob": "4c986d6ab1a567b9dfff62ce4d171cb2e93df08e",
+    "bytes": 225043,
+    "sha256": "d1ea1cb95b8e05482b9198af380c3473271881d8fe960b27361377212c2e1e2b"
+  },
+  "candidate": {
+    "git_blob": "235ea34c2743ba82c621071859e090c342181f75",
+    "bytes": 225043,
+    "sha256": "5b119e1af2c5248aada720e9d0b919a765f49bbbff0e7c184225be10455998c1"
+  },
+  "parsed_delta": [
+    [
+      [
+        "jobs",
+        "integrated-desktop",
+        "timeout-minutes"
+      ],
+      180,
+      210
+    ],
+    [
+      [
+        "jobs",
+        "integrated-desktop",
+        "steps",
+        45,
+        "timeout-minutes"
+      ],
+      30,
+      45
+    ]
+  ],
+  "exact_two_line_byte_reverse": true,
+  "all_other_workflow_bytes_unchanged": true,
+  "all_run_bodies_exact": 80,
+  "all_other_jobs_exact": true,
+  "source_step": {
+    "name": "Run required integrated source workflows",
+    "timeout_minutes": 45,
+    "run_bytes": 14810,
+    "run_sha256": "bca6a91b9af9e2379a5e12b3c8b374bea294c68e051c366f9a7d7634192944bd"
+  },
+  "installed_step": {
+    "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+    "timeout_minutes": 90,
+    "run_bytes": 62800,
+    "run_sha256": "05b05bf26b71d66f73e92efd84bfd7606c29ff6a6807d5c0e84287e770f57239"
+  },
+  "original_terminal_evidence": {
+    "raw_blob": "d4a243e757b772549f16a6aaa660f753b62119da",
+    "source": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+    "run": 47208709405,
+    "job": 144620061684,
+    "explicit_source_step_timeout_minutes": 30,
+    "completed_modules": 297,
+    "completed_case_passes": 7707,
+    "failed": 0,
+    "skipped": 0,
+    "source_full_completion": "NOT_COMPLETED",
+    "reviewer_read": "Author source-proof and owning-agent terminal findings read; complete original job log not fetched again."
+  },
+  "author_proof": "304cac96b9da000422a947f4d424a8046f0dc742",
+  "findings": [
+    "Only aggregate source step and enclosing integrated job capacity change. Every run body, selection, command, status predicate and inner 600/480 process allowance remains byte-identical.",
+    "Installed step remains 90 minutes. Required ownership/quiescence cleanup is unchanged. No unfinished source result becomes a PASS."
+  ],
+  "concrete_blockers": [],
+  "limits": {
+    "new_tests": "NOT_RUN_CONFIGURATION_ONLY",
+    "new_actual_workflow": "NOT_RUN",
+    "runtime_or_product_acceptance": "NOT_CLAIMED",
+    "reviewer_refs_or_dispatch": false
+  }
+}

@@ -1,0 +1,22 @@
+diff --git a/.github/workflows/carr-windows.yml b/.github/workflows/carr-windows.yml
+index 4c986d6..235ea34 100644
+--- a/.github/workflows/carr-windows.yml
++++ b/.github/workflows/carr-windows.yml
+@@ -28,7 +28,7 @@ jobs:
+     name: Windows x64 / CPython 3.11 / integrated desktop
+     runs-on: windows-2022
+     # Preserve all source, optional-component and installed/native acceptance gates.
+-    timeout-minutes: 180
++    timeout-minutes: 210
+     defaults:
+       run:
+         shell: pwsh
+@@ -551,7 +551,7 @@ jobs:
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Run required integrated source workflows
+-        timeout-minutes: 30
++        timeout-minutes: 45
+         run: |
+           # These real-engine source tests must discover the exact prepared
+           # runtime. Restrict the override to this source-test process.
