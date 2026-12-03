@@ -17,6 +17,7 @@ from carr_library.application import LibraryApp
 from carr_library.audio import capture_process
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest import worker
+from carr_library.ingest.streamed_text import FRAGMENT_CHARS, TextProfile
 
 
 def _source(root, kind):
@@ -76,6 +77,14 @@ def _before(*args, **kwargs):
     _candidate(*args, **kwargs)
     _pause()
 _worker.record_publication_candidate = _before
+'''
+    elif boundary == 'before-candidate':
+        code += '''
+_candidate = _worker.record_publication_candidate
+def _before_candidate(*args, **kwargs):
+    _pause()
+    return _candidate(*args, **kwargs)
+_worker.record_publication_candidate = _before_candidate
 '''
     elif boundary == 'after':
         code += '''
@@ -479,4 +488,55 @@ def test_stopped_child_without_candidate_recovers_hot_journal_before_reading(
     resumed = app.resume_import(workspace, result['request_id'])
     assert resumed['state'] == 'complete' and resumed['id'] == record['job']
     assert resumed['completed'] == resumed['total'] and resumed['total'] > 1
+    assert len(app.browse(workspace)) == 1
+
+
+@pytest.mark.parametrize('termination', ('cancel', 'crash', 'timeout'))
+def test_stopped_child_before_candidate_recovers_readable_catalog(tmp_path, monkeypatch, termination):
+    app = LibraryApp(tmp_path / 'private')
+    workspace = app.create_workspace('Rollback before publication candidate')
+    source = tmp_path / 'book.txt'
+    # The real staged pages spill SQLite's cache and make its rollback journal
+    # hot before the publication sidecar exists. No database state is forged.
+    with source.open('wb') as output:
+        for _ in range(256):
+            output.write(b'resume railway ' + b'x' * (FRAGMENT_CHARS - 16) + b'\n')
+    marker = tmp_path / 'before-candidate'
+    real_popen = capture_process.start_owned_process
+    real_reconcile = worker._reconcile_publication
+    observed = []
+    _barrier(monkeypatch, marker, boundary='before-candidate', exit_after=termination == 'crash')
+
+    def observe_recovery(root, request_id, attempt, **options):
+        record = worker.load_request(root, request_id)
+        assert record['publication_candidate'] is None
+        # The owned child has stopped. A read-only connection proves recovery
+        # is necessary, without itself repairing or changing the catalog.
+        with closing(sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True)) as db:
+            with pytest.raises(sqlite3.OperationalError) as caught:
+                db.execute('PRAGMA user_version')
+        assert caught.value.sqlite_errorcode == sqlite3.SQLITE_READONLY_ROLLBACK
+        observed.append(request_id)
+        return real_reconcile(root, request_id, attempt, **options)
+
+    monkeypatch.setattr(worker, '_reconcile_publication', observe_recovery)
+    stopped = app.import_file(workspace, source, source_profile=TextProfile(),
+        cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=15.0)
+    assert marker.exists(), stopped
+    assert stopped['state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]
+    assert observed == [stopped['request_id']]
+    assert app.browse(workspace) == ()
+    with app.read(workspace) as db:
+        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+        assert db.execute('SELECT count(*) FROM catalog_work').fetchone()[0] == 0
+        assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0
+    record = worker.load_request(app.root, stopped['request_id'])
+    assert record['publication_candidate'] is None and record['job'] and record['asset_sha256']
+    # Resume uses the retained source and existing checkpoints after rollback.
+    source.unlink()
+    monkeypatch.setattr(capture_process, 'start_owned_process', real_popen)
+    monkeypatch.setattr(worker, '_reconcile_publication', real_reconcile)
+    resumed = app.resume_import(workspace, stopped['request_id'])
+    assert resumed['state'] == 'complete' and resumed['id'] == record['job']
+    assert resumed['completed'] == resumed['total']
     assert len(app.browse(workspace)) == 1

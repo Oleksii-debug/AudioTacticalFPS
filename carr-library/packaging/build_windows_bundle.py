@@ -864,14 +864,25 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
-        # The prerequisite helper contains only first-party source. Microsoft's
-        # installer is acquired on the end user's machine after confirmation.
+        # Keep the official system prerequisite and private-copy preparation
+        # routes distinct. Both toolkits contain only first-party source.
         native_setup = staged / "tools" / "native-setup"
         native_setup.mkdir(parents=True)
         shutil.copyfile(regular(HERE / "setup_local_native.py"),
                         native_setup / "setup_local_native.py")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
                         staged / "LOCAL_NATIVE_SETUP.txt")
+        shutil.copyfile(regular(HERE / "SetupLocalNative.cmd"), staged / "SetupLocalNative.cmd")
+        native_copy = staged / "tools" / "native-copy"
+        (native_copy / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_native_copy.py", "prepare_native_runtime.py", "add_native_runtime.py",
+                     "install_windows.py", "setup-dependencies.json"):
+            shutil.copyfile(regular(HERE / name), native_copy / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            native_copy / "native-runtime" / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_COPY_SETUP.md"),
+                        staged / "LOCAL_NATIVE_COPY_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

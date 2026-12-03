@@ -40,7 +40,11 @@ MAX_FILE = 2 * 1024 ** 3
 MAX_TOTAL = 2 * 1024 ** 3 - 1
 INSTRUCTIONS = ("Extract both archives into the same destination so their shared "
                 "Universal-Research-Library folder contains the complete manifest inventory. "
-                "Only then run Install.cmd. The application ZIP alone is incomplete.")
+                "When Setup.cmd is included, run it to prepare the official Microsoft prerequisite "
+                "and start the local installation. Otherwise, if SetupLocalNative.cmd is included "
+                "and native-runtime is absent, run that setup first and use Install.cmd in its "
+                "reported new local folder. Otherwise run Install.cmd in the extracted folder. "
+                "The application ZIP alone is incomplete.")
 
 
 def _check(cancelled):
@@ -377,24 +381,32 @@ def _cleanup(stage, identity, parent_fd):
 
 
 def _start_here(application_name, source_name, reused, *, setup=False):
-    launcher = 'Setup.cmd' if setup else 'Install.cmd'
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
+    preparation = (
+        "4. Запустіть Setup.cmd. Якщо потрібні компоненти Microsoft, програма покаже план "
+        "і запитає YES перед завантаженням. У вікні офіційного інсталятора перегляньте "
+        "ліцензію та дозвольте встановлення. Якщо потрібен перезапуск Windows, виконайте "
+        "його та знову відкрийте Setup.cmd. Дочекайтеся завершення встановлення програми.\n\n"
+        if setup else
+        "4. Якщо є SetupLocalNative.cmd, а теки native-runtime немає, відкрийте "
+        "SetupLocalNative.cmd. Перегляньте план, введіть YES і натисніть Enter. "
+        "Після підготовки відкрийте надрукований повний шлях до нового Install.cmd. "
+        "Якщо додаткова підготовка не потрібна, запустіть Install.cmd у розпакованій теці. "
+        "Дочекайтеся успішного завершення.\n\n")
     return ("Universal Research Library — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
-            "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
-            "утворити одну спільну папку Universal-Research-Library.\n\n"
+            "Обидва архіви мають утворити одну спільну папку Universal-Research-Library.\n\n"
             "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів запустіть " + launcher + " і дочекайтеся "
-            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
-            + ("Якщо потрібні компоненти Microsoft, Setup спочатку запитає YES, а потім "
-               "відкриє офіційний інсталятор для перегляду ліцензії та дозволу Windows. "
-               "Після запиту перезапуску перезавантажте Windows і знову запустіть Setup.cmd.\n\n" if setup else "")
-            +
-            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            "Самого архіву програми недостатньо. Файл .tar залиште як є: установник "
+            "перевірить його разом з іншими файлами комплекту.\n\n"
+            + preparation +
+            "5. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
+            "Якщо в комплекті є SetupLocalAudio.cmd, після встановлення через нього "
+            "можна підготувати FFmpeg для аудіостудії. Подробиці: LOCAL_AUDIO_SETUP.txt.\n\n"
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")
 

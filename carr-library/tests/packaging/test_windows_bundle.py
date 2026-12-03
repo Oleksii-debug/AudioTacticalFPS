@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import os
+import shutil
 import importlib.util
 import json
 from pathlib import Path
@@ -136,6 +137,205 @@ class WindowsBundleTests(unittest.TestCase):
         installer.verify(self.output)
         (self.output / "tools/audio-setup/setup_local_audio.py").write_bytes(b"changed helper")
         with self.assertRaisesRegex(ValueError, "checksum"):
+            installer.verify(self.output)
+
+    def test_core_ships_complete_native_setup_source_without_runtime_payload(self):
+        self.build()
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())
+        support = ["setup_local_native_copy.py", "prepare_native_runtime.py", "add_native_runtime.py",
+                   "install_windows.py", "setup-dependencies.json"]
+        expected = {"tools/native-copy/" + name: ROOT / "packaging" / name for name in support}
+        expected.update({"tools/native-copy/native-runtime/" + name:
+                         ROOT / "packaging" / "native-runtime" / name
+                         for name in ("source-lock.json", "pe-compatibility.json", "README.txt")})
+        expected["SetupLocalNative.cmd"] = ROOT / "packaging" / "SetupLocalNative.cmd"
+        expected["LOCAL_NATIVE_COPY_SETUP.txt"] = ROOT / "docs" / "LOCAL_NATIVE_COPY_SETUP.md"
+        expected["Setup.cmd"] = ROOT / "packaging" / "Setup.cmd"
+        expected["LOCAL_NATIVE_SETUP.txt"] = ROOT / "docs" / "LOCAL_NATIVE_SETUP.md"
+        expected["tools/native-setup/setup_local_native.py"] = ROOT / "packaging" / "setup_local_native.py"
+        for name, source in expected.items():
+            self.assertEqual((self.output / name).read_bytes(), source.read_bytes())
+            self.assertEqual(manifest["files"][name], builder.sha256(source))
+        self.assertFalse(manifest.get("bundled_native_runtime", False))
+        self.assertFalse((self.output / "native-runtime").exists())
+        self.assertFalse(any(name.startswith("wheelhouse/zstandard-") for name in manifest["files"]))
+        module("create_delivery")._require_transferable_runtime_inventory(manifest)
+        installer.verify(self.output)
+
+    def test_missing_native_preparer_cannot_be_resealed_as_complete_setup(self):
+        self.build()
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        missing = "tools/native-copy/prepare_native_runtime.py"
+        del manifest["files"][missing]
+        (self.output / missing).unlink()
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "incomplete local native setup"):
+            installer.verify(self.output)
+
+    def test_native_setup_cannot_load_an_unlisted_support_file(self):
+        self.build()
+        (self.output / "tools/native-copy/unlisted.py").write_text("# synthetic fixture\n")
+        with self.assertRaisesRegex(ValueError, "unexpected local native setup"):
+            installer.verify(self.output)
+
+    def test_native_setup_and_normal_installation_use_the_same_verifier(self):
+        self.build()
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        helper = "tools/native-copy/install_windows.py"
+        (self.output / helper).write_text("# synthetic different verifier\n", encoding="utf-8")
+        manifest["files"][helper] = builder.sha256(self.output / helper)
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "same sealed installer"):
+            installer.verify(self.output)
+
+    def test_legacy_bundle_without_native_setup_stays_installable(self):
+        self.build()
+        self._select_native_setup()
+        installer.verify(self.output)
+
+    def _select_native_setup(self, *routes):
+        """Reseal fixture inventories only; never execute a setup helper.
+
+        The legacy layout reuses source bytes under historical filenames to
+        test inventory admission, not execution of an older bootstrap version.
+        """
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        headers = {"Setup.cmd", "SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt",
+                   "LOCAL_NATIVE_COPY_SETUP.txt"}
+        prefixes = ("tools/native-setup/", "tools/native-copy/")
+        if not hasattr(self, "_native_route_payloads"):
+            files = {name: (self.output / name).read_bytes() for name in manifest["files"]
+                     if name in headers or name.startswith(prefixes)}
+            official = {name: files[name] for name in
+                        ("Setup.cmd", "LOCAL_NATIVE_SETUP.txt", "tools/native-setup/setup_local_native.py")}
+            private_copy = {name: data for name, data in files.items()
+                            if name in {"SetupLocalNative.cmd", "LOCAL_NATIVE_COPY_SETUP.txt"}
+                            or name.startswith("tools/native-copy/")}
+            legacy = {name.replace("tools/native-copy/", "tools/native-setup/", 1)
+                          .replace("setup_local_native_copy.py", "setup_local_native.py"): data
+                      for name, data in private_copy.items() if name.startswith("tools/native-copy/")}
+            legacy["SetupLocalNative.cmd"] = private_copy["SetupLocalNative.cmd"]
+            legacy["LOCAL_NATIVE_SETUP.txt"] = private_copy["LOCAL_NATIVE_COPY_SETUP.txt"]
+            self._native_route_payloads = {"official": official, "copy": private_copy, "legacy": legacy}
+        for name in list(manifest["files"]):
+            if name in headers or name.startswith(prefixes):
+                del manifest["files"][name]
+        for directory in ("tools/native-setup", "tools/native-copy"):
+            target = self.output / directory
+            if target.exists():
+                shutil.rmtree(target)
+        for name in headers:
+            target = self.output / name
+            if target.exists():
+                target.unlink()
+        for route in routes:
+            for name, data in self._native_route_payloads[route].items():
+                target = self.output / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                manifest["files"][name] = hashlib.sha256(data).hexdigest()
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    def _reseal_native_fixture_file(self, relative, data):
+        target = self.output / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        manifest["files"][relative] = hashlib.sha256(data).hexdigest()
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    def test_official_native_setup_alone_stays_installable(self):
+        self.build()
+        self._select_native_setup("official")
+        self.assertFalse((self.output / "tools/native-copy").exists())
+        self.assertFalse((self.output / "SetupLocalNative.cmd").exists())
+        installer.verify(self.output)
+
+    def test_native_copy_setup_alone_stays_installable(self):
+        self.build()
+        self._select_native_setup("copy")
+        self.assertFalse((self.output / "tools/native-setup").exists())
+        self.assertFalse((self.output / "Setup.cmd").exists())
+        installer.verify(self.output)
+
+    def test_complete_legacy_native_copy_inventory_stays_installable(self):
+        self.build()
+        self._select_native_setup("legacy")
+        self.assertFalse((self.output / "tools/native-copy").exists())
+        self.assertFalse((self.output / "Setup.cmd").exists())
+        self.assertTrue((self.output / "tools/native-setup/install_windows.py").is_file())
+        installer.verify(self.output)
+
+    def test_legacy_native_copy_still_requires_the_same_sealed_installer(self):
+        self.build()
+        self._select_native_setup("legacy")
+        self._reseal_native_fixture_file("tools/native-setup/install_windows.py",
+                                        b"# synthetic different legacy verifier\n")
+        with self.assertRaisesRegex(ValueError, "same sealed installer"):
+            installer.verify(self.output)
+
+    def test_legacy_native_copy_cannot_mix_with_either_current_route(self):
+        self.build()
+        for other in ("official", "copy"):
+            with self.subTest(other=other):
+                self._select_native_setup("legacy", other)
+                with self.assertRaisesRegex(ValueError, "unexpected local native setup"):
+                    installer.verify(self.output)
+
+    def test_partial_official_route_is_rejected_with_or_without_copy_setup(self):
+        self.build()
+        for routes in (("official",), ("official", "copy")):
+            for missing in ("Setup.cmd", "LOCAL_NATIVE_SETUP.txt", "tools/native-setup/setup_local_native.py"):
+                with self.subTest(routes=routes, missing=missing):
+                    self._select_native_setup(*routes)
+                    path = self.output / "bundle-manifest.json"
+                    manifest = json.loads(path.read_bytes())
+                    del manifest["files"][missing]
+                    (self.output / missing).unlink()
+                    path.write_text(json.dumps(manifest), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "incomplete local native setup"):
+                        installer.verify(self.output)
+
+    def test_official_route_rejects_an_unlisted_support_file_without_copy_setup(self):
+        self.build()
+        self._select_native_setup("official")
+        (self.output / "tools/native-setup/unlisted.py").write_text("# synthetic fixture\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unexpected local native setup"):
+            installer.verify(self.output)
+
+    def test_resealing_extra_native_route_support_does_not_admit_it(self):
+        self.build()
+        for route, relative in (
+                ("official", "tools/native-setup/prepare_native_runtime.py"),
+                ("copy", "tools/native-copy/unlisted.py")):
+            with self.subTest(route=route):
+                self._select_native_setup(route)
+                self._reseal_native_fixture_file(relative, b"# synthetic unapproved support\n")
+                with self.assertRaisesRegex(ValueError, "unexpected local native setup"):
+                    installer.verify(self.output)
+
+    def test_empty_unannounced_native_route_directories_are_rejected(self):
+        self.build()
+        for relative in ("tools/native-setup", "tools/native-copy"):
+            with self.subTest(directory=relative):
+                self._select_native_setup()
+                (self.output / relative).mkdir()
+                with self.assertRaisesRegex(ValueError, "unannounced local native setup"):
+                    installer.verify(self.output)
+
+    def test_unannounced_official_route_is_rejected_without_copy_setup(self):
+        self.build()
+        self._select_native_setup("official")
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        for name in ("Setup.cmd", "LOCAL_NATIVE_SETUP.txt", "tools/native-setup/setup_local_native.py"):
+            del manifest["files"][name]
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unannounced local native setup"):
             installer.verify(self.output)
 
     def sbom(self, version="1.0"):

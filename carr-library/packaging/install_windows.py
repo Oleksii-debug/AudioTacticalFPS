@@ -311,6 +311,62 @@ def _verify_spelling(root, files):
         raise ValueError("optional spelling differs from the sealed install lock")
 
 
+def _verify_native_setup(root, files):
+    """Admit only complete, unambiguous source-only preparation routes.
+
+    The official installer and private-copy tool have different entrypoints.
+    Older complete private-copy bundles keep their original native-setup path.
+    """
+    original = "tools/native-setup/"
+    copied = "tools/native-copy/"
+    support = {
+        "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py",
+        "setup-dependencies.json", "native-runtime/source-lock.json",
+        "native-runtime/pe-compatibility.json", "native-runtime/README.txt",
+    }
+    official = {"Setup.cmd", "LOCAL_NATIVE_SETUP.txt", original + "setup_local_native.py"}
+    private_copy = {"SetupLocalNative.cmd", "LOCAL_NATIVE_COPY_SETUP.txt",
+                    copied + "setup_local_native_copy.py"} | {copied + name for name in support}
+    legacy_copy = {"SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt",
+                   original + "setup_local_native.py"} | {original + name for name in support}
+    headers = {"Setup.cmd", "SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt",
+               "LOCAL_NATIVE_COPY_SETUP.txt"}
+    folded_headers = {name.casefold() for name in headers}
+    declared = {name for name in files
+                if name.casefold() in folded_headers
+                or name.casefold().startswith((original, copied))}
+    physical = {name for name in headers if os.path.lexists(root / name)}
+    directories = set()
+    for directory in (original, copied):
+        path = root / directory.rstrip("/")
+        if os.path.lexists(path):
+            directories.add(directory)
+            physical.update(_tree_files(root, path))
+    if not declared:
+        if physical or directories:
+            raise ValueError("unannounced local native setup files")
+        return
+    layouts = (
+        (official | private_copy, (copied + "install_windows.py",)),
+        (official, ()),
+        (private_copy, (copied + "install_windows.py",)),
+        (legacy_copy, (original + "install_windows.py",)),
+    )
+    for expected, installers in layouts:
+        if declared != expected:
+            continue
+        expected_directories = {directory for directory in (original, copied)
+                                if any(name.startswith(directory) for name in expected)}
+        if physical != expected or directories != expected_directories:
+            raise ValueError("unexpected local native setup file")
+        if any(files[name] != files["install_windows.py"] for name in installers):
+            raise ValueError("local native setup requires the same sealed installer")
+        return
+    if any(declared < expected for expected, _ in layouts):
+        raise ValueError("incomplete local native setup inventory")
+    raise ValueError("unexpected local native setup inventory")
+
+
 def verify(root, *, manifest_bytes=None):
     # Packaging callers can bind verification to the exact snapshot they seal,
     # without reopening a manifest that another operation might replace.
@@ -342,6 +398,7 @@ def verify(root, *, manifest_bytes=None):
         actual = _file_digest(root, path)
         if actual != digest:
             raise ValueError(f"bundle checksum failed: {name}")
+    _verify_native_setup(root, files)
     _verify_spelling(root, files)
     actual_wheels = _tree_files(root, root / "wheelhouse")
     if (any(p.is_dir() for p in (root / "wheelhouse").iterdir())

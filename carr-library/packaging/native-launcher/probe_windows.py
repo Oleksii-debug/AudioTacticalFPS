@@ -56,21 +56,26 @@ def run_probe(launcher, child):
             target.write_bytes(b"synthetic availability marker")
         execute(ready, ["--self-test"])
         args = arguments(ready)
-        assert args[:7] == [str(ready / ".venv/Scripts/python.exe"), "-I", "-B", "-X", "utf8", "-m", "carr_library"]
-        assert args[-1] == "--self-test" and args[7:11] == ["--model-dir", str(ready / "models/minilm"),
-                                                          "--model-manifest", str(ready / "models/minilm-manifest.json")]
+        application_args = [str(ready / ".venv/Scripts/python.exe"), "-I", "-B", "-X", "utf8", "-m", "carr_library",
+                            "--model-dir", str(ready / "models/minilm"),
+                            "--model-manifest", str(ready / "models/minilm-manifest.json")]
+        assert args == [*application_args, "--self-test"]
         report = (ready / "probe-app.txt").read_text(encoding="utf-16le")
         assert "HF_HUB_OFFLINE=\nVALUE=1" in report and "ORT_DISABLE_TELEMETRY=\nVALUE=1" in report
         assert "PATH=\nVALUE=" + environment.get("PATH", "") + "\n" in report
         assert "CARR_PROGRAM_DIR=\nVALUE=" + str(ready) + "\\\n" in report
         assert str(ready / "ocr") in report
         results.append("unicode-spaces-fixed-argv-offline-optional-runtimes")
+        execute(ready)
+        assert arguments(ready) == [*application_args, "--ui-language", "uk"]
+        results.append("normal-launch-selects-ukrainian")
         before = (ready / "probe-app.txt").read_bytes()
         assert json.loads(execute(ready, ["--launcher-check"]).stdout)["state"] == "ready"
         assert (ready / "probe-app.txt").read_bytes() == before
         results.append("read-only-ready-probe")
         execute(ready, ["--check-installation"])
-        assert arguments(ready)[5:8] == ["-m", "carr_library.native_checks", "--bundle-root"]
+        assert arguments(ready) == [str(ready / ".venv/Scripts/python.exe"), "-I", "-B", "-X", "utf8",
+                                    "-m", "carr_library.native_checks", "--bundle-root", str(ready) + "\\"]
         results.append("fixed-installation-check")
         execute(ready, ["--self-test"], expected=17, extra_env={"CARR_LAUNCHER_PROBE_EXIT": "17"})
         results.append("child-exit-status-propagated")
@@ -96,6 +101,8 @@ def run_probe(launcher, child):
         execute(fresh)
         assert (fresh / "probe-install.txt").is_file() and (fresh / "probe-app.txt").is_file()
         assert (fresh / ".venv/.installation-complete").is_file()
+        assert arguments(fresh) == [str(fresh / ".venv/Scripts/python.exe"), "-I", "-B", "-X", "utf8",
+                                    "-m", "carr_library", "--ui-language", "uk"]
         results.append("fresh-package-reuses-fixed-offline-installer")
 
         assert sentinel.read_bytes() == b"existing research bytes stay untouched"

@@ -60,10 +60,12 @@ from .trust_status import install_trust_actions
 
 
 def text_dialog(parent, title, label, value='', *, multiline=False):
-    dialog = wx.TextEntryDialog(parent, label, title, value,
+    from .research_actions import _DIALOG_UK, localize_dialog_buttons
+    from .studio_dialog_language import dialog_translator
+    tr = dialog_translator(parent, _DIALOG_UK)
+    dialog = wx.TextEntryDialog(parent, tr(label), tr(title), value,
         style=wx.OK | wx.CANCEL | (wx.TE_MULTILINE if multiline else 0))
     try:
-        from .research_actions import localize_dialog_buttons
         localize_dialog_buttons(dialog, parent, wx)
         return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
     finally:

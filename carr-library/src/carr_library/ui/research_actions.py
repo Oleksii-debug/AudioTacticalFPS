@@ -93,6 +93,24 @@ _DIALOG_UK = {
     '&Cancel': 'Скасувати (&C)',
     '&Close': 'Закрити (&C)',
     'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+    'New library': 'Нова бібліотека',
+    'Rename library': 'Перейменувати бібліотеку',
+    'Describe library': 'Опис бібліотеки',
+    'Library name': 'Назва бібліотеки',
+    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+    'Add original text': 'Додати оригінальний текст',
+    'Source title': 'Назва джерела',
+    'Original source text': 'Оригінальний текст джерела',
+    'Enter the original text exactly. Notes belong in Evidence and Notes.':
+        'Введіть оригінальний текст дослівно. Нотатки додавайте в розділі «Джерельні свідчення й нотатки».',
+    'Independent page review': 'Незалежна перевірка сторінки',
+    'Reviewer name': 'Ім’я перевіряльника',
+    'Evidence tags': 'Мітки джерельних свідчень',
+    'One tag per line. Leave empty to remove tags.':
+        'По одній мітці в рядку. Залиште поле порожнім, щоб видалити мітки.',
+    'Verify backup': 'Перевірити резервну копію',
+    'Paste the manifest checksum saved when this backup was created.':
+        'Вставте контрольну суму маніфесту, збережену під час створення цієї резервної копії.',
 }
 
 
