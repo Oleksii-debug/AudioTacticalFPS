@@ -5,6 +5,7 @@ unchanged; no installed-package, physical keyboard, speech or NVDA claim.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
+import importlib.metadata
 import importlib.util
 import json
 import os
@@ -31,7 +32,24 @@ VALUE_METHODS = (
 
 
 def run(report, source_commit, timeout):
+    if sys.flags.isolated != 1 or not sys.dont_write_bytecode:
+        raise AssertionError('Run this source probe with the exact -I -B interpreter flags.')
+    try:
+        importlib.metadata.distribution('universal-research-library')
+    except importlib.metadata.PackageNotFoundError:
+        pass
+    else:
+        raise AssertionError('This source probe requires an environment without an installed product distribution.')
+    report['source_admission'] = dict(isolated=True, bytecode_disabled=True, installed_distribution=False)
+    import ctypes
+    from ctypes import wintypes
     import wx
+
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.GetForegroundWindow.argtypes = ()
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
 
     actual = subprocess.check_output(
         ['git', '--no-replace-objects', 'rev-parse', 'HEAD'],
@@ -84,6 +102,14 @@ def run(report, source_commit, timeout):
         raise TimeoutError('The actual reader did not reach the expected state before its deadline.')
 
     def press(key, modifiers=wx.MOD_NONE):
+        foreground = user32.GetForegroundWindow()
+        owner_pid = wintypes.DWORD()
+        owner_thread = user32.GetWindowThreadProcessId(foreground, ctypes.byref(owner_pid))
+        check('key input is restricted to the live owned foreground reader',
+              monotonic() < deadline and reader is not None and not reader.closed
+              and not reader.dialog.IsBeingDeleted()
+              and foreground == int(reader.dialog.GetHandle())
+              and owner_thread != 0 and owner_pid.value == os.getpid())
         check('native key injection accepted', simulator.Char(key, modifiers))
 
     with TemporaryDirectory(prefix='res02-reader-providers-') as temporary:
@@ -128,10 +154,10 @@ def run(report, source_commit, timeout):
                       and bool(edit.GetWindowStyleFlag() & wx.TE_READONLY)
                       and bool(edit.GetWindowStyleFlag() & wx.TE_MULTILINE))
 
-            def observe(phase, focus):
+            def observe(phase, focus, expected_status):
                 expected = dict(location=location_text(reader.controller.current),
                                 text=pages[reader.controller.current.ordinal - 1],
-                                status=reader.status.GetValue())
+                                status=expected_status)
                 targets = [dict(
                     control=key, hwnd=int(getattr(reader, key).GetHandle()),
                     expected_name=name, expected_value=expected[key],
@@ -181,7 +207,8 @@ def run(report, source_commit, timeout):
                               and value['value'].replace('\r\n', '\n') == target['expected_value'])
                 record['status'] = 'PASS'
 
-            observe('initial-source', 'text')
+            observe('initial-source', 'text',
+                    'Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.')
             reader.location.SetFocus()
             pump(lambda: wx.Window.FindFocus() == reader.location)
             press(wx.WXK_TAB)
@@ -199,7 +226,7 @@ def run(report, source_commit, timeout):
                   state.resume(workspace, book['edition']).index == 2)
             press(ord('L'), wx.MOD_CONTROL | wx.MOD_SHIFT)
             pump(lambda: not reader.busy and wx.Window.FindFocus() == reader.location)
-            observe('where-second-source', 'location')
+            observe('where-second-source', 'location', 'Checking current source location…')
             check('source metadata retains ampersands and literal braces',
                   'Reader {literal} & AT&T — Джерело' in reader.location.GetValue()
                   and 'Author & literal' in reader.location.GetValue())
@@ -211,7 +238,7 @@ def run(report, source_commit, timeout):
             check('boundary navigation reports the existing literal error',
                   reader.status.GetValue() == 'Enter a reading position from 1 to 2.'
                   and reader.controller.current.ordinal == 1)
-            observe('navigation-boundary-status', 'status')
+            observe('navigation-boundary-status', 'status', 'Enter a reading position from 1 to 2.')
             close = next(child for child in reader.dialog.GetChildren()
                          if isinstance(child, wx.Button) and child.GetId() == wx.ID_CANCEL)
             press(wx.WXK_TAB)
@@ -256,6 +283,7 @@ def main():
                   native_keyboard='wx.UIActionSimulator', physical_keyboard='NOT_RUN',
                   nvda='NOT_RUN', speech='NOT_RUN', installed_package='NOT_RUN',
                   value_normalization='CRLF to LF only; no trimming',
+                  location_expectation='Production location formatter parity; source and status literals are independent',
                   probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest())
     if sys.platform != 'win32':
         report.update(status='NOT_RUN', reason='An actual Windows wx desktop is required.')
