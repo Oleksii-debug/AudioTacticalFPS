@@ -125,7 +125,13 @@ def test_snapshot_stop_during_native_probe_preserves_receipt(tmp_path, monkeypat
     with pytest.raises(models.ResourceCancelled):
         coordinator.snapshot(cancelled=lambda: stopped)
     assert receipt.read_bytes() == b'{}'
-    assert not receipt.with_suffix('.lock').exists()
+    # Cancellation closes the actual native owner but retains its empty leaf.
+    # Removing the pathname here would reintroduce the late-unlink race.
+    retained = receipt.with_suffix('.lock')
+    assert retained.read_bytes() == b''
+    probe = NativeLock(retained, retain_path=True)
+    assert probe.acquire(), 'The cancelled stale probe must release its native owner.'
+    probe.release()
     assert coordinator.snapshot()['leases'] == []
     assert not receipt.exists()
 

@@ -320,7 +320,7 @@ def test_actual_process_contention_has_no_overlapping_admission(tmp_path):
         queue.close()
 
 
-def test_bad_live_metadata_stops_admission_and_unlock_recovers(broker):
+def test_bad_live_metadata_stops_admission_and_unlock_preserves_invalid_receipt(broker):
     context = broker.reserve(ResourceRequest(), operation_id='active', timeout=0)
     lease = context.__enter__()
     path = broker.leases_root / (lease.id + '.json')
@@ -329,7 +329,12 @@ def test_bad_live_metadata_stops_admission_and_unlock_recovers(broker):
         broker.snapshot()
     with pytest.raises(ResourceStateError):
         context.__exit__(None, None, None)
-    assert not broker.snapshot()['leases']
+    # V2 must retain an unreadable generation: without its inode binding,
+    # an unlocked replacement slot is not proof that the old owner stopped.
+    with pytest.raises(ResourceStateError):
+        broker.snapshot()
+    assert path.read_bytes() == b'{broken checkpoint'
+    assert not lease._lock.held
 
 
 def test_failed_publication_releases_native_lock(broker, monkeypatch):
