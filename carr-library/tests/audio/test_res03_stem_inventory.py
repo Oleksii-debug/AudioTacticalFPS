@@ -162,7 +162,7 @@ IDENTITY_CASES = [
      ('Bob', 'Alice', 'Sound effects')),
     ('# One\nAlice: One.\n[clip rain.wav track=ambience]\n# Two\nBob: Two.\n[clip hit.wav track=sfx]',
      ('Alice', 'Bob', 'Clip track: ambience', 'Clip track: sfx')),
-    ('Sound effects: One.\nMusic (dry): Two.\n[sound reaction.wav]\n[music mood=calm]',
+    ('[music mood=calm]\nSound effects: One.\nMusic (dry): Two.\n[sound reaction.wav]',
      ('Sound effects', 'Music (dry)', 'Auxiliary / Sound effects', 'Auxiliary / Music (dry)')),
     ('[master mix=0.5]\nAlice: One.\nBob: Two.',
      ('Alice (pre-master)', 'Bob (pre-master)')),
