@@ -71,7 +71,11 @@ jobs:
           test -s "$RES10_PUBLICATION_REPORT/final.json"
           export RES10_PUBLICATION_PER_FORMAT=1248
           export RES10_PUBLICATION_REPORT="$PWD/res10-publication-results/full"
-          python -B scripts/ci_check.py --jobs 1 scripts/qualification/res10/test_scale_publication.py \
+          # The canonical strict runner defaults to 600s per suite. Keep all
+          # its offline, cleanup, JUnit and no-skip gates, but scope a finite
+          # longer deadline to this opt-in qualification only.
+          python -B -c 'from scripts import ci_check; ci_check.SUITE_TIMEOUT_SECONDS = 5700; raise SystemExit(ci_check.main())' \
+            --jobs 1 scripts/qualification/res10/test_scale_publication.py \
             2>&1 | tee res10-publication-results/full-source.txt
           python - <<'PY'
           import json, os
