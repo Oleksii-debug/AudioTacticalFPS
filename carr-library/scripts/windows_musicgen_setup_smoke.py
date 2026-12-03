@@ -590,7 +590,7 @@ class NativeControls:
         trace_native_ui("native-picker-tracked", **metadata)
         return metadata
 
-    def accept_file_picker(self, window, field, expected_path):
+    def accept_file_picker(self, window, field, expected_path, *, commit_text=False):
         """Use the real filename edit and the dialog's native default action."""
         expected_path = str(expected_path)
         self.owned(window)
@@ -632,6 +632,45 @@ class NativeControls:
         require(ctypes.sizeof(Input) == 40, "This probe requires native Windows x64 INPUT layout.")
         self.user.SendInput.argtypes = (wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int)
         self.user.SendInput.restype = wintypes.UINT
+        if commit_text:
+            # A prefilled Save filename must reach the native dialog through
+            # keyboard processing; a retained UIA Value alone is insufficient.
+            encoded = expected_path.encode("utf-16-le")
+            units = [int.from_bytes(encoded[index:index + 2], "little")
+                     for index in range(0, len(encoded), 2)]
+            require(units and 0 not in units, "The native Save filename is empty or contains NUL.")
+
+            def owned_filename():
+                self.owned(window)
+                self.owned(field)
+                require(window.CurrentNativeWindowHandle == handle
+                        and window.CurrentIsEnabled and field.CurrentIsEnabled
+                        and self.user.IsWindowVisible(handle) and self.user.IsWindowEnabled(handle)
+                        and not pattern.CurrentIsReadOnly,
+                        "The native Save filename target is no longer interactive.")
+                foreground, current_pid = self.user.GetForegroundWindow(), wintypes.DWORD()
+                require(foreground == handle
+                        and self.user.GetWindowThreadProcessId(foreground, ctypes.byref(current_pid))
+                        and current_pid.value == os.getpid() and field.CurrentHasKeyboardFocus,
+                        "Refusing Save filename input outside the exact owned focused field.")
+                return pattern.CurrentValue
+
+            owned_filename()
+            self.value(field, "")
+            require(owned_filename() == "", "The native Save filename did not remain empty.")
+            text_events = (Input * (2 * len(units)))(*(
+                Input(1, Payload(keyboard=Keyboard(0, unit, flags, 0, 0)))
+                for unit in units for flags in (0x0004, 0x0006)))
+            trace_native_ui("native-save-filename-input-begin", window=handle,
+                            utf16_units=len(units), input_events=len(text_events))
+            require(self.user.SendInput(len(text_events), text_events, ctypes.sizeof(Input)) == len(text_events),
+                    "Native Save filename entry did not enqueue every Unicode keyboard event.")
+            self.until(lambda: True if owned_filename() == expected_path else None,
+                       "exact native Save filename after keyboard entry")
+            self.actions.append({"action": "native-unicode-save-filename", "name": captured_name,
+                                 "value": expected_path, "process_id": pid.value, "window": handle,
+                                 "utf16_units": len(units), "input_events": len(text_events)})
+            trace_native_ui("native-save-filename-input-complete", action=self.actions[-1])
         events = (Input * 2)(Input(1, Payload(keyboard=Keyboard(0x0D, 0, 0, 0, 0))),
                              Input(1, Payload(keyboard=Keyboard(0x0D, 0, 2, 0, 0))))
         trace_native_ui("native-file-picker-return-input-begin", window=handle)
@@ -654,7 +693,7 @@ class NativeControls:
         if folder:
             self.button(window, ("Select Folder", "Select folder"))
         else:
-            self.accept_file_picker(window, field, path)
+            self.accept_file_picker(window, field, path, commit_text=save)
         trace_native_ui("native-picker-accept-enqueued", title=title)
         self.until(lambda: not self.user.IsWindowVisible(handle) or None,
                    "closed actual native picker: " + title)
