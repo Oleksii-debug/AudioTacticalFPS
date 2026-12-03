@@ -1,0 +1,11 @@
+# Actual composed source qualification: Windows
+
+The exact controller f065eb545fc4c0079140a085171e44a20c94a104 qualified immutable product d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb in [run 47086960964, Windows job 144185506011](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47086960964/job/144185506011).
+
+The actual final receipt is PASS: 161 complete modules, 5,942 passed cases, zero failed and zero skipped. The independent groups are 151 common modules/5,503 cases; two declared Windows modules/133 cases; five actual pinned-media modules/209 cases; and three separately admitted numeric-loopback modules/97 cases. Each of the 161 strict-runner verdicts has pytest exit 0, and its unique complete-module set exactly equals the pinned manifest's Windows selection. Original verdict order is preserved.
+
+The job used the product-pinned CPython 3.11.18 source-test environment, verified absence of an installed application and exact source origins, prepared the existing pinned Windows media runtime, and required unchanged source at final acceptance. The sole declared POSIX-specific module was not scheduled on Windows. The source gate does not establish model inference, application build or installation, NVDA speech, physical playback or human listening.
+
+original-job.log is the entire original decoded GitHub job log (1,771,266 characters) without truncation or newline normalization. phase-receipts.json contains the six concise original phase records. source-cases.json is exact committed manifest blob a1ce1ff10bdaa54943b26a44605a1893f1772cbc. Artifact 15716012251 has API/upload-reported 143,049 bytes and digest 729d0465d0158d0c5c64e9da7ccd05b4e937ec1f76e618de985e42cf13f2a261. Its ZIP was not independently downloaded, hashed or CRC-validated during the executor outage; metadata is explicitly distinguished from that verification.
+
+The separate Linux job also succeeded, with its own 155-module / 5,610-case result preserved in the adjacent Linux evidence directory. Those platform case counts overlap and are not asserted to be distinct cases across hosts. Neither outcome is transferred to the newer 8d retained-admission source composition or another controller revision.
