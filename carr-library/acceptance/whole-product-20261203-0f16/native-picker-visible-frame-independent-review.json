@@ -1,0 +1,75 @@
+{
+  "schema": "resonance-visible-main-frame-independent-review/1",
+  "reviewer": "workspace_recovery",
+  "status": "APPROVED_SOURCE_ONLY",
+  "primary_analysis": "ada2bd4dfeef88004099bc5bd286c7d831ebdc18",
+  "actual_failed_raw": "094cd4f9fc3bfb87498853c00015caff20cfa194",
+  "probe": {
+    "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+    "baseline": "e46b5749cc540b70f942ec3ddef98eb0b1303926",
+    "candidate": {
+      "blob": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+      "sha256": "65893a83672a031e8ce255b7806847be8671e80cd0974a0d736675f30284d89b",
+      "bytes": 61064
+    },
+    "reverse_exact": true,
+    "hunks": 2,
+    "delta": "After actual DesktopFrame construction, SetTopWindow and Show; before unchanged cleanup native admission, bounded read-only trace of captured handles, existence, enabled states and optional wx parent visibility."
+  },
+  "harness": {
+    "path": "carr-library/scripts/windows_musicgen_picker_preflight.py",
+    "baseline": "e4b45d6d1506a2243c6e31a2707dca82c3c0c46e",
+    "candidate": {
+      "blob": "4b4d2155d0197a2fd90116d26b7b5b624a54a7a9",
+      "sha256": "c85ffbc24956b2bfdcc4b327ac7435567c1a052c8a7b405a5e009fa7581cf6be",
+      "bytes": 17728
+    },
+    "reverse_exact": true,
+    "delta": "Show the existing main frame, pin exact corrected probe, record bounded native outer owner snapshot before outer.ShowModal."
+  },
+  "preserved": {
+    "cleanup_predicates_byte_exact": true,
+    "native_api_admission_repeated_not_cached": true,
+    "no_native_owner_or_pid_guard_removed": true,
+    "native_picker_cancellation_and_settlement_unchanged": true,
+    "pending_wx_idempotence_and_destruction_gates_unchanged": true,
+    "existing_phase_and_parent_deadlines_unchanged": true,
+    "tests_blob": "4948907a7efd8a547589745b738bbb462e7d4846",
+    "source_cases": {
+      "musicgen": 61,
+      "madlad": 46,
+      "total": 107
+    },
+    "modes": [
+      "open",
+      "save",
+      "folder",
+      "chain",
+      "cleanup-file",
+      "cleanup-folder"
+    ],
+    "all_existing_mode_criteria_unchanged": true
+  },
+  "source_compatibility": [
+    "Ordinary __main__.py fe0c285aae01e79b4e842dc8e97f5b228d593af0 explicitly shows DesktopFrame before MainLoop; current DesktopFrame/WorkspaceFrame constructors do not show themselves.",
+    "Exact wx4.2.4 modal native parent selection rejects hidden candidate parents. Both corrected qualification hosts now match the ordinary visible-owner setup.",
+    "Trace reads do not mutate enablement, owner, tracked picker or destruction state; the original require and process checks still perform their own API reads.",
+    "Optional parent visibility catches only AttributeError and RuntimeError; absence of IsShown on existing fixture parents records None instead of substituting a synthetic readiness state.",
+    "All existing cleanup fixture native API methods used by the trace are passive. Existing trace assertions filter named events, so the additional diagnostic event does not alter their expected semantic sequence.",
+    "The prior raw log did not identify the failing outer guard operand; this review does not relabel the source-based ownership explanation as a measured prior HWND value."
+  ],
+  "validation": {
+    "git_blob_hashes_recomputed": true,
+    "probe_reverse": "PASS",
+    "harness_reverse": "PASS",
+    "source_compile": "NOT_RUN",
+    "corrected_107_cases": "NOT_RUN",
+    "corrected_six_native_modes": "NOT_RUN"
+  },
+  "actions": {
+    "refs_changed": false,
+    "workflow_started": false,
+    "source_edited_by_reviewer": false
+  },
+  "findings": []
+}

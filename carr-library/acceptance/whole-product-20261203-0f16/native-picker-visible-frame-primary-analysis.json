@@ -1,0 +1,119 @@
+{
+  "schema": "resonance-hidden-main-frame-native-owner-source-analysis/1",
+  "reviewer": "workspace_recovery",
+  "status": "SOURCE_CONFIRMED_PARITY_GAP_NATIVE_OPERAND_NOT_CAPTURED",
+  "actual": {
+    "run": 47163221053,
+    "source": "f5ba93abc3aba62d3e778be0a2e16d10f520d712",
+    "raw": {
+      "blob": "094cd4f9fc3bfb87498853c00015caff20cfa194",
+      "sha256": "a2722ceb8d34e2ebdb9ee4288f2688b4ccf2c23a0fe635ad9980987f472f30ed",
+      "bytes": 134141
+    },
+    "source_cases": {
+      "musicgen": 61,
+      "madlad": 46,
+      "total": 107,
+      "status": "PASS"
+    },
+    "native_positive_modes": [
+      "open",
+      "save",
+      "folder",
+      "chain"
+    ],
+    "cleanup_file": "Native cancellation and inner wx destruction settlement completed. Next outer wx admission failed at its unchanged compound handle/owner/IsWindow/IsWindowEnabled guard.",
+    "observed_inner_settlement": {
+      "window": 393368,
+      "owner_window": 655654,
+      "destruction": "completed"
+    },
+    "failing_outer_operand": "UNKNOWN_NOT_LOGGED",
+    "cleanup_folder": "NOT_RUN"
+  },
+  "primary_sources": {
+    "repository": "wxWidgets/wxWidgets",
+    "commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "files": [
+      {
+        "path": "src/common/dlgcmn.cpp",
+        "blob": "b00317f382cd655b66ea7b632a1451f6eeb0846c",
+        "sha256": "4c4f1be80c9941f76eee5ee1539a9b593247fb076e9a04f64bbe816a317062a0",
+        "bytes": 31111,
+        "details": "CheckIfCanBeUsedAsParent(APP_MODAL/WINDOW_MODAL) returns NULL for !parent->IsShownOnScreen(). DoGetParentForDialog checks explicit top-level parent, current active window, then application main top window through the same predicate."
+      },
+      {
+        "path": "include/wx/dialog.h",
+        "blob": "e56174c5b0cec99403bcafccbba24eab971a3455",
+        "sha256": "bb8ecb7b518e9ef0f85ea7e87391c0f9a2f45fed1958b521ae742a882532fef8",
+        "bytes": 17540,
+        "details": "GetParentForModalDialog() delegates using current parent and style with APP_MODAL."
+      },
+      {
+        "path": "src/msw/toplevel.cpp",
+        "blob": "ebdf7fd6de9eabfd7a8f93f2667ba7d318739aaf",
+        "sha256": "cee890d69ee2f0038cbdeea6c553f006ef124fd2d0d2e53fd8d55b0c1d13e62e",
+        "bytes": 47928,
+        "details": "Dialog Create path sets its wx parent, then CreateDialog calls GetParentForModalDialog and passes returned HWND or NULL to CreateDialogIndirect."
+      },
+      {
+        "path": "src/msw/dialog.cpp",
+        "blob": "c835076db58f96fd8e902edaff143baba2675f27",
+        "sha256": "e905be8e9b21d40ae1935bd5a5e1ce61f7dc89d1557ccca452041e7207a65c85",
+        "bytes": 10837,
+        "details": "wxDialog::Create sets wxTOPLEVEL_EX_DIALOG and delegates to wxTopLevelWindow::Create."
+      }
+    ]
+  },
+  "current_code": {
+    "source": "b2da9689c0b75ed9e1bcd51e2a0b2da182340a1f",
+    "harness": {
+      "path": "carr-library/scripts/windows_musicgen_picker_preflight.py",
+      "blob": "e4b45d6d1506a2243c6e31a2707dca82c3c0c46e",
+      "sha256": "2c88199d433c27794d5a7efbc08510a6e103f90e9d064e6bce699070923e5cb4",
+      "bytes": 17229,
+      "details": "Creates wx.Frame, calls SetTopWindow, but never Show before creating outer wx.Dialog(frame)."
+    },
+    "probe": {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "blob": "e46b5749cc540b70f942ec3ddef98eb0b1303926",
+      "sha256": "0f950db75aa264d3f6760c6fff688980a0de5eee6eaf1db71a90dd75b8358de1",
+      "bytes": 60456,
+      "details": "run_ui creates DesktopFrame and opens owned dialogs by dispatched callbacks; no frame.Show call exists."
+    },
+    "desktop": {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "17bc10e52dedaa74ad09b82058a75a5926d46f28",
+      "sha256": "4dc287592f25e50bf681fc56a3418461223af119d60466e5cda3f1ccf8d82744",
+      "bytes": 92185,
+      "details": "DesktopFrame constructor delegates to WorkspaceFrame and does not show itself."
+    },
+    "workspace": {
+      "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+      "blob": "f085857a5d98aa8266e00417d790b381b1fb55e1",
+      "sha256": "94c6c76fcdde33175aed65018475a2754edbaa2e6d7c90a906a7314d937361a6",
+      "bytes": 15360,
+      "details": "WorkspaceFrame constructor delegates to wx.Frame; no Show call exists."
+    },
+    "ordinary_entrypoint": {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "blob": "fe0c285aae01e79b4e842dc8e97f5b228d593af0",
+      "sha256": "e0bf3cc3da08b78462b83ed67750ebf1bd8befd9b33936fcfc0ff376e4be5145",
+      "bytes": 21199,
+      "details": "After DesktopFrame construction and optional language notice, ordinary launch explicitly calls frame.Show() before desktop.MainLoop()."
+    }
+  },
+  "conclusions": [
+    "Both test harness and actual installed MusicGen probe lack the main-frame Show performed by the ordinary product entrypoint.",
+    "The exact wx source rejects that hidden supplied parent when selecting a native owner for a dialog.",
+    "An absent outer GW_OWNER is a source-supported explanation, not an observed value: old raw log did not record individual guard operands.",
+    "Matching ordinary frame visibility in both probe and harness is appropriate; changing product UI or weakening the exact native owner/identity/settlement guards is not justified.",
+    "Read-only bounded capture of the existing admission operands can make the next native outcome attributable without changing its predicate."
+  ],
+  "boundary": {
+    "source_edit": "NOT_PERFORMED_BY_REVIEWER",
+    "compile": "NOT_RUN",
+    "corrected_native_execution": "NOT_RUN",
+    "refs_or_ci": "NOT_CHANGED"
+  }
+}

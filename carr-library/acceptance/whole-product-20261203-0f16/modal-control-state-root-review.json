@@ -1,0 +1,31 @@
+{
+  "schema": "resonance-modal-control-state-root-review/1",
+  "status": "APPROVED_SOURCE_ONLY_NOT_EXECUTED_ON_FINAL_SOURCE",
+  "base_source": "b2da9689c0b75ed9e1bcd51e2a0b2da182340a1f",
+  "accepted_donor": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+  "production": {
+    "path": "carr-library/src/carr_library/ui/job_control_state.py",
+    "old": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+    "candidate": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+    "one_api_substitution_and_two_comments": true,
+    "reverse_exact": true
+  },
+  "tests": {
+    "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+    "old": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+    "candidate": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+    "old_functions_preserved": [
+      "test_job_preserves_enabled_state_by_native_identity",
+      "test_replaced_menu_and_control_are_not_enabled_by_old_job",
+      "test_duplicate_terminal_event_cannot_settle_next_job",
+      "test_submit_error_restores_disabled_controls_and_menu"
+    ],
+    "old_function_bodies_byte_exact": true,
+    "new_function": "test_modal_parent_does_not_latch_intrinsically_enabled_controls",
+    "new_cases": 12,
+    "expected_cases": 271
+  },
+  "behavior": "Snapshot a control's intrinsic enabled state while a modal owner temporarily disables ancestors. Restore exact same native control/menu identities on success, worker failure and submission failure. Previously disabled controls stay disabled; closing modal parent returns enabled controls to usable state.",
+  "coverage": "Add complete existing test module to appropriate unchanged CI selections; no prior donor PASS inherited.",
+  "scope": "One accepted omitted product defect found in bounded recent runtime drift audit; no broad merge of 659 divergent paths."
+}

@@ -1,0 +1,378 @@
+{
+  "schema": "res02-final-receiver-binding-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "scope": "Exact identity-only successor delta and source/tree/run registration binding; no new verification implementation",
+  "source": {
+    "source_commit": "6330a6669101a5ae5c474fee3399a3b34491f039",
+    "root_tree": "ab058b4b08803079613884ebc5901186ed4db957",
+    "recursive_tree_sha": "ab058b4b08803079613884ebc5901186ed4db957",
+    "product_tree": "09dc0b90b6d5cae4137b9378dc2c3b704f43dd01",
+    "truncated": false,
+    "entries": 3323
+  },
+  "files": [
+    {
+      "role": "offline633",
+      "blob": "3f4dcc995412f21474a7f072bec32e85f45a37e5",
+      "bytes": 76217,
+      "sha256": "3a90ebba05048d3b3fde2fd5a8bef9139c9b34ec76fddfdedb635741f252956b"
+    },
+    {
+      "role": "wrapper633",
+      "blob": "d105d3b04125a3946b48ce0879c25df80fbe2ba2",
+      "bytes": 21722,
+      "sha256": "d618656fe84ae5856064c63610d237f472b180a9fd25dc9b1966897084ad36a8"
+    },
+    {
+      "role": "workflow633",
+      "blob": "c44dafb8285f9f4e79b2fd18eb5bef08a56322d7",
+      "bytes": 2698,
+      "sha256": "47788b730823b393785f6d8012a3b5d951244a0bda796465d602ad6cb9742462"
+    },
+    {
+      "role": "offline_base",
+      "blob": "b39a71efe7d55c48f53c02da89004b0f4f5e165c",
+      "bytes": 76217,
+      "sha256": "94f9296d5a7c9ded9942cf665703d54415fae0627d5ef78433f27612c9c78f28"
+    },
+    {
+      "role": "wrapper_base",
+      "blob": "0d5d50b74f29830ac1950f673454e8e702108898",
+      "bytes": 21722,
+      "sha256": "a7bf8cfe996e52bff1c839441faf58ba5894fc1f5040153234c0b7011a7a2dc8"
+    },
+    {
+      "role": "workflow_base",
+      "blob": "b26185373f5249c42feb5623b59fc24c04cd7c20",
+      "bytes": 2698,
+      "sha256": "7e7e78223f100af621c97f896fe1667eb023c0ac1d76c8e8315f734c874e0ee0"
+    }
+  ],
+  "reverse_deltas": [
+    {
+      "candidate": "offline633",
+      "baseline": "offline_base",
+      "replacements": [
+        {
+          "oldValue": "bc811b24a337e26d0d91959146fd032be075d859",
+          "newValue": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "c83d06689cee257df2b72e19f9bee26d8f2237eb",
+          "newValue": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+          "occurrences": 1
+        }
+      ],
+      "reverse_exact": true
+    },
+    {
+      "candidate": "wrapper633",
+      "baseline": "wrapper_base",
+      "replacements": [
+        {
+          "oldValue": "60dc54148072da8bcf20d8758db383293bb26778",
+          "newValue": "6330a6669101a5ae5c474fee3399a3b34491f039",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "fdc0dc4009bdd0539b95a7ce36d803169f642241",
+          "newValue": "ab058b4b08803079613884ebc5901186ed4db957",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "24eb876b770d8a713921a9d433ffabab9d3ea498",
+          "newValue": "09dc0b90b6d5cae4137b9378dc2c3b704f43dd01",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "b39a71efe7d55c48f53c02da89004b0f4f5e165c",
+          "newValue": "3f4dcc995412f21474a7f072bec32e85f45a37e5",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "47142675146",
+          "newValue": "47167291913",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "47142675126",
+          "newValue": "47167291775",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "47142675397",
+          "newValue": "47167291910",
+          "occurrences": 1
+        },
+        {
+          "oldValue": "47142675132",
+          "newValue": "47167291819",
+          "occurrences": 1
+        }
+      ],
+      "reverse_exact": true
+    },
+    {
+      "candidate": "workflow633",
+      "baseline": "workflow_base",
+      "replacements": [
+        {
+          "oldValue": "0d5d50b74f29830ac1950f673454e8e702108898",
+          "newValue": "d105d3b04125a3946b48ce0879c25df80fbe2ba2",
+          "occurrences": 1
+        }
+      ],
+      "reverse_exact": true
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "expected": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+      "constant": "STANDARD_PROBE_BLOB",
+      "observed": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "expected": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+      "constant": null,
+      "observed": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_qualification.py",
+      "expected": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+      "constant": null,
+      "observed": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/musicgen_assets.py",
+      "expected": "7a92768dcf21380fcd223db6239b9673fedba225",
+      "constant": "MUSICGEN_ASSETS_BLOB",
+      "observed": "7a92768dcf21380fcd223db6239b9673fedba225",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/scripts/nvda_observer.py",
+      "expected": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+      "constant": null,
+      "observed": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/scripts/windows_nvda_smoke.py",
+      "expected": "2d76eb40b7a97de81d8785a2248be009d4c72c2e",
+      "constant": null,
+      "observed": "2d76eb40b7a97de81d8785a2248be009d4c72c2e",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_observation_contract.py",
+      "expected": "44f2007db16ecc956d008b3bc531be13f867c0c8",
+      "constant": null,
+      "observed": "44f2007db16ecc956d008b3bc531be13f867c0c8",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "expected": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+      "constant": null,
+      "observed": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "expected": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "constant": "BASE_SBOM_BLOB",
+      "observed": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/spellcheck-sbom.json",
+      "expected": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+      "constant": "SPELLING_SBOM_BLOB",
+      "observed": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/docs/INSTALL_STANDARD_UK.txt",
+      "expected": "0066ac70a5baceb8e8a5ba64774a7bef78fb161d",
+      "constant": "GUIDE_BLOB",
+      "observed": "0066ac70a5baceb8e8a5ba64774a7bef78fb161d",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "expected": "05c2db2a2815617a73fd68167d80144e0d5e8256",
+      "constant": null,
+      "observed": "05c2db2a2815617a73fd68167d80144e0d5e8256",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "expected": "2adc9461c4426ea648e2e8cd2c403ea36f626b60",
+      "constant": null,
+      "observed": "2adc9461c4426ea648e2e8cd2c403ea36f626b60",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/build_setup.py",
+      "expected": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "constant": null,
+      "observed": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/create_update_target.py",
+      "expected": "a8a706b177e0013578612ce97c74e21f485c6cd5",
+      "constant": null,
+      "observed": "a8a706b177e0013578612ce97c74e21f485c6cd5",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    }
+  ],
+  "public_workflow_pins": [
+    {
+      "role": "carr",
+      "path": ".github/workflows/carr-windows.yml",
+      "expected": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+      "run": 47167291913,
+      "observed": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "role": "nvda",
+      "path": ".github/workflows/res02-actual-nvda.yml",
+      "expected": "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+      "run": 47167291775,
+      "observed": "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "role": "voices",
+      "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+      "expected": "29084e0b170f42643052da62a725955e8810b586",
+      "run": 47167291910,
+      "observed": "29084e0b170f42643052da62a725955e8810b586",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    },
+    {
+      "role": "editions",
+      "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+      "expected": "216b8cbd882510ecdcd2434213e85db2ce1dfb94",
+      "run": 47167291819,
+      "observed": "216b8cbd882510ecdcd2434213e85db2ce1dfb94",
+      "mode": "100644",
+      "type": "blob",
+      "match": true
+    }
+  ],
+  "observed_run_registrations": [
+    {
+      "role": "carr",
+      "id": 47167291913,
+      "head_sha": "6330a6669101a5ae5c474fee3399a3b34491f039",
+      "head_branch": "resonance/res02-complete-final-20261203-0f16",
+      "path": ".github/workflows/carr-windows.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "registered_match": true
+    },
+    {
+      "role": "nvda",
+      "id": 47167291775,
+      "head_sha": "6330a6669101a5ae5c474fee3399a3b34491f039",
+      "head_branch": "resonance/res02-complete-final-20261203-0f16",
+      "path": ".github/workflows/res02-actual-nvda.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "in_progress",
+      "conclusion": null,
+      "registered_match": true
+    },
+    {
+      "role": "voices",
+      "id": 47167291910,
+      "head_sha": "6330a6669101a5ae5c474fee3399a3b34491f039",
+      "head_branch": "resonance/res02-complete-final-20261203-0f16",
+      "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "registered_match": true
+    },
+    {
+      "role": "editions",
+      "id": 47167291819,
+      "head_sha": "6330a6669101a5ae5c474fee3399a3b34491f039",
+      "head_branch": "resonance/res02-complete-final-20261203-0f16",
+      "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "in_progress",
+      "conclusion": null,
+      "registered_match": true
+    }
+  ],
+  "retained_guards": {
+    "artifact_binding": null,
+    "private_join_approval": null,
+    "transport_source_blob": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "all_other_receiver_wrapper_workflow_bytes_unchanged": true,
+    "nine_flat_members": true,
+    "api_source_job_attempt_and_artifact_checks_unchanged": true,
+    "all_required_public_jobs_retained": true,
+    "private_77_cases_and_15_observations_unchanged": true,
+    "sha_crc_size_and_no_execution_contracts_unchanged": true
+  },
+  "limitations": {
+    "compile": "NOT_RUN",
+    "actual_artifact_verification": "NOT_RUN",
+    "artifact_download": "NOT_RUN",
+    "private_join": "UNBOUND",
+    "whole_product_readiness": "NOT_CLAIMED",
+    "run_registration": "Only immutable source/path/branch/attempt binding was checked; queued/running states are not SUCCESS."
+  }
+}

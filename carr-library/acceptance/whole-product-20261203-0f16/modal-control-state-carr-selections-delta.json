@@ -1,0 +1,41 @@
+{
+  "schema": "res13-modal-job-state-workflow-delta/1",
+  "status": "SOURCE_CANDIDATE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/carr-windows.yml",
+  "baseline": "c83d06689cee257df2b72e19f9bee26d8f2237eb",
+  "candidate": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+  "changes": [
+    {
+      "scope": "integrated-desktop required source suites",
+      "anchor": "            'tests/ui/test_shared_progress.py',\n            'tests/ui/test_operation_progress.py',\n            'tests/e2e/test_import_progress.py',",
+      "replacement": "            'tests/ui/test_shared_progress.py',\n            'tests/ui/test_operation_progress.py',\n            'tests/ui/test_res13_job_control_state.py',\n            'tests/e2e/test_import_progress.py',"
+    },
+    {
+      "scope": "integrated-desktop installed contents_suites",
+      "anchor": "                            'tests/ui/test_shared_progress.py',\n                            'tests/ui/test_operation_progress.py',\n                            'tests/e2e/test_import_progress.py',",
+      "replacement": "                            'tests/ui/test_shared_progress.py',\n                            'tests/ui/test_operation_progress.py',\n                            'tests/ui/test_res13_job_control_state.py',\n                            'tests/e2e/test_import_progress.py',"
+    },
+    {
+      "scope": "portable-shared-contracts complete modules",
+      "anchor": "            tests/ui/test_recording_dialog.py \\\n            tests/ui/test_operation_progress.py \\\n            tests/audio/test_publication.py \\",
+      "replacement": "            tests/ui/test_recording_dialog.py \\\n            tests/ui/test_operation_progress.py \\\n            tests/ui/test_res13_job_control_state.py \\\n            tests/audio/test_publication.py \\"
+    }
+  ],
+  "reverse_byte_equality": true,
+  "old_test_selector_removals": [],
+  "added_module": "tests/ui/test_res13_job_control_state.py",
+  "added_occurrences": 3,
+  "source_derived_cases": 271,
+  "source_test_blob": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+  "production_blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+  "exact_native_local_preinstall_job_unchanged": true,
+  "receipt_changes": "NONE",
+  "commands_timeouts_budgets_gates": "UNCHANGED",
+  "scope_note": "Whole module joins existing integrated source, isolated installed, and portable selections. Native producer's existing 42-case batch and sealed receipts remain byte-identical.",
+  "compile": "NOT_RUN",
+  "tests": "NOT_RUN",
+  "native": "NOT_RUN",
+  "refs_changed": [],
+  "runs_created": []
+}

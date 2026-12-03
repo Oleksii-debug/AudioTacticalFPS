@@ -1,0 +1,92 @@
+{
+  "schema": "res05-visible-main-frame-qualification-delta/1",
+  "status": "SOURCE_CANDIDATE_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_source": "f5ba93abc3aba62d3e778be0a2e16d10f520d712",
+  "ordinary_source_analysis": "ada2bd4dfeef88004099bc5bd286c7d831ebdc18",
+  "ordinary_entrypoint": {
+    "path": "carr-library/src/carr_library/__main__.py",
+    "blob": "fe0c285aae01e79b4e842dc8e97f5b228d593af0",
+    "sequence": "wx.App(False) → DesktopFrame → optional language notice → frame.Show() → desktop.MainLoop(). SetTopWindow is explicit QA host selection, not claimed an ordinary-source statement."
+  },
+  "original_failure": {
+    "run_id": 47163221053,
+    "job_id": 144456141989,
+    "outcome": "9f1310572be98306d9969b93fc1fdb729d057f3b",
+    "raw": "094cd4f9fc3bfb87498853c00015caff20cfa194",
+    "actual_guard_operand": "UNKNOWN_NOT_LOGGED"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "baseline": "e46b5749cc540b70f942ec3ddef98eb0b1303926",
+      "blob": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+      "bytes": 61064,
+      "sha256": "65893a83672a031e8ce255b7806847be8671e80cd0974a0d736675f30284d89b",
+      "edits": [
+        {
+          "scope": "actual installed probe visible main frame",
+          "before": "    frame = DesktopFrame(library, ui_language=\"uk\")\n    store = EngineProfileStore(library_root)",
+          "after": "    frame = DesktopFrame(library, ui_language=\"uk\")\n    app.SetTopWindow(frame)\n    frame.Show()\n    store = EngineProfileStore(library_root)"
+        },
+        {
+          "scope": "read-only original native admission operands",
+          "before": "            owner = int(user.GetWindow(handle, 4) or 0)\n            require(handle and owner and handle != owner and user.IsWindow(handle)",
+          "after": "            owner = int(user.GetWindow(handle, 4) or 0)\n            try:\n                parent_visible = bool(window.GetParent().IsShown())\n            except (AttributeError, RuntimeError):\n                parent_visible = None\n            trace_native_ui(\"cleanup-modal-native-admission\", depth=depth,\n                window=handle, owner_window=owner,\n                window_exists=bool(user.IsWindow(handle)), owner_exists=bool(user.IsWindow(owner)),\n                window_enabled=bool(user.IsWindowEnabled(handle)), owner_enabled=bool(user.IsWindowEnabled(owner)),\n                parent_visible=parent_visible)\n            require(handle and owner and handle != owner and user.IsWindow(handle)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_musicgen_picker_preflight.py",
+      "baseline": "e4b45d6d1506a2243c6e31a2707dca82c3c0c46e",
+      "blob": "4b4d2155d0197a2fd90116d26b7b5b624a54a7a9",
+      "bytes": 17728,
+      "sha256": "c85ffbc24956b2bfdcc4b327ac7435567c1a052c8a7b405a5e009fa7581cf6be",
+      "edits": [
+        {
+          "scope": "exact helper pin",
+          "before": "PROBE_BLOB = \"e46b5749cc540b70f942ec3ddef98eb0b1303926\"",
+          "after": "PROBE_BLOB = \"2d77aef14af11a32d970cb61d481cb6a7a8f8bbb\""
+        },
+        {
+          "scope": "synthetic main frame visible before creating child dialogs",
+          "before": "    app.SetTopWindow(frame)\n\n    def note",
+          "after": "    app.SetTopWindow(frame)\n    frame.Show()\n\n    def note"
+        },
+        {
+          "scope": "read-only outer dialog native values before ShowModal",
+          "before": "        bind_close(outer, \"outer\", \"inner_returned\")\n        try:\n            wx.CallAfter(show_inner)",
+          "after": "        bind_close(outer, \"outer\", \"inner_returned\")\n        try:\n            user, handle = cleanup._native_api(), int(outer.GetHandle())\n            owner = int(user.GetWindow(handle, 4) or 0)\n            note(\"outer-native-before-show\", window=handle, owner_window=owner,\n                 window_exists=bool(user.IsWindow(handle)), owner_exists=bool(user.IsWindow(owner)),\n                 window_enabled=bool(user.IsWindowEnabled(handle)), owner_enabled=bool(user.IsWindowEnabled(owner)),\n                 parent_visible=bool(frame.IsShown()))\n            wx.CallAfter(show_inner)"
+        }
+      ]
+    }
+  ],
+  "unchanged": {
+    "tests": "4948907a7efd8a547589745b738bbb462e7d4846",
+    "madlad_tests": "341ee9dd64d07453281d6c872da15ecb34050886",
+    "workflow": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+    "source_cases": 107,
+    "native_modes": [
+      "open",
+      "save",
+      "folder",
+      "chain",
+      "cleanup-file",
+      "cleanup-folder"
+    ],
+    "all_owner_guard_predicates": true,
+    "guard_reads_not_replaced_by_trace_cache": true,
+    "deadlines": true,
+    "all_product_runtime_bytes": true
+  },
+  "scope": "Qualification hosts only: actual installed probe now shows its real DesktopFrame and synthetic harness shows its frame before owned dialogs, matching ordinary visible application context. Read-only bounded traces expose HWND/GW_OWNER/existence/enabled and optional wx parent visibility. No model, product or acceptance result substitution.",
+  "validation": {
+    "source_self_review": "PASS",
+    "independent_review": "PENDING",
+    "compile": "NOT_RUN",
+    "corrected_native": "NOT_RUN",
+    "full_installed_musicgen": "NOT_RUN"
+  },
+  "refs_changed": [],
+  "runs_scheduled": []
+}

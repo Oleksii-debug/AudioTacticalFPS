@@ -1,0 +1,136 @@
+{
+  "schema": "resonance-modal-control-state-independent-review/1",
+  "reviewer": "workspace_recovery",
+  "status": "APPROVED_SOURCE_ONLY",
+  "base_source": "b2da9689c0b75ed9e1bcd51e2a0b2da182340a1f",
+  "accepted_donor": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+  "root_review_blob": "11b7b5480106a6227dd612ae2385780721bf636f",
+  "production": {
+    "path": "carr-library/src/carr_library/ui/job_control_state.py",
+    "baseline": {
+      "blob": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+      "sha256": "d9feed99a85460caf2c5f4a28b6a1ada50649dd6e02c8907c178e77419a6b101",
+      "bytes": 2157
+    },
+    "candidate": {
+      "blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+      "sha256": "901ca5cad398ed10bbdf8eec70216fe2d43fce775f819b8d0bf2bfe3264de488",
+      "bytes": 2308
+    },
+    "reverse_exact": true,
+    "delta": "One IsEnabled to IsThisEnabled substitution and two explanatory comment lines. lock/restore and same-native identity, menu enablement, destroyed-wrapper and replacement-control safeguards unchanged."
+  },
+  "tests": {
+    "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+    "baseline": {
+      "blob": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+      "sha256": "43813e7752a5632f37b409658d0f92ea0384434b6f81be61fe74b560f77f244d",
+      "bytes": 6135
+    },
+    "candidate": {
+      "blob": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+      "sha256": "160eff2f22257fe163c242da0f5b7220523ea20f1d4a7871629e8bf81c1d441e",
+      "bytes": 8605
+    },
+    "fixture_and_append_reverse_exact": true,
+    "old_test_bodies": [
+      {
+        "name": "test_job_preserves_enabled_state_by_native_identity",
+        "equal": true
+      },
+      {
+        "name": "test_replaced_menu_and_control_are_not_enabled_by_old_job",
+        "equal": true
+      },
+      {
+        "name": "test_duplicate_terminal_event_cannot_settle_next_job",
+        "equal": true
+      },
+      {
+        "name": "test_submit_error_restores_disabled_controls_and_menu",
+        "equal": true
+      }
+    ],
+    "existing_cases": 259,
+    "new_cases": 12,
+    "expected_complete_cases": 271,
+    "coverage": "Control fixture models intrinsic and inherited enablement. One added mask(0,1,4,5) x outcome(success,failure,submit_error) test exercises actual DesktopFrame methods, restores original intrinsic flags while modal owner remains disabled, then re-enables owner and checks book child effective state. Existing disabled controls remain disabled."
+  },
+  "current_caller_compatibility": {
+    "desktop": {
+      "blob": "17bc10e52dedaa74ad09b82058a75a5926d46f28",
+      "sha256": "4dc287592f25e50bf681fc56a3418461223af119d60466e5cda3f1ccf8d82744",
+      "bytes": 92185
+    },
+    "methods": [
+      "DesktopFrame.run_job",
+      "DesktopFrame._finish_job_controls"
+    ],
+    "full_methods_equal_donor": true,
+    "actual_fixture_source": "The fixture reads desktop_app.py from the actual carr_library.ui package, extracts the complete current methods, and resolves JobControlState through the real relative import. It does not embed the donor method implementation.",
+    "helpers": {
+      "progress_labels": {
+        "blob": "58b4cfb0c8117738b18b1710d2be9bc138d135be",
+        "sha256": "f532c38e59405a99b5cbcf3cdf7614cecba683d9dfab24b6b13031e370ff4409",
+        "bytes": 17351
+      },
+      "menu_localization": {
+        "blob": "573090d73ea18c272697c77c284b7fc8658f6857",
+        "sha256": "6349238bcdc344543c93f90639f3b602e90422912e50562155d4a72acf16b2da",
+        "bytes": 14857
+      }
+    },
+    "checked": "Future.add_done_callback, single wx.CallAfter(apply), submit-error restoration, progress observer callbacks, absent optional status control, native identity comparisons and final callback semantics agree with the supplied fixture.",
+    "donor_pass_inherited": false
+  },
+  "primary_api_evidence": {
+    "wxwidgets_commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "files": [
+      {
+        "path": "include/wx/window.h",
+        "blob": "d7283458b1dd06356e629793aae0e362658c9938",
+        "sha256": "2679e73d6fd965cc3c477c2d2ae9824c3acd057d69a0cabf7693e728bbb3f020",
+        "bytes": 86325,
+        "claim": "IsThisEnabled returns m_isEnabled; comments distinguish intrinsic flag from inherited effective state."
+      },
+      {
+        "path": "src/common/wincmn.cpp",
+        "blob": "203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+        "sha256": "33722c9cbb7919e3cfe198daac3c5bc16af29893c484f37de21ca57129cc0057",
+        "bytes": 123413,
+        "claim": "IsEnabled includes parent.IsEnabled for non-top-level windows; Enable mutates m_isEnabled."
+      },
+      {
+        "path": "interface/wx/window.h",
+        "blob": "2552fae5b28163d30191fcf5cc093e0118278835",
+        "sha256": "63a31609ba9f383ee212e013f1b694bc8fde6b4ac98eb8ce8187d14556f36560",
+        "bytes": 156028,
+        "claim": "IsThisEnabled is a public documented wxWindow method."
+      },
+      {
+        "repository": "wxWidgets/Phoenix",
+        "ref": "wxPython-4.2.4",
+        "path": "etg/window.py",
+        "blob": "8fb0b95599aa9fbdc815c285583967a4c396a398",
+        "sha256": "f00793584efa578a255197a98bc1d3adb2e47deb2df39ef48d7321db29541d73",
+        "bytes": 21795,
+        "claim": "wxWindow public interface is wrapped; IsThisEnabled is not removed by the binding customization."
+      }
+    ]
+  },
+  "validation": {
+    "git_blob_hashes_recomputed": true,
+    "production_reverse": "PASS",
+    "tests_reverse": "PASS",
+    "old_test_bodies": "PASS",
+    "source_compile": "NOT_RUN",
+    "complete_271_execution": "NOT_RUN",
+    "current_native_modal_execution": "NOT_RUN"
+  },
+  "constraints": [
+    "No ref, commit, workflow run, runtime acquisition or source modification performed by this review.",
+    "No donor execution result is transferred to the new final source.",
+    "Complete module must be selected and executed on the new source; native product qualification remains separate."
+  ],
+  "findings": []
+}

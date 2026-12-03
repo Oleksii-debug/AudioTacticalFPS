@@ -1,0 +1,838 @@
+{
+  "schema": "resonance-bounded-canonical-drift-review/1",
+  "status": "ONE_NECESSARY_OMITTED_FIX_IDENTIFIED",
+  "reviewed_at_utc": "2026-12-03 17:47:49 UTC",
+  "reviewer": "research_e2e",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Read-only direct immutable-tree comparison and bounded inspection of recent accepted runtime fixes relevant to the original product and known release failures. This is not a full semantic audit of every differing file, nor inherited donor acceptance.",
+  "prepared": {
+    "commit": "b2da9689c0b75ed9e1bcd51e2a0b2da182340a1f",
+    "root_tree": "b0c7d00492b29ded9a3b33a46581f68e2e7c97db",
+    "product_tree": "84e3b523fa47dadbabaa2df6cd6ac1e96446dbe1",
+    "publication": "NOT_CLAIMED"
+  },
+  "canonical": {
+    "branch": "carr-library",
+    "commit": "fe740581582df483254887bb1fcdfa65713a17a9",
+    "root_tree": "83d3fa7c871f828c225e3bbd6dc814aa6e1e6f0b",
+    "parents": [
+      "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+      "a01f858e6d90f66afbd3baad2c4d17792eeae52f"
+    ],
+    "merge_pull": 895,
+    "observed_run": 47147145817,
+    "run_acceptance": "NOT_REUSED"
+  },
+  "direct_difference": {
+    "all_blob_leaves": 659,
+    "src_packaging_leaves": 141,
+    "src": 109,
+    "packaging": 32,
+    "canonical_only": 7,
+    "prepared_only": 43,
+    "both_changed": 91,
+    "prepared_tree_truncated": false,
+    "canonical_tree_truncated": false
+  },
+  "necessary_fix": {
+    "accepted_commit": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+    "accepted_commit_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/48ca157e7a2464914b24012e35255e2bc7a3c777",
+    "path": "carr-library/src/carr_library/ui/job_control_state.py",
+    "prepared_blob": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+    "donor_blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+    "exact_delta": "Snapshot control.IsThisEnabled() rather than ancestor-sensitive control.IsEnabled(), plus two explanatory comments. Entire other production bytes unchanged.",
+    "exact_replacement_verified": true,
+    "cause": "A modal dialog temporarily disables the main frame. IsEnabled then reports false for its intrinsically enabled choice/book children. Restoring that effective state calls Disable and latches the child disabled after the modal exits.",
+    "impact": "Real modal research/setup jobs can return to a disabled editor/library selector even though the worker completed.",
+    "relevance": "The prepared MusicGen UI creates TranscriptionSession(frame, ...), and its setup occurs while ShowModal is active; the shared DesktopFrame run_job path uses the same unchanged JobControlState. This finding is separate from the observed native helper cleanup failures.",
+    "exact_primary_source": {
+      "wxpython": "4.2.4",
+      "wxwidgets_commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+      "path": "src/common/wincmn.cpp",
+      "blob": "203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/src/common/wincmn.cpp",
+      "facts": [
+        "IsEnabled returns IsThisEnabled() && (IsTopLevel() || !GetParent() || GetParent()->IsEnabled()).",
+        "Disabling a top-level modal owner intentionally does not change children's own flags."
+      ]
+    },
+    "actual_donor_failure": {
+      "source": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
+      "run": 47114937618,
+      "job": 144283276934,
+      "attempt": 1,
+      "raw_blob": "cab6cb8809d9ef247fb6540bdda659340ee6a68c",
+      "raw_sha256": "187c2f123d7e677277293d11dff296a5a810e9d889a7569f90663cf0be2e38bd",
+      "independent_diagnosis_blob": "5462af0fb68755e62178b977cfa2ab8906cd3446",
+      "failure_record_blob": "d52dfcbfc7422ad721eea98d1f241f26bf50147a",
+      "record_read": "Both complete stored JSON records read, raw not downloaded again.",
+      "observed": "Both EN and UK owner scenario failed to return to the original dirty-note editor after Escape; NVDA observed root PANE. Precise production cause is source-supported, not a quoted field in the raw.",
+      "acceptance_transfer": "NONE"
+    },
+    "test_pair": {
+      "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+      "prepared_blob": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+      "donor_blob": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+      "delta": "Parent-aware native boundary fixture plus twelve success/failure/submit-error cases across four intrinsic state combinations.",
+      "source_derived_before_cases": 259,
+      "source_derived_after_cases": 271,
+      "new_execution": "NOT_RUN"
+    },
+    "workflow_coverage": {
+      "prior_exact_occurrences": 0,
+      "candidate": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+      "delta_map": "29e1ff9cd3b6f6f1c40c65f372322d3513493762",
+      "added_full_module_selections": [
+        "integrated source",
+        "isolated installed contents_suites",
+        "portable"
+      ],
+      "native_producer_42_and_receipts": "BYTE_UNCHANGED"
+    }
+  },
+  "other_bounded_checks": [
+    {
+      "commit": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+      "scope": "Stopped-import journal recovery",
+      "finding": "Already byte-identical in prepared worker e39d6514b6f99b1503472391bc1d833491985e2c."
+    },
+    {
+      "commit": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+      "scope": "Native search labels",
+      "finding": "Prepared code already preserves preceding-label construction and complete details caption; no omitted fix established."
+    },
+    {
+      "commit": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "scope": "Audio cache rollback ownership",
+      "finding": "Prepared jobs0f837 and canonical9bda have byte-identical complete seal() body. Prepared file additionally retains reviewed staging-close, no-clobber alias, and held-reader changes; whole-file donor replacement would discard them."
+    },
+    {
+      "commit": "32b6027a10069f673a260b73959c40b52c67f147",
+      "scope": "Checklist accessible state",
+      "finding": "Prepared source uses separately reviewed checklist_accessibility431774 plus caller71e65. This audit did not establish a new prepared-source failure requiring the alternate implementation; no acceptance equivalence claim."
+    },
+    {
+      "commit": "fe040a101140db52c12532fe94d3f3f506e3b573",
+      "scope": "Argos/source-wheel evidence",
+      "finding": "No src/packaging production changes in this commit; QA/helper differences do not justify replacing the prepared runtime."
+    }
+  ],
+  "production_difference_inventory": [
+    {
+      "path": "carr-library/packaging/.gitattributes",
+      "prepared": "342045ec1c63b31f284582913ccd1aed80d37efd",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/CheckInstallation.cmd",
+      "prepared": "b6134e75d6f1bcac654bae4b5364d79a09b55e6b",
+      "canonical": "740b75ba4edf930b7d7351f3df3148beb22aa9d1"
+    },
+    {
+      "path": "carr-library/packaging/Install.cmd",
+      "prepared": "247965e14caa8a0d3a0cb4a701074b313fed6aee",
+      "canonical": "0c87f92648c72138d5ffce17a14224f71924c4af"
+    },
+    {
+      "path": "carr-library/packaging/MODEL_BUNDLE.md",
+      "prepared": "917844d50e07d98e73b8472b4f1106aa9cfe3ff5",
+      "canonical": "91e659e65c458f003069f00ad349030cecd321dc"
+    },
+    {
+      "path": "carr-library/packaging/MODEL_LICENSE.txt",
+      "prepared": "ffa278e22bbffcd2d227d765e2a27e796c9fe259",
+      "canonical": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "path": "carr-library/packaging/ResearchLibrary.cmd",
+      "prepared": "da9f4ed7b5bff00ae4858a3af026f08490776924",
+      "canonical": "8237cff7bee47d0aafea270700ce145b66d7f849"
+    },
+    {
+      "path": "carr-library/packaging/Setup.cmd",
+      "prepared": "707bac9996982a7c129c3e8fc34170c7e628464b",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalAudio.cmd",
+      "prepared": "53c510f2f92ff895a727ecdfa5558b40c108c22f",
+      "canonical": "95276c45e65191c6a5ccef371959bbe6fa6a2ba7"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalNative.cmd",
+      "prepared": "2c83bc030a35e378c693a3ef236e9557bded9027",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/SetupOnThisPC.cmd",
+      "prepared": null,
+      "canonical": "54d56ab611d78b3c24c6380f2b77b8c34256fd61"
+    },
+    {
+      "path": "carr-library/packaging/SetupUkrainianVoices.cmd",
+      "prepared": "282ac2aa9e21dbd3646efbdf74dd2619cf779491",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "prepared": null,
+      "canonical": "002a832fdc47682172e58e57946c90c92c003342"
+    },
+    {
+      "path": "carr-library/packaging/build_supplied_asr_companion.py",
+      "prepared": "abd370ae7ab603c8fda2560187ec1f9b5337ca14",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "prepared": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+      "canonical": "97e80f0b2b708543ef25925e661a52812be3c11f"
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "prepared": "57b8bb72c25ca82c08836a8e909a5a08fac991a9",
+      "canonical": "5d03303253b02aa0bdc5809ea290814b44a03bb7"
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "prepared": "fad5059a254eb510be6ee9173a1881027d456656",
+      "canonical": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8"
+    },
+    {
+      "path": "carr-library/packaging/local-install-helper.lock.json",
+      "prepared": null,
+      "canonical": "dccc22eccf88b9fe3946c3d00424df39562af77f"
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/probe_installed_windows.py",
+      "prepared": "e9fda613e44772d77d568a8642263a1156c815cd",
+      "canonical": "5f34976bad8376469decfc5cfc5a00c5f13eec9e"
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/probe_windows.py",
+      "prepared": "c7000374d868dc48645a0697d3ba8ae130e71996",
+      "canonical": "8c27c4d79a411a5c550e114d8978e0d08746ee76"
+    },
+    {
+      "path": "carr-library/packaging/piper-windows.lock.json",
+      "prepared": "3be20b1384a11cfbd7dfbb610dca7cad2e908a08",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/prepare_piper_voice.py",
+      "prepared": "f6b23760116cc10fa716d4c20da103ba4b067ec9",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/res10_private_package.py",
+      "prepared": "7671d3f39b82ab4e385e5810f85e7e82bef0b0dc",
+      "canonical": "73bfbf5f6501fbd5ff3d598c13cc6e1059af82bd"
+    },
+    {
+      "path": "carr-library/packaging/setup-dependencies.json",
+      "prepared": "c113ee326e47b4df25c0d180cd305c7757a75676",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/setup_local_audio.py",
+      "prepared": "a9bfb1585cd48c87314dd8b16c561c8f4a217727",
+      "canonical": "fe47eeaf6a6a0809edc5485a3d872943d18c87cf"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_install.py",
+      "prepared": null,
+      "canonical": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_native.py",
+      "prepared": "4eff72214a8cefe23efcf815b04dbdc6bab7f369",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/setup_ukrainian_voices.py",
+      "prepared": "6443a91316df09f6f43bbea91733700cb9227371",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/setup_windows_prerequisite.py",
+      "prepared": "26d84e4675e1e8ed86a0a309bae8fca1cf92a620",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "prepared": "8e74ae23a7f299824dcee67c326580738be98651",
+      "canonical": "478de248451d59a44b35784eb808fb2974f0af67"
+    },
+    {
+      "path": "carr-library/packaging/supplied-asr-build-requirements.txt",
+      "prepared": "ca4555842f98f51c6dd9f056ecee6440e1fc1027",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "prepared": "26f7cb148570862d40d61967470034c8bc809269",
+      "canonical": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90"
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/setup.iss.in",
+      "prepared": "cd0041b21565062856e785a155c8e5755ffa1a63",
+      "canonical": "4b8ad93718e4e04e088478648247552ca1969ac8"
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "prepared": "fe0c285aae01e79b4e842dc8e97f5b228d593af0",
+      "canonical": "19d470eba76886dd52d6879c7e15a77ab5e6d5fb"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "prepared": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+      "canonical": "7ddd015488b71cb99310f7325b99aa7f3d6abb38"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/director_assets.py",
+      "prepared": "297efdf18a7cd1231641506ffe233f32d5caca9f",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/director_runtime.py",
+      "prepared": "d782b96af8d2921fe08d70c51371fefd1822b25e",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/director_setup.py",
+      "prepared": "2e2521aa474c1b8c7d78ea625b425469db2632fd",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/madlad_core.py",
+      "prepared": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "prepared": "dd1e94fee81c665ccb1281cb5d80ce4f0048a9e8",
+      "canonical": "ff9203a0223b673d546b940462882ac9c4a59bdf"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_assets.py",
+      "prepared": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "prepared": "b3e69fdbc819ee9635e979abe49da454ae74d88e",
+      "canonical": "a73de9a77357789c7c45af6cbd09f0445086a1b4"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_runtime.py",
+      "prepared": "d6ce02c96e3bcf8969e06050ce9254c6df8e9941",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_setup.py",
+      "prepared": "89e216f2cf470f157b5d885435e3977d5901d9a1",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_worker.py",
+      "prepared": "87e354e48cddb4175afdcbabc270a6852160ff6a",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "prepared": "20c4bddb0ec84019665203ddb9ff4dbc9436b8bd",
+      "canonical": "a18e01809459b3c7d64f7b867ca8edb2b4af97e3"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+      "prepared": "1c7cdf18f271807ce7a76ab6737bce6cfc3c9315",
+      "canonical": "085d47dd418a791ae326a4ddf8960c71854a16c9"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "prepared": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "prepared": "dcc94b74cb4462f15cd8c6f66054440e13ac396c",
+      "canonical": "7f4cc6df53aafa44592c9f0d34ca7d31e92cfac9"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "prepared": "7fa1564461d3fb3feff29eeef2f02e35f38b5c0e",
+      "canonical": "5d3bcbe313bb31959bbb603a71007d6d20c99862"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "prepared": "0f837dcf54b2385e7042ea7602f13b78006ecbec",
+      "canonical": "9bda7272486d550604322ab7e888fcb3627bd2e5"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+      "prepared": "d1a527529ef3d79631736ddf68d3c99df163400c",
+      "canonical": "c49c05c1ae6b5307b07223e374358dc63ae63044"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "prepared": "c7ec5c4258a1d0b7c62fb5cbdc953aa7479a2018",
+      "canonical": "7a9b12c5bdd3d391fd3bbf7072bf34e8dc157127"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "prepared": "020c17afb5aca0582683b851c43b99495b464536",
+      "canonical": "22fcd73486767360686e86471c5a1e7909d988f3"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "prepared": "f94ab4b71aee2a040a6b71dcb285deeb5b432602",
+      "canonical": "f82e7d5d9faf0e66f1ce9e7a856697d7cdcb9ad9"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/musicgen_assets.py",
+      "prepared": "7a92768dcf21380fcd223db6239b9673fedba225",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/musicgen_setup.py",
+      "prepared": "27813e33624fda5776d14cd4eabe4752b0087f35",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/piper_module_worker.py",
+      "prepared": "2ea7fe8e37a2e5e71c6e22ee23bd8bbcb45b413a",
+      "canonical": "2a0d907b5ee1ddfb3af4cf0829a8dd990c9c2da2"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "prepared": "792a8898b1612cb5a10dca48d7b123d9e318aa67",
+      "canonical": "c25689b7c6dbf9357c01a4d083f4a2b91f3ff284"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "prepared": "aeb548dd37e4f306a83254deb44c6b95aa0b7901",
+      "canonical": "d257a7c7c2f2385a2b55206ef76b09670274021a"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "prepared": "31d49f2133ac8fa66d96ec7f0e56896c6595d491",
+      "canonical": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi_native_worker.py",
+      "prepared": "4f5891540ea6721b719acc99f31b1b8a3c086689",
+      "canonical": "d77613f4c55ece8f116fe8a9f67630e716add3d9"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/membership.py",
+      "prepared": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "canonical": "66a38daceb2effd81b074ae65bf355023c58efbb"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/office_archive.py",
+      "prepared": "2de9ecd7cd04408cc508ac8033818f5a666b0062",
+      "canonical": "186436eacf7030eb9760df7f818f9a20070539cf"
+    },
+    {
+      "path": "carr-library/src/carr_library/component_notices.py",
+      "prepared": "0f8892de26a2421e0b4503db6f58a2e8a37af76d",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "prepared": "67a42e8f200b3220d3d5d2b83f7ccd59c2f6b339",
+      "canonical": "e3fa25f98940ce6c775ad069193c21f0331b0b82"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/office_profile.py",
+      "prepared": "4cfa52c174ed16db4597a1380126224ae023ac2c",
+      "canonical": "f3c12d72f2035aeb0d28ff05ebecbc17531a042a"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "prepared": "3ee4691401a549c49a56b8684df659ee49ae235d",
+      "canonical": "a8b121f4ac18a32649714a7e40bd38f3040eb4ea"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_state.py",
+      "prepared": "13ad19819a7ddc2fc8f1e5369edb1c9d8cd7e783",
+      "canonical": "da6de9942c382484ac4ab406f9d9bd55648b4d6c"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "prepared": "c4869818dd4df14f68452a5e2521270e09a05dd3",
+      "canonical": "30183740a3417b97b3b00df7456503bb81f19a82"
+    },
+    {
+      "path": "carr-library/src/carr_library/preferences.py",
+      "prepared": "7bda24bdb9885ac2c385367c61a3ebffcbaa4085",
+      "canonical": "cc60a9d30c5b3d9d89490036c06534520f95dea6"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "prepared": "365a0ba36cda6cf4f026117f3e77da662737b6e2",
+      "canonical": "9e2c6bbb6b06ed6944c04debccf04c95f8e827b6"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/language_assets.py",
+      "prepared": "1d975e17e752cd6c347e985c14ea8e592b26cddb",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/language_setup.py",
+      "prepared": "835916c867b96b6a876b1225108f17495bceb5b0",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "prepared": "166df4b795dae4985bb8f000b002af85b5fc752c",
+      "canonical": "26a9f26de693cae8f3d7e41538204772c132ca75"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spell_worker.py",
+      "prepared": "43ef669197036085febee1fe1e7381c948c1fec4",
+      "canonical": "c41154915ad3a0871eaa66ecb514ccaa86fe4dae"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ukrainian_stress.py",
+      "prepared": "b72568c5518ff61570511966954cb6321cdc076c",
+      "canonical": "6e50b24e2ac171c1099d4cc6781b6d00683aae02"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "prepared": "f4420ac94bc1978537c87fa05d13d56886d15580",
+      "canonical": "0ba8528a8f8a517e489b57dc53ce10ae26f531d5"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/bibtex_import.py",
+      "prepared": "a1318094ab658f79cf0ee5579099124f8a96d855",
+      "canonical": "070c92a9ef75e22cfd99ba4a39e08c977f87f1a0"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/export_file.py",
+      "prepared": "bc75d564bf92d97fd3001c7600414e8e2b94134d",
+      "canonical": "80be063b0ac86108a1d0caf322fcb54f5573a5ad"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "prepared": "f851b39edfd05de6c4130cba5a55a5062b0c206e",
+      "canonical": "7f6f2d9f978c2aeedfe8b37e6cd63396316fe90b"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated.py",
+      "prepared": "60f62375baa72f29b1288b471bdd49ac4e7cab4d",
+      "canonical": "f08271f995da1603d4286c36ace8089f3d0aff4f"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated_pages.py",
+      "prepared": "2d5927085daf746d3ca3e038988adc9a8a2292f6",
+      "canonical": "d414795578358ff7e68845cf07fb9f37ccc728ad"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "prepared": "08085c9d2ed6838cba92e0bf19d1303cdacf2663",
+      "canonical": "a2e9191a4b9c2c7d0972d781cd091c6912e8ff94"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "prepared": "0eadac828a9be82d56231a30f0e49a03f08bca4c",
+      "canonical": "5aedd123d6d915677e68c53408f18efeb2e47184"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_http_worker.py",
+      "prepared": "499f63d4386441cdc9fabfec52d3e373094b4c73",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_transport.py",
+      "prepared": "f18507117ed6597faafa157a2f85ccacffb2286a",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "prepared": "0086f1abf28be615d6d10ec4b170fc54e69e85d0",
+      "canonical": "d44b7cc96f98e02614fb75df4176e8ff0d8ecde9"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/academic_schema.py",
+      "prepared": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "canonical": "ef9bab592169cad321ca87e327dabf8fb7260340"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "prepared": "768a3213baa01428a02e9b83929c8b7917fe6464",
+      "canonical": "fd631dc9493d93b3d5480d830fa602cb955923d8"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_backup.py",
+      "prepared": "5f71327f637f25d6478d8bfbee47b87afebd812f",
+      "canonical": "d7d72ba8dd06c5ba501644556550d30c7eb702e9"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_cli.py",
+      "prepared": "33a2b11aaa5222e2bbd7a8daae0f9450e80aeb8e",
+      "canonical": "07612eb74e0e5be188c8a45108305a6dab45d3e6"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "prepared": "9f40f692cf990223d3eda7104251b9570d2f9f5a",
+      "canonical": "f94185aa771279bc10146844b66071959135e4a5"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_setup.py",
+      "prepared": null,
+      "canonical": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_state.py",
+      "prepared": "d7bb4b0556f57cb6cfd552e63fb9b409d8354a45",
+      "canonical": "6480ff09a9ce4abbddaf5e3ec54c16890e88845e"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "prepared": "994f65e4096fde232d6ee411bab5fa97ec14aabb",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_timing.py",
+      "prepared": "7737f50fef61948a851975988ed2e57c23439b47",
+      "canonical": "90f1b1f4a2f9998f3bf5462748943c042a3f25e5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/about_dialog.py",
+      "prepared": "78053cf559ef1e5a3e49e2ef398220da410a8740",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_labels.py",
+      "prepared": "bd2319fb591279855faab5890b4db4af830768eb",
+      "canonical": "1848260c441fd1ffe4a10a3a0dab85617dc72e84"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "prepared": "df52b4f9afcf0e630c0590f69385c8fc3d124481",
+      "canonical": "b2a0090e06d54283d3ab40ebf11bd878a4283ee8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "prepared": "d724b55c6cbc16bce71d06fdc6d0e210048a9610",
+      "canonical": "a826458639c4832281c8859f906224c4e1c3cf50"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog_labels.py",
+      "prepared": "71d07284c247280ce93886e82694a71deb9f5439",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_schedule.py",
+      "prepared": "a25e5a90f3b3f151a7bc5840e5ce848ad31f890e",
+      "canonical": "d22f4bd2112dfab9070e38edc625910c1d26b5a9"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_templates.py",
+      "prepared": "ae9613650044359a4212e04e21843c25c4bcc63e",
+      "canonical": "2c7c6197ad641cd42b398e57461bac3adc727749"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "prepared": "25a6a5287127f1103b9e9f6bed300e4cd4d299a5",
+      "canonical": "a12048ea40683a4d1ce4927e36f67f848a0ab506"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "prepared": "c1ecf27b5417139f33a54a88cdde78affb4d9d3c",
+      "canonical": "581b678734cfec8a948cbbc4f3aae742771a4bbf"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+      "prepared": "af3688356534873e4c896307218b18e58c2be280",
+      "canonical": "3d1e5a6c7e394a4896a9701afb77ff917a5d3e78"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/checklist_accessibility.py",
+      "prepared": "431774c796c30bf24190a6a8cfe5c9239c810adb",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "prepared": "17bc10e52dedaa74ad09b82058a75a5926d46f28",
+      "canonical": "0fd5270ec7e7aa55446dc0f2208ee3d2e88fa5ed"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/director_setup.py",
+      "prepared": "313dc57d63d17f6cccaccc442af97807a2a170ff",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/edition_search.py",
+      "prepared": "db60d643901d5357e0525b610828d31506203312",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "prepared": "98684493bbf0f9f4fbd639a0eda996522288c8a7",
+      "canonical": "75f72ea6c7d3f91baaf18c2ea4136237958c0ca3"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "prepared": "7b91fe86ec47db8dc2b11abaf7f998b215908cc6",
+      "canonical": "5c3a4cab0553ca0f46963ebb4e5e60a42683fbf4"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "prepared": "71e65c4c2d7a39ef5856c862f8fc460f116b1fc2",
+      "canonical": "dc8592325b1a741262835489b65738771532b80d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/job_control_state.py",
+      "prepared": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+      "canonical": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "prepared": "c19e270994429c86d3b72c2ff219e06a1ef9d332",
+      "canonical": "b89d10ce2fff141daa321d03bcd2cd231390c94c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_setup.py",
+      "prepared": "c5acad866684cba1e656fc7a998ecae56248a879",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "prepared": "09fafaee54a609ba15fc53892b363d4995eeaa62",
+      "canonical": "d987317241900754b0c384d785ce5e6158d11dea"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading_labels.py",
+      "prepared": "848a1c8b78cd8ba38e3ea9a5bc86a28ebde6e572",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/local_component_setup.py",
+      "prepared": "394714528cc7e44ea77cf0efee0f01a626830a7e",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "prepared": "573090d73ea18c272697c77c284b7fc8658f6857",
+      "canonical": "a7923ee8ccaf5a0b290b3183570a11b5d1e70e7a"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/musicgen_setup.py",
+      "prepared": "4fc0c1805c75bfcee81e09da3242ec62c0f2e11b",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "prepared": "8a4b4939bc7078c0e935cf185c920d778d61bde0",
+      "canonical": "06fdf595b2334c83dc8c1941f5e40d4e93a840b1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_labels.py",
+      "prepared": null,
+      "canonical": "ef2e9e73705587522ef15971c1718de459f5a7f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "prepared": "683daef7b62adbe3887678b381b9275032feb54b",
+      "canonical": "31e06c50e86d7a457b9a28629ac7db4e457840e9"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk_labels.py",
+      "prepared": "ff8f7a1e6639c0260aadc3ae97493802db9e8ecd",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "prepared": "3781685fe6d2819103fab2c1943d1549b270fc61",
+      "canonical": "20e2bc193b947be87e9b3825f7434d369ba7bf98"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_labels.py",
+      "prepared": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+      "canonical": "6a1483c05696f2a0b09a368806e4b4a909d56e6f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_panel.py",
+      "prepared": "ee1b47180a921c63bb6d242fd9b88d91e7a07214",
+      "canonical": "08fa7d4fa95fad6910c39305f9aa01282f212f91"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "prepared": "18b67d6d94bcf1ea16bb9b4770be183d67c0ed15",
+      "canonical": "bdad194ac55cf9b59f47e8356bbabbddde8dd47b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/spellcheck_dialog.py",
+      "prepared": "c4dd48b8cf9675978f6f441c84e8b796b332801f",
+      "canonical": "2025535c13656045897e2404ce6c72cad5e1a7dd"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "prepared": "da191af1b77fd93248c13f8cccd37a9887efa195",
+      "canonical": "1b1c9c13f537e0d94b3f4da3ec795bc361d3c9bf"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "prepared": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+      "canonical": "115b69f23c51282459d8419795507da042504729"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "prepared": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_setup.py",
+      "prepared": null,
+      "canonical": "5a2b657aa8452807d8ccb04135c8c04b31b05ffe"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "prepared": "54fa93fc75892f8549aa2c8761f53f61d1b11889",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "prepared": "02452c892fcdbabbcb25e3d5b3e39723e72a70a2",
+      "canonical": "53773c6b6a4c39c37db42b6bfdd9353cc7f07d7a"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "prepared": "e18757702e0f6acb691a8cf1ecef71581d1b5b7b",
+      "canonical": "b72f9ea66d8109d9314bbd3df13be069ba9b223f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_setup.py",
+      "prepared": "99944db5d9da4f38977c6a029f9e873face3175c",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_labels.py",
+      "prepared": "a45a0948963f14cef7d532c6f20f3c8e8df0c72d",
+      "canonical": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "prepared": "03dc1b215db5a0b28f32f2fc9bde52154a5e7c3b",
+      "canonical": "723e983a3ded2d7975521e945c385e3390149771"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+      "prepared": "f085857a5d98aa8266e00417d790b381b1fb55e1",
+      "canonical": "454e1986500ad9e886a22111f46613a55169e3fa"
+    }
+  ],
+  "mutation_scope": {
+    "read_only_drift_check": true,
+    "source_ref_or_run_mutations": false,
+    "authorized_evidence_blob": true
+  },
+  "limitations": [
+    "No whole canonical merge/rebase proposed.",
+    "No donor PASS is inherited.",
+    "New combined product and installer acceptance remain required.",
+    "Read-only findings apply to the immutable pair inspected, not later moving branches."
+  ]
+}
