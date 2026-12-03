@@ -106,6 +106,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require exact uninstalled source and consistent dependency runtime
         id: runtime
         run: |
@@ -136,6 +138,9 @@ jobs:
           result = dict(python=sys.version, operating_system=platform.platform(),
                         source=str(root), application_installed=False, application_build="NOT_RUN")
           if sys.platform == "win32":
+              assert metadata.version('reportlab') == '4.4.9'
+              assert metadata.version('charset-normalizer') == '3.5.3'
+              from reportlab.pdfgen.canvas import Canvas
               import wx
               import comtypes
               result["wx"] = wx.version()
