@@ -1,0 +1,115 @@
+name: Standard Setup NVDA source contracts
+
+on:
+  push:
+    branches: ["resonance/standard-setup-nvda-20261203-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-contracts:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Preserve exact qualification source bytes
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Require exact original source and all43 complete stdlib contracts
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          New-Item -ItemType Directory -Force 'wizard-source-evidence' | Out-Null
+          @'
+          import ast
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          import unittest
+
+          root = Path.cwd()
+          app = "f88517d9f64c7b2139ba6d23f4796f8f987edf26"
+          tree = "1480979e6d5319e521cb95226ae1b3bfe5e9ee73"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30).decode().strip()
+          assert git("rev-parse", app + "^{tree}") == tree
+          head = git("rev-parse", "HEAD")
+          expected = {
+              "carr-library/scripts/prepare_setup_nvda_core.ps1": "d541d38e229401bf8e070199551dc99a271e1bc4",
+              "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "26d60d366e00d26b6b6c6bd8aa545332e3e1cb03",
+              "carr-library/scripts/windows_setup_nvda_smoke.py": "8ba7113e541ba1984b5cf335f176a9d283bc93c0",
+              "carr-library/tests/packaging/test_standard_setup_nvda.py": "8e3720cc20d87378781c3f6bb2224f60a0f73fc0",
+          }
+          workflow = ".github/workflows/resonance-standard-setup-nvda.yml"
+          changed = git("diff", "--name-status", app, head, "--").splitlines()
+          assert set(changed) == {"A\t" + name for name in [*expected, workflow]}, changed
+          frozen = {
+              "carr-library/scripts/windows_installed_nvda_smoke.py": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+              "carr-library/scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+              "carr-library/scripts/retain_standard_setup.py": "6b47aa300106252ddb693b04cd9560151d440c9e",
+              "carr-library/tests/ui/test_windows_installed_nvda_smoke.py": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+              "carr-library/tests/packaging/test_setup_owner_retention.py": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846",
+          }
+          all_pins = {**expected, **frozen}
+          before = {}
+          for name, sha in all_pins.items():
+              raw = (root / name).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              assert actual == sha == git("rev-parse", head + ":" + name), name
+              before[name] = hashlib.sha256(raw).hexdigest()
+              if name.endswith(".py"):
+                  text = raw.decode("utf-8")
+                  ast.parse(text, filename=name, feature_version=(3, 11))
+                  compile(text, name, "exec")
+          records = []
+          for relative, pattern, count in (
+              ("carr-library/tests/packaging", "test_standard_setup_nvda.py", 17),
+              ("carr-library/tests/ui", "test_windows_installed_nvda_smoke.py", 14),
+              ("carr-library/tests/packaging", "test_setup_owner_retention.py", 12),
+          ):
+              suite = unittest.TestLoader().discover(str(root / relative), pattern=pattern)
+              assert suite.countTestCases() == count, (pattern, suite.countTestCases())
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.testsRun == count and result.wasSuccessful() and not result.skipped, pattern
+              records.append({"module": relative + "/" + pattern, "passed": count, "failed": 0, "skipped": 0})
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in all_pins}
+          assert after == before
+          assert not git("diff", "--name-only", "HEAD", "--")
+          result = {"status": "PASS", "scope": "Source contracts only",
+                    "application_commit": app, "application_tree": tree, "qualification_commit": head,
+                    "full_source_contracts": records, "source_sha256": before,
+                    "installer_acquisition": "NOT_RUN", "native_execution": "NOT_RUN",
+                    "model_acquisition": "NOT_RUN", "human_acceptance": "NOT_RUN"}
+          (root / "wizard-source-evidence/result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(result, sort_keys=True))
+          '@ | Set-Content -Encoding utf8 'wizard-source-evidence/verify.py'
+          python -I -B -X utf8 'wizard-source-evidence/verify.py' 2>&1 | Tee-Object 'wizard-source-evidence/contracts.log'
+          if ($LASTEXITCODE -ne 0) { throw 'Complete source contracts failed.' }
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path (Get-Location) 'carr-library/scripts/prepare_setup_nvda_core.ps1'),
+            [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if (@($parseErrors).Count -ne 0) { throw 'The unchanged CORE caller no longer parses.' }
+      - name: Retain only source-contract evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: standard-setup-nvda-source-${{ github.run_id }}
+          path: |
+            wizard-source-evidence/result.json
+            wizard-source-evidence/contracts.log
+          if-no-files-found: warn
+          retention-days: 14
