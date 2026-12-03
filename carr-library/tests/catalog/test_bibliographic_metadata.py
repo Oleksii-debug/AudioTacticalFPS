@@ -105,3 +105,46 @@ def test_bounds_apply_before_parse_and_to_decoded_values(monkeypatch):
 def test_invalid_catalog_values_do_not_create_envelopes(value):
     with pytest.raises(ValueError):
         m.encode_metadata(value, None)
+
+
+def test_bibtex_note_has_a_balanced_standard_json_carrier():
+    assert m.encode_bibtex_metadata() is None
+    assert m.encode_bibtex_metadata("First", "II") == (
+        r'CARR-Metadata-v1: \{"edition":"First","volume":"II"\}')
+    assert m.encode_bibtex_metadata(volume="II") == (
+        r'CARR-Metadata-v1: \{"volume":"II"\}')
+
+
+@pytest.mark.parametrize("value", [
+    "First", "unmatched {", "unmatched }", r"C:\path\file",
+    '"quoted"', "A  B", "x~y", "A $B$", "a^b_c", "#%",
+    "Олена", "𝒳", r"\textbf{Fake}", r"\input{private}",
+    '"},@misc{injected,title={secret}}', "A &amp; B",
+])
+def test_bibtex_note_cannot_create_fields_records_or_macros(value):
+    import bibtexparser
+    note = m.encode_bibtex_metadata(value, "II")
+    document = "@misc{selected,\n  title = {Safe},\n  note = {" + note + "},\n}\n"
+    library = bibtexparser.parse_string(document, parse_stack=[])
+    assert not library.failed_blocks
+    assert len(library.entries) == 1
+    assert library.entries[0].key == "selected"
+    assert {field.key for field in library.entries[0].fields} == {"title", "note"}
+    assert not library.strings
+    assert r"\input" not in note and r"\textbf" not in note
+
+
+def test_bibtex_astral_format_character_uses_a_json_surrogate_pair():
+    note = m.encode_bibtex_metadata("A\U000e0001B", None)
+    assert r"\\udb40\\udc01" in note
+    assert "\U000e0001" not in note
+
+
+def test_bibtex_envelope_keeps_existing_size_and_unicode_rejection(monkeypatch):
+    with pytest.raises(ValueError):
+        m.encode_bibtex_metadata("bad\ud800")
+    with pytest.raises(ValueError):
+        m.encode_bibtex_metadata("x" * 4001)
+    monkeypatch.setattr(m, "MAX_NOTE_CHARS", 20)
+    with pytest.raises(ValueError):
+        m.encode_bibtex_metadata("First")

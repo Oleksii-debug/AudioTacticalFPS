@@ -123,3 +123,36 @@ def decode_metadata(note, *, allow_html=False):
                or char in "\u2028\u2029" for char in value):
             raise ValueError("Bibliographic metadata contains unsupported controls.")
     return fields
+
+
+def encode_bibtex_metadata(edition=None, volume=None):
+    """Return a BibTeX-escaped JSON envelope ready for one braced note field.
+
+    Zotero's generic BibTeX decoder strips grouping, normalizes whitespace and
+    interprets TeX text escapes. Protect the exact value text using JSON Unicode
+    escapes before escaping the envelope's balanced structural braces and
+    backslashes. No TeX command, citation key or additional field comes from data.
+    """
+    fields = {key: _export_value(value) for key, value in
+              (("edition", edition), ("volume", volume)) if value is not None}
+    if not fields:
+        return None
+
+    def quoted(value):
+        parts = []
+        for char in value:
+            if (char.isspace() or char in '\\{}$&#%_^~"<>'
+                    or unicodedata.category(char).startswith("C")):
+                units = char.encode("utf-16-be", errors="strict")
+                parts.extend(
+                    "\\u" + format(int.from_bytes(units[i:i + 2], "big"), "04x")
+                    for i in range(0, len(units), 2))
+            else:
+                parts.append(char)
+        return '"' + "".join(parts) + '"'
+
+    note = PREFIX + "{" + ",".join(
+        json.dumps(key) + ":" + quoted(value) for key, value in fields.items()) + "}"
+    if len(note) > MAX_NOTE_CHARS:
+        raise ValueError("Bibliographic metadata envelope is too long.")
+    return note.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
