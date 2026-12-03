@@ -220,6 +220,15 @@ class CleanupOwnedModals:
             self.pending = window
             user, handle = self._native_api(), int(window.GetHandle())
             owner = int(user.GetWindow(handle, 4) or 0)
+            try:
+                parent_visible = bool(window.GetParent().IsShown())
+            except (AttributeError, RuntimeError):
+                parent_visible = None
+            trace_native_ui("cleanup-modal-native-admission", depth=depth,
+                window=handle, owner_window=owner,
+                window_exists=bool(user.IsWindow(handle)), owner_exists=bool(user.IsWindow(owner)),
+                window_enabled=bool(user.IsWindowEnabled(handle)), owner_enabled=bool(user.IsWindowEnabled(owner)),
+                parent_visible=parent_visible)
             require(handle and owner and handle != owner and user.IsWindow(handle)
                     and user.IsWindow(owner) and user.IsWindowEnabled(handle),
                     "The pending wx modal has no exact interactive native window and owner.")
@@ -692,6 +701,8 @@ def run_ui(args, report):
     app = wx.App(False)
     library = LibraryApp(library_root)
     frame = DesktopFrame(library, ui_language="uk")
+    app.SetTopWindow(frame)
+    frame.Show()
     store = EngineProfileStore(library_root)
     captured_plan = setup.plan()
     report["runtime_builder_binding"] = captured_plan["runtime"]

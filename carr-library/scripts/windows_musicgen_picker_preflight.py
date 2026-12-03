@@ -22,7 +22,7 @@ import time
 import traceback
 import zipfile
 
-PROBE_BLOB = "e46b5749cc540b70f942ec3ddef98eb0b1303926"
+PROBE_BLOB = "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb"
 BASE_SOURCE = "60dc54148072da8bcf20d8758db383293bb26778"
 MODES = ("open", "save", "folder", "chain", "cleanup-file", "cleanup-folder")
 CHILD_SECONDS = 120
@@ -106,6 +106,7 @@ def child(mode, work, output):
     app = wx.App(False)
     frame = wx.Frame(None, title="Resonance native picker preflight")
     app.SetTopWindow(frame)
+    frame.Show()
 
     def note(event, **values):
         state["events"].append({"event": event, **values})
@@ -198,6 +199,12 @@ def child(mode, work, output):
         windows["outer"] = outer
         bind_close(outer, "outer", "inner_returned")
         try:
+            user, handle = cleanup._native_api(), int(outer.GetHandle())
+            owner = int(user.GetWindow(handle, 4) or 0)
+            note("outer-native-before-show", window=handle, owner_window=owner,
+                 window_exists=bool(user.IsWindow(handle)), owner_exists=bool(user.IsWindow(owner)),
+                 window_enabled=bool(user.IsWindowEnabled(handle)), owner_enabled=bool(user.IsWindowEnabled(owner)),
+                 parent_visible=bool(frame.IsShown()))
             wx.CallAfter(show_inner)
             result = outer.ShowModal()
             state["outer_result"] = result
