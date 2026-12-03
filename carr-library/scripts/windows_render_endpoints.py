@@ -27,6 +27,7 @@ import math
 import os
 from pathlib import Path
 import sys
+import struct
 import threading
 import time
 from uuid import UUID
@@ -290,12 +291,197 @@ class _Native:
                 _cleanup(primary, "COM apartment cleanup", dispose)
 
 
+
+MAX_PROPERTIES = 128
+MAX_PROPERTY_BLOB = 65536
+MAX_PROPERTY_VECTOR = 128
+MAX_PROPERTY_REPORT = 1024 * 1024
+
+
+def _property_payload(value):
+    """Copy only bounded documented PROPVARIANT payloads while it is owned.
+
+    Unknown types retain their exact VARTYPE and are never dereferenced. This
+    diagnostic is not an endpoint-selection, format or binary-admission rule.
+    """
+    vt = int(value.vt)
+    result = dict(vartype=vt, status="OBSERVED")
+    if vt in (0, 1):
+        result["value"] = None
+    elif vt in (2, 3, 16, 17, 18, 19, 20, 21, 22, 23):
+        bits, signed = {2: (16, True), 3: (32, True), 16: (8, True),
+            17: (8, False), 18: (16, False), 19: (32, False),
+            20: (64, True), 21: (64, False), 22: (32, True), 23: (32, False)}[vt]
+        number = int(value.value.integer) & ((1 << bits) - 1)
+        if signed and number >= 1 << (bits - 1):
+            number -= 1 << bits
+        result["value"] = number
+    elif vt == 11:
+        number = C.c_int16(value.value.integer & 0xFFFF).value
+        require(number in (0, -1), "The diagnostic VARIANT_BOOL is not canonical.")
+        result["value"] = bool(number)
+    elif vt == 31:
+        # Empty strings are valid properties; opaque endpoint IDs remain strict.
+        pointer = value.value.pointer
+        require(bool(pointer), "The diagnostic VT_LPWSTR returned a null pointer.")
+        units = C.cast(pointer, C.POINTER(WORD))
+        result["value"] = "" if units[0] == 0 else _wide(pointer, "Endpoint property")
+    elif vt == 72:
+        require(bool(value.value.pointer), "The diagnostic VT_CLSID returned a null pointer.")
+        result["value"] = str(UUID(bytes_le=C.string_at(value.value.pointer, 16)))
+    elif vt in (65, 0x1011):
+        size, pointer = int(value.value.blob.size), value.value.blob.data
+        require(size <= MAX_PROPERTY_BLOB, "The endpoint property blob exceeds its byte bound.")
+        require(bool(pointer) or size == 0, "A nonempty endpoint property blob has no pointer.")
+        raw = C.string_at(pointer, size) if size else b""
+        result.update(bytes=size, sha256=sha256(raw).hexdigest(), hex=raw.hex())
+    elif vt == 0x101F:
+        count, pointer = int(value.value.blob.size), value.value.blob.data
+        require(count <= MAX_PROPERTY_VECTOR, "The endpoint string vector exceeds its item bound.")
+        require(bool(pointer) or count == 0, "A nonempty endpoint string vector has no pointer.")
+        entries = C.cast(pointer, C.POINTER(PVOID)) if count else ()
+        copied = []
+        for index in range(count):
+            item = _PropVariant()
+            item.vt, item.value.pointer = 31, entries[index]
+            copied.append(_property_payload(item)["value"])
+        result["value"] = copied
+    else:
+        result["status"] = "TYPE_NOT_DECODED"
+    return result
+
+
+
+def _format_property(payload):
+    """Decode inert WAVEFORMAT fields without accepting a device or format."""
+    raw = bytes.fromhex(payload["hex"])
+    if len(raw) < 18:
+        return dict(status="INCOMPLETE_WAVEFORMATEX", bytes=len(raw))
+    tag, channels, rate, average, align, bits, extra = struct.unpack_from("<HHIIHHH", raw)
+    result = dict(status="FIELDS_OBSERVED", format_tag=tag, channels=channels,
+        sample_rate=rate, average_bytes_per_second=average, block_align=align,
+        bits_per_sample=bits, extension_bytes=extra, bytes=len(raw),
+        complete_declared_extent=len(raw) == 18 + extra, format_admission="NOT_PERFORMED")
+    if tag == 0xFFFE and len(raw) >= 40:
+        valid, mask = struct.unpack_from("<HI", raw, 18)
+        result.update(valid_bits_per_sample=valid, channel_mask=mask,
+                      subformat_guid=str(UUID(bytes_le=raw[24:40])))
+    return result
+
+
+class _PropertyDiagnosticNative(_Native):
+    """Same native walker, with read-only properties only for the owned adapter."""
+    def __init__(self, library, *, adapter_instance_id, timeout=MAX_SECONDS,
+                 clock=time.monotonic):
+        super().__init__(library, timeout=timeout, clock=clock)
+        self.adapter_instance_id = _text(adapter_instance_id, "The diagnostic owned adapter ID")
+        self.observations, self.current_properties = [], []
+
+    def properties(self, store):
+        count = DWORD()
+        _hr(self.call(store, 3, [C.POINTER(DWORD)], C.byref(count)), "IPropertyStore.GetCount")
+        require(count.value <= MAX_PROPERTIES, "The endpoint property count exceeds its bound.")
+        rows = []
+        for index in range(count.value):
+            key = _PropertyKey()
+            _hr(self.call(store, 4, [DWORD, C.POINTER(_PropertyKey)], index, C.byref(key)),
+                "IPropertyStore.GetAt")
+            identity = dict(fmtid=str(UUID(bytes_le=bytes(key.fmtid))), pid=int(key.pid))
+            require(not any(item["key"] == identity for item in rows),
+                    "The endpoint property store contains duplicate keys.")
+            value, primary = _PropVariant(), None
+            try:
+                _hr(self.call(store, 5, [C.POINTER(_PropertyKey), C.POINTER(_PropVariant)],
+                              C.byref(key), C.byref(value)), "IPropertyStore.GetValue")
+                payload = _property_payload(value)
+                if (value.vt == 65 and (identity["fmtid"], identity["pid"]) in {
+                        ("f19f064d-082c-4e27-bc73-6882a1bb8e4c", 0),
+                        ("e4870e26-3cc5-4cd2-ba46-ca0a9a70ed04", 3)}):
+                    payload["waveformat_fields"] = _format_property(payload)
+                rows.append(dict(key=identity, **payload))
+            except BaseException as error:
+                primary = error
+                raise
+            finally:
+                def dispose():
+                    self.thread_check()
+                    _hr(self.library.PropVariantClear(C.byref(value)), "PropVariantClear")
+                _cleanup(primary, "Diagnostic property cleanup", dispose)
+            require(len(json.dumps(rows, ensure_ascii=True).encode("ascii")) <= MAX_PROPERTY_REPORT,
+                    "The endpoint property observation exceeds its report bound.")
+        final_count = DWORD()
+        _hr(self.call(store, 3, [C.POINTER(DWORD)], C.byref(final_count)),
+            "IPropertyStore.GetCount after diagnostic copy")
+        require(final_count.value == count.value, "The endpoint property count changed while reading.")
+        return sorted(rows, key=lambda item: (item["key"]["fmtid"], item["key"]["pid"]))
+
+    def row(self, enumerator, device):
+        row = super().row(enumerator, device)
+        if row["adapter_instance_id"] == self.adapter_instance_id:
+            with self.pointer("Endpoint IMMDevice.OpenPropertyStore(STGM_READ)",
+                    lambda out: self.call(device, 4, [DWORD, C.POINTER(PVOID)], 0, out)) as store:
+                properties = self.properties(store)
+            require(self.state(device) == row["state"],
+                    "The diagnostic endpoint state changed while reading properties.")
+            with self.pointer("Diagnostic IMMDevice.Activate(IDeviceTopology)",
+                    lambda out: self.call(device, 3, [C.POINTER(_GUID), DWORD, PVOID, C.POINTER(PVOID)],
+                                          C.byref(IID_TOPOLOGY), 23, None, out)) as topology:
+                count = DWORD()
+                _hr(self.call(topology, 3, [C.POINTER(DWORD)], C.byref(count)), "GetConnectorCount")
+                require(count.value == 1, "The diagnostic endpoint connector count changed.")
+                with self.pointer("Diagnostic IDeviceTopology.GetConnector",
+                        lambda out: self.call(topology, 4, [DWORD, C.POINTER(PVOID)], 0, out)) as connector:
+                    connected_device = self.string("Diagnostic IConnector.GetDeviceIdConnectedTo",
+                        lambda out: self.call(connector, 10, [C.POINTER(PVOID)], out))
+                    require(connected_device == row["adapter_device_id"],
+                            "The diagnostic connected topology device changed.")
+                    connected_part = self.string("IConnector.GetConnectorIdConnectedTo",
+                        lambda out: self.call(connector, 9, [C.POINTER(PVOID)], out))
+            self.current_properties.append(dict(endpoint=dict(row), properties=properties,
+                                                connected_connector_id=connected_part))
+        return row
+
+    def snapshot(self, enumerator):
+        self.current_properties = []
+        rows = super().snapshot(enumerator)
+        self.observations.append(sorted(self.current_properties,
+                                        key=lambda item: item["endpoint"]["endpoint_id"]))
+        return rows
+
+
+def endpoint_property_diagnostics(expected_rows, adapter_instance_id, *, timeout=MAX_SECONDS):
+    """Observe two complete property stores after a refused ambiguous selection.
+
+    No property participates in selection. This returns only after the original
+    worker has released every COM allocation on its own thread. Changed topology
+    is refused; property differences are retained as observations, not normalized.
+    """
+    expected = _text(adapter_instance_id, "The diagnostic owned adapter ID")
+    require(type(expected_rows) is list and 1 < len(expected_rows) <= MAX_ENDPOINTS,
+            "Property diagnostics require the original complete ambiguous inventory.")
+    matches = [row for row in expected_rows if row["adapter_instance_id"] == expected]
+    require(len(matches) > 1, "Property diagnostics require multiple exact owned-adapter endpoints.")
+    outcome = _observe_worker(timeout=timeout, diagnostic_adapter=expected)
+    require(outcome["rows"] == expected_rows, "The diagnostic topology differs from the refused original inventory.")
+    observations = outcome["property_observations"]
+    expected_matches = sorted(matches, key=lambda row: row["endpoint_id"])
+    require(len(observations) == 2 and all(
+        [item["endpoint"] for item in observation] == expected_matches for observation in observations),
+        "The endpoint property observations are incomplete or belong to another adapter.")
+    result = dict(status="OBSERVED_AFTER_REFUSAL", native_api="IMMDevice/IPropertyStore",
+                  selection="UNCHANGED_REFUSAL", property_observations=observations,
+                  property_values_equal=observations[0] == observations[1])
+    require(len(json.dumps(result, ensure_ascii=True).encode("ascii")) <= MAX_PROPERTY_REPORT,
+            "The complete endpoint diagnostic exceeds its report bound.")
+    return result
+
+
 def _system_library():
     # System32 only; never load a namesake DLL from the source or data directory.
     return C.WinDLL("ole32.dll", winmode=0x0800)
 
 
-def observe_endpoints(*, timeout=MAX_SECONDS):
+def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None):
     """Observe on one fresh MTA worker, even when the caller already owns an STA.
 
     The deadline bounds native discovery; at most two additional seconds allow
@@ -316,7 +502,14 @@ def observe_endpoints(*, timeout=MAX_SECONDS):
             library = _system_library()
             remaining = deadline - time.monotonic()
             require(remaining > 0, "Render-endpoint inventory exceeded its time bound before COM initialization.")
-            outcome["rows"] = _Native(library, timeout=remaining).observe()
+            if diagnostic_adapter is None:
+                observer = _Native(library, timeout=remaining)
+            else:
+                observer = _PropertyDiagnosticNative(library, timeout=remaining,
+                    adapter_instance_id=diagnostic_adapter)
+            outcome["rows"] = observer.observe()
+            if diagnostic_adapter is not None:
+                outcome["property_observations"] = observer.observations
         except BaseException as error:
             outcome["error"] = error
     worker = threading.Thread(target=run, name="resonance-render-endpoints", daemon=True)
@@ -328,7 +521,12 @@ def observe_endpoints(*, timeout=MAX_SECONDS):
     if "error" in outcome:
         raise outcome["error"]
     require("rows" in outcome, "The owned render-endpoint worker returned no complete inventory.")
-    return outcome["rows"]
+    return outcome
+
+
+def observe_endpoints(*, timeout=MAX_SECONDS):
+    """Return the original six-field topology rows, without property diagnostics."""
+    return _observe_worker(timeout=timeout)["rows"]
 
 
 def select_endpoint(rows, adapter_instance_id):
@@ -381,7 +579,21 @@ def main(argv=None):
             rows = observe_endpoints(timeout=args.timeout_seconds)
             report.update(endpoints=rows, endpoint_count=len(rows), observation_passes=2,
                           actual_native="MMDEVICE_TOPOLOGY_OBSERVED")
-            selected = select_endpoint(rows, args.adapter_instance_id) if args.adapter_instance_id is not None else None
+            try:
+                selected = select_endpoint(rows, args.adapter_instance_id) if args.adapter_instance_id is not None else None
+            except InventoryError as primary:
+                # Preserve the original exact-one refusal. These read-only data
+                # never authorize selecting an index, name, default or format.
+                if args.adapter_instance_id is not None and sum(
+                        row["adapter_instance_id"] == args.adapter_instance_id for row in rows) > 1:
+                    try:
+                        report["endpoint_property_diagnostics"] = endpoint_property_diagnostics(
+                            rows, args.adapter_instance_id, timeout=args.timeout_seconds)
+                    except BaseException as diagnostic:
+                        report["endpoint_property_diagnostics"] = dict(status="ERROR",
+                            error=type(diagnostic).__name__ + ": " + str(diagnostic))
+                        primary.add_note("Read-only endpoint properties also failed: " + repr(diagnostic))
+                raise
             report["selected_endpoint"] = next((row for row in rows if row["endpoint_id"] == selected), None)
             report["status"], code = "PASS", 0
     except BaseException as error:

@@ -711,6 +711,60 @@ function Initialize-OwnedVbCableEndpoint {
         if ($releaseErrors.Count -ne 0 -and $null -eq $primary) { throw $audio.error }
     }
 }
+function New-VbCableCleanupMismatch($Deleted, $Owned) {
+    $failure = [Management.Automation.RuntimeException]::new('The exact owned service, software key or package remains; no cleanup PASS is claimed.')
+    try {
+        $bounded = {
+            param($Value)
+            if ($null -eq $Value) { return $null }
+            $text = [string]$Value
+            if ($text.Length -gt 1024) {
+                return [ordered]@{ status = 'NOT_PRINTED_OVER_DIAGNOSTIC_BOUND'; utf16_units = $text.Length }
+            }
+            $text
+        }
+        # These are explicitly later read-only observations, not a substitute
+        # for the original guard or permission to remove an additional object.
+        $packages = @(Get-WindowsDriver -Online | Where-Object { $_.Driver -ceq $Owned.package.published_inf })
+        $servicePath = 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME'
+        $softwarePath = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $Owned.driver_key
+        $servicePresent = Test-Path -LiteralPath $servicePath
+        $softwarePresent = Test-Path -LiteralPath $softwarePath
+        $states = @(Get-CimInstance Win32_SystemDriver -Filter "Name='VBAudioVACMME'")
+        $stateRows = @()
+        foreach ($row in @($states | Select-Object -First 4)) {
+            $stateRows += [ordered]@{ name = (& $bounded $row.Name)
+                state = (& $bounded $row.State); path_name = (& $bounded $row.PathName) }
+        }
+        $packageRows = @()
+        foreach ($row in @($packages | Select-Object -First 4)) {
+            $packageRows += [ordered]@{ published_inf = (& $bounded $row.Driver)
+                original_file_name = (& $bounded $row.OriginalFileName) }
+        }
+        $observation = [ordered]@{ schema = 1; status = 'OBSERVED_AFTER_ORIGINAL_REFUSAL'
+            delete_driver_exit_code = $Deleted.exit_code
+            expected_published_inf = (& $bounded $Owned.package.published_inf)
+            expected_device_id = (& $bounded $Owned.device_id)
+            remaining_published_inf_count = $packages.Count; reported_packages = $packageRows
+            service_key_present = [bool]$servicePresent; software_key_present = [bool]$softwarePresent
+            expected_software_key = (& $bounded $softwarePath)
+            native_driver_row_count = $states.Count; reported_native_driver_rows = $stateRows
+            omitted_package_rows = [Math]::Max(0, $packages.Count - $packageRows.Count)
+            omitted_native_rows = [Math]::Max(0, $states.Count - $stateRows.Count)
+            additional_removal = 'NOT_RUN'; cleanup_permission = 'REFUSED' }
+        $json = ConvertTo-Json -InputObject $observation -Depth 7 -Compress
+        $line = 'VBCABLE_CLEANUP_OBSERVATION ' + $json
+        if ([Text.Encoding]::UTF8.GetByteCount($line + [Environment]::NewLine) -gt 65536) {
+            throw 'The cleanup diagnostic exceeds its output bound.'
+        }
+        $failure.Data['VBCABLE_CLEANUP_OBSERVATION'] = $json
+        Write-Host $line
+    } catch {
+        $failure.Data['VBCABLE_DIAGNOSTIC_ERROR'] = $_.Exception.ToString()
+    }
+    $failure
+}
+
 function Remove-OwnedVbCableEndpoint($Receipt) {
     if ($Receipt.preparation -cne 'ordinary_signed_vbcable_pack46_x64_driver' -or
         $Receipt.run_id -cne $env:GITHUB_RUN_ID -or $Receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
@@ -771,7 +825,7 @@ function Remove-OwnedVbCableEndpoint($Receipt) {
             @(Get-WindowsDriver -Online | Where-Object { $_.Driver -ceq $owned.package.published_inf }).Count -ne 0 -or
             (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME') -or
             (Test-Path -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $owned.driver_key))) {
-            throw 'The exact owned service, software key or package remains; no cleanup PASS is claimed.'
+            throw (New-VbCableCleanupMismatch $deleted $owned)
         }
         $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS' -Force
     } catch {

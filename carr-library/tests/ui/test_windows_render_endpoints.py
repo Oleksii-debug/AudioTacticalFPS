@@ -4,6 +4,7 @@ import ctypes as C
 import importlib.util
 import io
 import json
+import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import threading
@@ -221,6 +222,116 @@ class FakeMMDevice:
                          {threading.get_ident() if owner_thread is None else owner_thread})
 
 
+
+class PropertyMMDevice(FakeMMDevice):
+    """Actual shipped property walker over owned ctypes COM boundary fixtures."""
+    def __init__(self):
+        template = dict(state=1, flow=0, connectors=1, vt=31)
+        self.property_rows = {
+            "one": [("1da5d803-d492-4edd-8c23-e0c0ffee7f0e", 2, 31, "{literal association}"),
+                    ("f19f064d-082c-4e27-bc73-6882a1bb8e4c", 0, 65,
+                     struct.pack("<HHIIHHH", 1, 2, 48000, 192000, 4, 16, 0)),
+                    ("00000000-0000-0000-0000-000000000001", 1, 19, 3),
+                    ("00000000-0000-0000-0000-000000000001", 2, 0x777, None)],
+            "two": [("1da5d803-d492-4edd-8c23-e0c0ffee7f0e", 2, 31, "{second association}")],
+            "foreign": []}
+        rows = [dict(template, endpoint=name, adapter="topology-" + name,
+                     instance="ROOT\\OWNED_AUDIO\\0000" if name != "foreign" else "ROOT\\FOREIGN\\0000",
+                     part="opaque connected part " + name) for name in ("one", "two", "foreign")]
+        self.property_reads = []
+        self.property_count_override, self.change_property_count = None, False
+        self.bad_property_pointer, self.fail_property_clear = False, False
+        self.property_count_calls = 0
+        super().__init__([rows, [dict(row) for row in rows]])
+
+    def com(self, name, methods):
+        if name == "connector":
+            row = self.active_row
+            methods = dict(methods)
+            methods[9] = ([C.POINTER(subject.PVOID)],
+                          lambda this, output: self.string(output, row["part"]))
+        return super().com(name, methods)
+
+    def device(self, row):
+        self.active_row = row
+        pointer = super().device(row)
+        def properties(this, mode, output):
+            if mode != 0:
+                return FAILURE
+            return self.out(output, self.property_store(row["endpoint"]))
+        # Extend the existing actual fixture vtable; only native method 4 changes.
+        def invoke(this, mode, output):
+            try:
+                self.event("endpoint-properties:" + row["endpoint"])
+                return properties(this, mode, output)
+            except BaseException as error:
+                self.callback_errors.append(repr(error))
+                return FAILURE
+        callback = subject.CALL(subject.HRESULT, subject.PVOID, subject.DWORD,
+                                C.POINTER(subject.PVOID))(invoke)
+        callbacks, table, _, _ = self.objects[-1]
+        callbacks.append(callback)
+        table[4] = C.cast(callback, subject.PVOID).value
+        return pointer
+
+    def property_store(self, endpoint):
+        rows = self.property_rows[endpoint]
+        count_calls = 0
+        def count(this, output):
+            nonlocal count_calls
+            count_calls += 1
+            value = len(rows) if self.property_count_override is None else self.property_count_override
+            if self.change_property_count and count_calls > 1:
+                value += 1
+            return self.number(output, value)
+        def key(this, index, output):
+            value = subject._PropertyKey(subject._GUID.parse(rows[index][0]), rows[index][1])
+            C.memmove(output, C.byref(value), C.sizeof(value))
+            return 0
+        def value(this, identity, output):
+            target = (str(UUID(bytes_le=bytes(identity.contents.fmtid))), identity.contents.pid)
+            row = next(item for item in rows if item[:2] == target)
+            self.property_reads.append((endpoint, target))
+            output.contents.vt = row[2]
+            if row[2] == 31:
+                if self.bad_property_pointer:
+                    output.contents.value.pointer = None
+                else:
+                    pointer = subject.PVOID()
+                    self.string(C.byref(pointer), row[3])
+                    output.contents.value.pointer = pointer.value
+            elif row[2] == 65:
+                data = C.create_string_buffer(row[3])
+                pointer = C.cast(data, subject.PVOID)
+                self.buffers[pointer.value] = data
+                output.contents.value.blob.size = len(row[3])
+                output.contents.value.blob.data = pointer.value
+            elif row[2] in (19, 21):
+                output.contents.value.integer = row[3]
+            return 0
+        return self.com("endpoint-property-store:" + endpoint, {
+            3: ([C.POINTER(subject.DWORD)], count),
+            4: ([subject.DWORD, C.POINTER(subject._PropertyKey)], key),
+            5: ([C.POINTER(subject._PropertyKey), C.POINTER(subject._PropVariant)], value)})
+
+    def clear(self, pointer):
+        self.event("clear")
+        self.cleared += 1
+        value = pointer._obj
+        if value.vt == 31 and value.value.pointer:
+            self.free(subject.PVOID(value.value.pointer))
+        elif value.vt == 65 and value.value.blob.data:
+            self.free(subject.PVOID(value.value.blob.data))
+        value.vt, value.value.pointer = 0, None
+        return FAILURE if self.fail_property_clear and self.property_reads else self.clear_result
+
+    def expected(self):
+        return sorted([dict(endpoint_id=row["endpoint"], adapter_device_id=row["adapter"],
+                            adapter_instance_id=row["instance"], state=1,
+                            data_flow="eRender", connector_count=1)
+                       for row in self.snapshots[0]], key=lambda row: row["endpoint_id"])
+
+
 class RenderEndpointContracts(unittest.TestCase):
     def test_reviewed_native_abi_and_property_identity(self):
         self.assertEqual((C.sizeof(subject.HRESULT), C.sizeof(subject.DWORD)), (4, 4))
@@ -422,6 +533,125 @@ class RenderEndpointContracts(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 subject._save(path, dict(status="PASS"))
             self.assertEqual(path.read_bytes(), raw)
+
+
+    def test_property_walker_retains_all_owned_keys_and_opaque_parts_twice(self):
+        fake = PropertyMMDevice()
+        native = subject._PropertyDiagnosticNative(fake.library, clock=fake.clock,
+            adapter_instance_id=r"ROOT\OWNED_AUDIO\0000")
+        self.assertEqual(native.observe(), fake.expected())
+        self.assertEqual(len(native.observations), 2)
+        self.assertEqual(native.observations[0], native.observations[1])
+        self.assertEqual([item["endpoint"]["endpoint_id"] for item in native.observations[0]],
+                         ["one", "two"])
+        self.assertEqual([item["connected_connector_id"] for item in native.observations[0]],
+                         ["opaque connected part one", "opaque connected part two"])
+        properties = native.observations[0][0]["properties"]
+        self.assertEqual(len(properties), 4)
+        wave = next(row for row in properties if row["vartype"] == 65)
+        self.assertEqual(bytes.fromhex(wave["hex"]), fake.property_rows["one"][1][3])
+        self.assertEqual(wave["waveformat_fields"]["channels"], 2)
+        self.assertEqual(wave["waveformat_fields"]["format_admission"], "NOT_PERFORMED")
+        unsupported = next(row for row in properties if row["vartype"] == 0x777)
+        self.assertEqual(unsupported["status"], "TYPE_NOT_DECODED")
+        self.assertNotIn("value", unsupported)
+        self.assertNotIn("foreign", [row[0] for row in fake.property_reads])
+        self.assertEqual(len(fake.property_reads), 10)
+        fake.assert_clean(self)
+
+    def test_property_decoding_bounds_precede_pointer_access_and_do_not_invent_values(self):
+        value = subject._PropVariant()
+        value.vt, value.value.pointer = 0x777, 1
+        self.assertEqual(subject._property_payload(value),
+                         dict(vartype=0x777, status="TYPE_NOT_DECODED"))
+        for vt, size in ((65, subject.MAX_PROPERTY_BLOB + 1),
+                         (0x101F, subject.MAX_PROPERTY_VECTOR + 1)):
+            value.vt, value.value.blob.size, value.value.blob.data = vt, size, 1
+            with self.subTest(vartype=vt):
+                with self.assertRaisesRegex(subject.InventoryError, "bound"):
+                    subject._property_payload(value)
+        value.vt, value.value.integer = 3, 0xFFFFFFFF
+        self.assertEqual(subject._property_payload(value)["value"], -1)
+        value.vt, value.value.integer = 11, 1
+        with self.assertRaisesRegex(subject.InventoryError, "canonical"):
+            subject._property_payload(value)
+        empty = (subject.WORD * 1)(0)
+        value.vt, value.value.pointer = 31, C.cast(empty, subject.PVOID).value
+        self.assertEqual(subject._property_payload(value)["value"], "")
+        self.assertEqual(subject._format_property(dict(hex="0000"))["status"],
+                         "INCOMPLETE_WAVEFORMATEX")
+
+    def test_property_primary_error_survives_clear_failure_and_all_com_owners_release(self):
+        fake = PropertyMMDevice()
+        fake.bad_property_pointer, fake.fail_property_clear = True, True
+        native = subject._PropertyDiagnosticNative(fake.library, clock=fake.clock,
+            adapter_instance_id=r"ROOT\OWNED_AUDIO\0000")
+        with self.assertRaisesRegex(subject.InventoryError, "null pointer") as caught:
+            native.observe()
+        self.assertTrue(any("PropVariantClear" in note for note in caught.exception.__notes__))
+        fake.assert_clean(self)
+
+    def test_property_count_duplicate_and_changed_count_refuse_partial_diagnostics(self):
+        for mode, message in (("large", "property count exceeds"),
+                              ("duplicate", "duplicate keys"),
+                              ("changed", "count changed")):
+            with self.subTest(mode=mode):
+                fake = PropertyMMDevice()
+                if mode == "large":
+                    fake.property_count_override = subject.MAX_PROPERTIES + 1
+                elif mode == "duplicate":
+                    fake.property_rows["one"].append(fake.property_rows["one"][0])
+                else:
+                    fake.change_property_count = True
+                native = subject._PropertyDiagnosticNative(fake.library, clock=fake.clock,
+                    adapter_instance_id=r"ROOT\OWNED_AUDIO\0000")
+                with self.assertRaisesRegex(subject.InventoryError, message):
+                    native.observe()
+                fake.assert_clean(self)
+
+    def test_public_property_diagnostic_checks_exact_topology_and_settles_its_worker(self):
+        for changed in (False, True):
+            with self.subTest(changed=changed):
+                fake = PropertyMMDevice()
+                expected = fake.expected()
+                if changed:
+                    expected[1] = dict(expected[1], endpoint_id="a different original endpoint")
+                with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                        subject, "_system_library", return_value=fake.library):
+                    if changed:
+                        with self.assertRaisesRegex(subject.InventoryError, "differs from"):
+                            subject.endpoint_property_diagnostics(expected, r"ROOT\OWNED_AUDIO\0000", timeout=1.0)
+                    else:
+                        result = subject.endpoint_property_diagnostics(expected, r"ROOT\OWNED_AUDIO\0000", timeout=1.0)
+                        self.assertEqual(result["selection"], "UNCHANGED_REFUSAL")
+                        self.assertEqual(len(result["property_observations"]), 2)
+                        self.assertTrue(result["property_values_equal"])
+                self.assertFalse(fake.worker.is_alive())
+                fake.assert_clean(self, owner_thread=fake.worker.ident)
+
+    def test_ambiguous_cli_keeps_original_failure_even_when_property_diagnostics_fail(self):
+        row = dict(endpoint_id="one", adapter_device_id="topology", adapter_instance_id="owned",
+                   state=1, data_flow="eRender", connector_count=1)
+        rows = [row, dict(row, endpoint_id="two")]
+        for diagnostic_error in (None, OSError("secondary property diagnostic")):
+            with self.subTest(diagnostic_error=diagnostic_error), TemporaryDirectory() as directory:
+                target = Path(directory) / "report.json"
+                with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                        subject, "observe_endpoints", return_value=rows), patch.object(
+                        subject, "endpoint_property_diagnostics",
+                        return_value=dict(status="OBSERVED_AFTER_REFUSAL", selection="UNCHANGED_REFUSAL"),
+                        side_effect=diagnostic_error), redirect_stdout(io.StringIO()):
+                    code = subject.main(["--output", str(target), "--adapter-instance-id", "owned"])
+                report = json.loads(target.read_bytes())
+                self.assertEqual(code, 1)
+                self.assertEqual(report["status"], "FAIL")
+                self.assertIn("Exactly one", report["error"])
+                self.assertIn("found 2", report["error"])
+                self.assertEqual(report["endpoints"], rows)
+                self.assertNotIn("selected_endpoint", report)
+                if diagnostic_error:
+                    self.assertIn("secondary property diagnostic", report["error_notes"][0])
+                    self.assertEqual(report["endpoint_property_diagnostics"]["status"], "ERROR")
 
 
 if __name__ == "__main__":

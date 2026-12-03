@@ -1,0 +1,71 @@
+{
+  "schema": "res02-refused-native-endpoint-diagnostics/1",
+  "parent": "dbadb901063d00fcb7b908da52288357ce688356",
+  "original_failure": {
+    "run": 47120329427,
+    "job": 144302308172,
+    "evidence_commit": "7a4ccdc421d18a30ef5f987d3ade38bfcc73840d",
+    "raw_log_sha256": "191c77a977700e0ffa85740ea983ab5489bc65e26127cde9b8d83522756491b0",
+    "observed_owned_active_render_endpoints": 2,
+    "selection": "REFUSED",
+    "cleanup": "REFUSED_RESIDUAL_NOT_IDENTIFIED",
+    "wasapi": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "intent": "Collect bounded inert native facts only after the original refusal; no endpoint or cleanup policy change.",
+  "endpoint": {
+    "original_six_field_rows": "UNCHANGED",
+    "exact_one_selector": "UNCHANGED",
+    "owned_adapter_match": "EXACT_COMPLETE_LITERAL",
+    "worker": "Same owned MTA mechanism; complete COM/PROPVARIANT cleanup before result",
+    "properties": "Two full IPropertyStore GetCount/GetAt/GetValue observations; exact key GUID/PID, original VARTYPE, bounded scalar/string/blob copies; unsupported types explicit",
+    "format": "Raw DeviceFormat/OEMFormat blob plus descriptive WAVEFORMAT fields; no format admission",
+    "connected_connector": "Full opaque IConnector.GetConnectorIdConnectedTo result; no suffix parsing",
+    "mutable_properties": "Friendly names and selected format alone cannot authorize a route",
+    "bounds": {
+      "properties_per_endpoint": 128,
+      "utf16_units_per_string": 4096,
+      "blob_bytes": 65536,
+      "vector_items": 128,
+      "full_diagnostic_bytes": 1048576,
+      "worker_seconds": 10,
+      "worker_cleanup_wait_seconds": 2,
+      "existing_outer_process_seconds": 30
+    }
+  },
+  "cleanup": {
+    "original_guard": "UNCHANGED",
+    "diagnostic_phase": "AFTER_ORIGINAL_REFUSAL",
+    "additional_removal": "NOT_RUN",
+    "on_diagnostic_error": "Keep original cleanup exception and attach error"
+  },
+  "source_contracts": {
+    "python_total": 141,
+    "new_endpoint_methods": 6,
+    "powershell_total": 18,
+    "existing_cleanup_method_extended": true
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/propsys/nn-propsys-ipropertystore",
+      "sdk_blob": "c40eaf536ab174908f9ebde8b80e558b948b0a80"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant",
+      "sdk_blob": "4d7505f2daa6e5a8d8ce86a555b478591e213267"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/coreaudio/audio-endpoint-properties",
+      "sdk_blob": "2fe4436bad47e3a6b8700186a2af7528eaced617"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/devicetopology/nf-devicetopology-iconnector-getconnectoridconnectedto",
+      "sdk_blob": "3ec62e4699c8666c88cef3a84ceb7db5cc703ef4"
+    }
+  ],
+  "execution": "NOT_RUN",
+  "signature_criteria": "UNCHANGED",
+  "driver_installation": "NO_NEW_EXECUTION",
+  "default_audio_routing": "UNCHANGED",
+  "application_build_install": "NOT_RUN"
+}

@@ -169,7 +169,7 @@ function Get-VbCablePackageEvidence([string]$PublishedInf) {
 function Get-WindowsDriver([switch]$Online) {
     if (-not $script:deleted) {
         if ($null -ne $script:driverPackage) { $script:driverPackage }
-        else { [pscustomobject]@{ Driver = 'oem42.inf' } }
+        else { [pscustomobject]@{ Driver = 'oem42.inf'; OriginalFileName = 'synthetic-owned-package.inf' } }
     }
 }
 function New-InstalledPackageScenario {
@@ -428,6 +428,24 @@ try {
         $script:commands.Clear()
         Assert-Throws { Remove-OwnedVbCableEndpoint $receipt } 'Unproven partial ownership was removed'
         Assert-Equal 0 $script:commands.Count 'Unproven partial device retained'
+        # Diagnostics retain the original refusal and cannot emit ownership or
+        # authorize another deletion, even after their metadata read fails.
+        $before = $script:commands.Count
+        $diagnostic = New-VbCableCleanupMismatch ([pscustomobject]@{ exit_code = 0 }) $script:owner
+        Assert-Equal 'The exact owned service, software key or package remains; no cleanup PASS is claimed.' $diagnostic.Message 'Original cleanup refusal retained'
+        $row = $diagnostic.Data['VBCABLE_CLEANUP_OBSERVATION'] | ConvertFrom-Json
+        Assert-Equal 'OBSERVED_AFTER_ORIGINAL_REFUSAL' $row.status 'Later observation is distinguished from original guard operands'
+        Assert-Equal 1 $row.remaining_published_inf_count 'Exact remaining package count'
+        Assert-True $row.service_key_present 'Actual boundary fixture service residue is recorded'
+        Assert-True $row.software_key_present 'Actual boundary fixture software-key residue is recorded'
+        Assert-Equal 'REFUSED' $row.cleanup_permission 'Diagnostic never permits cleanup'
+        Assert-Equal $before $script:commands.Count 'No additional native removal command'
+        & {
+            function Get-WindowsDriver([switch]$Online) { throw [IO.IOException]::new('secondary diagnostic metadata failure') }
+            $failed = New-VbCableCleanupMismatch ([pscustomobject]@{ exit_code = 0 }) $script:owner
+            Assert-Equal $diagnostic.Message $failed.Message 'Diagnostic error cannot replace original refusal'
+            Assert-True ($failed.Data['VBCABLE_DIAGNOSTIC_ERROR'].Contains('secondary diagnostic metadata failure')) 'Secondary diagnostic failure retained'
+        }
     }
     Invoke-Contract 'A kernel rejection before any installation needs no device removal' {
         Reset-Scenario
