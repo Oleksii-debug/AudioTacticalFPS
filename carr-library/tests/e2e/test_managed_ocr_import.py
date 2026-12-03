@@ -28,6 +28,7 @@ from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest import worker
 from carr_library.ingest.worker import load_request
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
 
 
 GROUND_TRUTH = 'Managed import evidence'
@@ -235,7 +236,8 @@ def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_resto
     hit, = restored.search(workspace, 'Managed')
     assert hit.verified and restored.copy(workspace, hit.ref, hit.revision, 'quote') == 'Managed'
     with restored.read(workspace) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+        # Backup envelope version 5 retains the current catalog schema.
+        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
         assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
         assert db.execute('SELECT count(*) FROM source_page_review WHERE active=1').fetchone()[0] == 1
         receipt, = [tuple(row) for row in db.execute('SELECT * FROM import_publication')]
