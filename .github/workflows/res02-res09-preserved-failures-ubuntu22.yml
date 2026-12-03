@@ -1,0 +1,31 @@
+name: Preserved NVDA and MADLAD failure bytes on Ubuntu 22
+on:
+  push:
+    branches: [diagnostics/res02-res09-preserved-ubuntu22-20261203-0f16]
+    paths: ['carr-library/scripts/read_preserved_nvda_failure.py', 'carr-library/scripts/read_preserved_madlad_comparison.py', '.github/workflows/res02-res09-preserved-failures-ubuntu22.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-original-failures:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        id: source
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: python
+        with:
+          python-version: '3.11'
+      - name: Read the two original NVDA observation artifacts without native rerun
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 carr-library/scripts/read_preserved_nvda_failure.py
+      - name: Read the original MADLAD comparison artifact without inference rerun
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.python.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 carr-library/scripts/read_preserved_madlad_comparison.py
