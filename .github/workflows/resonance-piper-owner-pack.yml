@@ -1,8 +1,8 @@
-name: Resonance exact Windows Piper owner pack
-run-name: Piper owner ZIP and installed Studio / ${{ github.sha }}
+name: Resonance current Windows Piper owner pack reuse
+run-name: Piper retained owner ZIP / installed52d8 / ${{ github.sha }}
 on:
   push:
-    branches: [resonance/piper-owner-pack-20261203-764ac38]
+    branches: [resonance/piper-owner-requalify-52d8-20261203-764ac38]
     paths:
       - .github/workflows/resonance-piper-owner-pack.yml
       - carr-library/packaging/build_piper_owner_pack.py
@@ -14,6 +14,10 @@ on:
       - carr-library/scripts/prepare_owner_engine_core.ps1
       - carr-library/scripts/qualify_musicgen_owner_kit.py
       - carr-library/scripts/publish_owner_draft.py
+      - carr-library/scripts/materialize_owner_engine_input.py
+      - carr-library/tests/packaging/test_owner_engine_inputs.py
+      - carr-library/packaging/owner-engine-inputs/piper.json
+      - carr-library/packaging/owner-engine-inputs/musicgen.json
       - carr-library/tests/packaging/test_owner_draft_delivery.py
   workflow_dispatch:
 
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   piper-owner:
     runs-on: windows-2022
-    timeout-minutes: 120
+    timeout-minutes: 150
     permissions:
       contents: write
     env:
@@ -52,7 +56,7 @@ jobs:
       - name: Exact current application source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 47616c6d0940060fe7286db22a475fbfc279778b
+          ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
           path: application
           persist-credentials: false
       - name: Native x64 build-host Python
@@ -78,7 +82,8 @@ jobs:
           for relative in (
               'packaging/build_piper_owner_pack.py', 'scripts/qualify_piper_owner_pack.py',
               'scripts/qualify_musicgen_owner_kit.py', 'scripts/bind_piper_owner_handoff.py',
-              'scripts/publish_owner_draft.py', 'tests/packaging/test_owner_draft_delivery.py'):
+              'scripts/publish_owner_draft.py', 'tests/packaging/test_owner_draft_delivery.py',
+              'scripts/materialize_owner_engine_input.py', 'tests/packaging/test_owner_engine_inputs.py'):
               raw = (root / relative).read_bytes()
               ast.parse(raw, filename=relative, feature_version=(3, 11))
               compile(raw, relative, 'exec', dont_inherit=True)
@@ -87,12 +92,25 @@ jobs:
           assert raw.count(marker) == 1
           embedded = raw.split(marker, 1)[1].split("\n'@", 1)[0]
           compile(embedded, 'core-source-wheel-proof', 'exec', dont_inherit=True)
-          print('PASS: six Python sources, two PowerShell sources and embedded source-wheel verifier')
+          print('PASS: eight Python sources, two PowerShell sources and embedded source-wheel verifier')
           '@
           $check | & python -I -B -X utf8 - $project
           if ($LASTEXITCODE -ne 0) { throw 'Owner source syntax failed.' }
           & python -I -B (Join-Path $project 'tests/packaging/test_owner_draft_delivery.py')
           if ($LASTEXITCODE -ne 0) { throw 'Owner delivery boundaries failed.' }
+          $contracts = @'
+          import importlib.util, pathlib, sys, unittest
+          path = pathlib.Path(sys.argv[1]) / 'tests/packaging/test_owner_engine_inputs.py'
+          spec = importlib.util.spec_from_file_location('private_engine_input_contracts', path)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases() == 10
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun == 10 and result.wasSuccessful() and not result.skipped
+          '@
+          $contracts | & python -I -B -X utf8 - $project
+          if ($LASTEXITCODE -ne 0) { throw 'All ten private input boundaries are required.' }
       - name: Prepare and install exact CORE18 with native supplement
         timeout-minutes: 30
         run: |
@@ -102,6 +120,14 @@ jobs:
           New-Item -ItemType Directory -Path $root, $evidence | Out-Null
           & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/prepare_owner_engine_core.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/application/carr-library" -Work (Join-Path $root 'core-work') -Evidence (Join-Path $evidence 'core') -Stage Prepare
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Read the exact existing private Piper archive and original qualification
+        timeout-minutes: 17
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          & python -I -B -X utf8 (Join-Path $root 'carr-library/scripts/materialize_owner_engine_input.py') --engine piper --qualification-root $root --qualification-commit $env:GITHUB_SHA --output "$env:RUNNER_TEMP/resonance-piper-owner/inputs" --receipt "$env:RUNNER_TEMP/resonance-piper-owner-evidence/private-inputs.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The original private Piper input identity or visibility failed.' }
       - name: Prepare the existing shipped FULL9.1 audio profile
         timeout-minutes: 15
         run: |
@@ -111,10 +137,10 @@ jobs:
           $helper = Join-Path $bundle 'tools/audio-setup/setup_local_audio.py'
           & $installed -I -B -X utf8 $helper --output "$env:RUNNER_TEMP/resonance-piper-owner/audio" --language uk --download 2>&1 | Tee-Object "$env:RUNNER_TEMP/resonance-piper-owner-evidence/audio-setup.txt"
           if ($LASTEXITCODE -ne 0) { throw 'The existing complete local audio setup failed.' }
-      - name: Build the exact owner ZIP and register its moved extracted runtime
+      - name: Extract the exact retained owner ZIP and register its moved runtime
         timeout-minutes: 25
         run: |
-          & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_piper_owner_pack.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/application/carr-library" -QualificationRoot "$env:GITHUB_WORKSPACE/qualification" -QualificationCommit $env:GITHUB_SHA -CoreWork "$env:RUNNER_TEMP/resonance-piper-owner/core-work" -CoreEvidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence/core" -Work "$env:RUNNER_TEMP/resonance-piper-owner/payload" -Evidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence" -Audio "$env:RUNNER_TEMP/resonance-piper-owner/audio" -Stage Prepare
+          & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_piper_owner_pack.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/application/carr-library" -QualificationRoot "$env:GITHUB_WORKSPACE/qualification" -QualificationCommit $env:GITHUB_SHA -CoreWork "$env:RUNNER_TEMP/resonance-piper-owner/core-work" -CoreEvidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence/core" -Work "$env:RUNNER_TEMP/resonance-piper-owner/payload" -Evidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence" -Audio "$env:RUNNER_TEMP/resonance-piper-owner/audio" -OwnerArchive "$env:RUNNER_TEMP/resonance-piper-owner/inputs/Resonance_Piper_UK_Windows_47616c6.zip" -Stage Prepare
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run the original complete Studio workload with native network denied
         timeout-minutes: 25
@@ -124,7 +150,7 @@ jobs:
       - name: Bind actual passed bytes and receipts to the owner handoff
         timeout-minutes: 5
         run: |
-          python -I -B -X utf8 "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/bind_piper_owner_handoff.py" --qualification-root "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --work "$env:RUNNER_TEMP/resonance-piper-owner/payload" --evidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence" --core-evidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence/core" --handoff "$env:RUNNER_TEMP/resonance-piper-owner/handoff"
+          python -I -B -X utf8 "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/bind_piper_owner_handoff.py" --qualification-root "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --work "$env:RUNNER_TEMP/resonance-piper-owner/payload" --evidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence" --core-evidence "$env:RUNNER_TEMP/resonance-piper-owner-evidence/core" --handoff "$env:RUNNER_TEMP/resonance-piper-owner/handoff" --private-input-receipt "$env:RUNNER_TEMP/resonance-piper-owner-evidence/private-inputs.json" --donor-qualification "$env:RUNNER_TEMP/resonance-piper-owner/inputs/Resonance_Piper_Owner_Qualification_47616c6.json"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Deliver the passed Piper pack only to a verified owner draft
         timeout-minutes: 12
@@ -138,13 +164,13 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $identity -ne '7abbd74f15771e593894add35c5b6873ea5d23b0') { throw 'The reviewed owner draft publisher changed.' }
           $actual = (git --no-replace-objects -C $root hash-object $publisher).Trim()
           if ($LASTEXITCODE -ne 0 -or $actual -ne $identity) { throw 'The executed owner publisher changed.' }
-          python -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 47616c6d0940060fe7286db22a475fbfc279778b --artifact-dir "$env:RUNNER_TEMP/resonance-piper-owner/handoff" --manifest "$env:RUNNER_TEMP/resonance-piper-owner-evidence/owner-draft-manifest.json" --receipt "$env:RUNNER_TEMP/resonance-piper-owner-evidence/private-draft-receipt.json"
+          python -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 52d8e377992ac68c86cf598cdc3f69d15e66c726 --artifact-dir "$env:RUNNER_TEMP/resonance-piper-owner/handoff" --manifest "$env:RUNNER_TEMP/resonance-piper-owner-evidence/owner-draft-manifest.json" --receipt "$env:RUNNER_TEMP/resonance-piper-owner-evidence/private-draft-receipt.json"
           if ($LASTEXITCODE -ne 0) { throw 'The owner-only Piper handoff failed.' }
       - name: Retain bounded textual evidence without runtime or audio payload
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: piper-owner-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          name: piper-owner52-evidence-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/resonance-piper-owner-evidence/**/*.json
             ${{ runner.temp }}/resonance-piper-owner-evidence/**/*.txt

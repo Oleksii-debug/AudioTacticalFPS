@@ -18,12 +18,17 @@ import subprocess
 import sys
 import time
 
-APP_COMMIT = "47616c6d0940060fe7286db22a475fbfc279778b"
-APP_TREE = "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142"
-SHARED_SHA = "04e9dc93cee9023ce706413aee825eb7a0e8171bf8c55a0053d00d5691b6a210"
+APP_COMMIT = "52d8e377992ac68c86cf598cdc3f69d15e66c726"
+APP_TREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
+DONOR_COMMIT = "47616c6d0940060fe7286db22a475fbfc279778b"
+DONOR_TREE = "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142"
+DONOR_QUALIFICATION = "42986ac535a2d3957ad13cfd6fb9df0b4301ab98"
+OWNER_ARCHIVE_SHA = "85e1804b2340d8db7da4efcb0397b4b7fbc96a2e0ef194009cd00c5346b4e9de"
+OWNER_ARCHIVE_BYTES = 116100702
+SHARED_SHA = "0156567da5d3dc231123ccef1a2f7f26a303225d340c89722ff23cb9a18933c4"
 PACKER_SHA = "c973c4c77880bf7930bb2ddd518ecf5627d0a1c5d3352ad9beb350cae0fcb076"
 PREPARER_SHA = "9cfa3f086119e42aba9c243626cf3be10a5808a9a36d2eaf70bca88394bef414"
-STUDIO_SHA = "90d874a24b33a670aa7432e4d8de60226eed70e4871e60d84a9967c7c64b6092"
+STUDIO_SHA = "e00e7646bbfee47e4e5fa4d7b95c4b2bd704476caeb80ef1e7dbef7cba651c4e"
 OWNER_SECONDS = 1200
 LOG_BYTES = 16 * 1024 * 1024
 PHASES = (
@@ -79,7 +84,8 @@ def load_tools(args):
     pack_path = bound_source(args.qualification_root, args.qualification_commit,
         "carr-library/packaging/build_piper_owner_pack.py", PACKER_SHA)
     pack = runpy.run_path(str(pack_path), run_name="piper_pack_inventory")
-    require(pack["APP_COMMIT"] == APP_COMMIT and pack["APP_TREE"] == APP_TREE, "Pack/source binding differs.")
+    require(pack["APP_COMMIT"] == DONOR_COMMIT and pack["APP_TREE"] == DONOR_TREE,
+            "The original delivered pack provenance differs.")
     return shared, pack, before
 
 
@@ -127,34 +133,31 @@ def paths(args):
 def prepare(args, shared, pack):
     from carr_library.audio.model_manifest import LocalModelManifest
     from carr_library.runtime_settings import EngineProfileStore
-    require(args.download or args.assets_dir is not None, "Choose explicit acquisition or exact existing assets.")
+    require(args.owner_archive is not None, "Select the exact already delivered private owner archive.")
     require(not os.path.lexists(args.work), "The Piper preparation root must be new.")
     args.work.mkdir()
     selected = paths(args)
-    selected["assets"].mkdir()
-    preparer = bound_source(args.source_root.parent, APP_COMMIT,
-        "carr-library/scripts/prepare_piper_studio_runtime.py", PREPARER_SHA)
-    source = runpy.run_path(str(preparer), run_name="piper_pinned_asset_preparation")
-    names = (pack["NATIVE_NAME"], *source["EXTRA"])
-    require(len(names) == 5, "The unchanged preparer no longer selects exactly five inputs.")
-    inputs = {}
-    for name in names:
-        asset = source["acquire"](name, selected["assets"], args.assets_dir)
-        inputs[name] = pack["bound_file"](asset)
-    invoke(preparer, ["--destination", selected["runtime"], "--assets-dir", selected["assets"]])
-    original_manifest = selected["runtime"] / "manifest.json"
-    require(digest(original_manifest) == pack["RUNTIME_SHA"], "The prepared runtime differs from the accepted Windows bytes.")
-    original = LocalModelManifest.load(original_manifest, engine="piper")
-    original_inventory = original.verify(require_complete=True)
-    require(original_inventory["files"] == 365 and original_inventory["bytes"] == 115585224,
-            "The complete prepared runtime inventory changed.")
-    guides = [bound_source(args.qualification_root, args.qualification_commit,
-                           "carr-library/packaging/PIPER_OWNER_SETUP_" + language + ".txt")
-              for language in ("UK", "EN")]
-    archive = pack["build"](selected["runtime"], selected["assets"] / pack["NATIVE_NAME"],
-                           guides[0], guides[1], selected["archive"], args.qualification_commit)
-    extracted = pack["extract"](selected["archive"], selected["extracted"], archive["sha256"])
+    donor_record, donor_archive = pack["audit_archive"](args.owner_archive, expected_sha=OWNER_ARCHIVE_SHA)
+    require(donor_archive["bytes"] == OWNER_ARCHIVE_BYTES
+            and donor_record["qualification_commit"] == DONOR_QUALIFICATION,
+            "The retained donor archive or original qualification changed.")
+    with selected["archive"].open("xb") as target:
+        copied = pack["bound_file"](args.owner_archive, target=target)
+        target.flush()
+        os.fsync(target.fileno())
+    require(copied == {"bytes": OWNER_ARCHIVE_BYTES, "sha256": OWNER_ARCHIVE_SHA},
+            "The original owner archive changed during its private copy.")
+    copied_record, archive = pack["audit_archive"](selected["archive"], expected_sha=OWNER_ARCHIVE_SHA)
+    require(copied_record == donor_record and archive["pack_manifest_sha256"] == donor_archive["pack_manifest_sha256"],
+            "The exact retained archive provenance changed during its private copy.")
+    extracted = pack["extract"](selected["archive"], selected["extracted"], OWNER_ARCHIVE_SHA)
     manifest = selected["extracted"] / "installation/manifest.json"
+    original = LocalModelManifest.load(manifest, engine="piper")
+    original_inventory = original.verify(require_complete=True)
+    require(original.manifest_sha256 == pack["RUNTIME_SHA"]
+            and original_inventory["files"] == 365 and original_inventory["bytes"] == 115585224,
+            "The complete delivered runtime inventory changed.")
+    inputs = {"owner_archive": copied}
     selected["library"].mkdir()
     store = EngineProfileStore(selected["library"])
     profile = store.register(manifest, name="Piper — три українські голоси",
@@ -171,11 +174,14 @@ def prepare(args, shared, pack):
             and relocated.manifest_sha256 == profile.manifest_sha256
             and EngineProfileStore(selected["library"]).snapshot().profiles == (relocated,),
             "Re-registering the identical moved Piper changed its saved voice profile.")
-    require(original.verify(require_complete=True) == original_inventory,
-            "The original prepared runtime changed during packing.")
+    require(LocalModelManifest.load(selected["moved"] / "installation/manifest.json",
+                                    engine="piper").verify(require_complete=True) == original_inventory,
+            "The original delivered runtime changed during relocation.")
     report = {
         "status": "PREPARED", "application_commit": APP_COMMIT, "application_tree": APP_TREE,
         "qualification_commit": args.qualification_commit, "inputs": inputs,
+        "donor_application_commit": DONOR_COMMIT, "donor_application_tree": DONOR_TREE,
+        "donor_qualification_commit": DONOR_QUALIFICATION, "private_archive_reuse": "BYTE_IDENTICAL",
         "archive": archive, "extraction": extracted, "runtime_manifest_sha256": pack["RUNTIME_SHA"],
         "runtime_inventory": original_inventory, "registered_profile": asdict(profile),
         "moved_profile": asdict(relocated), "profile_identity_after_move": "PASS",
@@ -249,12 +255,13 @@ def consume(args, shared, pack):
                           "carr-library/scripts/qualify_piper_studio.py", STUDIO_SHA)
     studio = args.output / "studio"
     started = time.monotonic()
-    invoke(harness, ["--manifest", manifest.path, "--ffmpeg", args.ffmpeg, "--output", studio])
+    invoke(harness, ["--manifest", manifest.path, "--ffmpeg", args.ffmpeg, "--output", studio,
+                     "--bundle", args.bundle, "--source-commit", APP_COMMIT])
     result, result_sha = shared_json(studio / "result.json")
     require(result.get("status") == "PASS" and result.get("source_commit") == APP_COMMIT
             and result.get("harness_sha256") == STUDIO_SHA
             and result.get("runtime_manifest_sha256") == pack["RUNTIME_SHA"]
-            and tuple(phase["name"] for phase in result["phases"]) == PHASES
+            and tuple(phase["name"] for phase in result["phases"]) == PHASES + ("installed_studio_module_origins",)
             and all(phase["status"] == "PASS" for phase in result["phases"])
             and len(result["actual_synthesis_calls"]) == 5,
             "The unchanged actual seven-phase Piper Studio workload did not pass.")
@@ -268,6 +275,8 @@ def consume(args, shared, pack):
     verify_runtime(args.ffmpeg.parent)
     report.update(status="PASS", native_inference="PASS", studio_phases=list(PHASES),
                   actual_synthesis_calls=5, studio_result_sha256=result_sha,
+                  installed_origin_phase="PASS", donor_application_commit=DONOR_COMMIT,
+                  donor_qualification_commit=DONOR_QUALIFICATION,
                   studio_seconds=round(time.monotonic() - started, 3), origins=loaded_origins(args),
                   installed_after=shared["installed_identity"](args))
     require(report["installed_after"] == report["installed_before"], "Installed CORE changed during consumption.")
@@ -283,17 +292,15 @@ def main():
     parser.add_argument("--qualification-commit", required=True)
     parser.add_argument("--source-proof-sha256", required=True)
     parser.add_argument("--firewall-report", type=Path)
-    acquisition = parser.add_mutually_exclusive_group()
-    acquisition.add_argument("--download", action="store_true")
-    acquisition.add_argument("--assets-dir", type=Path)
+    parser.add_argument("--owner-archive", type=Path)
     parser.add_argument("--child", action="store_true")
     args = parser.parse_args()
     for name in ("source_root", "qualification_root", "bundle", "source_proof", "ffmpeg"):
         setattr(args, name, getattr(args, name).resolve(strict=True))
     for name in ("work", "output"):
         setattr(args, name, getattr(args, name).absolute())
-    if args.assets_dir is not None:
-        args.assets_dir = args.assets_dir.resolve(strict=True)
+    if args.owner_archive is not None:
+        args.owner_archive = args.owner_archive.absolute()
     if args.firewall_report is not None:
         args.firewall_report = args.firewall_report.resolve(strict=True)
     shared, pack, before = load_tools(args)

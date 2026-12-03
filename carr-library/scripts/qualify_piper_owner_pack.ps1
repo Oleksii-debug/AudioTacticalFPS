@@ -8,6 +8,7 @@ param(
   [Parameter(Mandatory=$true)][string]$Work,
   [Parameter(Mandatory=$true)][string]$Evidence,
   [Parameter(Mandatory=$true)][string]$Audio,
+  [string]$OwnerArchive,
   [ValidateSet('Prepare','Run')][string]$Stage = 'Prepare'
 )
 $ErrorActionPreference = 'Stop'
@@ -23,7 +24,7 @@ $installed = Join-Path $bundle '.venv/Scripts/python.exe'
 $ffmpeg = Join-Path $Audio 'runtime/ffmpeg.exe'
 $consumer = Join-Path $QualificationRoot 'carr-library/scripts/qualify_piper_owner_pack.py'
 $core = Get-Content -LiteralPath (Join-Path $CoreEvidence 'core-state.json') -Raw | ConvertFrom-Json
-if ($core.status -ne 'READY' -or $core.application_commit -ne '47616c6d0940060fe7286db22a475fbfc279778b' -or $core.application_tree -ne '9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142' -or [System.IO.Path]::GetFullPath($core.bundle) -cne [System.IO.Path]::GetFullPath($bundle)) { throw 'The exact current CORE preparation is not ready.' }
+if ($core.status -ne 'READY' -or $core.application_commit -ne '52d8e377992ac68c86cf598cdc3f69d15e66c726' -or $core.application_tree -ne 'c9abece6d9dd8a49a3280aff2ab9ad623427b492' -or [System.IO.Path]::GetFullPath($core.bundle) -cne [System.IO.Path]::GetFullPath($bundle)) { throw 'The exact current CORE preparation is not ready.' }
 if (-not (Test-Path -LiteralPath $ffmpeg -PathType Leaf)) { throw 'Prepare the shipped FULL9.1 audio runtime first.' }
 $env:PYTHONUTF8 = '1'
 $env:PYTHONDONTWRITEBYTECODE = '1'
@@ -40,8 +41,10 @@ $common = @('--source-root', $ApplicationCheckout, '--qualification-root', $Qual
             '--work', $Work, '--ffmpeg', $ffmpeg)
 if ($Stage -eq 'Prepare') {
   if (Test-Path -LiteralPath $Work) { throw 'The Piper owner payload directory must be new.' }
+  if (-not $OwnerArchive -or -not (Test-Path -LiteralPath $OwnerArchive -PathType Leaf)) { throw 'Select the exact existing private owner ZIP.' }
+  $OwnerArchive = (Resolve-Path -LiteralPath $OwnerArchive).Path
   $output = Join-Path $Evidence 'prepare'
-  & $installed -I -B -X utf8 $consumer prepare @common --output $output --download 2>&1 | Tee-Object (Join-Path $Evidence 'prepare-supervisor.txt')
+  & $installed -I -B -X utf8 $consumer prepare @common --output $output --owner-archive $OwnerArchive 2>&1 | Tee-Object (Join-Path $Evidence 'prepare-supervisor.txt')
   if ($LASTEXITCODE -ne 0) { throw 'The exact Piper ZIP preparation, extraction or moved registration failed.' }
   $result = Get-Content -LiteralPath (Join-Path $output 'owner.json') -Raw | ConvertFrom-Json
   if ($result.status -ne 'PASS' -or $result.stage -ne 'prepare' -or $result.returncode -ne 0) { throw 'No accepted Piper preparation receipt is available.' }
