@@ -338,9 +338,17 @@ def qualify(companion, evidence, product, manifest_sha256):
         report.update(error_type=type(error).__name__, error=str(error))
         raise
     finally:
-        if process is not None:
-            stop_owned_process(process)
-        write(evidence / "qualification.json", report)
+        already_failing = sys.exc_info()[0] is not None
+        try:
+            if process is not None:
+                stop_owned_process(process)
+        except BaseException as cleanup_error:
+            report.update(status="FAIL", cleanup_error_type=type(cleanup_error).__name__,
+                          cleanup_error=str(cleanup_error))
+            if not already_failing:
+                raise
+        finally:
+            write(evidence / "qualification.json", report)
     return report
 
 
