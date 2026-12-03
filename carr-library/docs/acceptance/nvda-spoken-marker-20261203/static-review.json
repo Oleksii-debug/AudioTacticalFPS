@@ -1,0 +1,38 @@
+{
+  "schema": "resonance-nvda-spoken-marker-review/1",
+  "status": "SOURCE_REVIEWED_EXECUTION_PENDING",
+  "based_on_commit": "9a83204d008a5c5dc6089048b2345e848cb3daf8",
+  "patch_tree": "44d7dfa43488da0b34b32ad7fab1d1f2bc41fc2b",
+  "upstream": {
+    "commit": "08788e99cd9db570966063b549d2cd1f7496493a",
+    "dictionary_blob": "78e30608dd1e81e3ae91509f12eb177d0f3d138c",
+    "speech_blob": "e6d9a402326e736f5fb6e25186ddffd732458dde",
+    "queue_blob": "d6da8a675b3a43d0d38e5540a8c69d7e4870ad2f"
+  },
+  "finding": "Pinned NVDA expands word-to-digit boundaries before pre_speechQueued. The original hex nonce cannot remain a contiguous spoken substring in the four failed sessions.",
+  "change": "Keep secrets.token_hex(24), bijectively encode each nibble as lowercase a-p, and use that one fresh 48-letter identity for the unchanged real source fixture and observer.",
+  "entropy_bits": 192,
+  "production_src_tree": "f3b33108f500ee0342c8ccfaffd505448d40eb3e",
+  "observer_blob": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+  "strict_speech_native_text_focus_process_sequence_predicates": "BYTE_UNCHANGED",
+  "complete_harness_inverse": "Restoring the one original assignment and removing only spoken_nonce reproduces7f806423574c389dc09e54cd58f5eaf16c54bd52 exactly.",
+  "regressions": {
+    "original_methods": 14,
+    "original_tests": "BYTE_UNCHANGED",
+    "added_methods": 4,
+    "complete_module": 18,
+    "execution": "NOT_RUN"
+  },
+  "actual_nvda": "NOT_RUN_FOR_THIS_PATCH",
+  "original_run": {
+    "id": 47018004836,
+    "status": "FAIL_PRESERVED"
+  },
+  "remaining": "Read the original observation archive to check the separate focus and native_text predicates, then rerun all EN/UK source/installed actual NVDA gates.",
+  "reviewers": [
+    "current_release_blockers",
+    "final_evidence",
+    "translation_finish",
+    "root"
+  ]
+}
