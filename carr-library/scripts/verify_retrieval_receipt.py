@@ -38,6 +38,26 @@ def same(actual, expected):
     return type(actual) is type(expected) and actual == expected
 
 
+_UNIT_METRICS = {'recall', 'mrr', 'precision', 'ndcg', 'negative_false_positive_rate'}
+_DURATION_METRICS = {'p50_ms', 'p95_ms'}
+
+
+def same_metric(actual, expected, key):
+    # Numerical tolerance accommodates representation differences, not impossible
+    # probabilities or negative durations. Keep None/bool/count semantics in same().
+    if expected is not None and key in _UNIT_METRICS:
+        if not finite(actual) or not 0 <= actual <= 1:
+            return False
+    if key in _DURATION_METRICS and (not finite(actual) or actual < 0):
+        return False
+    return same(actual, expected)
+
+
+def same_metrics(actual, expected):
+    return (type(actual) is dict and actual.keys() == expected.keys()
+            and all(same_metric(actual[k], v, k) for k, v in expected.items()))
+
+
 def verify(raw, report):
     require(type(report) is dict, 'Invalid receipt object.')
     docs, queries = load_gold(raw)
@@ -62,6 +82,7 @@ def verify(raw, report):
         rows = data.get('cases')
         require(type(rows) is list and len(rows) == len(queries), 'Case count mismatch.')
         rankings[mode] = []
+        canonical_rows = []
         for i, (row, (lang, _, relevant)) in enumerate(zip(rows, queries), 1):
             require(type(row) is dict, 'Invalid case object.')
             require(same(row.get('ordinal'), i) and row.get('language') == lang,
@@ -75,14 +96,22 @@ def verify(raw, report):
             require(finite(ms) and ms >= 0,
                     'Invalid case duration.')
             expected = score([identities[n - 1] for n in order], relevant, k)
-            require(all(key in row and same(row[key], value) for key, value in expected.items()),
-                    'Case ranking metric mismatch.')
+            require(all(key in row and same_metric(row[key], value, key)
+                        for key, value in expected.items()), 'Case ranking metric mismatch.')
             rankings[mode].append(tuple(order))
-        require(same(data.get('overall'), aggregate(rows)), 'Overall metrics mismatch.')
-        grouped = {lang: aggregate([r for r in rows if r['language'] == lang])
+            # Never aggregate tolerance-admitted reported scores. Recompute from
+            # fixture ranks so the comparison tolerance cannot compound twice.
+            canonical_rows.append(dict(language=lang, milliseconds=ms,
+                                       source_verified_hits=len(order), **expected))
+        require(same_metrics(data.get('overall'), aggregate(canonical_rows)),
+                'Overall metrics mismatch.')
+        grouped = {lang: aggregate([r for r in canonical_rows if r['language'] == lang])
                    for lang in sorted({q[0] for q in queries})}
-        require(same(data.get('by_language'), grouped), 'Language metrics mismatch.')
-        evidence[mode] = source_summary(rows)
+        by_language = data.get('by_language')
+        require(type(by_language) is dict and by_language.keys() == grouped.keys()
+                and all(same_metrics(by_language[lang], metrics)
+                        for lang, metrics in grouped.items()), 'Language metrics mismatch.')
+        evidence[mode] = source_summary(canonical_rows)
     executed = 'PASS' if all(v['status'] == 'PASS' for v in evidence.values()) else 'NOT_EXERCISED'
     if 'semantic' not in modes:
         evidence['semantic'] = {'status': 'NOT_RUN', 'verified_hits': 0, 'cases_with_hits': 0}
