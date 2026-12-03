@@ -734,11 +734,17 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
+class _ConflictingPlanReceipt(ValueError):
+    """A completed production names a different plan and must remain untouched."""
+
+
+def _verified_output(directory, run_key, cancelled, *, plan, book_source=None,
+                     reject_conflicting_plan=False):
     # Stop takes precedence over an ordinary invalid/missing completion receipt.
     # In particular, do not treat a cancelled check as permission to quarantine.
     check_cancelled(cancelled)
-    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan, book_source=book_source)
+    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan,
+        book_source=book_source, reject_conflicting_plan=reject_conflicting_plan)
     check_cancelled(cancelled)
     return result
 
@@ -840,7 +846,8 @@ def _fluid_midi_publication_names(plan, cancelled):
     return names
 
 
-def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None):
+def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None,
+                             reject_conflicting_plan=False):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
@@ -858,9 +865,16 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
             return None
         # Historical receipts may omit provenance. A present identity must
         # agree with the reviewed plan, not merely with the receipt's run key.
+        if 'plan_sha256' in result and result['plan_sha256'] != digest(plan.to_dict()):
+            if reject_conflicting_plan:
+                check_cancelled(cancelled)
+                _verify_output_snapshots(snapshots, cancelled=cancelled)
+                check_cancelled(cancelled)
+                raise _ConflictingPlanReceipt(
+                    'The completed production has a different typed-plan receipt.')
+            return None
         if (('source_sha256' in result and result['source_sha256'] != plan.source_sha256)
-                or ('input_kind' in result and result['input_kind'] != plan.input_kind)
-                or ('plan_sha256' in result and result['plan_sha256'] != digest(plan.to_dict()))):
+                or ('input_kind' in result and result['input_kind'] != plan.input_kind)):
             return None
         expected_output = 'master.' + plan.output_format
         if result.get('output_name') != expected_output:
@@ -956,7 +970,7 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
-    except InterruptedError:
+    except (InterruptedError, _ConflictingPlanReceipt):
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1334,7 +1348,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
-        previous = _verified_output(output_dir, run_key, cancelled, plan=plan)
+        previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
+                                    reject_conflicting_plan=True)
         if previous:
             source_guard()
             check_cancelled(cancelled)
