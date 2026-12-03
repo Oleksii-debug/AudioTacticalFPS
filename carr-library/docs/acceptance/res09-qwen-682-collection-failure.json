@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "original_run": 47039762606,
+  "original_job": 144024847102,
+  "original_head": "6820e31f03d8863aa238811f0d55a8b924d0381e",
+  "qualified_product": "aed97772a227c4b3132bde36b2f9b37557f462da",
+  "original_status": "FAIL",
+  "failed_phase": "pre-model pytest collection",
+  "failure": "Plugin already registered under a different name: diagnostic/carr-library/tests/conftest.py resolved to tests.conftest loaded from product/carr-library/tests/conftest.py",
+  "model_download": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "artifact": {
+    "id": 15696577815,
+    "bytes": 2937,
+    "sha256": "0b7e32e8ecbd966d9c0654d86f8cb59a2942c7d8b71221fb4912107a07614db0"
+  },
+  "correction": "Run the unchanged product protocol suite and diagnostic controller suite in independent pytest processes from their own checkouts, each with its own JUnit and raw output. Keep RES09_PREFLIGHT_PRODUCT bound to the exact aed product.",
+  "changed_product_model_corpus": false,
+  "corrected_execution": "PENDING"
+}
