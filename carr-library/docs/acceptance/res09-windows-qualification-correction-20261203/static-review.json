@@ -1,0 +1,79 @@
+{
+  "schema": "res09-windows-qualification-correction-review/1",
+  "status": "STATIC_INVARIANTS_PASS_RUNTIME_NOT_RUN",
+  "base_commit": "71cc900689160a0346a7265f3d0e306846767788",
+  "base_tree": "22d56d200f2acefc43acfa3b971e2af6319574d3",
+  "original_run": 47022337589,
+  "original_head": "eda9ec2627285b5c9cc26033f19d55aab1b28df5",
+  "original_result": "FAIL",
+  "original_setup": "SETUP_PASS",
+  "original_inference": "NOT_RUN",
+  "concrete_failure": "New-NetFirewallRule rejected the composite RemoteAddress array; the particular item is not isolated by the error.",
+  "original_artifact": {
+    "id": 15688600071,
+    "size_in_bytes": 143176,
+    "sha256": "658c162bc3598c4362d6f875c21963dff29d974a5caca450757bed46c52724c4"
+  },
+  "changes": "Replace unsupported composite policy with explicit Any; reuse one owned checked boundary for full six-module preflight and model lifecycle; copy exact accepted source dependency preparation; bind original uploaded artifact via its action outputs and API before unchanged 64-row audit.",
+  "strict_source_gate": {
+    "complete_offline_files": 4,
+    "expected_offline_cases": 112,
+    "complete_loopback_files": 2,
+    "expected_loopback_cases": 94,
+    "execution": "NOT_RUN"
+  },
+  "assertions": {
+    "fixture_preparation_byte_unchanged": true,
+    "product_setup_byte_unchanged": true,
+    "actual_probe_command_byte_unchanged": true,
+    "same_accepted_declared_requirements": true,
+    "same_accepted_four_overrides": true,
+    "trusted_client_hash_lock_unchanged": true,
+    "exact_new_windows_alias": true,
+    "one_shared_boundary_helper": true,
+    "supported_remote_any_only": true,
+    "exact_six_complete_modules": true,
+    "preflight_before_setup": true,
+    "original_upload_precedes_audit": true,
+    "separate_audit_artifact": true,
+    "audit_requires_current_head_and_independent_api": true,
+    "audited_exact_64_rows": true,
+    "original_windows_replay_alias_preserved": true,
+    "all_active_rules_profile_any": true
+  },
+  "files": [
+    {
+      "path": ".github/workflows/res09-managed-windows.yml",
+      "bytes": 23554,
+      "sha256": "b91349cb449d713e0c863c1e9f29aaf8794ce25d6352c0eace12269634cb1d55"
+    },
+    {
+      "path": "carr-library/scripts/res09_windows_boundary.ps1",
+      "bytes": 5918,
+      "sha256": "bd955c0a7960419a300bed35eca36b6c71373e6a68fa272d88fa60b3eb8752f4"
+    },
+    {
+      "path": "carr-library/scripts/res09_windows_artifact_audit.py",
+      "bytes": 9212,
+      "sha256": "2f8ce8722051ceec937a3c801362fbf0108941222348672362aa45170fb2a1d0"
+    },
+    {
+      "path": "carr-library/scripts/test_madlad_diagnostic.py",
+      "bytes": 6585,
+      "sha256": "7529776bb34f050a97d84938e7dbf15847bf2d52e0e078334a75a8b304a6754e"
+    }
+  ],
+  "execution": {
+    "python_compile": "NOT_RUN",
+    "powershell_parse": "NOT_RUN",
+    "actual_windows_firewall": "NOT_RUN",
+    "actual_managed_inference": "NOT_RUN",
+    "direct_artifact_audit": "NOT_RUN"
+  },
+  "limitations": "Executor unavailable. These are static string/inverse checks; future CI must execute parser/transport rejection checks, every complete source module, owned firewall readback and real inference. No product build/install, professional linguistic quality or human NVDA/listening acceptance is claimed.",
+  "trigger_aliases": [
+    "res09/managed-finalization-20261203",
+    "res09/managed-windows-finalization-20261203"
+  ],
+  "new_run_trigger": "Only the new Windows-specific alias is to be created; the original queued/preserved source ref is not moved."
+}

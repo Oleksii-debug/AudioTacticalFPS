@@ -2,9 +2,10 @@ name: RES-09 managed MADLAD on Windows (source application)
 
 on:
   push:
-    branches: [res09/managed-finalization-20261203]
+    branches: [res09/managed-finalization-20261203, res09/managed-windows-finalization-20261203]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: res09-managed-windows-${{ github.ref }}
   cancel-in-progress: false
@@ -16,6 +17,20 @@ jobs:
       run:
         shell: pwsh
         working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -134,6 +149,56 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Source-client dependency closure is incomplete.' }
           & $python -I -B -m pip list --format=json | Set-Content (Join-Path $evidence 'source-client-packages.json')
           if ($LASTEXITCODE -ne 0) { throw 'Cannot record source-client packages.' }
+      - name: Prepare the exact accepted source-test dependencies and validate the helpers
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = Join-Path $env:RES09_MANAGED_BUNDLE '.venv/Scripts/python.exe'
+          $prepareTests = @'
+          import importlib.metadata as metadata
+          import json, re, subprocess, sys, tomllib
+          from pathlib import Path
+          evidence = Path(sys.argv[1])
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          # Identical declared requirements and overrides to resonance-final-source.yml.
+          overrides = {
+              'beautifulsoup4>=4.12,<5': 'beautifulsoup4==4.15.0',
+              'openpyxl>=3.1,<4': 'openpyxl==3.1.5',
+              'packaging>=25,<27': 'packaging==26.4',
+              'Pillow>=10.3,<14': 'Pillow==13.0.0',
+          }
+          declared = project['dependencies'] + project['optional-dependencies']['test'] + project['optional-dependencies']['ocr-language-detection']
+          requirements = list(dict.fromkeys(overrides.get(value, value) for value in declared))
+          assert all(re.fullmatch(r'[A-Za-z0-9_.-]+==[A-Za-z0-9_.+!-]+', value) for value in requirements)
+          (evidence / 'source-test-requirements.txt').write_text('\n'.join(requirements) + '\n', encoding='utf-8')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:', *requirements])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:', '--require-hashes', '-r', 'packaging/trusted-client.lock'])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'check'])
+          assert not list(metadata.distributions(name=project['name'])), 'The application must remain source-only.'
+          (evidence / 'source-test-packages.json').write_bytes(
+              subprocess.check_output([sys.executable, '-m', 'pip', 'list', '--format=json']))
+          for name in ('scripts/res09_windows_artifact_audit.py', 'scripts/res09_historical_audit/audit_managed.py'):
+              compile(Path(name).read_text(encoding='utf-8'), name, 'exec')
+          '@
+          $prepareTests | & $python -I -B -X utf8 - $env:RES09_MANAGED_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES09_MANAGED_EVIDENCE 'source-test-prepare.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Accepted source-test dependency preparation failed.' }
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location).Path 'scripts/res09_windows_boundary.ps1'), [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if (@($parseErrors).Count -ne 0) { throw ($parseErrors | Out-String) }
+          & $python -I -B -X utf8 scripts/res09_windows_artifact_audit.py --self-check 2>&1 | Tee-Object (Join-Path $env:RES09_MANAGED_EVIDENCE 'artifact-transport-contract.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Artifact metadata and redirect rejection contracts failed.' }
+      - name: Require complete source and owned loopback contracts under the actual boundary before model setup
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $preflight = Join-Path $env:RES09_MANAGED_EVIDENCE 'boundary-preflight'
+          & scripts/res09_windows_boundary.ps1 -Bundle $env:RES09_MANAGED_BUNDLE -Evidence $preflight -Action {
+            param($python, $evidence)
+            & $python -I -B -X utf8 scripts/ci_check.py --jobs 2 scripts/test_madlad_diagnostic.py tests/ui/test_reading_desk_actions.py tests/ui/test_translation_setup.py tests/ui/test_nvda_observation_contract.py 2>&1 | Tee-Object (Join-Path $evidence 'strict-source.log')
+            if ($LASTEXITCODE -ne 0) { throw 'A complete required offline source module failed.' }
+            & $python -I -B -X utf8 scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_local_adapter.py tests/loopback/test_managed_translation.py 2>&1 | Tee-Object (Join-Path $evidence 'strict-loopback.log')
+            if ($LASTEXITCODE -ne 0) { throw 'A complete required owned-loopback module failed under the actual boundary.' }
+            @{schema='res09-managed-windows-boundary-preflight/1'; status='PASS'; source_commit=$env:GITHUB_SHA; expected_offline_cases=112; expected_loopback_cases=94; complete_offline_modules=@('scripts/test_madlad_diagnostic.py','tests/ui/test_reading_desk_actions.py','tests/ui/test_translation_setup.py','tests/ui/test_nvda_observation_contract.py'); complete_loopback_modules=@('tests/loopback/test_translation_local_adapter.py','tests/loopback/test_managed_translation.py'); boundary_script_sha256=(Get-FileHash -LiteralPath 'scripts/res09_windows_boundary.ps1' -Algorithm SHA256).Hash.ToLowerInvariant(); scope='Complete strict source contracts and real owned synthetic loopback traffic; no model inference'} | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 (Join-Path $evidence 'required-source-contracts.json')
+          }
       - name: Run the explicit product setup against the exact public model and wheels
         run: |
           $ErrorActionPreference = 'Stop'
@@ -145,69 +210,13 @@ jobs:
       - name: Qualify actual owned inference and restart with verified private DLL origins
         run: |
           $ErrorActionPreference = 'Stop'
-          $bundle, $evidence = $env:RES09_MANAGED_BUNDLE, $env:RES09_MANAGED_EVIDENCE
-          $python = Join-Path $bundle '.venv/Scripts/python.exe'
-          $programs = @('runtime/python.exe', 'runtime/pythonw.exe', '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe') | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $bundle $_)) }
-          foreach ($program in $programs) { if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A firewall-covered interpreter is missing.' } }
-          # Leave numeric IPv4 loopback available; block all other IPv4 and all IPv6.
-          $addresses = @('0.0.0.0-126.255.255.255', '128.0.0.0-255.255.255.255', '::/0')
-          $prefix = 'CARR-res09-managed-' + [guid]::NewGuid().ToString('N')
-          $rules = @()
-          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
-          $runFailure = $null
-          $cleanupErrors = @()
-          function Save-ActiveBoundary([string]$path) {
-            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
-            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Windows Firewall profiles are not all active.' }
-            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
-            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Owned outbound rules are not active.' }
-            $observedPrograms = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
-            if (@(Compare-Object ($programs | Sort-Object) ($observedPrograms | Sort-Object)).Count -ne 0) { throw 'Outbound rules cover different executables.' }
-            foreach ($rule in $active) {
-              $filter = $rule | Get-NetFirewallAddressFilter -ErrorAction Stop
-              if (@(Compare-Object ($addresses | Sort-Object) (@($filter.RemoteAddress) | Sort-Object)).Count -ne 0) { throw 'The outbound address boundary differs.' }
-            }
-            @{ status='PASS'; profiles_enabled=@($profiles.Name); owned_rule_names=$rules; programs=$observedPrograms; blocked_remote_addresses=$addresses; allowed_inference_origin='http://127.0.0.1:5091'; scope='owned Python interpreters on disposable hosted Windows' } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $path
-          }
-          try {
-            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
-            foreach ($program in $programs) {
-              $rule = $prefix + '-' + $rules.Count
-              $rules += $rule
-              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -RemoteAddress $addresses -Profile Any -Enabled True -ErrorAction Stop | Out-Null
-            }
-            Save-ActiveBoundary (Join-Path $evidence 'firewall-before.json')
-            $egressCheck = @'
-          import json, socket
-          try:
-              connection = socket.create_connection(('1.1.1.1', 443), timeout=3)
-          except OSError as error:
-              print(json.dumps({'status': 'REFUSED', 'address': '1.1.1.1:443', 'error_type': type(error).__name__}))
-          else:
-              connection.close()
-              raise RuntimeError('The firewall-covered interpreter reached a non-loopback address.')
-          '@
-            $egressCheck | & $python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $evidence 'outbound-negative-control.json')
-            if ($LASTEXITCODE -ne 0) { throw 'Non-loopback negative control failed.' }
+          & scripts/res09_windows_boundary.ps1 -Bundle $env:RES09_MANAGED_BUNDLE -Evidence $env:RES09_MANAGED_EVIDENCE -Action {
+            param($python, $evidence)
+            $bundle = $env:RES09_MANAGED_BUNDLE
             $entry = "import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); sys.path[:0]=[str(p/'src'),str(p),str(p/'scripts')]; sys.argv=[str(p/'scripts/res09_managed_runtime_probe.py'),*sys.argv[2:]]; runpy.run_path(sys.argv[0],run_name='__main__')"
             & $python -I -B -X utf8 -c $entry (Get-Location).Path run --library-root (Join-Path $env:RES09_MANAGED_STAGE 'library') --output $evidence --bundle-root $bundle --allow-loopback 2>&1 | Tee-Object (Join-Path $evidence 'managed-runtime.log')
             if ($LASTEXITCODE -ne 0) { throw 'Actual managed Windows qualification failed.' }
-            Save-ActiveBoundary (Join-Path $evidence 'firewall-after.json')
-          } catch {
-            $runFailure = $_
-          } finally {
-            foreach ($rule in $rules) {
-              try { Remove-NetFirewallRule -Name $rule -ErrorAction Stop } catch { $cleanupErrors += $_.Exception.Message }
-            }
-            foreach ($profile in $profilesBefore) {
-              try { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop } catch { $cleanupErrors += $_.Exception.Message }
-            }
-            $remaining = @(Get-NetFirewallRule -Name ($prefix + '*') -ErrorAction SilentlyContinue)
-            if ($remaining.Count -ne 0) { $cleanupErrors += 'Owned firewall rules remain after cleanup.' }
-            @{ status=$(if ($cleanupErrors.Count -eq 0) { 'PASS' } else { 'FAIL' }); removed_rule_names=$rules; errors=$cleanupErrors } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $evidence 'firewall-cleanup.json')
           }
-          if ($runFailure) { throw $runFailure }
-          if ($cleanupErrors.Count -ne 0) { throw 'Owned firewall cleanup did not complete.' }
       - name: Bind actual Windows evidence without a product or quality release verdict
         run: |
           $ErrorActionPreference = 'Stop'
@@ -239,6 +248,19 @@ jobs:
           for name in ('firewall-before.json', 'firewall-after.json', 'firewall-cleanup.json'):
               assert read(name)['status'] == 'PASS'
           assert read('outbound-negative-control.json')['status'] == 'REFUSED'
+          preflight = read('boundary-preflight/required-source-contracts.json')
+          assert preflight['status'] == 'PASS' and preflight['source_commit'] == expected
+          boundary_sha = hashlib.sha256(Path('scripts/res09_windows_boundary.ps1').read_bytes()).hexdigest()
+          assert preflight['boundary_script_sha256'] == boundary_sha
+          for prefix in ('', 'boundary-preflight/'):
+              for name in ('firewall-before.json', 'firewall-after.json'):
+                  boundary = read(prefix + name)
+                  assert boundary['status'] == 'PASS' and boundary['blocked_remote_addresses'] == ['Any']
+                  assert boundary['boundary_script_sha256'] == boundary_sha
+              assert read(prefix + 'firewall-cleanup.json')['status'] == 'PASS'
+              negative = read(prefix + 'outbound-negative-control.json')
+              assert negative['status'] == 'REFUSED' and len(negative['checks']) == 2
+              assert all(check['status'] == 'REFUSED' for check in negative['checks'])
           assert runtime['known_professional_quality'] == 'FAIL' and runtime['human_review'] == runtime['nvda'] == 'NOT_RUN'
           assert runtime['distribution'] == 'NOT_CLEARED'
           assert read('runtime-manifest-before.json') == read('runtime-manifest-after.json')
@@ -260,10 +282,30 @@ jobs:
           $verify | python -I -B -X utf8 - $env:RES09_MANAGED_EVIDENCE $env:GITHUB_SHA 2>&1 | Tee-Object (Join-Path $env:RES09_MANAGED_EVIDENCE 'qualification-bind.log')
           if ($LASTEXITCODE -ne 0) { throw 'Managed Windows evidence did not bind.' }
       - name: Preserve the actual logs and receipts on every outcome
+        id: original_evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: res09-managed-windows-${{ github.sha }}
           path: res09-managed-windows-evidence/
           if-no-files-found: error
+          retention-days: 14
+      - name: Download and independently bind this original Actions artifact and print all 64 quality rows
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RES09_ORIGINAL_ARTIFACT_ID: ${{ steps.original_evidence.outputs.artifact-id }}
+          RES09_ORIGINAL_ARTIFACT_DIGEST: ${{ steps.original_evidence.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = Join-Path $env:RES09_MANAGED_BUNDLE '.venv/Scripts/python.exe'
+          & $python -I -B -X utf8 carr-library/scripts/res09_windows_artifact_audit.py --output (Join-Path $env:GITHUB_WORKSPACE 'res09-managed-windows-audit')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact original Actions artifact did not pass its independent receipt audit.' }
+      - name: Preserve the separately bound original archive and audit output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: res09-managed-windows-audit-${{ github.sha }}
+          path: res09-managed-windows-audit/
+          if-no-files-found: warn
           retention-days: 14
