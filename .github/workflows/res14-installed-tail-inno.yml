@@ -1,0 +1,229 @@
+name: Retained62c installed tail and private Inno lifecycle
+run-name: Remaining installed614 and Inno / frozen62c396a1c1af / ${{ github.sha }}
+
+on:
+  push:
+    branches: [qualification/res14-installed-tail-inno-20261203]
+    paths:
+      - .github/workflows/res14-installed-tail-inno.yml
+      - qualification/installed_tail_62c/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-installed-tail-inno-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  installed-tail-inno:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: source/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source bytes before checkout
+        working-directory: .
+        run: git config --global core.autocrlf false
+
+      - name: Check out reviewed qualification controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controller
+          persist-credentials: false
+          sparse-checkout: |
+            qualification/installed_tail_62c
+
+      - name: Check out the frozen owner application and unchanged fixtures
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 62c396a1c1af69085c65035ac886a73ff7db4ca6
+          path: source
+          persist-credentials: false
+
+      - name: Prepare build controller Python only
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Download and fully admit the already-retained owner core
+        timeout-minutes: 15
+        env:
+          CARR_GITHUB_READ_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP ('carr-installed-tail62c-' + [Guid]::NewGuid().ToString('N'))
+          $helper = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/installed_tail_62c/qualify.py'
+          $inputs = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/installed_tail_62c/owner-inputs.json'
+          $checkout = (Get-Location).Path
+          $evidence = Join-Path $checkout 'ci-results'
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          "CARR_TAIL_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_TAIL_HELPER=$helper" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_TAIL_INPUTS=$inputs" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -I -B -X utf8 $helper acquire --checkout $checkout --inputs $inputs --work $work --evidence $evidence 2>&1 | Tee-Object (Join-Path $evidence 'input-admission.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $admitted = Get-Content (Join-Path $evidence 'input-admission.json') -Raw | ConvertFrom-Json
+          python -I -B -X utf8 -m pip install --no-index --no-deps --force-reinstall $admitted.controller_packaging_wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare existing pinned runtime, launcher and compiler inputs
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_TAIL_WORK
+          $input = Get-Content 'ci-results/input-admission.json' -Raw | ConvertFrom-Json
+          $pythonPin = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $pythonArchive = Join-Path $work 'windows-python.tar.gz'
+          Invoke-WebRequest -Uri $pythonPin.download.url -OutFile $pythonArchive
+          if ((Get-FileHash -LiteralPath $pythonArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pythonPin.download.sha256) { throw 'Pinned standalone Python archive differs.' }
+
+          $audioPin = Get-Content packaging/audio-runtime/source-lock.json -Raw | ConvertFrom-Json
+          $audioArchive = Join-Path $work 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $audioPin.archive.url -OutFile $audioArchive
+          if ((Get-Item -LiteralPath $audioArchive).Length -ne $audioPin.archive.size_bytes -or (Get-FileHash -LiteralPath $audioArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $audioPin.archive.sha256) { throw 'Pinned private FFmpeg archive differs.' }
+          python -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $audioArchive --destination (Join-Path $work 'audio-runtime') --verify-native 2>&1 | Tee-Object 'ci-results/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $zigPin = (Get-Content packaging/native-launcher/toolchain.lock.json -Raw | ConvertFrom-Json).'x86_64-windows'
+          $zigArchive = Join-Path $work 'zig-pinned.zip'
+          Invoke-WebRequest -Uri $zigPin.url -OutFile $zigArchive
+          if ((Get-Item -LiteralPath $zigArchive).Length -ne $zigPin.bytes -or (Get-FileHash -LiteralPath $zigArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $zigPin.sha256) { throw 'Pinned Zig archive differs.' }
+          $zigRoot = Join-Path $work 'zig-toolchain'
+          Expand-Archive -LiteralPath $zigArchive -DestinationPath $zigRoot
+          $zig = Join-Path $zigRoot 'zig-x86_64-windows-0.14.1/zig.exe'
+          $launcher = Join-Path $work 'launcher'
+          python -B -X utf8 packaging/native-launcher/build_launcher.py --zig $zig --toolchain-archive $zigArchive --output-dir $launcher --build-probe 2>&1 | Tee-Object 'ci-results/launcher-build.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcher 'ResearchLibrary.exe') --child (Join-Path $launcher 'windows_child_probe.exe') --report (Join-Path (Resolve-Path 'ci-results').Path 'launcher-native.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory (Join-Path $work 'inno-toolchain')
+          if (-not $?) { throw 'Pinned Inno preparation failed.' }
+          $testWheels = Join-Path $work 'test-wheels'
+          New-Item -ItemType Directory $testWheels | Out-Null
+          python -I -B -X utf8 -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble a separate private complete profile with the same application wheel
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_TAIL_WORK
+          $input = Get-Content 'ci-results/input-admission.json' -Raw | ConvertFrom-Json
+          $core = $input.core
+          $base = Join-Path $work 'complete-base'
+          $bundle = Join-Path $work 'complete-local'
+          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $input.application_wheel --wheelhouse (Join-Path $work 'dependency-wheels') --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive (Join-Path $work 'windows-python.tar.gz') --model-dir (Join-Path $core 'models/minilm') --model-manifest (Join-Path $core 'models/minilm-manifest.json') --ocr-dir (Join-Path $core 'ocr') --ocr-source-archive (Join-Path $core 'ocr-corresponding-source.tar') --audio-dir (Join-Path $work 'audio-runtime') --launcher-dir (Join-Path $work 'launcher') --source-commit 62c396a1c1af69085c65035ac886a73ff7db4ca6 --output $base 2>&1 | Tee-Object 'ci-results/complete-profile-build.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & (Join-Path $base 'runtime/python.exe') -I -B -X utf8 (Join-Path $base 'tools/native-setup/setup_local_native.py') --download --output $bundle 2>&1 | Tee-Object 'ci-results/complete-profile-native-setup.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 $env:CARR_TAIL_HELPER audit --checkout (Get-Location).Path --inputs $env:CARR_TAIL_INPUTS --core $core --bundle $bundle --evidence (Join-Path (Get-Location).Path 'ci-results') 2>&1 | Tee-Object 'ci-results/complete-profile-admission.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_TAIL_BUNDLE=$bundle" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Run only 614 remaining installed cases under the existing runtime firewall boundary
+        timeout-minutes: 45
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = $env:CARR_TAIL_BUNDLE
+          $python = Join-Path $bundle '.venv/Scripts/python.exe'
+          $runtime = Join-Path $bundle 'runtime/python.exe'
+          $programs = @($runtime, (Join-Path $bundle 'runtime/pythonw.exe'), $python, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'audio-runtime/ffmpeg.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
+          $rulePrefix = 'CARR-installed-tail-' + [Guid]::NewGuid().ToString('N')
+          $ruleNames = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          function Confirm-OfflineRules {
+            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline execution requires all enabled firewall profiles.' }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $ruleNames -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Offline execution rules are not active.' }
+            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Offline rules do not cover all selected runtimes.' }
+            return $filters
+          }
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              $ruleName = $rulePrefix + '-' + $ruleNames.Count
+              $ruleNames += $ruleName
+              New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+            }
+            $before = @(Confirm-OfflineRules)
+            & $runtime -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object 'ci-results/complete-profile-install.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B -X utf8 -m pip check 2>&1 | Tee-Object 'ci-results/complete-profile-pip-check.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object 'ci-results/complete-profile-self-test.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:CARR_TAIL_WORK 'test-wheels') pytest==9.0.2 reportlab==4.4.9
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+            & $python -I -B -X utf8 $env:CARR_TAIL_HELPER remaining --checkout (Get-Location).Path --bundle $bundle --evidence (Join-Path (Get-Location).Path 'ci-results') 2>&1 | Tee-Object 'ci-results/remaining-installed.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $after = @(Confirm-OfflineRules)
+            @{status='PASS';phase='remaining 614 installed cases';before=$before;after=$after;source_commit='62c396a1c1af69085c65035ac886a73ff7db4ca6'} | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 'ci-results/remaining-firewall.json'
+          } finally {
+            foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+
+      - name: Build and qualify the actual Inno install repair and uninstall lifecycle
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = $env:CARR_TAIL_BUNDLE
+          $python = Join-Path $bundle '.venv/Scripts/python.exe'
+          $work = $env:CARR_TAIL_WORK
+          $build = Join-Path $work 'inno-build'
+          $lifecycle = Join-Path $work 'inno-lifecycle'
+          $report = Join-Path (Resolve-Path 'ci-results').Path 'standard-installer'
+          $toolchain = Join-Path $work 'inno-toolchain'
+          $manifest = (Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $augmented = Get-Content 'ci-results/augmented-bundle.json' -Raw | ConvertFrom-Json
+          if ($manifest -ne $augmented.qualification_bundle_manifest_sha256) { throw 'The qualified local profile manifest changed.' }
+          & $python -I -B -X utf8 packaging/windows_installer/build_setup.py --bundle $bundle --bundle-manifest-sha256 $manifest --installed-bundle --output $build --iscc (Join-Path $toolchain 'tools/ISCC.exe') --toolchain-receipt (Join-Path $toolchain 'toolchain-receipt.json') 2>&1 | Tee-Object 'ci-results/standard-installer-build.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $build 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $build 'setup-build.json') --work $lifecycle --report $report 2>&1 | Tee-Object 'ci-results/standard-installer-native.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $result = Get-Content (Join-Path $report 'result.json') -Raw | ConvertFrom-Json
+          $built = Get-Content (Join-Path $build 'setup-build.json') -Raw | ConvertFrom-Json
+          if ($result.status -ne 'PASS' -or -not $result.actual_inno_install -or -not $result.actual_repair -or -not $result.actual_uninstall -or -not $result.live_job_preserved -or -not $result.populated_library_bytes_preserved -or -not $result.fresh_shortcut_collision_refused -or -not $result.uninstaller_wrapper_removed) { throw 'The full native Inno lifecycle did not pass.' }
+          if ($result.bundle_manifest_sha256 -ne $manifest -or $result.setup_sha256 -ne $built.setup_sha256 -or $result.source_commit -ne '62c396a1c1af69085c65035ac886a73ff7db4ca6' -or $result.source_commit -ne $built.source_commit) { throw 'Native lifecycle evidence differs from this exact profile and application source.' }
+          Copy-Item -LiteralPath (Join-Path $build 'setup-build.json') -Destination 'ci-results/standard-installer-build.json'
+          # Keep the compiled EXE and all native/audio payloads local to this
+          # disposable runner. The primary owner ZIP remains the delivered product.
+
+      - name: Preserve bounded original reports in the primary log
+        if: always()
+        run: |
+          $helper = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/installed_tail_62c/qualify.py'
+          python -I -B -X utf8 $helper collect --evidence (Join-Path (Get-Location).Path 'ci-results')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Retain qualification reports only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-installed-tail-inno-62c396a1c1af-${{ github.sha }}
+          path: source/carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
