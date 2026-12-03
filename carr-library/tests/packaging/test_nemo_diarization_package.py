@@ -1,7 +1,10 @@
 """Synthetic package preparation using the real product manifest verifier.
 
 No downloaded runtime, native process, or model inference is used by these tests.
+The resource worker is an explicit inert boundary double; its own complete
+module tests the actual PE/resource and retained-process admission contract.
 """
+import copy
 import hashlib
 import importlib.util
 import json
@@ -63,6 +66,26 @@ def inputs(tmp_path, monkeypatch):
     def no_download(*args, **kwargs):
         raise AssertionError("Package preparation must never download inputs.")
     monkeypatch.setattr(builder.PUBLIC, "_download", no_download)
+    # This fixture isolates package wiring. It does not claim native resource
+    # updates, Authenticode, or a qualified Windows executable.
+    def derive(source, target, *, expected_sha256, expected_bytes):
+        source, target = Path(source), Path(target)
+        original = source.read_bytes()
+        assert expected_sha256 == hashlib.sha256(original).hexdigest()
+        assert expected_bytes == len(original)
+        assert target.name == "nemo-speech.exe" and not target.exists()
+        payload = original + b"\nInert UTF-8 derivative fixture; never executed.\n"
+        with target.open("xb") as stream:
+            assert stream.write(payload) == len(payload)
+        receipt = dict(schema=1, kind="nemo-utf8-pack-derivation", status="DERIVED_ONLY",
+            original=dict(bytes=len(original), sha256=expected_sha256),
+            derived=dict(bytes=len(payload), sha256=hashlib.sha256(payload).hexdigest()),
+            two_independent_copies_equal=True, native_execution="NOT_RUN",
+            unicode_model_path="NOT_RUN", synthetic_boundary="NO_NATIVE_OBSERVATION")
+        derive.calls.append((source, target, copy.deepcopy(receipt)))
+        return receipt
+    derive.calls = []
+    monkeypatch.setattr(builder.UTF8, "prepare_utf8_executable", derive)
     return dict(stage=stage, runtime_archive=archive, reviewed_model_card_sha256=checksum(card),
                 output=tmp_path / "ready", license_reviewed=True, assets_reviewed=True)
 
@@ -83,8 +106,27 @@ def test_complete_deterministic_relocatable_package_uses_product_verifier(inputs
     assert reviewed.manifest.verify(require_complete=True, require_unlinked=True)["files"] == first["files"]
     assert (inputs["output"] / builder.LICENSE).read_bytes() == (inputs["stage"] / builder.LICENSE).read_bytes()
     for name in before:
-        if name.startswith("runtime/"):
+        if name.startswith("runtime/") and name != builder.PUBLIC.EXE:
             assert checksum(inputs["output"] / name) == before[name]
+    derivation_path = inputs["output"] / builder.UTF8_RECEIPT
+    derivation = json.loads(derivation_path.read_text(encoding="utf-8"))
+    assert derivation["synthetic_boundary"] == "NO_NATIVE_OBSERVATION"
+    assert derivation["original"]["sha256"] == before[builder.PUBLIC.EXE]
+    assert derivation["derived"]["sha256"] == checksum(inputs["output"] / builder.PUBLIC.EXE)
+    assert derivation["derived"]["sha256"] != before[builder.PUBLIC.EXE]
+    recorded = json.loads(manifest.read_text(encoding="utf-8"))
+    assert recorded["files"][builder.PUBLIC.EXE] == derivation["derived"]["sha256"]
+    assert recorded["files"][builder.UTF8_RECEIPT] == checksum(derivation_path)
+    assert first["runtime_variant"] == "windows-utf8-manifest-v1"
+    assert first["runtime_derivation"] == {
+        "receipt": builder.UTF8_RECEIPT, "sha256": checksum(derivation_path),
+        "original": derivation["original"], "derived": derivation["derived"]}
+    assert first["native_resource_update"] == "TWO_MATCHING_COPIES_VERIFIED"
+    assert first["native_signature_observation"] == "ORIGINAL_AND_TWO_COPIES_NOT_SIGNED"
+    assert first["native_execution_scope"] == "NEMO_ENGINE_ONLY"
+    prepared = json.loads((inputs["output"] / "provenance/preparation.json").read_text(encoding="utf-8"))
+    assert prepared["runtime"] == builder.PUBLIC.RUNTIME
+    assert prepared["runtime_derivation"] == first["runtime_derivation"]
     assert "Резонансу" in (inputs["output"] / "READ-ME.txt").read_text(encoding="utf-8")
     second = builder.prepare(**dict(inputs, output=tmp_path / "second"))
     assert second["manifest_sha256"] == first["manifest_sha256"]
@@ -99,6 +141,7 @@ def test_explicit_review_is_required_before_output(inputs, license_reviewed, ass
     with pytest.raises(ValueError, match="review"):
         builder.prepare(**dict(inputs, license_reviewed=license_reviewed, assets_reviewed=assets_reviewed))
     assert not inputs["output"].exists()
+    assert not builder.UTF8.prepare_utf8_executable.calls
 
 
 @pytest.mark.parametrize("name", ["runtime", "model", "license", "card", "archive"])
@@ -114,6 +157,7 @@ def test_changed_input_is_rejected_without_publication(inputs, name):
     with pytest.raises(ValueError):
         builder.prepare(**inputs)
     assert not inputs["output"].exists()
+    assert not builder.UTF8.prepare_utf8_executable.calls
 
 
 def test_existing_destination_is_never_replaced(inputs):
@@ -189,3 +233,76 @@ def test_missing_required_payload_or_notice_is_rejected(inputs, name):
         builder.prepare(**inputs)
     assert not inputs["output"].exists()
 
+
+
+@pytest.mark.parametrize("field", ["schema", "status", "original", "derived",
+                                    "two_independent_copies_equal", "native_execution"])
+def test_changed_utf8_receipt_refuses_publication(inputs, monkeypatch, field):
+    actual = builder.UTF8.prepare_utf8_executable
+    before = snapshot(inputs["stage"])
+    def substitute(*args, **kwargs):
+        value = actual(*args, **kwargs)
+        changed = {"schema": True, "status": "PASS",
+                   "original": {"bytes": 1, "sha256": "0" * 64},
+                   "derived": {"bytes": 1, "sha256": "0" * 64},
+                   "two_independent_copies_equal": False, "native_execution": "PASS"}
+        value[field] = changed[field]
+        return value
+    monkeypatch.setattr(builder.UTF8, "prepare_utf8_executable", substitute)
+    with pytest.raises(ValueError, match="receipt"):
+        builder.prepare(**inputs)
+    assert not inputs["output"].exists()
+    assert snapshot(inputs["stage"]) == before
+    assert not list(inputs["output"].parent.glob("res07-nemo-prepare-*"))
+
+
+def test_settled_derivation_failure_keeps_originals_and_never_publishes(inputs, monkeypatch):
+    actual = builder.UTF8.prepare_utf8_executable
+    before, archive = snapshot(inputs["stage"]), inputs["runtime_archive"].read_bytes()
+    failure = TimeoutError("Synthetic settled resource-worker deadline")
+    def fail(*args, **kwargs):
+        actual(*args, **kwargs)
+        raise failure
+    monkeypatch.setattr(builder.UTF8, "prepare_utf8_executable", fail)
+    with pytest.raises(TimeoutError) as caught:
+        builder.prepare(**inputs)
+    assert caught.value is failure
+    assert not inputs["output"].exists()
+    assert snapshot(inputs["stage"]) == before
+    assert inputs["runtime_archive"].read_bytes() == archive
+    assert not list(inputs["output"].parent.glob("res07-nemo-prepare-*"))
+
+
+@pytest.mark.parametrize("changed", ["dependency", "model", "original"])
+def test_derivation_cannot_change_other_payload_or_pristine_extraction(inputs, monkeypatch, changed):
+    actual = builder.UTF8.prepare_utf8_executable
+    before = snapshot(inputs["stage"])
+    def mutate(source, target, **kwargs):
+        value = actual(source, target, **kwargs)
+        depth = len(Path(builder.PUBLIC.EXE).parts) - 1
+        selected = {"dependency": target.parent / "dependency.dll",
+                    "model": target.parents[depth] / builder.PUBLIC.MODEL_FILE,
+                    "original": source}[changed]
+        selected.write_bytes(selected.read_bytes() + b"foreign mutation")
+        return value
+    monkeypatch.setattr(builder.UTF8, "prepare_utf8_executable", mutate)
+    with pytest.raises(ValueError, match="another prepared payload|original extraction"):
+        builder.prepare(**inputs)
+    assert not inputs["output"].exists()
+    assert snapshot(inputs["stage"]) == before
+
+
+def test_late_original_archive_change_is_detected_before_publication(inputs, monkeypatch):
+    actual = builder.UTF8.prepare_utf8_executable
+    before = snapshot(inputs["stage"])
+    def mutate(*args, **kwargs):
+        value = actual(*args, **kwargs)
+        archive = inputs["runtime_archive"]
+        raw = archive.read_bytes()
+        archive.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+        return value
+    monkeypatch.setattr(builder.UTF8, "prepare_utf8_executable", mutate)
+    with pytest.raises(ValueError, match="SHA-256"):
+        builder.prepare(**inputs)
+    assert not inputs["output"].exists()
+    assert snapshot(inputs["stage"]) == before

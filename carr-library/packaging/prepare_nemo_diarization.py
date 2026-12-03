@@ -1,7 +1,8 @@
 """Seal the reviewed Windows Nemotron assets for the existing product adapter.
 
-Inputs are local files. No download, native process, model, or installer runs.
-The existing unsealed stage is preserved; publication uses a new directory.
+Inputs are local files. Windows resource-update and signature observations run
+in one bounded owned helper family; no NeMo process, model, or installer runs.
+The existing unsealed stage and public archive are preserved; publication uses a new directory.
 """
 from __future__ import annotations
 
@@ -40,10 +41,20 @@ def _public_assets():
         sys.path[:] = previous
 
 
+def _utf8_pack():
+    path = HERE / "nemo_utf8_pack.py"
+    spec = importlib.util.spec_from_file_location("carr_nemo_utf8_pack", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 PUBLIC = _public_assets()
+UTF8 = _utf8_pack()
 LICENSE = "licenses/OpenMDW-1.1.txt"
 MODEL_CARD = "licenses/model-card.md"
 INPUT_RECEIPT = "provenance/acquisition.json"
+UTF8_RECEIPT = "provenance/nemo-utf8-derivation.json"
 MAX_RECORD = 1024 * 1024
 README = """Локальна діаризація NVIDIA Nemotron для «Резонансу»
 
@@ -71,6 +82,7 @@ README = """Локальна діаризація NVIDIA Nemotron для «Ре�
 
 Походження та межі підготовки
 У licenses/ збережено умови OpenMDW-1.1 та початкову картку моделі. Незмінні ліцензії й повідомлення залежностей містяться також у runtime/. Дані точного випуску, контрольні суми й квитанція підготовки — у provenance/.
+Виконуваний файл NeMo має окрему перевірену похідну версію з маніфестом UTF-8 для українських та інших Unicode-шляхів. Підготовка порівнює дві незалежні копії, перевіряє їхні ресурси та відсутність цифрового підпису й записує фактичну контрольну суму цього комплекту. Початковий публічний архів і вхідна папка залишаються незмінними.
 Статус PREPARED підтверджує склад файлів і прийняття маніфесту застосунком. Цей складальник не запускає розпізнавання, діаризацію або інсталятор. Виконання через продуктовий адаптер і якість результату мають окремі квитанції.
 """
 
@@ -143,10 +155,12 @@ def prepare(*, stage, runtime_archive, reviewed_model_card_sha256, output,
               maximum=PUBLIC.RUNTIME["archive_bytes"])
         PUBLIC._verify_asset(archive, size=PUBLIC.RUNTIME["archive_bytes"],
                              sha256=PUBLIC.RUNTIME["archive_sha256"])
+        original = scratch / "original"
+        original.mkdir()
+        PUBLIC.extract_runtime(archive, original / "runtime")
+        runtime = _inventory(original)
         prepared = scratch / "prepared"
         prepared.mkdir()
-        PUBLIC.extract_runtime(archive, prepared / "runtime")
-        runtime = _inventory(prepared)
         optional = {INPUT_RECEIPT} if INPUT_RECEIPT in source else set()
         expected = set(runtime) | {PUBLIC.MODEL_FILE, LICENSE, MODEL_CARD} | optional
         if set(source) != expected:
@@ -169,10 +183,52 @@ def prepare(*, stage, runtime_archive, reviewed_model_card_sha256, output,
         if optional:
             _copy(stage / INPUT_RECEIPT, prepared / "provenance/input-acquisition.json",
                   source[INPUT_RECEIPT], maximum=MAX_RECORD)
+        if PUBLIC.EXE not in runtime:
+            raise ValueError("The pinned public archive has no admitted executable.")
+        # Preserve the pristine extraction while preparing only the new private
+        # executable. Its basename and neighbouring DLL layout stay unchanged.
+        for name, checksum in runtime.items():
+            if name != PUBLIC.EXE:
+                _copy(original / name, prepared / name, checksum)
+        target = prepared / PUBLIC.EXE
+        target.parent.mkdir(parents=True, exist_ok=True)
+        original_exe = original / PUBLIC.EXE
+        original_size = original_exe.stat().st_size
+        derivation = UTF8.prepare_utf8_executable(original_exe, target,
+            expected_sha256=runtime[PUBLIC.EXE], expected_bytes=original_size)
+        if (type(derivation) is not dict
+                or type(derivation.get("schema")) is not int or derivation["schema"] != 1
+                or derivation.get("kind") != "nemo-utf8-pack-derivation"
+                or derivation.get("status") != "DERIVED_ONLY"
+                or derivation.get("original") != dict(bytes=original_size, sha256=runtime[PUBLIC.EXE])
+                or derivation.get("two_independent_copies_equal") is not True
+                or derivation.get("native_execution") != "NOT_RUN"
+                or derivation.get("unicode_model_path") != "NOT_RUN"):
+            raise ValueError("The owned UTF-8 preparation receipt differs from this executable.")
+        derived_sha256, derived_size = _digest_snapshot(target, require_unlinked=True,
+            expected_root=prepared, max_bytes=PUBLIC.MAX_FILE)
+        if derivation.get("derived") != dict(bytes=derived_size, sha256=derived_sha256):
+            raise ValueError("The prepared UTF-8 executable differs from its actual derivation receipt.")
+        expected_prepared = dict(runtime)
+        expected_prepared[PUBLIC.EXE] = derived_sha256
+        expected_prepared.update({name: source[name]
+                                  for name in (PUBLIC.MODEL_FILE, LICENSE, MODEL_CARD)})
+        if optional:
+            expected_prepared["provenance/input-acquisition.json"] = source[INPUT_RECEIPT]
+        if _inventory(original) != runtime or _inventory(prepared) != expected_prepared:
+            raise ValueError("UTF-8 preparation changed another prepared payload or the original extraction.")
         (prepared / "provenance").mkdir(exist_ok=True)
+        _json(prepared / UTF8_RECEIPT, derivation)
         _json(prepared / "provenance/preparation.json", {
             "schema": 1, "runtime": PUBLIC.RUNTIME, "model": PUBLIC.MODEL,
             "protocol": PROTOCOL, "source_stage_files": source,
+            "runtime_variant": "windows-utf8-manifest-v1",
+            "runtime_derivation": {"receipt": UTF8_RECEIPT,
+                "sha256": _digest_snapshot(prepared / UTF8_RECEIPT)[0],
+                "original": derivation["original"], "derived": derivation["derived"]},
+            "native_resource_update": "TWO_MATCHING_COPIES_VERIFIED",
+            "native_signature_observation": "ORIGINAL_AND_TWO_COPIES_NOT_SIGNED",
+            "native_execution_scope": "NEMO_ENGINE_ONLY",
             "model_card_sha256": reviewed_model_card_sha256,
             "model_card_url": next(row[1] for row in PUBLIC.ASSETS if row[0] == MODEL_CARD),
             "license_git_blob": license_records[0][4],
@@ -192,6 +248,8 @@ def prepare(*, stage, runtime_archive, reviewed_model_card_sha256, output,
         })
         reviewed = inspect_runtime(manifest_path)
         receipt = reviewed.manifest.verify(require_complete=True, require_unlinked=True)
+        PUBLIC._verify_asset(runtime_archive, size=PUBLIC.RUNTIME["archive_bytes"],
+                             sha256=PUBLIC.RUNTIME["archive_sha256"])
         if _inventory(stage) != source:
             raise ValueError("The supplied stage changed during preparation.")
         publish_directory_no_replace(prepared, output)
@@ -199,6 +257,13 @@ def prepare(*, stage, runtime_archive, reviewed_model_card_sha256, output,
                                 expected_sha256=receipt["manifest_sha256"])
     published.manifest.verify(require_complete=True, require_unlinked=True)
     return {"status": "PREPARED", "output": str(output), **receipt,
+            "runtime_variant": "windows-utf8-manifest-v1",
+            "runtime_derivation": {"receipt": UTF8_RECEIPT,
+                "sha256": _digest_snapshot(output / UTF8_RECEIPT)[0],
+                "original": derivation["original"], "derived": derivation["derived"]},
+            "native_resource_update": "TWO_MATCHING_COPIES_VERIFIED",
+            "native_signature_observation": "ORIGINAL_AND_TWO_COPIES_NOT_SIGNED",
+            "native_execution_scope": "NEMO_ENGINE_ONLY",
             "native_execution_by_preparer": "NOT_RUN", "product_adapter_execution": "NOT_RUN"}
 
 
