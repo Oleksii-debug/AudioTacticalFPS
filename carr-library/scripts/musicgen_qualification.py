@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from array import array
+from contextlib import ExitStack
 import ast
 import csv
 import hashlib
@@ -227,9 +228,10 @@ def environment(root, manifest_module):
 
 def capture_worker(python, code, request, *, root, env, timeout):
     """Capture bounded public qualification diagnostics without changing CARR."""
-    with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-        incoming.write(json.dumps(request).encode("utf-8"))
-        incoming.seek(0)
+    with tempfile.TemporaryDirectory(prefix="resonance-musicgen-request-") as folder, ExitStack() as inputs, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+        request_path = Path(folder) / "request.json"
+        request_path.write_bytes(json.dumps(request).encode("utf-8"))
+        incoming = inputs.enter_context(request_path.open("rb"))
         command = [str(python), "-I", "-B", "-u", "-c", code]
         if sys.platform == "win32":
             from carr_library.audio.capture_process import start_owned_process, stop_owned_process, wait_for_cleanup
