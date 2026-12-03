@@ -223,6 +223,7 @@ def run(args):
             if time.monotonic() >= deadline:
                 raise TimeoutError("The actual CLI attempt exceeded its declared phase deadline.")
             time.sleep(.05)
+        check_logs()
         record["returncode"] = active.returncode
         stop_owned_process(active)
         record["cli_family_quiescent"] = True
