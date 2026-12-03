@@ -169,7 +169,9 @@ jobs:
           $target = Join-Path $env:DELIVERY_WORK 'installed acceptance copy'
           Copy-Item -LiteralPath $core -Destination $target -Recurse
           $installed = Join-Path $target '.venv/Scripts/python.exe'
-          $programs = @((Join-Path $target 'runtime/python.exe'), (Join-Path $target 'runtime/pythonw.exe'), $installed, (Join-Path $target '.venv/Scripts/pythonw.exe'), (Join-Path $target 'ResearchLibrary.exe'), (Join-Path $target 'ocr/bin/tesseract.exe'))
+          $ocrExecutable = Join-Path $target 'ocr/tesseract.exe'
+          if (-not (Test-Path -LiteralPath $ocrExecutable -PathType Leaf)) { throw 'The sealed OCR executable is missing.' }
+          $programs = @((Join-Path $target 'runtime/python.exe'), (Join-Path $target 'runtime/pythonw.exe'), $installed, (Join-Path $target '.venv/Scripts/pythonw.exe'), (Join-Path $target 'ResearchLibrary.exe'), $ocrExecutable)
           $rules = @()
           $profiles = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
           try {
