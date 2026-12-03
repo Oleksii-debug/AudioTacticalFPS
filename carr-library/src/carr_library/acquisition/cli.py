@@ -95,7 +95,7 @@ def run(app, args):
         if args.isbn_select_doi is None:
             if args.save_doi_reference or args.download_source_url:
                 raise ValueError('Select the exact reviewed DOI before saving or downloading an ISBN match.')
-            print(json.dumps(output, ensure_ascii=False, indent=2))
+            print(json.dumps(output, ensure_ascii=True, indent=2))
             return 0
         from .models import normalize_doi
         selected = normalize_doi(args.isbn_select_doi)
@@ -122,6 +122,6 @@ def run(app, args):
                                  'receipt_path': str(acquired.receipt_path)}
     elif args.save_doi_reference:
         output['reference'] = asdict(app.save_doi_reference(workspace, preview))
-    print(json.dumps(output, ensure_ascii=False, indent=2))
+    print(json.dumps(output, ensure_ascii=True, indent=2))
     # A retained download is a recoverable partial result, not successful import.
     return 2 if output.get('acquisition', {}).get('state') not in (None, 'complete', 'duplicate') else 0

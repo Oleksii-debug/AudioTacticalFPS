@@ -450,17 +450,23 @@ class ManagedUpdateTransaction(UpdateTransaction):
                 return terminal
             if record['version'] == 2:
                 plan = self._verified_data_snapshot(record)
-            with self._migration_graph(record) as check_graph:
+            # Once protected state commits B, its complete program marker can
+            # admit ordinary user edits before the final journal write. Validate
+            # current V6 without comparing it to the old migration-default graph.
+            committed = self._anchor_committed(before, release, self.anchor.load())
+            graph = nullcontext(None) if committed else self._migration_graph(record)
+            with graph as check_graph:
                 current = self.anchor.load()
                 stage, previous, _ = self._paths(record)
                 if self._anchor_committed(before, release, current):
                     if record['version'] == 2:
                         academic_migration.recover_observed(self.app, plan, required=6)
-                        self._require_migration_graph(record, 6, check_graph)
                     if not self.adapter.health(self.root, stage, release):
                         raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')
                     if record['version'] == 2:
-                        self._require_migration_graph(record, 6, check_graph)
+                        academic_migration.recover_observed(self.app, plan, required=6)
+                    if not self._anchor_committed(before, release, self.anchor.load()):
+                        raise TrustError('Protected update state changed; current committed data was retained.')
                     self.adapter.maintenance.finish_upgrade(self.root,
                         proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)
                     self._write(record, 'complete')
