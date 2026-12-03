@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: res05-transformers-windows-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/resonance/res05-musicgen-transformers-windows-20261203' }}
 
 jobs:
   official-backend-windows:
