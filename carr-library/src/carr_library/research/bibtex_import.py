@@ -51,7 +51,7 @@ _TEXT_COMMANDS = frozenset(("'", '`', '"', '^', '~', '=', '.', 'u', 'v', 'H',
     'oe', 'OE', 'aa', 'AA', 'ss', 'SS', '%', '&', '_', '#', '{', '}', '$',
     ' ', ',', ';', ':', '!', '/', 'textit', 'textbf', 'emph', 'textsc',
     'textrm', 'textnormal', 'texttt', 'textsf', 'textsl', 'textup',
-    'textbackslash', 'textasciitilde', 'textasciicircum', 'textendash',
+    'textbackslash', 'textbraceleft', 'textbraceright', 'textasciitilde', 'textasciicircum', 'textendash',
     'textemdash', 'textquotedbl', 'textquotedblleft', 'textquotedblright',
     'textquoteleft', 'textquoteright', 'textdegree', 'textregistered',
     'textcopyright', 'copyright', 'LaTeX', 'TeX', 'BibTeX', 'url'))
@@ -92,6 +92,13 @@ def _upstream():
 
     context = get_default_latex_context_db()
     context.add_context_category('carr-bibliography-text', prepend=True, macros=[
+        # These fixed text macros are emitted by our BibTeX exporter. Decode
+        # their literal characters exactly, without evaluating the result as TeX.
+        MacroTextSpec('textbackslash', simplify_repl='\\'),
+        MacroTextSpec('textbraceleft', simplify_repl='{'),
+        MacroTextSpec('textbraceright', simplify_repl='}'),
+        MacroTextSpec('textasciicircum', simplify_repl='^'),
+        MacroTextSpec('textasciitilde', simplify_repl='~'),
         MacroTextSpec('LaTeX', simplify_repl='LaTeX'),
         MacroTextSpec('TeX', simplify_repl='TeX'),
         MacroTextSpec('BibTeX', simplify_repl='BibTeX'),
