@@ -20,10 +20,15 @@ def run_probe(language, timeout):
     from carr_library.ui.search_labels import search_caption
 
     checks, failures, timers, broad_quotes = [], [], [], set()
-    frame = None
+    frame, simulator = None, None
+    menu_session = dict(phase='idle', opened=False, closed=False, highlighted=None, highlights=[])
 
     def fail(message):
         failures.append(message)
+        menu_session['phase'] = 'failed'
+        if simulator is not None and menu_session['opened'] and not menu_session['closed']:
+            simulator.KeyDown(wx.WXK_ESCAPE)
+            simulator.KeyUp(wx.WXK_ESCAPE)
         if frame is not None:
             frame.cancel_event.set()
         loop = gui.GetMainLoop()
@@ -101,15 +106,105 @@ def run_probe(language, timeout):
             catalog.books.SetFocus()
             later(menu_action, 120)
 
+        def press(key):
+            assert simulator.KeyDown(key)
+            assert simulator.KeyUp(key)
+
+        def observed_menu_open(event):
+            if menu_session['phase'] == 'opening' and event.GetMenu() == menu_session['menu']:
+                menu_session['opened'] = True
+            event.Skip()
+
+        def observed_menu_close(event):
+            if menu_session['opened']:
+                menu_session['closed'] = True
+            event.Skip()
+
+        def observed_menu_highlight(event):
+            if menu_session['opened'] and not menu_session['closed']:
+                menu_session['highlighted'] = event.GetId()
+                menu_session['highlights'].append(event.GetId())
+            event.Skip()
+
+        def await_menu(phase, predicate, done, attempts=40):
+            # A callback queued for an older phase must never send another key.
+            if menu_session['phase'] != phase:
+                return
+            assert not menu_session['closed'], 'Research menu closed before keyboard invocation.'
+            if predicate():
+                done()
+            else:
+                assert attempts > 0, 'Timed out waiting for native menu observation: ' + phase
+                later(lambda: await_menu(phase, predicate, done, attempts - 1), 50)
+
         def menu_action():
             checked('catalog selection focused before menu action', wx.Window.FindFocus() is catalog.books)
             item = frame.keyboard_commands.bindings['research.search_edition'].item
-            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
-            assert frame.GetEventHandler().ProcessEvent(event)
-            later(selected_by_menu, 100)
+            identity = item.GetId()
+            checked('keyboard target is a concrete enabled native command',
+                    isinstance(identity, int) and identity not in (0, wx.ID_ANY, wx.ID_NONE, wx.ID_SEPARATOR)
+                    and item.IsEnabled())
+            menu = item.GetMenu()
+            positions = [index for index in range(frame.menu_bar.GetMenuCount())
+                         if frame.menu_bar.GetMenu(index) == menu]
+            checked('command belongs to one top-level menu', len(positions) == 1)
+            label = frame.menu_bar.GetMenuLabel(positions[0])
+            checked('Research preserves the same R menu mnemonic in this locale', '&r' in label.casefold())
+            menu_session.update(phase='opening', menu=menu, target=identity)
+            frame.Bind(wx.EVT_MENU_OPEN, observed_menu_open)
+            frame.Bind(wx.EVT_MENU_CLOSE, observed_menu_close)
+            frame.Bind(wx.EVT_MENU_HIGHLIGHT_ALL, observed_menu_highlight)
+            assert simulator.KeyDown(wx.WXK_ALT)
+            try:
+                press(ord('R'))
+            finally:
+                simulator.KeyUp(wx.WXK_ALT)
+            later(lambda: await_menu('opening', lambda: menu_session['opened'], menu_opened), 50)
+
+        def menu_opened():
+            checked('Alt+R opened the actual Research menu', menu_session['opened'])
+            entries = [item.GetId() for item in menu_session['menu'].GetMenuItems()
+                       if not item.IsSeparator() and item.IsEnabled()]
+            checked('keyboard target occurs once in a bounded traversable menu',
+                    entries.count(menu_session['target']) == 1 and len(entries) <= 64)
+            menu_session['path'] = entries[:entries.index(menu_session['target']) + 1]
+            menu_session['phase'] = 'home'
+            press(wx.WXK_HOME)
+            later(lambda: await_menu('home', lambda: menu_session['highlighted'] == entries[0],
+                                     lambda: advance_menu(0)), 50)
+
+        def advance_menu(position):
+            path = menu_session['path']
+            assert menu_session['opened'] and not menu_session['closed']
+            if position == len(path) - 1:
+                checked('native highlight reached the exact command using Home and Down',
+                        menu_session['highlighted'] == menu_session['target'])
+                menu_session['phase'] = 'invoking'
+                press(wx.WXK_RETURN)
+                later(await_invocation, 50)
+                return
+            phase = f'down-{position + 1}'
+            menu_session['phase'] = phase
+            press(wx.WXK_DOWN)
+            later(lambda: await_menu(phase, lambda: menu_session['highlighted'] == path[position + 1],
+                                     lambda: advance_menu(position + 1)), 50)
+
+        def await_invocation(attempts=40):
+            if menu_session['phase'] != 'invoking':
+                return
+            if menu_session['closed'] and search._selected_edition == selected:
+                selected_by_menu()
+            else:
+                assert attempts > 0, 'Keyboard menu selection did not reach the exact source.'
+                later(lambda: await_invocation(attempts - 1), 50)
 
         def selected_by_menu():
-            checked('native menu event selects exact catalog identity', search._selected_edition == selected)
+            menu_session['phase'] = 'done'
+            frame.Unbind(wx.EVT_MENU_OPEN, handler=observed_menu_open)
+            frame.Unbind(wx.EVT_MENU_CLOSE, handler=observed_menu_close)
+            frame.Unbind(wx.EVT_MENU_HIGHLIGHT_ALL, handler=observed_menu_highlight)
+            checked('Return closed the Research menu after keyboard selection', menu_session['closed'])
+            checked('keyboard menu invocation selects exact catalog identity', search._selected_edition == selected)
             checked('selection switches to Search and focuses query', frame.book.GetSelection() == 0 and wx.Window.FindFocus() is search.query)
             checked('typed query preserved', search.query.GetValue() == 'Railway')
             checked('metadata summary retained', title in search.edition_scope.GetValue() and '2026' in search.edition_scope.GetValue())
@@ -187,7 +282,8 @@ def run_probe(language, timeout):
             gui.ProcessPendingEvents()
     result = dict(status='FAIL' if failures or len(checks) < 20 else 'PASS', language=language,
         checks=checks, errors=failures, native_keyboard='Tab and Shift+Tab via wx.UIActionSimulator',
-        native_menu='Production EVT_MENU handler; physical menu traversal NOT_RUN',
+        native_menu='Alt+R, Home, Down and Return via wx.UIActionSimulator; native open/highlight/close observed',
+        native_menu_events={key: menu_session[key] for key in ('opened', 'closed', 'highlights')},
         nvda='NOT_RUN', manual_keyboard='NOT_RUN', installed_package='NOT_RUN',
         source_sha256={name: sha256(Path(module.__file__).read_bytes()).hexdigest()
             for name, module in (('desktop_app', desktop_app), ('edition_search', edition_search))})
