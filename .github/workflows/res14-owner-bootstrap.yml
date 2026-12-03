@@ -280,7 +280,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force bootstrap-results | Out-Null
-          $hostPython = (Get-Command python.exe -CommandType Application).Source
+          $hostPython = Join-Path $env:pythonLocation 'python.exe'
           $helper = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-source/carr-library/packaging/setup_owner.py'
           $root = Join-Path $env:RUNNER_TEMP ('Резонанс Unicode Ω ' + [Guid]::NewGuid().ToString('N'))
           $programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs,[Environment+SpecialFolderOption]::Create)
