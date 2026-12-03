@@ -193,5 +193,247 @@ class StartupIdentityTests(unittest.TestCase):
             probe.validate_startup({**row, 'synthesizer': 'silence'}, **kwargs)
 
 
+# Exact preserved speech rows from failed 8f run 47058679368, decoded by
+# reader run 47081566631. Raw reader log blob 4dc43ffdcffbbe88c658114c76923e927da4d9a6;
+# all four original phase records blob c1230d74c05dfd0cc8f468735a2341cd58c4f367.
+# The historical acceptance remains FAIL; these are parser regression inputs.
+ACTUAL_READER_SPEECH = json.loads(r'''[
+  {
+    "language": "uk",
+    "mode": "installed",
+    "transcript_sha256": "ca9d6cfd8b6dbf3c6b3a5a04c9ecfaadc2d1133f7c3652f1992adf0fa1972d65",
+    "row": {
+      "commands": [
+        "LangChangeCommand",
+        "FocusLossCancellableSpeechCommand"
+      ],
+      "focus": {
+        "name": "Повна сторінка або фрагмент тексту джерела",
+        "process_id": 2352,
+        "role": "EDITABLETEXT",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED",
+          "MULTILINE",
+          "READONLY"
+        ],
+        "text_info": "Resonance fixture text a4636d2b9c0844952b82f7433e6186a9118ee9cf9eb741fd. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "value": "Resonance fixture text a4636d2b9c0844952b82f7433e6186a9118ee9cf9eb741fd. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "windowClassName": "Edit",
+        "windowHandle": 131896
+      },
+      "kind": "speech_queued",
+      "monotonic": 592.5310027,
+      "nonce": "a4636d2b9c0844952b82f7433e6186a9118ee9cf9eb741fd",
+      "sequence": 28,
+      "text": "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text a 4636d 2b 9c 0844952b 82f 7433e 6186a 9118ee 9cf 9eb 741fd. Український оригінал збережено.  "
+    }
+  },
+  {
+    "language": "uk",
+    "mode": "source",
+    "transcript_sha256": "efed94f60ab6e6282a081c439e026746533651f8e5c483d6f317dd5e623ad0f8",
+    "row": {
+      "commands": [
+        "LangChangeCommand",
+        "FocusLossCancellableSpeechCommand"
+      ],
+      "focus": {
+        "name": "Повна сторінка або фрагмент тексту джерела",
+        "process_id": 4764,
+        "role": "EDITABLETEXT",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED",
+          "MULTILINE",
+          "READONLY"
+        ],
+        "text_info": "Resonance fixture text 269f311f10b08e1ed227a6135e12cbe3ea4500046d2bec08. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "value": "Resonance fixture text 269f311f10b08e1ed227a6135e12cbe3ea4500046d2bec08. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "windowClassName": "Edit",
+        "windowHandle": 66330
+      },
+      "kind": "speech_queued",
+      "monotonic": 562.2309905,
+      "nonce": "269f311f10b08e1ed227a6135e12cbe3ea4500046d2bec08",
+      "sequence": 29,
+      "text": "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 269f 311f 10b 08e 1ed 227a 6135e 12cbe 3ea 4500046d 2bec 08. Український оригінал збережено.  "
+    }
+  },
+  {
+    "language": "en",
+    "mode": "installed",
+    "transcript_sha256": "7a2f5dbed724dfd797e239bbb6b73118f790af9faf6233d610443f7ca5b126b1",
+    "row": {
+      "commands": [
+        "LangChangeCommand",
+        "FocusLossCancellableSpeechCommand"
+      ],
+      "focus": {
+        "name": "Full source page or text segment",
+        "process_id": 736,
+        "role": "EDITABLETEXT",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED",
+          "MULTILINE",
+          "READONLY"
+        ],
+        "text_info": "Resonance fixture text e09dcf8518206b59337639fd19693a1bdd17e617c1aebbcf. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "value": "Resonance fixture text e09dcf8518206b59337639fd19693a1bdd17e617c1aebbcf. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "windowClassName": "Edit",
+        "windowHandle": 458800
+      },
+      "kind": "speech_queued",
+      "monotonic": 466.3438116,
+      "nonce": "e09dcf8518206b59337639fd19693a1bdd17e617c1aebbcf",
+      "sequence": 28,
+      "text": "Full source page or text segment   edit   read only   multi line   Resonance fixture text e 09dcf 8518206b 59337639fd 19693a 1bdd 17e 617c 1aebbcf. Український оригінал збережено.  "
+    }
+  },
+  {
+    "language": "en",
+    "mode": "source",
+    "transcript_sha256": "c5f4a7d9eec0fbc77de4c35d494c166754b1daa6d00063dd010b300397c80cd6",
+    "row": {
+      "commands": [
+        "LangChangeCommand",
+        "FocusLossCancellableSpeechCommand"
+      ],
+      "focus": {
+        "name": "Full source page or text segment",
+        "process_id": 1592,
+        "role": "EDITABLETEXT",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED",
+          "MULTILINE",
+          "READONLY"
+        ],
+        "text_info": "Resonance fixture text 336bc5552339ec5daf0a6468e78e663d81a60529cf8d5a6c. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "value": "Resonance fixture text 336bc5552339ec5daf0a6468e78e663d81a60529cf8d5a6c. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "windowClassName": "Edit",
+        "windowHandle": 66304
+      },
+      "kind": "speech_queued",
+      "monotonic": 435.8997345,
+      "nonce": "336bc5552339ec5daf0a6468e78e663d81a60529cf8d5a6c",
+      "sequence": 28,
+      "text": "Full source page or text segment   edit   read only   multi line   Resonance fixture text 336bc 5552339ec 5daf 0a 6468e 78e 663d 81a 60529cf 8d 5a 6c. Український оригінал збережено.  "
+    }
+  }
+]''')
+
+
+class NonceSpeechTests(unittest.TestCase):
+    def matches(self, rows, nonce, *, after=23, pid=None, label=None):
+        first = rows[0]
+        pid = first['focus']['process_id'] if pid is None else pid
+        label = first['focus']['name'] if label is None else label
+        return probe.observed_speech(rows, after, pid,
+            (label, 'Resonance fixture text', nonce), nonce=nonce)
+
+    def assert_actual_case(self, index):
+        original = ACTUAL_READER_SPEECH[index]['row']
+        row = deepcopy(original)
+        nonce, focus = row['nonce'], row['focus']
+        expected = ('Resonance fixture text ' + nonce
+            + '. Український оригінал збережено.\n'
+            + 'This source is synthetic, local and unchanged by bookmarks.')
+        self.assertNotIn(nonce, row['text'])
+        self.assertTrue(self.matches([row], nonce))
+        self.assertTrue(probe.observed_native_text(
+            [row], 23, focus['process_id'], focus['name'], expected))
+        self.assertEqual(row, original)
+
+    def test_actual_uk_installed_nonce_spacing(self):
+        self.assert_actual_case(0)
+
+    def test_actual_uk_source_nonce_spacing(self):
+        self.assert_actual_case(1)
+
+    def test_actual_en_installed_nonce_spacing(self):
+        self.assert_actual_case(2)
+
+    def test_actual_en_source_nonce_spacing(self):
+        self.assert_actual_case(3)
+
+    def source_row(self, token):
+        row = deepcopy(ACTUAL_READER_SPEECH[3]['row'])
+        row['text'] = (row['focus']['name'] + ' edit read only multi line '
+                       + 'Resonance fixture text ' + token + '. Український оригінал збережено.')
+        return row
+
+    def test_changed_missing_and_reordered_nonce_are_rejected(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        for token in ('', 'not the nonce', 'f' + nonce[1:], nonce[::-1],
+                      nonce[:12] + '-' + nonce[12:], nonce[:12] + '_' + nonce[12:]):
+            with self.subTest(token=token):
+                self.assertFalse(self.matches([self.source_row(token)], nonce))
+
+    def test_all_48_characters_and_the_complete_nonce_span_are_required(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        for token in (nonce[:-1], nonce[1:], 'a ' + nonce, nonce + ' a',
+                      nonce + 'x', 'x' + nonce):
+            with self.subTest(token=token):
+                self.assertFalse(self.matches([self.source_row(token)], nonce))
+
+    def test_only_internal_whitespace_of_this_explicit_nonce_is_normalized(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        self.assertTrue(self.matches([self.source_row(nonce)], nonce))
+        self.assertTrue(self.matches([self.source_row(' '.join(nonce))], nonce))
+        row = self.source_row(' '.join(nonce))
+        row['text'] = row['text'].replace('Resonance fixture text', 'Resonancefixturetext')
+        self.assertFalse(self.matches([row], nonce))
+        for invalid in (nonce[:-1], nonce + 'a', 'z' * 48):
+            with self.subTest(invalid=invalid):
+                self.assertFalse(self.matches([self.source_row(invalid)], invalid))
+
+    def test_non_ascii_or_non_space_nonce_separators_are_rejected(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        for separator in ('\t', '\n', '\u00a0'):
+            with self.subTest(separator=repr(separator)):
+                token = nonce[:12] + separator + nonce[12:]
+                self.assertFalse(self.matches([self.source_row(token)], nonce))
+
+    def test_nonce_cannot_be_reassembled_from_different_speech_rows(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        first, second = self.source_row(nonce[:24]), self.source_row(nonce[24:])
+        second['sequence'] = first['sequence'] + 1
+        self.assertFalse(self.matches([first, second], nonce))
+
+    def test_nonce_requires_fresh_owned_real_speech_and_same_row_context(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        row = self.source_row(' '.join(nonce))
+        self.assertFalse(self.matches([row], nonce, after=row['sequence']))
+        self.assertFalse(self.matches([row], nonce, pid=row['focus']['process_id'] + 1))
+        self.assertFalse(self.matches([{**row, 'kind': 'focus'}], nonce))
+        self.assertFalse(self.matches([{**row, 'text': ['invented', nonce]}], nonce))
+        missing = deepcopy(row)
+        missing['text'] = missing['text'].replace(missing['focus']['name'], 'Another field')
+        other = deepcopy(row)
+        other['sequence'] += 1
+        other['text'] = other['focus']['name']
+        self.assertFalse(self.matches([missing, other], nonce))
+
+    def test_ordinary_expected_speech_keeps_its_existing_literal_semantics(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        first, second = self.source_row(''), self.source_row('')
+        first['text'], second['text'] = 'Reading operation', 'Source verified'
+        second['sequence'] += 1
+        expected = ('reading operation', 'source verified')
+        pid = first['focus']['process_id']
+        self.assertTrue(probe.observed_speech([first, second], 23, pid, expected, nonce=nonce))
+        first['text'] = 'Readingoperation'
+        self.assertFalse(probe.observed_speech([first, second], 23, pid, expected, nonce=nonce))
+
+    def test_nonce_context_must_be_in_the_same_actual_utterance(self):
+        nonce = ACTUAL_READER_SPEECH[3]['row']['nonce']
+        first, second = self.source_row(''), self.source_row(' '.join(nonce))
+        second['sequence'] += 1
+        second['text'] = second['text'].replace('Resonance fixture text', 'Another source')
+        self.assertFalse(self.matches([first, second], nonce))
+
+
 if __name__ == '__main__':
     unittest.main()
