@@ -25,7 +25,9 @@ permissions:
 
 concurrency:
   group: res07-public-windows-${{ github.ref }}
-  cancel-in-progress: false
+  # A newer final-candidate push supersedes this public-only probe. Preserve
+  # manual runs and other branches; source and installed-native gates are separate.
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/resonance/res07-product-final-20261203' }}
 
 jobs:
   public-runtime:
