@@ -27,8 +27,8 @@ import time
 from types import SimpleNamespace
 import uuid
 
-APP = "1cd0cb8456148abe0d938f9217f8204dd82c274d"
-TREE = "87d7e6921987a5927c5f3948192246a5d587f22f"
+APP = "d90f5a0b92839415a9042947260abb28aa788132"
+TREE = "c28c0a48e5eae35bb4b277b9629c1c34edb137ab"
 HERE = "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py"
 PROBE = "carr-library/scripts/qualification/res09/qwen_assistant_probe.py"
 FIREWALL = "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1"
@@ -36,7 +36,7 @@ PINNED = {
     "packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
     "packaging/qwen-setup/source-lock.json": "fe41486242086f745062a45c06d460fbad36c749",
     "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
-    "src/carr_library/assistant/llm.py": "79eba7038e79f683cf953bcb07618ea3382b5de3",
+    "src/carr_library/assistant/llm.py": "6b841a2490ca00c2ad3e9a0d78346fff9b741898",
     "src/carr_library/providers.py": "7cfb937e936f6d1273c9ebc04a45fc95f6f7def2",
     "src/carr_library/assistant/service.py": "ff9203a0223b673d546b940462882ac9c4a59bdf",
     "src/carr_library/assistant/models.py": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
