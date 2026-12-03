@@ -173,7 +173,7 @@ required before this route may be delivered as ready.
 - The workflow-only alternative remains run `47029565614`, source
   `ecbc12873332cf7e85e74fb38abcb243533bb2f5`, with the exact original
   carr-library tree `89ee219ea711cf413b1962a7e5f2f4af00c688bc`.
-  Its execution remains pending in this record. The pending model receipt
+  It completed with an incomplete application failure; see the later actual-run section below. The pending model receipt
   points to this alternative and stays `NOT_REVIEWED`. No contract success,
   direct smoke or incomplete application experiment promotes that verdict.
 - Native Windows user/NVDA acceptance and final model bundle delivery:
@@ -254,3 +254,14 @@ On 2026-12-03 at 04:42 UTC, Linux job [143990082963](https://github.com/Oleksii-
 Earlier Linux job [143964958014](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47021764374/job/143964958014), exact source `35489f32ae17e52d490455fff5cca6c7b50fece9`, completed on 2026-12-03 at 04:44 UTC. Its eleven source suites passed 260 cases. The shared packaging step passed all six Piper and 24 bundle cases; translation setup had 24 passes and one failure because a global test patch to `sys.platform` made the real Linux filesystem guard try `ctypes.WinDLL`. Subsequent owned/installed steps did not run. Original artifact `15686741647` is 236,915 bytes with SHA-256 `a91af19ace041119ea04782af12f73ff911ea8b38b6fe4a47b25b63d6615a1f5`.
 
 The reviewed test-only correction in `tests/packaging/test_local_translation_setup.py` (Git blob `3f1fb5b24fb1172b77b796692506616a0e8b52e3`) gives only the setup helper a local platform proxy in the two affected fixtures. The real filesystem guards keep the host platform, and an added assertion verifies that it was not changed. Existing consent, no-download, native-snapshot, HIP removal and publication assertions are retained. Production code and workflow gates are unchanged. Corrected execution is pending; this observed fixture failure does not create a model-quality verdict.
+
+
+## Другий фактичний OPUS-прогін: підтверджено незавершений application path
+
+[Run 47029565614](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47029565614), job `143990774905`, точний `ecbc12873332cf7e85e74fb38abcb243533bb2f5`, виконався на Ubuntu 26 (`20261122.9.1`). Завантаження й конвертація pinned моделей, усі чотири повні компонентні модулі (129 + 345 + 15 + 49 = 538 PASS, без FAIL/SKIP) та звірення файлів після запуску завершилися успішно. Це повторний компонентний контекст, а не нові функції чи мовне приймання.
+
+Повний application probe знову зупинився на рядку 446 під час відновлення першого EN→UK завдання після збереженої паузи, повторного відкриття та негативних перевірок профілю/каталогу. Консоль містить загальний `ProviderError`; конкретна причина цим журналом не встановлена.
+
+Із 21 очікуваного файла отримано 16 provenance-файлів загальним розміром 55 942 байти; `runtime-evidence.json`, обидва quality-review і обидва structured-translation мають явний `NOT_PRODUCED`. Кожний raw_base64 packet незалежно декодовано та звірено за строгим UTF-8, точним розміром, SHA-256 і надрукованим payload. Source-before/after та converted-before/after для кожного напряму побайтово збігаються. [Самодостатній запис із точними UTF-8 байтами всіх 16 файлів](product-finish-20261203/opus-ecbc-incomplete-evidence.json) зберігає ці дані та межі висновку.
+
+Оригінальний artifact `15689762190`: 410 982 байти, SHA-256 `0e94e66aa90ce301b164e9bc123ec2b7503a1b5d5bb2e8432fd921f70afc14f5`. Це прочитана metadata GitHub; окремий byte-audit усього ZIP не заявлено. Квитанція якості залишається `NOT_REVIEWED`. Результат не дозволяє включити моделі як кваліфікований перекладач, послабити перевірки або видати фінальний пакет. Наступна дія — прочитати збережений server log і перевірити точне кодування всього незмінного корпусу без підміни inference.
