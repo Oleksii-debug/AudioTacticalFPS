@@ -131,20 +131,22 @@ class DesktopSearchPanel(PagedSearchPanel):
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=4)
         form.AddGrowableCol(1)
         self.collection_ids = [None]
+        collection_label = wx.StaticText(self, label=caption('Search collection'))
         self.collection = wx.Choice(self, choices=[caption('All books in this library')])
         for identity, name in frame.library.collections(services.workspace):
             self.collection_ids.append(identity)
             self.collection.Append(caption('Collection: {name}', name=name))
         self.collection.SetSelection(0)
         self.collection.SetName(caption('Search collection'))
-        form.Add(wx.StaticText(self, label=caption('Search collection')))
+        form.Add(collection_label)
         form.Add(self.collection, 0, wx.EXPAND)
         for key, label in [('author', 'Author contains'), ('title', 'Title contains'),
                            ('language', 'Language code'), ('edition', 'Edition')]:
+            field_label = wx.StaticText(self, label=caption(label))
             control = wx.TextCtrl(self)
             control.SetName(caption(label))
             self.filters[key] = control
-            form.Add(wx.StaticText(self, label=caption(label)))
+            form.Add(field_label)
             form.Add(control, 0, wx.EXPAND)
         form.Add(wx.StaticText(self, label=caption('Selected edition for search')))
         self.edition_scope = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)

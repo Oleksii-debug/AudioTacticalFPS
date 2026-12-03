@@ -188,10 +188,14 @@ class ReadingDialog:
         self.accelerators = []
         self._accelerator_ids = []
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(self.dialog, label=self._caption('Current source location and verification status')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.location = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.location.SetName(self._caption('Current source location and verification status'))
         self.location.SetMinSize((-1, 90))
         layout.Add(self.location, 0, wx.EXPAND | wx.ALL, 8)
+        layout.Add(wx.StaticText(self.dialog, label=self._caption('Full source page or text segment')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.text = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.text.SetName(self._caption('Full source page or text segment'))
         layout.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -226,6 +230,8 @@ class ReadingDialog:
         self._button(bookmarks, 'Read aloud from this source...', self.read_aloud,
                      command_id='reader.speak')
         layout.Add(bookmarks, 0, wx.EXPAND | wx.ALL, 4)
+        layout.Add(wx.StaticText(self.dialog, label=self._caption('Reading operation status')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetName(self._caption('Reading operation status'))
         self.status.SetMinSize((-1, 65))

@@ -1,4 +1,4 @@
-"""Actual NVDA speech/focus and native-keyboard acceptance of synthetic reading.
+"""Actual NVDA speech/focus and native-keyboard acceptance of reading and search.
 
 Runs the unmodified portable NVDA binary with one read-only observer plugin.
 The application is the actual DesktopFrame, with a temporary synthetic library.
@@ -134,9 +134,10 @@ def module_identities(mode):
         imported[name] = dict(path=str(origin), sha256=sha256(origin))
     required = ("carr_library.application", "carr_library.ui.desktop_app",
                 "carr_library.ui.reading_desk", "carr_library.ui.reading_shortcuts",
-                "carr_library.reader.reading_desk", "carr_library.reader.reading_state")
+                "carr_library.reader.reading_desk", "carr_library.reader.reading_state",
+                "carr_library.ui.federated_search", "carr_library.ui.search_labels")
     if any(name not in imported for name in required):
-        raise ValueError("A required production reader module did not execute.")
+        raise ValueError("A required production reader or search module did not execute.")
     return imported
 
 
@@ -152,6 +153,7 @@ def run(args):
     import wx
     from carr_library.application import LibraryApp
     from carr_library.ui.desktop_app import DesktopFrame
+    from carr_library.ui.search_labels import search_caption
     from carr_library.reader.reading_state import ReadingState
 
     output = args.output.resolve()
@@ -372,6 +374,54 @@ def run(args):
                  (rd("Full source page or text segment"),))
         yield do("Escape closes reader and returns to main desktop", lambda: keys("ESC"),
                  lambda: modal(rd("Read book")) is None and frame.IsEnabled())
+
+        # Reproduce the actual Windows label-association regression through the
+        # production Search Center. SetName alone is not the acceptance signal:
+        # the owned NVDA must expose and queue the focused field's actual name.
+        def caption(text):
+            return search_caption(text, args.ui_language)
+
+        center_title = caption("Research Search Center")
+        query_name = caption("Search query (Enter starts search)")
+
+        def search_field(label, action, name, extra=()):
+            step = wait(label, lambda: (
+                modal(center_title) is not None and focus_name() == name
+                and any(row.get("kind") == "focus"
+                        and row.get("focus", {}).get("name") == name
+                        and row.get("focus", {}).get("process_id") == os.getpid()
+                        for row in all_rows()[step["start"]:])), (name, *extra))
+            action()
+            return step
+
+        yield search_field("NVDA names the actual Search Center query",
+                           lambda: keys("CTRL", "ALT", "F"), query_name, (center_title,))
+        sibling_fields = ("Retrieval method", "Result presentation",
+                          "Maximum results per library", "Author contains", "Title contains",
+                          "Language code (exact)", "Edition (exact)")
+        for field in sibling_fields:
+            yield search_field("NVDA names Search Center field: " + field,
+                               lambda: keys("TAB"), caption(field))
+
+        def back_to_query():
+            for _ in sibling_fields:
+                keys("SHIFT", "TAB")
+
+        yield search_field("Shift+Tab restores the spoken Search Center query",
+                           back_to_query, query_name)
+        result_name = caption("Search results with library and verification status")
+        result_step = do("Native Enter searches the selected library and announces its source",
+                         lambda: (write_text("Resonance fixture"), keys("ENTER")),
+                         lambda: not frame.working and focus_name() == result_name
+                         and any(row.get("kind") == "speech_queued"
+                                 and row.get("focus", {}).get("process_id") == os.getpid()
+                                 and row.get("focus", {}).get("role") in {"LIST", "LISTITEM"}
+                                 and "Resonance fixture" in row.get("text", "")
+                                 for row in all_rows()[result_step["start"]:]),
+                         ("Resonance fixture",))
+        yield result_step
+        yield do("Escape closes Search Center and restores the desktop", lambda: keys("ESC"),
+                 lambda: modal(center_title) is None and frame.IsEnabled())
 
     def unwind():
         # Only the probe's own wx windows exist in this isolated process.
