@@ -1,6 +1,9 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    "Downloading local translator": "Завантаження локального перекладача",
+    "Local translator input {index} of {count}": "Файл локального перекладача {index} із {count}",
+    "Downloads are verified; preparation and complete verification have no measured total.": "Завантаження перевірено; підготовка й повна перевірка не мають виміряного загального обсягу.",
     "Install local translator...": "Установити локальний перекладач...",
     "Import downloaded translation package...": "Імпортувати завантажений пакет перекладу...",
     "Install local translator": "Установлення локального перекладача",

@@ -104,7 +104,7 @@ def choose_companion(root, *, cancelled=lambda: False):
         _cancel(cancelled)
     _cancel(cancelled)
     remember_companion("translation", root, checksum)
-    return {"root": str(root), **report}
+    return {"root": str(root), **report, "status": "VERIFIED", "outcome": "SELECTED"}
 
 
 def install_companion(parts_manifest, destination, *, cancelled=lambda: False):
@@ -120,7 +120,7 @@ def install_companion(parts_manifest, destination, *, cancelled=lambda: False):
     # A verified output can survive cancellation, but is never silently selected.
     _cancel(cancelled)
     chosen = choose_companion(destination, cancelled=cancelled)
-    return {**report, **chosen}
+    return {**report, **chosen, "status": "VERIFIED", "outcome": "INSTALLED"}
 
 
 def acquire_companion(destination, *, approved=False, cancelled=lambda: False, progress=lambda row: None):

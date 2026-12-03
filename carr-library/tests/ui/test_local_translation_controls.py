@@ -8,7 +8,9 @@ import ast
 
 import pytest
 
-from carr_library.ui.local_translation import LocalTranslationControls, TranslationCloseGuard
+from carr_library.ui.local_translation import (
+    LocalTranslationControls, TranslationCloseGuard, SetupProgressObserver,
+)
 from carr_library.ui.studio_dialog_language import dialog_translator, accessible_caption
 from carr_library.ui.translation_labels import UK
 
@@ -175,7 +177,8 @@ def test_primary_setup_requires_real_confirmation_before_any_worker(monkeypatch)
 def test_primary_setup_runs_first_party_recipe_on_existing_worker(monkeypatch):
     controls, choices, queued = _action_controls()
     from carr_library.ui import local_translation
-    receipt = {"root": "/chosen/new-translator", "status": "INSTALLED", "runtime_started": False}
+    receipt = {"root": "/chosen/new-translator", "status": "VERIFIED",
+               "outcome": "INSTALLED", "runtime_started": False}
     acquisition = Mock(return_value=receipt)
     monkeypatch.setattr(local_translation.runtime, "acquire_companion", acquisition)
     controls.install()
@@ -183,8 +186,12 @@ def test_primary_setup_runs_first_party_recipe_on_existing_worker(monkeypatch):
     label, work, complete = controls.begin.call_args.args
     assert label == "Preparing the local translator from verified original inputs"
     result = work()
-    acquisition.assert_called_once_with(Path("/chosen/new-translator"),
-        approved=True, cancelled=controls.cancelled, progress=controls._progress)
+    acquisition.assert_called_once()
+    args, kwargs = acquisition.call_args
+    assert args == (Path("/chosen/new-translator"),)
+    assert kwargs["approved"] is True and kwargs["cancelled"] is controls.cancelled
+    assert isinstance(kwargs["progress"], SetupProgressObserver)
+    assert kwargs["progress"].callback == controls._progress
     complete(result)
     controls._selected.assert_called_once_with(receipt)
     assert controls.owner is None and queued == []
@@ -221,3 +228,66 @@ def test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window():
     closing[0], active[0] = False, False
     controls._display_progress({"phase": "installed"})
     controls.report.assert_not_called()
+
+
+@pytest.mark.parametrize("language", ["en", "uk"])
+def test_setup_progress_uses_measured_bytes_then_indeterminate_preparation(language):
+    from carr_library.progress import ProgressHub, finish_result
+    hub = ProgressHub()
+    parent = hub.start("Local translator setup")
+    received = []
+    translate = lambda text, **values: (UK.get(text, text) if language == "uk" else text).format(**values)
+    def row(index, phase, received, total):
+        return {"phase": phase, "file_index": index, "file_count": 2,
+                "filename": "original.bin", "received_bytes": received,
+                "total_bytes": total, "maximum_bytes": 100}
+    with parent.bind():
+        observer = SetupProgressObserver(received.append, translate)
+        observer(row(1, "download", 0, 10))
+        observer(row(1, "download", 4, 10))
+        assert observer.child.event.percent == 40 and observer.child.event.completed == 4
+        assert parent.event.completed == 0 and parent.event.total == 2
+        observer(row(1, "verified", 10, 10))
+        assert observer.child.event.state == "complete" and observer.child.event.verified
+        assert parent.event.completed == 1 and parent.event.total == 2
+        observer(row(2, "download", 0, None))
+        observer(row(2, "download", 7, None))
+        assert observer.child.event.percent is None and observer.child.event.completed == 7
+        observer(row(2, "verified", 7, None))
+        assert observer.child.event.total == 7 and observer.child.event.state == "complete"
+        assert parent.event.completed == 2 and parent.event.total == 2
+        for phase in ("setup-tools", "native-runtime", "assembling", "verifying", "installed"):
+            observer({"phase": phase})
+            assert parent.event.percent is None and parent.event.total is None
+            assert parent.event.state == "running"
+        result = finish_result(parent, {"status": "VERIFIED", "outcome": "INSTALLED"})
+    assert result.state == "complete" and result.verified and result.percent == 100
+    children = [event for event in hub.snapshot() if event.parent_id == parent.operation_id]
+    assert len(children) == 2 and all(event.state == "complete" for event in children)
+    assert received[-1] == {"phase": "installed"}
+    assert translate("Local translator input {index} of {count}", index=2, count=2) == children[1].title
+
+
+@pytest.mark.parametrize("error,state", [(InterruptedError("stop"), "cancelled"),
+                                         (RuntimeError("input failure"), "failed")])
+def test_setup_progress_does_not_leave_an_interrupted_download_running(error, state):
+    from carr_library.progress import ProgressHub
+    parent = ProgressHub().start("Local translator setup")
+    with parent.bind():
+        observer = SetupProgressObserver(lambda row: None, lambda text, **values: text.format(**values))
+        observer({"phase": "download", "file_index": 1, "file_count": 14,
+                  "filename": "original.bin", "received_bytes": 3,
+                  "total_bytes": 100, "maximum_bytes": 100})
+        observer.failed(error)
+    assert observer.child.event.state == state and observer.child.event.completed == 3
+    assert not observer.child.event.verified
+    assert parent.event.state == "running"  # the existing frame owns final operation classification
+
+
+def test_setup_progress_without_bound_hub_keeps_the_actual_callback():
+    rows = []
+    observer = SetupProgressObserver(rows.append, lambda text, **values: text.format(**values))
+    row = {"phase": "assembling"}
+    observer(row)
+    observer.failed(RuntimeError("no bound observer"))
+    assert rows == [row] and observer.parent is None

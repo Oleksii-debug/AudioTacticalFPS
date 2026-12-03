@@ -15,9 +15,9 @@ import shutil
 import sys
 import tempfile
 
-from .audio.jobs import checked_directory, file_identity, verified_reader
+from .audio.jobs import (checked_directory, file_identity, verified_reader,
+                         _replacement_identity, publish_noreplace)
 from .audio.model_manifest import _complete_inventory, _unique_object, local_path, offline_environment
-from .file_publication import publish_directory_no_replace
 from .installation_lease import application_lease, plain
 from .native_checks import _manifest
 from . import local_translation_runtime as runtime
@@ -48,6 +48,8 @@ SOURCE_PINS = {
     "scripts/madlad_companion.py": runtime.CONTROLLER_BLOB,
     "scripts/windows_companion_process.py": runtime.PROCESS_HELPER_BLOB,
     "scripts/res09_madlad_diagnostic.py": "d6c482b18576baf26df6a320f9ae0f97f24bbfda",
+    # The retained bundle publisher loads this source by its original relative path.
+    "src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
 }
 NOTICE_PINS = {
     "LICENSE.bzip2.txt": "cf96e1cb95cfcee7d762ba176bc5a953060e7003",
@@ -203,6 +205,31 @@ def progress_message(row, *, translate=None):
     return t(messages[row["phase"]])
 
 
+@contextmanager
+def _working_directory(parent, parent_identity):
+    """Clean only our retained directory under its unchanged admitted parent."""
+    def identity(path):
+        info = checked_directory(path).lstat()
+        return info.st_dev, info.st_ino
+    if identity(parent) != parent_identity:
+        raise ValueError("The translation installation parent changed before preparation.")
+    work = Path(tempfile.mkdtemp(prefix=".resonance-translation-", dir=parent))
+    owned = identity(work)
+    try:
+        if identity(parent) != parent_identity:
+            raise ValueError("The translation installation parent changed during preparation.")
+        yield work
+    finally:
+        try:
+            unchanged = identity(parent) == parent_identity and identity(work) == owned
+        except (OSError, ValueError):
+            unchanged = False
+        # A moved/replaced parent must never redirect recursive cleanup into an
+        # unrelated tree. Ambiguous staging is retained for explicit recovery.
+        if unchanged:
+            shutil.rmtree(work)
+
+
 def prepare(destination, *, approved=False, cancelled=lambda: False, progress=lambda row: None):
     """Acquire, build and select a new qualified owner-local package."""
     if approved is not True:
@@ -213,7 +240,8 @@ def prepare(destination, *, approved=False, cancelled=lambda: False, progress=la
     from . import local_companion_install as setup
     from .local_companion_host import admitted_companion_host
     destination = local_path(destination, must_exist=False)
-    checked_directory(destination.parent)
+    parent_info = checked_directory(destination.parent).lstat()
+    parent_identity = parent_info.st_dev, parent_info.st_ino
     if os.path.lexists(destination):
         raise FileExistsError("Use a new local translation folder.")
     with _sources(cancelled) as source, runtime._tools() as tools:
@@ -222,8 +250,7 @@ def prepare(destination, *, approved=False, cancelled=lambda: False, progress=la
             raise ValueError("Keep the local translator outside the application installation.")
         if shutil.disk_usage(destination.parent).free < MINIMUM_FREE_BYTES:
             raise OSError("Local translation setup needs at least seven GiB of free working space.")
-        with tempfile.TemporaryDirectory(prefix=".resonance-translation-", dir=destination.parent) as temporary:
-            work = Path(temporary)
+        with _working_directory(destination.parent, parent_identity) as work:
             inputs = work / "inputs"
             inputs.mkdir()
             rows = _records(source)
@@ -268,6 +295,7 @@ def prepare(destination, *, approved=False, cancelled=lambda: False, progress=la
                 on_status=lambda value: progress({"phase": "assembling"}))
             runtime._cancel(cancelled)
             progress({"phase": "verifying"})
+            stage_identity = _replacement_identity(checked_directory(prepared).lstat())
             with admitted_companion_host("translation", prepared,
                     expected_manifest_sha256=checksum, cancelled=cancelled):
                 report = tools["madlad_companion.py"]["verify"](
@@ -276,12 +304,16 @@ def prepare(destination, *, approved=False, cancelled=lambda: False, progress=la
                     raise runtime.LocalTranslationUnavailable("Preparation differs from the qualified package.")
             # All Windows readers and children are closed before the exclusive
             # directory rename. The final directory is never an overwrite target.
-            runtime._cancel(cancelled)
-            publish_directory_no_replace(prepared, destination)
+            def publication_cancelled():
+                runtime._cancel(cancelled)
+                return False
+            publish_noreplace(prepared, destination, cancelled=publication_cancelled,
+                expected_parent_identity=parent_identity, expected_stage_identity=stage_identity)
     # Cancellation after the commit leaves only the fully verified package;
     # it never silently selects it or starts its model.
     runtime._cancel(cancelled)
     selected = runtime.choose_companion(destination, cancelled=cancelled)
     progress({"phase": "installed"})
-    return {**report, **selected, "status": "INSTALLED", "downloaded_files": len(downloaded),
+    return {**report, **selected, "status": "VERIFIED", "outcome": "INSTALLED",
+            "downloaded_files": len(downloaded),
             "runtime_started": False}

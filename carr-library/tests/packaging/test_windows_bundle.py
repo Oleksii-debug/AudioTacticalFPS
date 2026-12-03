@@ -114,7 +114,7 @@ class WindowsBundleTests(unittest.TestCase):
             "scripts/madlad_companion.py", "scripts/windows_companion_process.py",
             "scripts/res09_madlad_diagnostic.py",
             "packaging/native-runtime/source-lock.json", "packaging/native-runtime/pe-compatibility.json",
-            "packaging/native-runtime/README.txt",
+            "packaging/native-runtime/README.txt", "src/carr_library/file_publication.py",
         ]
         admitted = json.loads((ROOT / "packaging/madlad-owner-inputs.json").read_bytes())
         builder_sources += ["src/carr_library/" + name for name in admitted["support_blobs"]]

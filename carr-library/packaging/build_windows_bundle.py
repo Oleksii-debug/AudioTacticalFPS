@@ -928,6 +928,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         translation_inputs = json.loads((HERE / "madlad-owner-inputs.json").read_text(encoding="utf-8"))
         translation_sources += ["src/carr_library/" + name
                                 for name in translation_inputs["support_blobs"]]
+        translation_sources.append("src/carr_library/file_publication.py")
         for name in translation_sources:
             relative = Path(name)
             if relative.is_absolute() or ".." in relative.parts:

@@ -8,6 +8,7 @@ from contextlib import contextmanager, nullcontext
 from hashlib import sha256
 import json
 from pathlib import Path
+import runpy
 import shutil
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -94,12 +95,29 @@ def source_closure(tmp_path, monkeypatch):
 
 def test_all_real_shipped_builder_sources_are_admitted_without_import_or_execution(source_closure):
     root, directory, _manifest, names = source_closure
-    assert len(names) == 35
+    assert len(names) == 36
     with setup._sources(lambda: False) as observed:
         assert observed["root"] == root and observed["directory"] == directory
         assert observed["lock"]["server"]["git_blob"] == setup.SOURCE_PINS["scripts/res09_madlad_diagnostic.py"]
         assert observed["lock"]["model"]["repository"] == runtime.MODEL
     assert set(path.relative_to(directory).as_posix() for path in directory.rglob("*") if path.is_file()) == names
+
+
+def test_shipped_builder_publishes_a_real_small_tree_with_its_retained_helper(source_closure, tmp_path):
+    _root, directory, _manifest, _names = source_closure
+    with setup._sources(lambda: False):
+        publisher = runpy.run_path(str(directory / "packaging/build_windows_bundle.py"))["publish_bundle"]
+        stage, output = tmp_path / "stage", tmp_path / "published"
+        stage.mkdir()
+        (stage / "exact.txt").write_bytes(b"retained tiny publication\n")
+        publisher(stage, output)
+        assert not stage.exists() and (output / "exact.txt").read_bytes() == b"retained tiny publication\n"
+        stage.mkdir()
+        (stage / "replacement.txt").write_bytes(b"must remain staged")
+        with pytest.raises(FileExistsError):
+            publisher(stage, output)
+        assert (output / "exact.txt").read_bytes() == b"retained tiny publication\n"
+        assert (stage / "replacement.txt").read_bytes() == b"must remain staged"
 
 
 @pytest.mark.parametrize("change", ["missing", "extra", "altered", "rehashed-controller", "rehashed-lock"])
@@ -143,7 +161,8 @@ def transaction(tmp_path, monkeypatch):
     monkeypatch.setattr(setup, "_host", lambda: None)
     calls, progress, selected = [], [], []
     flags = {"bad_manifest": False, "bad_payload": False, "cancel": False,
-             "cancel_after_admission": False, "host_refused": False, "worker_failure": False}
+             "cancel_after_admission": False, "host_refused": False, "worker_failure": False,
+             "replace_parent": False, "replace_stage": False}
 
     @contextmanager
     def sources_context(cancelled):
@@ -206,6 +225,19 @@ def transaction(tmp_path, monkeypatch):
         raw = (root / "companion-manifest.json").read_bytes()
         if sha256(raw).hexdigest() != expected_sha256 or (root / "fixture.bin").read_bytes() != payload:
             raise ValueError("synthetic package differs from retained exact admission")
+        if flags["replace_parent"]:
+            moved = tmp_path.with_name(tmp_path.name + "-retained")
+            tmp_path.rename(moved)
+            tmp_path.mkdir()
+            (tmp_path / "unrelated.txt").write_bytes(b"retain substituted parent")
+            # Also substitute the old temporary path: cleanup must not delete it.
+            replacement = tmp_path / root.parent.name
+            replacement.mkdir()
+            (replacement / "unrelated.txt").write_bytes(b"retain substituted stage parent")
+        if flags["replace_stage"]:
+            root.rename(root.with_name("retained-prepared"))
+            root.mkdir()
+            (root / "unexpected.txt").write_bytes(b"not the verified stage")
         return {"manifest_sha256": checksum, "files": 1}
     @contextmanager
     def tools_context():
@@ -236,7 +268,11 @@ def transaction(tmp_path, monkeypatch):
 def test_first_party_transaction_publishes_exact_verified_package_then_selects(transaction):
     t = transaction
     report = setup.prepare(t.destination, approved=True, cancelled=t.cancelled, progress=t.progress.append)
-    assert report["status"] == "INSTALLED" and report["runtime_started"] is False
+    assert report["status"] == "VERIFIED" and report["outcome"] == "INSTALLED"
+    assert report["runtime_started"] is False
+    from carr_library.progress import ProgressHub, finish_result
+    reporter = ProgressHub().start("Local translator setup")
+    assert finish_result(reporter, report).state == "complete"
     assert report["manifest_sha256"] == t.checksum and t.selected == [t.destination]
     assert (t.destination / "fixture.bin").read_bytes() == t.payload
     assert {path.name for path in t.parent.iterdir()} == {"app", "new-translator"}
@@ -251,6 +287,31 @@ def test_failed_or_cancelled_preparation_never_publishes_or_selects(transaction,
     t = transaction
     t.flags[flag] = True
     with pytest.raises((ValueError, RuntimeError, InterruptedError)):
+        setup.prepare(t.destination, approved=True, cancelled=t.cancelled, progress=t.progress.append)
+    assert not t.destination.exists() and t.selected == []
+    assert list(t.parent.iterdir()) == [t.app]
+    assert {"phase": "installed"} not in t.progress
+
+
+def test_changed_parent_after_verification_cannot_redirect_publication_or_cleanup(transaction):
+    t = transaction
+    t.flags["replace_parent"] = True
+    with pytest.raises((ValueError, OSError)):
+        setup.prepare(t.destination, approved=True, cancelled=t.cancelled, progress=t.progress.append)
+    assert not t.destination.exists() and t.selected == []
+    assert (t.parent / "unrelated.txt").read_bytes() == b"retain substituted parent"
+    replacement, = t.parent.glob(".resonance-translation-*")
+    assert (replacement / "unrelated.txt").read_bytes() == b"retain substituted stage parent"
+    moved = t.parent.with_name(t.parent.name + "-retained")
+    retained, = moved.glob(".resonance-translation-*")
+    assert (retained / "prepared/fixture.bin").read_bytes() == t.payload
+    assert {"phase": "installed"} not in t.progress
+
+
+def test_changed_verified_stage_is_never_published_or_selected(transaction):
+    t = transaction
+    t.flags["replace_stage"] = True
+    with pytest.raises(ValueError, match="stage changed"):
         setup.prepare(t.destination, approved=True, cancelled=t.cancelled, progress=t.progress.append)
     assert not t.destination.exists() and t.selected == []
     assert list(t.parent.iterdir()) == [t.app]

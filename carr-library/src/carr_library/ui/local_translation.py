@@ -69,6 +69,52 @@ class TranslationCloseGuard:
             self.request()
 
 
+class SetupProgressObserver:
+    """Use the existing worker-bound progress hub for measured acquisition."""
+    def __init__(self, callback, translate):
+        from ..progress import current_progress
+        self.parent = current_progress()
+        self.callback, self.t = callback, translate
+        self.child = None
+        self.index = None
+
+    def __call__(self, row):
+        from ..progress import report_progress
+        from ..local_translation_setup import progress_message
+        if self.parent is not None:
+            message = progress_message(row, translate=self.t)
+            if row["phase"] in ("download", "verified"):
+                index, count = row["file_index"], row["file_count"]
+                if index != self.index:
+                    if self.child is not None and not self.child.event.terminal:
+                        raise ValueError("A translator input was not verified before the next input.")
+                    self.index = index
+                    self.child = self.parent.child(
+                        self.t("Local translator input {index} of {count}", index=index, count=count),
+                        total=row["total_bytes"], unit="bytes")
+                report_progress(phase=self.t("Downloading local translator"),
+                    message=message, completed=index - 1, total=count)
+                total = row["total_bytes"]
+                if row["phase"] == "verified" and total is None:
+                    total = row["received_bytes"]
+                self.child.update(completed=row["received_bytes"], total=total)
+                if row["phase"] == "verified":
+                    self.child.complete(verified=True)
+                    report_progress(completed=index, total=count)
+            else:
+                report_progress(phase=message, message=message, total=None,
+                    total_changed_reason=self.t(
+                        "Downloads are verified; preparation and complete verification have no measured total."))
+        self.callback(row)
+
+    def failed(self, error):
+        if self.child is not None and not self.child.event.terminal:
+            if isinstance(error, InterruptedError):
+                self.child.cancel()
+            else:
+                self.child.fail()
+
+
 class LocalTranslationControls:
     """Keep all native hashing, installation and lifecycle work on workers."""
     def __init__(self, wx, frame, dialog, layout, field, *, translate, begin,
@@ -174,9 +220,15 @@ class LocalTranslationControls:
         destination = self._destination()
         if destination is None:
             return
-        self.begin("Preparing the local translator from verified original inputs",
-            lambda: runtime.acquire_companion(destination, approved=True,
-                cancelled=self.cancelled, progress=self._progress),
+        def work():
+            observer = SetupProgressObserver(self._progress, self.t)
+            try:
+                return runtime.acquire_companion(destination, approved=True,
+                    cancelled=self.cancelled, progress=observer)
+            except BaseException as error:
+                observer.failed(error)
+                raise
+        self.begin("Preparing the local translator from verified original inputs", work,
             lambda result: self._selected(result))
 
     def import_package(self, event=None):
