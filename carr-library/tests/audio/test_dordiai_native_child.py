@@ -111,7 +111,9 @@ def native_installation(installed, tmp_path, monkeypatch, *, mode='audio', attem
     profiles.mkdir()
     (profiles / 'fixture-profile.bin').write_bytes(b'synthetic independent profile')
     executable = model / 'voice-child.exe'
-    shutil.copy2(Path(sys.executable).resolve(), executable)
+    # Windows venv python.exe is a redirector requiring an adjacent pyvenv.cfg.
+    # Copy the base interpreter that matches the PYTHONHOME and DLLs below.
+    shutil.copy2(Path(sys._base_executable).resolve(), executable)
     executable.chmod(executable.stat().st_mode | 0o100)
     # The synthetic copied interpreter uses the same trusted standard library.
     # This does not represent or provision any separately installed voice Python.

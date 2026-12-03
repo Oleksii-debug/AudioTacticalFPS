@@ -137,20 +137,29 @@ class RuntimeAcquisitionTests(unittest.TestCase):
 
     def test_storage_redirect_receives_no_bearer_and_bytes_are_read_back(self):
         data = b"small authored runtime fixture"
-        receiver, requests, hosts = client([
-            Response(302, headers={"Location": "https://release-assets.githubusercontent.com/owned?signature=temporary"}),
-            Response(200, data)])
-        with TemporaryDirectory() as directory, patch.object(
-                target.shutil, "disk_usage", return_value=SimpleNamespace(free=2 * target.GIB)):
-            path = Path(directory) / "file.zip"
-            self.assertEqual(receiver.download(target.API + "/releases/assets/101", path, identity(data)), identity(data))
-            self.assertEqual(path.read_bytes(), data)
-        self.assertEqual(hosts, ["api.github.com", "release-assets.githubusercontent.com"])
-        self.assertEqual([row[1] for row in requests], ["GET", "GET"])
-        self.assertIn("Authorization", requests[0][3])
-        self.assertNotIn("Authorization", requests[1][3])
-        self.assertNotIn("synthetic-read-only-token", repr(requests[1]))
-        self.assertNotIn("Cookie", requests[1][3])
+        routes = (
+            ("/releases/assets/101", "application/octet-stream", "release-assets.githubusercontent.com"),
+            ("/actions/artifacts/98/zip", "application/vnd.github+json", "reviewed.blob.core.windows.net"),
+        )
+        for suffix, accept, host in routes:
+            with self.subTest(path=suffix):
+                receiver, requests, hosts = client([
+                    Response(302, headers={"Location": "https://" + host + "/owned?signature=temporary"}),
+                    Response(200, data)])
+                with TemporaryDirectory() as directory, patch.object(
+                        target.shutil, "disk_usage", return_value=SimpleNamespace(free=2 * target.GIB)):
+                    path = Path(directory) / "file.zip"
+                    self.assertEqual(receiver.download(target.API + suffix, path, identity(data)), identity(data))
+                    self.assertEqual(path.read_bytes(), data)
+                self.assertEqual(hosts, ["api.github.com", host])
+                self.assertEqual([row[1] for row in requests], ["GET", "GET"])
+                self.assertEqual(requests[0][3]["Accept"], accept)
+                self.assertIn("Authorization", requests[0][3])
+                self.assertNotIn("Authorization", requests[1][3])
+                self.assertNotIn("synthetic-read-only-token", repr(requests[1]))
+                self.assertNotIn("Cookie", requests[1][3])
+                self.assertNotIn("Accept", requests[1][3])
+                self.assertNotIn("X-GitHub-Api-Version", requests[1][3])
 
     def test_unreviewed_redirect_is_refused_before_any_second_request(self):
         receiver, requests, hosts = client([

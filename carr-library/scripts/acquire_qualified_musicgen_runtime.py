@@ -159,7 +159,9 @@ class GitHub:
                 and checksum(expected["sha256"]), "Refusing an unbound binary request.")
         connection = self.connect("api.github.com")
         try:
-            connection.request("GET", path, headers=self.headers(binary=True))
+            # Actions archives negotiate a redirect; release assets request binary bytes.
+            binary = path.startswith(API + "/releases/assets/")
+            connection.request("GET", path, headers=self.headers(binary=binary))
             response = connection.getresponse()
             for _ in range(3):
                 if response.status == 200:
