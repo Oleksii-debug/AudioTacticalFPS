@@ -29,13 +29,16 @@ def test_academic_reference_roundtrip_preserves_source_evidence(tmp_path):
         reference = references.create(title='Bibliographic description',
             authors=('Researcher, Olena',), item_type='article', year='2026',
             container_title='Synthetic Transport Review', volume='4', issue='2', pages='17–31',
-            doi='https://doi.org/10.5555/SYNTHETIC', edition_id=imported['edition'])
+            doi='https://doi.org/10.5555/SYNTHETIC', edition='Second, revised',
+            edition_id=imported['edition'])
         reference = references.update(reference.id, expected=reference,
             title='Edited bibliography only', reading_status='reading', priority='high',
-            rating=4, progress=35, tags=('Transport', 'Україна'), notes='Private reading note.')
+            rating=4, progress=35, tags=('Transport', 'Україна'), notes='Private reading note.',
+            edition='Third, annotated')
         standalone = references.create(title='A reference without a file',
-            item_type='book', isbn='9780306406157', reading_status='unread')
+            item_type='book', isbn='9780306406157', reading_status='unread', edition='2')
     assert len(app.browse(workspace)) == 1
+    assert app.edition_metadata(workspace, imported['edition']).edition == 'First'
     assert app.evidence(workspace, topic)[0] == before
     assert app.assets.resolve(imported['asset']).read_bytes() == original
     assert app.copy(workspace, hit.ref, hit.revision, 'quote') == hit.quote
@@ -45,6 +48,8 @@ def test_academic_reference_roundtrip_preserves_source_evidence(tmp_path):
     with reopened.read(workspace) as db:
         references = AcademicLibrary(db, workspace)
         assert references.get(reference.id) == reference
+        assert reference.edition == 'Third, annotated'
+        assert references.list(query='annotated') == (reference,)
         assert references.get(standalone.id).edition_id is None
         assert references.list(status='reading', tag='Україна') == (reference,)
         assert 'Private reading note.' not in references.export(format='ris')

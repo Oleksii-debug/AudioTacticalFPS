@@ -19,11 +19,28 @@ from carr_library.audio.model_manifest import ModelManifestError
 from carr_library.audio.runtime import resolve_ffmpeg
 
 pytestmark = pytest.mark.skipif(os.environ.get('RES05_NATIVE_FIXTURES') != '1',
-                                reason='Explicit native Linux fixture opt-in required')
+                                reason='Explicit native fixture opt-in required')
 
 
 @pytest.fixture
 def native_assets(tmp_path):
+    if sys.platform == 'win32':
+        root = Path(os.environ['RES05_WINDOWS_ASSETS']).resolve()
+        candidates = [p for p in root.glob('*.dll')
+                      if re.fullmatch(r'(?:lib)?fluidsynth(?:-\d+)?\.dll', p.name, re.I)]
+        assert len(candidates) == 1, candidates
+        library = candidates[0]
+        sf = root / 'TimGM6mb.sf2'
+        license_path = root / 'soundfont-license.txt'
+        runtime_license = root / 'runtime-license.txt'
+        assert all(p.is_file() for p in (library, sf, license_path, runtime_license))
+        assert hashlib.sha256(sf.read_bytes()).hexdigest() == 'c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854'
+        assert hashlib.sha256(license_path.read_bytes()).hexdigest() == '6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9'
+        binary = resolve_ffmpeg()
+        assert binary, 'Pinned FFmpeg fixture required'
+        # The production CLI guard intentionally excludes this post-2.4 runtime.
+        # Windows qualification invokes only explicit shared-library node IDs.
+        return None, library, sf, license_path, runtime_license, '2.6.3', binary
     cli = Path(shutil.which('fluidsynth') or '/missing').resolve()
     library = Path('/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3').resolve()
     sf = Path('/usr/share/sounds/sf2/TimGM6mb.sf2').resolve()
@@ -53,6 +70,11 @@ def profile(folder, assets, backend):
     if backend == 'cli':
         names['fluidsynth'] = cli
         settings['executable'] = 'fluidsynth'
+    elif sys.platform == 'win32':
+        # Preserve the reviewed private dependency set beside the selected DLL.
+        for dll in library.parent.glob('*.dll'):
+            names[dll.name] = dll
+        settings['library'] = library.name
     else:
         names['libfluidsynth.so'] = library
         settings['library'] = 'libfluidsynth.so'
@@ -191,7 +213,8 @@ def test_real_production_scene_and_asset_cache_identity(tmp_path, native_assets,
 
 
 def test_real_three_minute_disk_backed_instrumental(tmp_path, native_assets):
-    import resource
+    if sys.platform != 'win32':
+        import resource
     manifest = profile(tmp_path / 'model', native_assets, 'library')
     output = tmp_path / 'long.wav'
     start = time.perf_counter()
@@ -206,7 +229,8 @@ def test_real_three_minute_disk_backed_instrumental(tmp_path, native_assets):
     assert not measured['clipped']
     print(json.dumps(dict(backend='library', long_seconds=info.seconds,
         frames=info.frames, chunks=result['provenance']['chunks'], render_seconds=elapsed,
-        max_child_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        max_child_rss_kib=(None if sys.platform == 'win32' else
+                           resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss),
         measurements=measured, pcm_sha256=hashlib.sha256(output.read_bytes()).hexdigest())))
 
 

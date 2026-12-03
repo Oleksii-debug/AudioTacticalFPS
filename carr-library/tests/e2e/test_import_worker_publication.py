@@ -43,7 +43,7 @@ def _metadata(collections=()):
                 work_id='source-work', edition_id='source-edition')
 
 
-def _barrier(monkeypatch, marker, *, boundary, exit_after=False):
+def _barrier(monkeypatch, marker, *, boundary, exit_after=False, pause_seconds=20):
     """Pause the real child before/after commit, without replacing its result."""
     popen = capture_process.start_owned_process
     code = f'''
@@ -55,7 +55,7 @@ def _pause():
     Path({str(marker)!r}).write_text('observed', encoding='utf-8')
     if {exit_after!r}:
         os._exit(7)
-    time.sleep(20)
+    time.sleep({pause_seconds!r})
 '''
     if boundary == 'without-candidate':
         code += '''
@@ -505,9 +505,16 @@ def test_stopped_child_before_candidate_recovers_readable_catalog(tmp_path, monk
     real_popen = capture_process.start_owned_process
     real_reconcile = worker._reconcile_publication
     observed = []
-    _barrier(monkeypatch, marker, boundary='before-candidate', exit_after=termination == 'crash')
+    # Keep the real 16 MiB preparation inside a bounded request and the barrier
+    # asleep beyond that deadline so timeout still interrupts the owned child.
+    request_timeout = 60.0
+    _barrier(monkeypatch, marker, boundary='before-candidate',
+             exit_after=termination == 'crash', pause_seconds=request_timeout + 5.0)
 
     def observe_recovery(root, request_id, attempt, **options):
+        assert marker.exists(), (
+            'Owned worker stopped before the before-candidate barrier',
+            termination, request_timeout)
         record = worker.load_request(root, request_id)
         assert record['publication_candidate'] is None
         # The owned child has stopped. A read-only connection proves recovery
@@ -521,7 +528,7 @@ def test_stopped_child_before_candidate_recovers_readable_catalog(tmp_path, monk
 
     monkeypatch.setattr(worker, '_reconcile_publication', observe_recovery)
     stopped = app.import_file(workspace, source, source_profile=TextProfile(),
-        cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=15.0)
+        cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=request_timeout)
     assert marker.exists(), stopped
     assert stopped['state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]
     assert observed == [stopped['request_id']]

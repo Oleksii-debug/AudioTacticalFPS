@@ -509,33 +509,35 @@ class NativeSearchCenter:
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=5)
         form.AddGrowableCol(1)
 
-        def field(label, control):
+        def field(label, create_control):
             label = caption(label)
-            control.SetName(label)
+            # MSAA takes the native name from the preceding static label.
             form.Add(wx.StaticText(self.window, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            control = create_control()
+            control.SetName(label)
             form.Add(control, 0, wx.EXPAND)
             return control
 
         choices = scope_labels((row.id, None, row.name) for row in self.libraries)
         self.libraries_control = field('Libraries to search (Space selects)',
-            wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
+            lambda: wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
         selected = default_libraries(self.libraries, frame.active)
         for index, row in enumerate(self.libraries):
             self.libraries_control.Check(index, row.id in selected)
         self.query = field('Search query (Enter starts search)',
-                           wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
-        self.retrieval = field('Retrieval method', wx.Choice(self.window, choices=[
+                           lambda: wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
+        self.retrieval = field('Retrieval method', lambda: wx.Choice(self.window, choices=[
             caption('Exact phrase'), caption('Whole word'), caption('All words on one page'),
             caption('Thematic (local keywords)'), caption('Semantic (local model)'),
             caption('Advanced (Boolean and proximity)')]))
-        self.presentation = field('Result presentation', wx.Choice(self.window,
+        self.presentation = field('Result presentation', lambda: wx.Choice(self.window,
             choices=[caption('Short quotations'), caption('Thematic excerpts')]))
-        self.limit = field('Maximum results per library', wx.Choice(self.window,
+        self.limit = field('Maximum results per library', lambda: wx.Choice(self.window,
             choices=[str(value) for value in LIMITS]))
         self.retrieval.SetSelection(0)
         self.presentation.SetSelection(0)
         self.limit.SetSelection(2)
-        self.filters = {key: field(label, wx.TextCtrl(self.window)) for key, label in (
+        self.filters = {key: field(label, lambda: wx.TextCtrl(self.window)) for key, label in (
             ('author', 'Author contains'), ('title', 'Title contains'),
             ('language', 'Language code (exact)'), ('edition', 'Edition (exact)'))}
         layout.Add(form, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -563,7 +565,7 @@ class NativeSearchCenter:
         self.results = wx.ListBox(self.window, style=wx.LB_SINGLE, size=(-1, 130))
         self.results.SetName(caption('Search results with library and verification status'))
         layout.Add(self.results, 1, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self.window, label=caption('Selected source details')), 0, wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self.window, label=caption('Selected source details, excerpt and verification status')), 0, wx.LEFT | wx.RIGHT, 8)
         self.details = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE,
                                    size=(-1, 115))
         self.details.SetName(caption('Selected source details, excerpt and verification status'))

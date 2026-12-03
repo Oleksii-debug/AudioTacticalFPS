@@ -78,7 +78,7 @@ class Control(Mock):
             self.checked.discard(index)
 
 
-def native_dialog(monkeypatch, rows, active):
+def native_dialog(monkeypatch, rows, active, *, language='en'):
     flags = ('VERTICAL HORIZONTAL EXPAND ALL ALIGN_CENTER_VERTICAL LEFT RIGHT '
              'ALIGN_RIGHT TE_PROCESS_ENTER TE_READONLY TE_MULTILINE LB_SINGLE').split()
     events = ('EVT_BUTTON EVT_TEXT_ENTER EVT_LISTBOX EVT_LISTBOX_DCLICK EVT_CHECKLISTBOX '
@@ -90,8 +90,56 @@ def native_dialog(monkeypatch, rows, active):
     # The current controller exposes a page cursor even before its first search.
     controller = N(selection_changed=Mock(), search_page=Mock(), next_cursor=None)
     monkeypatch.setattr(module, 'SearchCenter', lambda frame, view: controller)
-    view = NativeSearchCenter(N(active=(active, None)), rows)
+    view = NativeSearchCenter(N(active=(active, None), ui_language=language), rows)
     return view, controller
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('active', ['current', 'missing'])
+def test_native_form_labels_precede_each_control_without_changing_focus(monkeypatch, language, active):
+    """Exercise the real constructor's sibling order, not sizer placement.
+
+    MSAA labels these controls from the preceding native StaticText. This
+    controlled construction regression is separate from actual NVDA evidence.
+    """
+    created = []
+
+    class RecordedControl(Control):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            created.append((args[0] if args else None, self, kwargs.get('label')))
+
+    monkeypatch.setattr(sys.modules[__name__], 'Control', RecordedControl)
+    view, _ = native_dialog(monkeypatch, [N(id='current', name='Library')], active,
+                            language=language)
+    children = [(control, label) for parent, control, label in created if parent is view.window]
+    fields = (
+        (view.libraries_control, 'Libraries to search (Space selects)'),
+        (view.query, 'Search query (Enter starts search)'),
+        (view.retrieval, 'Retrieval method'),
+        (view.presentation, 'Result presentation'),
+        (view.limit, 'Maximum results per library'),
+        (view.filters['author'], 'Author contains'),
+        (view.filters['title'], 'Title contains'),
+        (view.filters['language'], 'Language code (exact)'),
+        (view.filters['edition'], 'Edition (exact)'),
+        (view.details, 'Selected source details, excerpt and verification status'),
+    )
+    for control, label in fields:
+        expected = module.search_caption(label, language)
+        index = next(i for i, (child, _) in enumerate(children) if child is control)
+        assert index > 0
+        assert children[index - 1][1] == expected, label
+        control.SetName.assert_called_once_with(expected)
+    field_ids = {id(control) for control, _ in fields}
+    assert [id(control) for control, _ in children if id(control) in field_ids] == [
+        id(control) for control, _ in fields]
+    if active == 'current':
+        view.query.SetFocus.assert_called_once_with()
+        view.libraries_control.SetFocus.assert_not_called()
+    else:
+        view.libraries_control.SetFocus.assert_called_once_with()
+        view.query.SetFocus.assert_not_called()
 
 
 @pytest.mark.parametrize('names', NAMES)

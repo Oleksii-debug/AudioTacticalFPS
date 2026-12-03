@@ -311,6 +311,24 @@ jobs:
           & $env:CARR_PYTHON -I -B scripts/windows_academic_smoke.py 2>&1 | Tee-Object 'ci-results/native-academic-library.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Exercise source academic editions and exact selection in both languages
+        timeout-minutes: 7
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $priorSourcePath = [Environment]::GetEnvironmentVariable('PYTHONPATH', 'Process')
+          try {
+            $env:PYTHONPATH = (Resolve-Path 'src').Path + [IO.Path]::PathSeparator + (Get-Location).Path
+            foreach ($language in @('en', 'uk')) {
+              & $env:CARR_PYTHON -B -X utf8 tests/ui/native_res11_academic_edition_smoke.py --language $language --timeout 90 --report "ci-results/source-academic-edition-$language.json" 2>&1 | Tee-Object "ci-results/source-academic-edition-$language.txt"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              & $env:CARR_PYTHON -B -X utf8 tests/ui/native_res11_exact_edition_smoke.py --language $language --timeout 90 2>&1 | Tee-Object "ci-results/source-exact-edition-$language.txt"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          } finally {
+            if ($null -eq $priorSourcePath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
+            else { $env:PYTHONPATH = $priorSourcePath }
+          }
+
       - name: Exercise native advanced query builder and source search
         timeout-minutes: 3
         run: |
@@ -538,6 +556,17 @@ jobs:
           & $env:CARR_PYTHON -I -B -c "import os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_CI_OCR_DIR'])); runtime.require_languages('eng+ukr+slk',orientation=True); print('Verified prepared OCR runtime admitted for strict native source cases.')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
+            'tests/audio/test_dordiai_native_child.py',
+            'tests/audio/test_res03_receipt_provenance.py',
+            'tests/audio/test_res03_stem_inventory.py',
+            'tests/research/test_academic_editions.py',
+            'tests/research/test_bibtex_import.py',
+            'tests/research/test_res11_export_preflight.py',
+            'tests/storage/test_academic_edition_backup.py',
+            'tests/storage/test_res11_bibliographic_edition_compat.py',
+            'tests/ui/test_res11_academic_edition.py',
+            'tests/ui/test_res13_academic_locale.py',
+            'tests/ui/test_search_panel_accessibility.py',
             'tests/audio/test_audio_runtime.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
@@ -1174,6 +1203,22 @@ jobs:
           # Keep the shared workflow list intact while exercising the additive
           # contents reader in this same installed-package/native-runtime process.
           contents_suites = ['tests/reader/test_ebook_contents.py',
+                            'tests/audio/test_dordiai_native_child.py',
+                            'tests/audio/test_res03_receipt_provenance.py',
+                            'tests/audio/test_res03_stem_inventory.py',
+                            'tests/research/test_academic_editions.py',
+                            'tests/research/test_academic_library.py',
+                            'tests/research/test_bibtex_import.py',
+                            'tests/research/test_res11_export_preflight.py',
+                            'tests/storage/test_academic_edition_backup.py',
+                            'tests/storage/test_academic_migration.py',
+                            'tests/storage/test_legacy_state_portability.py',
+                            'tests/storage/test_publication_migration.py',
+                            'tests/storage/test_res11_bibliographic_edition_compat.py',
+                            'tests/ui/test_federated_labels.py',
+                            'tests/ui/test_res11_academic_edition.py',
+                            'tests/ui/test_res13_academic_locale.py',
+                            'tests/ui/test_search_panel_accessibility.py',
                             'tests/test_transcription_receipt.py',
                             'tests/test_transcription_service.py',
                             'tests/test_transcription_cli.py',
@@ -1543,6 +1588,80 @@ jobs:
             if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Offline execution rules do not cover the exact application and NVDA programs.' }
             & $installed -I -B -X utf8 scripts/windows_installed_nvda_smoke.py --run --bundle $bundle --source-commit $source --work-dir $nvdaWork --report ci-results/full-transfer-nvda.json 2>&1 | Tee-Object ci-results/full-transfer-nvda.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $runInstalledResearch = @'
+          import hashlib, importlib.util, json, pathlib, runpy, sys
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          commit = sys.argv[2]
+          report_path = pathlib.Path(sys.argv[3]).resolve()
+          script = pathlib.Path(sys.argv[4]).resolve(strict=True)
+          arguments = sys.argv[4:]
+          project = pathlib.Path.cwd().resolve(strict=True)
+          modes = {'native_res11_academic_edition_smoke.py': 'academic_edition',
+                   'native_nvda_research_smoke.py': 'nvda_research'}
+          mode = modes[script.name]
+          if script.parent != project / 'tests/ui' or not report_path.is_relative_to(project / 'ci-results'):
+              raise ValueError('Native research qualification requires its exact checkout helper and evidence directory.')
+          import carr_library, bootstrap
+          from carr_library.native_runtime import activate_bundled_runtime
+          native_handle = activate_bundled_runtime(bundle_root=root)
+          if native_handle is None:
+              raise ValueError('Native research qualification requires the locally prepared runtime.')
+          origins = {name: pathlib.Path(module.__file__).resolve(strict=True).parent
+                     for name, module in (('carr_library', carr_library), ('bootstrap', bootstrap))}
+          if not all(path.is_relative_to(root / '.venv') for path in origins.values()):
+              raise ValueError('Native research qualification must load the actual installed application.')
+          spec = importlib.util.spec_from_file_location('research_existing_ci', project / 'scripts/ci_check.py')
+          checker = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(checker)
+          identity = {}
+          exec(checker.INSTALLED_IDENTITY, identity)
+          checked_before = identity['verify_packaged_python'](project, origins)
+          manifest_bytes = (root / 'bundle-manifest.json').read_bytes()
+          if json.loads(manifest_bytes)['source_commit'] != commit:
+              raise ValueError('Native research qualification received a different source installation.')
+          inputs = [script]
+          if mode == 'nvda_research':
+              inputs.append(script.with_name('nvda_capture_plugin.py'))
+          input_hashes = {path.relative_to(project).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                          for path in inputs}
+          sys.argv = arguments
+          try:
+              runpy.run_path(str(script), run_name='__main__')
+          except SystemExit as finished:
+              if finished.code not in (None, 0):
+                  raise
+          checked_after = identity['verify_packaged_python'](project, origins)
+          if checked_after != checked_before or (root / 'bundle-manifest.json').read_bytes() != manifest_bytes:
+              raise ValueError('The installed research candidate changed during native execution.')
+          if any(hashlib.sha256((project / name).read_bytes()).hexdigest() != digest
+                 for name, digest in input_hashes.items()):
+              raise ValueError('A native research observation helper changed while running.')
+          raw = report_path.read_bytes()
+          result = json.loads(raw)
+          if result.get('status') != 'PASS':
+              raise ValueError('The native research helper did not produce an actual PASS report.')
+          binding = dict(status='PASS', mode=mode, source_commit=commit,
+                         manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+                         bundle=str(root), application_pid=__import__('os').getpid(),
+                         installed_python_files=checked_after, package_bytes_before_and_after='PASS',
+                         origins={name: str(path) for name, path in origins.items()},
+                         helper_sha256=input_hashes,
+                         report_sha256=hashlib.sha256(raw).hexdigest(), report_bytes=len(raw))
+          report_path.with_name(report_path.stem + '-installed-binding.json').write_text(
+              json.dumps(binding, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print('PASS: exact installed research bytes remained unchanged before and after native execution.', flush=True)
+          '@
+            foreach ($language in @('en', 'uk')) {
+              $academicReport = Join-Path (Resolve-Path 'ci-results').Path "full-transfer-academic-edition-$language.json"
+              $academicScript = (Resolve-Path 'tests/ui/native_res11_academic_edition_smoke.py').Path
+              $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $academicReport $academicScript --installed --language $language --timeout 90 --report $academicReport 2>&1 | Tee-Object "ci-results/full-transfer-academic-edition-$language.txt"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $researchOutput = Join-Path (Resolve-Path 'ci-results').Path "full-transfer-nvda-research-$language"
+              $researchReport = Join-Path $researchOutput 'result.json'
+              $researchScript = (Resolve-Path 'tests/ui/native_nvda_research_smoke.py').Path
+              $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $researchReport $researchScript --nvda-root (Join-Path $nvdaWork 'portable') --output $researchOutput --ui-language $language --speech-output text 2>&1 | Tee-Object "ci-results/full-transfer-nvda-research-$language.txt"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
             & $installed -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report ci-results/full-transfer-launcher.json 2>&1 | Tee-Object ci-results/full-transfer-native-launcher.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             # Test dependencies enter only the disposable local installation,
@@ -1645,7 +1764,7 @@ jobs:
           '@
             $semantic | & $installed -I -B -X utf8 - $bundle $source 2>&1 | Tee-Object ci-results/full-transfer-semantic.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            @{ status='PASS'; source_commit=$source; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; nvda_generated_speech='PASS'; nvda_audio_listening='NOT_RUN'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/full-transfer-installation.json
+            @{ status='PASS'; source_commit=$source; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; native_academic_editions='PASS'; nvda_research_generated_text='PASS'; nvda_generated_speech='PASS'; nvda_audio_listening='NOT_RUN'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/full-transfer-installation.json
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
             foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
@@ -1706,7 +1825,8 @@ jobs:
           desktop = json.loads((project / 'ci-results/full-transfer-desktop.json').read_bytes())
           require(qualification.get('status') == 'PASS' and qualification.get('source_commit') == commit and
                   all(qualification.get(name) == 'PASS' for name in
-                      ('offline_install', 'native_dependencies', 'self_test', 'launchers')),
+                      ('offline_install', 'native_dependencies', 'self_test', 'launchers',
+                       'native_academic_editions', 'nvda_research_generated_text')),
                   'The actual pre-install, offline installation and native launch gates must pass first.')
           require(desktop.get('status') == 'PASS' and desktop.get('source_commit') == commit and
                   desktop.get('manifest_sha256') == prepared_digest and len(desktop.get('checks', [])) == 8,
@@ -1752,6 +1872,119 @@ jobs:
                   semantic['model_sha256'] == original_files['models/minilm/model_optimized.onnx'],
                   'The tested inference model differs from the transferred pinned model.')
           complete = pathlib.Path(sys.argv[6])
+          def retained_file(path):
+              raw = path.read_bytes()
+              return dict(path=path.relative_to(project).as_posix(), bytes=len(raw),
+                          sha256=hashlib.sha256(raw).hexdigest())
+          academic_required = {"native dialog finished with an explicit successful save", "new reference starts with title keyboard focus", "publication edition has its localized native accessible name", "publication edition follows its associated native static label", "From book copies the explicitly selected publication edition", "changing the local source link keeps publication text independent", "native edition control accepts keyboard focus", "Shift+Tab reaches publication year", "Tab returns to publication edition", "invalid save keeps edition and notes with focus on readable status", "asynchronous save prevents conflicting edition edits", "real native form saved publication edition and independent source link", "native Save ran outside the wx UI thread", "reopened native editor restores publication edition and personal notes", "declined discard retains the edited edition and readable status focus", "updated publication edition survives application reopen", "reference details and list distinguish publication edition in selected language", "native import opens with focus on selectable references", "preview list distinguishes publications that have the same title", "native selection presents exact publication edition without moving focus", "viewing import metadata saves no reference", "only the explicitly checked edition is imported without a source link", "all original catalog metadata remains unchanged", "all retained original source bytes remain unchanged", "text export retains public edition and excludes private notes", "ris export retains public edition and excludes private notes", "bibtex export retains public edition and excludes private notes", "csl-json export retains public edition and excludes private notes", "csv export retains public edition and excludes private notes"}
+          research_required = {"native accelerator opens the production Search Center", "the current library alone starts checked", "details contain the exact immutable quotation", "source details are native read-only text", "original context is unmodified and read-only", "three Tab keys reach the verified quotation action", "native copy publishes the exact source quotation", "unsaved note and active source scope are preserved", "source bytes and saved evidence remain exact", "observed text came from the owned NVDA and the requested bundled driver", "NVDA observed the application's actual native focus objects"}
+          speech_required = {"dialog and search input", "selected source library", "unchecked source state", "checked source state", "source result identity", "read-only details name", "exact quotation in native details", "original context window", "original English and Ukrainian source text", "result after context dismissal", "result after copying source", "original unsaved research note"}
+          native_research = {'academic_editions': {}, 'nvda_generated_text': {}}
+          for language in ('en', 'uk'):
+              for mode in ('academic_edition', 'nvda_research'):
+                  if mode == 'academic_edition':
+                      prefix = 'full-transfer-academic-edition-' + language
+                      report_path = project / 'ci-results' / (prefix + '.json')
+                      expected_helper = 'tests/ui/native_res11_academic_edition_smoke.py'
+                      source_files = {
+                          'carr_library': project / 'src/carr_library/__init__.py',
+                          'bootstrap': project / 'bootstrap/__init__.py',
+                          'carr_library.application': project / 'src/carr_library/application.py',
+                          'carr_library.ui.academic_library_dialog': project / 'src/carr_library/ui/academic_library_dialog.py'}
+                  else:
+                      prefix = 'full-transfer-nvda-research-' + language
+                      report_path = project / 'ci-results' / prefix / 'result.json'
+                      expected_helper = 'tests/ui/native_nvda_research_smoke.py'
+                      source_files = {
+                          'carr_library.application': project / 'src/carr_library/application.py',
+                          'carr_library.ui.desktop_app': project / 'src/carr_library/ui/desktop_app.py',
+                          'carr_library.ui.federated_search': project / 'src/carr_library/ui/federated_search.py'}
+                  binding_path = report_path.with_name(report_path.stem + '-installed-binding.json')
+                  binding = json.loads(binding_path.read_bytes())
+                  report_raw = report_path.read_bytes()
+                  report = json.loads(report_raw)
+                  require(binding.get('status') == 'PASS' and binding.get('mode') == mode and
+                          binding.get('source_commit') == commit and binding.get('manifest_sha256') == prepared_digest and
+                          pathlib.Path(binding.get('bundle', '')).resolve() == prepared.resolve() and
+                          binding.get('package_bytes_before_and_after') == 'PASS' and
+                          binding.get('installed_python_files') == semantic['installed_python_files'] and
+                          binding.get('report_sha256') == hashlib.sha256(report_raw).hexdigest() and
+                          binding.get('report_bytes') == len(report_raw),
+                          'Native research evidence is not bound to this exact unchanged installed candidate.')
+                  require(set(binding.get('origins', {})) == {'carr_library', 'bootstrap'} and
+                          all(pathlib.Path(value).resolve().is_relative_to(prepared.resolve() / '.venv')
+                              for value in binding['origins'].values()),
+                          'Native research package roots must belong to the installed preparation.')
+                  expected_helpers = {expected_helper}
+                  if mode == 'nvda_research':
+                      expected_helpers.add('tests/ui/nvda_capture_plugin.py')
+                  require(set(binding.get('helper_sha256', {})) == expected_helpers and
+                          all(hashlib.sha256((project / name).read_bytes()).hexdigest() == digest
+                              for name, digest in binding['helper_sha256'].items()),
+                          'The retained native research result used different observation helpers.')
+                  origins = report.get('package_origins' if mode == 'academic_edition' else 'origins', {})
+                  require(set(origins) == set(source_files), 'Native research omitted its exact package origins.')
+                  for name, source_file in source_files.items():
+                      actual = pathlib.Path(origins[name]['path']).resolve(strict=True)
+                      require(actual.is_relative_to(prepared.resolve() / '.venv') and
+                              origins[name]['sha256'] == hashlib.sha256(actual.read_bytes()).hexdigest() ==
+                              hashlib.sha256(source_file.read_bytes()).hexdigest(),
+                              'A reported native research module differs from the installed/source candidate.')
+                  paths = [report_path, binding_path, project / 'ci-results' / (prefix + '.txt')]
+                  require(report.get('status') == 'PASS', 'Native research did not complete.')
+                  if mode == 'academic_edition':
+                      require(report.get('language') == language and report.get('installed_package') == 'PASS' and
+                              report.get('errors') == [] and academic_required <= set(report.get('checks', [])) and
+                              report.get('nvda') == report.get('manual_keyboard') == 'NOT_RUN',
+                              'Both installed academic edition locales must retain every native check and its scope.')
+                      native_research['academic_editions'][language] = dict(
+                          status='PASS', installed_package='PASS', checks=report['checks'],
+                          nvda='NOT_RUN', manual_keyboard='NOT_RUN',
+                          evidence=[retained_file(path) for path in paths])
+                  else:
+                      require(report.get('ui_language') == language and report.get('source_override') is None and
+                              report.get('speech_output') == 'text' and report.get('requested_synth') == 'silence' and
+                              report.get('failures') == [] and research_required <= set(report.get('checks', [])) and
+                              report.get('manual_listening') == report.get('physical_audio') ==
+                              report.get('physical_keyboard') == 'NOT_RUN',
+                              'Research NVDA must use actual installed text observations without audio/listening claims.')
+                      identity = report['nvda']
+                      portable = prepared.parent / 'nvda-private-qualification/portable'
+                      observer = report_path.parent / 'profile/scratchpad/globalPlugins/resonanceAcceptance.py'
+                      require(identity.get('nvda_version') == '2026.3.2' and identity.get('synth') == 'silence' and
+                              pathlib.Path(identity.get('executable_path', '')).samefile(portable / 'nvda.exe') and
+                              pathlib.Path(identity.get('config_path', '')).samefile(report_path.parent / 'profile') and
+                              pathlib.Path(identity.get('observer_path', '')).samefile(observer) and
+                              report.get('observer_sha256') == hashlib.sha256(observer.read_bytes()).hexdigest() ==
+                              binding['helper_sha256']['tests/ui/nvda_capture_plugin.py'],
+                              'Research NVDA did not use the already pinned private portable instance and exact observer.')
+                      events_path = report_path.parent / 'profile/resonance-speech.jsonl'
+                      events = [json.loads(line) for line in events_path.read_bytes().splitlines() if line]
+                      require([row.get('sequence') for row in events] == list(range(1, len(events) + 1)) and
+                              all(row.get('pid') == identity['pid'] for row in events),
+                              'The retained NVDA observer stream has an incomplete or foreign sequence.')
+                      by_sequence = {row['sequence']: row for row in events}
+                      assertions = report.get('speech_assertions', [])
+                      require(len(assertions) == len(speech_required) and
+                              {item.get('name') for item in assertions} == speech_required,
+                              'Both research locales must retain every required actual NVDA announcement.')
+                      for observed in assertions:
+                          rows = [by_sequence[number] for number in observed['sequences']]
+                          require(rows and all(row.get('kind') == 'generated_speech' and
+                                  row.get('synth') == 'silence' and
+                                  row.get('focus', {}).get('process_id') == binding['application_pid'] for row in rows) and
+                                  observed['actual_text'] == [row['text'] for row in rows] and
+                                  all(part.casefold() in ' '.join(observed['actual_text']).casefold()
+                                      for part in observed['required_text']),
+                                  'A research announcement cannot be rederived from owned NVDA text events.')
+                      paths.extend(path for path in report_path.parent.rglob('*')
+                                   if path.is_file() and path not in paths)
+                      native_research['nvda_generated_text'][language] = dict(
+                          status='PASS', speech_output='text', synthesizer='silence', nvda_version='2026.3.2',
+                          scope='native Search Center, selection, original context, verified copy and unsaved-note return',
+                          manual_listening='NOT_RUN', physical_audio='NOT_RUN', physical_keyboard='NOT_RUN',
+                          speech_assertions=assertions,
+                          evidence=[retained_file(path) for path in sorted(set(paths))])
           complete_raw = verifier._read_metadata(complete, complete / 'bundle-manifest.json', verifier.MAX_MANIFEST)
           complete_manifest = verifier._manifest(complete, complete_raw)
           require(complete_manifest['source_commit'] == commit and
@@ -1804,6 +2037,8 @@ jobs:
               nvda_generated_announcements=[{key: item[key] for key in
                   ('control', 'expected_name', 'navigation', 'query', 'speech', 'native_focus')}
                   for item in nvda['observations']],
+              native_academic_publication_editions=native_research['academic_editions'],
+              nvda_research_generated_text=native_research['nvda_generated_text'],
               semantic_model='INCLUDED_AND_TESTED', ffmpeg_payload='NOT_INCLUDED',
               supplemental_native_payload='NOT_INCLUDED',
               archives={name: {key: archives[name][key]
@@ -2061,6 +2296,23 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 3 \
+            tests/audio/test_dordiai_native_child.py \
+            tests/audio/test_res03_receipt_provenance.py \
+            tests/audio/test_res03_stem_inventory.py \
+            tests/citations/test_bibliography_workbench.py \
+            tests/e2e/test_academic_workflow.py \
+            tests/research/test_academic_editions.py \
+            tests/research/test_academic_library.py \
+            tests/research/test_bibtex_import.py \
+            tests/research/test_res11_export_preflight.py \
+            tests/storage/test_academic_edition_backup.py \
+            tests/storage/test_academic_migration.py \
+            tests/storage/test_backup_pending_integration.py \
+            tests/storage/test_res11_bibliographic_edition_compat.py \
+            tests/ui/test_federated_labels.py \
+            tests/ui/test_res11_academic_edition.py \
+            tests/ui/test_res13_academic_locale.py \
+            tests/ui/test_search_panel_accessibility.py \
             tests/test_transcription_receipt.py \
             tests/test_transcription_service.py \
             tests/test_transcription_cli.py \

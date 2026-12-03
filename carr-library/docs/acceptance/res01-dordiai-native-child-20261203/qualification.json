@@ -1,0 +1,115 @@
+{
+  "schema": "resonance-dordiai-native-child-qualification/1",
+  "status": "DONE",
+  "scope": "Bounded source implementation and Linux protocol/process qualification",
+  "original_qualified_source": "c7c0ae41d3fa669a77d64b4dd56be9fd4583e460",
+  "original_qualified_tree": "c993b937fc51827eedba5c913b2ca31e05ab92f6",
+  "narrow_source_commit": "fb19338124f0b31fc6e5b8e889b573c27cde96c3",
+  "narrow_source_parent": "73f1995777966b39dced0c282f5c78e6c70679c5",
+  "narrow_source_tree": "e72443d6c316a5e93949becb00be2469be593934",
+  "local_receiver_commit": "42fb268023cadd5beb43057a91a9c34c3c248580",
+  "received_files": [
+    {
+      "path": "carr-library/docs/LOCAL_VOICES_AND_MUSIC.md",
+      "git_blob_sha": "fb920dd2621fa007864a2850827c769a2838158e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "git_blob_sha": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "git_blob_sha": "a38d198d7ff10a3e634f375eab0cac2473bcb174"
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "git_blob_sha": "b9884a8b81b7a11372368d2d4163e6a85d6a1a56"
+    }
+  ],
+  "unchanged_critical_base_modules": [
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "before_git_blob_sha": "9aa188ae9092b16995cb04124e5fd37a6dc7cdcf"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "git_blob_sha": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "git_blob_sha": "22fcd73486767360686e86471c5a1e7909d988f3"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "git_blob_sha": "950cb851039120f4b2051154dfd0a837db74eac3"
+    }
+  ],
+  "public_source_tests": {
+    "status": "PASS",
+    "executed_source": "c7c0ae41d3fa669a77d64b4dd56be9fd4583e460",
+    "passed": 76,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 71,
+    "seconds": 21.287,
+    "python": "3.12.16",
+    "platform": "Linux",
+    "new_native_child_cases": 36,
+    "command": "python -B -m pytest -q -p no:cacheprovider tests/audio/test_dordiai_native_child.py tests/audio/test_dordiai_output_identity.py tests/audio/test_dordiai_discovery.py tests/audio/test_engines.py tests/audio/test_owned_audio_processes.py -k 'dordiai or stream'",
+    "junit_sha256": "92917e2d2b8f250d05d4368d59cf053080b558de0fccbd2ebdfb0848fdda1d66",
+    "raw_result_retained": "Original XML/log in persistent workspace; result observed directly from executor. No reconstructed raw XML."
+  },
+  "private_owner_protocol_tests": {
+    "status": "PASS",
+    "executed_source": "c7c0ae41d3fa669a77d64b4dd56be9fd4583e460",
+    "passed": 11,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 6.519,
+    "junit_sha256": "7b6d0a65256531398c4cb84e7a7ec50fb63cbefa772ac5e8db086d87db951303",
+    "owner_source_unchanged": true,
+    "observed": [
+      "Unchanged owner discovery, policy and JSONL worker",
+      "Unchanged owner native binary-pipe protocol through a real admitted subprocess",
+      "Actual owner fallback is refused for selected native English/Russian profiles",
+      "Actual active cancellation/timeout stop the owned family",
+      "Ukrainian PCM and volume-zero handling; explicit worker error refuses publication"
+    ],
+    "synthetic": [
+      "Acoustic model files, voice identities and generated PCM",
+      "Linux interpreter maps absent Windows creation flags to zero",
+      "Stress-model callable and selected-language fixture data"
+    ],
+    "retained_privately": {
+      "archive_bytes": 296160,
+      "archive_sha256": "7e2d7e44138cbd5f6592f0cada5cca84fb8a7f2bbc9b863e9506680b3590a33f",
+      "owner_library_version": 0,
+      "contains_source_and_raw_results": true
+    },
+    "earlier_missing_evidence": "An earlier six-test raw XML was lost during environment reset. This eleven-test result is a new independent run, not a reconstruction of that output.",
+    "fixture_failures_retained": "Initial fixture lacked one immutable owner JSON alias resource; next lacked num2words. Exact missing resource and real pinned dependency were added to the private fixture. Product and owner source stayed unchanged. Both earlier failure logs retained privately."
+  },
+  "receiver_followup": {
+    "status": "NOT_COMPLETED",
+    "executed_local_source": "42fb268023cadd5beb43057a91a9c34c3c248580",
+    "tree": "e72443d6c316a5e93949becb00be2469be593934",
+    "exit_signal": 9,
+    "observed": "25 progress dots before process termination. Next exec-server operation disconnected and environment became unavailable. No failed test assertion or complete XML was observed; cause not established.",
+    "does_not_replace_qualified_c7_results": true
+  },
+  "review": {
+    "independent_source_review": "Root reviewed the bridge and36 cases. Import acceptance reviewer reviewed621 source; c7 only freezes launch flags before private imports and rejects parent '..' components. Fresh verifier executed exactc7 and independently reconstructed private owner protocol.",
+    "preserved": "Existing post-render runtime identity check, complete manifest verification, owned process family, cancellation and publication boundaries"
+  },
+  "not_run": [
+    "Native Windows execution of the new child capability",
+    "Actual supplied native executable and acoustic weights",
+    "Installed private voice pack",
+    "Neural/acoustic/listening quality",
+    "Manual NVDA/hearing/Braille acceptance",
+    "Redistribution clearance",
+    "Full product acceptance"
+  ]
+}
