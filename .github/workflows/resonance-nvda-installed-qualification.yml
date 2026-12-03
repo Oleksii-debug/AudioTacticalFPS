@@ -1,0 +1,609 @@
+name: Resonance actual installed full-runtime NVDA qualification
+
+on:
+  push:
+    branches: ['resonance/nvda-endpoint-eval-installed-7e582c9-20261203']
+    paths: ['.github/workflows/resonance-nvda-installed-qualification.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-nvda-installed-full-runtime-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  endpoint-evaluation:
+    name: Actual full-f317 installation and EN/UK native NVDA eSpeak
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    env:
+      NVDA_SPEECH_OUTPUT: espeak
+      PRODUCT_REF: '7e582c90d28902f7dd0e936fa2ff8a9822c62e60'
+      PRODUCT_TREE: 'fb8517e96f7a01d2c1ad77785ce4a1b4cf9a5689'
+      TOOLING_REF: '7b0acdedc46370a3a9e2f2ee50b1c021bb122d83'
+      TOOLING_TREE: 'eeee13c6b98cc78b658fbf65206a5445b735af66'
+      ENDPOINT_REF: '3e1bafe77f8bf8faa3187d3918927e144068c7b0'
+      ENDPOINT_TREE: '05f93067315f4f72af114f138e30edf1ddf65d1d'
+      DIAGNOSTIC_REF: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - name: Record exact read-only OS and pending operations before all setup
+        working-directory: ${{ runner.temp }}
+        env:
+          EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $state = Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'
+          if (Test-Path -LiteralPath $state) { throw 'The evaluation snapshot directory must be new.' }
+          New-Item -ItemType Directory -Path $state | Out-Null
+          $reader = @'
+          param(
+              [Parameter(Mandatory=$true)][string]$ReportPath,
+              [Parameter(Mandatory=$true)][ValidateSet('before-all-setup','before-endpoint-evaluation')][string]$Phase
+          )
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:EVALUATION_RUNNER_ENVIRONMENT -ne 'github-hosted' -or
+              $env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64' -or
+              $env:GITHUB_REPOSITORY -ne 'Oleksii-debug/AudioTacticalFPS' -or
+              $env:GITHUB_EVENT_NAME -ne 'push' -or
+              $env:GITHUB_REF -ne 'refs/heads/resonance/nvda-endpoint-eval-installed-7e582c9-20261203') {
+              throw 'This read-only snapshot belongs to the disposable Windows 2025 evaluation.'
+          }
+          $stateRoot = [IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'))
+          $target = [IO.Path]::GetFullPath($ReportPath)
+          if (-not $target.StartsWith($stateRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or
+              (Test-Path -LiteralPath $target)) { throw 'Use a new snapshot in the owned evaluation directory.' }
+          $os = Get-CimInstance Win32_OperatingSystem
+          $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet\Control\Session Manager', $false)
+          if ($null -eq $key) { throw 'The read-only Session Manager key is unavailable.' }
+          try {
+              $exists = @($key.GetValueNames()) -contains 'PendingFileRenameOperations'
+              $kind = $null
+              $values = @()
+              if ($exists) {
+                  $kind = $key.GetValueKind('PendingFileRenameOperations').ToString()
+                  $raw = $key.GetValue('PendingFileRenameOperations', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+                  if ($null -ne $raw) { $values = @($raw) }
+              }
+          } finally { $key.Dispose() }
+          if ($values.Count -gt 128) { throw 'Pending operation snapshot exceeds 128 raw entries.' }
+          $total = 0
+          foreach ($value in $values) {
+              if ($value -isnot [string] -or $value.Length -gt 4096) { throw 'Unexpected pending operation value type or length.' }
+              $total += $value.Length
+          }
+          if ($total -gt 32768) { throw 'Pending operation snapshot exceeds its 32K character allowance.' }
+          $pairs = @()
+          for ($index = 0; $index -lt $values.Count; $index += 2) {
+              $destination = $null
+              $complete = $index + 1 -lt $values.Count
+              if ($complete) { $destination = $values[$index + 1] }
+              $pairs += [ordered]@{ index=[int]($index / 2); source=$values[$index]; destination=$destination; complete_pair=$complete }
+          }
+          $markers = @()
+          foreach ($path in @(
+              'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending',
+              'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
+          )) { if (Test-Path -LiteralPath $path) { $markers += $path } }
+          if ($values.Count -gt 0) { $markers += 'Session Manager/PendingFileRenameOperations' }
+          $record = [ordered]@{
+              schema=1; status='RECORDED'; scope='read-only disposable-runner state; no restart or registry mutation'
+              phase=$Phase; observed_utc=[DateTime]::UtcNow.ToString('o')
+              product_commit=$env:PRODUCT_REF; diagnostic_commit=$env:DIAGNOSTIC_REF
+              os=$os.Caption; os_version=$os.Version; os_build=$os.BuildNumber; architecture=$os.OSArchitecture
+              last_boot_utc=$os.LastBootUpTime.ToUniversalTime().ToString('o')
+              image_os=$env:ImageOS; image_version=$env:ImageVersion
+              runner_environment=$env:EVALUATION_RUNNER_ENVIRONMENT
+              pending_markers=$markers
+              pending_file_rename=[ordered]@{ exists=$exists; registry_kind=$kind; raw_values=$values; pairs=$pairs }
+              driver_installation='NOT_RUN_BY_SNAPSHOT'; native_nvda='NOT_RUN_BY_SNAPSHOT'
+          }
+          $json = $record | ConvertTo-Json -Depth 8
+          $bytes = [Text.UTF8Encoding]::new($false).GetBytes($json + [Environment]::NewLine)
+          if ($bytes.Length -gt 512KB) { throw 'Read-only state evidence exceeds its byte allowance.' }
+          $stream = [IO.File]::Open($target, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+          try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+          $json
+          '@
+          $script = Join-Path $state 'snapshot.ps1'
+          [IO.File]::WriteAllText($script, $reader, [Text.UTF8Encoding]::new($false))
+          $checksum = (Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant()
+          "ENDPOINT_SNAPSHOT_SHA256=$checksum" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $script -ReportPath (Join-Path $state 'before-all-setup.json') -Phase before-all-setup
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to preserve exact checkout bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_REF }}
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.TOOLING_REF }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.ENDPOINT_REF }}
+          path: endpoint-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          # Control build/test host only. Actual application uses its bundled f3173.11.18.
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind exact product, probe and endpoint sources before acquisition
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($item in @(
+              @('product', $env:PRODUCT_REF, $env:PRODUCT_TREE),
+              @('tooling', $env:TOOLING_REF, $env:TOOLING_TREE),
+              @('endpoint-source', $env:ENDPOINT_REF, $env:ENDPOINT_TREE))) {
+            $repo = Join-Path $env:GITHUB_WORKSPACE $item[0]
+            if ((git -C $repo rev-parse HEAD).Trim() -cne $item[1] -or $LASTEXITCODE -ne 0) { throw 'Unexpected immutable checkout.' }
+            if ((git -C $repo rev-parse 'HEAD^{tree}').Trim() -cne $item[2] -or $LASTEXITCODE -ne 0) { throw 'Unexpected complete source tree.' }
+            if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'A qualification checkout is not clean.' }
+          }
+          if ((git -C (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') rev-parse HEAD).Trim() -cne $env:DIAGNOSTIC_REF -or $LASTEXITCODE -ne 0) { throw 'Unexpected carrier source.' }
+          python -I -B -X utf8 -c "import json,struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; print(json.dumps({'control_python':sys.version,'application_python':'standalone-f317-3.11.18'}))"
+          if ($LASTEXITCODE -ne 0) { throw 'The pinned control interpreter is unavailable.' }
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-installed-nvda'
+          $evidence = Join-Path (Get-Location) 'nvda-results'
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $evidence)) { throw 'Use new owned work and evidence directories.' }
+          New-Item -ItemType Directory -Path $work, $evidence | Out-Null
+          foreach ($name in @('cache','wheelhouse','application')) { New-Item -ItemType Directory -Path (Join-Path $work $name) | Out-Null }
+          "NVDA_CARRIER_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $identity = @'
+          import hashlib,json,os,pathlib,re,textwrap
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          tooling=root/'tooling/carr-library'
+          workflow=root/'diagnostic/.github/workflows/resonance-nvda-installed-qualification.yml'
+          blocks=re.findall(r"(?ms)^[ \t]*(?:\$[A-Za-z_]+[ \t]*=[ \t]*)?@'\n(.*?)^[ \t]*'@(?:[^\n]*)$",workflow.read_text(encoding='utf-8'))
+          checked=0
+          for index,body in enumerate(blocks):
+              code=textwrap.dedent(body)
+              if code.startswith('import '):
+                  compile(code,str(workflow)+':python-'+str(index),'exec')
+                  checked+=1
+          if checked!=5: raise SystemExit('The five exact carrier Python blocks must compile before acquisition.')
+          product=root/'product/carr-library'
+          pins={
+              'tests/ui/native_nvda_research_smoke.py':'05b2ac59cf652b8c921c1f7897a665dfa88621b0',
+              'tests/ui/test_nvda_observation_contracts.py':'ddbdc5b5e14520a40ecb9aae11c9290cf8b60c54',
+          }
+          def blob(raw):
+              return hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+          for relative, expected in pins.items():
+              path=tooling/relative
+              raw=path.read_bytes()
+              if blob(raw)!=expected: raise SystemExit('The exact reviewed NVDA source changed: '+relative)
+              compile(raw,str(path),'exec')
+          plugin=tooling/'tests/ui/nvda_capture_plugin.py'
+          if plugin.read_bytes()!=(product/'tests/ui/nvda_capture_plugin.py').read_bytes():
+              raise SystemExit('The actual NVDA observer differs from the current product source.')
+          compile(plugin.read_bytes(),str(plugin),'exec')
+          endpoint=root/'endpoint-source/.github/scripts/prepare-nvda-evaluation-endpoint.ps1'
+          if blob(endpoint.read_bytes())!='09468e0cf968240c48804de7b4263acdf2c91862':
+              raise SystemExit('The already observed signed endpoint prerequisite changed.')
+          # The separate oracle checkout must not change any compared production Python.
+          count=0
+          for relative in ('src','bootstrap'):
+              expected={p.relative_to(product/relative).as_posix():p.read_bytes()
+                        for p in (product/relative).rglob('*.py')}
+              actual={p.relative_to(tooling/relative).as_posix():p.read_bytes()
+                      for p in (tooling/relative).rglob('*.py')}
+              if expected!=actual: raise SystemExit('Probe and product production source differ.')
+              count+=len(expected)
+          proof={'product_commit':os.environ['PRODUCT_REF'],'product_tree':os.environ['PRODUCT_TREE'],
+                 'tooling_commit':os.environ['TOOLING_REF'],'tooling_tree':os.environ['TOOLING_TREE'],
+                 'diagnostic_commit':os.environ['DIAGNOSTIC_REF'],'endpoint_commit':os.environ['ENDPOINT_REF'],
+                 'endpoint_tree':os.environ['ENDPOINT_TREE'],'probe_blob':pins['tests/ui/native_nvda_research_smoke.py'],
+                 'observer_blob':blob(plugin.read_bytes()),'equal_production_python_files':count,
+                 'scope':'source identity only; installed native NVDA remains pending'}
+          (product/'nvda-results/source-identity.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $identity | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Source or observer identity verification failed.' }
+
+      - name: Require all strict source observation contracts with pinned build dependencies
+        timeout-minutes: 5
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip --isolated install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'The original eighteen-wheel dependency profile failed.' }
+          python -m pip --isolated install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0 pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned control build/test tooling failed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'The control dependency closure is inconsistent.' }
+          python -m pip list --format=json | Out-File nvda-results/control-dependencies.json -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw 'Control dependency observation failed.' }
+          $log = Join-Path (Get-Location) 'nvda-results/observation-contracts.txt'
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE 'tooling/carr-library')
+          try {
+            python -I -B -X utf8 scripts/ci_check.py tests/ui/test_nvda_observation_contracts.py 2>&1 | Tee-Object $log
+            if ($LASTEXITCODE -ne 0) { throw 'The unchanged required-suite policy rejected NVDA source contracts.' }
+          } finally { Pop-Location }
+          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); rows=re.findall(r'^PASS: tests/ui/test_nvda_observation_contracts\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('83','0','0','0')],rows; print('PASS:83 exact source contracts; real installed NVDA remains pending.')" $log
+          if ($LASTEXITCODE -ne 0) { throw 'The exact source contract count changed or contains skips.' }
+
+      - name: Build the actual full f317 application bundle with its original native supplement
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:NVDA_CARRIER_WORK
+          $evidence = Join-Path (Get-Location) 'nvda-results'
+          python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest (Join-Path $work 'wheelhouse')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact eighteen application wheels could not be prepared.' }
+          python -m pip --isolated wheel --no-build-isolation --no-deps --wheel-dir (Join-Path $work 'application') .
+          if ($LASTEXITCODE -ne 0) { throw 'The exact current application wheel did not build.' }
+          $wheels = @(Get-ChildItem -LiteralPath (Join-Path $work 'application') -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Exactly one first-party wheel is required.' }
+          $wheel = $wheels[0].FullName
+          $bind = @'
+          import json,os,pathlib,runpy,sys
+          source=pathlib.Path.cwd()
+          proof=runpy.run_path(str(source/'packaging/source_wheel.py'))['verify_application_wheel'](
+              pathlib.Path(sys.argv[1]),source.parent,os.environ['PRODUCT_REF'])
+          if proof['source_tree']!=os.environ['PRODUCT_TREE']:
+              raise SystemExit('The application wheel tree differs from the exact product.')
+          pathlib.Path(sys.argv[2]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $bind | python -I -B -X utf8 - $wheel (Join-Path $evidence 'application-source-wheel.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual application wheel differs from the exact source.' }
+          $pythonLock = Get-Content -LiteralPath packaging/windows-python.json -Raw | ConvertFrom-Json
+          if ($pythonLock.download.sha256 -cne 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f') { throw 'The original standalone runtime changed.' }
+          $archive = Join-Path $work 'cache/python.tar.gz'
+          Invoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive -TimeoutSec 300
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pythonLock.download.sha256) { throw 'Standalone Python checksum mismatch.' }
+          $nativeLock = Get-Content -LiteralPath packaging/native-runtime/source-lock.json -Raw | ConvertFrom-Json
+          if ($nativeLock.package.sha256 -cne 'fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b') { throw 'The reviewed native supplement changed.' }
+          $nativePackage = Join-Path $work 'cache/native-runtime.conda'
+          Invoke-WebRequest -Uri $nativeLock.package.url -OutFile $nativePackage -TimeoutSec 180
+          if ((Get-Item -LiteralPath $nativePackage).Length -ne $nativeLock.package.size -or (Get-FileHash -LiteralPath $nativePackage -Algorithm SHA256).Hash.ToLowerInvariant() -cne $nativeLock.package.sha256) { throw 'Native supplement size or checksum mismatch.' }
+          python -I -B -X utf8 packaging/prepare_native_runtime.py --package $nativePackage --output (Join-Path $work 'native-runtime') 2>&1 | Tee-Object (Join-Path $evidence 'native-runtime-preparation.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Original native supplement preparation failed.' }
+          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $wheel --wheelhouse (Join-Path $work 'wheelhouse') --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --source-commit $env:PRODUCT_REF --output (Join-Path $work 'core') 2>&1 | Tee-Object (Join-Path $evidence 'core-build.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual full-Python core could not be assembled.' }
+          python -I -B -X utf8 packaging/add_native_runtime.py --bundle (Join-Path $work 'core') --native-runtime (Join-Path $work 'native-runtime') --output (Join-Path $work 'bundle') 2>&1 | Tee-Object (Join-Path $evidence 'native-bundle.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The original native supplement could not be attached.' }
+          Copy-Item -LiteralPath (Join-Path $work 'bundle/bundle-manifest.json') -Destination (Join-Path $work 'original-bundle-manifest.json') -ErrorAction Stop
+
+      - name: Evaluate the pinned signed cable only on this fresh disposable runner
+        timeout-minutes: 5
+        env:
+          EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $state = Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'
+          $snapshot = Join-Path $state 'snapshot.ps1'
+          if ((Get-FileHash -LiteralPath $snapshot -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:ENDPOINT_SNAPSHOT_SHA256) { throw 'The fixed read-only snapshot source changed.' }
+          & $snapshot -ReportPath (Join-Path $state 'before-endpoint-evaluation.json') -Phase before-endpoint-evaluation
+          Copy-Item -LiteralPath (Join-Path $state 'before-all-setup.json') -Destination nvda-results/before-all-setup.json -ErrorAction Stop
+          Copy-Item -LiteralPath (Join-Path $state 'before-endpoint-evaluation.json') -Destination nvda-results/before-endpoint-evaluation.json -ErrorAction Stop
+          $helper = Join-Path $env:GITHUB_WORKSPACE 'endpoint-source/.github/scripts/prepare-nvda-evaluation-endpoint.ps1'
+          & $helper -ReportPath (Join-Path (Get-Location) 'nvda-results/endpoint-evaluation.json') -ProductRef $env:PRODUCT_REF -DiagnosticRef $env:DIAGNOSTIC_REF
+      - name: Prepare the official pinned portable NVDA without changing machine configuration
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '2026.3.2'
+          $expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+          $url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+          $installer = Join-Path $env:RUNNER_TEMP 'nvda_2026.3.2.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $actual = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected -or (Get-Item $installer).Length -ne 70215952) { throw 'NVDA release identity mismatch.' }
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid') { throw 'The official NVDA executable signature is not valid.' }
+          $portable = Join-Path $env:RUNNER_TEMP 'resonance-nvda-portable'
+          if (Test-Path $portable) { throw 'The isolated NVDA target must be new.' }
+          $setup = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+          if ($setup.ExitCode -ne 0 -or !(Test-Path (Join-Path $portable 'nvda.exe'))) { throw 'Portable NVDA creation failed.' }
+          [ordered]@{
+            source_url = $url; version = $version; sha256 = $actual; bytes = 70215952
+            authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+            use = 'isolated acceptance runtime; excluded from product distribution'
+          } | ConvertTo-Json | Out-File nvda-results/nvda-runtime.json -Encoding utf8
+          "RESONANCE_NVDA_ROOT=$portable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          foreach ($service in @('AudioEndpointBuilder', 'Audiosrv')) {
+            Start-Service -Name $service -ErrorAction Stop
+          }
+      - name: Install offline and exercise the actual full-f317 application with real NVDA in both locales
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:NVDA_CARRIER_WORK
+          $bundle = Join-Path $work 'bundle'
+          $evidence = Join-Path (Get-Location) 'nvda-results'
+          $bootstrap = Join-Path $bundle 'runtime/python.exe'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'tooling/carr-library/tests/ui/native_nvda_research_smoke.py'
+          $expectedPrograms = @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed,
+            (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $env:RESONANCE_NVDA_ROOT 'nvda.exe')) |
+            ForEach-Object { [IO.Path]::GetFullPath($_) }
+          $rules = @()
+          $before = $null
+          $after = $null
+          $primary = $null
+          $cleanup = [System.Collections.Generic.List[string]]::new()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          $originalLocal = $env:LOCALAPPDATA
+          $originalOverride = $env:WIN_PD_OVERRIDE_LOCAL_APPDATA
+          function Observe-OwnFirewall {
+            if (@(Get-NetFirewallProfile -ErrorAction Stop | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All Windows firewall profiles must remain enabled.' }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $expectedPrograms.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'The exact application and NVDA outbound rules are not active.' }
+            $observed = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($expectedPrograms | Sort-Object) ($observed | Sort-Object)).Count -ne 0) { throw 'Firewall program identities differ from the actual bootstrap, installed hosts and NVDA.' }
+            $addresses = @($active | Get-NetFirewallAddressFilter -ErrorAction Stop)
+            if ($addresses.Count -ne $rules.Count -or @($addresses | Where-Object { (@($_.RemoteAddress) -join ',') -ne 'Any' }).Count -ne 0) { throw 'The owned outbound rule scope changed.' }
+            return @{ profiles=@(Get-NetFirewallProfile | Select-Object Name,Enabled); programs=$observed; rules=$rules; remote_address='Any'; scope='APP_BOOTSTRAP_INSTALLED_INTERPRETERS_AND_OWNED_NVDA' }
+          }
+          $identity = @'
+          import hashlib,importlib.util,json,os,pathlib,runpy,struct,sys
+          import carr_library,bootstrap,wx
+          root,source,original=map(lambda p:pathlib.Path(p).resolve(strict=True),sys.argv[1:4])
+          if (sys.version_info[:3]!=(3,11,18) or struct.calcsize('P')!=8
+                  or pathlib.Path(sys.executable).resolve()!=root/'.venv/Scripts/python.exe'
+                  or pathlib.Path(sys.prefix).resolve()!=root/'.venv'
+                  or pathlib.Path(sys.base_prefix).resolve()!=root/'runtime'):
+              raise SystemExit('Native NVDA must use this actual full f317 installed interpreter.')
+          spec=importlib.util.spec_from_file_location('current_bundle_verifier',source/'packaging/install_windows.py')
+          verifier=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(verifier)
+          raw=verifier._read_metadata(root,root/'bundle-manifest.json',verifier.MAX_MANIFEST)
+          if raw!=original.read_bytes(): raise SystemExit('The actual bundle manifest changed after assembly.')
+          manifest=json.loads(raw)
+          if (manifest['source_commit']!=os.environ['PRODUCT_REF'] or manifest['source_tree']!=os.environ['PRODUCT_TREE']
+                  or not manifest['bundled_python'] or not manifest['bundled_native_runtime']
+                  or manifest.get('bundled_model') or manifest.get('bundled_audio_runtime') or manifest.get('bundled_ocr')):
+              raise SystemExit('The installed application is not the exact declared full-runtime core.')
+          verifier.verify(root,manifest_bytes=raw)
+          ci=source/'scripts/ci_check.py'
+          code=ci.read_bytes()
+          if hashlib.sha1(b'blob '+str(len(code)).encode()+b'\0'+code).hexdigest()!='ad373550f0a95a6274e17d415e9ed8d76a3de639':
+              raise SystemExit('The existing exact installed source verifier changed.')
+          namespace={}
+          exec(runpy.run_path(str(ci))['INSTALLED_IDENTITY'],namespace)
+          total=namespace['verify_packaged_python'](source,{
+              'carr_library':pathlib.Path(carr_library.__file__).parent,
+              'bootstrap':pathlib.Path(bootstrap.__file__).parent})
+          print(json.dumps({'status':'PASS','source_commit':os.environ['PRODUCT_REF'],
+              'source_tree':os.environ['PRODUCT_TREE'],'python':sys.version,'executable':sys.executable,
+              'prefix':sys.prefix,'base_prefix':sys.base_prefix,'wx':wx.version(),
+              'python_archive_sha256':'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f',
+              'manifest_sha256':hashlib.sha256(raw).hexdigest(),'installed_python_files':total,
+              'application_root':str(pathlib.Path(carr_library.__file__).resolve().parent),
+              'bootstrap_root':str(pathlib.Path(bootstrap.__file__).resolve().parent),
+              'scope':'complete actual installed runtime and first-party Python source identity'},sort_keys=True))
+          '@
+          try {
+            Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -ErrorAction Stop
+            foreach ($program in $expectedPrograms) {
+              $rule = 'resonance-installed-nvda-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $before = Observe-OwnFirewall
+            & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object (Join-Path $evidence 'offline-install.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The original offline full-runtime installer failed.' }
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'production-pip-check.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The actual installed dependency closure failed.' }
+            & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'production-native-checks.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'Actual installed native dependency loading failed.' }
+            & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'production-self-test.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The actual installed product self-test failed.' }
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The actual shipped launchers failed.' }
+            $identity | & $installed -I -B -X utf8 - $bundle (Get-Location).Path (Join-Path $work 'original-bundle-manifest.json') |
+              Out-File (Join-Path $evidence 'installed-before.json') -Encoding utf8
+            if ($LASTEXITCODE -ne 0) { throw 'The actual installed interpreter or complete source identity failed.' }
+            foreach ($language in @('en', 'uk')) {
+              $account = Join-Path $work ("account-" + $language)
+              if (Test-Path -LiteralPath $account) { throw 'Each locale requires a new disposable application account.' }
+              New-Item -ItemType Directory -Path $account | Out-Null
+              $env:LOCALAPPDATA = $account
+              $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $account
+              & $installed -I -B -X utf8 -c "import os,pathlib,platformdirs; root=pathlib.Path(os.environ['LOCALAPPDATA']).resolve(); actual=pathlib.Path(platformdirs.user_data_dir('Resonance','Sceneria')).resolve(); assert actual.is_relative_to(root),(actual,root); print('PASS: native account storage is confined to its new locale root.')"
+              if ($LASTEXITCODE -ne 0) { throw 'Actual platformdirs did not select the private locale account.' }
+              & $installed -I -B -X utf8 $probe --nvda-root $env:RESONANCE_NVDA_ROOT --output (Join-Path $evidence $language) --ui-language $language --speech-output espeak 2>&1 | Tee-Object (Join-Path $evidence ($language + '.txt'))
+              if ($LASTEXITCODE -ne 0) { throw ('Actual installed NVDA acceptance failed for ' + $language + '; the original native report remains authoritative.') }
+            }
+            $identity | & $installed -I -B -X utf8 - $bundle (Get-Location).Path (Join-Path $work 'original-bundle-manifest.json') |
+              Out-File (Join-Path $evidence 'installed-after.json') -Encoding utf8
+            if ($LASTEXITCODE -ne 0) { throw 'The exact installation changed during native NVDA acceptance.' }
+          } catch {
+            $primary = $_
+          } finally {
+            $env:LOCALAPPDATA = $originalLocal
+            $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $originalOverride
+            try { $after = Observe-OwnFirewall } catch { $cleanup.Add('Post-native firewall observation: ' + $_.Exception.Message) }
+            foreach ($rule in $rules) {
+              try { Remove-NetFirewallRule -Name $rule -ErrorAction Stop } catch { $cleanup.Add('Owned rule cleanup: ' + $_.Exception.Message) }
+            }
+            foreach ($profile in $profilesBefore) {
+              try { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop } catch { $cleanup.Add('Original profile restoration: ' + $_.Exception.Message) }
+            }
+            @{ source_commit=$env:PRODUCT_REF; source_tree=$env:PRODUCT_TREE; before=$before; after=$after; cleanup_errors=@($cleanup); status=$(if ($null -eq $primary -and $cleanup.Count -eq 0) {'PASS'} else {'FAIL'}) } |
+              ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evidence 'offline-firewall.json') -Encoding utf8NoBOM
+          }
+          if ($null -ne $primary) { throw $primary }
+          if ($cleanup.Count -ne 0) { throw ('Native firewall observation or cleanup failed: ' + ($cleanup -join '; ')) }
+          foreach ($name in @('product','tooling','endpoint-source','diagnostic')) {
+            git -C (Join-Path $env:GITHUB_WORKSPACE $name) diff --exit-code HEAD -- .
+            if ($LASTEXITCODE -ne 0) { throw 'Native acceptance changed tracked source inputs.' }
+          }
+
+      - name: Bind both actual installed eSpeak observations and unchanged source/runtime identities
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $verify = @'
+          import hashlib,json,os,pathlib
+          root=pathlib.Path.cwd()
+          evidence=root/'nvda-results'
+          def read(name):
+              return json.loads((evidence/name).read_text(encoding='utf-8-sig'))
+          def require(value,message):
+              if not value: raise SystemExit(message)
+          source=read('source-identity.json')
+          before,after=read('installed-before.json'),read('installed-after.json')
+          require(before==after and before['status']=='PASS','Installed source/runtime changed during actual native acceptance.')
+          require(before['source_commit']==os.environ['PRODUCT_REF'] and before['source_tree']==os.environ['PRODUCT_TREE'],
+                  'Installed source identity belongs to another product.')
+          app=pathlib.Path(before['application_root']).resolve(strict=True)
+          endpoint=read('endpoint-evaluation.json')
+          require(endpoint['status']=='PASS' and endpoint['product_commit']==os.environ['PRODUCT_REF']
+                  and endpoint['diagnostic_commit']==os.environ['DIAGNOSTIC_REF'],
+                  'The original signed endpoint was not qualified for this actual run.')
+          firewall=read('offline-firewall.json')
+          require(firewall['status']=='PASS' and firewall['source_commit']==os.environ['PRODUCT_REF']
+                  and firewall['source_tree']==os.environ['PRODUCT_TREE'] and not firewall['cleanup_errors']
+                  and sorted(firewall['before']['programs'])==sorted(firewall['after']['programs']),
+                  'Actual offline ownership or cleanup changed.')
+          toolkit=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'tooling/carr-library'
+          plugin=toolkit/'tests/ui/nvda_capture_plugin.py'
+          plugin_sha=hashlib.sha256(plugin.read_bytes()).hexdigest()
+          reports={}
+          for locale in ('en','uk'):
+              row=read(locale+'/result.json')
+              require(row['status']=='PASS' and row['ui_language']==locale
+                      and row['speech_output']=='espeak' and row['requested_synth']=='espeak'
+                      and row['nvda']['synth']=='espeak' and row['source_override'] is None
+                      and row['speech_event_count']>0 and row['source_bound_modules']==20
+                      and len(row['origins'])==20 and row['observer_sha256']==plugin_sha,
+                      'Both exact native probes must observe real eSpeak from the installed application.')
+              require(not row['failures'] and row['failure_cleanup']['main_loop_returned']
+                      and not row['failure_cleanup']['started'] and not row['failure_cleanup']['errors'],
+                      'A failed or incompletely cleaned native probe cannot qualify.')
+              for name,origin in row['origins'].items():
+                  require(name.startswith('carr_library.'),'Unexpected source origin.')
+                  installed=pathlib.Path(origin['path']).resolve(strict=True)
+                  expected=root/'src'/pathlib.Path(*name.split('.')).with_suffix('.py')
+                  require(installed.is_relative_to(app)
+                          and hashlib.sha256(installed.read_bytes()).hexdigest()==origin['sha256']
+                          and hashlib.sha256(expected.read_bytes()).hexdigest()==origin['sha256'],
+                          'An observed module is not the exact installed product source: '+name)
+              reports[locale]={'status':'PASS','checks':len(row['checks']),
+                  'speech_events':row['speech_event_count'],'source_modules':row['source_bound_modules'],
+                  'result_sha256':hashlib.sha256((evidence/locale/'result.json').read_bytes()).hexdigest()}
+          proof={'status':'PASS','product_commit':os.environ['PRODUCT_REF'],'product_tree':os.environ['PRODUCT_TREE'],
+              'tooling_commit':os.environ['TOOLING_REF'],'tooling_tree':os.environ['TOOLING_TREE'],
+              'diagnostic_commit':os.environ['DIAGNOSTIC_REF'],'endpoint_commit':os.environ['ENDPOINT_REF'],
+              'probe_blob':source['probe_blob'],'observer_blob':source['observer_blob'],
+              'installed_manifest_sha256':before['manifest_sha256'],'installed_python_files':before['installed_python_files'],
+              'native_python':before['python'],'native_executable':before['executable'],'wx':before['wx'],
+              'locales':reports,'requested_synth':'espeak','source_override':False,
+              'scope':'actual full-f317 installed application, native keyboard and genuine NVDA pre_synthSpeak',
+              'manual_listening':'NOT_RUN','physical_audio':'NOT_RUN','physical_keyboard':'NOT_RUN',
+              'asr_inference':'NOT_RUN','asr_timing_quality':'NOT_RUN','private_asr_engines':'NOT_RUN',
+              'ongoing_driver_license':'NOT_ESTABLISHED','driver_in_product':False,
+              'retention':'bounded complete JSON and text tails in job log; no Actions artifact upload claimed'}
+          (evidence/'endpoint-nvda-qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $verify | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'The actual installed native receipts do not satisfy their exact source and scope.' }
+
+      - name: Retain actual installed NVDA receipts and bounded diagnostic text in the job log
+        if: always()
+        env:
+          QUALIFICATION_STAGE_STATUS: ${{ job.status }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().absolute()
+          directory = root / "nvda-results"
+          names = ["source-identity.json","control-dependencies.json","observation-contracts.txt","application-source-wheel.json","native-runtime-preparation.txt","core-build.txt","native-bundle.txt","before-all-setup.json","before-endpoint-evaluation.json","endpoint-evaluation.json","nvda-runtime.json","offline-install.txt","production-pip-check.txt","production-native-checks.txt","production-self-test.txt","shipped-launchers.txt","installed-before.json","installed-after.json","offline-firewall.json","en.txt","uk.txt","en/result.json","uk/result.json","en/nvda.log","uk/nvda.log","en/profile/resonance-speech.jsonl","uk/profile/resonance-speech.jsonl","endpoint-nvda-qualification.json"]
+          outcome = os.environ["QUALIFICATION_STAGE_STATUS"]
+          if outcome not in ("success", "failure", "cancelled", "skipped"):
+              raise SystemExit("Unknown qualification execution state.")
+          def regular(path):
+              relative = path.relative_to(root)
+              current = root
+              for part in relative.parts:
+                  current = current / part
+                  info = current.lstat()
+                  if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+                      raise SystemExit("Qualification text may not traverse links or reparse points.")
+                  if current != path and not stat.S_ISDIR(info.st_mode):
+                      raise SystemExit("Qualification text parent is not a directory.")
+              if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 16 * 1024**2:
+                  raise SystemExit("Qualification text is not a bounded single-link regular file.")
+              return info
+          records, missing, total, displayed = [], [], 0, 0
+          for name in names:
+              path = directory / name
+              if not path.exists() and not path.is_symlink():
+                  missing.append(name)
+                  continue
+              before = regular(path)
+              total += before.st_size
+              if total > 32 * 1024**2:
+                  raise SystemExit("Qualification text exceeds its total read limit.")
+              flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+              descriptor = os.open(path, flags)
+              with os.fdopen(descriptor, "rb") as stream:
+                  opened = os.fstat(stream.fileno())
+                  if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+                      raise SystemExit("Qualification text identity changed before reading.")
+                  raw = stream.read(before.st_size + 1)
+                  after = os.fstat(stream.fileno())
+              if len(raw) != before.st_size or (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+                  raise SystemExit("Qualification text changed while reading.")
+              if name.endswith(".json"):
+                  if len(raw) > 256 * 1024:
+                      raise SystemExit("A required JSON receipt exceeds its complete-display limit.")
+                  json.loads(raw.decode("utf-8-sig"))
+                  retained = raw
+              else:
+                  retained = raw[-32768:]
+              record = dict(kind="qualification_text", source_commit=os.environ["PRODUCT_REF"],
+                  source_tree=os.environ["PRODUCT_TREE"], diagnostic_commit=os.environ["DIAGNOSTIC_REF"],
+                  tooling_commit=os.environ["TOOLING_REF"],
+                  run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+                  execution_status=outcome, path=path.relative_to(root).as_posix(),
+                  bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  retained_bytes=len(retained), truncated_for_display=len(retained) != len(raw),
+                  text=retained.decode("utf-8", errors="backslashreplace"))
+              line = json.dumps(record, ensure_ascii=True, sort_keys=True)
+              displayed += len(line.encode("utf-8")) + 1
+              if displayed > 2 * 1024**2:
+                  raise SystemExit("Qualification snapshots exceed their total display limit.")
+              records.append(line)
+          print(json.dumps(dict(kind="qualification_text_inventory", source_commit=os.environ["PRODUCT_REF"],
+                  source_tree=os.environ["PRODUCT_TREE"], diagnostic_commit=os.environ["DIAGNOSTIC_REF"],
+                  tooling_commit=os.environ["TOOLING_REF"],
+              run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+              execution_status=outcome, scope="actual-installed-nvda", expected=names, missing=missing,
+              files=len(records), bytes=total, retention="job log; no Actions artifact upload claimed"), sort_keys=True))
+          for line in records:
+              print(line, flush=True)
+          if outcome == "success" and missing:
+              raise SystemExit("Successful qualification is missing required retained text: " + ", ".join(missing))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Required native qualification text was not retained.' }
