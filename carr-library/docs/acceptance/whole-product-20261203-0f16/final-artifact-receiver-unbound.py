@@ -27,15 +27,15 @@ import time
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 API = "/repos/" + REPOSITORY
-SOURCE_COMMIT = "e54b3d935475fa60afa397413dd9a841ba459731"
-SOURCE_TREE = "d48715aee687de6eff3873f1401ab32bf9a29ad7"
-PRODUCT_TREE = "876390494e0a9d52af9f39539d25c5afee711a4c"
-RECEIVER_BLOB = "2aad8aeacc1c22ed169573d2193fa629ba2f4e33"
+SOURCE_COMMIT = "f8f316d10c73545b52a05912f08b86f5f33c55c4"
+SOURCE_TREE = "be851447c6aca3207bf87e0819d5d6d44c88d224"
+PRODUCT_TREE = "b24e39a1956e45c77592bd4436d1c6b3f0c730d9"
+RECEIVER_BLOB = "9f9df8ceb4dd829f9a210a3f89717e238fbec67e"
 TRANSPORT_SOURCE_BLOB = "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d"
 # Filled from the actual four successful workflow registrations for this source.
-RUNS = {"carr": 47123850757, "nvda": 47123850630,
-        "voices": 47123850568, "editions": 47123850804}
-SOURCE_BRANCH = "resonance/res02-complete-integrated-20261203-0f16"
+RUNS = {"carr": 47129411965, "nvda": 47129412044,
+        "voices": 47129411829, "editions": 47129411879}
+SOURCE_BRANCH = "resonance/res02-complete-final-20261203-0f16"
 # Populate only after independent observation of the actual retained artifact.
 # Required keys: id, bytes, sha256, carr_run_attempt. None cannot authorize GET.
 ARTIFACT_BINDING = None
