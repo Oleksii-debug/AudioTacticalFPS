@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import time
 import zipfile
 
 import pytest
@@ -99,11 +100,21 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
             return
         mutated = True
         info = asset.stat()
-        asset.write_bytes(expected[::-1])
-        os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
-        assert jobs.file_identity(asset.stat()) == original_identity
-        with asset.open('rb') as stream:
-            assert native_file_metadata.stream_change_time(stream) != original_stamp
+        # FILE_BASIC_INFO carries a time, not a unique write generation. A
+        # closed write can share the initial filesystem clock tick. Establish
+        # actual drift before testing the backup's post-copy drift rejection.
+        deadline = time.monotonic() + 2.0
+        while True:
+            asset.write_bytes(expected[::-1])
+            os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
+            assert jobs.file_identity(asset.stat()) == original_identity
+            with asset.open('rb') as stream:
+                changed = native_file_metadata.stream_change_time(stream) != original_stamp
+            if changed:
+                break
+            if time.monotonic() >= deadline:
+                pytest.fail('Native change time did not advance within the fixture deadline.')
+            time.sleep(0.01)
     with pytest.raises(ValueError, match='changed after it was read'):
         backup.backup_project(project, target, on_status=progress)
     assert mutated and asset.read_bytes() == expected[::-1]
