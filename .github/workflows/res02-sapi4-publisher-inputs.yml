@@ -42,12 +42,12 @@ jobs:
           if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong controller source' }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $actual = (Get-FileHash -LiteralPath 'scripts/sapi4_publisher_inputs.py' -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -ne '9b52f613f8871ccb0615d9e21f7318ea5f38d7d4621f0d3366d27b71b0e13cf1') { throw 'Metadata observer identity differs' }
+          if ($actual -ne 'b5f04b4aaaaffbf4b3e3018fdce28d23f51528b6988b2caaa04d86a2bd7c5785') { throw 'Metadata observer identity differs' }
           python -I -B -X utf8 -m py_compile scripts/sapi4_publisher_inputs.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Observe only fixed publisher payloads and original license/header metadata
         run: |
-          python -I -B -X utf8 scripts/sapi4_publisher_inputs.py --report ci-results/sapi4-publisher-metadata.json
+          python -I -B -X utf8 scripts/sapi4_publisher_inputs.py --archive-only --report ci-results/sapi4-publisher-metadata.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require bounded metadata evidence without claiming runtime acceptance
         run: |
@@ -59,7 +59,9 @@ jobs:
           assert 0 < len(data) <= 5 * 1024 * 1024
           report = json.loads(data)
           assert report["self_checks"] == 18
-          assert len(report["inputs"]) == 4
+          assert report["configured_input_count"] == 4
+          assert report["selected_input_names"] == ["microsoft-sdk-archived-20160418"]
+          assert len(report["inputs"]) == 1
           assert report["status"] == "INPUT_OBSERVATION_ONLY"
           assert report["runtime_execution"] == report["synthesis"] == report["installation"] == "NOT_RUN"
           assert report["redistribution"] == "NOT_CLEARED"

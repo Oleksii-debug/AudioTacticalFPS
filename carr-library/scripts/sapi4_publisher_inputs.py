@@ -32,7 +32,7 @@ MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_LISTING = 2 * 1024 * 1024
 MAX_TEXT = 64 * 1024
 MAX_REPORT = 5 * 1024 * 1024
-ARCHIVE_URL = "https://web.archive.org/web/20160418213854/https%3A/download.microsoft.com/download/speechSDK/Install/4.0a/WIN98/EN-US/SAPI4SDKSUITE.exe"
+ARCHIVE_URL = "https://web.archive.org/web/20160418213854id_/https://download.microsoft.com/download/speechSDK/Install/4.0a/WIN98/EN-US/SAPI4SDKSUITE.exe"
 SDK_URL = "https://download.microsoft.com/download/speechSDK/Install/4.0a/WIN98/EN-US/SAPI4SDKSUITE.exe"
 INPUTS += (("microsoft-sdk-archived-20160418", ARCHIVE_URL,
             "https://learn.microsoft.com/en-us/answers/questions/5766454/i-wanted-to-download-the-sapi4-sdk-suite-for-a-hob",
@@ -407,7 +407,9 @@ def self_check():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--archive-only", action="store_true")
     args = parser.parse_args()
+    selected = tuple(item for item in INPUTS if not args.archive_only or item[1] == ARCHIVE_URL)
     report = {
         "schema": "resonance-sapi4-original-publisher-observation/1",
         "status": "INPUT_OBSERVATION_ONLY",
@@ -422,6 +424,8 @@ def main():
         "primary_rights_source": "https://github.com/MicrosoftDocs/win32/blob/bc82a65f74ef2c4f2f44a3d7db5f7cfebfdc3583/desktop-src/lwef/using-speech-engines-with-microsoft-agent.md",
         "archive_capture": {"timestamp": "20160418213854", "original_url": SDK_URL,
                             "locator": ARCHIVE_URL, "rights": "NOT_INFERRED_FROM_AVAILABILITY"},
+        "configured_input_count": len(INPUTS),
+        "selected_input_names": [item[0] for item in selected],
         "inputs": [],
     }
     if os.name != "nt":
@@ -444,7 +448,7 @@ def main():
             "provenance": "Hosted windows-2022 image tool; observed identity, not a newly qualified product dependency",
             "runner_documentation_blob": "7f4224027c3b21b63e8da08d8b4dc4bd0a3f50a0",
         }
-        for name, url, provenance, role in INPUTS:
+        for name, url, provenance, role in selected:
             item = {"name": name, "requested_url": url, "locator_source": provenance, "role": role}
             report["inputs"].append(item)
             stage = work / name
