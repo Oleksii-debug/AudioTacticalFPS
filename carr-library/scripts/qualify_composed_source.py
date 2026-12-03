@@ -195,8 +195,6 @@ def run_group(project, evidence, phase, manifest, report):
     with log_path.open("xb") as stream:
         result = subprocess.run(command, cwd=project, env=environment,
                                 stdout=stream, stderr=subprocess.STDOUT, check=False)
-    if phase == "media":
-        report["media_runtime_after"] = media_runtime.verify_runtime(media_root)
     if log_path.stat().st_size > 64 * 1024**2:
         raise AssertionError("The original group log exceeds the bounded evidence read limit.")
     raw = log_path.read_bytes()
@@ -212,11 +210,27 @@ def run_group(project, evidence, phase, manifest, report):
     # displayed text as the oracle. The unchanged ci_check return and exact JUnit
     # verdict inventory are both mandatory.
     print(raw.decode("utf-8", errors="replace"), end="", flush=True)
+    suite_failure = None
     if (result.returncode != 0 or len(rows) != len(modules)
             or sorted(x["suite"] for x in rows) != sorted(modules)
             or any(x["status"] != "PASS" or x["passed"] <= 0 or x["failed"] != 0
                    or x["skipped"] != 0 or x["pytest_exit"] != 0 for x in rows)):
-        raise AssertionError("Every declared full module must finish with positive cases and zero failures/skips.")
+        suite_failure = AssertionError(
+            "Every declared full module must finish with positive cases and zero failures/skips.")
+    if phase == "media":
+        try:
+            after = media_runtime.verify_runtime(media_root)
+            report["media_runtime_after"] = after
+            if after != report["media_runtime_before"]:
+                raise AssertionError("The admitted media runtime receipt changed during qualification.")
+        except BaseException as exc:
+            report["media_verification_error"] = type(exc).__name__ + ": " + str(exc)
+            if suite_failure is None:
+                raise
+            suite_failure.add_note("Post-suite media verification also failed: "
+                                   + report["media_verification_error"])
+    if suite_failure is not None:
+        raise suite_failure
     report["status"] = "PASS"
 
 
