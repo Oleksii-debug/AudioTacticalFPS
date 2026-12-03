@@ -72,6 +72,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Test-only trusted-update fixtures use the existing separate hash lock.
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --no-deps .
@@ -225,6 +228,8 @@ jobs:
             'tests/ui/test_about_dialog.py',
             'tests/packaging/test_setup_authenticode.py',
             'tests/packaging/test_native_launcher_signing.py',
+            'tests/packaging/test_res14_pe_admission.py',
+            'tests/packaging/test_res14_native_receipt_admission.py',
             'tests/security/test_managed_installation.py',
             'tests/packaging/test_assemble_owner_delivery.py',
             'tests/packaging/test_installed_desktop_probe.py',
@@ -1006,6 +1011,8 @@ jobs:
           New-Item -ItemType Directory -Force $testWheels | Out-Null
           & $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip download --only-binary=:all: --require-hashes -r packaging/trusted-client.lock --dest $testWheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $programs = @($bundledPython, (Join-Path $bundle 'runtime/pythonw.exe'), $installedPython, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'audio-runtime/ffmpeg.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
           $rulePrefix = 'CARR-offline-' + [guid]::NewGuid().ToString('N')
           $ruleNames = @()
@@ -1124,6 +1131,12 @@ jobs:
           $python = Join-Path $bundle '.venv/Scripts/python.exe'
           # Test dependencies are installed only after production installation passes.
           & $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip install --no-index --only-binary=:all: --require-hashes --find-links $testWheels -r packaging/trusted-client.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip check 2>&1 | Tee-Object 'ci-results/full-bundle-test-environment-pip-check.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==55 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-bundle-test-environment-inventory.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B scripts/ci_check.py --installed --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py tests/test_child_package_origin.py tests/assistant/test_res09_local_header_budget.py tests/test_translation_cli.py 2>&1 | Tee-Object 'ci-results/full-bundle-retained-audio-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1393,6 +1406,8 @@ jobs:
                             'tests/ui/test_about_dialog.py',
                             'tests/packaging/test_setup_authenticode.py',
                             'tests/packaging/test_native_launcher_signing.py',
+                            'tests/packaging/test_res14_pe_admission.py',
+                            'tests/packaging/test_res14_native_receipt_admission.py',
                             'tests/security/test_managed_installation.py',
                             'tests/packaging/test_assemble_owner_delivery.py',
                             'tests/packaging/test_installed_desktop_probe.py',
@@ -1725,6 +1740,7 @@ jobs:
           mkdir -p portable-shared-results
           git rev-parse HEAD > portable-shared-results/tested-commit.txt
           python -m pip install '.[test,sync]'
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python -m pip check
           python -m pip list --format=json > portable-shared-results/installed-packages.json
           python -m compileall -q src tests scripts
@@ -1918,6 +1934,8 @@ jobs:
             tests/ui/test_about_dialog.py \
             tests/packaging/test_setup_authenticode.py \
             tests/packaging/test_native_launcher_signing.py \
+            tests/packaging/test_res14_pe_admission.py \
+            tests/packaging/test_res14_native_receipt_admission.py \
             tests/security/test_managed_installation.py \
             tests/packaging/test_assemble_owner_delivery.py \
             tests/packaging/test_installed_desktop_probe.py \
