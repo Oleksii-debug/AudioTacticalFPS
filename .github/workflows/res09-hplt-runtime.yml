@@ -1,0 +1,161 @@
+name: RES-09 actual HPLT public corpus and holdout
+on:
+  push:
+    branches: [verification/res09-hplt-runtime-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res09-hplt-runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  runtime:
+    runs-on: windows-2022
+    timeout-minutes: 130
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_SHA: '272a99082b3487ef4a8724b039acf0cc98dbda85'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source bytes before checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '272a99082b3487ef4a8724b039acf0cc98dbda85'
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Admit source and prepare isolated CPython3.11.18 without an application
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }
+          if ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne '38c4234264cd866e89f638db5a6137bdbd88509c') { throw 'Product tree mismatch.' }
+          foreach ($source in @('product', 'control')) {
+            $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
+            if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }
+          }
+          $evidence = Join-Path $env:RUNNER_TEMP 'res09-hplt-runtime-evidence'
+          $stage = Join-Path $env:RUNNER_TEMP 'res09-hplt-runtime-python'
+          if ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Source qualification directories already exist.' }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "HPLT_SOURCE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          if ($IsWindows) {
+            $extract = @'
+          import hashlib, json, pathlib, shutil, sys, tarfile, urllib.request
+          stage, product = map(pathlib.Path, sys.argv[1:])
+          raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
+          if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':
+              raise SystemExit('Controller lock source bytes changed.')
+          lock = json.loads(raw)
+          row = lock['download']
+          if (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):
+              raise SystemExit('Wrong pinned controller identity.')
+          if row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise SystemExit('The reviewed controller pin changed.')
+          if shutil.disk_usage(stage).free < 2 * 1024**3:
+              raise SystemExit('Source qualification requires at least 2 GiB free disk.')
+          archive = stage / 'python.tar.gz'
+          total, hashed = 0, hashlib.sha256()
+          with urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:
+              while chunk := source.read(1024**2):
+                  total += len(chunk)
+                  if total > 128 * 1024**2:
+                      raise SystemExit('The pinned controller archive exceeded its byte bound.')
+                  output.write(chunk)
+                  hashed.update(chunk)
+          if hashed.hexdigest() != row['sha256']:
+              raise SystemExit('Pinned controller archive checksum mismatch.')
+          with tarfile.open(archive, 'r:gz') as source:
+              members = source.getmembers()
+              if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:
+                  raise SystemExit('Pinned controller inventory exceeds its bound.')
+              for item in members:
+                  path = pathlib.PurePosixPath(item.name)
+                  if (not path.parts or path.parts[0] != 'python' or path.is_absolute()
+                      or '..' in path.parts or '\\' in item.name or ':' in item.name
+                      or not (item.isfile() or item.isdir())):
+                      raise SystemExit('Pinned controller archive contains an unsafe member.')
+              source.extractall(stage / 'expanded', filter='data')
+          print(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))
+          '@
+            $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'windows-runtime-acquisition.json')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $basePython = Join-Path $stage 'expanded/python/python.exe'
+          } else {
+            $basePython = (Get-Command python).Source
+          }
+          & $basePython -I -B -X utf8 -c "import json, struct, sys; assert sys.implementation.name == 'cpython'; assert sys.version_info[:3] == (3,11,18); assert struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version, executable=sys.executable)))" | Tee-Object (Join-Path $evidence 'base-runtime.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }
+          $controller = Join-Path (Join-Path $stage 'environment') $relativePython
+          "HPLT_SOURCE_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Install only exact third-party source and numeric-converter dependencies
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-sync-test-cp311.lock -r product/carr-library/packaging/trusted-client.lock -r product/carr-library/packaging/hplt-qualification/runtime-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:HPLT_SOURCE_EVIDENCE 'dependencies.json') -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run all28 source contracts with the unchanged strict runner and no weights
+        id: source_contracts
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hplt_contracts.py --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --output (Join-Path $env:HPLT_SOURCE_EVIDENCE 'contracts') 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'source.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete actual-receiver evidence contracts before weights
+        id: control_contracts
+        if: success() && steps.source_contracts.outcome == 'success'
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/ci_check.py --jobs 1 tests/packaging/test_res09_hplt_runtime_control.py 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'control-contracts.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire only the fixed public HPLT pair and run all80 actual translations
+        id: model_runtime
+        if: success() && steps.source_contracts.outcome == 'success' && steps.control_contracts.outcome == 'success'
+        timeout-minutes: 70
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'res09-hplt-owned-model-work'
+          $evidence = Join-Path $env:HPLT_SOURCE_EVIDENCE 'actual-runtime'
+          & $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hplt_runtime.py --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --contracts (Join-Path $env:HPLT_SOURCE_EVIDENCE 'contracts') --work $work --evidence $evidence --allow-public-models --allow-loopback 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'actual-runtime.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve original public pairs, exports, source and native receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-hplt-runtime-${{ github.sha }}
+          path: ${{ runner.temp }}/res09-hplt-runtime-evidence/
+          if-no-files-found: error
+          retention-days: 14
