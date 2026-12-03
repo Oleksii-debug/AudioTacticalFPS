@@ -21,7 +21,7 @@ import res10_private_package as common
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GATES = (
-    "owner_local_setup", "production_native_checks", "production_self_test",
+    "online_installer", "owner_local_setup", "production_native_checks", "production_self_test",
     "installed_desktop", "shipped_launchers", "installed_contracts",
     "native_ocr_controls", "installed_nvda", "installed_payload_integrity",
 )

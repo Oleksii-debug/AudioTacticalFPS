@@ -15,7 +15,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def qualify(base, installed, evidence, commit):
+def qualify(base, installed, evidence, commit, online_delivery):
     require(sys.platform == "win32", "Actual native Windows product execution is required.")
     product.common.source(commit)
     verifier = product.common.module("install_windows")
@@ -63,6 +63,53 @@ def qualify(base, installed, evidence, commit):
             "The actual owner-local setup receipt differs from this base and installation.")
     for gate in ("native_preparation", "offline_install", "installed_payload_integrity"):
         require(setup.get(gate) == "PASS", "The setup did not complete " + gate)
+    online = product.common.module("online_setup")
+    kit_root = online_delivery / "extracted" / "Universal-Research-Library"
+    kit = online.verify_kit(kit_root)
+    require(kit.get("source_commit") == commit
+            and kit.get("manifest_sha256") == hashlib.sha256(raw).hexdigest(),
+            "The tested online kit differs from the exact selected core.")
+    kit_raw, kit_manifest, _ = online._profile(kit, verifier, kit_root / "payload")
+    require(kit_raw == raw and kit_manifest == manifest, "The online kit changed the original core manifest.")
+    online_result = record("owner-local-setup.json.online.json")
+    require(type(online_result.get("schema")) is int and online_result["schema"] == 1
+            and online_result.get("status") == "PASS"
+            and online_result.get("source_commit") == commit
+            and online_result.get("manifest_sha256") == hashlib.sha256(raw).hexdigest()
+            and type(online_result.get("dependency_count")) is int
+            and online_result["dependency_count"] == 55
+            and online_result.get("exact_core_reconstruction") == "PASS"
+            and online_result.get("kit_unchanged") == "PASS"
+            and bool(online_result.get("setup_decoder_pe"))
+            and Path(online_result.get("installed_root", "")).resolve() == installed.resolve()
+            and Path(online_result.get("native_setup_report", "")).resolve()
+                == (evidence / "owner-local-setup.json").resolve(),
+            "The extracted online installer did not confirm this exact fresh installation.")
+    reconstructed = Path(online_result.get("core_root", "")).resolve()
+    require(reconstructed != base.resolve() and reconstructed != installed.resolve()
+            and not (reconstructed / ".venv").exists(),
+            "The online installer did not preserve a separate sealed reconstructed core.")
+    require(verifier._read_metadata(reconstructed, reconstructed / "bundle-manifest.json",
+                                    verifier.MAX_MANIFEST) == raw,
+            "The reconstructed core differs from the original Windows-tested manifest.")
+    verifier.verify(reconstructed, manifest_bytes=raw)
+    build = verifier._decode_metadata(verifier._read_metadata(
+        online_delivery, online_delivery / "online-kit-build.json", 16 * 1024 * 1024))
+    archive_name = "Resonance-Windows-Online-Setup-" + commit[:12] + ".zip"
+    delivery = product.common.module("create_delivery")
+    inventory = {delivery.PREFIX + name: item["sha256"] for name, item in kit["files"].items()}
+    inventory[delivery.PREFIX + "online-kit.json"] = online.checked(kit_root / "online-kit.json")["sha256"]
+    archive = delivery._verify_archive(online_delivery / archive_name, inventory, lambda: False)
+    archive.pop("_verified_stamp")
+    archive = dict(name=archive_name, **archive)
+    require(build.get("status") == "ASSEMBLED_NOT_QUALIFIED"
+            and build.get("source_commit") == commit
+            and build.get("manifest_sha256") == hashlib.sha256(raw).hexdigest()
+            and build.get("archive") == archive
+            and type(build.get("third_party_binary_payloads")) is int
+            and build["third_party_binary_payloads"] == 0
+            and build.get("native_payload_transferred") is False,
+            "The downloadable online ZIP differs from the exact extracted and executed kit.")
     require(read("installed-gates-passed.txt").decode("ascii").strip() == "PASS",
             "The strict installed gate runner did not complete.")
     console("production-native-checks.txt", lambda v: v.get("status") == "PASS" and v.get("windows_execution") == "PASS")
@@ -80,12 +127,26 @@ def qualify(base, installed, evidence, commit):
             and nvda.get("source_commit") == commit and nvda.get("mode") == "installed"
             and bool(nvda.get("observed_speech")) and bool(nvda.get("product_module_sha256")),
             "The actual installed NVDA source-reading flow did not pass.")
-    reports = ("owner-local-setup.json", "production-native-checks.txt", "production-self-test.txt",
+    audio = nvda.get("loopback_render_audio", {})
+    require(type(audio.get("packet_count")) is int and audio["packet_count"] >= 10
+            and type(audio.get("nonzero_packets")) is int and audio["nonzero_packets"] >= 10
+            and type(audio.get("captured_bytes")) is int and audio["captured_bytes"] > 0
+            and audio.get("capture_error") is None
+            and audio.get("wav_sha256") == hashlib.sha256(read("nvda/synthetic-reader-output.wav")).hexdigest(),
+            "The actual NVDA flow did not render non-silent native audio.")
+    endpoint = record("nvda-audio.json")
+    require(endpoint.get("status") == "PASS" and endpoint.get("cleanup") == "PASS"
+            and endpoint.get("signing_policy") == "UNCHANGED",
+            "The owned normal signed audio endpoint did not complete and clean up.")
+    reports = ("owner-local-setup.json", "owner-local-setup.json.online.json",
+               "production-native-checks.txt", "production-self-test.txt",
                "installed-desktop.json", "shipped-launchers.txt", "core-launchers.txt",
-               "installed-native-launcher.json", "installed-contracts.txt", "native-ocr-controls.json", "nvda/result.json")
+               "installed-native-launcher.json", "installed-contracts.txt", "native-ocr-controls.json",
+               "nvda-audio.json", "nvda/result.json")
     receipt = dict(schema=1, status="PASS", platform=sys.platform, source_commit=commit,
                    manifest_sha256=hashlib.sha256(raw).hexdigest(),
                    derived_manifest_sha256=hashlib.sha256(derived_raw).hexdigest(), dependency_count=55,
+                   online_installer_archive=archive,
                    evidence_sha256={name: hashlib.sha256(read(name)).hexdigest() for name in reports},
                    manual_nvda="NOT_RUN", physical_audio="NOT_RUN", publisher_signature="NOT_RUN",
                    **{gate: "PASS" for gate in product.GATES})
@@ -99,11 +160,11 @@ def qualify(base, installed, evidence, commit):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("base", "installed", "evidence"):
+    for name in ("base", "installed", "evidence", "online-delivery"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--source-commit", required=True)
     args = parser.parse_args(argv)
-    qualify(args.base, args.installed, args.evidence, args.source_commit)
+    qualify(args.base, args.installed, args.evidence, args.source_commit, args.online_delivery)
 
 
 if __name__ == "__main__":

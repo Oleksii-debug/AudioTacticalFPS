@@ -16,13 +16,16 @@ import os
 from pathlib import Path
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import sysconfig
+import threading
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 import traceback
 from uuid import uuid4
+import wave
 
 
 CHECKOUT = Path(__file__).resolve().parents[1]
@@ -52,6 +55,91 @@ def validate_runtime_receipt(receipt):
     require(isinstance(receipt.get('executable'), str) and
             re.fullmatch(r'[0-9a-f]{64}', receipt.get('executable_sha256', '')) is not None,
             'NVDA runtime receipt must identify the extracted executable.')
+
+
+def parse_scream_packet(packet):
+    """Parse only the fixed PCM packet format of the pinned real Scream driver."""
+    require(type(packet) is bytes and len(packet) == 1157, 'Invalid Scream PCM packet size.')
+    marker, bits, channels, mask_low, mask_high = packet[:5]
+    multiplier = marker & 127
+    require(1 <= multiplier <= 8 and bits in (16, 24, 32) and 1 <= channels <= 8,
+            'Invalid Scream PCM format.')
+    frame_bytes = (bits // 8) * channels
+    require(1152 % frame_bytes == 0, 'Scream PCM payload is not a complete set of frames.')
+    rate = (44100 if marker & 128 else 48000) * multiplier
+    return (rate, bits, channels, mask_low | mask_high << 8), packet[5:]
+
+
+class LoopbackPcmCapture:
+    """Bounded real render output; never supplies samples or replaces a driver."""
+
+    def __init__(self, path):
+        self.path = path
+        self.stop = threading.Event()
+        self.sock = None
+        self.thread = None
+        self.error = None
+        self.formats = {}
+        self.packet_count = 0
+        self.nonzero_packets = 0
+        self.capture_format = None
+        self.pcm = bytearray()
+
+    def __enter__(self):
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        self.sock.settimeout(.1)
+        try:
+            self.sock.bind(('127.0.0.1', 4010))
+            self.thread = threading.Thread(target=self._receive, name='owned-loopback-pcm')
+            self.thread.start()
+        except BaseException:
+            self.sock.close()
+            raise
+        return self
+
+    def _receive(self):
+        try:
+            while not self.stop.is_set():
+                try:
+                    packet, source = self.sock.recvfrom(8192)
+                except socket.timeout:
+                    continue
+                require(source[0] == '127.0.0.1', 'Audio arrived from outside the owned loopback endpoint.')
+                fmt, data = parse_scream_packet(packet)
+                self.packet_count += 1
+                require(self.packet_count <= 100000, 'The bounded real PCM receiver is full.')
+                self.formats[fmt] = self.formats.get(fmt, 0) + 1
+                self.nonzero_packets += int(any(data))
+                if self.capture_format is None and any(data):
+                    self.capture_format = fmt
+                if fmt == self.capture_format and len(self.pcm) + len(data) <= 2 * 1024 * 1024:
+                    self.pcm.extend(data)
+        except BaseException as exc:
+            self.error = str(exc)
+
+    def __exit__(self, *_):
+        self.stop.set()
+        if self.thread is not None:
+            self.thread.join(timeout=2)
+        self.sock.close()
+        require(self.thread is None or not self.thread.is_alive(),
+                'The owned loopback receiver did not stop.')
+        if self.capture_format is not None and self.pcm:
+            rate, bits, channels, _ = self.capture_format
+            with wave.open(str(self.path), 'wb') as output:
+                output.setnchannels(channels)
+                output.setsampwidth(bits // 8)
+                output.setframerate(rate)
+                output.writeframes(self.pcm)
+
+    def evidence(self):
+        return dict(endpoint='127.0.0.1:4010', packet_count=self.packet_count,
+                    nonzero_packets=self.nonzero_packets, captured_bytes=len(self.pcm),
+                    formats=[dict(rate=f[0], bits=f[1], channels=f[2], channel_mask=f[3], packets=n)
+                             for f, n in sorted(self.formats.items())],
+                    wav_sha256=sha256(self.path.read_bytes()).hexdigest() if self.path.exists() else None,
+                    capture_error=self.error, physical_hearing='NOT_RUN')
 
 
 def read_events(path, *, complete=False):
@@ -417,7 +505,16 @@ def run(args, report):
                           nvda_profile_sha256=profile_digest,
                           observer_sha256=sha256(observer.read_bytes()).hexdigest())
             report['checks'].append('owned official NVDA and actual eSpeak driver started in fresh profile')
-            exercise_reader(private, events, nvda, native, report)
+            capture = LoopbackPcmCapture(args.report.parent / 'synthetic-reader-output.wav')
+            try:
+                with capture:
+                    exercise_reader(private, events, nvda, native, report)
+            finally:
+                report['loopback_render_audio'] = capture.evidence()
+            require(capture.error is None and capture.packet_count >= 10
+                    and capture.nonzero_packets >= 10 and capture.path.is_file(),
+                    'The actual product/NVDA workflow did not produce bounded non-silent loopback PCM.')
+            report['checks'].append('real non-silent loopback render PCM recorded during product reading')
         finally:
             try:
                 if nvda is not None and nvda.poll() is None:

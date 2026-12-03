@@ -177,12 +177,14 @@ static void report_state(int current) {
    the source-bound local installation receipt and the derived EXE path; no
    shell, user-supplied command or source-local venv is created here. */
 static const wchar_t owner_setup_code[] =
-    L"import importlib.util,pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]).absolute(); "
+    L"import importlib.util,pathlib,sys; p=pathlib.Path(sys.argv[1]).absolute(); "
     L"s=importlib.util.spec_from_file_location('trusted_setup_verifier',p/'install_windows.py'); "
-    L"v=importlib.util.module_from_spec(s); s.loader.exec_module(v); v.verify(p); "
-    L"h=p/'tools/native-setup/setup_local_native.py'; "
+    L"v=importlib.util.module_from_spec(s); s.loader.exec_module(v); "
+    L"r=v._read_metadata(p,p/'bundle-manifest.json',v.MAX_MANIFEST); m=v._manifest(p,r); "
+    L"v.verify(p,manifest_bytes=r); n='tools/native-setup/setup_local_native.py'; h=p/n; "
+    L"b=v._read_metadata(p,h,1024*1024,expected=m['files'][n]); "
     L"sys.argv=[str(h),'--bundle',str(p),'--native-launcher',sys.argv[2]]; "
-    L"runpy.run_path(str(h),run_name='__main__')";
+    L"exec(compile(b,str(h),'exec'),{'__name__':'__main__','__file__':str(h)})";
 
 static int run(void) {
     DWORD length, exit_code; int argc, mode = 0, current, local_setup; wchar_t **argv; size_t used, index;

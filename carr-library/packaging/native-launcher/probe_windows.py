@@ -113,7 +113,8 @@ def run_probe(launcher, child):
         execute(core)
         argv = arguments(core, "probe-owner-setup.txt")
         assert argv[:6] == [str(core / "runtime/python.exe"), "-I", "-B", "-X", "utf8", "-c"]
-        assert argv[6].index("v.verify(p)") < argv[6].index("runpy.run_path(")
+        assert argv[6].index("v.verify(p,manifest_bytes=r)") < argv[6].index("expected=m['files'][n]")
+        assert argv[6].index("expected=m['files'][n]") < argv[6].index("exec(compile(b,")
         assert "'--native-launcher'" in argv[6] and argv[7:] == [str(core) + "\\", "launch"]
         assert not (core / ".venv").exists() and not (core / "probe-install.txt").exists()
         results.append("source-core-uses-sealed-owner-local-setup-without-source-venv")

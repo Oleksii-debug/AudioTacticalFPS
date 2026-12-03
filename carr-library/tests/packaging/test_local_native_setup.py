@@ -7,6 +7,9 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import subprocess
+import sys
+import re
 import tarfile
 from types import SimpleNamespace
 import urllib.error
@@ -43,6 +46,78 @@ def seal(root, value):
     raw = (json.dumps(value, indent=2, sort_keys=True) + '\n').encode()
     (root / 'bundle-manifest.json').write_bytes(raw)
     return raw
+
+
+def decoder_pe(imports=('python311.dll', 'VCRUNTIME140.dll', 'KERNEL32.dll'), delayed=()):
+    """Synthetic import-table bytes only; this fixture is never executed."""
+    data = bytearray(0x1200)
+    data[:2] = b'MZ'
+    struct.pack_into('<I', data, 0x3c, 0x80)
+    data[0x80:0x84] = b'PE\0\0'
+    struct.pack_into('<HHIIIHH', data, 0x84, 0x8664, 1, 0, 0, 0, 240, 0x2022)
+    optional = 0x98
+    struct.pack_into('<H', data, optional, 0x20b)
+    struct.pack_into('<I', data, optional + 108, 16)
+    section = optional + 240
+    data[section:section + 8] = b'.rdata\0\0'
+    struct.pack_into('<IIII', data, section + 8, 0x1000, 0x1000, 0x1000, 0x200)
+    name_rva = 0x1400
+    for directory, width, entries, table_rva in [(1, 20, imports, 0x1000),
+                                                (13, 32, delayed, 0x1200)]:
+        if not entries:
+            continue
+        struct.pack_into('<II', data, optional + 112 + directory * 8,
+                         table_rva, width * (len(entries) + 1))
+        for index, name in enumerate(entries):
+            fields = [0] * (width // 4)
+            fields[1 if directory == 13 else 3] = name_rva
+            if directory == 13:
+                fields[0] = 1
+            struct.pack_into('<' + 'I' * len(fields), data,
+                             0x200 + table_rva - 0x1000 + index * width, *fields)
+            raw = name.encode('ascii') + b'\0'
+            offset = 0x200 + name_rva - 0x1000
+            data[offset:offset + len(raw)] = raw
+            name_rva += len(raw)
+    return bytes(data)
+
+
+def test_decoder_import_admission_covers_eager_and_delay_dependencies():
+    report = setup._decoder_imports(decoder_pe(
+        delayed=('api-ms-win-crt-runtime-l1-1-0.dll', 'VCRUNTIME140_1.dll')))
+    assert report['machine'] == 'x86_64' and report['msvcp_dependency'] is False
+    assert report['imports'] == ['kernel32.dll', 'python311.dll', 'vcruntime140.dll']
+    assert report['delay_imports'] == ['api-ms-win-crt-runtime-l1-1-0.dll', 'vcruntime140_1.dll']
+
+
+@pytest.mark.parametrize('library,delayed', [
+    ('MSVCP140.dll', False), ('MSVCP140_1.dll', True),
+    ('msvcr120.dll', False), ('foreign-helper.dll', True),
+    ('../python311.dll', False),
+])
+def test_decoder_rejects_missing_cpp_runtime_and_other_external_libraries(library, delayed):
+    imports = ('python311.dll',) if delayed else ('python311.dll', library)
+    with pytest.raises(ValueError):
+        setup._decoder_imports(decoder_pe(imports, (library,) if delayed else ()))
+
+
+@pytest.mark.parametrize('case', ['x86', 'truncated', 'name-range', 'no-terminator', 'delay-va', 'directory-count'])
+def test_decoder_rejects_malformed_or_unbounded_import_directories(case):
+    data = bytearray(decoder_pe(delayed=('kernel32.dll',)))
+    if case == 'x86':
+        struct.pack_into('<H', data, 0x84, 0x14c)
+    elif case == 'truncated':
+        data = data[:440]
+    elif case == 'name-range':
+        struct.pack_into('<I', data, 0x200 + 12, 0xfffffff0)
+    elif case == 'no-terminator':
+        struct.pack_into('<I', data, 0x98 + 112 + 8 + 4, 60)
+    elif case == 'delay-va':
+        struct.pack_into('<I', data, 0x400, 0)
+    else:
+        struct.pack_into('<I', data, 0x98 + 108, 1000000)
+    with pytest.raises(ValueError):
+        setup._decoder_imports(bytes(data))
 
 
 @pytest.fixture
@@ -248,6 +323,8 @@ def synthetic_native(core, monkeypatch):
     decoder = core.tmp / 'decoder.whl'
     with ZipFile(decoder, 'w') as zip:
         zip.writestr('zstandard/__init__.py', '# public nonexecuted decoder fixture\n')
+        zip.writestr('zstandard/backend_c.cp311-win_amd64.pyd', decoder_pe())
+        zip.writestr('zstandard/_cffi.cp311-win_amd64.pyd', decoder_pe())
         zip.writestr('zstandard-0.25.0.dist-info/licenses/LICENSE', 'Public synthetic license')
     monkeypatch.setattr(setup, 'DECODER', dict(name=decoder.name, url='https://files.pythonhosted.org/synthetic',
                                              size=decoder.stat().st_size, sha256=sha(decoder.read_bytes())))
@@ -297,6 +374,7 @@ def test_existing_prepare_attach_and_install_composition_preserves_source_and_da
     assert setup._installed(core.root, core.raw, core.value, verifier) == output
     assert json.loads(report.read_bytes())['original_bundle_unchanged'] is True
     assert json.loads(report.read_bytes())['nvda'] == 'NOT_RUN'
+    assert len(json.loads(report.read_bytes())['setup_decoder_pe']) == 2
     with pytest.raises(ValueError, match='distribution clearance'):
         delivery._require_transferable_runtime_inventory(actual)
 
@@ -375,3 +453,55 @@ def test_native_diagnostic_invalid_receipt_is_not_readiness(core):
     path.write_text('{}')
     assert setup.main(['--bundle', str(core.root), '--native-launcher', 'launcher-check']) == 5
     assert path.read_text() == '{}'
+
+
+@pytest.mark.parametrize('launcher', ['Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd', 'SetupLocalAudio.cmd'])
+def test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction(core, launcher):
+    # The generic verifier intentionally tolerates extra non-runtime files.
+    # A launcher must explicitly admit its executable helper, not just verify
+    # every listed file and then execute an additional unlisted path.
+    relative = 'tools/native-setup/setup_local_native.py'
+    value = json.loads(core.raw)
+    value['files'].pop(relative)
+    (core.root / 'bundle-manifest.json').write_text(json.dumps(value), encoding='utf-8')
+    witness = core.tmp / ('must-not-execute-' + launcher + '.txt')
+    (core.root / relative).write_text(
+        'from pathlib import Path\nPath(' + repr(str(witness)) + ').write_text("UNSEALED CODE RAN")\n',
+        encoding='utf-8')
+    verifier.verify(core.root)
+    cmd = (ROOT / 'packaging' / launcher).read_text(encoding='utf-8')
+    code = re.search(r'-c "([^"]+)" "%~dp0\."', cmd).group(1)
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(core.root), '--download'],
+                            input='', capture_output=True, text=True, timeout=30)
+    assert result.returncode != 0, (result.stdout, result.stderr)
+    assert not witness.exists()
+
+
+def test_verified_reuse_writes_a_new_report_without_claiming_reinstallation(synthetic_native):
+    fixture, core = synthetic_native, synthetic_native.core
+    target = core.tmp / 'existing complete program'
+    assert setup.main(install_arguments(fixture, target)) == 0
+    report = core.tmp / 'verified-reuse.json'
+    assert setup.main(['--bundle', str(core.root), '--download', '--output', str(target),
+                       '--report', str(report)]) == 0
+    result = json.loads(report.read_bytes())
+    assert result['status'] == 'PASS' and result['already_installed'] is True
+    assert result['installed_root'] == str(target)
+    assert result['base_manifest_sha256'] == sha(core.raw)
+    assert result['derived_manifest_sha256'] == sha((target / 'bundle-manifest.json').read_bytes())
+    assert result['native_preparation'] == result['offline_install'] == 'NOT_RUN_EXISTING_INSTALL'
+    assert result['launch_probe'] == result['nvda'] == 'NOT_RUN'
+    assert len(fixture.commands) == 2
+    assert (core.root / 'bundle-manifest.json').read_bytes() == core.raw
+
+
+def test_reuse_never_substitutes_an_existing_program_for_a_different_explicit_output(synthetic_native):
+    fixture, core = synthetic_native, synthetic_native.core
+    target, requested = core.tmp / 'existing program', core.tmp / 'explicit different program'
+    assert setup.main(install_arguments(fixture, target)) == 0
+    original_receipt = setup._state_path(core.raw).read_bytes()
+    report = core.tmp / 'must-not-claim-fresh-install.json'
+    assert setup.main(install_arguments(fixture, requested, report)) == 1
+    assert not requested.exists() and not report.exists()
+    assert setup._state_path(core.raw).read_bytes() == original_receipt
+    assert len(fixture.commands) == 2

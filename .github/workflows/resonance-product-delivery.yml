@@ -15,7 +15,7 @@ concurrency:
 jobs:
   installed-product:
     runs-on: windows-2022
-    timeout-minutes: 90
+    timeout-minutes: 120
     defaults:
       run:
         shell: pwsh
@@ -52,7 +52,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_resonance_product.py tests/audio/test_publication_alias.py
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_native_owner_loader.py tests/packaging/test_online_setup.py tests/packaging/test_resonance_product.py tests/audio/test_publication_alias.py tests/ui/test_nvda_acceptance_evidence.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -79,18 +79,28 @@ jobs:
         run: |
           python -B packaging/resonance_product.py assemble --work $env:RESONANCE_PRODUCT_WORK --source-commit $env:GITHUB_SHA --launcher (Join-Path $env:RESONANCE_PRODUCT_WORK 'launcher')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Execute the shipped Install.cmd and its actual owner-local native setup
-        timeout-minutes: 15
+      - name: Build and execute the downloadable online installer from its actual extracted ZIP
+        timeout-minutes: 30
         run: |
           $ErrorActionPreference = 'Stop'
           $work = $env:RESONANCE_PRODUCT_WORK
           $base = Join-Path $work 'bundle'
+          $online = Join-Path $work 'online-setup'
+          python -B packaging/build_online_setup.py --bundle $base --python-archive (Join-Path $work 'inputs/windows-python.tar.gz') --source-commit $env:GITHUB_SHA --output $online
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $online ('Resonance-Windows-Online-Setup-' + $env:GITHUB_SHA.Substring(0,12) + '.zip')
+          $extracted = Join-Path $online 'extracted'
+          Expand-Archive -LiteralPath $archive -DestinationPath $extracted
+          $kit = Join-Path $extracted 'Universal-Research-Library'
+          $core = Join-Path $work 'Reconstructed Resonance Україна'
           $installed = Join-Path $work 'Installed Resonance Україна'
           $report = Join-Path $work 'evidence/owner-local-setup.json'
-          & (Join-Path $base 'Install.cmd') --download --output $installed --report $report 2>&1 | Tee-Object (Join-Path $work 'evidence/owner-local-setup.txt')
+          & (Join-Path $kit 'Install.cmd') --download --core-output $core --output $installed --report $report 2>&1 | Tee-Object (Join-Path $work 'evidence/owner-local-setup.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $receipt = Get-Content $report -Raw | ConvertFrom-Json
+          $onlineReceipt = Get-Content ($report + '.online.json') -Raw | ConvertFrom-Json
           if ($receipt.status -cne 'PASS' -or $receipt.source_commit -cne $env:GITHUB_SHA -or $receipt.installed_root -cne $installed -or -not $receipt.original_bundle_unchanged) { throw 'Owner-local installed receipt is incomplete.' }
+          if ($onlineReceipt.status -cne 'PASS' -or $onlineReceipt.exact_core_reconstruction -cne 'PASS' -or $onlineReceipt.core_root -cne $core) { throw 'The downloaded installer did not reconstruct this exact core.' }
           "RESONANCE_INSTALLED=$installed" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require actual installed desktop, launcher, OCR and strict product contracts
         timeout-minutes: 25
@@ -150,11 +160,29 @@ jobs:
           $python = Join-Path $env:RESONANCE_INSTALLED '.venv/Scripts/python.exe'
           & $python -I -B scripts/windows_nvda_reader_smoke.py --nvda-receipt (Join-Path $evidence 'nvda-runtime.json') --source-commit $env:GITHUB_SHA --mode installed --report (Join-Path $evidence 'nvda/result.json') 2>&1 | Tee-Object (Join-Path $evidence 'nvda-console.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only this runner's temporary NVDA audio endpoint
+        if: always()
+        run: |
+          $evidence = Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence'
+          if (Test-Path -LiteralPath (Join-Path $evidence 'nvda-audio.json')) {
+            & ./scripts/prepare_nvda_acceptance.ps1 -WorkDirectory (Join-Path $env:RUNNER_TEMP 'resonance-final-nvda') -EvidenceDirectory $evidence -CleanupAudio
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Seal the exact current product qualification receipt
         run: |
-          python -B scripts/qualify_resonance_product.py --base (Join-Path $env:RESONANCE_PRODUCT_WORK 'bundle') --installed $env:RESONANCE_INSTALLED --evidence (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence') --source-commit $env:GITHUB_SHA
+          python -B scripts/qualify_resonance_product.py --base (Join-Path $env:RESONANCE_PRODUCT_WORK 'bundle') --installed $env:RESONANCE_INSTALLED --evidence (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence') --source-commit $env:GITHUB_SHA --online-delivery (Join-Path $env:RESONANCE_PRODUCT_WORK 'online-setup')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Retain first-party reproducer files and bounded textual evidence only
+      - name: Publish the exact qualified downloadable Windows installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-Installer-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/resonance-current-product/online-setup/Resonance-Windows-Online-Setup-*.zip
+            ${{ runner.temp }}/resonance-current-product/online-setup/SHA256SUMS.txt
+            ${{ runner.temp }}/resonance-current-product/evidence/qualification.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Retain first-party reproducer files and bounded synthetic acceptance evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -169,5 +197,6 @@ jobs:
             ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.json
             ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.ndjson
             ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.log
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda/synthetic-reader-output.wav
           if-no-files-found: warn
           retention-days: 7

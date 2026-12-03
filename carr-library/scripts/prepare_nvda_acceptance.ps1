@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$WorkDirectory,
-    [Parameter(Mandatory = $true)][string]$EvidenceDirectory
+    [Parameter(Mandatory = $true)][string]$EvidenceDirectory,
+    [switch]$CleanupAudio
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -16,7 +17,7 @@ if (-not $IsWindows -or $env:GITHUB_ACTIONS -cne 'true' -or
 $runnerRoot = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\') + '\'
 $work = [IO.Path]::GetFullPath($WorkDirectory)
 if (-not $work.StartsWith($runnerRoot, [StringComparison]::OrdinalIgnoreCase) -or
-    (Test-Path -LiteralPath $work)) {
+    (-not $CleanupAudio -and (Test-Path -LiteralPath $work))) {
     throw 'Use a new, absent work directory inside RUNNER_TEMP.'
 }
 function Assert-NoNvdaProcess {
@@ -27,6 +28,169 @@ function Assert-NoNvdaProcess {
 }
 Assert-NoNvdaProcess
 
+# GitHub Windows VMs have no render hardware. Give this disposable test VM an
+# actual Windows audio endpoint; never replace NVDA's synthesizer or WavePlayer.
+# The primary MS-PL Scream 4.0 sources are pinned per file. Ordinary Windows
+# driver signing enforcement remains in effect; there is no test signing,
+# Secure Boot change, Code Integrity exception or new trust root.
+$audioReceipt = Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'nvda-audio.json'
+$audioServiceKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\Scream'
+function Save-AudioReceipt($receipt) {
+    $receipt | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 -LiteralPath $audioReceipt
+}
+function Invoke-OwnedProcess([string]$executablePath, [string[]]$processArguments,
+                            [string]$logPath, [int]$seconds = 60) {
+    $invoke = @{
+        FilePath = $executablePath
+        ArgumentList = $processArguments
+        PassThru = $true
+        RedirectStandardOutput = $logPath
+        RedirectStandardError = ($logPath + '.stderr')
+    }
+    $ownedProcess = Start-Process @invoke
+    if (-not $ownedProcess.WaitForExit($seconds * 1000)) {
+        & taskkill.exe /PID $ownedProcess.Id /T /F | Out-Null
+        throw 'The owned audio preparation process exceeded its deadline.'
+    }
+    Get-Content -LiteralPath $logPath -ErrorAction SilentlyContinue
+    Get-Content -LiteralPath ($logPath + '.stderr') -ErrorAction SilentlyContinue
+    if ($ownedProcess.ExitCode -ne 0) {
+        throw "The owned audio preparation process failed: $($ownedProcess.ExitCode)"
+    }
+}
+function Remove-OwnedAudioEndpoint {
+    if (-not (Test-Path -LiteralPath $audioReceipt -PathType Leaf)) { return }
+    $receipt = Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json
+    if ($receipt.run_id -cne $env:GITHUB_RUN_ID -or $receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
+        $receipt.work_directory -cne $work -or $receipt.initial_state -cne 'ABSENT') {
+        throw 'Refusing to remove an audio device not owned by this exact runner attempt.'
+    }
+    foreach ($instance in @($receipt.device_ids)) {
+        $device = Get-PnpDevice -InstanceId $instance -ErrorAction SilentlyContinue
+        if ($null -ne $device) {
+            $service = Get-PnpDeviceProperty -InstanceId $instance -KeyName 'DEVPKEY_Device_Service'
+            if ($service.Data -cne 'Scream') { throw 'Owned audio device identity changed.' }
+            Invoke-OwnedProcess (Join-Path $env:SystemRoot 'System32\pnputil.exe') @('/remove-device', $instance) (Join-Path $work 'audio-remove.log') 30
+            if ($null -ne (Get-PnpDevice -InstanceId $instance -PresentOnly -ErrorAction SilentlyContinue)) {
+                throw 'The owned temporary audio device remains present after removal.'
+            }
+        }
+    }
+    if (Test-Path -LiteralPath ($audioServiceKey + '\Options')) {
+        Remove-Item -LiteralPath ($audioServiceKey + '\Options') -Recurse
+    }
+    $receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS' -Force
+    Save-AudioReceipt $receipt
+}
+if ($CleanupAudio) {
+    Remove-OwnedAudioEndpoint
+    exit 0
+}
+function Initialize-OwnedAudioEndpoint {
+    if ((Test-Path -LiteralPath $audioServiceKey) -or
+        @(Get-CimInstance Win32_PnPEntity -Filter "Service = 'Scream'").Count -ne 0) {
+        throw 'A Scream device already exists; no existing audio device will be changed.'
+    }
+    $revision = 'aa11ca9127c52dbd84879547ce6609b4ba02522a'
+    $audio = [ordered]@{
+        schema = 1
+        status = 'FAIL'
+        preparation = 'ordinary_signed_scream_4.0_driver'
+        official_source = "https://github.com/duncanthrax/scream/tree/$revision"
+        source_commit = $revision
+        license = 'MS-PL'
+        work_directory = $work
+        initial_state = 'ABSENT'
+        destination = '127.0.0.1:4010'
+        signing_policy = 'UNCHANGED'
+        physical_hearing = 'NOT_RUN'
+        run_id = $env:GITHUB_RUN_ID
+        run_attempt = $env:GITHUB_RUN_ATTEMPT
+        files = @()
+        signatures = @()
+        device_ids = @()
+    }
+    Save-AudioReceipt $audio
+    $audioDirectory = Join-Path $work 'audio'
+    $null = New-Item -ItemType Directory -Path $audioDirectory
+    $pins = @(
+        @('Install/driver/x64/Scream.inf', 2467, 'fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c'),
+        @('Install/driver/x64/Scream.sys', 37592, '2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1'),
+        @('Install/driver/x64/scream.cat', 7270, '7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737'),
+        @('Install/helpers/devcon-x64.exe', 81408, '97cff42f8c0fe4fbdf991273159516bf78090625a933c3983ebd6f62284e329a'),
+        @('LICENSE', 2667, '474efa5ba118453c1f35231db3c3b351f7fbf3575aed105263ddb4e82f8a72b4')
+    )
+    $publisherStore = $null
+    $temporaryPublisher = $null
+    $catalogSigner = $null
+    try {
+        foreach ($pin in $pins) {
+            $downloadUrl = "https://raw.githubusercontent.com/duncanthrax/scream/$revision/$($pin[0])"
+            $downloadPath = Join-Path $audioDirectory ([IO.Path]::GetFileName($pin[0]))
+            Invoke-WebRequest -Uri $downloadUrl -OutFile $downloadPath -TimeoutSec 60
+            if ((Get-Item -LiteralPath $downloadPath).Length -ne $pin[1] -or
+                (Get-FileHash -LiteralPath $downloadPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin[2]) {
+                throw "Pinned audio prerequisite differs from its official source: $($pin[0])"
+            }
+            $audio.files += [ordered]@{ source = $downloadUrl; bytes = $pin[1]; sha256 = $pin[2] }
+        }
+        foreach ($leaf in @('devcon-x64.exe', 'Scream.sys', 'scream.cat')) {
+            $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $audioDirectory $leaf)
+            $audio.signatures += [ordered]@{
+                file = $leaf
+                status = [string]$signature.Status
+                subject = if ($null -ne $signature.SignerCertificate) { $signature.SignerCertificate.Subject } else { $null }
+                thumbprint = if ($null -ne $signature.SignerCertificate) { $signature.SignerCertificate.Thumbprint } else { $null }
+            }
+            if ($signature.Status -ne [System.Management.Automation.SignatureStatus]::Valid) {
+                throw "Ordinary Windows signature validation rejected $leaf : $($signature.Status)"
+            }
+            if ($leaf -ceq 'scream.cat') { $catalogSigner = $signature.SignerCertificate }
+        }
+        # The catalog has already passed normal Windows trust validation. Only
+        # its publisher leaf may need consent for unattended driver installation.
+        # This is not a trusted-root import and does not relax kernel signing.
+        $publisherStore = [Security.Cryptography.X509Certificates.X509Store]::new('TrustedPublisher', 'LocalMachine')
+        $publisherStore.Open([Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
+        if (@($publisherStore.Certificates | Where-Object Thumbprint -CEQ $catalogSigner.Thumbprint).Count -eq 0) {
+            $publisherStore.Add($catalogSigner)
+            $temporaryPublisher = $catalogSigner
+        }
+        # Set both ends before the driver is activated, so no multicast PCM can
+        # leave the VM. The pinned driver's normal Options API reads these keys.
+        $options = $audioServiceKey + '\Options'
+        $null = New-Item -Path $options -Force
+        $null = New-ItemProperty -LiteralPath $options -Name UnicastIPv4 -PropertyType String -Value '127.0.0.1'
+        $null = New-ItemProperty -LiteralPath $options -Name UnicastSrcIPv4 -PropertyType String -Value '127.0.0.1'
+        $null = New-ItemProperty -LiteralPath $options -Name UnicastPort -PropertyType DWord -Value 4010
+        Start-Service AudioEndpointBuilder
+        Start-Service Audiosrv
+        $inf = Join-Path $audioDirectory 'Scream.inf'
+        Invoke-OwnedProcess (Join-Path $audioDirectory 'devcon-x64.exe') @('install', ('"' + $inf + '"'), '*Scream') (Join-Path $work 'audio-install.log') 60
+        $deadline = [DateTime]::UtcNow.AddSeconds(15)
+        do {
+            $devices = @(Get-CimInstance Win32_PnPEntity -Filter "Service = 'Scream'")
+            if ($devices.Count -eq 1 -and $devices[0].ConfigManagerErrorCode -eq 0) { break }
+            Start-Sleep -Milliseconds 250
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if ($devices.Count -ne 1 -or $devices[0].ConfigManagerErrorCode -ne 0) {
+            throw 'The normally signed audio driver did not create one healthy native device.'
+        }
+        $audio.device_ids = @($devices | ForEach-Object PNPDeviceID)
+        $audio.device_status = @($devices | Select-Object Name, Status, ConfigManagerErrorCode, PNPDeviceID)
+        $audio.status = 'PASS'
+    } catch {
+        $audio.error = $_.Exception.Message
+        throw
+    } finally {
+        if ($null -ne $temporaryPublisher) { $publisherStore.Remove($temporaryPublisher) }
+        if ($null -ne $publisherStore) { $publisherStore.Close() }
+        $audio.device_ids = @(Get-CimInstance Win32_PnPEntity -Filter "Service = 'Scream'" | ForEach-Object PNPDeviceID)
+        Save-AudioReceipt $audio
+        $audio | ConvertTo-Json -Depth 8
+    }
+}
+
 # Immutable official release asset; release API was checked on 2026-12-03.
 # https://api.github.com/repos/nvaccess/nvda/releases/tags/release-2026.3.2
 $version = '2026.3.2'
@@ -35,6 +199,8 @@ $size = 70215952
 $digest = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
 $null = New-Item -ItemType Directory -Path $work
 $null = New-Item -ItemType Directory -Force -Path $EvidenceDirectory
+Initialize-OwnedAudioEndpoint
+Assert-NoNvdaProcess
 $archive = Join-Path $work 'nvda_2026.3.2.exe'
 $portable = Join-Path $work 'portable'
 $bootstrap = Join-Path $work 'bootstrap-config'
@@ -84,6 +250,7 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
     executable = $executable
     executable_sha256 = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant()
     preparation = 'official_create_portable_silent'
+    audio_endpoint = (Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json)
     existing_nvda = 'ABSENT'
     run_id = $env:GITHUB_RUN_ID
     run_attempt = $env:GITHUB_RUN_ATTEMPT
