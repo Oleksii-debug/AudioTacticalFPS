@@ -423,11 +423,52 @@ class Receiver:
         from_file = self.inputs.build("a0").setup
         copied = self.work / "A0-source-baseline-setup.exe"
         copy_exact(self.c, from_file, copied)
-        self.install_attempted = True
-        self.run([copied, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
-                  "/DIR=" + str(self.program),
-                  "/LOG=" + str(self.report / "install-A0-inno.log")],
-                 "install-A0", maximum=1800)
+        before = self.c.plain(copied)
+        retained, failure = None, None
+        try:
+            retained = self.c._open_reader(copied)
+            for phase in ("before", "after"):
+                try:
+                    self.c.require(self.c.stamp(os.fstat(retained.fileno())) == self.c.stamp(before)
+                                   and self.c.stamp(self.c.plain(copied)) == self.c.stamp(before),
+                                   "The retained A0 installer identity changed " + phase + " execution.")
+                    retained.seek(0)
+                    digest, total = sha256(), 0
+                    while block := retained.read(1024 * 1024):
+                        total += len(block)
+                        self.c.require(total <= from_file.bytes, "The retained A0 installer grew.")
+                        digest.update(block)
+                    self.c.require((total, digest.hexdigest()) == (from_file.bytes, from_file.sha256)
+                                   and self.c.stamp(os.fstat(retained.fileno())) == self.c.stamp(before)
+                                   and self.c.stamp(self.c.plain(copied)) == self.c.stamp(before),
+                                   "The retained A0 installer bytes changed " + phase + " execution.")
+                    if phase == "before":
+                        self.install_attempted = True
+                        self.run([copied, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+                                  "/DIR=" + str(self.program),
+                                  "/LOG=" + str(self.report / "install-A0-inno.log")],
+                                 "install-A0", maximum=1800)
+                except BaseException as error:
+                    if failure is None:
+                        failure = error
+                    else:
+                        failure.add_note("Retained installer revalidation also failed: " + repr(error))
+        except BaseException as error:
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note("Retained installer scope also failed: " + repr(error))
+        finally:
+            try:
+                if retained is not None:
+                    retained.close()
+            except BaseException as error:
+                if failure is None:
+                    failure = error
+                else:
+                    failure.add_note("Retained installer close also failed: " + repr(error))
+        if failure is not None:
+            raise failure
         observed = self.program_identity("a0", "installed-A0")
         self.passed("a0_source_baseline_installed", observed)
         self.seed = self.worker_run("seed", "a0", "A0-public-seed", installed=True)["data"]

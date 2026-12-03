@@ -420,6 +420,58 @@ class NativeOwnerContracts(unittest.TestCase):
             self.assertTrue(owner.record["quiescent"])
             self.assertIn("secondary log-close", " ".join(original.__notes__))
 
+    def test_copied_installer_reader_spans_command_and_closes_after_success_or_failure(self):
+        for fails in (False, True):
+            with self.subTest(command_fails=fails), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                payload = b"SYNTHETIC NON-EXECUTABLE A0 SETUP"
+                original = root / "original-setup.exe"
+                original.write_bytes(payload)
+                setup = contract.FileInput(original, len(payload), sha256(payload).hexdigest())
+                copied = root / "A0-source-baseline-setup.exe"
+                opened, observed = [], []
+                open_reader = contract._open_reader
+                failure = RuntimeError("observed installer command failure")
+
+                def observe_reader(path):
+                    stream = open_reader(path)
+                    opened.append((Path(path), stream))
+                    return stream
+
+                def run(command, label, maximum):
+                    self.assertEqual(command[0], copied)
+                    self.assertEqual((label, maximum), ("install-A0", 1800))
+                    retained = [stream for path, stream in opened
+                                if path == copied and not stream.closed]
+                    self.assertEqual(len(retained), 1)
+                    retained[0].seek(0)
+                    self.assertEqual(retained[0].read(), payload)
+                    observed.append(retained[0])
+                    if fails:
+                        raise failure
+                    return 0, b"synthetic command boundary"
+
+                receiver = controller.Receiver.__new__(controller.Receiver)
+                receiver.c, receiver.work, receiver.report = contract, root, root
+                receiver.program = root / "Not installed"
+                receiver.inputs = SimpleNamespace(build=lambda role: SimpleNamespace(setup=setup))
+                receiver.install_attempted = False
+                receiver.run = run
+                receiver.program_identity = lambda *args: {"synthetic": True}
+                receiver.passed = lambda *args: None
+                receiver.worker_run = lambda *args, **kwargs: {"data": {"synthetic": True}}
+                with patch.object(contract, "_open_reader", side_effect=observe_reader):
+                    if fails:
+                        with self.assertRaises(RuntimeError) as raised:
+                            receiver.install_baseline()
+                        self.assertIs(raised.exception, failure)
+                    else:
+                        receiver.install_baseline()
+                self.assertTrue(receiver.install_attempted)
+                self.assertEqual(len(observed), 1)
+                self.assertTrue(observed[0].closed)
+                self.assertTrue(all(stream.closed for _, stream in opened))
+
     def test_failed_owned_uninstall_keeps_protected_identity_for_recovery(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

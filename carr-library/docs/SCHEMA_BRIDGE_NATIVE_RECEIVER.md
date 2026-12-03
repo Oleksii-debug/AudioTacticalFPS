@@ -130,7 +130,10 @@ the committed wheel oracle and captured-helper checks. Only after that complete
 admission can the native scenario start.
 
 1. Install the exact already-produced A0 source-baseline setup into its fresh
-   owned Unicode path. An actual installed A0 process creates the synthetic
+   owned Unicode path. The copied executable remains under one retained read
+   handle through the complete owned installer family; its actual handle/path
+   identity, length and SHA256 are rechecked before and after execution, including
+   a failed command. An actual installed A0 process creates the synthetic
    Ukrainian/Slovak source and private bibliography note through public APIs.
    Source bytes, quote, original catalog identity and reference identity become
    the independently retained baseline.
@@ -212,7 +215,7 @@ review rather than being removed with a broad recursive cleanup.
 
 ## Portable source contracts and current limits
 
-`tests/schema_transition/test_native_bridge_contract.py` has 12 portable
+`tests/schema_transition/test_native_bridge_contract.py` has 13 portable
 unittest methods with multiple boundary cases. It uses small actual synthetic
 files for artifact/receipt validation and explicit doubles for the controller's
 ownership/error boundary. It never runs a setup, Python product process or
