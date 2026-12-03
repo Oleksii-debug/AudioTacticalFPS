@@ -32,9 +32,9 @@ if str(HERE) not in sys.path:
 from res02_omnivoice_cpu_pe import inspect_file, require_runtime
 from res02_omnivoice_cpu_abi import layout_source, verify_layout
 
-PRODUCT_COMMIT = '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
-PRODUCT_TREE = '8c323afbca5249e9065c9db45b605db93c450c3b'
-PRODUCT_SOURCE = '40a55a68e9c79778dbc0ba639e64a004b87e3378'
+PRODUCT_COMMIT = '4fb660975d74a13e4d20b484bfb60d2715fb83b4'
+PRODUCT_TREE = 'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c'
+PRODUCT_SOURCE = 'c0bbd74f553e238af8c39d2030144f75dd8e7620'
 SOURCE_PATHS = ('carr-library/src', 'carr-library/bootstrap', 'carr-library/packaging',
                 'carr-library/scripts', 'carr-library/tests', 'carr-library/pyproject.toml')
 MAX_LOG = 32 * 1024**2

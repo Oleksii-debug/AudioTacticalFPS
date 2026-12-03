@@ -3,8 +3,8 @@
 This is an implemented third-party acquisition and qualification path. It does
 not build or install Resonance, download voice models, register a voice or change
 the existing KX-47 toolkit. All current application files remain at immutable
-151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1 / source tree
-40a55a68e9c79778dbc0ba639e64a004b87e3378.
+4fb660975d74a13e4d20b484bfb60d2715fb83b4 / source tree
+c0bbd74f553e238af8c39d2030144f75dd8e7620.
 
 The source assessment is in
 [RES02_OMNIVOICE_PUBLIC_RUNTIME_DESIGN.md](RES02_OMNIVOICE_PUBLIC_RUNTIME_DESIGN.md).
@@ -146,3 +146,28 @@ Python/YAML parsing, all 39 portable tests, actual third-party compilation,
 Windows DLL loading, binary reproducibility and inference are NOT_RUN while the
 executor is unavailable. Existing application _ASSETS and private-profile
 identities are unchanged. No output hashes or runtime PASS are invented.
+
+## Qualified process-helper source binding
+
+The producer now admits only product `4fb660975d74a13e4d20b484bfb60d2715fb83b4`, tree
+`b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c`, source tree
+`c0bbd74f553e238af8c39d2030144f75dd8e7620`. This aligns the source closure with
+the separately qualified startup-ownership correction used by the CPU inference
+consumer. Compared with the old product151 binding, that product commit changes
+only `audio/capture_process.py` and adds its real-child startup regression module.
+
+The actual producer calls `start_owned_process`, `stop_owned_process` and
+`wait_for_cleanup`; these three function bodies are byte-identical in both
+product revisions. It does not call the corrected `run_process` path. This
+rebind therefore supplies one qualified ownership closure without attributing
+the original `build-a-configure` error to the startup fix. The original producer
+run 47080579252, its two successful 39-case portable jobs and its native
+configuration failure keep their original identities and evidence.
+
+The 39-method test module, official upstream/ggml commits, source lock, Zig,
+CMake, Ninja, ABI/PE observers, exact Python archive and branch triggers remain
+unchanged. The original receiver audit remains a historical151 observation;
+`evidence/res02-omnivoice-cpu-source-20261203/source-helper-rebind.json` records
+this narrow candidate. No compilation flags are changed here. No new execution
+or successful native producer is claimed by the source rebind, and the fixed
+inference artifact selector is not updated by it.
