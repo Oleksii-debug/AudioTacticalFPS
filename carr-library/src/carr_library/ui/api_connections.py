@@ -15,6 +15,7 @@ from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGatewa
                          ProviderProfile, ProviderRequest, ProviderError,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS,
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
+                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
                          google_v3_parent)
 from ..research.export_file import _filename, _destination
 from ..audio.jobs import publish_noreplace
@@ -163,7 +164,8 @@ def show_api_connections(frame):
                 'ElevenLabs speech, music and sound effects',
                 'Google Cloud Translation Basic v2 (NMT)',
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
-                'Local LibreTranslate service (explicit loopback; no credentials)'])
+                'Local LibreTranslate service (explicit loopback; no credentials)',
+                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS)[provider_index]
@@ -186,6 +188,11 @@ def show_api_connections(frame):
                 fields.update(endpoint='https://translation.googleapis.com/v3/projects/' + project.strip()
                               + '/locations/' + location.strip(), model='general/nmt')
                 google_v3_parent(fields['endpoint'])
+            elif provider == QWEN_TRANSLATION_PROVIDER:
+                from ..assistant.translation_qwen import MODEL
+                fields['model'] = MODEL
+                prompts.append(('endpoint', 'Selected llama.cpp b6000 origin; explicit loopback IP and port',
+                                'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
                 prompts.extend([
                     ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
@@ -208,14 +215,14 @@ def show_api_connections(frame):
                     return
                 local, capabilities = kind == 0, ('llm',)
             elif provider in TRANSLATION_PROVIDERS:
-                local, capabilities = provider == LOCAL_TRANSLATION_PROVIDER, ('translation',)
+                local, capabilities = provider in LOCAL_TRANSLATION_PROVIDERS, ('translation',)
             else:
                 cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects'])
                 if cap is None:
                     return
                 local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)
             advanced = provider == 'google-translation-v3'
-            key = '' if provider == LOCAL_TRANSLATION_PROVIDER else self.prompt('OAuth access token' if advanced else 'API key',
+            key = '' if provider in LOCAL_TRANSLATION_PROVIDERS else self.prompt('OAuth access token' if advanced else 'API key',
                 ('IAM/ADC OAuth access token (masked), not an API key or JSON file. '
                  'Leave blank only to keep an unchanged profile credential.' if advanced else
                  'API key (masked). Leave blank for local access or to keep an unchanged profile key.'),
@@ -226,7 +233,7 @@ def show_api_connections(frame):
                 profile = ProviderProfile(previous.id if previous else uuid.uuid4().hex,
                     provider=provider, capabilities=capabilities, local=local,
                     credential_ref=(previous.credential_ref if previous and (not key or advanced)
-                                    and provider != LOCAL_TRANSLATION_PROVIDER else None), **fields)
+                                    and provider not in LOCAL_TRANSLATION_PROVIDERS else None), **fields)
                 if advanced and key:
                     expires = self.prompt('OAuth token expiry',
                         'Actual expiry with UTC offset, for example 2026-11-27T15:30:00Z. '

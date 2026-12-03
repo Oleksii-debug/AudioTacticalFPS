@@ -23,14 +23,15 @@ def probe():
 
 def event(**changes):
     row = dict(schema=1, sequence=2, kind='queued_speech', target_pid=1234, nvda_pid=5678,
-               text='Нова бібліотека  Назва бібліотеки edit', focus=dict(process_id=1234))
+               text='Нова бібліотека  Назва бібліотеки edit', focus=dict(process_id=1234),
+               synthesizer='oneCore')
     row.update(changes)
     return row
 
 
 def receipt(probe, rows):
     return probe.speech_receipt(rows, after=1, target_pid=1234, nvda_pid=5678,
-                                text='Назва бібліотеки')
+                                synthesizer='oneCore', text='Назва бібліотеки')
 
 
 def test_speech_requires_fresh_actual_owned_application_and_nvda(probe):
@@ -138,3 +139,75 @@ def test_runtime_pin_binds_official_bytes_without_shipping_nvda(probe):
     assert pin['bytes'] == 70215952
     assert pin['sha256'] == 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
     assert pin['use'] == 'Temporary private accessibility qualification; not a shipped product dependency.'
+
+
+@pytest.mark.parametrize('synthesizer', ['espeak', 'oneCore'])
+def test_explicit_real_synthesizer_profile_matches_its_actual_runtime(probe, synthesizer):
+    profile = probe.nvda_profile(synthesizer)
+    assert '\n[speech]\nsynth = ' + synthesizer + '\n' in profile
+    actual = dict(version=probe.PIN['version'], target_pid=1234, nvda_pid=5678,
+                  synthesizer=synthesizer)
+    probe.require_nvda_identity(actual, target_pid=1234, nvda_pid=5678, synthesizer=synthesizer)
+
+
+@pytest.mark.parametrize('changes', [
+    {'synthesizer': 'silence'}, {'synthesizer': 'espeak'}, {'version': 'wrong'},
+    {'target_pid': 5678}, {'nvda_pid': 1234}, {'synthesizer': None},
+])
+def test_real_runtime_fallback_or_other_process_is_still_refused(probe, changes):
+    actual = dict(version=probe.PIN['version'], target_pid=1234, nvda_pid=5678,
+                  synthesizer='oneCore')
+    actual.update(changes)
+    with pytest.raises(AssertionError, match='unexpected'):
+        probe.require_nvda_identity(actual, target_pid=1234, nvda_pid=5678, synthesizer='oneCore')
+
+
+@pytest.mark.parametrize('synthesizer', ['silence', 'auto', 'oneCore\n[speech]', None])
+def test_mock_silent_or_unselected_synthesizer_is_not_an_acceptance_mode(probe, synthesizer):
+    with pytest.raises(AssertionError, match='explicit real'):
+        probe.nvda_profile(synthesizer)
+
+
+@pytest.mark.parametrize('driver', ['silence', 'espeak', 'unselected-driver', None])
+def test_startup_identity_does_not_authorize_later_driver_fallback(probe, driver):
+    ready = dict(version=probe.PIN['version'], target_pid=1234, nvda_pid=5678,
+                 synthesizer='oneCore')
+    probe.require_nvda_identity(ready, target_pid=1234, nvda_pid=5678, synthesizer='oneCore')
+    assert receipt(probe, [event(synthesizer=driver)]) is None
+
+
+def test_queued_speech_without_current_driver_identity_never_qualifies(probe):
+    row = event()
+    row.pop('synthesizer')
+    assert receipt(probe, [row]) is None
+
+
+@pytest.mark.parametrize('driver', ['espeak', 'oneCore'])
+def test_queued_speech_matches_the_explicit_selected_real_driver(probe, driver):
+    row = event(synthesizer=driver)
+    assert probe.speech_receipt([row], after=1, target_pid=1234, nvda_pid=5678,
+                                synthesizer=driver, text='Назва бібліотеки') is row
+
+
+def test_passive_observer_records_actual_driver_for_each_event():
+    source = ROOT / 'scripts/nvda_speech_observer.py'
+    module = ast.parse(source.read_text(encoding='utf-8'))
+    plugin = next(row for row in module.body if isinstance(row, ast.ClassDef)
+                  and row.name == 'GlobalPlugin')
+    handler = next(row for row in plugin.body if isinstance(row, ast.FunctionDef)
+                   and row.name == '_speech')
+    actual = SimpleNamespace(name='oneCore')
+    lookup = Mock(side_effect=lambda: actual)
+    focus = dict(process_id=1234)
+    namespace = {
+        'api': SimpleNamespace(getFocusObject=lambda: object()),
+        'synthDriverHandler': SimpleNamespace(getSynth=lookup),
+    }
+    exec(compile(ast.Module(body=[handler], type_ignores=[]), str(source), 'exec'), namespace)
+    observer = SimpleNamespace(_focus=lambda obj: focus, _record=Mock())
+    for driver in ('oneCore', 'espeak', 'silence', None):
+        actual = None if driver is None else SimpleNamespace(name=driver)
+        namespace['_speech'](observer, speechSequence=['Synthetic', 'focus label'])
+        assert observer._record.call_args.kwargs == {
+            'text': 'Synthetic focus label', 'focus': focus, 'synthesizer': driver}
+    assert lookup.call_count == 4

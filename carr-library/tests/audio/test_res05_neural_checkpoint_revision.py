@@ -17,7 +17,7 @@ def settings_hash(settings):
     return hashlib.sha256(json.dumps(settings,sort_keys=True,separators=(',',':'),allow_nan=False).encode('utf-8')).hexdigest()
 
 
-@pytest.mark.parametrize('engine,old_revision', [('musicgen',None),('musicgen',1),('ace-step',None),('fluidsynth',None),('procedural',None)])
+@pytest.mark.parametrize('engine,old_revision', [('musicgen',None),('musicgen',1),('ace-step',None),('ace-step',0),('fluidsynth',None),('procedural',None)])
 def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revision):
     binary=shutil.which('ffmpeg')
     if not binary: pytest.skip('local FFmpeg not installed')
@@ -46,10 +46,12 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     assert state['settings_sha256']==settings_hash(state['settings'])
     assert state['chunks']['0']['sha256']==original_digest
     assert len(calls)==1 and calls[0][1] is None
-    if engine=='musicgen':
-        assert state['settings']['musicgen_receipt_revision']==2
-        if old_revision is None:del state['settings']['musicgen_receipt_revision']
-        else:state['settings']['musicgen_receipt_revision']=old_revision
+    if engine in ('musicgen','ace-step'):
+        key,revision,other = ('musicgen_receipt_revision',2,'acestep_receipt_revision') if engine=='musicgen' else ('acestep_receipt_revision',1,'musicgen_receipt_revision')
+        assert state['settings'][key]==revision
+        assert other not in state['settings']
+        if old_revision is None:del state['settings'][key]
+        else:state['settings'][key]=old_revision
         state['settings_sha256']=settings_hash(state['settings'])
         state_path.write_text(json.dumps(state),encoding='utf-8');old_bytes=state_path.read_bytes()
         with pytest.raises(ValueError,match='another score'):music._render_music(target,**options)
@@ -57,6 +59,7 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
         state_path.write_bytes(original)
     else:
         assert 'musicgen_receipt_revision' not in state['settings']
+        assert 'acestep_receipt_revision' not in state['settings']
     result=music._render_music(target,**options)
     assert len(calls)==2 and result['provenance']['reused_chunks']==1
     assert digest(part)==original_digest

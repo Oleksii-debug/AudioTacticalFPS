@@ -111,7 +111,7 @@ jobs:
       - name: Require supplied-worker supervision, receipt, recovery and UI contracts
         timeout-minutes: 6
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_res07_runtime_finalization.py tests/test_res07_timing_cancellation.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_subtitle_editor.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require shared tasks, V5 publication, local profiles and scoped reading contracts
@@ -256,7 +256,7 @@ jobs:
       - name: Require the actual local HTTP planning fixture within numeric loopback
         timeout-minutes: 3
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Check the installed offline OCR catalogue and console entrypoint
@@ -711,6 +711,9 @@ jobs:
             'tests/packaging/test_native_checks.py',
             'tests/packaging/test_local_audio_setup.py',
             'tests/packaging/test_local_piper_setup.py',
+            'tests/packaging/test_local_native_setup.py',
+            'tests/packaging/test_supplied_asr_companion.py',
+            'tests/packaging/test_res14_wheel_admission.py',
             'tests/test_installed_setup.py',
             'tests/audio/test_res12_stage_close.py',
             'tests/audio/test_publication_alias.py',
@@ -718,6 +721,8 @@ jobs:
             'tests/audio/test_res08_aac_cache_upgrade.py',
             'tests/audio/test_res08_aac_mov_timescale.py',
             'tests/audio/test_dordiai_output_identity.py',
+            'tests/audio/test_dordiai_native_child.py',
+            'tests/audio/test_res05_neural_checkpoint_revision.py',
             'tests/ingest/test_txt_replay_registration.py',
             'tests/ui/test_federated_labels.py',
             'tests/search/test_literal_unicode_memory.py',
@@ -1149,7 +1154,7 @@ jobs:
           '@
           $checkEmbeddedFixtures | & $python -I -B - $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-embedded-fixtures.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B scripts/installed_sync_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-transfer.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1224,6 +1229,13 @@ jobs:
           contents_suites = ['tests/reader/test_ebook_contents.py',
                             'tests/test_transcription_receipt.py',
                             'tests/test_transcription_service.py',
+                            'tests/test_res07_runtime_finalization.py',
+                            'tests/test_res07_timing_cancellation.py',
+                            'tests/test_transcription_subtitles.py',
+                            'tests/test_transcription_subtitle_safety.py',
+                            'tests/test_transcription_terminal_diagnostics.py',
+                            'tests/ui/test_transcription_dialog_language.py',
+                            'tests/ui/test_transcription_subtitle_editor.py',
                             'tests/test_transcription_cli.py',
                             'tests/test_transcription_exports.py',
                             'tests/storage/test_transcription_backup.py',
@@ -1696,6 +1708,14 @@ jobs:
           python scripts/ci_check.py --jobs 3 \
             tests/test_transcription_receipt.py \
             tests/test_transcription_service.py \
+            tests/test_res07_runtime_finalization.py \
+            tests/test_res07_timing_cancellation.py \
+            tests/test_transcription_subtitles.py \
+            tests/test_transcription_subtitle_safety.py \
+            tests/test_transcription_terminal_diagnostics.py \
+            tests/ui/test_transcription_dialog_language.py \
+            tests/ui/test_transcription_subtitle_editor.py \
+            tests/ui/test_transcription_dialog.py \
             tests/test_transcription_cli.py \
             tests/test_transcription_exports.py \
             tests/storage/test_transcription_backup.py \
@@ -1872,6 +1892,9 @@ jobs:
             tests/packaging/test_ci_check.py \
             tests/packaging/test_local_audio_setup.py \
             tests/packaging/test_local_piper_setup.py \
+            tests/packaging/test_local_native_setup.py \
+            tests/packaging/test_supplied_asr_companion.py \
+            tests/packaging/test_res14_wheel_admission.py \
             tests/test_installed_setup.py \
             tests/audio/test_res12_stage_close.py \
             tests/audio/test_publication_alias.py \
@@ -1879,13 +1902,15 @@ jobs:
             tests/audio/test_res08_aac_cache_upgrade.py \
             tests/audio/test_res08_aac_mov_timescale.py \
             tests/audio/test_dordiai_output_identity.py \
+            tests/audio/test_dordiai_native_child.py \
+            tests/audio/test_res05_neural_checkpoint_revision.py \
             tests/ui/test_desktop_handlers.py \
             2>&1 | tee portable-shared-results/strict-contracts.txt
       - name: Require actual local HTTP and separate reviewed CLI execution
         timeout-minutes: 3
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
       - name: Require the complete assistant platform-mixed modules on Linux
         timeout-minutes: 6
         run: |

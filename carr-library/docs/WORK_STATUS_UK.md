@@ -11,6 +11,12 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — Dordiai native child і точність вибраного профілю
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрям1. Явний manifest-bound native child; відмова від baseline або іншого native profile до публікації; окрема cache revision | [Перевірений c7](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c7c0ae41d3fa669a77d64b4dd56be9fd4583e460), [вузький receiver](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/fb19338124f0b31fc6e5b8e889b573c27cde96c3) | [Докази](acceptance/res01-dordiai-native-child-20261203/README_UK.md): Linux76 PASS,0FAIL/SKIP (включно36нових), приватний незмінений owner protocol11 PASS із синтетичною акустикою. Додатковий receiver-прогін NOT_COMPLETED(signal9/втрата environment), новий PASS не переноситься. Native Windows, actual model/listening і full-product приймання NOT_RUN. |
+
 ## 2 грудня 2026 — цілісна source-інтеграція та Windows-приймання
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
@@ -128,3 +134,16 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | `DONE` | Напрями 2 і 9. Побайтово завершено доказовий пакет bounded inline-code scanner після відновлення executor | Source `35119fa665f3552558e27afe004fe0be4fde746a`; [первинні 146 PASS](acceptance/res02-bounded-inline-20261202/README_UK.md), [додатковий ZIP-аудит](acceptance/res02-bounded-inline-byte-audit-20261202/README_UK.md) | Перевірено фактичні 15 ZIP-членів / 14 manifest entries, п’ять JSON-порівнянь із job log і попередню 26-path source-прив’язку. Початкові 146 source PASS не виконувалися повторно й не додаються до 3 951; шість навмисних baseline FAIL не рахуються PASS. Старий запис ZIP `NOT_RUN` залишено історичним, новий byte-audit має власний PASS. |
 
 Початкові 51 рядок `DONE`, 89-file пакет `d023`, його поточний 101-file індекс і ранній reader-пакет збережені. [Індекс цього документаційного checkpoint](acceptance/completion-checkpoint-20261202.json) фіксує нові незалежні пакети та поточні документи без циклічного хешування. Повний продукт залишається `IN_PROGRESS`; пізніші аудіовиправлення та розширені source/installed програми мають власні точні ревізії й не приписуються цьому checkpoint.
+
+## 3 грудня 2026 — завершені Windows-виправлення обраних конвертерів
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрям 10. Calibre: штатна версія й CHM з приватною копією при утриманому оригіналі | Source `e25b6775d09f4a00a225313a19c27a1642f761b6`; [run 47007476002](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47007476002) | 107 source і ті самі 107 installed PASS, 0 FAIL/SKIP; окремо всі 8 реальних форматів / 24 native перевірки, 14 owners/leases, 27,344 с. [Точні blobs і докази](acceptance/res10-selected-converters-20261203/qualification.json); [межа приймання](acceptance/res10-selected-converters-20261203/README_UK.md). |
+| `DONE` | Напрям 10. Стабільний Windows LibreOffice: XLS та захищений короткий профіль на продуктовому Python | Той самий source/run; LibreOffice 26.8.3.1 / CPython 3.11.18 | 20 profile + 10 actual native PASS, 0 FAIL/SKIP; DOC/PPT/XLS/WPD/PDB, cancel/budget, deep ASCII/Unicode XLS й прочитаний protected DACL. Старі непідтримувані Python відхиляються; історичний Linux alpha FAIL збережено. Остаточний composed installed UI та handoff перевіряються окремо. |
+
+## 3 грудня 2026 — реальна сцена Piper та відновлення без початкового аудіокаталогу
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрями 3–4. Реальні три українські голоси Piper й англійська роль: Studio save/reopen, MP3/stems, повтор, вибірковий перерендер і повне відновлення | Source `24dea7cb31bfe3d91226b25d2eafd4961ec9ead0`; [первинний raw-report](acceptance/res04-piper-studio-20261203/raw-result.json); [незалежний аудит](acceptance/res04-piper-studio-20261203/independent-review.json) | Реальний Linux Piper standalone 2023.11.14-2 + Flite, kernel network-deny; 4 первинні синтези, warm 0, редагування 1, restored 0. Відновлено 98 файлів / 47 197 270 байтів після перейменування початкового audio-каталогу; результат замкнений у новому root. Усі 8 source-хешів і harness збігаються з точним commit. [Обсяг і збереження](acceptance/res04-piper-studio-20261203/README_UK.md): MP3/WAV/backup ZIP втрачені після reset, первинні вимірювання й raw-хеші збережені. Слухове/пристрої/NVDA та Windows Piper 1.8 цим сценарієм не приймаються. |

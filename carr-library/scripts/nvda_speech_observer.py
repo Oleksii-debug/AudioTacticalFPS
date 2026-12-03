@@ -56,7 +56,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             return
         text = ' '.join(item for item in (speechSequence or ()) if isinstance(item, str))
         if text:
-            self._record('queued_speech', text=text[:16384], focus=focus)
+            self._record('queued_speech', text=text[:16384], focus=focus,
+                         synthesizer=getattr(synthDriverHandler.getSynth(), 'name', None))
 
     def event_gainFocus(self, obj, nextHandler):
         nextHandler()
