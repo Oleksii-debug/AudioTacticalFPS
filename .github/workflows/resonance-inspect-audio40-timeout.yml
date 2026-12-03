@@ -1,0 +1,236 @@
+name: Inspect the original APP40 audio timeout
+on:
+  push:
+    branches: [resonance/inspect-audio40-timeout-20261203-764ac38]
+    paths: [.github/workflows/resonance-inspect-audio40-timeout.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Bind the cancelled original job and stream its log as data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import collections
+          import hashlib
+          import heapq
+          import json
+          import os
+          import re
+          import time
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          
+          REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
+          RUN = 47175602782
+          JOB = 144500463840
+          SOURCE = "40a08a18e8a8e3a0015772be4c4caa520f004896"
+          TREE = "23588b5dc40f56c55212aa80db1ff586567489ee"
+          API = "https://api.github.com/repos/" + REPOSITORY
+          MAX_BYTES = 128 * 1024**2
+          MAX_LINE = 1024**2
+          DEADLINE = time.monotonic() + 240
+          STAGE = "metadata"
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          class Retained:
+              def __init__(self, maximum, budget):
+                  self.maximum, self.budget = maximum, budget
+                  self.rows = collections.deque()
+                  self.bytes, self.seen, self.dropped = 0, 0, 0
+              def add(self, row):
+                  size = len(json.dumps(row, ensure_ascii=True, separators=(",", ":")).encode("ascii"))
+                  self.seen += 1
+                  self.rows.append((row, size))
+                  self.bytes += size
+                  while len(self.rows) > self.maximum or self.bytes > self.budget:
+                      _, size = self.rows.popleft()
+                      self.bytes -= size
+                      self.dropped += 1
+              def result(self):
+                  return {"matched": self.seen, "retained": len(self.rows), "omitted_older": self.dropped,
+                          "rows": [row for row, _ in self.rows]}
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-audio40-original-log-reader"}
+          
+          def api_json(path):
+              require(time.monotonic() < DEADLINE, "Reader deadline expired.")
+              request = Request(API + path, headers=headers)
+              try:
+                  with opener.open(request, timeout=30) as response:
+                      require(response.status == 200, "Unexpected GitHub metadata status.")
+                      raw = response.read(2 * 1024**2 + 1)
+                  require(len(raw) <= 2 * 1024**2, "GitHub metadata exceeds its bound.")
+                  return json.loads(raw)
+              except (HTTPError, URLError, OSError, ValueError):
+                  raise RuntimeError("The fixed GitHub metadata request failed.") from None
+          
+          try:
+              require(os.environ.get("GITHUB_REPOSITORY") == REPOSITORY, "Use the source repository.")
+              run = api_json("/actions/runs/" + str(RUN))
+              require(run["id"] == RUN and run["head_sha"] == SOURCE
+                      and run["head_commit"]["tree_id"] == TREE and run["run_attempt"] == 1
+                      and run["path"] == ".github/workflows/carr-audio.yml"
+                      and run["repository"]["full_name"] == REPOSITORY
+                      and run["status"] == "completed" and run["conclusion"] == "cancelled",
+                      "The original completed run binding differs.")
+              job = api_json("/actions/jobs/" + str(JOB))
+              require(job["id"] == JOB and job["run_id"] == RUN
+                      and job["status"] == "completed" and job["conclusion"] == "cancelled"
+                      and job["name"] == "Windows / actual SAPI / FFmpeg / native Studio",
+                      "The original job binding differs.")
+              steps = job.get("steps", [])
+              selected = [row for row in steps if row["number"] == 15]
+              require(len(selected) == 1 and selected[0]["name"] ==
+                      "Run provider safety, source integrity and audio recovery regressions"
+                      and selected[0]["conclusion"] == "cancelled",
+                      "The original cancelled step differs.")
+              STAGE = "log_download"
+              request = Request(API + "/actions/jobs/" + str(JOB) + "/logs", headers=headers)
+              response = None
+              try:
+                  response = opener.open(request, timeout=30)
+                  require(response.status == 200, "Unexpected original log response.")
+              except HTTPError as error:
+                  if error.code != 302:
+                      error.close()
+                      raise RuntimeError("The original job log API did not return a download.") from None
+                  location = error.headers.get("Location", "")
+                  error.close()
+                  parsed = urlsplit(location)
+                  require(parsed.scheme == "https" and parsed.hostname
+                          and not parsed.username and not parsed.password and not parsed.fragment,
+                          "The original log redirect is not ordinary HTTPS.")
+                  request = Request(location, headers={"User-Agent": "Resonance-audio40-original-log-reader"})
+                  try:
+                      response = opener.open(request, timeout=30)
+                      require(response.status == 200, "Unexpected original log object response.")
+                  except (HTTPError, URLError, OSError):
+                      raise RuntimeError("The original log object could not be read.") from None
+              except (URLError, OSError):
+                  raise RuntimeError("The original job log API could not be reached.") from None
+              finally:
+                  headers.clear()
+                  del token
+              tail = Retained(120, 65536)
+              starts = Retained(40, 32768)
+              ends = Retained(40, 16384)
+              failures = Retained(80, 65536)
+              collections_seen = Retained(5, 8192)
+              longest = []
+              digest, total, lines = hashlib.sha256(), 0, 0
+              pending, active = b"", None
+              overlapping_markers, unmatched_ends, replacement_characters = 0, 0, 0
+              failure_re = re.compile(r"\bFAILED\b|\bERROR\b|\bFAILURES\b|\bTraceback\b|TimeoutError|"
+                                      r"Fatal Python|##\[error\]|##\[warning\]|(?:^|\s)E\s{3}|"
+                                      r"timed out|timeout|operation was cancel", re.I)
+          
+              def consume(raw):
+                  global lines, active, overlapping_markers, unmatched_ends, replacement_characters
+                  lines += 1
+                  text = raw.rstrip(b"\r\n").decode("utf-8", errors="replace")
+                  replacement_characters += text.count("\ufffd")
+                  row = {"line": lines, "raw_bytes": len(raw), "raw_sha256": hashlib.sha256(raw).hexdigest(),
+                         "text": text if len(text) <= 1536 else text[:1024] + "\n[bounded excerpt]\n" + text[-512:],
+                         "text_truncated": len(text) > 1536}
+                  tail.add(row)
+                  start = re.search(r"\bCASE_START (\d+) (.+)", text)
+                  end = re.search(r"\bCASE_END (\d+) ([0-9]+(?:\.[0-9]+)?)s\b", text)
+                  if start:
+                      if active is not None:
+                          overlapping_markers += 1
+                      active = {"number": int(start.group(1)), "label": start.group(2), "line": lines}
+                      starts.add(row)
+                  if end:
+                      number, seconds = int(end.group(1)), float(end.group(2))
+                      matched = active is not None and active["number"] == number
+                      if not matched:
+                          unmatched_ends += 1
+                      label = active["label"] if matched else None
+                      heapq.heappush(longest, (seconds, lines, number, label))
+                      if len(longest) > 20:
+                          heapq.heappop(longest)
+                      if matched:
+                          active = None
+                      ends.add(row)
+                  if "COLLECTION_PREFLIGHT " in text:
+                      collections_seen.add(row)
+                  if failure_re.search(text):
+                      failures.add(row)
+          
+              STAGE = "log_stream"
+              with response:
+                  while True:
+                      require(time.monotonic() < DEADLINE, "Reader deadline expired.")
+                      block = response.read(65536)
+                      if not block:
+                          break
+                      total += len(block)
+                      require(total <= MAX_BYTES, "The full original log exceeds the read-only byte bound.")
+                      digest.update(block)
+                      pending += block
+                      while b"\n" in pending:
+                          raw, pending = pending.split(b"\n", 1)
+                          require(len(raw) <= MAX_LINE, "An original log line exceeds the read-only bound.")
+                          consume(raw + b"\n")
+                      require(len(pending) <= MAX_LINE, "An original log line exceeds the read-only bound.")
+                  if pending:
+                      consume(pending)
+              require(total > 0, "The original job log is empty.")
+              STAGE = "report"
+              safe_steps = [{key: row.get(key) for key in
+                             ("number", "name", "status", "conclusion", "started_at", "completed_at")} for row in steps]
+              result = {
+                  "schema": "resonance-audio40-original-log-inspection/1",
+                  "status": "COMPLETE_ORIGINAL_LOG_STREAM_INSPECTION",
+                  "application_commit": SOURCE, "application_tree": TREE,
+                  "original_run": RUN, "original_run_attempt": 1, "original_job": JOB,
+                  "original_conclusion": "cancelled", "original_steps": safe_steps,
+                  "whole_original_log": {"bytes": total, "sha256": digest.hexdigest(), "lines": lines,
+                                         "read_to_eof": True, "raw_bytes_preserved_by_hash": True},
+                  "decoded_replacement_characters": replacement_characters,
+                  "tail": tail.result(), "last_case_starts": starts.result(), "last_case_ends": ends.result(),
+                  "failure_or_timeout_text_matches": failures.result(),
+                  "collection_preflight": collections_seen.result(),
+                  "last_start_without_matching_end": active,
+                  "overlapping_case_markers": overlapping_markers, "unmatched_case_ends": unmatched_ends,
+                  "longest_completed_case_markers": [
+                      {"seconds": seconds, "end_line": line, "number": number, "label": label}
+                      for seconds, line, number, label in sorted(longest, reverse=True)],
+                  "new_tests_or_native_execution": "NOT_RUN",
+                  "remote_mutations": False,
+                  "scope": "Existing job log read as data only. Bounded excerpts are not a complete test verdict; the original cancellation is retained.",
+              }
+              raw = json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2)
+              # Original log text must not become a new GitHub workflow command.
+              raw = raw.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require("##[" not in raw and "::" not in raw and json.loads(raw) == result,
+                      "Log transport changed the selected original evidence.")
+              require(len(raw.encode("ascii")) <= 512 * 1024, "Selected evidence exceeds its output bound.")
+              print("AUDIO40_ORIGINAL_LOG_JSON_BEGIN", flush=True)
+              print(raw, flush=True)
+              print("AUDIO40_ORIGINAL_LOG_JSON_END", flush=True)
+          except BaseException as error:
+              # No redirect URL, credentials, API response body or arbitrary exception text is printed.
+              print(json.dumps({"status": "READ_FAILED", "stage": STAGE,
+                                "error_type": type(error).__name__, "new_execution": "NOT_RUN"}), flush=True)
+              raise SystemExit(1) from None
+          
+          PY
