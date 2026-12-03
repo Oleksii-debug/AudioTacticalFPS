@@ -57,7 +57,42 @@
     "tests/test_res12_native_validation_cleanup.py",
     "tests/test_res12_resource_metadata_close.py",
     "tests/audio/test_res12_project_restore_close.py",
-    "tests/assistant/test_translation_checkpoint_validation.py"
+    "tests/assistant/test_translation_checkpoint_validation.py",
+    "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+    "tests/assistant/test_res09_literal_cancellation.py",
+    "tests/assistant/test_res09_qwen_control_preflight.py",
+    "tests/assistant/test_res09_qwen_receipt_json.py",
+    "tests/audio/test_bounded_seek.py",
+    "tests/audio/test_res03_completion_receipt.py",
+    "tests/audio/test_res03_dialogue_admission.py",
+    "tests/audio/test_res04_dshow_inventory_authority.py",
+    "tests/audio/test_res08_adts_conversion_boundary.py",
+    "tests/audio/test_res08_adts_extent.py",
+    "tests/audio/test_res08_aiff_metadata.py",
+    "tests/audio/test_res08_asf_conversion_boundary.py",
+    "tests/audio/test_res08_asf_extent.py",
+    "tests/audio/test_res08_configuration_validation.py",
+    "tests/audio/test_res08_flac_crc.py",
+    "tests/audio/test_res08_frame_navigation.py",
+    "tests/audio/test_res08_mov_conversion_boundary.py",
+    "tests/audio/test_res08_mov_extent.py",
+    "tests/audio/test_res08_mov_video_extent.py",
+    "tests/audio/test_res08_ogg_extent.py",
+    "tests/audio/test_res08_player_state_commit.py",
+    "tests/audio/test_res08_repeat_arming.py",
+    "tests/audio/test_res08_stereo_stream_identity.py",
+    "tests/audio/test_res08_vorbis_pages.py",
+    "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer",
+    "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup",
+    "tests/test_res08_mp3_count_conversion.py",
+    "tests/test_res08_mp3_frame_count.py",
+    "tests/test_res08_ogg_continuation.py",
+    "tests/ui/test_res08_selected_command.py",
+    "tests/security/test_res14_anchor_primitives.py",
+    "tests/security/test_res14_envelope_bytes.py",
+    "tests/security/test_res14_policy_snapshot.py",
+    "tests/security/test_res14_refresh_clock.py",
+    "tests/security/test_res14_update_admission.py"
   ],
   "installed": [
     "tests/audio/test_res03_marker_receipt.py",
@@ -106,11 +141,47 @@
     "tests/test_res12_native_validation_cleanup.py",
     "tests/test_res12_resource_metadata_close.py",
     "tests/audio/test_res12_project_restore_close.py",
-    "tests/assistant/test_translation_checkpoint_validation.py"
+    "tests/assistant/test_translation_checkpoint_validation.py",
+    "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+    "tests/assistant/test_res09_literal_cancellation.py",
+    "tests/assistant/test_res09_qwen_control_preflight.py",
+    "tests/assistant/test_res09_qwen_receipt_json.py",
+    "tests/audio/test_bounded_seek.py",
+    "tests/audio/test_player.py",
+    "tests/audio/test_res03_completion_receipt.py",
+    "tests/audio/test_res03_dialogue_admission.py",
+    "tests/audio/test_res04_dshow_inventory_authority.py",
+    "tests/audio/test_res08_configuration_validation.py",
+    "tests/audio/test_res08_frame_navigation.py",
+    "tests/audio/test_res08_player_state_commit.py",
+    "tests/audio/test_res08_repeat_arming.py",
+    "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer",
+    "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup",
+    "tests/ui/test_res08_selected_command.py",
+    "tests/security/test_res14_anchor_primitives.py",
+    "tests/security/test_res14_envelope_bytes.py",
+    "tests/security/test_res14_policy_snapshot.py",
+    "tests/security/test_res14_refresh_clock.py",
+    "tests/security/test_res14_update_admission.py"
   ],
   "installed_media": [
     "tests/audio/test_res04_loudness_measurement.py",
-    "tests/audio/test_res04_positioned_ducking_native.py"
+    "tests/audio/test_res04_positioned_ducking_native.py",
+    "tests/audio/test_res08_adts_conversion_boundary.py",
+    "tests/audio/test_res08_adts_extent.py",
+    "tests/audio/test_res08_aiff_metadata.py",
+    "tests/audio/test_res08_asf_conversion_boundary.py",
+    "tests/audio/test_res08_asf_extent.py",
+    "tests/audio/test_res08_flac_crc.py",
+    "tests/audio/test_res08_mov_conversion_boundary.py",
+    "tests/audio/test_res08_mov_extent.py",
+    "tests/audio/test_res08_mov_video_extent.py",
+    "tests/audio/test_res08_ogg_extent.py",
+    "tests/audio/test_res08_stereo_stream_identity.py",
+    "tests/audio/test_res08_vorbis_pages.py",
+    "tests/test_res08_mp3_count_conversion.py",
+    "tests/test_res08_mp3_frame_count.py",
+    "tests/test_res08_ogg_continuation.py"
   ],
   "windows_counterparts": [
     {
@@ -124,6 +195,14 @@
     {
       "selector": "tests/storage/test_res12_restore_writer_close.py::test_windows_directory_sync_is_noop",
       "expected_cases": 1
+    },
+    {
+      "selector": "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer",
+      "expected_cases": 6
+    },
+    {
+      "selector": "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup",
+      "expected_cases": 3
     }
   ],
   "source_only": [
@@ -140,12 +219,21 @@
       "tests/audio/test_clips.py",
       "tests/packaging/test_ci_check.py",
       "tests/reader/test_speech_normalization.py",
-      "tests/ui/test_reader_appearance.py"
+      "tests/ui/test_reader_appearance.py",
+      "tests/packaging/test_local_translation_setup.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/audio/test_playback_devices.py",
+      "tests/audio/test_player.py",
+      "tests/ui/test_playback_controls.py"
     ],
     "installed": [
       "tests/audio/test_clips.py",
       "tests/reader/test_speech_normalization.py",
-      "tests/ui/test_reader_appearance.py"
+      "tests/ui/test_reader_appearance.py",
+      "tests/packaging/test_local_translation_setup.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/audio/test_playback_devices.py",
+      "tests/ui/test_playback_controls.py"
     ]
   },
   "module_blobs": {
@@ -184,8 +272,8 @@
     "tests/audio/test_res12_uncertain_receipt.py": "7cefc693669dc08f13b2ec9c3c8c6c8688c8c73b",
     "tests/audio/test_sapi_native_worker_admission.py": "db93270bd3a9f5e22458aaeb54476b28a543cd81",
     "tests/e2e/test_res14_approval_types.py": "7cf682ce6a8f66b55a1c187d81aad437b656b2c0",
-    "tests/packaging/test_ci_check.py": "af18019e4b967db6893db59b23806e6617f50a77",
-    "tests/packaging/test_res14_staged_wheel_runtime.py": "85b1f492a74098a865da46dbac0c1f32fab50bed",
+    "tests/packaging/test_ci_check.py": "8e081a57270cab22d03048160f4c653dbc4b54a8",
+    "tests/packaging/test_res14_staged_wheel_runtime.py": "d1ef1195b13ec9deff7a8fa75b9ad4d46d7af293",
     "tests/reader/test_res02_language_ranking.py": "ba6861a37e72c7eaeb1a407e8ecd368f9f86dee8",
     "tests/reader/test_speech_normalization.py": "910c52e387985af483db1be9c6aeb587d75b06a1",
     "tests/search/test_res11_diagnostic_execution_identity.py": "fb295266f57349e6531629b66f744e8949614412",
@@ -207,14 +295,54 @@
     "tests/ui/test_nvda_acceptance_evidence.py": "d54b7091fe4228d12e400d1652681cfe9daeee23",
     "tests/ui/test_reader_appearance.py": "6ecffa456cc3cc85ae429932d029627d83e589be",
     "tests/ui/test_res02_bookmark_modal.py": "e5838b64bf6e9f022cb716962209b34b3c09eedb",
-    "tests/ui/test_res11_exact_edition_search.py": "8e4636ae28acd0dec050525808cfe3cba5972546"
+    "tests/ui/test_res11_exact_edition_search.py": "8e4636ae28acd0dec050525808cfe3cba5972546",
+    "tests/packaging/test_local_translation_setup.py": "ec441fc4342f4c8fab8c8d629db9e5e772f9e539",
+    "tests/ui/test_api_connections_locale.py": "8ddd3105bc19007e7eafccaeac529d4d75080552",
+    "tests/assistant/test_res09_identifier_punctuation_boundary.py": "ddaded6b6abd9baa50825bcc9411cd76caecbdf3",
+    "tests/assistant/test_res09_literal_cancellation.py": "ed8d1d536e9f5d85fe5393280eee10b3878ea630",
+    "tests/assistant/test_res09_qwen_control_preflight.py": "3b7f08cdf41ca189926fbb87691f64775dacb562",
+    "tests/assistant/test_res09_qwen_receipt_json.py": "0a236e2299dc640822db671716178fd2aaed52d0",
+    "tests/audio/test_bounded_seek.py": "a9dddeb6fe71263d5515dd4254f6a5f4f31a22d5",
+    "tests/audio/test_playback_devices.py": "b555c8edea8c489724a6625f1c3c097794873bdb",
+    "tests/audio/test_player.py": "2a2ea3e0085383a44917e8d69dda7c5f725b023e",
+    "tests/audio/test_res03_completion_receipt.py": "c7f1da07299fb15f893407b61ce6f3d021bb4d7d",
+    "tests/audio/test_res03_dialogue_admission.py": "6e051224bc10a0414c0d7592ea9cac6d0ed26c18",
+    "tests/audio/test_res04_dshow_inventory_authority.py": "3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed",
+    "tests/audio/test_res08_adts_conversion_boundary.py": "016a3abbba68af0b593a77f201c3a4991db21ea5",
+    "tests/audio/test_res08_adts_extent.py": "3608a893f2e12595b5035c32d8cac8cc9641ce6b",
+    "tests/audio/test_res08_aiff_metadata.py": "39557c29bfecdae94c25ee47da14f0ea16cc00e5",
+    "tests/audio/test_res08_asf_conversion_boundary.py": "3b309dd3d6023c0fb5b4bcf774e9c60064e85827",
+    "tests/audio/test_res08_asf_extent.py": "d8cf8c264b02fab363879304ac0131e9a9e1e597",
+    "tests/audio/test_res08_configuration_validation.py": "4eda58ecd1cacbdc43dda14c2b65c6d9bb18306b",
+    "tests/audio/test_res08_flac_crc.py": "c756b4bc4cd9b2b7da444118c664ee299e9b34e5",
+    "tests/audio/test_res08_frame_navigation.py": "cd84bddb85511303256e88f1a1f8bbf78eb2d679",
+    "tests/audio/test_res08_mov_conversion_boundary.py": "6da38a58f77ff09ffa3e1a7f8067998f3430a194",
+    "tests/audio/test_res08_mov_extent.py": "c9e35f5f82b7400aee55adb5cd81c60b8cfab12d",
+    "tests/audio/test_res08_mov_video_extent.py": "be3577c59e9cbdd9b718ecc0583f99a93b6a8b3b",
+    "tests/audio/test_res08_ogg_extent.py": "fd70362e4bc2110d7090bf7783a556af17282a38",
+    "tests/audio/test_res08_player_state_commit.py": "61fd36c926dee92267c569f697f059378a22e419",
+    "tests/audio/test_res08_repeat_arming.py": "1edd8aea53501e03de1aea84d626d6dfe0aac271",
+    "tests/audio/test_res08_stereo_stream_identity.py": "c1a92c6688bd50e24d5fe39fe77f6f9ae98c4ab3",
+    "tests/audio/test_res08_vorbis_pages.py": "15a480c7f654f7e9387b3f2f443fe1364c82e370",
+    "tests/audio/test_res12_read_descriptor_adoption.py": "0460252b04c9b2586d48c241ec98be8d96dc4796",
+    "tests/test_res08_mp3_count_conversion.py": "5efa2e7e12dd067771dc7cbabb93efb94f0bbec6",
+    "tests/test_res08_mp3_frame_count.py": "d4fe53306b07b99968d32ffa73d312a3344f2caf",
+    "tests/test_res08_ogg_continuation.py": "6f88113425c60e090ae81ae0a74d5b298f6754ce",
+    "tests/ui/test_playback_controls.py": "232cbf3e946620a920f96d76ae834b420534305d",
+    "tests/ui/test_res08_selected_command.py": "f19cafd1d1b5a4cc1f450d61bbeab23726cec2d0",
+    "tests/security/test_res14_anchor_primitives.py": "41ee4be85e42108069698f2582cf48b670cbe863",
+    "tests/security/test_res14_envelope_bytes.py": "dd7f8eda57394443c246a377465b417f66ca5536",
+    "tests/security/test_res14_policy_snapshot.py": "ef8d75f208d534ba3a4acb9a80a3d514284aa14a",
+    "tests/security/test_res14_refresh_clock.py": "1ebf60e6e3f2fe461751adddb67dd6b15a4272e2",
+    "tests/security/test_res14_update_admission.py": "754185baab4df08d4d61b9b5982e204992ee488a"
   },
   "preconditions": {
-    "source_media": "Existing pinned FFmpeg preparation; PATH discovery must equal CARR_CI_AUDIO_DIR/ffmpeg.exe.",
-    "installed_media": "Existing full-bundle installation with the exact sealed audio-runtime/ffmpeg.exe already blocked in ActiveStore. Restore PATH and remove CARR_FFMPEG afterward.",
+    "source_media": "Existing pinned FFmpeg preparation; PATH discovery must equal CARR_CI_AUDIO_DIR/ffmpeg.exe and ffprobe.exe.",
+    "installed_media": "Existing full-bundle installation with the exact sealed audio-runtime/ffmpeg.exe and ffprobe.exe already blocked in ActiveStore. Require exact PATH identities; restore PATH and remove CARR_FFMPEG afterward.",
     "installed_final": "Actual transferred installation; no extra native runtime is introduced.",
     "numpy": "Use the selected interpreter's existing installed NumPy; no synthetic model package or weights.",
-    "ci_check": "All 51 original and 7 new test methods remain in the earlier full integrated source selection."
+    "ci_check": "All 51 original and 7 new test methods remain in the earlier full integrated source selection.",
+    "hplt_loopback": "The complete 26-case setup module runs in the existing explicit source and installed numeric-loopback groups; it is not an offline selection. New helper source/native/model execution is not implied by this plan."
   },
   "linux_counterpart_inventory": [
     {
@@ -244,6 +372,16 @@
       "full_module": true,
       "expected_cases": 7,
       "scope": "Full declared Linux inventory; shared functions have explicit Windows counterparts above."
+    },
+    {
+      "module": "tests/audio/test_res12_read_descriptor_adoption.py",
+      "nodes": [
+        "test_posix_descriptor_transfer",
+        "test_windows_reader_descriptor_transfer"
+      ],
+      "full_module": false,
+      "expected_cases": 11,
+      "scope": "Five actual POSIX descriptor cases and six shared Windows-dispatch descriptor cases; three actual Windows CreateFileW cases are separately selected above."
     }
   ],
   "windows_exclusions": [
@@ -266,6 +404,13 @@
       "module": "tests/test_res12_native_lock_nontruncating.py",
       "full_module": true,
       "expected_posix_cases": 7
+    },
+    {
+      "module": "tests/audio/test_res12_read_descriptor_adoption.py",
+      "functions": [
+        "test_posix_descriptor_transfer"
+      ],
+      "expected_posix_cases": 5
     }
   ]
 }

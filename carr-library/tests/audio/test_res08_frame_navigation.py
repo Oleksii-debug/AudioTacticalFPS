@@ -4,7 +4,7 @@ import struct
 import wave
 
 import pytest
-from test_res08_repeat_arming import facade
+from tests.audio.test_res08_repeat_arming import facade
 
 
 def make_pcm(path, rate, channels, rf64):

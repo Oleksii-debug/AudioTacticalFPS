@@ -32,7 +32,7 @@ MODULE_PINS = {
     },
     "carr_library.audio.jobs": {
         "relative": "carr_library/audio/jobs.py",
-        "git_blob": "7d87bbd279ce2a8f100e790376e1e4e1bb06e99a"
+        "git_blob": "d542630569f30541e30fa628e3f3435fb19f746f"
     },
     "carr_library.audio.paths": {
         "relative": "carr_library/audio/paths.py",
