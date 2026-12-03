@@ -1,9 +1,12 @@
 """Real filesystem/ZIP delivery checks with explicitly synthetic, nonexecuted payloads."""
 import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,6 +15,39 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("res10_private_package_test", ROOT / "packaging/res10_private_package.py")
 package = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(package)
+
+
+@pytest.mark.parametrize('passed', [True, False])
+def test_desktop_report_survives_ansi_stdout_with_exact_unicode(tmp_path, monkeypatch, passed):
+    """Reporting only: no native desktop or Windows execution is claimed."""
+    spec = importlib.util.spec_from_file_location(
+        'installed_desktop_reporting_test', ROOT / 'scripts/windows_installed_desktop_smoke.py')
+    probe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(probe)
+    bundle = tmp_path / 'Резонанс local Ω'
+    bundle.mkdir()
+    report_path = tmp_path / 'report.json'
+    message = 'Папка Резонанс local Ω'
+    monkeypatch.setattr(probe, 'sys', SimpleNamespace(platform='win32', executable=sys.executable))
+    monkeypatch.setattr(probe, 'admit', lambda args: (bundle, 'a' * 64))
+
+    def child(args, report):
+        if not passed:
+            raise RuntimeError(message)
+        report.update(status='PASS', observed_path=message)
+
+    monkeypatch.setattr(probe, 'child', child)
+    raw = io.BytesIO()
+    output = io.TextIOWrapper(raw, encoding='cp1252', errors='strict')
+    with monkeypatch.context() as console:
+        console.setattr(sys, 'stdout', output)
+        code = probe.main(['--bundle', str(bundle), '--source-commit', 'a' * 40,
+                           '--report', str(report_path), '--probe-root', str(tmp_path)])
+    output.flush()
+    result = json.loads(raw.getvalue().decode('cp1252'))
+    assert result == json.loads(report_path.read_bytes())
+    assert result['observed_path' if passed else 'error'] == message
+    assert code == (0 if passed else 1)
 
 
 def encoded(value):
