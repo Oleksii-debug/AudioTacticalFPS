@@ -1,0 +1,38 @@
+name: Inspect private relay HTTP metadata
+on:
+  push:
+    branches: [resonance/private-library-http-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-private-library-http.yml
+      - carr-library/scripts/inspect_owner_relay_http.py
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.16"
+      - name: Inspect only current private-draft and anonymous HTTP metadata
+        timeout-minutes: 2
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -I -B -X utf8 - <<'PY'
+          import ast, pathlib, subprocess
+          path = pathlib.Path("carr-library/scripts/inspect_owner_relay_http.py")
+          raw = path.read_bytes()
+          assert raw == subprocess.check_output(["git", "show", "HEAD:" + path.as_posix()])
+          ast.parse(raw, filename=str(path), feature_version=(3, 12))
+          compile(raw, str(path), "exec")
+          PY
+          python -I -B -X utf8 carr-library/scripts/inspect_owner_relay_http.py
