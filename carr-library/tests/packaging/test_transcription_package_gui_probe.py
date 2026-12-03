@@ -202,3 +202,161 @@ def test_native_observation_bounds_owner_chain_and_native_strings(probe):
     assert snapshot["owner_chain_truncated"] is True
     assert all(len(row["title"]) == 512 and len(row["class_name"]) == 128
                for row in snapshot["owner_chain"])
+
+
+class ConsentObservation(NativeObservation):
+    """Synthetic handle states exercise admission; no native result is claimed."""
+    def __init__(self, probe):
+        pid = probe.os.getpid()
+        records = {handle: dict(pid=pid, title="", class_name=kind, owner=20,
+                    enabled=True, visible=True)
+                   for handle, kind in ((20, "#32770"), (21, "Button"), (22, "Button"))}
+        super().__init__(records, foreground=20, focus=22)
+        self.items, self.item_reads, self.roots = {6: 21, 7: 22}, [], {21: 20, 22: 20}
+        self.user.GetDlgItem = self.get_item
+        self.user.GetAncestor = lambda handle, relation: self.roots[handle]
+        self.chooser = lambda owner, title: 20
+
+    def get_item(self, handle, identifier):
+        assert handle == 20
+        self.item_reads.append(identifier)
+        return self.items.get(identifier)
+
+
+def test_native_consent_waits_for_dialog_and_controls_before_reading_choice(probe):
+    native = ConsentObservation(probe)
+    native.records[20]["visible"] = False
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.item_reads == []
+    native.records[20]["visible"] = True
+    native.records[22]["visible"] = False
+    assert probe.native_consent_buttons(native, 20) is None
+    native.records[22]["visible"] = True
+    assert probe.native_consent_buttons(native, 20) == (21, 22)
+    assert set(native.item_reads) == {6, 7}
+    assert native.focus() == 22  # The readiness observer cannot choose or focus a button.
+
+
+@pytest.mark.parametrize("damage", [
+    "dialog-disabled", "missing-yes", "missing-no", "hidden-yes", "disabled-no",
+    "wrong-class", "foreign-button", "wrong-root",
+])
+def test_native_consent_requires_the_exact_visible_enabled_owned_pair(probe, damage):
+    native = ConsentObservation(probe)
+    if damage == "dialog-disabled":
+        native.records[20]["enabled"] = False
+    elif damage == "missing-yes":
+        del native.items[6]
+    elif damage == "missing-no":
+        del native.items[7]
+    elif damage == "hidden-yes":
+        native.records[21]["visible"] = False
+    elif damage == "disabled-no":
+        native.records[22]["enabled"] = False
+    elif damage == "wrong-class":
+        native.records[22]["class_name"] = "Edit"
+    elif damage == "foreign-button":
+        native.records[22]["pid"] += 1
+    else:
+        native.roots[22] = 99
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.focus() == 22
+
+
+def test_native_consent_does_not_inspect_foreign_dialog_controls(probe):
+    native = ConsentObservation(probe)
+    native.records[20]["pid"] += 1
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.item_reads == [] and native.read_titles == []
+
+
+@pytest.mark.parametrize("approved", [False, True])
+def test_actual_permission_generator_waits_inside_its_original_deadline(probe, approved):
+    import ast
+    from types import SimpleNamespace
+    tree = ast.parse(Path(probe.__file__).read_text(encoding="utf-8"))
+    names = {"chooser", "permission", "wait"}
+    nodes = [node for node in ast.walk(tree)
+             if isinstance(node, ast.FunctionDef) and node.name in names]
+    assert {node.name for node in nodes} == names and len(nodes) == 3
+    native = ConsentObservation(probe)
+    native.records[20]["visible"] = False
+    checks, inputs = [], []
+    def checked(label, condition):
+        assert condition, label
+        checks.append(label)
+    def focus(button, owner):
+        assert owner == 20 and button in (21, 22)
+        native.focused = button
+        return button
+    namespace = dict(native=native, native_consent_buttons=probe.native_consent_buttons,
+        state={"view": SimpleNamespace(dialog=SimpleNamespace(GetHandle=lambda: 10))},
+        translate=lambda value: value, observe_windows=lambda label: None,
+        checked=checked, focus=focus, key=lambda *args: inputs.append(args),
+        wx=SimpleNamespace(WXK_SPACE=32))
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(probe.__file__), "exec"), namespace)
+    sequence = namespace["permission"](approved)
+    predicate, label, timeout = next(sequence)
+    assert timeout == 20 and label == "actual owned chooser: Local recognition package"
+    assert predicate() is False and inputs == [] and checks == []
+    native.records[20]["visible"] = True
+    native.records[22]["visible"] = False
+    assert predicate() is False and inputs == [] and checks == []
+    native.records[22]["visible"] = True
+    assert predicate() is True and inputs == [] and checks == []
+    focused, label, timeout = next(sequence)
+    assert checks == ["the actual consent dialog defaults to No"]
+    assert label == "explicit native permission choice" and timeout == 20
+    assert focused() is True and native.focus() == (21 if approved else 22)
+    with pytest.raises(StopIteration):
+        next(sequence)
+    assert inputs == [(32, 20)]
+
+
+@pytest.mark.parametrize("working,busy,finished,child,expected", [
+    (True, False, True, False, False),
+    (False, True, False, False, False),
+    (False, True, True, True, False),
+    (False, False, False, False, True),
+    (False, False, True, False, True),
+    (False, True, True, False, True),
+])
+def test_failure_unwind_cannot_replace_actual_worker_acknowledgement(
+        probe, working, busy, finished, child, expected):
+    from types import SimpleNamespace
+    calls = []
+    unwind = SimpleNamespace(fail=lambda reason: calls.append(reason))
+    frame = SimpleNamespace(working=working)
+    # Actual request_close may leave busy set after an already finished operation.
+    view = SimpleNamespace(session=SimpleNamespace(busy=busy, operation_finished=finished))
+    parents = {probe.os.getpid() + 100: probe.os.getpid()} if child else {}
+    assert probe.unwind_after_worker_acknowledgement(
+        unwind, frame, view, parents, "Original native failure") is expected
+    assert calls == (["Original native failure"] if expected else [])
+
+
+@pytest.mark.parametrize("line_endings", ["lf", "crlf"])
+def test_actual_reviewed_modal_unwind_is_loaded_without_running_its_probe(
+        probe, tmp_path, monkeypatch, line_endings):
+    source = (ROOT / "tests/ui/native_nvda_research_smoke.py").read_bytes().replace(b"\r\n", b"\n")
+    if line_endings == "crlf":
+        source = source.replace(b"\n", b"\r\n")
+    path = tmp_path / "tests/ui/native_nvda_research_smoke.py"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(source)
+    (tmp_path / "scripts").mkdir()
+    monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/windows_transcription_package_gui_smoke.py"))
+    owns, unwind = probe.modal_failure_utilities()
+    assert owns.__name__ == "native_window_belongs_to"
+    assert unwind.__name__ == "NativeModalFailureUnwind"
+    assert path.read_bytes() == source
+
+
+def test_changed_modal_unwind_is_rejected_before_any_code_runs(probe, tmp_path, monkeypatch):
+    path = tmp_path / "tests/ui/native_nvda_research_smoke.py"
+    path.parent.mkdir(parents=True)
+    path.write_text("raise AssertionError('unreviewed unwind must not execute')\n", encoding="utf-8")
+    (tmp_path / "scripts").mkdir()
+    monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/windows_transcription_package_gui_smoke.py"))
+    with pytest.raises(ValueError, match="exact reviewed"):
+        probe.modal_failure_utilities()

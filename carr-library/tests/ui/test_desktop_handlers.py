@@ -1202,3 +1202,69 @@ def test_progress_binding_failure_runs_operation_once_without_masking_result(
         done.assert_called_once_with({'state': 'complete'})
         failed.assert_not_called()
         assert output.read_bytes() == b'One actual publication'
+
+
+@pytest.mark.parametrize('active', [True, False], ids=['main-frame', 'owned-secondary'])
+@pytest.mark.parametrize('outcome', ['complete', 'error', 'cancel'])
+def test_actual_report_keeps_job_status_without_taking_secondary_focus(classes, active, outcome):
+    """Real frame/Future dispatch; the wx activation observation is explicit."""
+    value = frame(classes)
+    del value.report
+    value.status = Mock()
+    value.IsActive = Mock(return_value=active)
+    future = Future()
+    value.executor.submit.return_value = future
+    called, failed = [], []
+    result = {'state': 'complete', 'text': 'Перевірено — Ω'}
+    error = InterruptedError('Synthetic cancellation') if outcome == 'cancel' else OSError('Synthetic failure')
+
+    def operation():
+        called.append('entered')
+        if outcome != 'complete':
+            raise error
+        return result
+
+    assert value.run_job('Synthetic focus check', operation, failed=failed.append) is future
+    assert value.working and value.busy
+    assert value.status.SetValue.call_args.args == ('Synthetic focus check…',)
+    assert value.status.SetFocus.call_count == int(active)
+    observed = value.executor.submit.call_args.args[0]
+    if outcome == 'complete':
+        future.set_result(observed())
+    else:
+        if outcome == 'cancel':
+            value.cancel_event.set()
+        with pytest.raises(type(error)) as raised:
+            observed()
+        assert raised.value is error
+        future.set_exception(error)
+    assert called == ['entered'] and value.working
+    classes[1].pop()()
+    assert not value.working and not value.busy
+    assert value.status.SetValue.call_count == 2
+    assert value.status.SetFocus.call_count == 2 * int(active)
+    if outcome == 'complete':
+        assert future.result() is result and failed == []
+        assert value.status.SetValue.call_args.args == ('Synthetic focus check: complete.',)
+    else:
+        assert failed == [error]
+        assert str(error) in value.status.SetValue.call_args.args[0]
+
+
+@pytest.mark.parametrize('initial_active', [True, False], ids=['leaves-main', 'returns-to-main'])
+def test_report_rechecks_actual_active_window_when_background_job_finishes(classes, initial_active):
+    value = frame(classes)
+    del value.report
+    value.status = Mock()
+    active = [initial_active]
+    value.IsActive = lambda: active[0]
+    future = Future()
+    value.executor.submit.return_value = future
+    value.run_job('Synthetic focus change', lambda: {'state': 'complete'})
+    assert value.status.SetFocus.call_count == int(initial_active)
+    active[0] = not initial_active
+    future.set_result(value.executor.submit.call_args.args[0]())
+    classes[1].pop()()
+    assert value.status.SetFocus.call_count == 1
+    assert not value.working and not value.busy
+    assert value.status.SetValue.call_args.args == ('Synthetic focus change: complete.',)

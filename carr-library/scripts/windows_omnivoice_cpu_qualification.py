@@ -44,7 +44,7 @@ REQUESTS = (
     ("en", "The local voice speaks clearly in both languages."),
     ("uk", "Локальний голос чітко говорить обома мовами."),
 )
-CI_CHECK_BLOB = "ad373550f0a95a6274e17d415e9ed8d76a3de639"
+CI_CHECK_BLOB = "23cb8be8e56e5500c5041ca88226249f08737878"
 MAX_RECEIPT = 1024**2
 MAX_REPORT = 2 * 1024**2
 MAX_TAIL = 64 * 1024

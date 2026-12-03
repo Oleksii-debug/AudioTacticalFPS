@@ -30,6 +30,7 @@ ARCHIVE_BYTES = 560754534
 ARCHIVE_SHA256 = "751c0ab7e7cc3a88b10886e164dcfb85a64f345669973b61a81769ebe8bb0548"
 MANIFEST_SHA256 = "1b0cf0b09aa47a43792c18826afaa82146378f4fab34f535272f61d23f40e3d1"
 UTILITY_GIT_BLOB = "d711d12033fe9950f001c1239fd858828ed44fee"
+UNWIND_GIT_BLOB = "d28cbd2458fb8e4e1e4f6678854d16d378f0b6e9"
 TOTAL_SECONDS = 900
 
 
@@ -45,6 +46,53 @@ def utilities():
     namespace = {"__name__": "resonance_native_window_utilities", "__file__": str(path)}
     exec(compile(canonical, str(path), "exec"), namespace)
     return namespace["NativeWindows"], namespace["installed_identity"]
+
+
+def modal_failure_utilities():
+    """Reuse the reviewed loop-unwind implementation from this tooling checkout."""
+    path = Path(__file__).resolve().parents[1] / "tests/ui/native_nvda_research_smoke.py"
+    canonical = path.read_bytes().replace(b"\r\n", b"\n")
+    identity = sha1(b"blob " + str(len(canonical)).encode("ascii") + b"\0" + canonical).hexdigest()
+    if identity != UNWIND_GIT_BLOB:
+        raise ValueError("Use the exact reviewed native modal failure utilities.")
+    namespace = {"__name__": "resonance_native_modal_utilities", "__file__": str(path)}
+    exec(compile(canonical, str(path), "exec"), namespace)
+    return namespace["native_window_belongs_to"], namespace["NativeModalFailureUnwind"]
+
+
+def native_consent_buttons(native, handle):
+    """Readiness only: an invisible native dialog has not presented its choice."""
+    if (not handle or native.process_id(handle) != os.getpid()
+            or not native.user.IsWindowVisible(handle)
+            or not native.user.IsWindowEnabled(handle)):
+        return None
+    buttons = tuple(native.user.GetDlgItem(handle, identifier) for identifier in (6, 7))
+    for button in buttons:
+        if (not button or native.process_id(button) != os.getpid()
+                or native.text(button, class_name=True).casefold() != "button"
+                or not native.user.IsWindowVisible(button)
+                or not native.user.IsWindowEnabled(button)
+                or native.user.GetAncestor(button, 2) != handle):
+            return None
+    return buttons
+
+
+def failure_worker_acknowledged(frame, view, parents):
+    """A modal-loop exit cannot stand in for the real worker's stop/settlement."""
+    if frame.working or any(parent == os.getpid() for parent in parents.values()):
+        return False
+    if view is None:
+        return True
+    session = view.session
+    # A closed session may retain busy=True after its acknowledged operation.
+    return not session.busy or session.operation_finished is True
+
+
+def unwind_after_worker_acknowledgement(unwind, frame, view, parents, reason):
+    if not failure_worker_acknowledged(frame, view, parents):
+        return False
+    unwind.fail(reason)
+    return True
 
 
 def native_window_snapshot(native, expected_owner):
@@ -142,6 +190,7 @@ def run_probe(args, report, persist):
     from carr_library.ui.studio_dialog_language import accessible_caption
 
     NativeWindows, installed_identity = utilities()
+    native_window_belongs_to, NativeModalFailureUnwind = modal_failure_utilities()
     if (not sys.dont_write_bytecode or not sys.flags.utf8_mode
             or wx.Platform != "__WXMSW__"):
         raise RuntimeError("Use actual wxMSW and the isolated UTF-8 installed interpreter.")
@@ -193,6 +242,7 @@ def run_probe(args, report, persist):
     simulator = wx.UIActionSimulator()
     report["wx"] = wx.version()
     report["utility_git_blob"] = UTILITY_GIT_BLOB
+    report["unwind_git_blob"] = UNWIND_GIT_BLOB
     threading.Thread(target=watchdog, daemon=True, name="native-ASR-GUI-watchdog").start()
 
     def run_locale(language):
@@ -236,7 +286,10 @@ def run_probe(args, report, persist):
         frame.Raise()
         translate = transcription_translator(frame)
         state = {"view": None, "returned": True, "done": False, "failed": False,
-                 "phase": "desktop", "cleanup_deadline": None}
+                 "phase": "desktop", "cleanup_deadline": None, "close_requested": False,
+                 "cancelled_dialogs": set()}
+        unwind = NativeModalFailureUnwind(wx, [],
+            lambda window: native_window_belongs_to(window, frame))
         timer = [None]
         profile = [None]
 
@@ -300,24 +353,69 @@ def run_probe(args, report, persist):
 
         def fail(message):
             if state["failed"]:
-                locale["errors"].append(str(message)[:2048])
+                if len(locale["errors"]) < 16:
+                    locale["errors"].append(str(message)[:2048])
                 return
             locale["failure_window"] = observe_windows("failure: " + state["phase"])
             locale["errors"].append(str(message)[:16384])
             state["failed"] = True
             state["cleanup_deadline"] = time.monotonic() + 60
             phase("normal-close-after-failure")
-            try:
-                if panel_alive():
-                    owner = state["view"].dialog.GetHandle()
-                    foreground = native.user.GetForegroundWindow()
-                    if foreground != owner:
-                        if native.process_id(foreground) != os.getpid():
-                            raise AssertionError("Failure cleanup refuses another process's foreground.")
-                        key(wx.WXK_ESCAPE, foreground)
-                    wx.CallAfter(state["view"].dialog.Close)
-            except Exception as error:
-                locale["errors"].append("Normal failure close: " + str(error)[:2048])
+
+        def close_after_failure():
+            if panel_alive():
+                view = state["view"]
+                owner, foreground = view.dialog.GetHandle(), native.user.GetForegroundWindow()
+                if foreground != owner:
+                    if not foreground or native.process_id(foreground) != os.getpid():
+                        return False  # Never send cleanup input to another process.
+                    title = native.text(foreground)
+                    allowed = tuple(translate(value) for value in (
+                        "Local recognition package", "Choose the supplied recognition ZIP",
+                        "Choose the parent folder for the recognition installation",
+                        "Choose the installed recognition folder"))
+                    if title not in allowed:
+                        return False
+                    handle = native.chooser(owner, title)
+                    if (not handle or not native.user.IsWindowVisible(handle)
+                            or not native.user.IsWindowEnabled(handle)
+                            or handle in state["cancelled_dialogs"]):
+                        return False
+                    if title == translate("Local recognition package"):
+                        buttons = native_consent_buttons(native, handle)
+                        if buttons is not None:
+                            # YES_NO has no Cancel: decline through its actual No button.
+                            expected = focus(buttons[1], handle)
+                            if native.focus() != expected:
+                                return False
+                            key(wx.WXK_SPACE, handle)
+                        else:
+                            prompts = [window for window in wx.GetTopLevelWindows()
+                                if isinstance(window, wx.Dialog)
+                                and native_window_belongs_to(window, view.dialog)
+                                and window.GetHandle() == handle and window.IsModal()
+                                and any(isinstance(child, wx.TextCtrl)
+                                    and child.GetName() == translate("Name of the new recognition folder")
+                                    for child in window.GetChildren())]
+                            if len(prompts) != 1:
+                                return False  # Do not guess a consent button before it exists.
+                            key(wx.WXK_ESCAPE, handle)
+                    else:
+                        key(wx.WXK_ESCAPE, handle)
+                    state["cancelled_dialogs"].add(handle)
+                    return False  # Let the real child dialog return before closing its parent.
+                if not state["close_requested"]:
+                    state["close_requested"] = True
+                    view.dialog.Close()  # Production requests stop and waits for its own worker.
+                    return False
+                if not view.session.close_requested:
+                    return False
+            if unwind_after_worker_acknowledgement(unwind, frame, state["view"],
+                    native.parents(), locale["errors"][0]):
+                locale["failure_unwind"] = unwind.info
+                persist()
+                return True
+            return False
 
         active["failure"] = fail
 
@@ -388,12 +486,12 @@ def run_probe(args, report, persist):
             return (idle() and native.user.GetForegroundWindow() == state["view"].dialog.GetHandle()
                     and state["view"].dialog.IsModal())
 
-        def chooser(title):
+        def chooser(title, *, ready=None):
             found = {}
             def present():
                 observe_windows("chooser: " + title)
                 handle = native.chooser(state["view"].dialog.GetHandle(), translate(title))
-                if handle:
+                if handle and (ready is None or ready(handle)):
                     found["handle"] = handle
                     return True
                 return False
@@ -457,14 +555,16 @@ def run_probe(args, report, persist):
             key(wx.WXK_SPACE, dialog.GetHandle())
 
         def permission(approved):
-            handle = yield from chooser("Local recognition package")
-            yes, no = native.user.GetDlgItem(handle, 6), native.user.GetDlgItem(handle, 7)
-            for button in (yes, no):
-                if (not button or native.text(button, class_name=True).casefold() != "button"
-                        or not native.user.IsWindowVisible(button)
-                        or not native.user.IsWindowEnabled(button)
-                        or native.user.GetAncestor(button, 2) != handle):
-                    raise AssertionError("The actual consent dialog has no native Yes/No pair.")
+            found = {}
+            def ready(handle):
+                buttons = native_consent_buttons(native, handle)
+                if buttons is None:
+                    return False
+                found["buttons"] = buttons
+                return True
+            # Readiness shares the original single 20-second chooser deadline.
+            handle = yield from chooser("Local recognition package", ready=ready)
+            yes, no = found["buttons"]
             checked("the actual consent dialog defaults to No", native.focus() == no)
             expected = focus(yes if approved else no, handle)
             yield from wait(lambda: native.focus() == expected, "explicit native permission choice")
@@ -637,17 +737,16 @@ def run_probe(args, report, persist):
 
         def tick():
             try:
-                if time.monotonic() >= global_deadline:
-                    raise TimeoutError("The actual native ASR package sequence exceeded its deadline.")
                 if state["failed"]:
-                    if not frame.working and closed():
-                        gui.ExitMainLoop()
-                        return
                     if time.monotonic() >= state["cleanup_deadline"]:
                         locale["owned_cleanup"] = "NOT_CONFIRMED"
                         persist()
                         return
+                    if close_after_failure():
+                        return  # The bounded reviewed unwind owns the next callback.
                 else:
+                    if time.monotonic() >= global_deadline:
+                        raise TimeoutError("The actual native ASR package sequence exceeded its deadline.")
                     waiting = pending["item"]
                     if waiting is not None:
                         if waiting[0]():
@@ -668,7 +767,10 @@ def run_probe(args, report, persist):
 
         try:
             wx.CallAfter(tick)
-            gui.MainLoop()
+            try:
+                gui.MainLoop()
+            finally:
+                unwind.stop([timer[0]] if timer[0] is not None else [])
             if not state["done"] or locale["errors"]:
                 raise AssertionError("The complete native ASR sequence did not pass.")
             checked("the exact profile inventory remains complete after cancel/close",
@@ -685,12 +787,18 @@ def run_probe(args, report, persist):
         finally:
             if timer[0] is not None:
                 timer[0].Stop()
-            if frame.working or (panel_alive() and not state["done"]):
+            settled = failure_worker_acknowledged(frame, state["view"], native.parents())
+            if (not settled or (panel_alive() and not state["done"])
+                    or (state["failed"] and not closed())
+                    or (unwind.info["started"] and not unwind.info["finished"])):
                 locale["owned_cleanup"] = "NOT_CONFIRMED"
-                persist()
-            elif bool(frame) and not frame.IsBeingDeleted() and not frame._closing:
-                frame.Close()
-                gui.ProcessPendingEvents()
+            else:
+                if bool(frame) and not frame.IsBeingDeleted() and not frame._closing:
+                    frame.Close()
+                    gui.ProcessPendingEvents()
+                if state["failed"] and frame._closing:
+                    locale["owned_cleanup"] = "PASS"
+            persist()
             active["failure"] = None
 
     with verified_reader(package, expected_identity=file_identity(info)) as held:

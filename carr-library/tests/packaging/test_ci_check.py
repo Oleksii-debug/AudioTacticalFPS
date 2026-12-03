@@ -412,6 +412,7 @@ def test_parallel_barrier():
     def test_numeric_loopback_requires_the_explicit_fixture_path(self):
         for path in ('test_sample.py', 'tests/assistant/test_local_assistant.py',
                      'tests/assistant/test_res06_unknown_loopback.py',
+                     'tests/security/test_update_https_unreviewed.py',
                      'tests/assistant/test_res06_project_cache_budget.py'):
             with self.subTest(path=path):
                 result = self.run_fixture('def test_ok(): assert True\n',
@@ -484,7 +485,8 @@ def test_local_only():
                      'tests/assistant/test_res09_gateway_loopback.py',
                      'tests/assistant/test_res09_runtime_probe_wire.py',
                      'tests/loopback/test_local_planning.py',
-                     'tests/loopback/test_translation_local_adapter.py'):
+                     'tests/loopback/test_translation_local_adapter.py',
+                     'tests/security/test_update_https.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -119,6 +119,7 @@ jobs:
               "carr-library/src/carr_library/assistant/translation_state.py",
               "carr-library/src/carr_library/assistant/translation_structure.py",
               "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+              "carr-library/src/carr_library/audio/model_manifest.py",
               "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py",
               "carr-library/src/carr_library/audio/production.py",
               "carr-library/src/carr_library/audio/production_markers.py",
@@ -133,6 +134,9 @@ jobs:
               "carr-library/src/carr_library/providers.py",
               "carr-library/src/carr_library/research/export_file.py",
               "carr-library/src/carr_library/runtime_settings.py",
+              "carr-library/src/carr_library/security/update_http_worker.py",
+              "carr-library/src/carr_library/security/update_transport.py",
+              "carr-library/src/carr_library/security/updates.py",
               "carr-library/src/carr_library/transcription_cli.py",
               "carr-library/src/carr_library/transcription_diarization.py",
               "carr-library/src/carr_library/transcription_subtitles.py",
@@ -177,6 +181,7 @@ jobs:
               "carr-library/tests/e2e/test_managed_ocr_import.py",
               "carr-library/tests/loopback/test_translation_qwen_adapter.py",
               "carr-library/tests/packaging/test_acestep_companion.py",
+              "carr-library/tests/packaging/test_ci_check.py",
               "carr-library/tests/packaging/test_madlad_companion.py",
               "carr-library/tests/packaging/test_nemo_diarization_package.py",
               "carr-library/tests/packaging/test_omnivoice_cpu_companion.py",
@@ -184,6 +189,8 @@ jobs:
               "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
               "carr-library/tests/packaging/test_transcription_package_gui_probe.py",
               "carr-library/tests/packaging/test_windows_bundle.py",
+              "carr-library/tests/security/test_res14_download_identity.py",
+              "carr-library/tests/security/test_update_https.py",
               "carr-library/tests/test_local_companion_host.py",
               "carr-library/tests/test_local_companion_install.py",
               "carr-library/tests/test_local_companion_settings.py",
@@ -353,14 +360,18 @@ jobs:
             tests/ui/test_transcription_diarization.py \
             tests/packaging/test_nemo_diarization_package.py \
             scripts/qualification/res07/test_product_diarization_probe.py \
+            tests/security/test_res14_download_identity.py \
+            tests/packaging/test_ci_check.py \
+            tests/audio/test_model_manifest.py \
             | tee ci-results/companion/required-source.txt
-      - name: Require the existing explicitly admitted local provider transports
+      - name: Require explicitly admitted local provider and signed HTTPS transports
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 --allow-loopback \
             tests/loopback/test_local_planning.py \
             tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_translation_qwen_adapter.py \
+            tests/security/test_update_https.py \
             | tee ci-results/companion/required-loopback.txt
       - name: Build and install this exact first-party wheel in an isolated environment
         run: |
@@ -407,7 +418,15 @@ jobs:
             tests/ui/test_transcription_subtitle_editor.py \
             tests/test_transcription_diarization.py \
             tests/ui/test_transcription_diarization.py \
+            tests/audio/test_model_manifest.py \
             | tee ci-results/companion/required-installed.txt
+          git diff --exit-code
+      - name: Require the signed HTTPS owned worker from the installed application
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/resonance-companion-source-host/bin/python" -I -B scripts/ci_check.py --installed --allow-loopback \
+            tests/security/test_update_https.py \
+            | tee ci-results/companion/required-installed-https.txt
           git diff --exit-code
       - name: Retain bounded qualification receipts and exact file identities in the job log
         if: always()
@@ -419,7 +438,7 @@ jobs:
           import hashlib, json, os, pathlib, stat
           root = pathlib.Path.cwd().absolute()
           directory = root / "ci-results" / "companion"
-          names = ["source.json","dependencies.txt","ffmpeg-version.txt","ffprobe-version.txt","required-source.txt","required-loopback.txt","installed-package-origin.txt","installed-wheel-sha256.txt","required-installed.txt"]
+          names = ["source.json","dependencies.txt","ffmpeg-version.txt","ffprobe-version.txt","required-source.txt","required-loopback.txt","installed-package-origin.txt","installed-wheel-sha256.txt","required-installed.txt","required-installed-https.txt"]
           outcome = os.environ["QUALIFICATION_STAGE_STATUS"]
           if outcome not in ("success", "failure", "cancelled", "skipped"):
               raise SystemExit("Unknown qualification execution state.")
