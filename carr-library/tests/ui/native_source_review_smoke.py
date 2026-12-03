@@ -269,7 +269,9 @@ def native_api():
         "GetFocus": ([], wintypes.HWND),
         "GetWindow": ([wintypes.HWND, wintypes.UINT], wintypes.HWND),
         "GetWindowThreadProcessId": ([wintypes.HWND, ctypes.POINTER(wintypes.DWORD)], wintypes.DWORD),
-        "GetDlgItem": ([wintypes.HWND, ctypes.c_int], wintypes.HWND),
+        "GetDlgCtrlID": ([wintypes.HWND], ctypes.c_int),
+        "GetClassNameW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
+        "IsChild": ([wintypes.HWND, wintypes.HWND], wintypes.BOOL),
         "GetWindowTextW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
         "IsWindow": ([wintypes.HWND], wintypes.BOOL),
         "EndDialog": ([wintypes.HWND, ctypes.c_ssize_t], wintypes.BOOL),
@@ -280,6 +282,8 @@ def native_api():
     callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     api.EnumWindows.argtypes = [callback, wintypes.LPARAM]
     api.EnumWindows.restype = wintypes.BOOL
+    api.EnumChildWindows.argtypes = [wintypes.HWND, callback, wintypes.LPARAM]
+    api.EnumChildWindows.restype = wintypes.BOOL
     return api, callback
 
 
@@ -330,6 +334,33 @@ def revoke_default_no(wx, app, frame, ui, language, observations, check):
             raise enumeration_errors[0]
         return matches
 
+    def buttons(hwnd):
+        # TaskDialog command IDs do not identify direct child HWNDs. Inspect
+        # the actual owned native Button descendants and their literal labels.
+        controls, enumeration_errors = [], []
+
+        @callback_type
+        def visit(child, unused):
+            try:
+                require(len(controls) < 128, "Too many native TaskDialog buttons.")
+                class_name = ctypes.create_unicode_buffer(256)
+                require(api.GetClassNameW(child, class_name, len(class_name)) > 0,
+                        "The native TaskDialog child class is unavailable.")
+                if class_name.value.casefold() != "button":
+                    return True
+                require(api.IsChild(hwnd, child) and pid(child) == os.getpid(),
+                        "A native TaskDialog button escaped its owned dialog.")
+                controls.append({"hwnd": int(child), "native_class": class_name.value,
+                                 "native_id": api.GetDlgCtrlID(child), "caption": text(child)})
+            except BaseException as error:
+                enumeration_errors.append(error)
+            return True
+
+        api.EnumChildWindows(hwnd, visit, 0)
+        if enumeration_errors:
+            raise enumeration_errors[0]
+        return controls
+
     def abort(error):
         errors.append(error)
         record["status"] = "FAIL"
@@ -353,14 +384,22 @@ def revoke_default_no(wx, app, frame, ui, language, observations, check):
             hwnd = matches[0]
             state["hwnd"] = hwnd
             require(api.GetForegroundWindow() == hwnd, "The native revoke TaskDialog lost foreground ownership.")
-            no, yes = api.GetDlgItem(hwnd, 7), api.GetDlgItem(hwnd, 6)
-            check("revoke." + language + ".native_no_is_initial_focus",
-                  no and yes and pid(no) == pid(yes) == os.getpid()
-                  and api.GetFocus() == no
-                  and text(no).replace("&", "") == tr("&Leave unchanged").replace("&", "")
-                  and text(yes).replace("&", "") == tr("&Revoke review").replace("&", ""))
+            controls = buttons(hwnd)
+            focus = int(api.GetFocus() or 0)
+            no_caption = tr("&Leave unchanged").replace("&", "")
+            yes_caption = tr("&Revoke review").replace("&", "")
             record.update(dialog_hwnd=int(hwnd), app_pid=os.getpid(),
-                          default_no_hwnd=int(no), affirmative_hwnd=int(yes),
+                          native_buttons=controls, observed_initial_focus_hwnd=focus,
+                          expected_no_caption=no_caption, expected_yes_caption=yes_caption)
+            no_matches = [row for row in controls if row["caption"].replace("&", "") == no_caption]
+            yes_matches = [row for row in controls if row["caption"].replace("&", "") == yes_caption]
+            require(len(no_matches) == len(yes_matches) == 1,
+                    "The exact owned native Yes/No buttons are missing or ambiguous.")
+            no, yes = no_matches[0]["hwnd"], yes_matches[0]["hwnd"]
+            check("revoke." + language + ".native_no_is_initial_focus",
+                  no != yes and api.IsChild(hwnd, no) and api.IsChild(hwnd, yes)
+                  and pid(no) == pid(yes) == os.getpid() and focus == no)
+            record.update(default_no_hwnd=no, affirmative_hwnd=yes,
                           no_caption=text(no), yes_caption=text(yes), initial_focus="NATIVE_NO",
                           dismissal="NATIVE_ENTER_REQUESTED")
             state["enter"] = True
