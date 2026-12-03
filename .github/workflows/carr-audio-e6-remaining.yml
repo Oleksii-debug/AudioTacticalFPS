@@ -1,0 +1,543 @@
+name: Complete remaining e6 audio source acceptance
+
+on:
+  push:
+    branches: [qualification/audio-e6-remaining-20261203]
+    paths:
+      - .github/workflows/carr-audio-e6-remaining.yml
+      - carr-library/tests/audio/test_res01_copy_enrollment.py
+      - carr-library/tests/audio/test_res03_master_playback_preflight.py
+      - carr-library/tests/audio/test_res04_output_inventory.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audio-e6-remaining-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-remaining:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      CARR_LONG_AUDIO_TESTS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Admit exact e6 application bytes and only three fixture corrections
+        id: source
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          base = "e6cff8d92cdfecf17e52168e7abeb44429fb9f77"
+          expected = {"carr-library/tests/audio/test_res01_copy_enrollment.py":{"old":"39aa301608104d4d0ea60e3cf63f6197088e06c0","new":"5fdbcfbcebba1b4c349e90f22df21036876b7986","cases":17},"carr-library/tests/audio/test_res03_master_playback_preflight.py":{"old":"b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902","new":"7f091d379dc2335a1a340b61e4b792d5c51e9d02","cases":658},"carr-library/tests/audio/test_res04_output_inventory.py":{"old":"8668851a5ea3381369bb3362c1c2b975f5487b3c","new":"d6b17322703f3d1052a8ef3ff358532fb9c54c33","cases":51}}
+          workflow = ".github/workflows/carr-audio-e6-remaining.yml"
+          env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
+          def git(*args):
+              return subprocess.check_output(["git", *args], env=env, timeout=10)
+          def blob(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+          head = git("rev-parse", "HEAD").decode().strip()
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split() == [head, base]
+          changed = set(git("diff", "--name-only", base, "HEAD", "--").decode().splitlines())
+          assert changed == {*expected, workflow}, changed
+          for path, pins in expected.items():
+              relative = path.removeprefix("carr-library/")
+              raw = (root / relative).read_bytes()
+              assert blob(raw) == pins["new"], path
+              assert blob(git("show", base + ":" + path)) == pins["old"], path
+          assert git("diff", "--name-only").strip() == b""
+          source_tree = git("rev-parse", "HEAD:carr-library/src").decode().strip()
+          assert source_tree == git("rev-parse", base + ":carr-library/src").decode().strip()
+          result = {"schema": "resonance-audio-remaining-source/1", "application_commit": base,
+                    "controller_commit": head, "production_source_tree": source_tree,
+                    "fixture_delta": expected, "application_bytes": "EXACT_E6",
+                    "selection_origin": "Verified f830 cancelled-run report 6ffe84ea78f4ec34e834a85137a0826e5d6f757b",
+                    "scope": "93 remaining or corrected modules, with explicit POSIX/Windows partition"}
+          out = root / "audio-remaining-results"
+          out.mkdir()
+          importlib_runner = "import runpy, sys\nchecked = runpy.run_path('scripts/ci_check.py')\nchecked['run_suite'].__globals__['PYTEST_CHILD'] = \"import sys\\nsys.argv.insert(sys.argv.index('--'), '--import-mode=importlib')\\n\" + checked['PYTEST_CHILD']\nraise SystemExit(checked['main']())\n"
+          compile(importlib_runner, "required-importlib.py", "exec")
+          (out / "required-importlib.py").write_text(importlib_runner, encoding="utf-8")
+          result["test_import_mode"] = "importlib"
+          result["required_runner_sha256"] = hashlib.sha256(importlib_runner.encode("utf-8")).hexdigest()
+          raw = (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
+          (out / "source.json").write_bytes(raw)
+          print(raw.decode("utf-8"), end="")
+          '@
+          $code | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install only existing hash-pinned desktop and test dependencies
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force audio-remaining-results | Out-Null
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content audio-remaining-results/packages.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'e6-remaining-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination audio-remaining-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content audio-remaining-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content audio-remaining-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require all 726 cases in the three corrected full modules
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          $suites = @(
+            'tests/audio/test_res01_copy_enrollment.py',
+            'tests/audio/test_res03_master_playback_preflight.py',
+            'tests/audio/test_res04_output_inventory.py'
+          )
+          python -B -X utf8 audio-remaining-results/required-importlib.py --jobs 3 @suites 2>&1 | Tee-Object audio-remaining-results/fixed.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $code = @'
+          import pathlib, re
+          text = pathlib.Path("audio-remaining-results/fixed.txt").read_text(encoding="utf-8-sig")
+          expected = {"tests/audio/test_res01_copy_enrollment.py":17,
+                      "tests/audio/test_res03_master_playback_preflight.py":658,
+                      "tests/audio/test_res04_output_inventory.py":51}
+          rows = re.findall(r"^(PASS|FAIL): (tests/[^: \r\n]+\.py): junit_passed=(\d+), failed=(\d+), skipped=(\d+)", text, re.M)
+          assert len(rows) == 3
+          assert {name:int(passed) for state,name,passed,failed,skipped in rows if state == "PASS" and failed == skipped == "0"} == expected
+          print("PASS: exact corrected full modules17+658+51=726; no failures or skips.")
+          '@
+          $code | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require the 82 unfinished Windows-compatible full modules
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          $suites = @(
+            'tests/audio/test_res08_aac_mov_timescale.py',
+            'tests/audio/test_res08_aac_timescale.py',
+            'tests/audio/test_res08_aiff_short_extent.py',
+            'tests/audio/test_res08_cancel_boundaries.py',
+            'tests/audio/test_res08_cleanup_timeout.py',
+            'tests/audio/test_res08_close_admission.py',
+            'tests/audio/test_res08_command_admission.py',
+            'tests/audio/test_res08_converter_owner_roundtrip.py',
+            'tests/audio/test_res08_counter_epochs.py',
+            'tests/audio/test_res08_declared_extent.py',
+            'tests/audio/test_res08_duration_disclosure.py',
+            'tests/audio/test_res08_export_stop.py',
+            'tests/audio/test_res08_legacy_pcm_and_pin.py',
+            'tests/audio/test_res08_lossless_source_frames.py',
+            'tests/audio/test_res08_mp3_extent.py',
+            'tests/audio/test_res08_ogg_extent.py',
+            'tests/audio/test_res08_player_state_commit.py',
+            'tests/audio/test_res08_queue_admission.py',
+            'tests/audio/test_res08_queue_files.py',
+            'tests/audio/test_res08_queue_process_crash.py',
+            'tests/audio/test_res08_queue_replace_guard.py',
+            'tests/audio/test_res08_short_lossless_resampling.py',
+            'tests/audio/test_res08_starting_observer.py',
+            'tests/audio/test_res08_stereo_stream_identity.py',
+            'tests/audio/test_res08_stop_admission.py',
+            'tests/audio/test_res08_stream_evidence.py',
+            'tests/audio/test_res08_terminal_commands.py',
+            'tests/audio/test_res08_thread_start_failure.py',
+            'tests/audio/test_res08_windows_payload_authority.py',
+            'tests/audio/test_res12_audio_inventory.py',
+            'tests/audio/test_res12_backup_metadata_admission.py',
+            'tests/audio/test_res12_cache_io_failure.py',
+            'tests/audio/test_res12_chunk_admission.py',
+            'tests/audio/test_res12_chunk_recovery.py',
+            'tests/audio/test_res12_chunk_rollback_owner.py',
+            'tests/audio/test_res12_chunk_rollback_primary.py',
+            'tests/audio/test_res12_manifest_close.py',
+            'tests/audio/test_res12_media_admission.py',
+            'tests/audio/test_res12_media_graph.py',
+            'tests/audio/test_res12_media_processor_admission.py',
+            'tests/audio/test_res12_media_recovery.py',
+            'tests/audio/test_res12_owned_stage_cleanup.py',
+            'tests/audio/test_res12_owned_stage_stream.py',
+            'tests/audio/test_res12_publication_admission.py',
+            'tests/audio/test_res12_publication_copy.py',
+            'tests/audio/test_res12_publication_digest.py',
+            'tests/audio/test_res12_publication_json.py',
+            'tests/audio/test_res12_restore_metadata_binding.py',
+            'tests/audio/test_res12_restore_tree_integrity.py',
+            'tests/audio/test_res12_snapshot_admission.py',
+            'tests/audio/test_res12_snapshot_metadata_routes.py',
+            'tests/audio/test_res12_snapshot_metadata_stop.py',
+            'tests/audio/test_res12_snapshot_native_stamp.py',
+            'tests/audio/test_res12_snapshot_restore_route.py',
+            'tests/audio/test_res12_snapshot_stage_cleanup.py',
+            'tests/audio/test_res12_snapshot_stage_ownership.py',
+            'tests/audio/test_res12_stage_close.py',
+            'tests/audio/test_res12_uncertain_receipt.py',
+            'tests/audio/test_res12_windows_directory_identity.py',
+            'tests/audio/test_res12_written_snapshot.py',
+            'tests/audio/test_res15_combined_encoder.py',
+            'tests/audio/test_res15_music_filter_compat.py',
+            'tests/audio/test_res15_segment_geometry.py',
+            'tests/audio/test_studio_clip_output_settings.py',
+            'tests/audio/test_subprocess_environment.py',
+            'tests/audio/test_voice_profile_exchange.py',
+            'tests/audio/test_voice_profiles.py',
+            'tests/audio/test_voice_reference_admission.py',
+            'tests/audio/test_voice_reference_pcm_quality.py',
+            'tests/audio/test_voiceworkshop_ci_scope.py',
+            'tests/audio/test_voiceworkshop_complete_pcm.py',
+            'tests/audio/test_voiceworkshop_contour_binding.py',
+            'tests/audio/test_voiceworkshop_contour_seal.py',
+            'tests/audio/test_voiceworkshop_corpus_pcm.py',
+            'tests/audio/test_voiceworkshop_duplicate_labels.py',
+            'tests/audio/test_voiceworkshop_export_contract.py',
+            'tests/audio/test_voiceworkshop_measurement.py',
+            'tests/audio/test_voiceworkshop_measurement_fence.py',
+            'tests/audio/test_voiceworkshop_review.py',
+            'tests/audio/test_voiceworkshop_session_identity.py',
+            'tests/audio/test_vorbis_preflight.py',
+            'tests/e2e/test_provider_ledger_lifetime.py'
+          )
+          if ($suites.Count -ne 82) { throw 'Remaining Windows inventory changed.' }
+          python -B -X utf8 audio-remaining-results/required-importlib.py --jobs 3 @suites 2>&1 | Tee-Object audio-remaining-results/remaining.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require both actual Windows playback file-sharing cases
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib, runpy, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path.cwd()
+          checked = runpy.run_path(str(root / "scripts" / "ci_check.py"))
+          module = "tests/audio/test_res08_playback_source.py"
+          if os.name == "nt":
+              nodes = [module + "::test_windows_payload_handle_excludes_writers_until_stop"]
+              expected = 2
+              label = "playback-windows"
+          else:
+              assert sys.platform == "linux"
+              nodes = [module + "::test_source_change_stops_exact_worker",
+                       module + "::test_unchanged_source_keeps_bounded_playback"]
+              expected = 208
+              label = "playback-posix"
+          env = {key: value for key, value in os.environ.items()
+                 if key.upper() not in ("PYTHONPATH", "PYTEST_ADDOPTS", "PYTEST_PLUGINS", "CARR_CI_ALLOW_LOOPBACK")}
+          env.update(PYTHONPATH=os.pathsep.join((str(root / "src"), str(root))),
+                     PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", ORT_DISABLE_TELEMETRY="1",
+                     HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_OFFLINE="1",
+                     TRANSFORMERS_OFFLINE="1", DO_NOT_TRACK="1")
+          report = root / "audio-remaining-results" / (label + ".xml")
+          code = checked["_run_test_process"]([
+              sys.executable, "-B", "-X", "utf8", "-c",
+              "REQUIRE_ALL_COLLECTED = True\n" + checked["PYTEST_CHILD"],
+              "offline", "source", str(root), "-o", "addopts=", "-o", "xfail_strict=true",
+              "-o", "faulthandler_timeout=120", "--import-mode=importlib", "-vv", "--durations=5",
+              "--junitxml", str(report), "--", *nodes], env=env, cwd=root,
+              timeout=checked["SUITE_TIMEOUT_SECONDS"])
+          cases = list(ET.parse(report).iter("testcase"))
+          failed = sum(any(c.find(t) is not None for t in ("failure", "error")) for c in cases)
+          skipped = sum(c.find("skipped") is not None for c in cases)
+          assert code == 0 and len(cases) == expected and failed == skipped == 0, (code, len(cases), failed, skipped)
+          record = {"module": module, "selected_functions": nodes, "passed": len(cases),
+                    "failed": failed, "skipped": skipped, "pytest_exit": code,
+                    "other_platform_functions": "Required in the other job; not counted as pass here",
+                    "junit_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+          (root / "audio-remaining-results" / (label + ".json")).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(record, sort_keys=True))
+          '@
+          $code | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve bounded original source observations in the primary log
+        id: report_log
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        run: |
+          $code = @'
+          import base64, hashlib, json, pathlib, re, stat
+          root = pathlib.Path("audio-remaining-results")
+          assert root.is_dir() and not root.is_symlink()
+          names = ("source.json", "fixed.txt", "remaining.txt", "posix.txt", "enospc.txt",
+                   "playback-windows.json", "playback-posix.json", "packages.json",
+                   "ffmpeg-runtime.json", "native-environment.json", "ffmpeg-version.txt")
+          records = {}
+          summaries = []
+          for name in names:
+              path = root / name
+              if not path.exists():
+                  continue
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_size <= 32 * 1024 * 1024
+              raw = path.read_bytes()
+              assert len(raw) == before.st_size and path.lstat().st_ino == before.st_ino
+              records[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+              if name.endswith(".txt") and name not in ("ffmpeg-version.txt",):
+                  for verdict, module, passed, failed, skipped in re.findall(
+                          r"^(PASS|FAIL): (tests/[^: \r\n]+\.py): junit_passed=(\d+), failed=(\d+), skipped=(\d+)",
+                          raw.decode("utf-8-sig"), re.M):
+                      summaries.append({"verdict": verdict, "module": module, "passed": int(passed),
+                                        "failed": int(failed), "skipped": int(skipped)})
+              elif name in ("source.json", "playback-windows.json", "playback-posix.json"):
+                  records[name]["value"] = json.loads(raw.decode("utf-8-sig"))
+          result = {"schema": "resonance-audio-remaining-job-evidence/1", "files": records,
+                    "completed_required_modules": summaries,
+                    "scope": "Only explicitly selected remaining cases; original f830 remains cancelled"}
+          raw = (json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("utf-8")
+          assert len(raw) <= 1024 * 1024 and "source.json" in records
+          print("AUDIO_REMAINING_BYTES=" + str(len(raw)))
+          print("AUDIO_REMAINING_SHA256=" + hashlib.sha256(raw).hexdigest())
+          encoded = base64.b64encode(raw).decode("ascii")
+          for index, offset in enumerate(range(0, len(encoded), 16384)):
+              print("AUDIO_REMAINING_BASE64_" + str(index) + "=" + encoded[offset:offset + 16384])
+          print("AUDIO_REMAINING_BASE64_END")
+          '@
+          $code | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain optional duplicate text evidence
+        if: ${{ always() && steps.report_log.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: audio-e6-remaining-windows-${{ github.sha }}
+          path: carr-library/audio-remaining-results/
+          retention-days: 7
+          if-no-files-found: error
+
+  linux-posix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      CARR_LONG_AUDIO_TESTS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Admit exact e6 application bytes and only three fixture corrections
+        id: source
+        run: |
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          base = "e6cff8d92cdfecf17e52168e7abeb44429fb9f77"
+          expected = {"carr-library/tests/audio/test_res01_copy_enrollment.py":{"old":"39aa301608104d4d0ea60e3cf63f6197088e06c0","new":"5fdbcfbcebba1b4c349e90f22df21036876b7986","cases":17},"carr-library/tests/audio/test_res03_master_playback_preflight.py":{"old":"b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902","new":"7f091d379dc2335a1a340b61e4b792d5c51e9d02","cases":658},"carr-library/tests/audio/test_res04_output_inventory.py":{"old":"8668851a5ea3381369bb3362c1c2b975f5487b3c","new":"d6b17322703f3d1052a8ef3ff358532fb9c54c33","cases":51}}
+          workflow = ".github/workflows/carr-audio-e6-remaining.yml"
+          env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
+          def git(*args):
+              return subprocess.check_output(["git", *args], env=env, timeout=10)
+          def blob(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+          head = git("rev-parse", "HEAD").decode().strip()
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split() == [head, base]
+          changed = set(git("diff", "--name-only", base, "HEAD", "--").decode().splitlines())
+          assert changed == {*expected, workflow}, changed
+          for path, pins in expected.items():
+              relative = path.removeprefix("carr-library/")
+              raw = (root / relative).read_bytes()
+              assert blob(raw) == pins["new"], path
+              assert blob(git("show", base + ":" + path)) == pins["old"], path
+          assert git("diff", "--name-only").strip() == b""
+          source_tree = git("rev-parse", "HEAD:carr-library/src").decode().strip()
+          assert source_tree == git("rev-parse", base + ":carr-library/src").decode().strip()
+          result = {"schema": "resonance-audio-remaining-source/1", "application_commit": base,
+                    "controller_commit": head, "production_source_tree": source_tree,
+                    "fixture_delta": expected, "application_bytes": "EXACT_E6",
+                    "selection_origin": "Verified f830 cancelled-run report 6ffe84ea78f4ec34e834a85137a0826e5d6f757b",
+                    "scope": "93 remaining or corrected modules, with explicit POSIX/Windows partition"}
+          out = root / "audio-remaining-results"
+          out.mkdir()
+          importlib_runner = "import runpy, sys\nchecked = runpy.run_path('scripts/ci_check.py')\nchecked['run_suite'].__globals__['PYTEST_CHILD'] = \"import sys\\nsys.argv.insert(sys.argv.index('--'), '--import-mode=importlib')\\n\" + checked['PYTEST_CHILD']\nraise SystemExit(checked['main']())\n"
+          compile(importlib_runner, "required-importlib.py", "exec")
+          (out / "required-importlib.py").write_text(importlib_runner, encoding="utf-8")
+          result["test_import_mode"] = "importlib"
+          result["required_runner_sha256"] = hashlib.sha256(importlib_runner.encode("utf-8")).hexdigest()
+          raw = (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
+          (out / "source.json").write_bytes(raw)
+          print(raw.decode("utf-8"), end="")
+          PY
+      - name: Prepare the existing Linux source-only test runtime
+        id: dependencies
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], *project['optional-dependencies']['test'], *project['optional-dependencies']['sync']])
+          assert not list(m.distributions(name=project['name']))
+          PY
+          python -m pip check
+          python -m pip list --format=json > audio-remaining-results/packages.json
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version > audio-remaining-results/ffmpeg-version.txt
+          PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
+      - name: Require the six complete POSIX source modules
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B -X utf8 audio-remaining-results/required-importlib.py --jobs 3 tests/audio/test_res12_audio_snapshot_reads.py tests/audio/test_res12_real_export_recovery.py tests/audio/test_res12_storage_boundaries.py tests/audio/test_res12_storage_directory_identity.py tests/audio/test_res12_storage_recheck.py tests/audio/test_speech_pcm_container_contract.py 2>&1 | tee audio-remaining-results/posix.txt
+      - name: Require all eleven real ENOSPC cases in the existing private mount recipe
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          audio_enospc_root="$(mktemp -d "$RUNNER_TEMP/audio-e6-enospc-XXXXXX")"
+          trap 'rmdir "$audio_enospc_root"' EXIT
+          sudo unshare --mount --propagation private bash -s -- "$audio_enospc_root" "$(id -u)" "$(id -g)" "$(id -un)" "$(command -v python)" "$PWD" "$(command -v ffmpeg)" <<'BASH' 2>&1 | tee audio-remaining-results/enospc.txt
+          set -euo pipefail
+          mount -t tmpfs -o "size=16m,uid=$2,gid=$3,mode=0700" tmpfs "$1"
+          trap 'umount "$1"' EXIT
+          cd "$6"
+          runuser -u "$4" -- env PYTHONPATH="$6/src:$6" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DO_NOT_TRACK=1 RES08_ENOSPC_TMPFS="$1" CARR_FFMPEG="$7" "$5" -B -X utf8 audio-remaining-results/required-importlib.py tests/audio/test_res08_real_disk_full.py
+          BASH
+      - name: Require all 208 POSIX playback mutation and bounded-playback cases
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, runpy, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path.cwd()
+          checked = runpy.run_path(str(root / "scripts" / "ci_check.py"))
+          module = "tests/audio/test_res08_playback_source.py"
+          if os.name == "nt":
+              nodes = [module + "::test_windows_payload_handle_excludes_writers_until_stop"]
+              expected = 2
+              label = "playback-windows"
+          else:
+              assert sys.platform == "linux"
+              nodes = [module + "::test_source_change_stops_exact_worker",
+                       module + "::test_unchanged_source_keeps_bounded_playback"]
+              expected = 208
+              label = "playback-posix"
+          env = {key: value for key, value in os.environ.items()
+                 if key.upper() not in ("PYTHONPATH", "PYTEST_ADDOPTS", "PYTEST_PLUGINS", "CARR_CI_ALLOW_LOOPBACK")}
+          env.update(PYTHONPATH=os.pathsep.join((str(root / "src"), str(root))),
+                     PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", ORT_DISABLE_TELEMETRY="1",
+                     HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_OFFLINE="1",
+                     TRANSFORMERS_OFFLINE="1", DO_NOT_TRACK="1")
+          report = root / "audio-remaining-results" / (label + ".xml")
+          code = checked["_run_test_process"]([
+              sys.executable, "-B", "-X", "utf8", "-c",
+              "REQUIRE_ALL_COLLECTED = True\n" + checked["PYTEST_CHILD"],
+              "offline", "source", str(root), "-o", "addopts=", "-o", "xfail_strict=true",
+              "-o", "faulthandler_timeout=120", "--import-mode=importlib", "-vv", "--durations=5",
+              "--junitxml", str(report), "--", *nodes], env=env, cwd=root,
+              timeout=checked["SUITE_TIMEOUT_SECONDS"])
+          cases = list(ET.parse(report).iter("testcase"))
+          failed = sum(any(c.find(t) is not None for t in ("failure", "error")) for c in cases)
+          skipped = sum(c.find("skipped") is not None for c in cases)
+          assert code == 0 and len(cases) == expected and failed == skipped == 0, (code, len(cases), failed, skipped)
+          record = {"module": module, "selected_functions": nodes, "passed": len(cases),
+                    "failed": failed, "skipped": skipped, "pytest_exit": code,
+                    "other_platform_functions": "Required in the other job; not counted as pass here",
+                    "junit_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+          (root / "audio-remaining-results" / (label + ".json")).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Preserve bounded original source observations in the primary log
+        id: report_log
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        run: |
+          python -B -X utf8 - <<'PY'
+          import base64, hashlib, json, pathlib, re, stat
+          root = pathlib.Path("audio-remaining-results")
+          assert root.is_dir() and not root.is_symlink()
+          names = ("source.json", "fixed.txt", "remaining.txt", "posix.txt", "enospc.txt",
+                   "playback-windows.json", "playback-posix.json", "packages.json",
+                   "ffmpeg-runtime.json", "native-environment.json", "ffmpeg-version.txt")
+          records = {}
+          summaries = []
+          for name in names:
+              path = root / name
+              if not path.exists():
+                  continue
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_size <= 32 * 1024 * 1024
+              raw = path.read_bytes()
+              assert len(raw) == before.st_size and path.lstat().st_ino == before.st_ino
+              records[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+              if name.endswith(".txt") and name not in ("ffmpeg-version.txt",):
+                  for verdict, module, passed, failed, skipped in re.findall(
+                          r"^(PASS|FAIL): (tests/[^: \r\n]+\.py): junit_passed=(\d+), failed=(\d+), skipped=(\d+)",
+                          raw.decode("utf-8-sig"), re.M):
+                      summaries.append({"verdict": verdict, "module": module, "passed": int(passed),
+                                        "failed": int(failed), "skipped": int(skipped)})
+              elif name in ("source.json", "playback-windows.json", "playback-posix.json"):
+                  records[name]["value"] = json.loads(raw.decode("utf-8-sig"))
+          result = {"schema": "resonance-audio-remaining-job-evidence/1", "files": records,
+                    "completed_required_modules": summaries,
+                    "scope": "Only explicitly selected remaining cases; original f830 remains cancelled"}
+          raw = (json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("utf-8")
+          assert len(raw) <= 1024 * 1024 and "source.json" in records
+          print("AUDIO_REMAINING_BYTES=" + str(len(raw)))
+          print("AUDIO_REMAINING_SHA256=" + hashlib.sha256(raw).hexdigest())
+          encoded = base64.b64encode(raw).decode("ascii")
+          for index, offset in enumerate(range(0, len(encoded), 16384)):
+              print("AUDIO_REMAINING_BASE64_" + str(index) + "=" + encoded[offset:offset + 16384])
+          print("AUDIO_REMAINING_BASE64_END")
+          PY
+      - name: Retain optional duplicate text evidence
+        if: ${{ always() && steps.report_log.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: audio-e6-remaining-linux-${{ github.sha }}
+          path: carr-library/audio-remaining-results/
+          retention-days: 7
+          if-no-files-found: error
