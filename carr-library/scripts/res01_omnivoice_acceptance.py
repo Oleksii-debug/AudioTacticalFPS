@@ -455,7 +455,8 @@ def run(args):
 
     require(os.name == 'nt', 'This probe requires the reviewed Windows model package.')
     languages = tuple(args.languages)
-    require(len(set(languages)) == 2, 'Choose two different target languages.')
+    require(len(languages) == 2 and len(set(languages)) == 2, 'Choose two different target languages.')
+    require(set(languages) <= CASES.keys(), 'Choose target languages with a qualification fixture.')
     require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
             'Choose an explicit lowercase reference language code.')
     require(any(x != args.reference_language for x in languages), 'A target must be absent from the reference.')
@@ -493,9 +494,12 @@ def run(args):
     project.mkdir()
     (project / 'assets').mkdir()
     with omni._runtime(toolkit, lambda: False) as (_, _, interpreter_sha, declared):
+        require(args.reference_language in declared, 'Reference language absent from pinned catalogue.')
         require(set(languages) <= declared, 'Target language absent from pinned catalogue.')
         omni._reference(reference)
     preflight = {'status': 'PREFLIGHT_PASS', 'source_sha': source_sha, 'device_requested': args.device,
+                 'reference_language_attested': args.reference_language,
+                 'requested_languages': list(languages),
                  'declared_languages': sorted(declared), 'rendered_languages': [],
                  'runtime_hashes': dict(omni._ASSETS), 'interpreter_sha256': interpreter_sha,
                  'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
