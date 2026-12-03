@@ -233,7 +233,9 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             info = source_path.lstat()
             assert stat.S_ISREG(info.st_mode), name
             total += info.st_size
-            assert total <= 64 * 1024 * 1024
+            # Retained public qualification logs accompany the full checkout.
+            # The delivered sdist keeps its separate 64 MiB limit below.
+            assert total <= 128 * 1024 * 1024
             destination = project / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source_path, destination)
