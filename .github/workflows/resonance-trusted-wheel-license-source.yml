@@ -1,0 +1,65 @@
+name: Exact trusted-client wheel license source contracts
+on:
+  push:
+    branches: ['resonance/trusted-wheel-license-eacc-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-trusted-wheel-license-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the exact reviewed audit and acquire only source-test tools
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,os,pathlib,subprocess,sys
+          assert sys.version_info[:3]==(3,11,9)
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['GITHUB_SHA']
+          pins={
+              'packaging/audit_wheel_license_evidence.py':'522fb091a6e21fd382d50209824744c8e97d86fe',
+              'tests/packaging/test_res14_wheel_license_evidence.py':'1174ffcda7059c0e93b54325d831a35aa837c051',
+              'packaging/trusted-client-dependencies.json':'64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7',
+              'scripts/ci_check.py':'23cb8be8e56e5500c5041ca88226249f08737878',
+          }
+          for name,expected in pins.items():
+              raw=pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name
+              if name.endswith('.py'):
+                  compile(raw,name,'exec')
+          print('PASS: exact source and unchanged review/parser authority.')
+          PY
+          python -I -B -X utf8 -m pip --isolated install --only-binary=:all: pytest==9.0.2 packaging==26.4
+          python -I -B -X utf8 -m pip check
+      - name: Execute every original license audit contract and the forty exact trusted-client cases
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py tests/packaging/test_res14_wheel_license_evidence.py
+          git diff --exit-code HEAD -- .
