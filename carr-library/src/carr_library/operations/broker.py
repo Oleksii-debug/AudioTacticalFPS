@@ -287,7 +287,7 @@ class ResourceBroker:
         _check_stop(cancelled)
         local_path(self.leases_root, exists=True)
         _check_stop(cancelled)
-        identities = set()
+        identities, retained_entries = set(), 0
         with os.scandir(self.leases_root) as entries:
             for index, entry in enumerate(entries):
                 _check_stop(cancelled)
@@ -307,12 +307,18 @@ class ResourceBroker:
                 if entry.name.startswith('.pending-'):
                     # A name alone proves no ownership of a crashed publisher's
                     # bytes. Retain it inside the existing bounded inventory.
+                    retained_entries += 1
                     continue
                 if path.suffix not in ('.json', '.lock') or not _IDENTITY.fullmatch(path.stem):
                     raise ResourceStateError('Unexpected resource lease namespace entry.')
                 identities.add(path.stem)
-        if len(identities) > _MAX_SLOTS:
+        # Account for missing companions before any native probe creates one.
+        # Retained stages consume the same finite namespace allowance.
+        if (len(identities) > _MAX_SLOTS
+                or retained_entries + 2 * len(identities) > _MAX_RECORDS):
             raise ResourceStateError('Resource lock pool exceeds its safety limit.')
+        if slot_inventory is not None:
+            slot_inventory.update(slots=[], retained_entries=retained_entries)
         result = []
         for identity in sorted(identities):
             _check_stop(cancelled)
@@ -320,7 +326,7 @@ class ResourceBroker:
             probe = NativeLock(path.with_suffix('.lock'))
             slot = {'id': identity, 'reusable': False, 'target_identity': None}
             if slot_inventory is not None:
-                slot_inventory.append(slot)
+                slot_inventory['slots'].append(slot)
             if probe.acquire():
                 with _close_stage_resource(probe, label='Unowned resource slot',
                                            close=lambda item: item.release()):
@@ -448,9 +454,10 @@ class ResourceBroker:
                     raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
                 attempted = True
                 with self._gate(deadline, cancelled):
-                    slots = []
+                    inventory = {}
                     limits = self.limits
-                    active = self._active(cancelled=cancelled, slot_inventory=slots)
+                    active = self._active(cancelled=cancelled, slot_inventory=inventory)
+                    slots = inventory['slots']
                     _check_stop(cancelled)
                     if any(item['operation_id'] == operation_id for item in active):
                         raise ResourceConflict('This operation already holds a resource reservation.')
@@ -459,7 +466,8 @@ class ResourceBroker:
                         identity = uuid4().hex
                         selected = next((slot for slot in slots if slot['reusable']), None)
                         if selected is None:
-                            if len(slots) >= _MAX_SLOTS:
+                            if (len(slots) >= _MAX_SLOTS
+                                    or inventory['retained_entries'] + 2 * (len(slots) + 1) > _MAX_RECORDS):
                                 raise ResourceUnavailable('No reusable resource slot remains; retained damaged records require explicit recovery.')
                             selected = {'id': identity, 'target_identity': None}
                         slot_id = selected['id']
