@@ -244,14 +244,29 @@ def test_non_windows_preparation_refuses_before_stage_or_child(tmp_path, monkeyp
 
 
 def test_publication_failure_preserves_original_and_cleans_only_owned_stage(inputs, monkeypatch):
+    actual_temporary = pack.TemporaryDirectory
+    cleaned = []
+
+    class CleanupFailure:
+        def __init__(self, *args, **kwargs):
+            self.actual = actual_temporary(*args, **kwargs)
+            self.name = self.actual.name
+        def cleanup(self):
+            self.actual.cleanup()
+            cleaned.append(True)
+            raise OSError("secondary private stage cleanup failure")
+
     def refuse(source, target):
         assert Path(source).is_file()
         assert Path(target) == inputs.target
         raise OSError("synthetic exclusive publication refusal")
 
+    monkeypatch.setattr(pack, "TemporaryDirectory", CleanupFailure)
     monkeypatch.setattr(pack, "publish_file_no_replace", refuse)
-    with pytest.raises(OSError, match="exclusive publication"):
+    with pytest.raises(OSError, match="exclusive publication") as caught:
         prepare(inputs)
+    assert any("secondary private stage cleanup failure" in note for note in caught.value.__notes__)
+    assert cleaned == [True]
     assert record(inputs.source) == inputs.original
     assert not inputs.target.exists()
     assert all(not stage.exists() for stage in inputs.stages)

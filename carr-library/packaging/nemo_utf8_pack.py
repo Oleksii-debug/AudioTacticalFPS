@@ -11,6 +11,7 @@ Only two equal, independently verified copies may produce a published result.
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 import ctypes
 import hashlib
 import importlib.util
@@ -122,6 +123,26 @@ def _write_json(path, value):
     finally:
         try:
             stream.close()
+        except BaseException as error:
+            primary = utility._retain(primary, error)
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+
+
+@contextmanager
+def _private_stage(parent):
+    """Attempt owned staging cleanup without replacing the first failure."""
+    owner = TemporaryDirectory(prefix="res07-nemo-utf8-", dir=parent)
+    primary = None
+    try:
+        yield Path(owner.name)
+    except BaseException as error:
+        primary = error
+    finally:
+        # The caller cannot leave this scope while its native family remains
+        # unsettled: _owned_call retains it until confirmed quiescence.
+        try:
+            owner.cleanup()
         except BaseException as error:
             primary = utility._retain(primary, error)
     if primary is not None:
@@ -417,8 +438,7 @@ def prepare_utf8_executable(source, target, *, expected_sha256, expected_bytes):
     _pin(source_raw, pin)
     interpreter = Path(sys.executable)
     _require(interpreter.is_absolute(), "Use the current absolute Python interpreter.")
-    with TemporaryDirectory(prefix="res07-nemo-utf8-", dir=parent) as temporary:
-        root = Path(temporary)
+    with _private_stage(parent) as root:
         reader = utility._open_reader(source)
         primary, portable = None, None
         try:
