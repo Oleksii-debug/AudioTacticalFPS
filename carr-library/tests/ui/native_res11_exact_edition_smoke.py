@@ -90,11 +90,24 @@ def run_probe(language, timeout):
                               'IUIAutomationTextPattern.DocumentRange.GetText'
                               if target['value_pattern'] == 'text' else
                               'IUIAutomationValuePattern.CurrentValue')
+                    if layer == 'uia' and target['value_pattern'] == 'multiline':
+                        methods = ('IUIAutomationTextPattern.DocumentRange.GetText',
+                                   'IUIAutomationValuePattern.CurrentValue',
+                                   'IUIAutomationLegacyIAccessiblePattern.CurrentValue')
+                        attempts = value.get('attempts', [])
+                        checked(f'{control} UIA preserves every attempted value API without hiding errors',
+                                isinstance(attempts, list) and 1 <= len(attempts) <= len(methods)
+                                and all(isinstance(item, dict) for item in attempts)
+                                and tuple(item.get('method') for item in attempts) == methods[:len(attempts)]
+                                and all(item.get('result') == 'UNAVAILABLE' for item in attempts[:-1])
+                                and attempts[-1] == {key: item for key, item in value.items()
+                                                     if key != 'attempts'})
+                        method = methods[len(attempts) - 1]
                     checked(f'{control} {layer} returns a complete value through the requested API',
                             value.get('result') == 'OBSERVED' and value.get('complete') is True
                             and value.get('method') == method and isinstance(value.get('value'), str))
                     displayed = value['value']
-                    if target['value_pattern'] == 'text':
+                    if target['value_pattern'] in ('text', 'multiline'):
                         displayed = displayed.replace('\r\n', '\n')
                     checked(f'{control} {layer} exposes the complete literal display value',
                             displayed == target['expected_value'])
@@ -278,7 +291,7 @@ def run_probe(language, timeout):
                 summary = title + '\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified'
             targets = []
             for key, control, role, name, value, pattern, focused, readonly in (
-                    ('scope', search.edition_scope, 'text', names[0], summary, 'text', False, True),
+                    ('scope', search.edition_scope, 'text', names[0], summary, 'multiline', False, True),
                     ('query', search.query, 'text', names[1], 'Railway', 'value', True, False),
                     ('clear', search.clear_edition, 'button', names[2], None, 'value', False, False)):
                 handle = int(control.GetHandle())

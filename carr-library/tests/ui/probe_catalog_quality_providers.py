@@ -84,21 +84,35 @@ def client(targets):
         errors['msaa'] = f'{type(exc).__name__}: {exc}'
 
     def uia_value(element, kind):
-        if kind not in ('value', 'text'):
+        if kind == 'multiline':
+            # A native MSAA provider may have no UIA TextPattern. Preserve that
+            # observation before asking another real UIA interface for its value.
+            # Only UNAVAILABLE permits the next API; errors and truncated values
+            # remain failures. This route is explicit and leaves old callers alone.
+            attempts = []
+            for requested in ('text', 'value', 'legacy'):
+                observation = uia_value(element, requested)
+                attempts.append(observation)
+                if observation['result'] != 'UNAVAILABLE':
+                    break
+            return {**observation, 'attempts': attempts}
+        patterns = {
+            'text': (10014, 'IUIAutomationTextPattern',
+                     'IUIAutomationTextPattern.DocumentRange.GetText'),
+            'value': (10002, 'IUIAutomationValuePattern',
+                      'IUIAutomationValuePattern.CurrentValue'),
+            'legacy': (10018, 'IUIAutomationLegacyIAccessiblePattern',
+                       'IUIAutomationLegacyIAccessiblePattern.CurrentValue'),
+        }
+        if kind not in patterns:
             return {'result': 'ERROR', 'reason': 'Unsupported requested value pattern.'}
-        # Microsoft specifies TextPattern for multiline edits, ValuePattern for
-        # single-line edits. Never substitute the control name or a wx value.
-        pattern_id = 10014 if kind == 'text' else 10002
-        interface = (uia_library.IUIAutomationTextPattern if kind == 'text'
-                     else uia_library.IUIAutomationValuePattern)
-        method = ('IUIAutomationTextPattern.DocumentRange.GetText'
-                  if kind == 'text' else 'IUIAutomationValuePattern.CurrentValue')
+        pattern_id, interface_name, method = patterns[kind]
 
         def read():
             pointer = element.GetCurrentPattern(pattern_id)
             if not pointer:
                 return None
-            pattern = pointer.QueryInterface(interface)
+            pattern = pointer.QueryInterface(getattr(uia_library, interface_name))
             return (pattern.DocumentRange.GetText(MAX_VALUE_UNITS + 1)
                     if kind == 'text' else pattern.CurrentValue)
 
