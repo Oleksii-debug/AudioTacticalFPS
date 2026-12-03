@@ -107,7 +107,8 @@ def show_api_connections(frame):
             buttons = wx.BoxSizer(wx.HORIZONTAL)
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
                                   ('&Remove profile and key', self.remove), ('&Export profiles', self.export),
-                                  ('Run a re&viewed task', self.run)]:
+                                  ('Run a re&viewed task', self.run),
+                                  (('Локальний &планувальник...' if getattr(frame, 'ui_language', 'en') == 'uk' else 'Local &planner...'), self.local_planner)]:
                 button = wx.Button(self, label=label)
                 button.Bind(wx.EVT_BUTTON, action)
                 buttons.Add(button, 0, wx.ALL, 4)
@@ -250,6 +251,11 @@ def show_api_connections(frame):
             self.status.SetValue('Profile saved. No credential test or generation request was sent.'
                                  + (' ' + controller.store.warning if controller.store.warning else ''))
             self.status.SetFocus()
+
+        def local_planner(self, event):
+            from .local_planner import show_local_planner
+            self.EndModal(wx.ID_OK)
+            wx.CallAfter(show_local_planner, frame)
 
         def add(self, event):
             try:

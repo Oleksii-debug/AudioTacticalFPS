@@ -598,6 +598,61 @@ def publish_bundle(stage, output):
     publication.publish_directory_no_replace(stage, output)
 
 
+
+PLANNER_SETUP_FILES = (
+    "packaging/build_qwen_companion.py",
+    "packaging/build_supplied_asr_companion.py",
+    "packaging/build_windows_bundle.py",
+    "packaging/prepare_native_runtime.py",
+    "packaging/windows-python.json",
+    "packaging/setup-dependencies.json",
+    "packaging/qwen-owner-inputs.json",
+    "packaging/qwen-notices/llama.cpp-LICENSE.txt",
+    "packaging/native-runtime/source-lock.json",
+    "packaging/native-runtime/pe-compatibility.json",
+    "packaging/native-runtime/README.txt",
+    "scripts/prepare_supplied_asr.py",
+    "scripts/qwen_companion.py",
+    "scripts/windows_companion_process.py",
+    "src/carr_library/file_publication.py",
+    "packaging/runtime-notices/LICENSE.bzip2.txt",
+    "packaging/runtime-notices/LICENSE.cpython.txt",
+    "packaging/runtime-notices/LICENSE.libffi.txt",
+    "packaging/runtime-notices/LICENSE.liblzma.txt",
+    "packaging/runtime-notices/LICENSE.libuuid.txt",
+    "packaging/runtime-notices/LICENSE.openssl-3.txt",
+    "packaging/runtime-notices/LICENSE.sqlite.txt",
+    "packaging/runtime-notices/LICENSE.tcl.txt",
+    "packaging/runtime-notices/LICENSE.tix.txt",
+    "packaging/runtime-notices/SOURCES.json",
+    "retained-product/src/carr_library/__init__.py",
+    "retained-product/src/carr_library/offline_policy.py",
+    "retained-product/src/carr_library/native_file_metadata.py",
+    "retained-product/src/carr_library/audio/__init__.py",
+    "retained-product/src/carr_library/audio/model_manifest.py",
+    "retained-product/src/carr_library/audio/jobs.py",
+    "retained-product/src/carr_library/audio/paths.py",
+    "retained-product/src/carr_library/audio/capture_process.py",
+    "retained-product/src/carr_library/audio/capture_types.py",
+    "retained-product/src/carr_library/audio/windows_job.py",
+    "retained-product/src/carr_library/audio/cleanup.py",
+    "retained-product/src/carr_library/native_runtime.py",
+)
+
+
+def stage_local_planner_setup(staged):
+    """Ship original setup source; owner downloads/builds native inputs locally."""
+    target = staged / "tools/planner-setup/builder"
+    for name in PLANNER_SETUP_FILES:
+        relative = name.removeprefix("retained-product/")
+        source = regular(HERE.parent / relative)
+        destination = target / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+    shutil.copyfile(regular(HERE.parent / "docs/LOCAL_PLANNER_SETUP.txt"),
+                    staged / "LOCAL_PLANNER_SETUP.txt")
+
+
 def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None, omit_manifest=False):
     """Seal regular staged files and retain the original wheel/lock authority."""
     files = {}
@@ -903,6 +958,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         staged / "UKRAINIAN_VOICES_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
+        stage_local_planner_setup(staged)
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
         for name in ("AUDIO_STUDIO_V3", "COMPLETE_BACKUP", "MANAGED_PLAYBACK_QUEUE",
                      "LEGACY_PLAYBACK_QUEUE_MIGRATION", "SUPPLIED_TRANSCRIPTION_BACKUP"):

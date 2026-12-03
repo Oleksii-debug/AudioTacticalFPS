@@ -95,6 +95,28 @@ class WindowsBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 
+    def test_local_planner_setup_source_is_complete_sealed_and_has_no_model_payload(self):
+        from carr_library import local_planner_runtime
+        self.assertEqual(builder.PLANNER_SETUP_FILES, local_planner_runtime.SETUP_FILES)
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        prefix = local_planner_runtime.DIRECTORY + "/"
+        self.assertEqual({name[len(prefix):] for name in manifest if name.startswith(prefix)},
+                         set(local_planner_runtime.SETUP_FILES))
+        for name in local_planner_runtime.SETUP_FILES:
+            raw = (self.output / prefix / name).read_bytes()
+            original = ROOT / name.removeprefix("retained-product/")
+            self.assertEqual(raw, original.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[prefix + name], name)
+            self.assertNotIn(Path(name).suffix.lower(), (".exe", ".dll", ".whl", ".gguf"))
+        self.assertEqual((self.output / "LOCAL_PLANNER_SETUP.txt").read_bytes(),
+                         (ROOT / "docs/LOCAL_PLANNER_SETUP.txt").read_bytes())
+        helper = self.output / prefix / "scripts/qwen_companion.py"
+        helper.write_bytes(helper.read_bytes() + b"\n# changed after sealing\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
     def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
         # The real builder uses synthetic wheel bytes; no pip or setup is run.
         self.build()
