@@ -61,7 +61,7 @@ def test_changed_runtime_after_successful_child_is_not_accepted(
         app.run(identity, manifest, timeout=10)
     assert observed == [True]
     assert read_json(job / 'execution.json')['state'] == 'failed'
-    assert read_json(job / 'execution.json')['exit_code'] is None
+    assert read_json(job / 'execution.json')['exit_code'] == 0
     with pytest.raises((ValueError, FileNotFoundError)):
         app.completed(identity)
 
@@ -108,7 +108,10 @@ def test_stop_control_remains_authoritative_until_supervisor_commit(
         app.run(identity, manifest, timeout=10)
     assert observed == [True] and stopped == [True]
     assert (job / 'stop.flag').read_bytes() == b''
-    assert read_json(job / 'execution.json')['state'] == 'cancelled'
+    execution = read_json(job / 'execution.json')
+    assert execution['state'] == 'cancelled' and execution['exit_code'] == 0
+    assert execution['termination'] == dict(phase='finalizing', reason='cancel_requested',
+                                          exit_observation='before_cleanup')
     with pytest.raises((ValueError, FileNotFoundError)):
         app.completed(identity)
 
@@ -202,6 +205,9 @@ def test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry(
     execution = read_json(job / 'execution.json')
     assert execution['state'] == ('cancelled' if cancellation else 'failed')
     assert execution['exit_code'] is None
+    assert execution['termination'] == dict(phase='prelaunch',
+        reason='cancel_requested' if cancellation else 'prelaunch_error',
+        exit_observation='unavailable')
     assert owned.read_bytes() == before and source.read_bytes() == before
     assert app.definition(identity) == definition
     assert not (job / 'logs/completion-v1.json').exists()

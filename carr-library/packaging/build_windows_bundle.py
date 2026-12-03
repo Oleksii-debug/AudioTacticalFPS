@@ -151,7 +151,10 @@ def wheel_metadata(path, *, raw=None):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
-        metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+        # The wheel's distribution identity lives directly below its root.
+        # Vendored packages may retain nested metadata as ordinary payload.
+        metadata = [n for n in archive.namelist()
+                    if n.count("/") == 1 and n.endswith(".dist-info/METADATA")]
         if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
         reject_archive_aliases(archive, [expected], label="wheel metadata")
@@ -849,7 +852,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd"):
+                     "SetupLocalAudio.cmd", "Setup.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -861,6 +864,14 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # The prerequisite helper contains only first-party source. Microsoft's
+        # installer is acquired on the end user's machine after confirmation.
+        native_setup = staged / "tools" / "native-setup"
+        native_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_native.py"),
+                        native_setup / "setup_local_native.py")
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
+                        staged / "LOCAL_NATIVE_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
