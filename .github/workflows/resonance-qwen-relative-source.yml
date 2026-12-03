@@ -74,7 +74,9 @@ jobs:
               compile(raw,str(path),'exec')
           assert b'QUALIFIED_MANIFESTS = frozenset()' in (root/'src/carr_library/local_planner_runtime.py').read_bytes()
           old_schema='resonance-qwen-companion/1'
-          expected_negative_tests={'carr-library/tests/packaging/test_qwen_companion.py',
+          # The unchanged CPU fixture rejects a foreign Qwen schema; it is not a consumer.
+          expected_negative_tests={'carr-library/tests/audio/test_omnivoice_cpu_runtime.py',
+                                   'carr-library/tests/packaging/test_qwen_companion.py',
                                    'carr-library/tests/test_local_companion_host.py'}
           observed={}
           for name in git('ls-files').splitlines():
