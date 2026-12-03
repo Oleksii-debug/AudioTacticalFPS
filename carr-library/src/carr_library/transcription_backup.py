@@ -19,7 +19,8 @@ import unicodedata
 from .audio.jobs import checked_directory, project_lock, read_json, regular_file
 from .audio.model_manifest import _read_json_snapshot, digest_file, local_path
 from .transcription_receipt import (PROTOCOL, OUTPUT_SETTINGS_KEYS, DEFAULT_SETTINGS,
-    canonical_digest, completion_counts_match, validate_record, validate_settings)
+    canonical_digest, completion_counts_match, validate_record, validate_settings,
+    admit_output_namespace, TranscriptionReceiptError)
 from .transcription_state import (DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES,
     MAX_JOB_BYTES, MAX_JSON_BYTES, MAX_LOG_BYTES, EXTENSIONS, JOB_ID,
     check_cancelled, content_hash, relative_path, regular, read_definition,
@@ -151,12 +152,10 @@ def _completion_location(value, definition):
 
 def _output_path(value):
     path = relative_path(value)
-    if (not path.parts or path.parts[0].startswith('.')
-            or any(part in ('.receipts', '.transactions') for part in path.parts)
-            or path.as_posix() == 'owner.json'
-            or path.suffix.lower() not in ('.txt', '.srt', '.vtt', '.json')):
+    try:
+        return admit_output_namespace(path)
+    except TranscriptionReceiptError:
         _error('A declared output path is outside its text-output namespace.')
-    return path
 
 
 def is_state_path(value):

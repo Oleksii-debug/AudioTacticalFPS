@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import os
 import re
-import stat
+
+from observation_file import ordinary, open_observation
 
 from carr_library.transcription_quality import review_recognized_words
 from carr_library.transcription_timing import review_cue_timing, review_speaker_timing
@@ -22,20 +23,23 @@ def check(cancelled):
 
 
 def identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    # ctime can have differing representations in lstat and fstat on Windows.
+    # Compare ctime within each API only, and the remaining identity across APIs.
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
 
 
 def read_bound(path, limit, cancelled, *, retain=False):
     check(cancelled)
     path = Path(path)
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+    if not ordinary(info) or info.st_size > limit:
         raise ValueError('Expected a bounded ordinary input file.')
     digest = hashlib.sha256()
     data = bytearray() if retain else None
     count = 0
-    with path.open('rb') as stream:
-        if identity(os.fstat(stream.fileno())) != identity(info):
+    with open_observation(path) as stream:
+        opened = os.fstat(stream.fileno())
+        if not ordinary(opened) or identity(opened) != identity(info):
             raise ValueError('Input changed before reading.')
         while True:
             check(cancelled)
@@ -48,8 +52,12 @@ def read_bound(path, limit, cancelled, *, retain=False):
             digest.update(chunk)
             if retain:
                 data.extend(chunk)
-        if (count != info.st_size or identity(os.fstat(stream.fileno())) != identity(info)
-                or identity(path.lstat()) != identity(info)):
+        current, after = os.fstat(stream.fileno()), path.lstat()
+        if (count != info.st_size or identity(current) != identity(info)
+                or not ordinary(current) or not ordinary(after)
+                or identity(after) != identity(info)
+                or current.st_ctime_ns != opened.st_ctime_ns
+                or after.st_ctime_ns != info.st_ctime_ns):
             raise ValueError('Input changed during reading.')
     check(cancelled)
     return digest.hexdigest(), data

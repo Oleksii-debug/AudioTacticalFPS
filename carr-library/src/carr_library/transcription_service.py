@@ -29,7 +29,7 @@ from .transcription_receipt import PROTOCOL, validate_settings, verify_completio
 from .transcription_state import (
     DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES, MAX_JOB_BYTES, MAX_JSON_BYTES,
     MAX_LOG_BYTES, EXTENSIONS, JOB_ID, check_cancelled, regular, relative_path,
-    read_definition, validate_definition, content_hash,
+    read_definition, validate_definition, content_hash, admit_input_path,
 )
 
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
@@ -95,6 +95,7 @@ def selected_inputs(sources, *, cancelled=lambda: False):
         raise ValueError('Choose one to 1,000 local files or folders.')
     sources = bounded
     selected, aliases, total, entries = [], set(), 0, 0
+    roots, owned_aliases, directories = {}, set(), {}
     for source in sources:
         check_cancelled(cancelled)
         source = local_path(source)
@@ -129,8 +130,10 @@ def selected_inputs(sources, *, cancelled=lambda: False):
             if not info.st_size or len(selected) >= MAX_INPUTS or total > MAX_JOB_BYTES:
                 raise ValueError('Transcription inputs exceed their file/byte budget or contain an empty file.')
             relative = path.relative_to(root).as_posix()
-            relative_path(relative)
+            owned_root = roots.setdefault(str(root), 'inputs/root-' + str(len(roots)))
+            admit_input_path(relative_path(owned_root + '/' + relative), owned_aliases, directories)
             selected.append((path, root, relative, info.st_size, file_identity(info)))
+    check_cancelled(cancelled)
     if not selected:
         raise ValueError('No supported audio or video files were found in the selected folders.')
     return tuple(selected)
