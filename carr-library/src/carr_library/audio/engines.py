@@ -718,8 +718,8 @@ class PiperEngine:
         self._verify_assets(cancelled=cancelled)
         self._speaker_labels()
         _cancelled(cancelled)
-        # Old standalone Ukrainian PCM may also contain invalid combining marks.
-        adapter = ('piper-pcm-gain-5' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
+        # Old standalone Ukrainian PCM may also contain reserved sequence symbols.
+        adapter = ('piper-pcm-gain-6' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
                    else 'piper-pcm-gain-1')
         identity = {**self.manifest.cache_identity(), 'adapter': adapter,
                     'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
@@ -876,7 +876,7 @@ class DordiaiVoicesEngine:
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
-        self.cache_identity(voice, cancelled=cancelled)
+        identity = self.cache_identity(voice, cancelled=cancelled)
         code = language.lower().replace('_', '-').split('-')[0]
         if code not in self._voice_languages[voice]:
             raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
@@ -904,6 +904,8 @@ class DordiaiVoicesEngine:
             _wave_info(temporary, cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Speech operation cancelled.')
+            if self.cache_identity(voice, cancelled=cancelled) != identity:
+                raise EngineUnavailable('The reviewed dordiai-voices runtime changed during synthesis.')
             _publish(temporary, target, cancelled=cancelled)
         return target
 

@@ -286,6 +286,25 @@ def show_engine_settings(frame, *, parent=None):
     return EngineSettingsDialog(frame, parent=parent).show()
 
 
+def show_ukrainian_voice_setup(frame, event=None):
+    import wx
+    from ..installed_setup import open_ukrainian_voice_setup, SetupUnavailable
+
+    if getattr(frame, '_closing', False):
+        return
+    translate = engine_translator(frame)
+    if getattr(frame, 'working', False):
+        frame.report(translate('Finish or stop the current operation before starting another.'))
+        return
+    try:
+        open_ukrainian_voice_setup(wx.LaunchDefaultApplication)
+    except SetupUnavailable as error:
+        frame.report(translate(str(error)))
+    else:
+        frame.report(translate('Opening Ukrainian voice setup. Review its licenses and confirm there. '
+            'After preparation, use Local engine profiles to review and save piper-manifest.json.'))
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -301,5 +320,8 @@ def install_engine_settings_actions(frame):
     item = menu.Append(wx.ID_ANY, 'Local engine &profiles...')
     frame.Bind(wx.EVT_MENU, action, item)
     register_menu_command(frame, CommandSpec('engines.local', 'Local engine profiles', 'main'), item)
+    setup = menu.Append(wx.ID_ANY, 'Set up &Ukrainian voices...')
+    frame.Bind(wx.EVT_MENU, lambda event: show_ukrainian_voice_setup(frame, event), setup)
+    register_menu_command(frame, CommandSpec('engines.ukrainian_setup', 'Set up Ukrainian voices', 'main'), setup)
     frame.engine_settings_actions = action
     return action

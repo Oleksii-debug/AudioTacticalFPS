@@ -710,6 +710,14 @@ jobs:
             'tests/ui/test_nvda_probe_contracts.py',
             'tests/packaging/test_native_checks.py',
             'tests/packaging/test_local_audio_setup.py',
+            'tests/packaging/test_local_piper_setup.py',
+            'tests/test_installed_setup.py',
+            'tests/audio/test_res12_stage_close.py',
+            'tests/audio/test_publication_alias.py',
+            'tests/audio/test_res03_stem_inventory.py',
+            'tests/audio/test_res08_aac_cache_upgrade.py',
+            'tests/audio/test_res08_aac_mov_timescale.py',
+            'tests/audio/test_dordiai_output_identity.py',
             'tests/ingest/test_txt_replay_registration.py',
             'tests/ui/test_federated_labels.py',
             'tests/search/test_literal_unicode_memory.py',
@@ -1863,6 +1871,14 @@ jobs:
             tests/ui/test_translation_dialog.py \
             tests/packaging/test_ci_check.py \
             tests/packaging/test_local_audio_setup.py \
+            tests/packaging/test_local_piper_setup.py \
+            tests/test_installed_setup.py \
+            tests/audio/test_res12_stage_close.py \
+            tests/audio/test_publication_alias.py \
+            tests/audio/test_res03_stem_inventory.py \
+            tests/audio/test_res08_aac_cache_upgrade.py \
+            tests/audio/test_res08_aac_mov_timescale.py \
+            tests/audio/test_dordiai_output_identity.py \
             tests/ui/test_desktop_handlers.py \
             2>&1 | tee portable-shared-results/strict-contracts.txt
       - name: Require actual local HTTP and separate reviewed CLI execution
