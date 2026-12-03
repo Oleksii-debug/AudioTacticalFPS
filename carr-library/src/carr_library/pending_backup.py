@@ -22,6 +22,7 @@ import time
 
 from .catalog.intake import MAX_BYTES, classify
 from .backup_files import local_path, regular, sync_directory
+from .backup_capacity import capacity, pending_capacity
 from .extract.page_ocr import Config
 from .ingest.batch_scan import planned_snapshot
 from .ingest.batches import MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _BATCH_KEYS, _ROW_KEYS
@@ -193,9 +194,10 @@ def _config(value):
     validate_configuration(value)
 
 
-def _catalog(path):
+def _catalog(path, *, limits=None):
+    limits = capacity() if limits is None else limits
     path = local_path(path, exists=True)
-    if not 0 < regular(path).st_size <= MAX_JOURNAL:
+    if not 0 < regular(path).st_size <= limits['database']:
         raise ValueError('Invalid catalog for pending import recovery.')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, isolation_level=None)
     try:
@@ -380,13 +382,14 @@ def _journal_schema(db):
         raise ValueError('Pending import journal integrity failed.')
 
 
-def _journal(path, catalog, cancelled):
+def _journal(path, catalog, cancelled, *, limits=None):
     """Read-only validation; never CREATE tables in an imported database."""
+    limits = capacity() if limits is None else limits
     path = local_path(path, exists=True)
-    if not 0 < regular(path).st_size <= MAX_JOURNAL:
+    if not 0 < regular(path).st_size <= limits['journal']:
         raise ValueError('Pending import journal exceeds its byte budget.')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, isolation_level=None)
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
     db.set_progress_handler(lambda: int(cancelled() or time.monotonic() > deadline), 10_000)
     try:
         db.execute('PRAGMA trusted_schema=OFF')
@@ -394,7 +397,7 @@ def _journal(path, catalog, cancelled):
         db.execute('BEGIN')
         _journal_schema(db)
         if (db.execute('SELECT count(*) FROM job').fetchone()[0] > MAX_JOBS
-                or db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] > MAX_CHECKPOINTS):
+                or db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] > limits['checkpoints']):
             raise ValueError('Pending import journal exceeds its row budget.')
         db.row_factory = sqlite3.Row
         jobs = {}
@@ -433,7 +436,10 @@ def _journal(path, catalog, cancelled):
                     row['workspace'], row['edition'], row['asset'], row['config']):
                 raise ValueError('Pending job differs from its published identity.')
             completed = 0
-            for completed, checkpoint in enumerate(db.execute('SELECT * FROM checkpoint WHERE job=? ORDER BY ordinal', (row['id'],)), 1):
+            for completed, checkpoint in enumerate(db.execute('SELECT job,ordinal,CASE WHEN '
+                    'length(CAST(payload AS BLOB))<=? THEN payload ELSE NULL END AS payload,digest '
+                    'FROM checkpoint WHERE job=? ORDER BY ordinal', (MAX_PAYLOAD, row['id'])), 1):
+                _check(cancelled)
                 _checkpoint(checkpoint, row, completed, settings['kind'])
                 if publication is not None:
                     payload = _decode(checkpoint['payload'].encode('utf-8'), newline=False)
@@ -649,15 +655,17 @@ def _pending_guards(app, cancelled):
         yield
 
 
-def snapshot_pending(app, target, *, cancelled=lambda: False):
+def snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: False):
     """Snapshot under the caller's root guard and the existing import guards."""
+    capacity(capacity_profile)
     _check(cancelled)
     with _pending_guards(app, cancelled):
-        return _snapshot_pending(app, target, cancelled=cancelled)
+        return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)
 
 
-def _snapshot_pending(app, target, *, cancelled=lambda: False):
+def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: False):
     """Create a self-contained component under the caller's root writer guard."""
+    limits = capacity(capacity_profile)
     _check(cancelled)
     root = local_path(app.root, exists=True)
     target = local_path(target)
@@ -669,19 +677,19 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
     journal = None
     files, assets, bindings = [], {}, []
     try:
-        with closing(_catalog(catalog_path)) as catalog:
+        with closing(_catalog(catalog_path, limits=limits)) as catalog:
             jobs = {}
             journal_path = root / 'imports.sqlite'
             if os.path.lexists(journal_path):
                 for suffix in ('-wal', '-shm', '-journal'):
                     if os.path.lexists(Path(str(journal_path) + suffix)):
                         local_path(Path(str(journal_path) + suffix), exists=True)
-                source_db, _ = _journal(journal_path, catalog, cancelled)
+                source_db, _ = _journal(journal_path, catalog, cancelled, limits=limits)
                 page_size = source_db.execute('PRAGMA page_size').fetchone()[0]
                 with closing(source_db), closing(sqlite3.connect(target / 'imports.sqlite')) as backup:
                     def progress(status, remaining, total):
                         _check(cancelled)
-                        if total * page_size > MAX_JOURNAL:
+                        if total * page_size > limits['journal']:
                             raise ValueError('Pending journal exceeds its backup budget.')
                     source_db.backup(backup, pages=256, progress=progress)
                     # Online backup copies the source header's WAL flag. Make
@@ -689,7 +697,7 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
                     # validation, so it cannot create unlisted WAL/SHM files.
                     if backup.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                         raise ValueError('Pending journal snapshot is not self-contained.')
-                journal, jobs = _journal(target / 'imports.sqlite', catalog, cancelled)
+                journal, jobs = _journal(target / 'imports.sqlite', catalog, cancelled, limits=limits)
                 files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))
             for name, stamp in sorted(before.items()):
                 _check(cancelled)
@@ -725,12 +733,14 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
                 if wanted is not None and incoming.digest != wanted or expected is not None and incoming.manifest() != expected:
                     raise ValueError('Pending import source changed after planning; original pinned bytes are required.')
                 name = incoming.digest + SUFFIXES[incoming.mime]
+                if sum(item['size_bytes'] for item in files) + incoming.size > limits['pending']:
+                    raise ValueError('Pending import backup exceeds its total byte budget.')
                 entry = _write(target / 'originals' / name, incoming.data)
                 entry['filename'] = name
                 entry['mime'] = incoming.mime
                 assets[incoming.digest] = entry
                 files.append({key: value for key, value in dict(entry, filename='originals/' + name).items() if key != 'mime'})
-                if sum(item['size_bytes'] for item in files) > MAX_TOTAL:
+                if sum(item['size_bytes'] for item in files) > limits['pending']:
                     raise ValueError('Pending import backup exceeds its total byte budget.')
                 return incoming.digest
 
@@ -756,6 +766,12 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
             journal.close()
     result = dict(version=1, data_dir=str(root), files=sorted(files, key=lambda item: item['filename']),
                   assets=sorted(assets.values(), key=lambda item: item['filename']), sources=bindings)
+    if capacity_profile is not None:
+        # This genuine V5 bridge keeps its existing import formats. The current
+        # capacity envelope is compatible without claiming new scan or large-
+        # original parser support: those extension inventories stay empty.
+        result.update(version=4, capacity_profile=capacity_profile,
+                      scan_pages=[], source_profiles=[])
     validate_pending(result)
     sync_directory(target)
     return result
@@ -773,12 +789,18 @@ def _component_name(name):
 
 def validate_pending(metadata):
     """Validate enclosing manifest fields before touching component paths."""
-    if (not isinstance(metadata, dict) or set(metadata) != {'version', 'data_dir', 'files', 'assets', 'sources'}
-            or type(metadata['version']) is not int or metadata['version'] != 1
+    base_keys = {'version', 'data_dir', 'files', 'assets', 'sources'}
+    if (not isinstance(metadata, dict)
+            or type(metadata.get('version')) is not int or metadata['version'] not in (1, 4)
+            or set(metadata) != (base_keys if metadata['version'] == 1 else
+                                 base_keys | {'capacity_profile', 'scan_pages', 'source_profiles'})
             or any(not isinstance(metadata[key], list) for key in ('files', 'assets', 'sources'))
             or any(len(metadata[key]) > MAX_FILES for key in ('files', 'assets', 'sources'))):
         raise ValueError('Invalid pending import backup manifest.')
     _source(metadata['data_dir'])
+    limits = pending_capacity(metadata)
+    if metadata['version'] == 4 and (metadata['scan_pages'] != [] or metadata['source_profiles'] != []):
+        raise ValueError('This genuine V5 bridge does not admit newer pending import formats.')
     files, total = {}, 0
     for item in metadata['files']:
         if (not isinstance(item, dict) or set(item) != {'filename', 'size_bytes', 'sha256'}
@@ -786,13 +808,13 @@ def validate_pending(metadata):
                 or not _hash(item['sha256']) or type(item['size_bytes']) is not int or item['size_bytes'] <= 0):
             raise ValueError('Invalid pending import file manifest.')
         name = item['filename']
-        limit = MAX_JOURNAL if name == 'imports.sqlite' else MAX_BYTES if name.startswith('originals/') else (
+        limit = limits['journal'] if name == 'imports.sqlite' else MAX_BYTES if name.startswith('originals/') else (
             MAX_BATCH if name.startswith('import-batches/') else MAX_REVIEWS if '/reviews/' in name else MAX_REQUEST)
         if item['size_bytes'] > limit:
             raise ValueError('Pending import file exceeds its byte budget.')
         files[name] = item
         total += item['size_bytes']
-    if total > MAX_TOTAL:
+    if total > limits['pending']:
         raise ValueError('Pending import backup exceeds its total byte budget.')
     assets = {}
     for item in metadata['assets']:
@@ -847,13 +869,14 @@ def _component_inventory(source):
 
 def _validated_contents(source, catalog_path, metadata, *, journal_path, cancelled):
     """One relational/source validator for restore and read-only verification."""
+    limits = pending_capacity(metadata)
     names = {entry['filename'] for entry in metadata['files']}
     journal = None
     try:
-        with closing(_catalog(catalog_path)) as catalog:
+        with closing(_catalog(catalog_path, limits=limits)) as catalog:
             jobs = {}
             if 'imports.sqlite' in names:
-                journal, jobs = _journal(journal_path, catalog, cancelled)
+                journal, jobs = _journal(journal_path, catalog, cancelled, limits=limits)
             requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names)
             _relations(requests, batches, reviews, jobs, journal)
             assets = {entry['sha256']: entry for entry in metadata['assets']}

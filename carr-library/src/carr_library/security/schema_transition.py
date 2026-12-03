@@ -23,6 +23,7 @@ import shutil
 import sqlite3
 from tempfile import TemporaryDirectory
 
+from ..backup_capacity import capacity
 from ..storage import revisions
 from ..storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
 from ._files import TrustError, directory, file_info, json_value, locked, read_bytes
@@ -79,6 +80,7 @@ class SchemaTransitionReview:
     application: ApplicationTargetReview
     library: LibrarySchemaObservation
     notes: str
+    capacity_profile: str | None = None
 
 
 def _exact_object(value, fields, name):
@@ -113,20 +115,21 @@ def _stamp(info):
             info.st_ctime_ns, info.st_nlink)
 
 
-def _database_identity(root):
+def _database_identity(root, *, capacity_profile=None):
+    limits = capacity(capacity_profile)
     path = root / 'library.sqlite'
     if any(os.path.lexists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal')):
         raise TrustError('Close active database work before reviewing a schema transition.')
     info = file_info(path)
-    if not 0 < info.st_size <= MAX_DATABASE_BYTES:
+    if not 0 < info.st_size <= limits['database']:
         raise TrustError('Transition review database exceeds its byte budget.')
     return _stamp(info)
 
 
-def _observe_library(root, snapshot, cancelled):
+def _observe_library(root, snapshot, cancelled, *, capacity_profile=None):
     """Read original bytes only; SQLite examines an independent private copy."""
     path = root / 'library.sqlite'
-    before = _database_identity(root)
+    before = _database_identity(root, capacity_profile=capacity_profile)
     flags = (os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
              | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
     fd = os.open(path, flags)
@@ -145,7 +148,7 @@ def _observe_library(root, snapshot, cancelled):
             remaining -= len(block)
         if source.read(1) or _stamp(os.fstat(source.fileno())) != before:
             raise TrustError('The library changed while reading its observation.')
-    if _database_identity(root) != before:
+    if _database_identity(root, capacity_profile=capacity_profile) != before:
         raise TrustError('The library changed while taking its observation.')
     try:
         with closing(sqlite3.connect(snapshot.as_uri() + '?mode=ro', uri=True,
@@ -236,11 +239,13 @@ def _authenticated_plan(updater, target, work, policy, bridge_source_commit, can
 
 class LocalSchemaTransitionReviewer:
     """Refresh real TUF and return an observation, with no execute/apply API."""
-    def __init__(self, cache, policy: UpdatePolicy, *, bridge_source_commit):
+    def __init__(self, cache, policy: UpdatePolicy, *, bridge_source_commit, capacity_profile=None):
         _require_bridge(policy, bridge_source_commit)
         self.cache = Path(cache).absolute()
         self.policy = policy
+        capacity(capacity_profile)
         self.bridge_source_commit = bridge_source_commit
+        self.capacity_profile = capacity_profile
 
     def review(self, repository, target, data_root, *, cancelled=lambda: False):
         _cancel(cancelled)
@@ -250,13 +255,14 @@ class LocalSchemaTransitionReviewer:
         if self.cache.is_relative_to(root) or root.is_relative_to(self.cache):
             raise TrustError('Transition review cache and library must be separate.')
         cache = directory(self.cache, create=True)
-        before = _database_identity(root)
+        before = _database_identity(root, capacity_profile=self.capacity_profile)
         if shutil.disk_usage(cache).free < before[2] + MAX_PLAN_BYTES + 16 * 1024**2:
             raise TrustError('Not enough space for the independent schema observation.')
         client = LocalRepositoryClient(cache, self.policy)
         with locked(cache), TemporaryDirectory(prefix='.transition-review-', dir=cache) as temporary:
             work = Path(temporary)
-            observation = _observe_library(root, work / 'schema.sqlite', cancelled)
+            observation = _observe_library(root, work / 'schema.sqlite', cancelled,
+                                           capacity_profile=self.capacity_profile)
             updater = client._updater(repository, cancelled)
             _cancel(cancelled)
             updater.refresh()
@@ -264,10 +270,10 @@ class LocalSchemaTransitionReviewer:
             plan, _, app_review, digest, _ = _authenticated_plan(
                 updater, target, work, self.policy, self.bridge_source_commit, cancelled)
             _cancel(cancelled)
-            if _database_identity(root) != observation.file_identity:
+            if _database_identity(root, capacity_profile=self.capacity_profile) != observation.file_identity:
                 raise TrustError('The library changed during transition review; review it again.')
             result = SchemaTransitionReview(target, digest, self.policy.product, self.policy.channel,
                 MIGRATION, self.bridge_source_commit, self.policy.current_build,
                 5, SOURCE_FINGERPRINT, 6, DESTINATION_FINGERPRINT,
-                app_review, observation, plan['notes'])
+                app_review, observation, plan['notes'], self.capacity_profile)
         return result

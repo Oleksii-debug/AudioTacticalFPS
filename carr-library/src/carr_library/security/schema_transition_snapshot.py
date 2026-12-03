@@ -10,12 +10,15 @@ from contextlib import closing
 from hashlib import sha256
 import os
 from pathlib import Path
+import re
 import sqlite3
 import struct
 
+from ..backup_capacity import capacity, manifest_capacity
 from ..storage import revisions
 from ..storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
-from ._files import TrustError, directory, file_info, json_bytes, snapshot_reader
+from ._files import (
+    TrustError, directory, file_info, json_bytes, json_value, read_bytes, snapshot_reader)
 
 
 SOURCE_FINGERPRINT = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
@@ -24,6 +27,41 @@ MAX_DATABASE = 512 * 1024**2
 MAX_PAYLOAD_FILES = 200000
 MAX_PAYLOAD_BYTES = 137 * 1024**3
 MAX_PAYLOAD_DEPTH = 64
+
+
+def backup_profile_manifest(root, expected_sha256, check, *, capacity_profile=None):
+    """Bind selected resource policy before any full archive validation I/O."""
+    limits = capacity(capacity_profile)
+    if type(expected_sha256) is not str or not re.fullmatch('[0-9a-f]{64}', expected_sha256):
+        raise TrustError('An independently retained backup digest is required.')
+    check()
+    root = directory(root)
+    raw = read_bytes(root / 'manifest.json', limits['manifest'])
+    check()
+    if sha256(raw).hexdigest() != expected_sha256:
+        raise TrustError('The retained backup manifest changed.')
+    value = json_value(raw, maximum=limits['manifest'])
+    if (type(value) is not dict or type(value.get('version')) is not int
+            or value['version'] not in (1, 2, 3, 4, 5, 6)
+            or value.get('kind') != 'carr-library'):
+        raise TrustError('Unsupported complete-backup profile identity.')
+    try:
+        selected = manifest_capacity(value)
+    except ValueError as error:
+        raise TrustError('The complete backup has an unsupported capacity identity.') from error
+    if selected != limits or value.get('capacity_profile') != capacity_profile:
+        raise TrustError('The backup capacity differs from the explicitly selected transition profile.')
+    pending = value.get('pending')
+    if pending is not None:
+        if type(pending) is not dict or type(pending.get('version')) is not int:
+            raise TrustError('Invalid pending capacity identity.')
+        if capacity_profile is None:
+            if pending['version'] not in (1, 2, 3) or 'capacity_profile' in pending:
+                raise TrustError('The pending backup cannot expand the selected ordinary profile.')
+        elif pending['version'] != 4 or pending.get('capacity_profile') != capacity_profile:
+            raise TrustError('The pending capacity differs from the selected complete backup.')
+    check()
+    return value
 
 
 def file_snapshot(path, maximum, check):
@@ -46,8 +84,15 @@ def file_snapshot(path, maximum, check):
     return {'bytes': before.st_size, 'sha256': checksum.hexdigest()}
 
 
-def payload_snapshot(root, check):
+def payload_snapshot(root, check, *, capacity_profile=None):
     """Hash every non-catalog staged byte, including unknown retained sidecars."""
+    limits = capacity(capacity_profile)
+    # Preserve the ordinary observation bound. The recognized larger profile
+    # includes catalog originals, pending payloads and the unchanged 128 GiB
+    # complete-backup sidecar ceiling, plus bounded root metadata.
+    maximum_files = MAX_PAYLOAD_FILES if capacity_profile is None else MAX_PAYLOAD_FILES + limits['asset_count']
+    maximum_bytes = MAX_PAYLOAD_BYTES if capacity_profile is None else (
+        limits['assets'] + limits['pending'] + 129 * 1024**3)
     root = directory(root)
     checksum, files, directories, total = sha256(), 0, 0, 0
     for folder, child_directories, names in os.walk(root, followlinks=False):
@@ -60,7 +105,7 @@ def payload_snapshot(root, check):
             if len(relative.parts) > MAX_PAYLOAD_DEPTH:
                 raise TrustError('The staged data tree exceeds its depth allowance.')
             directories += 1
-            if directories + files > 2 * MAX_PAYLOAD_FILES:
+            if directories + files > 2 * maximum_files:
                 raise TrustError('The staged data tree exceeds its path allowance.')
             checksum.update(json_bytes(['directory', relative.as_posix()]))
         for name in sorted(names):
@@ -68,14 +113,14 @@ def payload_snapshot(root, check):
             relative = child.relative_to(root).as_posix()
             if relative == 'library.sqlite':
                 continue
-            identity = file_snapshot(child, MAX_PAYLOAD_BYTES - total, check)
+            identity = file_snapshot(child, maximum_bytes - total, check)
             # Established writer/shortcut guards may establish/remove these
             # exact empty mutex files. No other sidecar is omitted.
             if relative in ('.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock') and identity['bytes'] == 0:
                 continue
             files += 1
             total += identity['bytes']
-            if files > MAX_PAYLOAD_FILES or directories + files > 2 * MAX_PAYLOAD_FILES:
+            if files > maximum_files or directories + files > 2 * maximum_files:
                 raise TrustError('The staged data tree exceeds its file allowance.')
             checksum.update(json_bytes(['file', relative, identity]))
     return dict(sha256=checksum.hexdigest(), files=files, directories=directories, bytes=total)
@@ -115,7 +160,7 @@ def _row_hash(values):
     return digest.digest()
 
 
-def catalog_snapshot(root, version, check, *, require_empty_edition=True):
+def catalog_snapshot(root, version, check, *, require_empty_edition=True, capacity_profile=None):
     """Read exact V5/V6 and hash the complete original V5 row projection.
 
     No Storage/LibraryApp is constructed. The strict migration default requires
@@ -124,6 +169,7 @@ def catalog_snapshot(root, version, check, *, require_empty_edition=True):
     The caller owns stable private paths; a checked archive supplies semantic
     validation of the pre-migration source and sidecars.
     """
+    limits = capacity(capacity_profile)
     if type(require_empty_edition) is not bool:
         raise TrustError('Choose an explicit boolean edition observation policy.')
     if type(version) is not int or version not in (5, 6):
@@ -132,7 +178,7 @@ def catalog_snapshot(root, version, check, *, require_empty_edition=True):
     path = root / 'library.sqlite'
     if any(os.path.lexists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal')):
         raise TrustError('The staged catalog must be a standalone database.')
-    before = file_snapshot(path, MAX_DATABASE, check)
+    before = file_snapshot(path, limits['database'], check)
     if before['bytes'] < 100:
         raise TrustError('The staged catalog has no complete SQLite header.')
     with snapshot_reader(path, file_info(path)) as stream:
@@ -180,7 +226,7 @@ def catalog_snapshot(root, version, check, *, require_empty_edition=True):
     except sqlite3.Error as error:
         check()
         raise TrustError('The staged catalog could not be validated safely.') from error
-    if file_snapshot(path, MAX_DATABASE, check) != before:
+    if file_snapshot(path, limits['database'], check) != before:
         raise TrustError('The staged catalog changed during its read-only observation.')
     if any(os.path.lexists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal')):
         raise TrustError('The staged catalog acquired unexpected SQLite sidecars.')

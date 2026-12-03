@@ -12,9 +12,10 @@ from pathlib import Path
 import re
 
 from .. import managed_installation as managed_protocol
+from ..backup_capacity import capacity
 from ._files import TrustError, directory, json_value, read_bytes
 from .schema_transition_snapshot import (
-    DESTINATION_FINGERPRINT, SOURCE_FINGERPRINT, MAX_DATABASE)
+    DESTINATION_FINGERPRINT, SOURCE_FINGERPRINT)
 from .updates import relative_path
 
 
@@ -66,7 +67,11 @@ def _separate(*roots):
 def _binding(value):
     _object(value, ('plan_target', 'plan_sha256', 'product', 'channel', 'migration',
         'bridge_source_commit', 'bridge_build', 'source_schema', 'source_fingerprint',
-        'destination_schema', 'destination_fingerprint', 'application'), 'transition binding')
+        'destination_schema', 'destination_fingerprint', 'application', 'capacity_profile'), 'transition binding')
+    try:
+        capacity(value['capacity_profile'])
+    except ValueError as error:
+        raise TrustError('Only the explicitly selected named capacity profile is accepted.') from error
     relative_path(value['plan_target'])
     _hash(value['plan_sha256'])
     if (value['migration'] != MIGRATION
@@ -128,6 +133,7 @@ def _inputs(program, pairing_path, pairing_sha256):
         raise TrustError('The data work directory does not match the exact live-data sibling.')
     _separate(program, update_work, live, work)
     binding = _binding(value['binding'])
+    limits = capacity(binding['capacity_profile'])
     prepared_digest = _fixed_record(value['prepared'], 'prepared.json', 'preparation record')
     proof_digest = _fixed_record(value['program_proof'], managed_protocol.PROOF_FILE, 'program proof')
     receipt_digest = _fixed_record(value['setup_receipt'], 'setup-build.json', 'setup receipt')
@@ -162,7 +168,7 @@ def _inputs(program, pairing_path, pairing_sha256):
             or type(staged['schema']) is not int or staged['schema'] != 5
             or staged['fingerprint'] != SOURCE_FINGERPRINT):
         raise TrustError('Only the fixed independent V5 data copy may be opened.')
-    _integer(staged['database_bytes'], 1, MAX_DATABASE, 'prepared catalog size')
+    _integer(staged['database_bytes'], 1, limits['database'], 'prepared catalog size')
     _hash(staged['database_sha256'])
     staged_root, backup_root = directory(work / 'staged-data'), directory(work / 'backup-v5')
     if staged_root.stat().st_dev != live.stat().st_dev:
@@ -176,7 +182,7 @@ def _inputs(program, pairing_path, pairing_sha256):
             or intent['binding'] != binding):
         raise TrustError('The data intent is not bound to the exact paired program plan.')
     source = _object(intent['source_database'], ('bytes', 'sha256', 'identity'), 'observed V5 source')
-    _integer(source['bytes'], 1, MAX_DATABASE, 'observed source size')
+    _integer(source['bytes'], 1, limits['database'], 'observed source size')
     _hash(source['sha256'])
     identity = source['identity']
     if (type(identity) is not list or len(identity) != 6

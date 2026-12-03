@@ -27,13 +27,17 @@ class AssetEntry:
 
 
 def catalog_inventory(db, *, include_all_workspaces=False,
-                      max_assets=10000, max_bytes=8 * 1024**3):
+                      max_assets=10000, max_bytes=8 * 1024**3, cancelled=lambda: False):
     """Preserve all registered assets, including not-yet-indexed editions.
 
     Require the proposed V2 authoritative composite revision binding; reject
     old revision-only snapshots. Include registered but unassigned assets too.
     Limits apply to registered originals, not SQLite size or temporary space.
     """
+    if not callable(cancelled):
+        raise RetentionError('invalid catalog copy cancellation callback')
+    if cancelled():
+        raise InterruptedError('Catalog asset copy cancelled.')
     if include_all_workspaces is not True:
         raise RetentionError('explicit all-workspaces consent required')
     if type(max_assets) is not int or not 0 < max_assets <= 100000:
@@ -56,6 +60,8 @@ def catalog_inventory(db, *, include_all_workspaces=False,
     entries = []
     total = 0
     for digest, mime, size in rows:
+        if cancelled():
+            raise InterruptedError('Catalog asset copy cancelled.')
         if (not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
                 or mime not in SUFFIXES or type(size) is not int or not 0 < size <= MAX_BYTES):
             raise RetentionError('invalid or unsupported catalog asset manifest')
@@ -79,6 +85,8 @@ def verify_catalog_assets(db, store, **limits):
     if {p.name for p in store.root.iterdir()} != {e.filename for e in entries}:
         raise RetentionError('unexpected or incomplete catalog asset namespace')
     for entry in entries:
+        if limits.get('cancelled', lambda: False)():
+            raise InterruptedError('Catalog asset verification cancelled.')
         _checked_path(store, entry)
     return entries
 
@@ -90,7 +98,11 @@ def copy_catalog_assets(db, source, destination, **limits):
     verified. A future outer manifest must bind the DB bytes and these entries.
     """
     entries = catalog_inventory(db, **limits)
-    paths = [_checked_path(source, entry) for entry in entries]
+    paths = []
+    for entry in entries:
+        if limits.get('cancelled', lambda: False)():
+            raise InterruptedError('Catalog asset copy cancelled.')
+        paths.append(_checked_path(source, entry))
     destination = Path(destination)
     if os.path.lexists(destination):
         raise FileExistsError(destination)
@@ -100,6 +112,8 @@ def copy_catalog_assets(db, source, destination, **limits):
     destination.mkdir(mode=0o700)
     target = RetainedAssets(destination)
     for entry, path in zip(entries, paths):
+        if limits.get('cancelled', lambda: False)():
+            raise InterruptedError('Catalog asset copy cancelled.')
         with path.open('rb') as stream:
             data = stream.read(entry.size + 1)
         if len(data) != entry.size:
