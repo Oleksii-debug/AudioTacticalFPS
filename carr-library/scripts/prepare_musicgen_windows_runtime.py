@@ -285,14 +285,24 @@ def package_tree(blobs):
     return finish(tree).hex()
 
 
-def verify_inference_files(wheel, site):
-    """Bind installed bytes and transparent metadata to the actual upstream tree."""
+def verify_inference_files(wheel, site=None):
+    """Admit the complete source wheel before install; optionally verify installed bytes."""
     if wheel.stat().st_size > 16 * 1024**2:
         raise ValueError("The code-only inference wheel exceeded its byte budget.")
     prefix = f"carr_audiocraft_inference-{INFERENCE_VERSION}.dist-info/"
     with zipfile.ZipFile(wheel) as archive:
         rows = archive.infolist()
-        if (len(rows) > 2048 or len({row.filename for row in rows}) != len(rows)
+        names = {row.filename for row in rows}
+        metadata_names = {prefix + name for name in ("METADATA", "WHEEL", "RECORD",
+            "top_level.txt", "carr-inference-profile.json", "original-requirements.txt", "licenses/LICENSE")}
+        source_names = {name for name in names if name.startswith("audiocraft/")}
+        if (len(rows) != 142 or len(names) != len(rows) or len(source_names) != 135
+                or names != source_names | metadata_names
+                or len({name.casefold() for name in names}) != len(names)
+                or any(row.is_dir() or stat.S_IFMT(row.external_attr >> 16) not in (0, stat.S_IFREG)
+                       for row in rows)
+                or any("\\" in name or name.startswith("/")
+                       or any(part in ("", ".", "..") for part in name.split("/")) for name in names)
                 or sum(row.file_size for row in rows) > 32 * 1024**2):
             raise ValueError("The code-only inference wheel inventory is invalid.")
         profile_raw = archive.read(prefix + "carr-inference-profile.json")
@@ -344,27 +354,29 @@ def verify_inference_files(wheel, site):
             if (hashlib.sha256(raw).hexdigest() != expected_sha
                     or original_blobs[name] != profile["package_git_blobs"][name]):
                 raise ValueError("The code-only wheel changed an original package byte.")
-            installed = plain(site.joinpath(*parts), directory=False)
-            if not installed.is_file() or digest(installed) != expected_sha:
-                raise ValueError("An installed original source module changed.")
+            if site is not None:
+                installed = plain(site.joinpath(*parts), directory=False)
+                if not installed.is_file() or digest(installed) != expected_sha:
+                    raise ValueError("An installed original source module changed.")
         if package_tree(original_blobs) != PACKAGE_TREE:
             raise ValueError("The actual package bytes do not reproduce the immutable upstream Git tree.")
-        observed = set()
-        for count, item in enumerate((site / "audiocraft").rglob("*"), 1):
-            if count > 2048:
-                raise ValueError("The installed source package inventory is oversized.")
-            plain(item)
-            if item.is_file():
-                observed.add(item.relative_to(site).as_posix())
-        if observed != set(expected):
-            raise ValueError("Extra or missing files appeared in the installed original source package.")
-        for name, expected_raw in ((prefix + "METADATA", metadata_raw),
-                                   (prefix + "carr-inference-profile.json", profile_raw),
-                                   (prefix + "original-requirements.txt", original),
-                                   (license_path, license_raw)):
-            installed = plain(site.joinpath(*PurePosixPath(name).parts), directory=False)
-            if installed.read_bytes() != expected_raw:
-                raise ValueError("Installed inference metadata changed.")
+        if site is not None:
+            observed = set()
+            for count, item in enumerate((site / "audiocraft").rglob("*"), 1):
+                if count > 2048:
+                    raise ValueError("The installed source package inventory is oversized.")
+                plain(item)
+                if item.is_file():
+                    observed.add(item.relative_to(site).as_posix())
+            if observed != set(expected):
+                raise ValueError("Extra or missing files appeared in the installed original source package.")
+            for name, expected_raw in ((prefix + "METADATA", metadata_raw),
+                                       (prefix + "carr-inference-profile.json", profile_raw),
+                                       (prefix + "original-requirements.txt", original),
+                                       (license_path, license_raw)):
+                installed = plain(site.joinpath(*PurePosixPath(name).parts), directory=False)
+                if installed.read_bytes() != expected_raw:
+                    raise ValueError("Installed inference metadata changed.")
     return {"source_revision": AUDIOCRAFT_REVISION, "source_package_tree": PACKAGE_TREE,
             "verified_original_package_files": len(expected), "distribution": profile["distribution"],
             "omitted_upstream_requirements": ["pesq"]}
@@ -495,6 +507,8 @@ def prepare(args):
     inference_wheel = built / INFERENCE_WHEEL
     run([python, "-I", "-B", "-X", "utf8", source / "scripts" / "repack_audiocraft_inference.py",
          "--source", upstream, "--output", inference_wheel], cwd=work, env=env, timeout=120)
+    source_report = verify_inference_files(inference_wheel)
+    emit({"stage": "preinstall_original_source_verified", **source_report})
     inference_identity = {"bytes": inference_wheel.stat().st_size, "sha256": digest(inference_wheel)}
     # The distinct wheel declares every original dependency except the one
     # explicitly excluded training metric. Pip still resolves and checks that

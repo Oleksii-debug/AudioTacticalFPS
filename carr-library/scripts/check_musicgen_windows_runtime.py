@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import Mock, patch
 
 SCRIPT = Path(__file__).with_name("prepare_musicgen_windows_runtime.py")
@@ -181,6 +182,23 @@ class WindowsRuntimeBuilderTests(unittest.TestCase):
         changed = dict(blobs, **{"audiocraft/foo.py": builder.git_blob(b"changed\n")})
         self.assertNotEqual(builder.package_tree(changed), expected)
 
+
+
+    def test_extra_root_wheel_member_is_rejected_before_metadata_or_install(self):
+        wheel = self.base / builder.INFERENCE_WHEEL
+        prefix = f"carr_audiocraft_inference-{builder.INFERENCE_VERSION}.dist-info/"
+        with zipfile.ZipFile(wheel, "w") as archive:
+            for number in range(135):
+                archive.writestr(f"audiocraft/source{number}.py", b"")
+            for name in ("METADATA", "RECORD", "top_level.txt", "carr-inference-profile.json",
+                         "original-requirements.txt", "licenses/LICENSE"):
+                archive.writestr(prefix + name, b"{}")
+            # Preserve the expected count while replacing WHEEL with an
+            # executable startup hook outside the immutable source package.
+            archive.writestr("unexpected.pth", b"import unwanted_module\n")
+        with patch.object(builder.json, "loads", side_effect=AssertionError("metadata parsed first")), \
+                self.assertRaisesRegex(ValueError, "wheel inventory"):
+            builder.verify_inference_files(wheel)
 
 if __name__ == "__main__":
     unittest.main()
