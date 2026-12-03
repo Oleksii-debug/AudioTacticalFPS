@@ -16,9 +16,13 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
-import resource
+try:
+    import resource
+except ImportError:
+    resource = None  # Windows has no resource module; do not invent an RSS value.
 import shutil
 import signal
 import subprocess
@@ -105,7 +109,7 @@ def digest(path):
 
 
 def runtime_python(root):
-    return root / "runtime" / "bin" / "python3.11"
+    return root / "runtime" / ("python.exe" if sys.platform == "win32" else "bin/python3.11")
 
 
 def manifest_payload(files):
@@ -113,7 +117,8 @@ def manifest_payload(files):
             "revision": MODEL_REVISION, "license": "CC-BY-NC-4.0", "files": files,
             "license_accepted": True, "trusted_weights": True, "personal_noncommercial": True,
             "settings": {"source_revision": AUDIOCRAFT_REVISION, "device": "cpu",
-                         "python": "runtime/bin/python3.11", "timeout_seconds": 600}}
+                         "python": ("runtime/python.exe" if sys.platform == "win32" else "runtime/bin/python3.11"),
+                         "timeout_seconds": 600}}
 
 
 def measure_inventory(root, manifest_module):
@@ -146,7 +151,8 @@ def measure_inventory(root, manifest_module):
 def distribution_record_counts(root):
     """Report public package counts, never individual installed machine paths."""
     prefix = root / "runtime"
-    site = prefix / "lib" / "python3.11" / "site-packages"
+    site = (prefix / "Lib" / "site-packages" if sys.platform == "win32" else
+            prefix / "lib" / "python3.11" / "site-packages")
     counts = {}
     total_rows = 0
     csv.field_size_limit(8192)
@@ -191,8 +197,21 @@ def remove_redundant_bytecode(prefix):
 
 def source_modules(args):
     source = args.source_root / "src"
-    sys.path.insert(0, str(source))
+    if not getattr(args, "installed_application", False):
+        sys.path.insert(0, str(source))
     from carr_library.audio import model_manifest, music
+    if getattr(args, "installed_application", False):
+        if sys.prefix == sys.base_prefix:
+            raise ValueError("Installed qualification requires a separate application virtual environment.")
+        import carr_library
+        installed = Path(carr_library.__file__).resolve().parent
+        if not installed.is_relative_to(Path(sys.prefix).resolve()):
+            raise ValueError("Application imports escaped the installed environment.")
+        if installed.is_relative_to(args.source_root.resolve()):
+            raise ValueError("Installed qualification imported the source checkout.")
+        for relative in ("audio/music.py", "audio/model_manifest.py", "audio/engines.py", "audio/ffmpeg.py"):
+            if digest(installed / relative) != digest(source / "carr_library" / relative):
+                raise ValueError("The installed application code differs from the qualification source.")
     if music.MUSICGEN_SOURCE != AUDIOCRAFT_REVISION:
         raise ValueError("The reviewed CARR AudioCraft source revision changed.")
     if getattr(model_manifest, "MAX_MODEL_FILES", 0) < 10703:
@@ -217,9 +236,9 @@ def capture_worker(python, code, request, *, root, env, timeout):
     with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
         incoming.write(json.dumps(request).encode("utf-8"))
         incoming.seek(0)
-        process = subprocess.Popen([str(python), "-I", "-B", "-u", "-c", code],
+        process = subprocess.Popen([str(python), "-I", "-B", "-X", "utf8", "-u", "-c", code],
                                    stdin=incoming, stdout=output, stderr=errors,
-                                   cwd=root, env=env, start_new_session=True)
+                                   cwd=root, env=env, start_new_session=(os.name != "nt"))
         started = time.monotonic()
         try:
             while process.poll() is None:
@@ -242,7 +261,10 @@ def capture_worker(python, code, request, *, root, env, timeout):
             return stdout.decode("utf-8")
         finally:
             if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
+                if os.name == "nt":
+                    process.kill()  # The exact import prefix denies child creation.
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=5)
 
 
@@ -264,7 +286,7 @@ def prepare_runtime(args):
     online_env = dict(os.environ)
     online_env.update(LD_LIBRARY_PATH=str(args.root / "runtime" / "lib"),
                       PYTHONDONTWRITEBYTECODE="1")
-    pip = [str(python), "-I", "-B", "-m", "pip", "--isolated", "--disable-pip-version-check",
+    pip = [str(python), "-I", "-B", "-X", "utf8", "-m", "pip", "--isolated", "--disable-pip-version-check",
            "install", "--no-cache-dir", "--no-compile"]
     subprocess.run(pip + ["--index-url", "https://pypi.org/simple", "pip==24.3.1",
                          "setuptools==68.2.2", "wheel==0.43.0", "Cython==3.0.12", "numpy==1.26.4"],
@@ -288,7 +310,7 @@ def prepare_runtime(args):
                    env=online_env, check=True, timeout=600)
     subprocess.run(pip + ["--no-build-isolation", "--no-deps", str(upstream)],
                    env=online_env, check=True, timeout=120)
-    subprocess.run([str(python), "-I", "-B", "-m", "pip", "check"], env=online_env, check=True, timeout=60)
+    subprocess.run([str(python), "-I", "-B", "-X", "utf8", "-m", "pip", "check"], env=online_env, check=True, timeout=60)
     # Materialize any installer-created links as regular files; do not weaken
     # LocalModelManifest's no-link checks or omit files from its inventory.
     for entry in sorted((args.root / "runtime").rglob("*")):
@@ -440,6 +462,28 @@ def make_manifest(args):
           "actual_musicgen_inference": "NOT_RUN"})
 
 
+def measure_generated_pcm(path, *, ffmpeg, expected_sha):
+    """Use the production measurements on the sealed two-second qualification WAV."""
+    from carr_library.audio.ffmpeg import measure_loudness, measure_peak
+    if digest(path) != expected_sha:
+        raise ValueError("The generated PCM does not match the published provenance.")
+    peak = measure_peak(path)
+    if (peak["frames"], peak["sample_rate"], peak["channels"]) != (96000, 48000, 1):
+        raise ValueError("The measured PCM geometry differs from the qualification contract.")
+    if not 0 < peak["peak"] < 1 or peak["clipped"]:
+        raise ValueError("The qualification audio is silent or sample-clipped.")
+    loudness = measure_loudness(path, ffmpeg=ffmpeg)
+    if digest(path) != expected_sha:
+        raise ValueError("The generated PCM changed during measurement.")
+    for key in ("integrated_lufs", "true_peak_dbfs", "loudness_range_lu"):
+        value = loudness[key]
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError("The qualification loudness measurement is not finite: " + key)
+    if loudness["true_peak_dbfs"] >= 0:
+        raise ValueError("The qualification audio exceeds the true-peak ceiling.")
+    return {"peak_pcm16": round(peak["peak"] * 32768), **loudness}
+
+
 def render(args):
     model_manifest, music = source_modules(args)
     if args.output is None or args.output.is_relative_to(args.root):
@@ -483,18 +527,42 @@ def render(args):
             result["provenance"]["engine"] != "musicgen" or result["midi"] is not None):
         raise ValueError("The adapter did not return genuine nonzero neural output provenance.")
     inventory = manifest.verify(require_complete=True)
-    source_paths = ("audio/music.py", "audio/model_manifest.py", "audio/engines.py")
-    emit({"status": "PASS", "actual_musicgen_inference": "PASS", "duration_seconds": 2,
-          "frames": 96000, "sample_rate": 48000, "peak_pcm16": peak,
-          "audio_sha256": digest(result["path"]), "elapsed_seconds": round(time.monotonic() - started, 3),
-          "child_peak_rss_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+    render_elapsed = time.monotonic() - started
+    child_peak_rss = (resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+                      if resource is not None else None)
+    measurement_started = time.monotonic()
+    measurement = measure_generated_pcm(result["path"], ffmpeg=ffmpeg,
+                                        expected_sha=result["provenance"]["sha256"])
+    if measurement["peak_pcm16"] != peak:
+        raise ValueError("The two independent sample-peak measurements disagree.")
+    source_paths = ("audio/music.py", "audio/model_manifest.py", "audio/engines.py", "audio/ffmpeg.py")
+    runtime_distributions = (importlib.metadata.distributions(
+        path=[str(args.root / "runtime" / "Lib" / "site-packages")])
+        if sys.platform == "win32" else importlib.metadata.distributions())
+    report = {"status": "PASS", "actual_musicgen_inference": "PASS", "duration_seconds": 2,
+          "frames": 96000, "sample_rate": 48000, **measurement,
+          "audio_sha256": digest(result["path"]), "elapsed_seconds": round(render_elapsed, 3),
+          "measurement_elapsed_seconds": round(time.monotonic() - measurement_started, 3),
+          "child_peak_rss_kib": child_peak_rss,
           "device": "cpu", "cpu_count": os.cpu_count(), "inventory": inventory,
-          "code_sha256": {p: digest(args.source_root / "src" / "carr_library" / p) for p in source_paths},
+          "code_sha256": {p: digest(Path(music.__file__).resolve().parent.parent / p) for p in source_paths},
           "source_revision": AUDIOCRAFT_REVISION, "model_revision": MODEL_REVISION,
           "text_encoder_revision": T5_REVISION,
-          "installed_versions": {p.metadata["Name"]: p.version for p in importlib.metadata.distributions()},
-          "windows_inference": "NOT_RUN", "listening": "NOT_RUN",
-          "multi_hour_neural_generation": "NOT_RUN", "asset_uploads": "NONE"})
+          "installed_versions": {p.metadata["Name"]: p.version for p in runtime_distributions},
+          "windows_inference": "PASS" if sys.platform == "win32" else "NOT_RUN",
+          "application_origin": ("installed-wheel" if getattr(args, "installed_application", False) else "source-tree"),
+          "standard_installed_product": "NOT_RUN",
+          "child_peak_rss_status": "MEASURED" if resource is not None else "NOT_MEASURED",
+          "execution_platform": sys.platform, "listening": "NOT_RUN",
+          "multi_hour_neural_generation": "NOT_RUN", "asset_uploads": "NONE"}
+    if getattr(args, "report", None) is not None:
+        if args.report.is_relative_to(args.root):
+            raise ValueError("The qualification report must be outside the immutable component.")
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        with args.report.open("x", encoding="utf-8", newline="\n") as stream:
+            json.dump(report, stream, sort_keys=True, allow_nan=False, indent=2)
+            stream.write("\n")
+    emit(report)
 
 
 def main():
@@ -503,11 +571,16 @@ def main():
     parser.add_argument("--source-root", type=Path, required=True, help="Reviewed checkout's carr-library directory.")
     parser.add_argument("--root", type=Path, required=True, help="Dedicated disposable model/runtime directory.")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--installed-application", action="store_true",
+                        help="Import and verify the installed application wheel instead of the checkout.")
     parser.add_argument("--accept-personal-noncommercial", action="store_true")
     args = parser.parse_args()
     args.source_root, args.root = args.source_root.absolute(), args.root.absolute()
     if args.output is not None:
         args.output = args.output.absolute()
+    if args.report is not None:
+        args.report = args.report.absolute()
     if args.command == "describe":
         emit({"status": "INFERENCE_NOT_RUN", "runtime": "Linux CPython3.11 / Torch2.1.0+cpu",
               "exact_model_and_tokenizer_bytes": sum(x[4] for x in ASSETS),

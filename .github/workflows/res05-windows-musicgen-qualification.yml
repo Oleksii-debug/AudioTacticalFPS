@@ -1,0 +1,267 @@
+# Candidate qualification only. Reuses the measured MusicGen adapter and models.
+# No runtime, wheel, weight or generated-audio upload is authorized by this file.
+name: RES-05 native Windows MusicGen component qualification
+on:
+  push:
+    branches: [qualification/res05-musicgen-windows-20261203-0f16]
+    paths:
+      - carr-library/scripts/musicgen_qualification.py
+      - carr-library/scripts/check_musicgen_qualification_measurement.py
+      - carr-library/scripts/prepare_windows_musicgen_runtime.py
+      - carr-library/scripts/check_windows_musicgen_runtime.py
+      - .github/workflows/res05-windows-musicgen-qualification.yml
+permissions:
+  contents: read
+concurrency:
+  group: res05-windows-musicgen-0f16-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-musicgen:
+    runs-on: windows-2022
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      SOURCE_DATE_EPOCH: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact candidate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up build-only native CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind unchanged production consumers and compile actual helper files
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'res05-musicgen-windows-0f16'
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence -Force | Out-Null
+          "RES05_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES05_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES05_COMPONENT=$(Join-Path $work 'component')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $code = @'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          def git(*args):
+              return subprocess.check_output(['git',*args],text=True,encoding='utf-8').strip()
+          assert git('rev-parse','HEAD') == os.environ['GITHUB_SHA']
+          pins={
+            'src/carr_library/audio/music.py':'f94ab4b71aee2a040a6b71dcb285deeb5b432602',
+            'src/carr_library/audio/model_manifest.py':'eab98831cfabcb7b097cf30dfbd29cd3ddf31799',
+            'src/carr_library/audio/engines.py':'dcc94b74cb4462f15cd8c6f66054440e13ac396c',
+            'src/carr_library/audio/ffmpeg.py':'7fa1564461d3fb3feff29eeef2f02e35f38b5c0e',
+          }
+          for path,expected in pins.items():
+              raw=(root/path).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,path
+          files=['musicgen_qualification.py','check_musicgen_qualification_measurement.py',
+                 'prepare_windows_musicgen_runtime.py','check_windows_musicgen_runtime.py']
+          for name in files:
+              path=root/'scripts'/name
+              compile(path.read_bytes(),str(path),'exec')
+          proof={'schema':'res05-windows-musicgen-source/1','source_commit':git('rev-parse','HEAD'),
+                 'source_tree':git('rev-parse','HEAD^{tree}'),'product_tree':git('rev-parse','HEAD:carr-library'),
+                 'consumer_git_blobs':pins,'compiled_scripts':files,'compile':'PASS',
+                 'native_inference':'NOT_RUN','shipping':'NOT_APPROVED'}
+          pathlib.Path(sys.argv[1]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $code | python -I -B -X utf8 - (Join-Path $evidence 'source.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Observe only the exact upstream PyAV vendor asset before any execution
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 scripts/prepare_windows_musicgen_runtime.py observe-vendor --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'vendor-observation.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install an isolated application controller from the unchanged 55-pin profile
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $controller = Join-Path $env:RES05_WORK 'application-controller'
+          $wheels = Join-Path $env:RES05_WORK 'application-wheels'
+          $built = Join-Path $env:RES05_WORK 'first-party-wheel'
+          New-Item -ItemType Directory -Path $wheels,$built -Force | Out-Null
+          python -I -B -X utf8 -m venv --copies $controller
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $controller 'Scripts/python.exe'
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check wheel --no-build-isolation --no-deps --wheel-dir $built .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $built -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Expected exactly one first-party application wheel.' }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES05_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $base = & $python -I -B -X utf8 -c 'import sys; print(sys._base_executable)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES05_APP_BASE=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Prepare the existing exact FFmpeg executable and require 11 complete regressions
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audioRoot = Join-Path $env:RES05_WORK 'audio'
+          New-Item -ItemType Directory -Path $audioRoot | Out-Null
+          $pin = & $env:RES05_APP_PYTHON -I -B -X utf8 -c 'import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))' | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'runtime'
+          & $env:RES05_APP_PYTHON -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'ffmpeg-preparation.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = "$audioBin;$env:PATH"
+          "RES05_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+          $code = @'
+          import json,pathlib,sys,unittest
+          suite=unittest.TestSuite()
+          loader=unittest.TestLoader()
+          for pattern in ('check_musicgen_qualification_measurement.py','check_windows_musicgen_runtime.py'):
+              suite.addTests(loader.discover('scripts',pattern=pattern))
+          assert suite.countTestCases()==11
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          proof={'schema':'res05-musicgen-build-regressions/1','tests':result.testsRun,
+                 'failures':len(result.failures),'errors':len(result.errors),
+                 'skips':len(result.skipped),'expected_failures':len(result.expectedFailures),
+                 'unexpected_successes':len(result.unexpectedSuccesses)}
+          proof['status']='PASS' if (proof['tests']==11 and not any(proof[k] for k in
+                 ('failures','errors','skips','expected_failures','unexpected_successes'))) else 'FAIL'
+          pathlib.Path(sys.argv[1]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          raise SystemExit(0 if proof['status']=='PASS' else 1)
+          '@
+          $code | & $env:RES05_APP_PYTHON -I -B -X utf8 - (Join-Path $env:RES05_EVIDENCE 'regressions.json') 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'regressions.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build PyAV and PESQ once with MSVC into an independent native component
+        timeout-minutes: 25
+        run: |
+          python -I -B -X utf8 scripts/prepare_windows_musicgen_runtime.py build-runtime --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'component-build.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Deny component network access and exercise the exact production imports
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $program = Join-Path $env:RES05_COMPONENT 'runtime/python.exe'
+          $rule = "Res05-MusicGen-$env:GITHUB_RUN_ID-component"
+          New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $program -Action Block -Profile Any -Enabled True | Out-Null
+          $actual = Get-NetFirewallRule -DisplayName $rule
+          if ($actual.Enabled -ne 'True' -or $actual.Action -ne 'Block' -or $actual.Direction -ne 'Outbound') { throw 'The actual component outbound block was not established.' }
+          if (($actual | Get-NetFirewallApplicationFilter).Program -ne $program) { throw 'The outbound rule targets a different component.' }
+          & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py audit-import --installed-application --source-root $PWD --root $env:RES05_COMPONENT 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'native-imports.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Acquire the same six reviewed MusicGen and T5 files and seal the complete component
+        timeout-minutes: 12
+        run: |
+          & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py prepare-assets --installed-application --source-root $PWD --root $env:RES05_COMPONENT --accept-personal-noncommercial 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'model-acquisition.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py manifest --installed-application --source-root $PWD --root $env:RES05_COMPONENT --accept-personal-noncommercial 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'complete-manifest.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Block controller and audio egress before actual installed-wheel inference
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $programs = @($env:RES05_APP_PYTHON,$env:RES05_APP_BASE,$env:RES05_FFMPEG,(Join-Path $env:RES05_COMPONENT 'runtime/pythonw.exe')) | Sort-Object -Unique
+          $rows = @()
+          $i = 0
+          foreach ($program in $programs) {
+            if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw "Missing bounded inference executable: $program" }
+            $name = "Res05-MusicGen-$env:GITHUB_RUN_ID-extra-$i"
+            New-NetFirewallRule -DisplayName $name -Direction Outbound -Program $program -Action Block -Profile Any -Enabled True | Out-Null
+            $rule = Get-NetFirewallRule -DisplayName $name
+            if ($rule.Enabled -ne 'True' -or $rule.Action -ne 'Block' -or $rule.Direction -ne 'Outbound') { throw 'Actual outbound block missing.' }
+            if (($rule | Get-NetFirewallApplicationFilter).Program -ne $program) { throw 'Outbound block executable mismatch.' }
+            $rows += @{program=$program; action='Block'; direction='Outbound'; enabled=$true}
+            $i++
+          }
+          @{schema='res05-windows-egress-configuration/1'; status='CONFIGURED'; native_egress_measurement='NOT_MEASURED'; rules=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $env:RES05_EVIDENCE 'egress.json') -Encoding utf8
+
+      - name: Generate and measure real two-second MusicGen audio through the installed application wheel
+        timeout-minutes: 12
+        run: |
+          $output = Join-Path $env:RES05_WORK 'output/sample.wav'
+          & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py render --installed-application --source-root $PWD --root $env:RES05_COMPONENT --output $output --report (Join-Path $env:RES05_EVIDENCE 'inference.json') 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'inference.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require complete observed native results and preserve a non-shipping inventory
+        timeout-minutes: 2
+        run: |
+          $code = @'
+          import hashlib,json,os,pathlib,sys
+          root=pathlib.Path(os.environ['RES05_EVIDENCE'])
+          def read(name):
+              return json.loads((root/name).read_text(encoding='utf-8-sig'))
+          source,build,test,result=map(read,('source.json','component-build.json','regressions.json','inference.json'))
+          assert source['source_commit']==os.environ['GITHUB_SHA']
+          assert test['status']=='PASS' and test['tests']==11
+          assert not any(test[key] for key in ('failures','errors','skips','expected_failures','unexpected_successes'))
+          assert build['status']=='BUILT_NOT_QUALIFIED' and build['application_core_modified'] is False
+          assert result['status']==result['actual_musicgen_inference']==result['windows_inference']=='PASS'
+          assert result['execution_platform']=='win32' and result['application_origin']=='installed-wheel'
+          assert (result['frames'],result['sample_rate'],result['duration_seconds'])==(96000,48000,2)
+          assert result['source_revision']=='896ec7c47f5e5d1e5aa1e4b260c4405328bf009d'
+          assert result['model_revision']=='4c8334b02c6ec4e8664a91979669a501ec497792'
+          assert result['text_encoder_revision']=='a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1'
+          for name,value in {'torch':'2.1.0+cpu','torchaudio':'2.1.0+cpu','torchvision':'0.16.0+cpu',
+                             'av':'11.0.0','numpy':'1.26.4','xformers':'0.0.22.post7'}.items():
+              assert result['installed_versions'][name]==value,(name,result['installed_versions'].get(name))
+          for relative,expected in result['code_sha256'].items():
+              assert hashlib.sha256((pathlib.Path('src/carr_library')/relative).read_bytes()).hexdigest()==expected
+          assert result['standard_installed_product']=='NOT_RUN'
+          assert result['listening']==result['multi_hour_neural_generation']=='NOT_RUN'
+          assert result['asset_uploads']=='NONE'
+          proof={'schema':'res05-windows-musicgen-candidate/1','status':'PASS',
+                 'source':source,'native_inference':result,
+                 'vendor_sha256_authority':build['vendor']['sha256_authority'],
+                 'built_wheels':build['wheels'],'model_runtime_manifest':result['inventory'],
+                 'shipping':'NOT_APPROVED','standard_installed_product':'NOT_RUN',
+                 'remaining':'Review and hard-pin a distributable component before user setup; no payload uploaded'}
+          (root/'qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $code | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Remove only this candidate job's firewall rules
+        if: always()
+        run: |
+          $prefix = "Res05-MusicGen-$env:GITHUB_RUN_ID-*"
+          Get-NetFirewallRule -DisplayName $prefix -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Continue
+
+      - name: Retain bounded receipts and logs on every outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: res05-windows-musicgen-receipts-${{ github.run_id }}
+          path: ${{ runner.temp }}/res05-musicgen-windows-0f16/evidence/
+          if-no-files-found: error
+          retention-days: 14
