@@ -451,3 +451,65 @@ def test_render_proof_requires_complete_confined_receipts(tmp_path, monkeypatch,
     else:
         with pytest.raises(ValueError):
             probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)
+
+
+@pytest.mark.parametrize('edited', [False, True])
+def test_complete_dry_fixture_semantics_accepts_exact_authored_plan(case, edited):
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE, edited=edited)
+    plan, _ = service.production.editable_plan(probe.exact_arguments(script), max_bytes=scope.max_bytes)
+    probe.check_plan(plan, script, VOICE, edited=edited)
+    assert not engine.calls and not service.store.identities()
+
+
+@pytest.mark.parametrize('variant', [
+    'title', 'chapter', 'extra-chapter', 'pause-length', 'pause-removed', 'pause-added',
+    'pause-moved', 'sound', 'background', 'clip', 'duration', 'pan', 'rate', 'pitch',
+    'volume', 'effect', 'delivery', 'line-language', 'take', 'extra-role',
+    'master-mix', 'master-effect', 'marker',
+])
+def test_complete_dry_fixture_semantics_rejects_typed_drift(case, variant):
+    from dataclasses import replace
+    from carr_library.audio.production import parse_script
+
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE)
+    first = 'Narrator: ' + probe.FIRST
+    second = 'Narrator: ' + probe.SECOND
+    role_end = 'language=uk-UA]'
+    changes = {
+        'chapter': ('# Бібліотека', '# Інша глава'),
+        'extra-chapter': (second, '# Інша глава\n' + second),
+        'pause-length': ('[pause 0.1]', '[pause 0.2]'),
+        'pause-removed': ('[pause 0.1]\n', ''),
+        'pause-added': ('[pause 0.1]', '[pause 0.1]\n[pause 0.1]'),
+        'pause-moved': (first + '\n[pause 0.1]', '[pause 0.1]\n' + first),
+        'sound': (second, '[sound bell.wav]\n' + second),
+        'background': (first, '[music mood=calm]\n' + first),
+        'clip': (first, '[clip rain.wav track=ambience]\n' + first),
+        'duration': (first, '[duration 12]\n' + first),
+        'pan': (role_end, 'language=uk-UA pan=left]'),
+        'rate': (role_end, 'language=uk-UA rate=2]'),
+        'pitch': (role_end, 'language=uk-UA pitch=2]'),
+        'volume': (role_end, 'language=uk-UA volume=0.8]'),
+        'effect': (first, '[effect Narrator gain gain_db=-3]\n' + first),
+        'delivery': (first, '[delivery profile=dry]\n' + first),
+        'line-language': (first, '[language en]\n' + first),
+        'take': (first, '[take alternate.wav]\n' + first),
+        'extra-role': ('# Бібліотека', '[role Extra]\n# Бібліотека'),
+        'master-mix': (first, '[master mix=0.5]\n' + first),
+        'master-effect': (first, '[master-effect gain gain_db=-3]\n' + first),
+        'marker': (first, '[marker id=entry scene=scene-000001 position=0 label=Start]\n' + first),
+    }
+    if variant == 'title':
+        changed = parse_script(script, title='Different title')
+    else:
+        old, new = changes[variant]
+        assert script.count(old) == 1
+        changed = parse_script(script.replace(old, new), title=probe.TITLE)
+    # Simulate divergence between the retained exact source and its typed plan.
+    # Construct the differing plan successfully before asserting gate rejection.
+    changed = replace(changed, original_script=script)
+    with pytest.raises(ValueError, match='The typed plan changed'):
+        probe.check_plan(changed, script, VOICE)
+    assert not engine.calls and not service.store.identities()
