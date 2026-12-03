@@ -216,7 +216,7 @@ def main():
             "results": "Search results with library and verification status" if en else "Результати пошуку з бібліотекою та станом перевірки",
             "details": "Selected source details, excerpt and verification status" if en else "Відомості про джерело, уривок і стан перевірки",
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
-            "quote": "Copy quotation" if en else "Копіювати цитату (Q)",
+            "quote": "Copy quotation" if en else "Копіювати цитату",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -256,6 +256,7 @@ def main():
                                 and frame.evidence.displayed is not None
                                 and frame.evidence.displayed.evidence_id == evidence_id,
                                 "initial evidence load")
+                frame._restore_note_focus()
                 frame.evidence.note.SetValue(DRAFT)
                 # Set one initial focus anchor. Every later navigation and
                 # activation is an OS keyboard event, not a handler invocation.
@@ -332,7 +333,7 @@ def main():
                     yield from wait(lambda: True, "native Tab delivery", 2)
                 quote_button = wx.Window.FindFocus()
                 check("three Tab keys reach the verified quotation action",
-                      isinstance(quote_button, wx.Button) and "Q" in quote_button.GetLabel().upper()
+                      isinstance(quote_button, wx.Button) and quote_button.GetName() == captions["quote"]
                       and quote_button.IsEnabled())
                 mark("copy")
                 press(wx.WXK_SPACE)
