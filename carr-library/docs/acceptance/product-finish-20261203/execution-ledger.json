@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T13:54:04Z",
+  "updated_utc": "2026-12-03T14:13:20Z",
   "product_runtime_source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
   "consumer_candidate": "48ca157e7a2464914b24012e35255e2bc7a3c777",
   "completed": [
@@ -614,30 +614,83 @@
       "independent_review": "modal-control-independent-review.json",
       "workflow_review": "modal-control-workflow-review.json",
       "source_binding": "modal-control-root-source-proof.json",
-      "scope_limit": "Implementation and independent review DONE; actual new source/installed regressions, native focus and complete current main/owner remain pending."
+      "scope_limit": "Implementation, independent review and actual source/installed/native correction are DONE. General current integrated main Windows qualification remains a separate pending gate.",
+      "actual_execution": {
+        "owner_run": 47119916002,
+        "source_job_control_passed": 271,
+        "installed_job_control_passed": 271,
+        "linux_run": 47119911119,
+        "linux_job_control_passed": 271,
+        "exact_native_note_focus": "PASS both languages"
+      }
+    },
+    {
+      "scope": "Current48ca native Windows commands and draft recovery",
+      "status": "DONE",
+      "source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+      "run_id": 47119911119,
+      "job_id": 144300848567,
+      "modules": 10,
+      "passed": 302,
+      "failed": 0,
+      "skipped": 0,
+      "native_stages": 13,
+      "receipt": "main-48ca-native-commands.json",
+      "root_log_digest": {
+        "bytes": 176352,
+        "sha256": "f5b0020e212eb7473bad45d6f39481fcfc851e1e39577b5d68d7b8dc3ee0e9df"
+      },
+      "scope_limit": "Does not execute271 intrinsic control-state module or final Search Center NVDA."
+    },
+    {
+      "scope": "Current48ca Linux portable contracts",
+      "status": "DONE",
+      "source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+      "run_id": 47119911119,
+      "job_id": 144300848550,
+      "modules": 197,
+      "passed": 5591,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "job_control_cases": 271,
+      "new_modal_cases": 12,
+      "receipt": "main-48ca-linux.json",
+      "root_verification": "main-48ca-completed-root-verification.json"
+    },
+    {
+      "scope": "Current48ca complete owner installation, native research and verified consumer ZIP",
+      "status": "DONE",
+      "source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+      "run_id": 47119916002,
+      "job_id": 144300864361,
+      "source_modules": 11,
+      "source_passed": 580,
+      "source_subtests": 19,
+      "installed_modules": 8,
+      "installed_passed": 376,
+      "job_control_cases_per_context": 271,
+      "native_languages": [
+        "en",
+        "uk"
+      ],
+      "checks_per_language": 46,
+      "speech_observations_per_language": 12,
+      "final_original_note_focus_text_scope": "PASS",
+      "source_and_saved_evidence_preservation": "PASS",
+      "exact_quote_copy": "PASS",
+      "producer_upload_api_digest": "MATCH",
+      "consumer_artifact_id": 15731191327,
+      "consumer_archive": "Resonance-Windows-48ca157e7a24.zip",
+      "consumer_bytes": 676146948,
+      "consumer_sha256": "96bf67f58633756188f7f12b743c1bb11472c1714763dfca934265595889a963",
+      "receipt": "owner-48ca/success-record.json",
+      "independent_review": "owner-48ca/independent-review.json",
+      "root_verification": "owner-48ca/root-original-verification.json",
+      "scope_limit": "Current integrated main Windows gate remains separate. Event diagnostics are labeled tails. Downloaded-archive byte rehash NOT_RUN after supported tool size refusal; actual producer/upload/API hashes agree."
     }
   ],
   "pending": [
-    {
-      "scope": "Complete owner installation, actual research NVDA and directly verified consumer archive",
-      "status": "IN_PROGRESS",
-      "source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
-      "runtime_source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
-      "run_id": 47119916002,
-      "expected_archive_name": "Resonance-Windows-48ca157e7a24.zip",
-      "current_stage": "New genuine runtime candidate dispatched once; native outcome pending.",
-      "observed_utc": "2026-12-03T13:54:04Z",
-      "required_source": "All10 prior modules plus complete271-case JobControlState module (259 retained and12 new).",
-      "required_installed": "All7 prior strict installed modules plus complete271-case JobControlState module and unchanged native groups.",
-      "required_native": "Both EN/UK, all12 unchanged speech predicates each, exact short quotation equality, original context, original dirty-note focus/text/scope and source/evidence preservation.",
-      "source_comparison": "modal-control-root-source-proof.json",
-      "previous_attempt": {
-        "source": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
-        "run_id": 47114937618,
-        "status": "FAIL",
-        "receipt": "owner-70df/failure-record.json"
-      }
-    },
     {
       "scope": "Complete current main qualification including all source and installed gates",
       "status": "IN_PROGRESS",
@@ -647,8 +700,8 @@
       "commands_job_id": 144300848567,
       "windows_job_id": 144300848126,
       "linux_job_id": 144300848550,
-      "current_stage": "New genuine runtime candidate dispatched once; native commands running, Linux and integrated queued at last observation.",
-      "observed_utc": "2026-12-03T13:54:04Z",
+      "current_stage": "Native-command and Linux jobs DONE; integrated Windows steps1–22 SUCCESS, step23 actual capture/publication contracts IN_PROGRESS.",
+      "observed_utc": "2026-12-03T14:13:20Z",
       "required_source": "All prior240 modules plus complete271-case job-control module; unchanged actual-sdist output limits; zero failure/skip/incomplete.",
       "required_installed": "Complete sealed-bundle offline/runtime/install/repair/uninstall gates including all9 audio rollback,37 publication, and271 job-control cases with all12 named new modal regressions and installed-origin proof.",
       "workflow_blob": "daa51b55d55f78be19520367c2a619a8af3a14fd"
@@ -853,13 +906,14 @@
       "reason": "Both EN/UK complete40checks and11/12speech assertions, including exact full quotation/context reading and44-character clipboard. Final Escape does not focus original unsaved editor. Source confirms JobControlState copied inherited IsEnabled=False under a modal parent, then left notebook intrinsically disabled. Final dirty-note/saved-evidence checks and ZIP/upload/digest NOT_RUN."
     }
   ],
-  "consumer_artifact": "NOT_CREATED",
+  "consumer_artifact": "CREATED_VERIFIED",
   "limits": [
     "No summed unique-case claim across overlapping suites.",
     "No actual private model inference or physical/manual accessibility claim.",
-    "Current48ca main and owner qualification must both complete before delivery. Previous3cb is diagnostic after the actual runtime fix.",
+    "Current48ca owner, Linux and native-command jobs are DONE. The integrated Windows main job must finish before final product integration and delivery.",
     "Earlier scopes retain exact source IDs. Exactly four runtime files differ from8eb; all503 other runtime files remain unchanged.",
-    "Successful f66 Literature qualification applies only through its unchanged16-input closure; it does not qualify Search Center or execution of a48ca wheel."
+    "Successful f66 Literature qualification applies only through its unchanged16-input closure, not a newly executed48ca f66 run.",
+    "Consumer ZIP is real and its producer/uploader/API digests match. The download connector's512MiB limit prevented a separate downloaded-byte rehash; the unchanged676146948-byte archive is available through its actual GitHub artifact URL."
   ],
   "earlier_diagnostic_runs": [
     {
@@ -964,10 +1018,10 @@
       "source": "3cb3bcc7e10fdd9bce2f8c7fbe18643398565855",
       "run_id": 47110367159,
       "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T13:54:04Z",
+      "observed_utc": "2026-12-03T14:13:20Z",
       "cancelled": false,
       "reason_not_final": "New actual native defect required an intrinsic-control runtime change in48ca; original3cb run continues diagnostically without cancellation.",
-      "current_stage": "Linux and native-command jobs SUCCESS; integrated Windows steps1–42 SUCCESS, source43 IN_PROGRESS.",
+      "current_stage": "Integrated source43, model44 and native launcher45 SUCCESS; complete bundle/offline/installed46 IN_PROGRESS. Exact terminal source counts still pending.",
       "linux_receipt": "main-3cb-linux.json",
       "native_receipt": "main-3cb-native-commands.json"
     }
@@ -998,10 +1052,21 @@
   "source_integrity_review": "modal-control-root-source-proof.json",
   "consumer_delivery": {
     "source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+    "source_tree": "c5c3aac3d781fa4b74c56ff8666499a84766e028",
     "runtime_source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
-    "expected_archive": "Resonance-Windows-48ca157e7a24.zip",
-    "status": "NOT_CREATED",
-    "run_id": 47119916002
+    "status": "DONE",
+    "archive": "Resonance-Windows-48ca157e7a24.zip",
+    "artifact_id": 15731191327,
+    "run_id": 47119916002,
+    "job_id": 144300864361,
+    "bytes": 676146948,
+    "sha256": "96bf67f58633756188f7f12b743c1bb11472c1714763dfca934265595889a963",
+    "provider_download_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119916002/artifacts/15731191327",
+    "expires_at": "2027-01-02T14:00:16Z",
+    "producer_upload_api_digest": "MATCH",
+    "archive_byte_rehash_after_connector_download": "NOT_RUN_SIZE_LIMIT",
+    "connector_max_bytes": 536870912,
+    "final_current_main": "IN_PROGRESS"
   },
   "delivery_scope_review": "consumer32b-capability-review.json",
   "start_guide_review": "consumer32b-independent-delivery-review.json"
