@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "scope": "Native academic archive/restore acceptance probe",
+  "observed_run": {
+    "run_id": 47008543744,
+    "job_id": 143920076468,
+    "head_sha": "592ce6d7df1246998509be28ceeb322466a550d1",
+    "result": "FAIL",
+    "failed_step": "Exercise native academic references and reading controls",
+    "assertion": "native archive view exposes a restore action for the correct reference",
+    "academic_checks_passed": 35,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47008543744"
+  },
+  "original_evidence": {
+    "full_job_log_path": "academic-archive-592-job143920076468.log",
+    "full_job_log_git_blob": "2c8118b0aa361cdcf671857b50695afc8e79c16a",
+    "artifact_id": 15678347870,
+    "artifact_sha256": "76c52e68e74ba47c195bad54c2e7421657b97ec58c1d31666177472c91287de9"
+  },
+  "source_bindings": {
+    "candidate_base": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
+    "production_path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+    "production_blob_at_failed_head": "b2a0090e06d54283d3ab40ebf11bd878a4283ee8",
+    "production_blob_at_candidate_base": "b2a0090e06d54283d3ab40ebf11bd878a4283ee8",
+    "probe_path": "carr-library/scripts/windows_academic_smoke.py",
+    "probe_blob_at_both_heads": "5c15a13059193578a785ab977918a90626d1b5e0",
+    "corrected_probe_blob": "cb091e8dce8b38b314a63791e2759e99c13a8c92"
+  },
+  "diagnosis": {
+    "kind": "Stale native-caption assertion",
+    "production_english_label": "Res&tore reference",
+    "old_check": "'Restore' in raw GetLabel()",
+    "static_reason": "The native mnemonic marker interrupts the expected substring. The visible caption is Restore reference.",
+    "selected_reference_state_in_failed_log": "NOT_RECORDED",
+    "corrected_authority_checks": [
+      "Exact archived reference identity",
+      "Selected row remains archived",
+      "Restore action is enabled",
+      "Exact visible caption after native mnemonic removal",
+      "Existing controller restore and native refresh assertions remain",
+      "Existing retained original bytes and source evidence assertions remain"
+    ],
+    "native_restore_button_dispatch": "NOT_EXERCISED_BY_THIS_PASSAGE"
+  },
+  "verification": {
+    "production_changed": false,
+    "source_review": "Exact production and old probe blobs are unchanged between the failed head and current base.",
+    "local_execution": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "candidate_native_execution": "NOT_RUN",
+    "old_failure_reclassified_as_pass": false
+  }
+}
