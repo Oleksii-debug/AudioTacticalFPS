@@ -1,0 +1,73 @@
+{
+  "status": "FAIL",
+  "run_id": 47005121919,
+  "job_id": 143908055298,
+  "source_commit": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+  "workflow_commit": "d0145990ed62ae9efc64d483577cbac1902ba732",
+  "artifact_id": 15675605331,
+  "artifact_sha256": "089a0b09b324b54c9b96304903910d433ba024c53cbcb9a3ce0bae276a4be332",
+  "strict_installed_modules": {
+    "tests/e2e/test_semantic_runtime.py": 8,
+    "tests/e2e/test_academic_workflow.py": 6,
+    "tests/e2e/test_academic_workflows.py": 4,
+    "tests/e2e/test_notebook_research_workflow.py": 11,
+    "tests/e2e/test_academic_document_export.py": 10,
+    "tests/e2e/test_research_workflow_roundtrip.py": 1,
+    "tests/e2e/test_research_workflows.py": 5,
+    "tests/e2e/test_advanced_research_search.py": 10
+  },
+  "strict_installed_cases": 55,
+  "strict_installed_skipped": 0,
+  "strict_installed_exit": 0,
+  "research_durable_receipt_status": "PASS",
+  "research_checks_completed": 99,
+  "research_process_exit": 1,
+  "cli_exit_codes": {
+    "import-railway": 0,
+    "import-botany": 0,
+    "semantic-search": 0,
+    "complete-backup": 0,
+    "complete-restore": 0
+  },
+  "documents": {
+    "installed-research.docx": {
+      "bytes": 37700,
+      "sha256": "698c1f79d909a5e74df602cdd762c8c3e5e311558eb10a610f8cd76a48fc0e98",
+      "exact_quote_present": true
+    },
+    "restored-research.docx": {
+      "bytes": 37700,
+      "sha256": "698c1f79d909a5e74df602cdd762c8c3e5e311558eb10a610f8cd76a48fc0e98",
+      "exact_quote_present": true
+    }
+  },
+  "source_quote": "Залізниця з’єднувала промислові міста.",
+  "source_anchor": {
+    "start": 0,
+    "end": 38,
+    "locator_kind": "logical_segment",
+    "locator_index": 1,
+    "revision": "d209bba97c1616bb3d87aaf1f3dcf8eac768d606e854a62b466e107c8ce57314",
+    "citation": "Unknown author, Synthetic railway, Segment 1 (unpaginated)"
+  },
+  "failures": [
+    {
+      "stage": "installed_research",
+      "cause": "Final Unicode receipt printing used cp1252 under isolated Python; completed receipt cannot override actual exit 1.",
+      "fixed_in_final_workflow": "4b5a5b4243c6031c15df44c2b1b710190585f6cb",
+      "correction": "Explicit -X utf8 on every isolated Python invocation."
+    },
+    {
+      "stage": "native_academic_controls",
+      "cause": "Existing assertion searched Restore in raw Res&tore reference mnemonic label.",
+      "corrected_source_blob": "65d583a8fb6ca60b5e089080c73551b4014db6f6",
+      "correction": "GetLabelText retains label assertion and selected-reference assertion while removing mnemonic marker."
+    }
+  ],
+  "native_notebook_controls": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "transfer_product_archive": "NOT_CREATED_BY_THIS_PRIVATE_RUN",
+  "new_transfer_run": 47013086522,
+  "new_transfer_source": "574af6221a8239b2a085cc8168567fa660caafe4",
+  "new_transfer_run_outcome": "NOT_YET_ESTABLISHED"
+}

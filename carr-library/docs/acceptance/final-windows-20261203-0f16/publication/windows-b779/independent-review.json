@@ -1,0 +1,69 @@
+{
+  "status": "PASS_WITH_EXPLICIT_PLATFORM_SKIPS",
+  "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+  "product_tree": "0df9fd14380c0683968f7ebe3668a531397d9aeb",
+  "workflow_sha": "04f739d55f35bd5f59c524e1b66320a0d998a345",
+  "run_id": 47004882162,
+  "job_id": 143907191019,
+  "job_conclusion": "success",
+  "artifact_id": 15675795531,
+  "artifact_bytes": 12249,
+  "artifact_sha256": "857d0878a3947693cadc55c974242833521fc48aa47bdf55dbaf6b3f62212939",
+  "observed_platform": "Windows-10-10.0.20348-SP0",
+  "observed_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "cases": 165,
+  "passed": 162,
+  "skipped": [
+    {
+      "module": "test_res05_publication_flush",
+      "name": "test_mutated_publication_rejected[replace-midi-stage]",
+      "type": "pytest.skip",
+      "message": "Windows denied the injected modification while the stage was open."
+    },
+    {
+      "module": "test_res05_publication_flush",
+      "name": "test_mutated_publication_rejected[replace-json-stage]",
+      "type": "pytest.skip",
+      "message": "Windows denied the injected modification while the stage was open."
+    },
+    {
+      "module": "test_res05_publication_flush",
+      "name": "test_mutated_publication_rejected[replace-wave-stage]",
+      "type": "pytest.skip",
+      "message": "Windows denied the injected modification while the stage was open."
+    }
+  ],
+  "failed": 0,
+  "errors": 0,
+  "alias_cases_passed": 11,
+  "alias_skipped": 0,
+  "alias_names_match_final_source": true,
+  "complete_modules": {
+    "test_publication_alias": 11,
+    "test_publication_fsync": 11,
+    "test_publication_cleanup": 14,
+    "test_job_integrity": 26,
+    "test_res12_publication_admission": 14,
+    "test_res05_publication_flush": 40,
+    "test_res05_receipt_guard": 26,
+    "test_publication": 23
+  },
+  "process_exit_code": 0,
+  "process_timed_out": false,
+  "process_elapsed_seconds": 327.859,
+  "raw_file_sha256": {
+    "source.json": "4254d51703e19f57dd9819e863f2eea3408c4ca5c27f82860dcde04a79e434d1",
+    "process.json": "0fd6015e07bee1283b18787241524906a9aad159fa68812bba88e6fbebae5ca7",
+    "imports.json": "af3dd1b542c2988655bf2f3ca034ff8563dbc1cf102c58eaf734dd95eca0f7bf",
+    "publication.log": "d50dbc0deb07af6540542f0c1939dd6b73fc91675754b1d1a1a56f3e01965534",
+    "publication.xml": "beddccf10913e41c25e59e24fc8a5ce14cba1a1dc85b0ce9d1e46926484ee2d7",
+    "verdict.json": "f14cb0a29943c6a633fdac7fbaf28530e634f1526fdefca9be3b54066a222acd",
+    "test-selection.json": "d8c3d8b39a2680fe4505c7b41a0c2d416ad4d8676309a334e2de187f69b9cbfc"
+  },
+  "limits": [
+    "This native Windows source execution is bound to b779, not the later final product source 48544a.",
+    "All three explicit platform skips remain SKIP, never converted into PASS.",
+    "Installed final product, delivery archives, NVDA and physical audio devices are outside this source-only run.",
+    "The same 11 alias cases overlap with historical and Linux evidence."
+  ]
+}

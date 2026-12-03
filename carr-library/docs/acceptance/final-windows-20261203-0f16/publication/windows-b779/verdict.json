@@ -1,0 +1,123 @@
+{
+  "status": "PASS_WITH_EXPLICIT_PLATFORM_SKIPS",
+  "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+  "product_tree": "0df9fd14380c0683968f7ebe3668a531397d9aeb",
+  "alias_status": "PASS",
+  "expected": {
+    "test_publication_alias": 11,
+    "test_publication_fsync": 11,
+    "test_publication_cleanup": 14,
+    "test_job_integrity": 26,
+    "test_res12_publication_admission": 14,
+    "test_res05_publication_flush": 40,
+    "test_res05_receipt_guard": 26,
+    "test_publication": 23
+  },
+  "observed": {
+    "test_publication_alias": 11,
+    "test_publication_fsync": 11,
+    "test_publication_cleanup": 14,
+    "test_job_integrity": 26,
+    "test_res12_publication_admission": 14,
+    "test_res05_publication_flush": 40,
+    "test_res05_receipt_guard": 26,
+    "test_publication": 23
+  },
+  "modules": {
+    "test_publication_alias": {
+      "passed": 11,
+      "skipped": 0,
+      "failed_or_error": 0
+    },
+    "test_publication_fsync": {
+      "passed": 11,
+      "skipped": 0,
+      "failed_or_error": 0
+    },
+    "test_publication_cleanup": {
+      "passed": 14,
+      "skipped": 0,
+      "failed_or_error": 0
+    },
+    "test_job_integrity": {
+      "passed": 26,
+      "skipped": 0,
+      "failed_or_error": 0
+    },
+    "test_res12_publication_admission": {
+      "passed": 14,
+      "skipped": 0,
+      "failed_or_error": 0
+    },
+    "test_res05_publication_flush": {
+      "passed": 37,
+      "skipped": 3,
+      "failed_or_error": 0
+    },
+    "test_res05_receipt_guard": {
+      "passed": 26,
+      "skipped": 0,
+      "failed_or_error": 0
+    },
+    "test_publication": {
+      "passed": 23,
+      "skipped": 0,
+      "failed_or_error": 0
+    }
+  },
+  "cases": 165,
+  "passed": 162,
+  "skipped": [
+    {
+      "module": "test_res05_publication_flush",
+      "name": "test_mutated_publication_rejected[replace-midi-stage]",
+      "message": "Windows denied the injected modification while the stage was open.",
+      "allowed_platform_absence": true
+    },
+    {
+      "module": "test_res05_publication_flush",
+      "name": "test_mutated_publication_rejected[replace-json-stage]",
+      "message": "Windows denied the injected modification while the stage was open.",
+      "allowed_platform_absence": true
+    },
+    {
+      "module": "test_res05_publication_flush",
+      "name": "test_mutated_publication_rejected[replace-wave-stage]",
+      "message": "Windows denied the injected modification while the stage was open.",
+      "allowed_platform_absence": true
+    }
+  ],
+  "errors": [],
+  "all_165_passed": false,
+  "process": {
+    "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+    "command": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.EXE",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-ra",
+      "--tb=short",
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "xfail_strict=true",
+      "--import-mode=importlib",
+      "--junitxml=D:\\a\\_temp\\publication-alias-evidence\\publication.xml",
+      "tests/audio/test_publication_alias.py",
+      "tests/audio/test_publication_fsync.py",
+      "tests/audio/test_publication_cleanup.py",
+      "tests/audio/test_job_integrity.py",
+      "tests/audio/test_res12_publication_admission.py",
+      "tests/audio/test_res05_publication_flush.py",
+      "tests/audio/test_res05_receipt_guard.py",
+      "tests/audio/test_publication.py"
+    ],
+    "status": "EXITED",
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 327.859
+  },
+  "installed_product": "NOT_RUN"
+}

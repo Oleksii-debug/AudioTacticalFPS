@@ -1,0 +1,48 @@
+{
+  "status": "APPROVED_SCOPED_STATIC_REVIEW",
+  "workflow_blob": "43e7b2ccfc2ad51ebf14ef14c2f696a7530d6240",
+  "previous_workflow_blob": "cf2bf97fab2ced80c6594ebe971a05dac8a7c0f0",
+  "source_sha": "83decf4ce4ad013b8e350fd16784cb72f51658ae",
+  "source_parent": "e29ce79de4df2cb51a742cbc6283112bc119710b",
+  "product_tree": "f3ccc149afc086a9006f6646fc9abe163c81b660",
+  "only_declared_delta_proven": true,
+  "literal_isolated_command_updates": 17,
+  "argv_list_updates": 1,
+  "python_payload_blocks_unchanged": 8,
+  "delta": [
+    "Update immutable source and product tree identities.",
+    "Narrow push trigger to delivery/resonance-windows-20261203-0f16.",
+    "Use concurrency group res11-transfer-e29ce79de4df2cb51a742cbc6283112bc119710b with cancel-in-progress true to replace the owned obsolete queued run.",
+    "Add explicit -X utf8 to all 17 isolated command invocations and the one isolated probe argument list."
+  ],
+  "source_delta": {
+    "path": "carr-library/scripts/windows_academic_smoke.py",
+    "blob": "65d583a8fb6ca60b5e089080c73551b4014db6f6",
+    "old": "'Restore' in academic.actions['archive'].GetLabel()",
+    "new": "'Restore' in academic.actions['archive'].GetLabelText()",
+    "other_source_files_changed": 0
+  },
+  "owned_obsolete_run": {
+    "id": 47008615658,
+    "head_sha": "e29ce79de4df2cb51a742cbc6283112bc119710b",
+    "branch": "delivery/resonance-windows-20261203-0f16",
+    "observed_status": "queued",
+    "matches_previous_dynamic_concurrency_group": true
+  },
+  "primary_sources": [
+    "https://docs.wxpython.org/wx.Control.html#wx.Control.GetLabelText",
+    "https://docs.python.org/3.11/using/cmdline.html#cmdoption-I",
+    "https://docs.python.org/3.11/using/cmdline.html#cmdoption-X"
+  ],
+  "unchanged": [
+    "Both archive creation and fresh extraction before actual Setup.",
+    "All delivery inventory/model/native/audio gates.",
+    "Complete installed collection and exact no-skip acceptance.",
+    "Original archive final hash verification and success-only upload."
+  ],
+  "limits": [
+    "This approval is a static delta and API identity review; the updated Windows workflow must complete separately.",
+    "No final product runtime PASS is inferred from this review.",
+    "Original cp1252 failure remains a failed process result even though its preceding research checks passed."
+  ]
+}
