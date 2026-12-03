@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/workspace/scratch/90640145f6b2/resonance/.venv/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-ra",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "xfail_strict=true",
+    "--import-mode=importlib",
+    "--junitxml=/tmp/resonance-final-evidence-0f16/bootstrap/contracts.xml",
+    "tests/packaging/test_local_native_setup.py",
+    "tests/packaging/test_windows_bundle.py",
+    "tests/packaging/test_local_audio_setup.py",
+    "tests/packaging/test_delivery_archive.py",
+    "tests/packaging/test_native_checks.py"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 3.0027332640001987
+}
