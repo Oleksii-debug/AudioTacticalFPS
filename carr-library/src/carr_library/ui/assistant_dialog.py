@@ -43,6 +43,7 @@ _UK = {
     "Choose the local service that may receive this goal. Only a proposal is requested.": "Виберіть локальний сервіс, якому дозволено передати цю мету. Запитується лише пропозиція плану.",
     "Local model proposal": "Пропозиція локальної моделі",
     "Request a local proposal": "Запитати локальну пропозицію",
+    "Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.": "Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета й фіксовані інструкції планування. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.",
     "Choose a saved local plan.": "Виберіть збережений локальний план.",
     "Assistant jobs": "Завдання асистента",
     "Local assistant commands": "Команди локального асистента",
@@ -485,9 +486,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 raise ValueError('Choose an available local model profile.')
             profile = profiles[index]
             confirmation = wx.MessageDialog(dialog,
-                'Send this goal to ' + profile.endpoint + ' using ' + profile.model + '?\n\n'
-                'Only the goal and fixed planning instructions are sent. No library or source document is attached. '
-                'Returned steps remain unapproved until you preview and run them.',
+                _("Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.",
+                  endpoint=profile.endpoint, model=profile.model),
                 _('Request a local proposal'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
             try:
                 if confirmation.ShowModal() != wx.ID_YES:
