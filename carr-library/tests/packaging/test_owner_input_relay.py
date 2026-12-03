@@ -1,0 +1,410 @@
+"""Private relay boundary contracts; no network, Library input or owner payload."""
+import base64
+from contextlib import redirect_stdout
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import zipfile
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+relay = load("owner_input_relay_contracts", SCRIPTS / "relay_owner_inputs.py")
+publisher = load("owner_input_publisher_contracts", SCRIPTS / "publish_owner_draft.py")
+
+
+def context():
+    return dict(repository=relay.APPLICATION_REPOSITORY, run_id="12345", run_attempt="1",
+                application_repository=relay.APPLICATION_REPOSITORY,
+                application_commit=relay.APPLICATION_COMMIT, qualification_commit="a" * 40,
+                release_id=42, expires_at_unix=2000000000,
+                packet_branch=relay.PACKET_PREFIX + "-12345-1", packet_path=relay.PACKET_PATH)
+
+
+def payload():
+    return dict(schema=relay.PAYLOAD_SCHEMA, context=context(),
+                helpers={"library_file_transfer.py": "synthetic transfer fixture\n",
+                         "library_hosted_apps.py": "synthetic reporting fixture\n"},
+                files=[dict(asset_name="original.zip", expected_bytes=3, expected_sha256=None,
+                            transfer={"download_url": "private-synthetic-transfer",
+                                      "headers": {"Private": "do-not-log"},
+                                      "library_file_id": "synthetic-library-file",
+                                      "xattrs": [{"name": "user.example", "value": "retained"}]})])
+
+
+def fixture_pins(value):
+    return {name: (len(text.encode("utf-8")), hashlib.sha512(text.encode("utf-8")).hexdigest())
+            for name, text in value["helpers"].items()}
+
+
+class Owner:
+    def __init__(self, callback=None, code=0, running=False):
+        self.callback, self.code, self.running = callback, code, running
+        self.calls, self.stops = [], []
+
+    def start_owned_process(self, command, **kwargs):
+        self.calls.append((command, kwargs))
+        self.input = kwargs["stdin_file"].read()
+        self.environ = kwargs["env"]
+        if self.callback:
+            self.callback(command, kwargs, self.input)
+        kwargs["stdout"].write(b"private fixture output\n")
+        return SimpleNamespace(returncode=self.code, poll=lambda: None if self.running else self.code)
+
+    def stop_owned_process(self, _process):
+        kwargs = self.calls[-1][1]
+        self.stops.append(all(not kwargs[key].closed for key in ("stdin_file", "stdout", "stderr")))
+        return True
+
+
+class RelayBoundaryContracts(unittest.TestCase):
+    def test_context_rejects_cross_run_repository_and_branch_identity(self):
+        self.assertEqual(relay.validate_context(context()), context())
+        for key, wrong in (("repository", "another/repository"),
+                           ("application_commit", "b" * 40), ("run_attempt", "0"),
+                           ("packet_branch", "reused-branch"), ("release_id", True)):
+            with self.subTest(key=key):
+                value = context()
+                value[key] = wrong
+                with self.assertRaises(relay.RelayError):
+                    relay.validate_context(value)
+
+    def test_packet_requires_exact_current_session_and_expiry(self):
+        packet = dict(schema=relay.PACKET_SCHEMA, context=context(), ciphertext_hex="00" * 16)
+        self.assertEqual(relay.validate_packet(packet, context(), 1), "00" * 16)
+        with self.assertRaisesRegex(relay.RelayError, "session_expired"):
+            relay.validate_packet(packet, context(), context()["expires_at_unix"])
+        for key in ("release_id", "application_commit", "run_attempt", "qualification_commit"):
+            altered = json.loads(json.dumps(packet))
+            altered["context"][key] = "different"
+            with self.subTest(key=key), self.assertRaisesRegex(relay.RelayError, "packet_identity"):
+                relay.validate_packet(altered, context(), 1)
+
+    def test_packet_rejects_malformed_or_oversized_ciphertext(self):
+        for ciphertext in ("", "0", "ab" * 15, "AB" * 16, "gg" * 16,
+                           "00" * (relay.MAX_PLAINTEXT + 17)):
+            with self.subTest(length=len(ciphertext)), self.assertRaises(relay.RelayError):
+                relay.validate_packet(dict(schema=relay.PACKET_SCHEMA, context=context(),
+                                           ciphertext_hex=ciphertext), context(), 1)
+
+    def test_authenticated_plaintext_context_cannot_be_replaced_by_public_header(self):
+        value = payload()
+        value["context"]["release_id"] += 1
+        with patch.dict(relay.HELPER_PINS, fixture_pins(value), clear=True):
+            with self.assertRaisesRegex(relay.RelayError, "authenticated_context"):
+                relay.validate_payload(value, context())
+
+    def test_helper_set_size_and_full_sha512_are_required(self):
+        original = payload()
+        pins = fixture_pins(original)
+        with patch.dict(relay.HELPER_PINS, pins, clear=True):
+            accepted, files = relay.validate_payload(original, context())
+            self.assertEqual(accepted["library_file_transfer.py"],
+                             original["helpers"]["library_file_transfer.py"].encode())
+            self.assertIs(files, original["files"])
+            for mutation in ("same_size", "longer", "extra", "missing"):
+                value = payload()
+                if mutation == "same_size":
+                    value["helpers"]["library_file_transfer.py"] = "x" + value["helpers"]["library_file_transfer.py"][1:]
+                elif mutation == "longer":
+                    value["helpers"]["library_file_transfer.py"] += "\n"
+                elif mutation == "extra":
+                    value["helpers"]["another.py"] = "unapproved"
+                else:
+                    del value["helpers"]["library_hosted_apps.py"]
+                with self.subTest(mutation=mutation), self.assertRaises(relay.RelayError):
+                    relay.validate_payload(value, context())
+
+    def test_original_names_are_unique_safe_owner_asset_names(self):
+        original = payload()
+        with patch.dict(relay.HELPER_PINS, fixture_pins(original), clear=True):
+            for name in ("../original.zip", "/original.zip", "part/original.zip",
+                         "part\\original.zip", "original:zip", "resonance-access-probe.txt"):
+                value = payload()
+                value["files"][0]["asset_name"] = name
+                with self.subTest(name=name), self.assertRaisesRegex(relay.RelayError, "asset_name"):
+                    relay.validate_payload(value, context())
+            value = payload()
+            value["files"].append({**value["files"][0], "asset_name": "ORIGINAL.ZIP"})
+            with self.assertRaisesRegex(relay.RelayError, "asset_name"):
+                relay.validate_payload(value, context())
+
+    def test_bytes_are_required_and_unknown_digest_is_explicit(self):
+        original = payload()
+        with patch.dict(relay.HELPER_PINS, fixture_pins(original), clear=True):
+            relay.validate_payload(original, context())
+            for size in (True, 0, -1, relay.MAX_ASSET + 1):
+                value = payload()
+                value["files"][0]["expected_bytes"] = size
+                with self.subTest(size=size), self.assertRaisesRegex(relay.RelayError, "input_size"):
+                    relay.validate_payload(value, context())
+            for digest in ("", "A" * 64, "0" * 63):
+                value = payload()
+                value["files"][0]["expected_sha256"] = digest
+                with self.subTest(digest=digest), self.assertRaisesRegex(relay.RelayError, "input_digest"):
+                    relay.validate_payload(value, context())
+
+    def test_remote_transfer_stays_whole_and_local_workspace_alias_is_refused(self):
+        value = payload()
+        transfer = value["files"][0]["transfer"]
+        with patch.dict(relay.HELPER_PINS, fixture_pins(value), clear=True):
+            _, rows = relay.validate_payload(value, context())
+            self.assertIs(rows[0]["transfer"], transfer)
+            transfer["workspace_path"] = None
+            _, rows = relay.validate_payload(value, context())
+            self.assertIs(rows[0]["transfer"], transfer)
+            transfer["workspace_path"] = "/some/other/computer/file"
+            with self.assertRaisesRegex(relay.RelayError, "signed_transfer_required"):
+                relay.validate_payload(value, context())
+
+    def test_child_environment_never_inherits_parent_tokens_or_proxy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"PATH": "/usr/bin", "LANG": "C.UTF-8",
+                    "GH_TOKEN": "private-github", "GITHUB_TOKEN": "other-private",
+                    "CODEX_APPS_AUTHORIZATION": "private-connector",
+                    "HTTPS_PROXY": "private-proxy", "SSLKEYLOGFILE": "private-log"}, clear=True):
+                result = relay.child_environment(Path(directory))
+            self.assertEqual(set(result), {"PATH", "LANG", "PYTHONUTF8",
+                                          "PYTHONDONTWRITEBYTECODE", "TMPDIR"})
+            for secret in ("private-github", "other-private", "private-connector", "private-proxy", "private-log"):
+                self.assertNotIn(secret, result.values())
+
+    def test_private_write_is_exclusive_and_owner_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "value"
+            relay.private_write(path, b"first")
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            with self.assertRaises(FileExistsError):
+                relay.private_write(path, b"replacement")
+            self.assertEqual(path.read_bytes(), b"first")
+
+    def test_only_absent_packet_is_polled_again(self):
+        api = SimpleNamespace(get=lambda _path: (_ for _ in ()).throw(publisher.DeliveryError("http_404")))
+        self.assertIsNone(relay.api_optional(api, publisher, "/absent"))
+        api.get = lambda _path: (_ for _ in ()).throw(publisher.DeliveryError("http_403"))
+        with self.assertRaisesRegex(publisher.DeliveryError, "http_403"):
+            relay.api_optional(api, publisher, "/forbidden")
+
+    def test_packet_is_read_once_from_immutable_commit_and_full_git_blob(self):
+        packet = dict(schema=relay.PACKET_SCHEMA, context=context(), ciphertext_hex="00" * 16)
+        raw = relay.json_bytes(packet)
+        requests = []
+
+        def get(path):
+            requests.append(path)
+            if path.startswith("/git/ref/"):
+                return {"ref": "refs/heads/" + context()["packet_branch"],
+                        "object": {"type": "commit", "sha": "b" * 40}}
+            self.assertEqual(path, "/contents/" + relay.PACKET_PATH + "?ref=" + "b" * 40)
+            return {"type": "file", "path": relay.PACKET_PATH, "size": len(raw),
+                    "encoding": "base64", "content": base64.b64encode(raw).decode(),
+                    "sha": relay.blob_hash(raw)}
+
+        value, identity = relay.receive_packet(SimpleNamespace(get=get), publisher, context())
+        self.assertEqual(value, packet)
+        self.assertEqual(identity["commit"], "b" * 40)
+        self.assertEqual(len(requests), 2)
+
+    def test_changed_packet_blob_is_a_hard_failure_without_retry(self):
+        raw = relay.json_bytes(dict(schema=relay.PACKET_SCHEMA, context=context(), ciphertext_hex="00" * 16))
+        requests = []
+
+        def get(path):
+            requests.append(path)
+            if path.startswith("/git/ref/"):
+                return {"ref": "refs/heads/" + context()["packet_branch"],
+                        "object": {"type": "commit", "sha": "b" * 40}}
+            return {"type": "file", "path": relay.PACKET_PATH, "size": len(raw),
+                    "encoding": "base64", "content": base64.b64encode(raw).decode(), "sha": "0" * 40}
+
+        with self.assertRaisesRegex(relay.RelayError, "packet_git_identity"):
+            relay.receive_packet(SimpleNamespace(get=get), publisher, context())
+        self.assertEqual(len(requests), 2)
+
+    def test_owned_child_receives_private_readonly_stdin_and_settles_before_close(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, diagnostics = Path(directory), []
+            owner = Owner()
+            raw = relay.json_bytes(payload()["files"][0]["transfer"])
+            relay.run_private(owner, [sys.executable, "-I", "synthetic.py"], raw,
+                              root, "materialize-000", 1, diagnostics)
+            self.assertEqual(owner.input, raw)
+            self.assertEqual(owner.stops, [True])
+            self.assertFalse((root / "materialize-000.stdin").exists())
+            self.assertEqual({entry.suffix for entry in diagnostics}, {".stdout", ".stderr"})
+
+    def test_failed_or_timed_out_child_still_settles_and_removes_stdin(self):
+        for running in (False, True):
+            with self.subTest(running=running), tempfile.TemporaryDirectory() as directory:
+                root, diagnostics = Path(directory), []
+                owner = Owner(code=1, running=running)
+                with patch.object(relay.time, "monotonic", side_effect=(0, 2)):
+                    with self.assertRaises(relay.RelayError):
+                        relay.run_private(owner, [sys.executable, "-I", "synthetic.py"], b"private-input",
+                                          root, "materialize-000", 1, diagnostics)
+                self.assertEqual(owner.stops, [True])
+                self.assertFalse((root / "materialize-000.stdin").exists())
+
+    def test_materializer_keeps_full_transfer_and_known_digest_argument(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, diagnostics = Path(directory), []
+            value = payload()
+            row = value["files"][0]
+            row["expected_sha256"] = hashlib.sha256(b"abc").hexdigest()
+
+            def materialize(command, kwargs, raw):
+                self.assertEqual(json.loads(raw), row["transfer"])
+                self.assertEqual(command[-2:], ["--expected-sha256", row["expected_sha256"]])
+                self.assertEqual(command[:4], [sys.executable, "-B", "-X", "utf8"])
+                self.assertNotIn("-I", command)
+                helper = Path(command[4])
+                self.assertEqual(stat.S_IMODE(helper.stat().st_mode), 0o700)
+                Path(command[command.index("materialize") + 1]).write_bytes(b"abc")
+
+            owner = Owner(callback=materialize)
+            rows = relay.materialize_files(owner, publisher, root,
+                {name: text.encode() for name, text in value["helpers"].items()}, value["files"], diagnostics)
+            self.assertEqual(len(owner.calls), 1)
+            self.assertEqual(rows[0]["sha256"], row["expected_sha256"])
+            self.assertEqual(rows[0]["name"], "original.zip")
+            self.assertEqual(rows[0]["path"].read_bytes(), b"abc")
+
+    def test_wrong_materialized_size_stops_without_second_transfer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, diagnostics = Path(directory), []
+            value = payload()
+            value["files"].append({**value["files"][0], "asset_name": "second.zip"})
+
+            def materialize(command, _kwargs, _raw):
+                Path(command[command.index("materialize") + 1]).write_bytes(b"wrong-size")
+
+            owner = Owner(callback=materialize)
+            with self.assertRaisesRegex(relay.RelayError, "materialized_identity"):
+                relay.materialize_files(owner, publisher, root,
+                    {name: text.encode() for name, text in value["helpers"].items()}, value["files"], diagnostics)
+            self.assertEqual(len(owner.calls), 1)
+
+    def test_diagnostics_never_include_unregistered_key_helper_or_object_spools(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            log = root / "materialize-000.stderr"
+            log.write_bytes(b"private synthetic failure detail")
+            for name in ("decrypt.stdin", "authenticated-payload.json", "library_file_transfer.py"):
+                (root / name).write_bytes(b"must-not-be-uploaded")
+            rows = relay.diagnostic_rows(publisher, root, [log], "private_child_failed", "materialize")
+            with zipfile.ZipFile(rows[0]["path"]) as archive:
+                self.assertEqual(set(archive.namelist()),
+                                 {"failure.json", "logs/materialize-000.stderr"})
+                self.assertNotIn(b"must-not-be-uploaded", b"".join(archive.read(name) for name in archive.namelist()))
+
+    def test_public_status_and_errors_exclude_key_nonce_transfer_and_helper_data(self):
+        record = relay.public_record("SESSION_READY", context())
+        self.assertEqual(set(record), {"status", "release_id", "run_id", "run_attempt",
+                                       "source", "expires_at_unix"})
+        self.assertEqual(relay.safe_code(ValueError("private signed transfer contents")),
+                         "bounded_transport_or_input_failure")
+        self.assertEqual(relay.safe_code(relay.RelayError("private_child_failed")), "private_child_failed")
+        self.assertEqual(relay.safe_code(relay.RelayError("private signed transfer contents")),
+                         "bounded_transport_or_input_failure")
+
+    def test_controller_stop_is_compatible_with_owner_cleanup_and_disarms_repeated_signals(self):
+        with patch.object(relay.signal, "setitimer") as timer, \
+                patch.object(relay.signal, "signal") as handler:
+            with self.assertRaises(SystemExit) as stopped:
+                relay.stop_controller(relay.signal.SIGTERM, None)
+        self.assertIsInstance(stopped.exception, relay.RelayStopped)
+        timer.assert_called_once_with(relay.signal.ITIMER_REAL, 0)
+        handler.assert_called_once_with(relay.signal.SIGTERM, relay.signal.SIG_IGN)
+
+    def test_key_draft_is_deleted_after_timeout_or_stop_and_only_private_diagnostics_are_requested(self):
+        for failure in (relay.RelayError("packet_timeout"), relay.RelayStopped()):
+            with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as directory:
+                releases, deleted, published = {}, [], []
+                counter = [41]
+
+                class API:
+                    base = "/repos/" + relay.APPLICATION_REPOSITORY
+
+                    def get(self, suffix):
+                        if suffix.startswith("/git/ref/"):
+                            raise publisher.DeliveryError("http_404")
+                        release_id = int(suffix.rsplit("/", 1)[1])
+                        if release_id not in releases:
+                            raise publisher.DeliveryError("http_404")
+                        return dict(releases[release_id])
+
+                    def hidden(self, _suffix):
+                        return None
+
+                    def request(self, method, path, *, body):
+                        self.assert_method = method
+                        release_id = int(path.rsplit("/", 1)[1])
+                        releases[release_id]["body"] = body["body"]
+                        return dict(releases[release_id])
+
+                    def delete(self, suffix):
+                        release_id = int(suffix.rsplit("/", 1)[1])
+                        deleted.append(release_id)
+                        releases.pop(release_id)
+
+                api = API()
+
+                def publish(_api, _application, files, _run, _attempt, progress, **_options):
+                    counter[0] += 1
+                    release_id = counter[0]
+                    state = dict(id=release_id, tag="synthetic-" + str(release_id),
+                                 container_commit="d" * 40, assets=[{"name": row["name"]} for row in files],
+                                 status="PASS")
+                    releases[release_id] = dict(id=release_id, draft=True, published_at=None,
+                        tag_name=state["tag"], target_commitish=state["container_commit"], body="")
+                    published.append([row["name"] for row in files])
+                    progress(state)
+                    return state
+
+                fake = SimpleNamespace(GitHub=lambda *_args: api, publish=publish,
+                    DeliveryError=publisher.DeliveryError, draft_identity=publisher.draft_identity,
+                    hash_file=publisher.hash_file)
+                env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": relay.APPLICATION_REPOSITORY,
+                       "GITHUB_RUN_ID": "12345", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": "a" * 40,
+                       "GH_TOKEN": "private-github-token-value", "RUNNER_TEMP": directory}
+                output = io.StringIO()
+                flags = SimpleNamespace(**{name: getattr(sys.flags, name)
+                                           for name in dir(sys.flags) if not name.startswith("_")})
+                flags.isolated = True
+                with patch.dict(os.environ, env, clear=True), patch.object(sys, "argv", ["relay"]), \
+                        patch.object(relay.sys, "flags", flags), \
+                        patch.object(relay.sys, "dont_write_bytecode", True), \
+                        patch.object(relay, "load_bound_tools", return_value=(fake, Owner())), \
+                        patch.object(relay.shutil, "which", return_value=sys.executable), \
+                        patch.object(relay, "receive_packet", side_effect=failure), \
+                        patch.object(relay.signal, "signal"), patch.object(relay.signal, "setitimer"), \
+                        patch.object(relay.secrets, "token_bytes", side_effect=(b"k" * 32, b"n" * 24)), \
+                        redirect_stdout(output):
+                    self.assertEqual(relay.main(), 1)
+                self.assertEqual(deleted, [42])
+                self.assertEqual(published, [[], ["relay-diagnostics.zip"]])
+                self.assertNotIn("key_hex", output.getvalue())
+                self.assertNotIn("6b" * 32, output.getvalue())
+                result = json.loads(output.getvalue().splitlines()[-1])
+                self.assertTrue(result["session_deleted"])
+                self.assertEqual(result["status"], "RELAY_FAILED")
+
+
+if __name__ == "__main__":
+    unittest.main()
