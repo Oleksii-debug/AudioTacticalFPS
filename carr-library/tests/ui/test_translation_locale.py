@@ -268,3 +268,40 @@ def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
         assert 'Qwen' in message
         assert ('not attested' if language == 'en' else 'не підтверджує') in message
     open_workspace(language, inspect)
+
+
+@pytest.mark.parametrize('language,source_name,budget_name,fetch_name,status_name', [
+    ('en', 'Source language', 'Maximum approved reservation in USD; no default price',
+     'Fetch languages', 'Preview, language inventory and charge status'),
+    ('uk', 'Мова оригіналу', 'Максимальне погоджене резервування в доларах США; без ціни за замовчуванням',
+     'Отримати перелік мов', 'Перегляд, перелік мов і стан оплати'),
+])
+def test_hplt_dialog_has_no_detection_or_implicit_contact_and_preserves_quality_boundary(
+        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name):
+    from carr_library.assistant.translation_hplt import ADAPTER, MODEL
+    original = PresentationService.__init__
+    def initialize(self, root):
+        original(self, root)
+        self.profile = ProviderProfile('hplt-local', 'Explicit HPLT connection', ADAPTER,
+            'http://127.0.0.1:18090', MODEL, ('translation',), local=True)
+    monkeypatch.setattr(PresentationService, '__init__', initialize)
+    def refresh(self, profile, *, approval, cancelled):
+        assert not cancelled() and approval.mode == 'LOCAL_ONLY'
+        assert approval.budget_micros == 0 and approval.max_calls == 1
+        assert approval.profile_fingerprint == profile.fingerprint
+        self.calls.append(('discovery', profile, approval))
+        return self.languages(profile)
+    monkeypatch.setattr(PresentationService, 'refresh_languages', refresh, raising=False)
+    def inspect(view):
+        assert view.find(source_name).choices == ['en — English', 'uk — Українська']
+        assert view.find(source_name).GetSelection() == 0
+        assert view.find(budget_name).value == '0' and not view.find(budget_name).enabled
+        assert not view.service.calls and not view.questions
+        view.click(fetch_name)
+        view.drain()
+        assert len(view.service.calls) == len(view.questions) == 1
+        assert view.service.calls[0][:2] == ('discovery', view.service.profile)
+        assert '127.0.0.1:18090' in view.questions[0][0]
+        assert ('does not attest' if language == 'en' else 'не підтверджує') in view.questions[0][0]
+        assert ('not a claim' if language == 'en' else 'не означає') in view.find(status_name).value
+    open_workspace(language, inspect)

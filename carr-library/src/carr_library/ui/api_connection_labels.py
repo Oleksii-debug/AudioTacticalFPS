@@ -51,6 +51,10 @@ UK = {
         "Локальний LibreTranslate: явно вибрана адреса цього комп’ютера, без облікових даних",
     "Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)":
         "Локальний переклад Qwen 2.5: англійська й українська; перевірений рушій",
+    "Local HPLT v2 translation (explicit English/Ukrainian pair)":
+        "Локальний переклад HPLT v2: явно вибрана англійсько-українська пара",
+    "Selected HPLT runtime origin; explicit loopback IP and port":
+        "Адреса вибраного рушія HPLT: явна IP-адреса цього комп’ютера та порт",
     "Friendly account name":
         "Зрозуміла назва підключення",
     "Advanced v3 project":

@@ -8,7 +8,7 @@ from uuid import uuid4
 from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
-from ..providers import LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER
+from ..providers import LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER, HPLT_TRANSLATION_PROVIDER
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -180,7 +180,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         target_rows = [row for row in rows if row.get('target', True)
                        and (local_targets is None or row['language'] in local_targets)]
         auto = not (profiles and 0 <= provider.GetSelection() < len(profiles)
-                    and profiles[provider.GetSelection()].provider == QWEN_TRANSLATION_PROVIDER)
+                    and profiles[provider.GetSelection()].provider in (QWEN_TRANSLATION_PROVIDER, HPLT_TRANSLATION_PROVIDER))
         source_codes = (['auto'] if auto else []) + [row['language'] for row in source_rows]
         target_codes = [row['language'] for row in target_rows]
         source.SetItems(([t('auto — detect source language')] if auto else []) +

@@ -149,6 +149,7 @@ def settings(tmp_path, monkeypatch):
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('provider,index,endpoint,model,extra_choices,extra_answers', [
     ('qwen-local-translation', 5, 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m', [], []),
+    ('hplt-local-translation', 6, 'http://127.0.0.1:18090', 'hplt-v2-opus-en-uk-ct2-float32-1', [], []),
     ('libretranslate-local', 4, 'http://127.0.0.1:5000', MODEL, [], [MODEL]),
     ('openai-compatible', 0, 'http://127.0.0.1:8080/v1', MODEL, [0], [MODEL, '']),
 ])
