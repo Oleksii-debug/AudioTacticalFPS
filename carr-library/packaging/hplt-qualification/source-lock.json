@@ -1,0 +1,61 @@
+{
+  "schema": "res09-hplt-public-source-lock/1",
+  "family": "hplt-v2-opus-en-uk-ct2-float32-1",
+  "purpose": "Explicit source qualification only; no installed provider admission or quality claim.",
+  "publisher": "HPLT",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "notice": "HPLT v2.0 + OPUS EN↔UK translation models. Conversion to CTranslate2 float32 is a modification; preserve this attribution and exact upstream revision links.",
+  "upstream_code": {
+    "repository": "hplt-project/HPLT-MT-Models",
+    "revision": "dc8d4bec6de55222b14f715ffc9a3ffc70532189",
+    "training_config_blob": "4a307bc708d8b5e60d5acc3add6bf4162a428eac"
+  },
+  "assets": {
+    "en-uk.npz": {
+      "url": "https://huggingface.co/HPLT/translate-en-uk-v2.0-hplt_opus/resolve/96dd95196d381304e0127be1917f7180c565ed4c/model.npz.best-chrf.npz",
+      "bytes": 307935566,
+      "sha256": "175586ed42c3f52ab8a62d2c334ead615cde02ab3332c544fdb32a651f5f3c08",
+      "repository": "HPLT/translate-en-uk-v2.0-hplt_opus",
+      "revision": "96dd95196d381304e0127be1917f7180c565ed4c"
+    },
+    "uk-en.npz": {
+      "url": "https://huggingface.co/HPLT/translate-uk-en-v2.0-hplt_opus/resolve/d99972f6c264208bad811c8e836557cc0e511362/model.npz.best-chrf.npz",
+      "bytes": 307935566,
+      "sha256": "da505c6a4d31db8f73598962f4cb9942f8b55657811912c70523b028e1f5c28b",
+      "repository": "HPLT/translate-uk-en-v2.0-hplt_opus",
+      "revision": "d99972f6c264208bad811c8e836557cc0e511362"
+    },
+    "shared.spm": {
+      "url": "https://huggingface.co/HPLT/translate-en-uk-v2.0-hplt_opus/resolve/96dd95196d381304e0127be1917f7180c565ed4c/model.en-uk.spm",
+      "bytes": 1642012,
+      "sha256": "a57065267cdc1d75d64780a5286cd4d1279b4a037bab11540f61ed3989155238",
+      "repository": "HPLT/translate-en-uk-v2.0-hplt_opus",
+      "revision": "96dd95196d381304e0127be1917f7180c565ed4c",
+      "matching_reverse_url": "https://huggingface.co/HPLT/translate-uk-en-v2.0-hplt_opus/resolve/d99972f6c264208bad811c8e836557cc0e511362/model.uk-en.spm"
+    }
+  },
+  "conversion": {
+    "ctranslate2": "4.9.1",
+    "ctranslate2_commit": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+    "marian_converter_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+    "sentencepiece": "0.2.3",
+    "numpy": "2.2.6",
+    "pyyaml": "6.0.3",
+    "quantization": "float32",
+    "device": "cpu",
+    "compute_type": "float32",
+    "beam_size": 4,
+    "intra_threads": 4,
+    "inter_threads": 1,
+    "automatic_fallback": false
+  },
+  "qualification": {
+    "corpus_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "directional_cases": 64,
+    "holdout": "res09_hplt_holdout.json",
+    "linguistic_quality": "NOT_REVIEWED",
+    "conversion": "NOT_RUN",
+    "inference": "NOT_RUN"
+  }
+}
