@@ -1,0 +1,74 @@
+name: SAPI4 original publisher input metadata
+run-name: SAPI4 publisher metadata only / ${{ github.sha }}
+
+on:
+  push:
+    branches: [qualification/sapi4-publisher-inputs-20261203]
+    paths:
+      - .github/workflows/res02-sapi4-publisher-inputs.yml
+      - carr-library/scripts/sapi4_publisher_inputs.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sapi4-publisher-metadata-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Require the exact metadata observer before public acquisition
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong controller source' }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = (Get-FileHash -LiteralPath 'scripts/sapi4_publisher_inputs.py' -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne '9b52f613f8871ccb0615d9e21f7318ea5f38d7d4621f0d3366d27b71b0e13cf1') { throw 'Metadata observer identity differs' }
+          python -I -B -X utf8 -m py_compile scripts/sapi4_publisher_inputs.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe only fixed publisher payloads and original license/header metadata
+        run: |
+          python -I -B -X utf8 scripts/sapi4_publisher_inputs.py --report ci-results/sapi4-publisher-metadata.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require bounded metadata evidence without claiming runtime acceptance
+        run: |
+          $verify = @'
+          import hashlib, json, pathlib
+          path = pathlib.Path("ci-results/sapi4-publisher-metadata.json")
+          assert path.is_file() and not path.is_symlink()
+          data = path.read_bytes()
+          assert 0 < len(data) <= 5 * 1024 * 1024
+          report = json.loads(data)
+          assert report["self_checks"] == 18
+          assert len(report["inputs"]) == 4
+          assert report["status"] == "INPUT_OBSERVATION_ONLY"
+          assert report["runtime_execution"] == report["synthesis"] == report["installation"] == "NOT_RUN"
+          assert report["redistribution"] == "NOT_CLEARED"
+          print(json.dumps({"metadata_observation": "COMPLETE", "bytes": len(data),
+                            "sha256": hashlib.sha256(data).hexdigest(),
+                            "input_states": [{"name": x["name"], "acquisition": x.get("acquisition"),
+                                              "observation": x.get("observation"), "http_status": x.get("http_status")}
+                                             for x in report["inputs"]],
+                            "voice_and_runtime_qualification": "NOT_RUN"}, sort_keys=True))
+          '@
+          $verify | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
