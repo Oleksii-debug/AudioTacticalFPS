@@ -8,6 +8,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -303,3 +304,62 @@ def test_build_receipt_uses_final_bytes_only_while_native_reader_is_held(
         assert result["pe"]["authenticode_signed"] is False
         assert result["authenticode"]["profile"] == value.support.public_profile(value.profile)
     assert events == ["sign", "held", "released"]
+
+
+def test_signature_transition_allows_only_checksum_and_certificate_metadata():
+    unsigned, signed = bytes(image()), bytearray(certificate_image())
+    put(signed, "I", OPT + 64, 0x12345678)
+    result = probe.inspect_signed_transition(unsigned, bytes(signed), "ResearchLibrary.exe")
+    assert result["sha256"] == sha(signed) and result["certificate_table_present"] is True
+    assert result["authenticode_signed"] is False
+
+
+@pytest.mark.parametrize("change", ["code", "extra-padding"])
+def test_signature_transition_rejects_changed_original_image(change):
+    unsigned, signed = bytes(image()), bytearray(certificate_image())
+    if change == "code":
+        signed[0x350] ^= 1
+    else:
+        offset, size = struct.unpack_from("<II", signed, OPT + 144)
+        signed[offset:offset] = b"\0" * 8
+        put(signed, "II", OPT + 144, offset + 8, size)
+    # It is still a structurally valid image with a bounded certificate table.
+    assert probe.inspect_pe_bytes(bytes(signed), "ResearchLibrary.exe",
+                                  allow_certificate_table=True)["certificate_table_present"]
+    with pytest.raises(ValueError, match="original launcher image"):
+        probe.inspect_signed_transition(unsigned, bytes(signed), "ResearchLibrary.exe")
+
+
+@pytest.mark.parametrize("change", ["unsigned-image", "linked-receipt"])
+def test_valid_signature_cannot_publish_changed_code_or_redirected_receipt(
+        monkeypatch, signed_build, launcher_module, change):
+    value = signed_build
+    executable, receipt = value.root / "ResearchLibrary.exe", value.root / "build-evidence.json"
+    executable.write_bytes(value.unsigned)
+    report = {name: item for name, item in value.report.items()
+              if name not in {"unsigned_pe", "authenticode"}}
+    report.update(schema=1, release_status="unsigned-private-candidate", pe=value.report["unsigned_pe"])
+    receipt.write_text(json.dumps(report), encoding="utf-8")
+    original_receipt = receipt.read_bytes()
+    final = bytearray(value.binary)
+    if change == "unsigned-image":
+        final[0x350] ^= 1
+    alias = value.root / "must not overwrite.json"
+    def sign(path, profile, *, expected_sha256):
+        assert expected_sha256 == sha(value.unsigned)
+        path.write_bytes(final)
+        return signature(bytes(final))
+    @contextmanager
+    def verified(path, profile):
+        if change == "linked-receipt":
+            os.link(receipt, alias)
+        yield signature(path.read_bytes())
+    monkeypatch.setattr(value.support, "sign_file", sign)
+    monkeypatch.setattr(value.support, "verified_signature", verified)
+    monkeypatch.setattr(launcher_module, "signing_support", lambda: value.support)
+    with pytest.raises(ValueError):
+        launcher_module.publish_evidence(value.root, report, value.profile_path)
+    assert receipt.read_bytes() == original_receipt
+    if change == "linked-receipt":
+        assert alias.read_bytes() == original_receipt
+    assert not list(value.root.glob("build-evidence.json.*.tmp"))

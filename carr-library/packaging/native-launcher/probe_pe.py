@@ -193,6 +193,29 @@ def inspect_pe_bytes(data, filename, *, allow_certificate_table=False):
             "authenticode_signed": False, "windows_execution_verified": False, "nvda_verified": False}
 
 
+
+def inspect_signed_transition(unsigned, signed, filename):
+    """Allow signature metadata changes only; preserve every original image byte."""
+    inspect_pe_bytes(unsigned, filename)
+    result = inspect_pe_bytes(signed, filename, allow_certificate_table=True)
+    if not result["certificate_table_present"]:
+        raise ValueError("The launcher has no appended signature certificate")
+    optional = struct.unpack_from("<I", unsigned, 0x3C)[0] + 24
+    security_directory = optional + 112 + 4 * 8
+    certificate_offset = struct.unpack_from("<I", signed, security_directory)[0]
+    if (certificate_offset != ((len(unsigned) + 7) & ~7)
+            or any(signed[len(unsigned):certificate_offset])):
+        raise ValueError("Signing changed the original launcher image or its alignment")
+    prefix = bytearray(signed[:len(unsigned)])
+    # Authenticode updates exactly these original header fields. The security
+    # directory and appended envelope were independently bounded above.
+    for offset, length in ((optional + 64, 4), (security_directory, 8)):
+        prefix[offset:offset + length] = unsigned[offset:offset + length]
+    if bytes(prefix) != unsigned:
+        raise ValueError("Signing changed the original launcher image bytes")
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)

@@ -16,7 +16,7 @@ import subprocess
 import tarfile
 import zipfile
 
-from probe_pe import inspect_pe
+from probe_pe import inspect_pe, inspect_pe_bytes, inspect_signed_transition, MAX_PE
 
 
 def digest(path):
@@ -75,7 +75,8 @@ def publish_evidence(output, report, signing_profile=None):
     support = signing_support()
     profile = support.load_profile(signing_profile)
     executable = output / "ResearchLibrary.exe"
-    unsigned = inspect_pe(executable)
+    unsigned_bytes = support.maintenance.read(executable, MAX_PE)
+    unsigned = inspect_pe_bytes(unsigned_bytes, executable.name)
     if (type(report) is not dict or set(report) !=
             {"schema", "toolchain", "source_sha256", "target", "pe", "release_status"}
             or type(report["schema"]) is not int or report["schema"] != 1
@@ -87,14 +88,15 @@ def publish_evidence(output, report, signing_profile=None):
         raise ValueError("Signing requires this exact fresh unsigned launcher build receipt")
     signature = support.sign_file(executable, profile, expected_sha256=unsigned["sha256"])
     with support.verified_signature(executable, profile) as actual:
-        pe = inspect_pe(executable, allow_certificate_table=True)
+        signed_bytes = support.maintenance.read(executable, MAX_PE)
+        pe = inspect_signed_transition(unsigned_bytes, signed_bytes, executable.name)
         if (actual != signature or not pe["certificate_table_present"]
                 or actual["sha256"] != pe["sha256"] or actual["bytes"] != pe["bytes"]):
             raise ValueError("The signed launcher changed after native verification")
         result = dict(report, schema=2, release_status="authenticode-verified-candidate",
             unsigned_pe=unsigned, pe=pe, authenticode=dict(schema=1,
                 profile=support.public_profile(profile), launcher=actual))
-        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        support.maintenance.write(path, (json.dumps(result, indent=2) + "\n").encode("utf-8"))
     return result
 
 
