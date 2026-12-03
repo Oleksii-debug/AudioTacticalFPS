@@ -640,9 +640,16 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
         if root.tag != NCX + 'ncx':
             raise EpubError('EPUB NCX navigation root is unsupported.')
 
+        def require_no_unmapped_text(node):
+            if ((node.text or '').strip()
+                    or any((child.tail or '').strip() for child in node)):
+                raise EpubError('EPUB NCX navigation contains unrepresented text.')
+
         def ncx_row(node, depth):
-            label_node = _one(_one(node, NCX + 'navLabel', 'EPUB NCX label is ambiguous.'),
-                              NCX + 'text', 'EPUB NCX label text is ambiguous.')
+            require_no_unmapped_text(node)
+            label = _one(node, NCX + 'navLabel', 'EPUB NCX label is ambiguous.')
+            require_no_unmapped_text(label)
+            label_node = _one(label, NCX + 'text', 'EPUB NCX label text is ambiguous.')
             if len(label_node):
                 raise EpubError('EPUB NCX label text contains unsupported markup.')
             label = _display(label_node.text or '', MAX_NAV_LABEL)
@@ -661,13 +668,21 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
                 append(toc, ncx_row(node, depth))
                 read_points(node, depth + 1)
 
-        read_points(_one(root, NCX + 'navMap', 'EPUB NCX contents are missing or ambiguous.'), 0)
+        nav_map = _one(root, NCX + 'navMap', 'EPUB NCX contents are missing or ambiguous.')
+        require_no_unmapped_text(nav_map)
+        read_points(nav_map, 0)
         page_lists = root.findall(NCX + 'pageList')
         if len(page_lists) > 1:
             raise EpubError('EPUB NCX page-hint lists are ambiguous.')
         if page_lists:
+            require_no_unmapped_text(page_lists[0])
             for node in page_lists[0].findall(NCX + 'pageTarget'):
                 append(pages, ncx_row(node, 0))
+        # Reject misplaced descriptors rather than silently publishing only
+        # the directly reachable subset. Auxiliary NCX navTarget is distinct.
+        if (sum(1 for _ in root.iter(NCX + 'navPoint')) != len(toc)
+                or sum(1 for _ in root.iter(NCX + 'pageTarget')) != len(pages)):
+            raise EpubError('EPUB NCX navigation descriptors are misplaced.')
     if ambiguous:
         warnings.add('embedded_contents_ambiguous_spine')
         return [], []
