@@ -251,6 +251,30 @@ def main():
                 schedule()
             except BaseException:
                 failures.append(traceback.format_exc())
+                try:
+                    current_window = state['window']
+                    current_session = (current_window.session
+                                       if current_window is not None else None)
+                    context = {
+                        'phase': str(state['phase']),
+                        'status': (current_window.status.GetValue()[:8192]
+                                   if current_window is not None else None),
+                        'session_present': current_session is not None,
+                        'prepared_current': (current_session is not None
+                                             and current_session.current is not None),
+                        'future_present': (current_window is not None
+                                           and current_window.future is not None),
+                        'playback_controls': ({
+                            name: getattr(current_window, 'playback_' + name).GetValue()
+                            for name in ('speed', 'pitch', 'volume', 'pan')}
+                            if current_window is not None else {}),
+                    }
+                    state['failure_context'] = context
+                    print('NATIVE_FAILURE_CONTEXT ' + json.dumps(
+                        context, ensure_ascii=False), flush=True)
+                except BaseException:
+                    print('NATIVE_FAILURE_CONTEXT_UNAVAILABLE\n' +
+                          traceback.format_exc(), flush=True)
                 state['active'] = False
                 if state['window'] is not None:
                     state['window'].close()
@@ -275,6 +299,7 @@ def main():
         print('\n'.join(failures), flush=True)
     result = {'status': 'PASS' if state['done'] and not failures else 'FAIL',
               'ui_language': args.ui_language,
+              'failure_context': state.get('failure_context'),
               'checks': checks, 'actual_sapi_pcm': metrics, 'native_controls': 'EXECUTED',
               'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN',
               'word_alignment': 'NOT_CLAIMED', 'language_quality': 'NOT_CLAIMED'}

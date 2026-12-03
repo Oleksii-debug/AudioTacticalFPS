@@ -1,0 +1,177 @@
+name: RES13 SAPI transformed PCM cause
+
+on:
+  push:
+    branches:
+      - resonance/res13-sapi-cause-20261203
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res13-sapi-cause-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  native-cause:
+    name: Exact source native SAPI before and after pinned FFmpeg
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Require unchanged failing product source and exact desktop dependencies
+        run: |
+          New-Item -ItemType Directory -Force sapi-cause-results | Out-Null
+          $expectedParent = '029a521bf78c3f11533bb542a65242d02a818d0d'
+          if ((git rev-parse HEAD^).Trim() -ne $expectedParent) { throw 'Diagnostic parent changed.' }
+          git diff --exit-code $expectedParent HEAD -- src pyproject.toml packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic changed product or dependency source.' }
+          [ordered]@{
+            diagnostic_commit = (git rev-parse HEAD).Trim()
+            original_commit = $expectedParent
+            product_tree = (git rev-parse HEAD:carr-library/src).Trim()
+            product_source_change = $false
+            original_run = 47003443447
+            original_jobs = @(143902045247, 143902045700)
+            original_native_result = 'FAIL'
+            original_nvda = 'NOT_RUN'
+          } | ConvertTo-Json | Tee-Object sapi-cause-results/source-identity.json
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object sapi-cause-results/dependency-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check 2>&1 | Tee-Object sapi-cause-results/dependency-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Out-File -Encoding utf8 sapi-cause-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve the native baseline result and concrete UI failure status
+        timeout-minutes: 3
+        run: |
+          @'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          from carr_library.audio.runtime import resolve_ffmpeg
+          root = Path('sapi-cause-results')
+          observed = {'CARR_FFMPEG': os.environ.get('CARR_FFMPEG')}
+          try:
+              binary = resolve_ffmpeg()
+              observed['resolved_ffmpeg'] = str(binary) if binary is not None else None
+          except Exception as exc:
+              observed['resolver_error'] = str(exc)
+          completed = subprocess.run(
+              [sys.executable, '-B', 'scripts/windows_live_reading_smoke.py',
+               '--native', '--ui-language', 'en'],
+              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+              text=True, encoding='utf-8', timeout=120)
+          (root / 'baseline-native.txt').write_text(completed.stdout, encoding='utf-8')
+          print(completed.stdout, end='')
+          reports = []
+          for line in completed.stdout.splitlines():
+              if line.startswith('{'):
+                  try:
+                      row = json.loads(line)
+                  except ValueError:
+                      continue
+                  if isinstance(row, dict) and 'actual_sapi_pcm' in row:
+                      reports.append(row)
+          observed.update(exit_code=completed.returncode,
+                          receipt=reports[-1] if reports else None,
+                          scope='Diagnostic observation; a FAIL is retained, never an acceptance PASS.')
+          (root / 'baseline-observation.json').write_text(
+              json.dumps(observed, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print('BASELINE_OBSERVATION ' + json.dumps(observed, ensure_ascii=False))
+          if not reports:
+              raise SystemExit('Native baseline did not produce its mandatory receipt.')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the existing sealed local FFmpeg runtime
+        timeout-minutes: 6
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res13-sapi-cause-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object sapi-cause-results/audio-runtime.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require the same unchanged native acceptance with explicit pinned FFmpeg
+        timeout-minutes: 3
+        run: |
+          python -B scripts/windows_live_reading_smoke.py --native --ui-language en 2>&1 | Tee-Object sapi-cause-results/after-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, json, os
+          from pathlib import Path
+          from carr_library.audio.runtime import resolve_ffmpeg
+          root = Path('sapi-cause-results')
+          before = json.loads((root / 'baseline-observation.json').read_text(encoding='utf-8'))
+          lines = (root / 'after-native.txt').read_text(encoding='utf-8-sig').splitlines()
+          after = next(json.loads(line) for line in reversed(lines)
+                       if line.startswith('{') and 'actual_sapi_pcm' in line)
+          assert after['status'] == 'PASS', after
+          binary = resolve_ffmpeg()
+          assert binary is not None and Path(binary).samefile(os.environ['CARR_FFMPEG'])
+          baseline = before.get('receipt') or {}
+          context = baseline.get('failure_context') or {}
+          message = 'Configure the reviewed local FFmpeg runtime before preparing playback controls.'
+          confirmed = (before['exit_code'] != 0 and baseline.get('status') == 'FAIL'
+                       and context.get('phase') == 'prepared'
+                       and message in (context.get('status') or '')
+                       and before.get('resolved_ffmpeg') is None
+                       and 'resolver_error' not in before)
+          result = {
+              'status': 'PASS' if confirmed else 'FAIL',
+              'diagnostic_commit': os.environ['GITHUB_SHA'],
+              'unchanged_product_source_commit': '029a521bf78c3f11533bb542a65242d02a818d0d',
+              'before_status': baseline.get('status'),
+              'before_failure_context': context,
+              'after_status': after['status'],
+              'after_assertions': len(after['checks']),
+              'cause': 'Missing FFmpeg for explicitly requested playback transforms' if confirmed else 'UNCONFIRMED',
+              'ffmpeg_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(),
+              'after_native_receipt': after,
+              'neutral_SAPI_contract': 'No playback transform requested; no prepare_playback invocation.',
+              'neutral_SAPI_native_repeat': 'NOT_RUN',
+              'physical_playback': 'NOT_RUN', 'manual_NVDA': 'NOT_RUN', 'NVDA': 'NOT_RUN',
+          }
+          (root / 'causal-result.json').write_text(
+              json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, ensure_ascii=False))
+          assert confirmed, 'Original missing-FFmpeg cause was not confirmed; inspect preserved baseline status.'
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact textual observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-sapi-cause-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/sapi-cause-results/*.json
+            carr-library/sapi-cause-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7
