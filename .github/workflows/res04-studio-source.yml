@@ -102,7 +102,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_positioned_ducking_native.py tests/audio/test_res04_loudness_measurement.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_positioned_ducking_native.py tests/audio/test_res04_loudness_measurement.py tests/audio/test_res04_retained_lra.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require exact-frame lossless conversion and actual processor ownership
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}

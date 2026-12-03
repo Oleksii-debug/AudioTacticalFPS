@@ -75,6 +75,10 @@ def encoded_measurement_matches(report, artifact, files):
                 return False
         except OverflowError:
             return False
+    # Unlike level and peak, FFmpeg always reports a finite nonnegative LRA.
+    loudness_range = report['loudness_range_lu']
+    if loudness_range is None or loudness_range < 0:
+        return False
     level, peak = report['integrated_lufs'], report['true_peak_dbfs']
     status = 'measured' if level is not None and peak is not None else 'unmeasurable'
     over = None if peak is None else peak > 0
