@@ -56,5 +56,52 @@ class PublicFailureSummaryContracts(unittest.TestCase):
         self.assertEqual(value["public_reader_source_line"], 0)
         self.assertNotIn("PRIVATE_CATALOGUE_MEMBER", json.dumps(value))
 
+class OriginalBootstrapInventoryContracts(unittest.TestCase):
+    def setUp(self):
+        self.value = {"candidate_settings":{"worker":"runtime/nvda_worker.py"},
+            "archive_prefix":"original/", "files":[
+                {"path":"original/runtime/nvda_worker.py","bytes":20606,"sha256":"a"*64},
+                {"path":"original/runtime/windows_runtime.py","bytes":1474,"sha256":"b"*64},
+                {"path":"original/unrelated-private-model","bytes":9,"sha256":"c"*64}]}
+
+    def test_only_exact_two_identities_are_copied_without_mutation(self):
+        before = json.dumps(self.value, sort_keys=True)
+        result = module.bootstrap_inventory(self.value)
+        self.assertEqual(set(result), {"worker","bootstrap"})
+        self.assertEqual(result["bootstrap"]["sha256"], "b"*64)
+        self.assertNotIn("unrelated-private-model", json.dumps(result))
+        result["bootstrap"]["sha256"] = "d"*64
+        self.assertEqual(json.dumps(self.value, sort_keys=True), before)
+
+    def test_missing_or_duplicate_source_is_refused(self):
+        for duplicate in (False, True):
+            with self.subTest(duplicate=duplicate):
+                value = json.loads(json.dumps(self.value))
+                if duplicate:
+                    value["files"].append(dict(value["files"][1]))
+                else:
+                    value["files"].pop(1)
+                with self.assertRaisesRegex(ValueError,"private_dev4_inspection_refused"):
+                    module.bootstrap_inventory(value)
+
+    def test_nonordinary_worker_path_is_refused(self):
+        for path in ("../runtime/nvda_worker.py","/runtime/nvda_worker.py",
+                     "runtime\\\\nvda_worker.py","runtime/other.py"):
+            with self.subTest(path=path):
+                value = json.loads(json.dumps(self.value))
+                value["candidate_settings"]["worker"] = path
+                with self.assertRaisesRegex(ValueError,"private_dev4_inspection_refused"):
+                    module.bootstrap_inventory(value)
+
+    def test_malformed_source_identity_is_refused(self):
+        for field, bad in (("bytes",True),("bytes",0),("bytes",1024**2+1),
+                           ("sha256","A"*64),("sha256","a"*63),("sha256",None)):
+            with self.subTest(field=field,bad=bad):
+                value = json.loads(json.dumps(self.value))
+                value["files"][1][field] = bad
+                with self.assertRaisesRegex(ValueError,"private_dev4_inspection_refused"):
+                    module.bootstrap_inventory(value)
+
+
 if __name__ == "__main__":
     unittest.main()

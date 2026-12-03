@@ -5,7 +5,7 @@ import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import secrets
 import shutil
 import sys
@@ -77,6 +77,28 @@ def guard(api,publisher):
     publisher.draft_identity(api.get("/releases/"+str(RELEASE["id"])),RELEASE)
 
 
+def bootstrap_inventory(value):
+    """Project only the two original source identities into the private report."""
+    require(type(value) is dict and type(value.get("candidate_settings")) is dict
+            and type(value.get("files")) is list and type(value.get("archive_prefix")) is str)
+    worker = value["candidate_settings"].get("worker")
+    require(type(worker) is str and worker.endswith("/nvda_worker.py")
+            and not PurePosixPath(worker).is_absolute() and ".." not in PurePosixPath(worker).parts
+            and "\\" not in worker)
+    bootstrap = str(PurePosixPath(worker).with_name("windows_runtime.py"))
+    result = {}
+    for role, relative in (("worker", worker), ("bootstrap", bootstrap)):
+        name = value["archive_prefix"] + relative
+        matches = [row for row in value["files"] if type(row) is dict and row.get("path") == name]
+        require(len(matches) == 1)
+        row = matches[0]
+        require(type(row.get("bytes")) is int and 0 < row["bytes"] <= 1024**2
+                and type(row.get("sha256")) is str and len(row["sha256"]) == 64
+                and all(character in "0123456789abcdef" for character in row["sha256"]))
+        result[role] = {"path": name, "bytes": row["bytes"], "sha256": row["sha256"]}
+    return result
+
+
 def inspect(path,base):
     selected = {}
     total = 0
@@ -136,6 +158,8 @@ def inspect(path,base):
                 require(pins[name]["bytes"] <= 16*1024**2)
                 value = json.loads(archive.read(name))
                 selected[name] = {key:value[key] for key in keys if key in value}
+                if name == "metadata/original-metadata.json":
+                    selected[name]["original_bootstrap_inventory"] = bootstrap_inventory(value)
     return {"schema":"resonance-original-dev4-private-failure-inspection/1",
             "original_run":47209167675,"original_job":144621603629,
             "original_qualification":"79b1c7f88bc6ee3e9706a5e98822401170f8ec2d",

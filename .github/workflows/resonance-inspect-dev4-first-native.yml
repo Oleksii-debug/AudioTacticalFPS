@@ -49,7 +49,7 @@ jobs:
               compile(raw,name,'exec',dont_inherit=True)
           for index,(name,count) in enumerate((
                   ('test_owner_draft_delivery.py',13),('test_supplied_asr_owner_inputs.py',8),
-                  ('test_dev4_metadata_inspection.py',8),('test_dev4_failure_reader.py',5))):
+                  ('test_dev4_metadata_inspection.py',8),('test_dev4_failure_reader.py',9))):
               path = root/'carr-library/tests/packaging'/name
               spec = importlib.util.spec_from_file_location('dev4_failure_boundary_'+str(index),path)
               module = importlib.util.module_from_spec(spec)
@@ -58,7 +58,7 @@ jobs:
               assert suite.countTestCases() == count
               result = unittest.TextTestRunner(verbosity=2).run(suite)
               assert result.wasSuccessful() and not result.skipped and result.testsRun == count
-          print('PASS: exact reader and all34 private-boundary contracts before access.')
+          print('PASS: exact reader and all38 private-boundary contracts before access.')
           PY
       - name: Verify original diagnostic archive and retain selected records only in a private body
         timeout-minutes: 5
