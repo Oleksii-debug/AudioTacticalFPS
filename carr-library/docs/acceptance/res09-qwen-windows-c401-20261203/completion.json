@@ -1,0 +1,139 @@
+{
+  "schema": "res09-qwen-windows-completion/1",
+  "status": "DONE",
+  "completed_scope": "Exact-c401 Windows source controller and actual owner-controlled model setup/start, application translation, persisted reopen and shutdown",
+  "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+  "source_tree": "743514d3a83848af4dd4194a655facd8772a24a3",
+  "source_authority": "The tested source is c401, not this evidence-only descendant or a later product composition.",
+  "primary_run": {
+    "id": 47046897460,
+    "job_id": 144048785709,
+    "conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046897460/job/144048785709"
+  },
+  "source_contracts": {
+    "modules": [
+      "tests/packaging/test_local_model_setup.py",
+      "tests/packaging/test_windows_bundle.py"
+    ],
+    "primary_tests_passed": 76,
+    "subtests_passed": 8,
+    "junit_testcases": 84,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 5.23,
+    "note": "Eight subtests are kept separate from the 76 primary test count."
+  },
+  "actual": {
+    "status": "SOURCE_SETUP_START_AND_APPLICATION_PASS",
+    "execution": "SOURCE_APPLICATION",
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "seconds": 151.313,
+    "model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+    "runtime_release": "b6000",
+    "manifest_sha256": "477b616fd0cded897dc948906f38a7a60ec7fd3af739bc49f2d1753694a69586",
+    "helper_sha256": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36",
+    "source_lock_sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e",
+    "occupied_endpoint": "REFUSED_WITH_EXISTING_OWNER_ALIVE",
+    "shutdown": {
+      "endpoint": "http://127.0.0.1:18089",
+      "owned_family_stopped": true,
+      "status": "STOPPED"
+    },
+    "endpoint_released": true,
+    "unchanged_asset_inventory": true,
+    "directions": [
+      {
+        "status": "APPLICATION_PATH_PASS",
+        "protocol": "qwen2.5-translation-native-chatml/1",
+        "directions": [
+          {
+            "direction": "en-uk",
+            "cases": 1,
+            "status": "APPLICATION_PATH_PASS",
+            "translation_posts": 1,
+            "accepted_before_reopen": 1,
+            "seconds": 18.906,
+            "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+            "review_sha256": "fafaa803baf9b589173abf8a2d84229a4b9c1df6a994b639e405ea9ba1628fbd"
+          },
+          {
+            "direction": "uk-en",
+            "cases": 1,
+            "status": "APPLICATION_PATH_PASS",
+            "translation_posts": 1,
+            "accepted_before_reopen": 1,
+            "seconds": 17.984,
+            "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+            "review_sha256": "c4835de16bc28ca8224c9484639f34e145ce0dbaabf8e25048a90f51aabe597c"
+          }
+        ]
+      },
+      {
+        "status": "APPLICATION_PATH_PASS",
+        "protocol": "qwen2.5-translation-native-chatml/1",
+        "directions": [
+          {
+            "direction": "en-uk",
+            "cases": 1,
+            "status": "APPLICATION_PATH_PASS",
+            "translation_posts": 2,
+            "accepted_before_reopen": 1,
+            "seconds": 33.938,
+            "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+            "review_sha256": "9abd153e54e9fddbbd265abba99c05467c8525e41f4c1e43d17b679f7a14e4a3"
+          },
+          {
+            "direction": "uk-en",
+            "cases": 1,
+            "status": "APPLICATION_PATH_PASS",
+            "translation_posts": 2,
+            "accepted_before_reopen": 1,
+            "seconds": 30.609,
+            "source_sha256": "94dc900654db7a3a2b65e38aed02f3a52cbc90fa2f2128405989edc9683bf697",
+            "review_sha256": "aec1f66d390111565f737d126e102aae3a31106a07456af12ffef22c9a87c03a"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "dependency_scope": "SOURCE_TEST_ENVIRONMENT_NOT_SHIPPED_55_PACKAGE_PROFILE",
+    "installed_desktop": "NOT_RUN_BY_THIS_PROBE",
+    "server_egress": "NOT_OS_SANDBOXED",
+    "linguistic_quality": "NOT_REVIEWED",
+    "nvda": "NOT_RUN",
+    "api_weight_attestation": false,
+    "full_product": "NOT_ACCEPTED_BY_THIS_COMPONENT_RUN",
+    "future_source": "NOT_EXECUTED_BY_THIS_RUN"
+  },
+  "evidence": [
+    {
+      "name": "job144048785709.log",
+      "kind": "complete decoded primary GitHub job log",
+      "bytes": 112975,
+      "blob": "332f17fe82d2c3936d07ef53b82afb0d7c7699b7"
+    },
+    {
+      "name": "windows-runtime-evidence.json",
+      "kind": "exact original JSON text emitted completely in primary job log",
+      "bytes": 11426,
+      "reported_sha256": "45bf28b9b2689fd1ab8334a19193e53bd7fcc8bc157a166fdbe9abc78a2b8949",
+      "blob": "f227c5d6c75f591d3d55966ea97e5607105fa853"
+    },
+    {
+      "name": "source-contracts.xml",
+      "kind": "exact original JUnit XML text emitted completely in primary job log",
+      "bytes": 11602,
+      "reported_sha256": "86d0f7bcc9500297f4309d4c01d6781d9952428589e74ad971e10321ab8bbfc1",
+      "blob": "e33335e187cd25e849cec7ba94ac1e12a238fe24"
+    }
+  ],
+  "retention": {
+    "job_log": "Complete decoded primary job log; no synthetic log reconstruction.",
+    "report_and_xml": "Complete original text emitted by the primary log. UTF-8 sizes match the primary envelope; original CRLF/LF retained. reported_sha256 values are the hashes emitted by that original job.",
+    "readback": "All three stored blobs were fetched and compared exactly before publication.",
+    "assets": "No runtime executable, weight, audio, credentials or private content added."
+  }
+}

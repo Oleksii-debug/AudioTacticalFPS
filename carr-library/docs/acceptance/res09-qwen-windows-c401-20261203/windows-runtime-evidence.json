@@ -1,0 +1,237 @@
+{
+  "controller_modules": {
+    "carr_library.audio.capture_process": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6",
+    "carr_library.audio.jobs": "9e866cfd7bbfccf3386729b67bb2e80f2ff588bb4ea269f4e46eae4777bc490f",
+    "carr_library.audio.windows_job": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+    "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+  },
+  "dependency_scope": "SOURCE_TEST_ENVIRONMENT_NOT_SHIPPED_55_PACKAGE_PROFILE",
+  "endpoint_released": true,
+  "execution": "SOURCE_APPLICATION",
+  "helper_sha256": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36",
+  "installed_desktop": "NOT_RUN_BY_THIS_PROBE",
+  "linguistic_quality": "NOT_REVIEWED",
+  "manifest_sha256": "477b616fd0cded897dc948906f38a7a60ec7fd3af739bc49f2d1753694a69586",
+  "model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+  "nvda": "NOT_RUN",
+  "occupied_endpoint": "REFUSED_WITH_EXISTING_OWNER_ALIVE",
+  "owned_server": {
+    "api_weight_attestation": false,
+    "endpoint": "http://127.0.0.1:18089",
+    "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+    "pid": 5396,
+    "source_lock_sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e"
+  },
+  "preparation": {
+    "endpoint": "http://127.0.0.1:18089",
+    "manifest": "D:\\a\\_temp\\resonance-qwen-explicit-runtime\\qwen-runtime.json",
+    "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+    "registered": false,
+    "status": "PREPARED"
+  },
+  "probes": [
+    {
+      "directions": [
+        {
+          "accepted_before_reopen": 1,
+          "calls": [
+            {
+              "method": "GET",
+              "response_sha256": "05f85b7700f719c10ec7046f48d3e70c2ea9584b3ef9d0bf47b44f6ec948c96a",
+              "route": "/v1/models"
+            },
+            {
+              "method": "POST",
+              "request_sha256": "ceca1ecb914d837174542178dec44e8805cbb4740eeb9340124c5d0be4d9557a",
+              "response_sha256": "cfcab1de002b494c69be5bba16786a770a420e429d93c939643df120cd77b7b1",
+              "route": "/completion",
+              "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac"
+            }
+          ],
+          "cases": 1,
+          "direction": "en-uk",
+          "review_sha256": "fafaa803baf9b589173abf8a2d84229a4b9c1df6a994b639e405ea9ba1628fbd",
+          "seconds": 18.906,
+          "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+          "status": "APPLICATION_PATH_PASS",
+          "translation_posts": 1
+        },
+        {
+          "accepted_before_reopen": 1,
+          "calls": [
+            {
+              "method": "GET",
+              "response_sha256": "829b11f11980ac9a9e4ffb88a866123d80a9bf9835a256bf93b3412bd49cb116",
+              "route": "/v1/models"
+            },
+            {
+              "method": "POST",
+              "request_sha256": "74a973bc111d9e3bc962e388272e64d380e8199bbc05587263a1737f78849a93",
+              "response_sha256": "85feeeaa7732bb92393b987d4197cb03322233bfa09a013d10cf6141dcc8c0a1",
+              "route": "/completion",
+              "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3"
+            }
+          ],
+          "cases": 1,
+          "direction": "uk-en",
+          "review_sha256": "c4835de16bc28ca8224c9484639f34e145ce0dbaabf8e25048a90f51aabe597c",
+          "seconds": 17.984,
+          "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+          "status": "APPLICATION_PATH_PASS",
+          "translation_posts": 1
+        }
+      ],
+      "endpoint": "http://127.0.0.1:18089",
+      "linguistic_quality": "NOT_REVIEWED",
+      "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+      "model_identity": "NOT_ATTESTED_BY_API",
+      "module_sha256": {
+        "carr-library/scripts/res09_quality_cases.py": "970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee",
+        "carr-library/src/carr_library/application.py": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+        "carr-library/src/carr_library/assistant/translation.py": "8e10a87bc6aaa6e6de01d0a73ec157f773f412a2aa0d75cede92b95dfbd1f061",
+        "carr-library/src/carr_library/assistant/translation_qwen.py": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce",
+        "carr-library/src/carr_library/assistant/translation_state.py": "de34ca912e1ca4489ac14d3deb7e37985783f82f52a76d5ce60b1d496548b355",
+        "carr-library/src/carr_library/assistant/translation_structure.py": "c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3",
+        "carr-library/src/carr_library/providers.py": "3f3d44169646920a5d3c8d84244e4ce416fdeccb0e83b1963dae53c7eaf91a1f"
+      },
+      "nvda": "NOT_RUN",
+      "protocol": "qwen2.5-translation-native-chatml/1",
+      "schema": "res09-qwen-runtime-probe/1",
+      "server_egress": "NOT_RUN_BY_THIS_PROBE",
+      "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+      "status": "APPLICATION_PATH_PASS"
+    },
+    {
+      "directions": [
+        {
+          "accepted_before_reopen": 1,
+          "calls": [
+            {
+              "method": "GET",
+              "response_sha256": "f323e066f2b5e8dba7d98dc0dc0633881533dceb3b11b13c353a224c088fca31",
+              "route": "/v1/models"
+            },
+            {
+              "method": "POST",
+              "request_sha256": "a0b03ac510d290691e2b93e4b0d4590359305f92ce1134451f95e5e9a90ad873",
+              "response_sha256": "69ba8f468c40e9c22f4dd0e9b89abd126bc81f9c66be8818f4a94c932b2dce1b",
+              "route": "/completion",
+              "source_sha256": "9e65f915b3b978ac15da7efb22e0ae1da84dd0674f723d466cb2ad3952551ef7"
+            },
+            {
+              "method": "POST",
+              "request_sha256": "b0c37cc63d3b6a17145bbb4ce5f780da4f12ca66f03ed4c7f02dc3f3ef4a5e50",
+              "response_sha256": "936af8f2bac89eaebd36c3f0a369149e955038b20074fe4e958e40ff37102fa0",
+              "route": "/completion",
+              "source_sha256": "2ce2e025e3ce542d69675853d56d2002aef4b98c09317d102381f2428df357d3"
+            }
+          ],
+          "cases": 1,
+          "direction": "en-uk",
+          "review_sha256": "9abd153e54e9fddbbd265abba99c05467c8525e41f4c1e43d17b679f7a14e4a3",
+          "seconds": 33.938,
+          "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+          "status": "APPLICATION_PATH_PASS",
+          "translation_posts": 2
+        },
+        {
+          "accepted_before_reopen": 1,
+          "calls": [
+            {
+              "method": "GET",
+              "response_sha256": "33d208e60dd150a9cf85204feda1568def7750a91d5ab9cadf4237ccc0742c82",
+              "route": "/v1/models"
+            },
+            {
+              "method": "POST",
+              "request_sha256": "321591874b6e00eb8d54bf7b814b850d10bdf12409c9615af46c83c23591c1f8",
+              "response_sha256": "be490ffff6d25cca668019b7897d616ffe138430eeacb19a4d1f0ab19055cc70",
+              "route": "/completion",
+              "source_sha256": "efb7c33f694d17063d9cf97126eb980b81632d4ea6486df0bf24973370796c75"
+            },
+            {
+              "method": "POST",
+              "request_sha256": "a06c8520b60e7d80daa1fcc4d37e8c6065cd2ab762aabaa8c21adc9060d6eede",
+              "response_sha256": "fe70f51b23707782536af267c83040bfa6e477acfbfe6ce01535c6231aa61a35",
+              "route": "/completion",
+              "source_sha256": "51f982e65840eb64f6385a097302ef3f52e5abc062045dd9447a937972b16f27"
+            }
+          ],
+          "cases": 1,
+          "direction": "uk-en",
+          "review_sha256": "aec1f66d390111565f737d126e102aae3a31106a07456af12ffef22c9a87c03a",
+          "seconds": 30.609,
+          "source_sha256": "94dc900654db7a3a2b65e38aed02f3a52cbc90fa2f2128405989edc9683bf697",
+          "status": "APPLICATION_PATH_PASS",
+          "translation_posts": 2
+        }
+      ],
+      "endpoint": "http://127.0.0.1:18089",
+      "linguistic_quality": "NOT_REVIEWED",
+      "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+      "model_identity": "NOT_ATTESTED_BY_API",
+      "module_sha256": {
+        "carr-library/scripts/res09_quality_cases.py": "970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee",
+        "carr-library/src/carr_library/application.py": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+        "carr-library/src/carr_library/assistant/translation.py": "8e10a87bc6aaa6e6de01d0a73ec157f773f412a2aa0d75cede92b95dfbd1f061",
+        "carr-library/src/carr_library/assistant/translation_qwen.py": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce",
+        "carr-library/src/carr_library/assistant/translation_state.py": "de34ca912e1ca4489ac14d3deb7e37985783f82f52a76d5ce60b1d496548b355",
+        "carr-library/src/carr_library/assistant/translation_structure.py": "c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3",
+        "carr-library/src/carr_library/providers.py": "3f3d44169646920a5d3c8d84244e4ce416fdeccb0e83b1963dae53c7eaf91a1f"
+      },
+      "nvda": "NOT_RUN",
+      "protocol": "qwen2.5-translation-native-chatml/1",
+      "schema": "res09-qwen-runtime-probe/1",
+      "server_egress": "NOT_RUN_BY_THIS_PROBE",
+      "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+      "status": "APPLICATION_PATH_PASS"
+    }
+  ],
+  "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+  "runtime_release": "b6000",
+  "schema": "res09-windows-local-model/1",
+  "seconds": 151.313,
+  "server_egress": "NOT_OS_SANDBOXED",
+  "shutdown": {
+    "endpoint": "http://127.0.0.1:18089",
+    "owned_family_stopped": true,
+    "status": "STOPPED"
+  },
+  "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+  "source_tree": "743514d3a83848af4dd4194a655facd8772a24a3",
+  "status": "SOURCE_SETUP_START_AND_APPLICATION_PASS",
+  "unchanged_asset_inventory": {
+    "models/model-00001-of-00002.gguf": {
+      "bytes": 3993201344,
+      "sha256": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db"
+    },
+    "models/model-00002-of-00002.gguf": {
+      "bytes": 689872288,
+      "sha256": "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+    },
+    "notices/LLAMA_LICENSE.txt": {
+      "bytes": 1078,
+      "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d"
+    },
+    "notices/LLVM_LICENSE.txt": {
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+    },
+    "notices/QWEN_LICENSE.txt": {
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    "notices/QWEN_MODEL_CARD.md": {
+      "bytes": 6240,
+      "sha256": "f366f33bbf6bcadbb7d87f0a21a7b65584a56b8d58b0743c77c88bee625b93a6"
+    },
+    "runtime/llama-b6000-bin-win-cpu-x64.zip": {
+      "bytes": 14374025,
+      "sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d"
+    },
+    "source-lock.json": {
+      "bytes": 7837,
+      "sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e"
+    }
+  }
+}

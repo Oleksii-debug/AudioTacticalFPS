@@ -1,0 +1,791 @@
+﻿2026-12-03T08:33:22.5253930Z Current runner version: '2.338.2'
+2026-12-03T08:33:22.5273932Z ##[group]Runner Image Provisioner
+2026-12-03T08:33:22.5274522Z Hosted Compute Agent
+2026-12-03T08:33:22.5274919Z Version: 20261111.635
+2026-12-03T08:33:22.5275376Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T08:33:22.5275906Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T08:33:22.5276379Z Worker ID: {15a3db07-d0f5-4818-baa1-a27f753cf7b8}
+2026-12-03T08:33:22.5276885Z Region: westcentralus
+2026-12-03T08:33:22.5277342Z Cloud: Azure
+2026-12-03T08:33:22.5277723Z ##[endgroup]
+2026-12-03T08:33:22.5278727Z ##[group]Operating System
+2026-12-03T08:33:22.5279225Z Microsoft Windows Server 2022
+2026-12-03T08:33:22.5279703Z 10.0.20348
+2026-12-03T08:33:22.5280079Z Datacenter
+2026-12-03T08:33:22.5280444Z ##[endgroup]
+2026-12-03T08:33:22.5280847Z ##[group]Runner Image
+2026-12-03T08:33:22.5281244Z Image: windows-2022
+2026-12-03T08:33:22.5281673Z Version: 20261123.376.1
+2026-12-03T08:33:22.5282749Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T08:33:22.5284008Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T08:33:22.5284679Z ##[endgroup]
+2026-12-03T08:33:22.5285489Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T08:33:22.5286877Z Contents: read
+2026-12-03T08:33:22.5287318Z Metadata: read
+2026-12-03T08:33:22.5287793Z ##[endgroup]
+2026-12-03T08:33:22.5289426Z Secret source: Actions
+2026-12-03T08:33:22.5290129Z Cache mode: write
+2026-12-03T08:33:22.5290631Z Prepare workflow directory
+2026-12-03T08:33:22.5601186Z Prepare all required actions
+2026-12-03T08:33:22.5679493Z Getting action download info
+2026-12-03T08:33:22.9719295Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T08:33:23.0814513Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T08:33:23.2082386Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T08:33:23.4473087Z Complete job name: native
+2026-12-03T08:33:23.6700138Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T08:33:23.6701205Z with:
+2026-12-03T08:33:23.6701603Z   ref: c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d
+2026-12-03T08:33:23.6702111Z   persist-credentials: false
+2026-12-03T08:33:23.6702561Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:33:23.6705937Z   token: ***
+2026-12-03T08:33:23.6706289Z   ssh-strict: true
+2026-12-03T08:33:23.6706632Z   ssh-user: git
+2026-12-03T08:33:23.6706969Z   clean: true
+2026-12-03T08:33:23.6707318Z   sparse-checkout-cone-mode: true
+2026-12-03T08:33:23.6707741Z   fetch-depth: 1
+2026-12-03T08:33:23.6708089Z   fetch-tags: false
+2026-12-03T08:33:23.6708441Z   show-progress: true
+2026-12-03T08:33:23.6708857Z   lfs: false
+2026-12-03T08:33:23.6709194Z   submodules: false
+2026-12-03T08:33:23.6709537Z   set-safe-directory: true
+2026-12-03T08:33:23.6709936Z   allow-unsafe-pr-checkout: false
+2026-12-03T08:33:23.6710522Z env:
+2026-12-03T08:33:23.6710887Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:33:23.6711273Z   PYTHONUTF8: 1
+2026-12-03T08:33:23.6711611Z   OMP_NUM_THREADS: 2
+2026-12-03T08:33:23.6711970Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T08:33:23.6712347Z   MKL_NUM_THREADS: 1
+2026-12-03T08:33:23.6712687Z ##[endgroup]
+2026-12-03T08:33:23.7958370Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:33:23.7959852Z ##[group]Getting Git version info
+2026-12-03T08:33:23.7960461Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T08:33:23.8949630Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T08:33:24.4599319Z git version 2.56.1.windows.1
+2026-12-03T08:33:24.4630312Z ##[endgroup]
+2026-12-03T08:33:24.4642685Z Temporarily overriding HOME='D:\a\_temp\a731d3b4-e3af-41d6-b635-7e1d19582134' before making global git config changes
+2026-12-03T08:33:24.4645674Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:33:24.4651745Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T08:33:24.5657185Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T08:33:24.5660608Z ##[group]Determining repository object format
+2026-12-03T08:33:24.5662392Z ##[endgroup]
+2026-12-03T08:33:24.5663601Z ##[group]Initializing the repository
+2026-12-03T08:33:24.5670440Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T08:33:24.6397682Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T08:33:24.6429851Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:33:24.7090413Z ##[endgroup]
+2026-12-03T08:33:24.7091981Z ##[group]Disabling automatic garbage collection
+2026-12-03T08:33:24.7098038Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T08:33:24.7339735Z ##[endgroup]
+2026-12-03T08:33:24.7341623Z ##[group]Setting up auth
+2026-12-03T08:33:24.7342958Z Removing SSH command configuration
+2026-12-03T08:33:24.7349620Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:33:24.7594848Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T08:33:26.6882519Z Removing HTTP extra header
+2026-12-03T08:33:26.6893125Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:33:26.7130312Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T08:33:27.1101255Z Removing includeIf entries pointing to credentials config files
+2026-12-03T08:33:27.1109637Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:33:27.1365630Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T08:33:27.5338521Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T08:33:27.5584608Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:27.5820893Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:27.6123688Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:27.6364650Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:27.6592198Z ##[endgroup]
+2026-12-03T08:33:27.6592544Z ##[group]Fetching the repository
+2026-12-03T08:33:27.6601678Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d
+2026-12-03T08:33:30.3148335Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:33:30.3149027Z  * branch            c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d -> FETCH_HEAD
+2026-12-03T08:33:30.3183717Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d^{object}
+2026-12-03T08:33:30.3492579Z c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d
+2026-12-03T08:33:30.3518289Z ##[endgroup]
+2026-12-03T08:33:30.3518925Z ##[group]Determining the checkout info
+2026-12-03T08:33:30.3519464Z ##[endgroup]
+2026-12-03T08:33:30.3526304Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T08:33:30.3809559Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T08:33:30.4058218Z ##[group]Checking out the ref
+2026-12-03T08:33:30.4066223Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d
+2026-12-03T08:33:31.0997222Z Note: switching to 'c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d'.
+2026-12-03T08:33:31.0997706Z 
+2026-12-03T08:33:31.0997948Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T08:33:31.0998515Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T08:33:31.0999117Z state without impacting any branches by switching back to a branch.
+2026-12-03T08:33:31.0999469Z 
+2026-12-03T08:33:31.0999684Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T08:33:31.1000235Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T08:33:31.1000527Z 
+2026-12-03T08:33:31.1000701Z   git switch -c <new-branch-name>
+2026-12-03T08:33:31.1000910Z 
+2026-12-03T08:33:31.1001013Z Or undo this operation with:
+2026-12-03T08:33:31.1001184Z 
+2026-12-03T08:33:31.1001274Z   git switch -
+2026-12-03T08:33:31.1001425Z 
+2026-12-03T08:33:31.1001676Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T08:33:31.1002056Z 
+2026-12-03T08:33:31.1002465Z HEAD is now at c401c5f Trigger all path-filtered qualifications for the assembled owner candidate
+2026-12-03T08:33:31.1123535Z ##[endgroup]
+2026-12-03T08:33:31.1583122Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T08:33:31.1807168Z c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d
+2026-12-03T08:33:31.1832870Z ##[group]Removing auth
+2026-12-03T08:33:31.1833206Z Removing SSH command configuration
+2026-12-03T08:33:31.1839892Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:33:31.2071574Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T08:33:31.6111617Z Removing HTTP extra header
+2026-12-03T08:33:31.6119669Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:33:31.6368490Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T08:33:32.0460900Z Removing includeIf entries pointing to credentials config files
+2026-12-03T08:33:32.0468745Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:33:32.0683112Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T08:33:32.0684001Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T08:33:32.0684464Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T08:33:32.0684829Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T08:33:32.0711887Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T08:33:32.0922319Z D:\a\_temp\git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:32.0949721Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-4efc1e32\-5866\-4017\-9430\-df42353aab43\.config
+2026-12-03T08:33:32.1181629Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T08:33:32.1389454Z D:\a\_temp\git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:32.1417406Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-4efc1e32\-5866\-4017\-9430\-df42353aab43\.config
+2026-12-03T08:33:32.1654597Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T08:33:32.1858810Z /github/runner_temp/git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:32.1882985Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4efc1e32\-5866\-4017\-9430\-df42353aab43\.config
+2026-12-03T08:33:32.2119849Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T08:33:32.2328813Z /github/runner_temp/git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config
+2026-12-03T08:33:32.2352800Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4efc1e32\-5866\-4017\-9430\-df42353aab43\.config
+2026-12-03T08:33:32.2586722Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T08:33:32.6410436Z Removing credentials config 'D:\a\_temp\git-credentials-4efc1e32-5866-4017-9430-df42353aab43.config'
+2026-12-03T08:33:32.6419724Z ##[endgroup]
+2026-12-03T08:33:32.6797026Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T08:33:32.6797402Z with:
+2026-12-03T08:33:32.6797574Z   python-version: 3.11
+2026-12-03T08:33:32.6797758Z   check-latest: false
+2026-12-03T08:33:32.6799684Z   token: ***
+2026-12-03T08:33:32.6799938Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T08:33:32.6800239Z   update-environment: true
+2026-12-03T08:33:32.6800427Z   allow-prereleases: false
+2026-12-03T08:33:32.6800615Z   freethreaded: false
+2026-12-03T08:33:32.6800778Z env:
+2026-12-03T08:33:32.6800935Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:33:32.6801231Z   PYTHONUTF8: 1
+2026-12-03T08:33:32.6801382Z   OMP_NUM_THREADS: 2
+2026-12-03T08:33:32.6801547Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T08:33:32.6801725Z   MKL_NUM_THREADS: 1
+2026-12-03T08:33:32.6801873Z ##[endgroup]
+2026-12-03T08:33:32.7924418Z ##[group]Installed versions
+2026-12-03T08:33:32.8048606Z Successfully set up CPython (3.11.9)
+2026-12-03T08:33:32.8049125Z ##[endgroup]
+2026-12-03T08:33:32.8244812Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T08:33:32.8245194Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T08:33:32.8245567Z [36;1mif ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Unexpected source SHA' }[0m
+2026-12-03T08:33:32.8245969Z [36;1mNew-Item -ItemType Directory -Path evidence | Out-Null[0m
+2026-12-03T08:33:32.8246382Z [36;1m$lock = Get-Content 'carr-library/packaging/windows-python.json' -Raw | ConvertFrom-Json[0m
+2026-12-03T08:33:32.8246805Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'res09-qwen-shipped-python'[0m
+2026-12-03T08:33:32.8247209Z [36;1mif (Test-Path -LiteralPath $stage) { throw 'Shipped Python staging already exists.' }[0m
+2026-12-03T08:33:32.8247752Z [36;1mNew-Item -ItemType Directory $stage | Out-Null[0m
+2026-12-03T08:33:32.8248025Z [36;1m$archive = Join-Path $stage 'python.tar.gz'[0m
+2026-12-03T08:33:32.8248369Z [36;1mInvoke-WebRequest -Uri $lock.download.url -OutFile $archive -TimeoutSec 300[0m
+2026-12-03T08:33:32.8249029Z [36;1mif ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.download.sha256) { throw 'Shipped Python archive checksum mismatch.' }[0m
+2026-12-03T08:33:32.8249558Z [36;1m$extract = @'[0m
+2026-12-03T08:33:32.8249766Z [36;1mimport hashlib, json, pathlib, sys, tarfile[0m
+2026-12-03T08:33:32.8250014Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-03T08:33:32.8250236Z [36;1marchive = root / 'python.tar.gz'[0m
+2026-12-03T08:33:32.8250577Z [36;1mlock = json.loads(pathlib.Path('carr-library/packaging/windows-python.json').read_bytes())[0m
+2026-12-03T08:33:32.8251066Z [36;1massert (lock['download']['major'], lock['download']['minor'], lock['download']['patch']) == (3, 11, 18)[0m
+2026-12-03T08:33:32.8251531Z [36;1massert hashlib.sha256(archive.read_bytes()).hexdigest() == lock['download']['sha256'][0m
+2026-12-03T08:33:32.8251913Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-03T08:33:32.8252163Z [36;1m    members = source.getmembers()[0m
+2026-12-03T08:33:32.8252477Z [36;1m    assert len(members) <= 50000 and sum(item.size for item in members) <= 512 * 1024**2[0m
+2026-12-03T08:33:32.8252838Z [36;1m    for item in members:[0m
+2026-12-03T08:33:32.8253051Z [36;1m        parts = pathlib.Path(item.name).parts[0m
+2026-12-03T08:33:32.8253338Z [36;1m        assert parts and parts[0] == 'python' and '..' not in parts[0m
+2026-12-03T08:33:32.8253627Z [36;1m        assert item.isfile() or item.isdir()[0m
+2026-12-03T08:33:32.8253902Z [36;1m    source.extractall(root / 'expanded', filter='data')[0m
+2026-12-03T08:33:32.8254177Z [36;1mprint(json.dumps(lock, sort_keys=True))[0m
+2026-12-03T08:33:32.8254394Z [36;1m'@[0m
+2026-12-03T08:33:32.8254722Z [36;1m$extract | python -I -B - $stage | Set-Content -LiteralPath 'evidence/shipped-python.json' -Encoding utf8[0m
+2026-12-03T08:33:32.8255123Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:33:32.8255503Z [36;1m$shippedPython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T08:33:32.8255957Z [36;1m& $shippedPython -I -B -c "import sys; assert sys.version_info[:3] == (3, 11, 18); print(sys.version)"[0m
+2026-12-03T08:33:32.8256336Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:33:32.8256627Z [36;1m& $shippedPython -I -B -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T08:33:32.8256920Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:33:32.8257210Z [36;1m$controller = Join-Path $stage 'environment/Scripts/python.exe'[0m
+2026-12-03T08:33:32.8257602Z [36;1m"QWEN_CONTROLLER=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T08:33:32.8258118Z [36;1m& $controller -I -B -m pip install --disable-pip-version-check "./carr-library[test,sync]" "installer==0.7.0"[0m
+2026-12-03T08:33:32.8258526Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:33:32.8260007Z [36;1m& $controller -I -B -m pip check[0m
+2026-12-03T08:33:32.8260284Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:33:32.9384054Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:33:32.9384359Z env:
+2026-12-03T08:33:32.9384543Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:33:32.9384741Z   PYTHONUTF8: 1
+2026-12-03T08:33:32.9384904Z   OMP_NUM_THREADS: 2
+2026-12-03T08:33:32.9385072Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T08:33:32.9385245Z   MKL_NUM_THREADS: 1
+2026-12-03T08:33:32.9385473Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:33:32.9385860Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T08:33:32.9386207Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:33:32.9387328Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:33:32.9387644Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:33:32.9387911Z ##[endgroup]
+2026-12-03T08:33:39.3570231Z 3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]
+2026-12-03T08:33:44.7369391Z Processing .\carr-library
+2026-12-03T08:33:44.7399090Z   Installing build dependencies: started
+2026-12-03T08:33:47.3263761Z   Installing build dependencies: finished with status 'done'
+2026-12-03T08:33:47.3275853Z   Getting requirements to build wheel: started
+2026-12-03T08:33:48.4938828Z   Getting requirements to build wheel: finished with status 'done'
+2026-12-03T08:33:48.4961037Z   Preparing metadata (pyproject.toml): started
+2026-12-03T08:33:49.7123286Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T08:33:49.8939234Z Collecting installer==0.7.0
+2026-12-03T08:33:49.9658480Z   Downloading installer-0.7.0-py3-none-any.whl.metadata (936 bytes)
+2026-12-03T08:33:50.0442564Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.0909675Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T08:33:50.2385779Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.2595899Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl.metadata (67 kB)
+2026-12-03T08:33:50.3411816Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.3656433Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T08:33:50.4272036Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.4506016Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T08:33:50.5135808Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.5333478Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T08:33:50.7142464Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.7349374Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-03T08:33:50.7909714Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.8115492Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T08:33:50.8693225Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.8944184Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T08:33:50.9523837Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:50.9719134Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T08:33:51.0402975Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.0609102Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl.metadata (8.2 kB)
+2026-12-03T08:33:51.2585989Z Collecting cryptography==50.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.2788046Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl.metadata (4.4 kB)
+2026-12-03T08:33:51.3420514Z Collecting pytest==9.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.3619977Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T08:33:51.4225058Z Collecting beautifulsoup4<5,>=4.12 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.5219485Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-03T08:33:51.5813810Z Collecting openpyxl<4,>=3.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.6014286Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T08:33:51.6564962Z Collecting packaging<27,>=25 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.6584964Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T08:33:51.7206440Z Collecting huggingface-hub==1.16.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.7430627Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-03T08:33:51.8712143Z Collecting reportlab==4.4.9 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:51.8913199Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T08:33:52.4180193Z Collecting pytesseract==0.3.13 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:52.4471595Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-03T08:33:52.8685467Z Collecting rapidfuzz==3.14.6 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:52.8909710Z   Downloading rapidfuzz-3.14.6-cp311-cp311-win_amd64.whl.metadata (12 kB)
+2026-12-03T08:33:53.1192269Z Collecting nltk==3.9.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:53.1398969Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-03T08:33:53.2402597Z Collecting zstandard==0.25.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:53.2614061Z   Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl.metadata (3.3 kB)
+2026-12-03T08:33:53.4086069Z Collecting cffi>=2.0.0 (from cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:53.4292097Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl.metadata (2.6 kB)
+2026-12-03T08:33:53.5652456Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:53.5850879Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-03T08:33:53.8349150Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:53.8597365Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl.metadata (4.9 kB)
+2026-12-03T08:33:54.1111683Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:54.1315203Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T08:33:54.5711395Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:54.6062844Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl.metadata (2.4 kB)
+2026-12-03T08:33:54.8702241Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:54.8906464Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-03T08:33:55.0111262Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:55.0313908Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-03T08:33:55.2144522Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:55.2411033Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T08:33:55.5708937Z Collecting click (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:55.5931291Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T08:33:55.6572328Z Collecting joblib (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:55.6776665Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-03T08:33:56.1201206Z Collecting regex>=2021.8.3 (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:56.1406367Z   Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl.metadata (42 kB)
+2026-12-03T08:33:56.2107482Z Collecting colorama>=0.4 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:56.2306108Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T08:33:56.2989527Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:56.3186322Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T08:33:56.3993836Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:56.4195362Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T08:33:56.5309226Z Collecting pygments>=2.7.2 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:56.5556928Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T08:33:56.8975303Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:56.9237437Z   Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl.metadata (4.7 kB)
+2026-12-03T08:33:57.1121384Z Collecting charset-normalizer (from reportlab==4.4.9->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.1335700Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T08:33:57.2344261Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.2547300Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-03T08:33:57.3291966Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.3551448Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-03T08:33:57.4205843Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.4412466Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T08:33:57.6191679Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.6388145Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-03T08:33:57.7041520Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.7246881Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-03T08:33:57.7861764Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.8061482Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-03T08:33:57.8720069Z Collecting et-xmlfile (from openpyxl<4,>=3.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:57.8927340Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T08:33:58.0658282Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:58.0857706Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-03T08:33:58.2190506Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:58.2393228Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-03T08:33:58.3217636Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:58.3416574Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T08:33:58.4317631Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:58.4521624Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-03T08:33:58.5107313Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:58.5308140Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-03T08:33:58.5900086Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:58.6096311Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-03T08:33:59.2584900Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:59.2783098Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl.metadata (6.7 kB)
+2026-12-03T08:33:59.3331132Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:59.3549100Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T08:33:59.4234899Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:59.4444070Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T08:33:59.5160267Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:59.5360851Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-03T08:33:59.6050236Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-12-03T08:33:59.6249590Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T08:33:59.6691931Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T08:33:59.7886762Z    ---------------------------------------- 7.3/7.3 MB 64.4 MB/s  0:00:00
+2026-12-03T08:33:59.8084502Z Downloading installer-0.7.0-py3-none-any.whl (453 kB)
+2026-12-03T08:33:59.8530219Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T08:33:59.9243391Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T08:33:59.9624571Z Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T08:34:00.0235585Z    ---------------------------------------- 3.8/3.8 MB 56.5 MB/s  0:00:00
+2026-12-03T08:34:00.0430887Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T08:34:00.0830474Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T08:34:00.1176811Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T08:34:00.1389281Z    ---------------------------------------- 668.2/668.2 kB 25.4 MB/s  0:00:00
+2026-12-03T08:34:00.1611854Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-03T08:34:00.1882735Z    ---------------------------------------- 1.5/1.5 MB 78.2 MB/s  0:00:00
+2026-12-03T08:34:00.2075949Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T08:34:00.2622522Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T08:34:00.3053007Z Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T08:34:00.3450793Z    ---------------------------------------- 3.9/3.9 MB 116.9 MB/s  0:00:00
+2026-12-03T08:34:00.3647091Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-03T08:34:00.4065421Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T08:34:00.4540476Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T08:34:00.5078069Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T08:34:00.5741558Z Downloading rapidfuzz-3.14.6-cp311-cp311-win_amd64.whl (1.7 MB)
+2026-12-03T08:34:00.6079275Z    ---------------------------------------- 1.7/1.7 MB 46.1 MB/s  0:00:00
+2026-12-03T08:34:00.6356418Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T08:34:00.6719917Z    ---------------------------------------- 2.0/2.0 MB 54.6 MB/s  0:00:00
+2026-12-03T08:34:00.6929036Z Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl (506 kB)
+2026-12-03T08:34:00.7429395Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-03T08:34:00.7802606Z Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-03T08:34:00.9020146Z    ---------------------------------------- 3.9/3.9 MB 29.2 MB/s  0:00:00
+2026-12-03T08:34:00.9219227Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-03T08:34:00.9584472Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T08:34:00.9966769Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T08:34:01.0268429Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T08:34:01.0468519Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T08:34:01.1067592Z Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T08:34:01.2604738Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T08:34:01.3012608Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T08:34:01.3391591Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T08:34:01.3741901Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T08:34:01.4106660Z Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl (4.1 MB)
+2026-12-03T08:34:01.4521810Z    ---------------------------------------- 4.1/4.1 MB 123.9 MB/s  0:00:00
+2026-12-03T08:34:01.4718406Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T08:34:01.5090755Z    ---------------------------------------- 1.3/1.3 MB 21.0 MB/s  0:00:00
+2026-12-03T08:34:01.5293812Z Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-03T08:34:01.5724725Z Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl (283 kB)
+2026-12-03T08:34:01.6120278Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-03T08:34:01.6484293Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T08:34:01.6873485Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T08:34:01.7243716Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T08:34:01.7625081Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T08:34:01.8040299Z Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-03T08:34:01.8430798Z    ---------------------------------------- 2.3/2.3 MB 64.8 MB/s  0:00:00
+2026-12-03T08:34:01.8629596Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T08:34:01.8985066Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T08:34:01.9441226Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T08:34:01.9797811Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T08:34:02.0171300Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T08:34:02.0562026Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T08:34:02.0946648Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T08:34:02.1386327Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T08:34:02.1778121Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T08:34:02.2138608Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T08:34:02.2514491Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T08:34:02.2996148Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-03T08:34:02.3376465Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T08:34:02.3729570Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-03T08:34:02.4119420Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-03T08:34:02.4553150Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T08:34:02.6766309Z Building wheels for collected packages: universal-research-library
+2026-12-03T08:34:02.7020295Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T08:34:04.7994861Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T08:34:04.8048881Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2672908 sha256=29a93ef8b8da5949e3aa90734482b1ce6c621d40d981083b13e8d670c931bd29
+2026-12-03T08:34:04.8050262Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-8__uxk9r\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T08:34:04.8107034Z Successfully built universal-research-library
+2026-12-03T08:34:04.9220509Z Installing collected packages: pylatexenc, zstandard, typing-extensions, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, installer, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, colorama, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, tqdm, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, universal-research-library, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-12-03T08:34:12.3199772Z 
+2026-12-03T08:34:12.3222652Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 installer-0.7.0 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 universal-research-library-0.2.0.dev3 zstandard-0.25.0
+2026-12-03T08:34:13.1366199Z No broken requirements found.
+2026-12-03T08:34:13.1894112Z ##[group]Run $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
+2026-12-03T08:34:13.1894539Z [36;1m$env:PYTHONPATH = Join-Path $PWD 'carr-library/src'[0m
+2026-12-03T08:34:13.1894894Z [36;1mNew-Item -ItemType Directory -Path evidence -Force | Out-Null[0m
+2026-12-03T08:34:13.1895579Z [36;1m& $env:QWEN_CONTROLLER -B -m pytest -q carr-library/tests/packaging/test_local_model_setup.py carr-library/tests/packaging/test_windows_bundle.py --junitxml=evidence/source-contracts.xml[0m
+2026-12-03T08:34:13.1896219Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:34:13.1925424Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:34:13.1925686Z env:
+2026-12-03T08:34:13.1925843Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:34:13.1926028Z   PYTHONUTF8: 1
+2026-12-03T08:34:13.1926178Z   OMP_NUM_THREADS: 2
+2026-12-03T08:34:13.1926347Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T08:34:13.1926516Z   MKL_NUM_THREADS: 1
+2026-12-03T08:34:13.1926768Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:13.1927112Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T08:34:13.1945957Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:13.1946291Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:13.1946605Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:13.1947360Z   QWEN_CONTROLLER: D:\a\_temp\res09-qwen-shipped-python\environment\Scripts\python.exe
+2026-12-03T08:34:13.1947918Z ##[endgroup]
+2026-12-03T08:34:19.3560551Z ........................................................................ [ 94%]
+2026-12-03T08:34:19.4263857Z ....                                                             [100%]
+2026-12-03T08:34:19.4264243Z 76 passed, 8 subtests passed in 5.23s
+2026-12-03T08:34:19.5175512Z ##[group]Run $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
+2026-12-03T08:34:19.5175953Z [36;1m$env:PYTHONPATH = Join-Path $PWD 'carr-library/src'[0m
+2026-12-03T08:34:19.5176335Z [36;1m$runtime = Join-Path $env:RUNNER_TEMP 'resonance-qwen-explicit-runtime'[0m
+2026-12-03T08:34:19.5177038Z [36;1m& $env:QWEN_CONTROLLER -B -X utf8 carr-library/scripts/res09_windows_local_model_smoke.py --product $PWD --source-commit $env:GITHUB_SHA --runtime $runtime --output evidence/native[0m
+2026-12-03T08:34:19.5177884Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:34:19.5208156Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:34:19.5208432Z env:
+2026-12-03T08:34:19.5208595Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:34:19.5208782Z   PYTHONUTF8: 1
+2026-12-03T08:34:19.5208935Z   OMP_NUM_THREADS: 2
+2026-12-03T08:34:19.5209099Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T08:34:19.5209287Z   MKL_NUM_THREADS: 1
+2026-12-03T08:34:19.5209555Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:19.5209912Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T08:34:19.5210254Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:19.5210564Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:19.5210871Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:34:19.5211242Z   QWEN_CONTROLLER: D:\a\_temp\res09-qwen-shipped-python\environment\Scripts\python.exe
+2026-12-03T08:34:19.5211564Z ##[endgroup]
+2026-12-03T08:36:51.6537673Z {
+2026-12-03T08:36:51.6538211Z   "schema": "res09-windows-local-model/1",
+2026-12-03T08:36:51.6538731Z   "status": "SOURCE_SETUP_START_AND_APPLICATION_PASS",
+2026-12-03T08:36:51.6539280Z   "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+2026-12-03T08:36:51.6539798Z   "source_tree": "743514d3a83848af4dd4194a655facd8772a24a3",
+2026-12-03T08:36:51.6540471Z   "helper_sha256": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36",
+2026-12-03T08:36:51.6541073Z   "execution": "SOURCE_APPLICATION",
+2026-12-03T08:36:51.6541726Z   "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+2026-12-03T08:36:51.6542802Z   "dependency_scope": "SOURCE_TEST_ENVIRONMENT_NOT_SHIPPED_55_PACKAGE_PROFILE",
+2026-12-03T08:36:51.6543420Z   "linguistic_quality": "NOT_REVIEWED",
+2026-12-03T08:36:51.6543849Z   "installed_desktop": "NOT_RUN_BY_THIS_PROBE",
+2026-12-03T08:36:51.6544256Z   "nvda": "NOT_RUN",
+2026-12-03T08:36:51.6544566Z   "server_egress": "NOT_OS_SANDBOXED",
+2026-12-03T08:36:51.6544926Z   "probes": [
+2026-12-03T08:36:51.6545198Z     {
+2026-12-03T08:36:51.6545459Z       "schema": "res09-qwen-runtime-probe/1",
+2026-12-03T08:36:51.6545777Z       "status": "APPLICATION_PATH_PASS",
+2026-12-03T08:36:51.6546100Z       "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+2026-12-03T08:36:51.6546418Z       "module_sha256": {
+2026-12-03T08:36:51.6546869Z         "carr-library/src/carr_library/application.py": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+2026-12-03T08:36:51.6547528Z         "carr-library/src/carr_library/providers.py": "3f3d44169646920a5d3c8d84244e4ce416fdeccb0e83b1963dae53c7eaf91a1f",
+2026-12-03T08:36:51.6548201Z         "carr-library/src/carr_library/assistant/translation.py": "8e10a87bc6aaa6e6de01d0a73ec157f773f412a2aa0d75cede92b95dfbd1f061",
+2026-12-03T08:36:51.6548873Z         "carr-library/src/carr_library/assistant/translation_state.py": "de34ca912e1ca4489ac14d3deb7e37985783f82f52a76d5ce60b1d496548b355",
+2026-12-03T08:36:51.6549650Z         "carr-library/src/carr_library/assistant/translation_structure.py": "c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3",
+2026-12-03T08:36:51.6550395Z         "carr-library/src/carr_library/assistant/translation_qwen.py": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce",
+2026-12-03T08:36:51.6552832Z         "carr-library/scripts/res09_quality_cases.py": "970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee"
+2026-12-03T08:36:51.6553301Z       },
+2026-12-03T08:36:51.6553741Z       "endpoint": "http://127.0.0.1:18089",
+2026-12-03T08:36:51.6554080Z       "protocol": "qwen2.5-translation-native-chatml/1",
+2026-12-03T08:36:51.6554404Z       "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+2026-12-03T08:36:51.6554699Z       "model_identity": "NOT_ATTESTED_BY_API",
+2026-12-03T08:36:51.6555013Z       "server_egress": "NOT_RUN_BY_THIS_PROBE",
+2026-12-03T08:36:51.6555463Z       "linguistic_quality": "NOT_REVIEWED",
+2026-12-03T08:36:51.6555724Z       "nvda": "NOT_RUN",
+2026-12-03T08:36:51.6555948Z       "directions": [
+2026-12-03T08:36:51.6556166Z         {
+2026-12-03T08:36:51.6556376Z           "direction": "en-uk",
+2026-12-03T08:36:51.6556726Z           "status": "APPLICATION_PATH_PASS",
+2026-12-03T08:36:51.6556992Z           "calls": [
+2026-12-03T08:36:51.6557207Z             {
+2026-12-03T08:36:51.6557426Z               "method": "GET",
+2026-12-03T08:36:51.6557660Z               "route": "/v1/models",
+2026-12-03T08:36:51.6558041Z               "response_sha256": "05f85b7700f719c10ec7046f48d3e70c2ea9584b3ef9d0bf47b44f6ec948c96a"
+2026-12-03T08:36:51.6558416Z             },
+2026-12-03T08:36:51.6558600Z             {
+2026-12-03T08:36:51.6558755Z               "method": "POST",
+2026-12-03T08:36:51.6558980Z               "route": "/completion",
+2026-12-03T08:36:51.6559341Z               "request_sha256": "ceca1ecb914d837174542178dec44e8805cbb4740eeb9340124c5d0be4d9557a",
+2026-12-03T08:36:51.6559843Z               "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+2026-12-03T08:36:51.6560351Z               "response_sha256": "cfcab1de002b494c69be5bba16786a770a420e429d93c939643df120cd77b7b1"
+2026-12-03T08:36:51.6560726Z             }
+2026-12-03T08:36:51.6560898Z           ],
+2026-12-03T08:36:51.6561076Z           "cases": 1,
+2026-12-03T08:36:51.6561418Z           "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+2026-12-03T08:36:51.6561810Z           "accepted_before_reopen": 1,
+2026-12-03T08:36:51.6562097Z           "translation_posts": 1,
+2026-12-03T08:36:51.6562355Z           "seconds": 18.906,
+2026-12-03T08:36:51.6562723Z           "review_sha256": "fafaa803baf9b589173abf8a2d84229a4b9c1df6a994b639e405ea9ba1628fbd"
+2026-12-03T08:36:51.6563120Z         },
+2026-12-03T08:36:51.6563318Z         {
+2026-12-03T08:36:51.6563524Z           "direction": "uk-en",
+2026-12-03T08:36:51.6563788Z           "status": "APPLICATION_PATH_PASS",
+2026-12-03T08:36:51.6564062Z           "calls": [
+2026-12-03T08:36:51.6564281Z             {
+2026-12-03T08:36:51.6564483Z               "method": "GET",
+2026-12-03T08:36:51.6564859Z               "route": "/v1/models",
+2026-12-03T08:36:51.6565240Z               "response_sha256": "829b11f11980ac9a9e4ffb88a866123d80a9bf9835a256bf93b3412bd49cb116"
+2026-12-03T08:36:51.6565625Z             },
+2026-12-03T08:36:51.6565822Z             {
+2026-12-03T08:36:51.6566026Z               "method": "POST",
+2026-12-03T08:36:51.6566266Z               "route": "/completion",
+2026-12-03T08:36:51.6566640Z               "request_sha256": "74a973bc111d9e3bc962e388272e64d380e8199bbc05587263a1737f78849a93",
+2026-12-03T08:36:51.6567131Z               "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+2026-12-03T08:36:51.6567655Z               "response_sha256": "85feeeaa7732bb92393b987d4197cb03322233bfa09a013d10cf6141dcc8c0a1"
+2026-12-03T08:36:51.6568025Z             }
+2026-12-03T08:36:51.6568212Z           ],
+2026-12-03T08:36:51.6568409Z           "cases": 1,
+2026-12-03T08:36:51.6568746Z           "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+2026-12-03T08:36:51.6569126Z           "accepted_before_reopen": 1,
+2026-12-03T08:36:51.6569385Z           "translation_posts": 1,
+2026-12-03T08:36:51.6569633Z           "seconds": 17.984,
+2026-12-03T08:36:51.6570492Z           "review_sha256": "c4835de16bc28ca8224c9484639f34e145ce0dbaabf8e25048a90f51aabe597c"
+2026-12-03T08:36:51.6570894Z         }
+2026-12-03T08:36:51.6571083Z       ]
+2026-12-03T08:36:51.6571268Z     },
+2026-12-03T08:36:51.6571455Z     {
+2026-12-03T08:36:51.6571676Z       "schema": "res09-qwen-runtime-probe/1",
+2026-12-03T08:36:51.6571965Z       "status": "APPLICATION_PATH_PASS",
+2026-12-03T08:36:51.6572283Z       "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+2026-12-03T08:36:51.6572655Z       "module_sha256": {
+2026-12-03T08:36:51.6573101Z         "carr-library/src/carr_library/application.py": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+2026-12-03T08:36:51.6573794Z         "carr-library/src/carr_library/providers.py": "3f3d44169646920a5d3c8d84244e4ce416fdeccb0e83b1963dae53c7eaf91a1f",
+2026-12-03T08:36:51.6574500Z         "carr-library/src/carr_library/assistant/translation.py": "8e10a87bc6aaa6e6de01d0a73ec157f773f412a2aa0d75cede92b95dfbd1f061",
+2026-12-03T08:36:51.6575232Z         "carr-library/src/carr_library/assistant/translation_state.py": "de34ca912e1ca4489ac14d3deb7e37985783f82f52a76d5ce60b1d496548b355",
+2026-12-03T08:36:51.6575979Z         "carr-library/src/carr_library/assistant/translation_structure.py": "c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3",
+2026-12-03T08:36:51.6576720Z         "carr-library/src/carr_library/assistant/translation_qwen.py": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce",
+2026-12-03T08:36:51.6577444Z         "carr-library/scripts/res09_quality_cases.py": "970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee"
+2026-12-03T08:36:51.6577874Z       },
+2026-12-03T08:36:51.6578092Z       "endpoint": "http://127.0.0.1:18089",
+2026-12-03T08:36:51.6578408Z       "protocol": "qwen2.5-translation-native-chatml/1",
+2026-12-03T08:36:51.6578729Z       "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+2026-12-03T08:36:51.6579033Z       "model_identity": "NOT_ATTESTED_BY_API",
+2026-12-03T08:36:51.6579355Z       "server_egress": "NOT_RUN_BY_THIS_PROBE",
+2026-12-03T08:36:51.6579641Z       "linguistic_quality": "NOT_REVIEWED",
+2026-12-03T08:36:51.6579908Z       "nvda": "NOT_RUN",
+2026-12-03T08:36:51.6580142Z       "directions": [
+2026-12-03T08:36:51.6580356Z         {
+2026-12-03T08:36:51.6580562Z           "direction": "en-uk",
+2026-12-03T08:36:51.6580819Z           "status": "APPLICATION_PATH_PASS",
+2026-12-03T08:36:51.6581084Z           "calls": [
+2026-12-03T08:36:51.6581295Z             {
+2026-12-03T08:36:51.6581500Z               "method": "GET",
+2026-12-03T08:36:51.6581760Z               "route": "/v1/models",
+2026-12-03T08:36:51.6582139Z               "response_sha256": "f323e066f2b5e8dba7d98dc0dc0633881533dceb3b11b13c353a224c088fca31"
+2026-12-03T08:36:51.6582517Z             },
+2026-12-03T08:36:51.6582705Z             {
+2026-12-03T08:36:51.6582904Z               "method": "POST",
+2026-12-03T08:36:51.6583140Z               "route": "/completion",
+2026-12-03T08:36:51.6583509Z               "request_sha256": "a0b03ac510d290691e2b93e4b0d4590359305f92ce1134451f95e5e9a90ad873",
+2026-12-03T08:36:51.6584007Z               "source_sha256": "9e65f915b3b978ac15da7efb22e0ae1da84dd0674f723d466cb2ad3952551ef7",
+2026-12-03T08:36:51.6584510Z               "response_sha256": "69ba8f468c40e9c22f4dd0e9b89abd126bc81f9c66be8818f4a94c932b2dce1b"
+2026-12-03T08:36:51.6584896Z             },
+2026-12-03T08:36:51.6585086Z             {
+2026-12-03T08:36:51.6585286Z               "method": "POST",
+2026-12-03T08:36:51.6585522Z               "route": "/completion",
+2026-12-03T08:36:51.6585891Z               "request_sha256": "b0c37cc63d3b6a17145bbb4ce5f780da4f12ca66f03ed4c7f02dc3f3ef4a5e50",
+2026-12-03T08:36:51.6586396Z               "source_sha256": "2ce2e025e3ce542d69675853d56d2002aef4b98c09317d102381f2428df357d3",
+2026-12-03T08:36:51.6586887Z               "response_sha256": "936af8f2bac89eaebd36c3f0a369149e955038b20074fe4e958e40ff37102fa0"
+2026-12-03T08:36:51.6587328Z             }
+2026-12-03T08:36:51.6587524Z           ],
+2026-12-03T08:36:51.6587746Z           "cases": 1,
+2026-12-03T08:36:51.6588082Z           "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+2026-12-03T08:36:51.6588467Z           "accepted_before_reopen": 1,
+2026-12-03T08:36:51.6588726Z           "translation_posts": 2,
+2026-12-03T08:36:51.6588983Z           "seconds": 33.938,
+2026-12-03T08:36:51.6589332Z           "review_sha256": "9abd153e54e9fddbbd265abba99c05467c8525e41f4c1e43d17b679f7a14e4a3"
+2026-12-03T08:36:51.6589772Z         },
+2026-12-03T08:36:51.6589969Z         {
+2026-12-03T08:36:51.6590169Z           "direction": "uk-en",
+2026-12-03T08:36:51.6590419Z           "status": "APPLICATION_PATH_PASS",
+2026-12-03T08:36:51.6590709Z           "calls": [
+2026-12-03T08:36:51.6590949Z             {
+2026-12-03T08:36:51.6591155Z               "method": "GET",
+2026-12-03T08:36:51.6591397Z               "route": "/v1/models",
+2026-12-03T08:36:51.6591775Z               "response_sha256": "33d208e60dd150a9cf85204feda1568def7750a91d5ab9cadf4237ccc0742c82"
+2026-12-03T08:36:51.6592144Z             },
+2026-12-03T08:36:51.6592333Z             {
+2026-12-03T08:36:51.6592529Z               "method": "POST",
+2026-12-03T08:36:51.6592760Z               "route": "/completion",
+2026-12-03T08:36:51.6593122Z               "request_sha256": "321591874b6e00eb8d54bf7b814b850d10bdf12409c9615af46c83c23591c1f8",
+2026-12-03T08:36:51.6593631Z               "source_sha256": "efb7c33f694d17063d9cf97126eb980b81632d4ea6486df0bf24973370796c75",
+2026-12-03T08:36:51.6594131Z               "response_sha256": "be490ffff6d25cca668019b7897d616ffe138430eeacb19a4d1f0ab19055cc70"
+2026-12-03T08:36:51.6594492Z             },
+2026-12-03T08:36:51.6594678Z             {
+2026-12-03T08:36:51.6594872Z               "method": "POST",
+2026-12-03T08:36:51.6595097Z               "route": "/completion",
+2026-12-03T08:36:51.6595460Z               "request_sha256": "a06c8520b60e7d80daa1fcc4d37e8c6065cd2ab762aabaa8c21adc9060d6eede",
+2026-12-03T08:36:51.6595939Z               "source_sha256": "51f982e65840eb64f6385a097302ef3f52e5abc062045dd9447a937972b16f27",
+2026-12-03T08:36:51.6596438Z               "response_sha256": "fe70f51b23707782536af267c83040bfa6e477acfbfe6ce01535c6231aa61a35"
+2026-12-03T08:36:51.6596793Z             }
+2026-12-03T08:36:51.6596976Z           ],
+2026-12-03T08:36:51.6597164Z           "cases": 1,
+2026-12-03T08:36:51.6597489Z           "source_sha256": "94dc900654db7a3a2b65e38aed02f3a52cbc90fa2f2128405989edc9683bf697",
+2026-12-03T08:36:51.6597863Z           "accepted_before_reopen": 1,
+2026-12-03T08:36:51.6598116Z           "translation_posts": 2,
+2026-12-03T08:36:51.6598350Z           "seconds": 30.609,
+2026-12-03T08:36:51.6598686Z           "review_sha256": "aec1f66d390111565f737d126e102aae3a31106a07456af12ffef22c9a87c03a"
+2026-12-03T08:36:51.6599036Z         }
+2026-12-03T08:36:51.6599246Z       ]
+2026-12-03T08:36:51.6599434Z     }
+2026-12-03T08:36:51.6599611Z   ],
+2026-12-03T08:36:51.6599806Z   "controller_modules": {
+2026-12-03T08:36:51.6600211Z     "carr_library.audio.capture_process": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6",
+2026-12-03T08:36:51.6600793Z     "carr_library.audio.windows_job": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+2026-12-03T08:36:51.6601338Z     "carr_library.audio.jobs": "9e866cfd7bbfccf3386729b67bb2e80f2ff588bb4ea269f4e46eae4777bc490f",
+2026-12-03T08:36:51.6601895Z     "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+2026-12-03T08:36:51.6602297Z   },
+2026-12-03T08:36:51.6602507Z   "preparation": {
+2026-12-03T08:36:51.6602735Z     "status": "PREPARED",
+2026-12-03T08:36:51.6603065Z     "manifest": "D:\\a\\_temp\\resonance-qwen-explicit-runtime\\qwen-runtime.json",
+2026-12-03T08:36:51.6603425Z     "endpoint": "http://127.0.0.1:18089",
+2026-12-03T08:36:51.6603713Z     "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+2026-12-03T08:36:51.6604064Z     "registered": false
+2026-12-03T08:36:51.6604276Z   },
+2026-12-03T08:36:51.6604589Z   "manifest_sha256": "477b616fd0cded897dc948906f38a7a60ec7fd3af739bc49f2d1753694a69586",
+2026-12-03T08:36:51.6604961Z   "owned_server": {
+2026-12-03T08:36:51.6605188Z     "endpoint": "http://127.0.0.1:18089",
+2026-12-03T08:36:51.6605483Z     "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+2026-12-03T08:36:51.6605740Z     "pid": 5396,
+2026-12-03T08:36:51.6606074Z     "source_lock_sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e",
+2026-12-03T08:36:51.6606533Z     "api_weight_attestation": false
+2026-12-03T08:36:51.6606774Z   },
+2026-12-03T08:36:51.6607017Z   "occupied_endpoint": "REFUSED_WITH_EXISTING_OWNER_ALIVE",
+2026-12-03T08:36:51.6607348Z   "shutdown": {
+2026-12-03T08:36:51.6607559Z     "status": "STOPPED",
+2026-12-03T08:36:51.6607797Z     "endpoint": "http://127.0.0.1:18089",
+2026-12-03T08:36:51.6608061Z     "owned_family_stopped": true
+2026-12-03T08:36:51.6608285Z   },
+2026-12-03T08:36:51.6608479Z   "endpoint_released": true,
+2026-12-03T08:36:51.6608712Z   "unchanged_asset_inventory": {
+2026-12-03T08:36:51.6608955Z     "models/model-00001-of-00002.gguf": {
+2026-12-03T08:36:51.6609200Z       "bytes": 3993201344,
+2026-12-03T08:36:51.6609540Z       "sha256": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db"
+2026-12-03T08:36:51.6609875Z     },
+2026-12-03T08:36:51.6610074Z     "models/model-00002-of-00002.gguf": {
+2026-12-03T08:36:51.6610314Z       "bytes": 689872288,
+2026-12-03T08:36:51.6610640Z       "sha256": "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+2026-12-03T08:36:51.6610976Z     },
+2026-12-03T08:36:51.6611168Z     "notices/LLAMA_LICENSE.txt": {
+2026-12-03T08:36:51.6611404Z       "bytes": 1078,
+2026-12-03T08:36:51.6611702Z       "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d"
+2026-12-03T08:36:51.6612034Z     },
+2026-12-03T08:36:51.6612253Z     "notices/LLVM_LICENSE.txt": {
+2026-12-03T08:36:51.6612491Z       "bytes": 15141,
+2026-12-03T08:36:51.6612790Z       "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+2026-12-03T08:36:51.6613128Z     },
+2026-12-03T08:36:51.6613323Z     "notices/QWEN_LICENSE.txt": {
+2026-12-03T08:36:51.6613549Z       "bytes": 11343,
+2026-12-03T08:36:51.6613843Z       "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+2026-12-03T08:36:51.6614179Z     },
+2026-12-03T08:36:51.6614375Z     "notices/QWEN_MODEL_CARD.md": {
+2026-12-03T08:36:51.6614671Z       "bytes": 6240,
+2026-12-03T08:36:51.6614998Z       "sha256": "f366f33bbf6bcadbb7d87f0a21a7b65584a56b8d58b0743c77c88bee625b93a6"
+2026-12-03T08:36:51.6615332Z     },
+2026-12-03T08:36:51.6615562Z     "runtime/llama-b6000-bin-win-cpu-x64.zip": {
+2026-12-03T08:36:51.6615833Z       "bytes": 14374025,
+2026-12-03T08:36:51.6616139Z       "sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d"
+2026-12-03T08:36:51.6616460Z     },
+2026-12-03T08:36:51.6616657Z     "source-lock.json": {
+2026-12-03T08:36:51.6616876Z       "bytes": 7837,
+2026-12-03T08:36:51.6617181Z       "sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e"
+2026-12-03T08:36:51.6617519Z     }
+2026-12-03T08:36:51.6617726Z   },
+2026-12-03T08:36:51.6617918Z   "runtime_release": "b6000",
+2026-12-03T08:36:51.6618206Z   "model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+2026-12-03T08:36:51.6618508Z   "seconds": 151.313
+2026-12-03T08:36:51.6618712Z }
+2026-12-03T08:36:51.7195412Z ##[group]Run $report = @'
+2026-12-03T08:36:51.7195837Z [36;1m$report = @'[0m
+2026-12-03T08:36:51.7196087Z [36;1mimport hashlib, json, pathlib[0m
+2026-12-03T08:36:51.7196373Z [36;1mroot = pathlib.Path('evidence')[0m
+2026-12-03T08:36:51.7196857Z [36;1mfor name in ('source-contracts.xml', 'native/windows-runtime-evidence.json', 'native/owned-server.log'):[0m
+2026-12-03T08:36:51.7197312Z [36;1m    path = root / name[0m
+2026-12-03T08:36:51.7197566Z [36;1m    if not path.is_file():[0m
+2026-12-03T08:36:51.7197936Z [36;1m        print(json.dumps({'evidence': name, 'present': False}, ensure_ascii=True))[0m
+2026-12-03T08:36:51.7198301Z [36;1m        continue[0m
+2026-12-03T08:36:51.7198536Z [36;1m    raw = path.read_bytes()[0m
+2026-12-03T08:36:51.7198946Z [36;1m    print(json.dumps({'evidence': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),[0m
+2026-12-03T08:36:51.7199563Z [36;1m        'tail': raw[-131072:].decode('utf-8', errors='replace')}, ensure_ascii=True), flush=True)[0m
+2026-12-03T08:36:51.7200119Z [36;1m'@[0m
+2026-12-03T08:36:51.7200357Z [36;1m$report | python -I -B -X utf8 -[0m
+2026-12-03T08:36:51.7200672Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T08:36:51.7232018Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:36:51.7232365Z env:
+2026-12-03T08:36:51.7232563Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:36:51.7232807Z   PYTHONUTF8: 1
+2026-12-03T08:36:51.7233010Z   OMP_NUM_THREADS: 2
+2026-12-03T08:36:51.7233217Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T08:36:51.7233442Z   MKL_NUM_THREADS: 1
+2026-12-03T08:36:51.7233723Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:51.7234113Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T08:36:51.7234533Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:51.7234900Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:51.7235264Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:51.7235692Z   QWEN_CONTROLLER: D:\a\_temp\res09-qwen-shipped-python\environment\Scripts\python.exe
+2026-12-03T08:36:51.7236050Z ##[endgroup]
+2026-12-03T08:36:51.9884353Z {"evidence": "source-contracts.xml", "bytes": 11602, "sha256": "86d0f7bcc9500297f4309d4c01d6781d9952428589e74ad971e10321ab8bbfc1", "tail": "<?xml version=\"1.0\" encoding=\"utf-8\"?><testsuites name=\"pytest tests\"><testsuite name=\"pytest\" errors=\"0\" failures=\"0\" skipped=\"0\" tests=\"84\" time=\"5.226\" timestamp=\"2026-12-03T08:34:14.148070+00:00\" hostname=\"runnervmmklod\"><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_real_reviewed_plan_is_inert\" time=\"0.024\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_old_windows_controller_is_refused_before_touching_assets\" time=\"0.002\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_declining_never_downloads_or_creates_output[]\" time=\"0.010\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_declining_never_downloads_or_creates_output[NO]\" time=\"0.009\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_declining_never_downloads_or_creates_output[yes]\" time=\"0.009\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_declining_never_downloads_or_creates_output[reply3]\" time=\"0.009\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_unattended_download_requires_license_consent\" time=\"0.003\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_actual_interactive_preparation_publishes_exact_verified_inventory\" time=\"0.096\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_existing_or_installation_target_is_preserved_before_consent\" time=\"0.007\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_bad_download_never_publishes_or_replaces_destination\" time=\"0.040\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_cancel_after_download_cleans_only_owned_stage\" time=\"0.012\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_changed_or_unlisted_asset_is_refused_before_process_creation[model]\" time=\"0.071\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_changed_or_unlisted_asset_is_refused_before_process_creation[archive]\" time=\"0.932\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_changed_or_unlisted_asset_is_refused_before_process_creation[lock]\" time=\"0.070\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_changed_or_unlisted_asset_is_refused_before_process_creation[notice]\" time=\"0.078\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_changed_or_unlisted_asset_is_refused_before_process_creation[extra]\" time=\"0.069\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest]\" time=\"0.063\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_manifest_duplicate_fields_are_refused\" time=\"0.062\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_links_are_not_accepted_as_model_identity\" time=\"0.067\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_changed_license_blocks_plan_before_any_download\" time=\"0.009\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_start_decline_is_inert_and_does_not_hash_or_launch\" time=\"0.056\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_occupied_endpoint_refuses_without_verifying_or_adopting\" time=\"0.063\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_cancelled_start_never_creates_process\" time=\"0.069\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_fixed_argv_and_environment_never_inherit_model_or_credentials\" time=\"0.006\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False]\" time=\"0.506\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True]\" time=\"0.258\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_immediate_owned_process_exit_never_announces_ready\" time=\"0.105\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_exit_during_http_readiness_is_not_announced\" time=\"0.003\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_output_capture_is_bounded_and_has_no_persistent_prompt_log\" time=\"0.002\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_pinned_archive_metadata_path_escape_is_refused\" time=\"0.002\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_optional_console_pause_keeps_success_and_failure_readable[False]\" time=\"0.002\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_optional_console_pause_keeps_success_and_failure_readable[True]\" time=\"0.002\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_closed_console_during_optional_pause_preserves_success\" time=\"0.002\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_owned_readiness_waits_for_health_before_requesting_loaded_model\" time=\"0.024\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_malformed_health_never_reaches_model_admission[malformed]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_malformed_health_never_reaches_model_admission[empty]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_malformed_health_never_reaches_model_admission[loading]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_malformed_health_never_reaches_model_admission[boolean]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_malformed_health_never_reaches_model_admission[duplicate]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_malformed_health_never_reaches_model_admission[extra]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_unexpected_health_status_never_announces_ready\" time=\"0.031\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_health_redirect_is_refused_without_following_even_local_target\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_health_response_byte_limit_is_checked_before_model_admission\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_ready_health_does_not_weaken_strict_model_admission[still-loading]\" time=\"0.016\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_ready_health_does_not_weaken_strict_model_admission[wrong-tokenizer]\" time=\"0.031\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_ready_health_does_not_weaken_strict_model_admission[small-context]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_local_model_setup\" name=\"test_ready_health_does_not_weaken_strict_model_admission[noninteger-context]\" time=\"0.015\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_actual_sealed_builder_manifest_reaches_native_installation_checks\" time=\"0.082\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_application_replaced_after_source_verification_is_rejected\" time=\"0.010\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_application_without_entrypoint_rejected\" time=\"0.008\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_changed_wheel_rejected_before_output\" time=\"0.005\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_complete_bundle_verifies_without_network\" time=\"0.069\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate\" time=\"0.090\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_core_ships_complete_native_setup_source_without_runtime_payload\" time=\"0.076\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_duplicate_sbom_component_rejected\" time=\"0.006\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_exact_verified_historical_tree_is_preserved_in_bundle\" time=\"0.684\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_existing_installation_preserved\" time=\"0.005\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_generated_install_lock_is_admitted_by_offline_bootstrap\" time=\"0.069\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_installer_detects_tampering_and_extra_wheels\" time=\"0.074\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_legacy_bundle_without_native_setup_stays_installable\" time=\"0.066\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_local_model_setup_and_start_have_complete_sealed_source_closure\" time=\"0.087\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_lock_rejects_network_options_and_missing_hashes\" time=\"0.006\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_manifest_path_escape_rejected\" time=\"0.058\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_missing_native_preparer_cannot_be_resealed_as_complete_setup\" time=\"0.068\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_missing_or_extra_wheel_rejected\" time=\"0.006\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_native_setup_and_normal_installation_use_the_same_verifier\" time=\"0.071\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_native_setup_cannot_load_an_unlisted_support_file\" time=\"0.074\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_platform_and_dependency_contracts_rejected\" time=\"0.012\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected\" time=\"0.078\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_sbom_initial_mismatch_rejected\" time=\"0.006\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_sbom_replaced_after_validation_cannot_change_sealed_bytes\" time=\"0.082\" /><testcase classname=\"tests.packaging.test_windows_bundle.WindowsBundleTests\" name=\"test_source_commit_does_not_certify_an_unrelated_application_wheel\" time=\"0.139\" /><testcase classname=\"tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests\" name=\"test_installer_roots_and_locks_include_declared_application_features\" time=\"0.007\" /><testcase classname=\"tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests\" name=\"test_installer_sbom_covers_all_declared_direct_roots\" time=\"0.005\" /><testcase classname=\"tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests\" name=\"test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph\" time=\"0.005\" /><testcase classname=\"tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests\" name=\"test_sync_download_pins_are_identical_in_each_offline_installer\" time=\"0.005\" /></testsuite></testsuites>"}
+2026-12-03T08:36:51.9943018Z {"evidence": "native/windows-runtime-evidence.json", "bytes": 11426, "sha256": "45bf28b9b2689fd1ab8334a19193e53bd7fcc8bc157a166fdbe9abc78a2b8949", "tail": "{\r\n  \"controller_modules\": {\r\n    \"carr_library.audio.capture_process\": \"98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6\",\r\n    \"carr_library.audio.jobs\": \"9e866cfd7bbfccf3386729b67bb2e80f2ff588bb4ea269f4e46eae4777bc490f\",\r\n    \"carr_library.audio.windows_job\": \"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f\",\r\n    \"carr_library.installation_lease\": \"fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a\"\r\n  },\r\n  \"dependency_scope\": \"SOURCE_TEST_ENVIRONMENT_NOT_SHIPPED_55_PACKAGE_PROFILE\",\r\n  \"endpoint_released\": true,\r\n  \"execution\": \"SOURCE_APPLICATION\",\r\n  \"helper_sha256\": \"85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36\",\r\n  \"installed_desktop\": \"NOT_RUN_BY_THIS_PROBE\",\r\n  \"linguistic_quality\": \"NOT_REVIEWED\",\r\n  \"manifest_sha256\": \"477b616fd0cded897dc948906f38a7a60ec7fd3af739bc49f2d1753694a69586\",\r\n  \"model_revision\": \"293ca9a10157b0e5fc5cb32af8b636a88bede891\",\r\n  \"nvda\": \"NOT_RUN\",\r\n  \"occupied_endpoint\": \"REFUSED_WITH_EXISTING_OWNER_ALIVE\",\r\n  \"owned_server\": {\r\n    \"api_weight_attestation\": false,\r\n    \"endpoint\": \"http://127.0.0.1:18089\",\r\n    \"model_alias\": \"qwen2.5-7b-instruct-q4_k_m\",\r\n    \"pid\": 5396,\r\n    \"source_lock_sha256\": \"de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e\"\r\n  },\r\n  \"preparation\": {\r\n    \"endpoint\": \"http://127.0.0.1:18089\",\r\n    \"manifest\": \"D:\\\\a\\\\_temp\\\\resonance-qwen-explicit-runtime\\\\qwen-runtime.json\",\r\n    \"model_alias\": \"qwen2.5-7b-instruct-q4_k_m\",\r\n    \"registered\": false,\r\n    \"status\": \"PREPARED\"\r\n  },\r\n  \"probes\": [\r\n    {\r\n      \"directions\": [\r\n        {\r\n          \"accepted_before_reopen\": 1,\r\n          \"calls\": [\r\n            {\r\n              \"method\": \"GET\",\r\n              \"response_sha256\": \"05f85b7700f719c10ec7046f48d3e70c2ea9584b3ef9d0bf47b44f6ec948c96a\",\r\n              \"route\": \"/v1/models\"\r\n            },\r\n            {\r\n              \"method\": \"POST\",\r\n              \"request_sha256\": \"ceca1ecb914d837174542178dec44e8805cbb4740eeb9340124c5d0be4d9557a\",\r\n              \"response_sha256\": \"cfcab1de002b494c69be5bba16786a770a420e429d93c939643df120cd77b7b1\",\r\n              \"route\": \"/completion\",\r\n              \"source_sha256\": \"5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac\"\r\n            }\r\n          ],\r\n          \"cases\": 1,\r\n          \"direction\": \"en-uk\",\r\n          \"review_sha256\": \"fafaa803baf9b589173abf8a2d84229a4b9c1df6a994b639e405ea9ba1628fbd\",\r\n          \"seconds\": 18.906,\r\n          \"source_sha256\": \"5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac\",\r\n          \"status\": \"APPLICATION_PATH_PASS\",\r\n          \"translation_posts\": 1\r\n        },\r\n        {\r\n          \"accepted_before_reopen\": 1,\r\n          \"calls\": [\r\n            {\r\n              \"method\": \"GET\",\r\n              \"response_sha256\": \"829b11f11980ac9a9e4ffb88a866123d80a9bf9835a256bf93b3412bd49cb116\",\r\n              \"route\": \"/v1/models\"\r\n            },\r\n            {\r\n              \"method\": \"POST\",\r\n              \"request_sha256\": \"74a973bc111d9e3bc962e388272e64d380e8199bbc05587263a1737f78849a93\",\r\n              \"response_sha256\": \"85feeeaa7732bb92393b987d4197cb03322233bfa09a013d10cf6141dcc8c0a1\",\r\n              \"route\": \"/completion\",\r\n              \"source_sha256\": \"dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3\"\r\n            }\r\n          ],\r\n          \"cases\": 1,\r\n          \"direction\": \"uk-en\",\r\n          \"review_sha256\": \"c4835de16bc28ca8224c9484639f34e145ce0dbaabf8e25048a90f51aabe597c\",\r\n          \"seconds\": 17.984,\r\n          \"source_sha256\": \"dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3\",\r\n          \"status\": \"APPLICATION_PATH_PASS\",\r\n          \"translation_posts\": 1\r\n        }\r\n      ],\r\n      \"endpoint\": \"http://127.0.0.1:18089\",\r\n      \"linguistic_quality\": \"NOT_REVIEWED\",\r\n      \"model_alias\": \"qwen2.5-7b-instruct-q4_k_m\",\r\n      \"model_identity\": \"NOT_ATTESTED_BY_API\",\r\n      \"module_sha256\": {\r\n        \"carr-library/scripts/res09_quality_cases.py\": \"970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee\",\r\n        \"carr-library/src/carr_library/application.py\": \"01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b\",\r\n        \"carr-library/src/carr_library/assistant/translation.py\": \"8e10a87bc6aaa6e6de01d0a73ec157f773f412a2aa0d75cede92b95dfbd1f061\",\r\n        \"carr-library/src/carr_library/assistant/translation_qwen.py\": \"c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce\",\r\n        \"carr-library/src/carr_library/assistant/translation_state.py\": \"de34ca912e1ca4489ac14d3deb7e37985783f82f52a76d5ce60b1d496548b355\",\r\n        \"carr-library/src/carr_library/assistant/translation_structure.py\": \"c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3\",\r\n        \"carr-library/src/carr_library/providers.py\": \"3f3d44169646920a5d3c8d84244e4ce416fdeccb0e83b1963dae53c7eaf91a1f\"\r\n      },\r\n      \"nvda\": \"NOT_RUN\",\r\n      \"protocol\": \"qwen2.5-translation-native-chatml/1\",\r\n      \"schema\": \"res09-qwen-runtime-probe/1\",\r\n      \"server_egress\": \"NOT_RUN_BY_THIS_PROBE\",\r\n      \"source_commit\": \"c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d\",\r\n      \"status\": \"APPLICATION_PATH_PASS\"\r\n    },\r\n    {\r\n      \"directions\": [\r\n        {\r\n          \"accepted_before_reopen\": 1,\r\n          \"calls\": [\r\n            {\r\n              \"method\": \"GET\",\r\n              \"response_sha256\": \"f323e066f2b5e8dba7d98dc0dc0633881533dceb3b11b13c353a224c088fca31\",\r\n              \"route\": \"/v1/models\"\r\n            },\r\n            {\r\n              \"method\": \"POST\",\r\n              \"request_sha256\": \"a0b03ac510d290691e2b93e4b0d4590359305f92ce1134451f95e5e9a90ad873\",\r\n              \"response_sha256\": \"69ba8f468c40e9c22f4dd0e9b89abd126bc81f9c66be8818f4a94c932b2dce1b\",\r\n              \"route\": \"/completion\",\r\n              \"source_sha256\": \"9e65f915b3b978ac15da7efb22e0ae1da84dd0674f723d466cb2ad3952551ef7\"\r\n            },\r\n            {\r\n              \"method\": \"POST\",\r\n              \"request_sha256\": \"b0c37cc63d3b6a17145bbb4ce5f780da4f12ca66f03ed4c7f02dc3f3ef4a5e50\",\r\n              \"response_sha256\": \"936af8f2bac89eaebd36c3f0a369149e955038b20074fe4e958e40ff37102fa0\",\r\n              \"route\": \"/completion\",\r\n              \"source_sha256\": \"2ce2e025e3ce542d69675853d56d2002aef4b98c09317d102381f2428df357d3\"\r\n            }\r\n          ],\r\n          \"cases\": 1,\r\n          \"direction\": \"en-uk\",\r\n          \"review_sha256\": \"9abd153e54e9fddbbd265abba99c05467c8525e41f4c1e43d17b679f7a14e4a3\",\r\n          \"seconds\": 33.938,\r\n          \"source_sha256\": \"05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00\",\r\n          \"status\": \"APPLICATION_PATH_PASS\",\r\n          \"translation_posts\": 2\r\n        },\r\n        {\r\n          \"accepted_before_reopen\": 1,\r\n          \"calls\": [\r\n            {\r\n              \"method\": \"GET\",\r\n              \"response_sha256\": \"33d208e60dd150a9cf85204feda1568def7750a91d5ab9cadf4237ccc0742c82\",\r\n              \"route\": \"/v1/models\"\r\n            },\r\n            {\r\n              \"method\": \"POST\",\r\n              \"request_sha256\": \"321591874b6e00eb8d54bf7b814b850d10bdf12409c9615af46c83c23591c1f8\",\r\n              \"response_sha256\": \"be490ffff6d25cca668019b7897d616ffe138430eeacb19a4d1f0ab19055cc70\",\r\n              \"route\": \"/completion\",\r\n              \"source_sha256\": \"efb7c33f694d17063d9cf97126eb980b81632d4ea6486df0bf24973370796c75\"\r\n            },\r\n            {\r\n              \"method\": \"POST\",\r\n              \"request_sha256\": \"a06c8520b60e7d80daa1fcc4d37e8c6065cd2ab762aabaa8c21adc9060d6eede\",\r\n              \"response_sha256\": \"fe70f51b23707782536af267c83040bfa6e477acfbfe6ce01535c6231aa61a35\",\r\n              \"route\": \"/completion\",\r\n              \"source_sha256\": \"51f982e65840eb64f6385a097302ef3f52e5abc062045dd9447a937972b16f27\"\r\n            }\r\n          ],\r\n          \"cases\": 1,\r\n          \"direction\": \"uk-en\",\r\n          \"review_sha256\": \"aec1f66d390111565f737d126e102aae3a31106a07456af12ffef22c9a87c03a\",\r\n          \"seconds\": 30.609,\r\n          \"source_sha256\": \"94dc900654db7a3a2b65e38aed02f3a52cbc90fa2f2128405989edc9683bf697\",\r\n          \"status\": \"APPLICATION_PATH_PASS\",\r\n          \"translation_posts\": 2\r\n        }\r\n      ],\r\n      \"endpoint\": \"http://127.0.0.1:18089\",\r\n      \"linguistic_quality\": \"NOT_REVIEWED\",\r\n      \"model_alias\": \"qwen2.5-7b-instruct-q4_k_m\",\r\n      \"model_identity\": \"NOT_ATTESTED_BY_API\",\r\n      \"module_sha256\": {\r\n        \"carr-library/scripts/res09_quality_cases.py\": \"970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee\",\r\n        \"carr-library/src/carr_library/application.py\": \"01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b\",\r\n        \"carr-library/src/carr_library/assistant/translation.py\": \"8e10a87bc6aaa6e6de01d0a73ec157f773f412a2aa0d75cede92b95dfbd1f061\",\r\n        \"carr-library/src/carr_library/assistant/translation_qwen.py\": \"c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce\",\r\n        \"carr-library/src/carr_library/assistant/translation_state.py\": \"de34ca912e1ca4489ac14d3deb7e37985783f82f52a76d5ce60b1d496548b355\",\r\n        \"carr-library/src/carr_library/assistant/translation_structure.py\": \"c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3\",\r\n        \"carr-library/src/carr_library/providers.py\": \"3f3d44169646920a5d3c8d84244e4ce416fdeccb0e83b1963dae53c7eaf91a1f\"\r\n      },\r\n      \"nvda\": \"NOT_RUN\",\r\n      \"protocol\": \"qwen2.5-translation-native-chatml/1\",\r\n      \"schema\": \"res09-qwen-runtime-probe/1\",\r\n      \"server_egress\": \"NOT_RUN_BY_THIS_PROBE\",\r\n      \"source_commit\": \"c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d\",\r\n      \"status\": \"APPLICATION_PATH_PASS\"\r\n    }\r\n  ],\r\n  \"python\": \"3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]\",\r\n  \"runtime_release\": \"b6000\",\r\n  \"schema\": \"res09-windows-local-model/1\",\r\n  \"seconds\": 151.313,\r\n  \"server_egress\": \"NOT_OS_SANDBOXED\",\r\n  \"shutdown\": {\r\n    \"endpoint\": \"http://127.0.0.1:18089\",\r\n    \"owned_family_stopped\": true,\r\n    \"status\": \"STOPPED\"\r\n  },\r\n  \"source_commit\": \"c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d\",\r\n  \"source_tree\": \"743514d3a83848af4dd4194a655facd8772a24a3\",\r\n  \"status\": \"SOURCE_SETUP_START_AND_APPLICATION_PASS\",\r\n  \"unchanged_asset_inventory\": {\r\n    \"models/model-00001-of-00002.gguf\": {\r\n      \"bytes\": 3993201344,\r\n      \"sha256\": \"dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db\"\r\n    },\r\n    \"models/model-00002-of-00002.gguf\": {\r\n      \"bytes\": 689872288,\r\n      \"sha256\": \"539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a\"\r\n    },\r\n    \"notices/LLAMA_LICENSE.txt\": {\r\n      \"bytes\": 1078,\r\n      \"sha256\": \"e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d\"\r\n    },\r\n    \"notices/LLVM_LICENSE.txt\": {\r\n      \"bytes\": 15141,\r\n      \"sha256\": \"8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee\"\r\n    },\r\n    \"notices/QWEN_LICENSE.txt\": {\r\n      \"bytes\": 11343,\r\n      \"sha256\": \"832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e\"\r\n    },\r\n    \"notices/QWEN_MODEL_CARD.md\": {\r\n      \"bytes\": 6240,\r\n      \"sha256\": \"f366f33bbf6bcadbb7d87f0a21a7b65584a56b8d58b0743c77c88bee625b93a6\"\r\n    },\r\n    \"runtime/llama-b6000-bin-win-cpu-x64.zip\": {\r\n      \"bytes\": 14374025,\r\n      \"sha256\": \"b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d\"\r\n    },\r\n    \"source-lock.json\": {\r\n      \"bytes\": 7837,\r\n      \"sha256\": \"de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e\"\r\n    }\r\n  }\r\n}\r\n"}
+2026-12-03T08:36:52.0004247Z {"evidence": "native/owned-server.log", "bytes": 15587, "sha256": "91733cabca105597bcda5b57717781d9c9d377d7139626a60b22818cfa086c61", "tail": "load_backend: loaded RPC backend from C:\\Users\\runneradmin\\AppData\\Local\\Temp\\resonance-qwen-owned-zyit0iq_\\native\\ggml-rpc.dll\r\nload_backend: loaded CPU backend from C:\\Users\\runneradmin\\AppData\\Local\\Temp\\resonance-qwen-owned-zyit0iq_\\native\\ggml-cpu-icelake.dll\r\nbuild: 6000 (4762ad73) with clang version 19.1.5 for x86_64-pc-windows-msvc\r\nsystem info: n_threads = 2, n_threads_batch = 2, total_threads = 4\r\n\r\nsystem_info: n_threads = 2 (n_threads_batch = 2) / 4 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | \r\n\r\nWeb UI is disabled\r\nmain: binding port with default address family\r\nmain: HTTP server is listening, hostname: 127.0.0.1, port: 18089, http threads: 3\r\nmain: loading model\r\nsrv    load_model: loading model 'D:\\a\\_temp\\resonance-qwen-explicit-runtime\\models\\model-00001-of-00002.gguf'\r\nllama_model_loader: additional 1 GGUFs metadata loaded.\r\nllama_model_loader: loaded meta data with 29 key-value pairs and 339 tensors from D:\\a\\_temp\\resonance-qwen-explicit-runtime\\models\\model-00001-of-00002.gguf (version GGUF V3 (latest))\r\nllama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.\r\nllama_model_loader: - kv   0:                       general.architecture str              = qwen2\r\nllama_model_loader: - kv   1:                               general.type str              = model\r\nllama_model_loader: - kv   2:                               general.name str              = qwen2.5-7b-instruct\r\nllama_model_loader: - kv   3:                            general.version str              = v0.1\r\nllama_model_loader: - kv   4:                           general.finetune str              = qwen2.5-7b-instruct\r\nllama_model_loader: - kv   5:                         general.size_label str              = 7.6B\r\nllama_model_loader: - kv   6:                          qwen2.block_count u32              = 28\r\nllama_model_loader: - kv   7:                       qwen2.context_length u32              = 131072\r\nllama_model_loader: - kv   8:                     qwen2.embedding_length u32              = 3584\r\nllama_model_loader: - kv   9:                  qwen2.feed_forward_length u32              = 18944\r\nllama_model_loader: - kv  10:                 qwen2.attention.head_count u32              = 28\r\nllama_model_loader: - kv  11:              qwen2.attention.head_count_kv u32              = 4\r\nllama_model_loader: - kv  12:                       qwen2.rope.freq_base f32              = 1000000.000000\r\nllama_model_loader: - kv  13:     qwen2.attention.layer_norm_rms_epsilon f32              = 0.000001\r\nllama_model_loader: - kv  14:                          general.file_type u32              = 15\r\nllama_model_loader: - kv  15:                       tokenizer.ggml.model str              = gpt2\r\nllama_model_loader: - kv  16:                         tokenizer.ggml.pre str              = qwen2\r\nsrv  log_server_r: request: GET /health 127.0.0.1 503\r\nllama_model_loader: - kv  17:                      tokenizer.ggml.tokens arr[str,152064]  = [\"!\", \"\\\"\", \"#\", \"$\", \"%\", \"&\", \"'\", ...\r\nllama_model_loader: - kv  18:                  tokenizer.ggml.token_type arr[i32,152064]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...\r\nllama_model_loader: - kv  19:                      tokenizer.ggml.merges arr[str,151387]  = [\"\u0120 \u0120\", \"\u0120\u0120 \u0120\u0120\", \"i n\", \"\u0120 t\",...\r\nllama_model_loader: - kv  20:                tokenizer.ggml.eos_token_id u32              = 151645\r\nllama_model_loader: - kv  21:            tokenizer.ggml.padding_token_id u32              = 151643\r\nllama_model_loader: - kv  22:                tokenizer.ggml.bos_token_id u32              = 151643\r\nllama_model_loader: - kv  23:               tokenizer.ggml.add_bos_token bool             = false\r\nllama_model_loader: - kv  24:                    tokenizer.chat_template str              = {%- if tools %}\\n    {{- '<|im_start|>...\r\nllama_model_loader: - kv  25:               general.quantization_version u32              = 2\r\nllama_model_loader: - kv  26:                                   split.no u16              = 0\r\nllama_model_loader: - kv  27:                                split.count u16              = 2\r\nllama_model_loader: - kv  28:                        split.tensors.count i32              = 339\r\nllama_model_loader: - type  f32:  141 tensors\r\nllama_model_loader: - type q4_K:  169 tensors\r\nllama_model_loader: - type q6_K:   29 tensors\r\nprint_info: file format = GGUF V3 (latest)\r\nprint_info: file type   = Q4_K - Medium\r\nprint_info: file size   = 4.36 GiB (4.91 BPW) \r\nsrv  log_server_r: request: GET /health 127.0.0.1 503\r\nload: special tokens cache size = 22\r\nload: token to piece cache size = 0.9310 MB\r\nprint_info: arch             = qwen2\r\nprint_info: vocab_only       = 0\r\nprint_info: n_ctx_train      = 131072\r\nprint_info: n_embd           = 3584\r\nprint_info: n_layer          = 28\r\nprint_info: n_head           = 28\r\nprint_info: n_head_kv        = 4\r\nprint_info: n_rot            = 128\r\nprint_info: n_swa            = 0\r\nprint_info: is_swa_any       = 0\r\nprint_info: n_embd_head_k    = 128\r\nprint_info: n_embd_head_v    = 128\r\nprint_info: n_gqa            = 7\r\nprint_info: n_embd_k_gqa     = 512\r\nprint_info: n_embd_v_gqa     = 512\r\nprint_info: f_norm_eps       = 0.0e+00\r\nprint_info: f_norm_rms_eps   = 1.0e-06\r\nprint_info: f_clamp_kqv      = 0.0e+00\r\nprint_info: f_max_alibi_bias = 0.0e+00\r\nprint_info: f_logit_scale    = 0.0e+00\r\nprint_info: f_attn_scale     = 0.0e+00\r\nprint_info: n_ff             = 18944\r\nprint_info: n_expert         = 0\r\nprint_info: n_expert_used    = 0\r\nprint_info: causal attn      = 1\r\nprint_info: pooling type     = -1\r\nprint_info: rope type        = 2\r\nprint_info: rope scaling     = linear\r\nprint_info: freq_base_train  = 1000000.0\r\nprint_info: freq_scale_train = 1\r\nprint_info: n_ctx_orig_yarn  = 131072\r\nprint_info: rope_finetuned   = unknown\r\nprint_info: model type       = 7B\r\nprint_info: model params     = 7.62 B\r\nprint_info: general.name     = qwen2.5-7b-instruct\r\nprint_info: vocab type       = BPE\r\nprint_info: n_vocab          = 152064\r\nprint_info: n_merges         = 151387\r\nprint_info: BOS token        = 151643 '<|endoftext|>'\r\nprint_info: EOS token        = 151645 '<|im_end|>'\r\nprint_info: EOT token        = 151645 '<|im_end|>'\r\nprint_info: PAD token        = 151643 '<|endoftext|>'\r\nprint_info: LF token         = 198 '\u010a'\r\nprint_info: FIM PRE token    = 151659 '<|fim_prefix|>'\r\nprint_info: FIM SUF token    = 151661 '<|fim_suffix|>'\r\nprint_info: FIM MID token    = 151660 '<|fim_middle|>'\r\nprint_info: FIM PAD token    = 151662 '<|fim_pad|>'\r\nprint_info: FIM REP token    = 151663 '<|repo_name|>'\r\nprint_info: FIM SEP token    = 151664 '<|file_sep|>'\r\nprint_info: EOG token        = 151643 '<|endoftext|>'\r\nprint_info: EOG token        = 151645 '<|im_end|>'\r\nprint_info: EOG token        = 151662 '<|fim_pad|>'\r\nprint_info: EOG token        = 151663 '<|repo_name|>'\r\nprint_info: EOG token        = 151664 '<|file_sep|>'\r\nprint_info: max token length = 256\r\nload_tensors: loading model tensors, this can take a while... (mmap = true)\r\nsrv  log_server_r: request: GET /health 127.0.0.1 503\r\nsrv  log_server_r: request: GET /health 127.0.0.1 503\r\nload_tensors: offloading 0 repeating layers to GPU\r\nload_tensors: offloaded 0/29 layers to GPU\r\nload_tensors:   CPU_Mapped model buffer size =  3802.54 MiB\r\nload_tensors:   CPU_Mapped model buffer size =   657.91 MiB\r\n...................................................................................\r\nsrv  log_server_r: request: GET /health 127.0.0.1 503\r\nllama_context: constructing llama_context\r\nllama_context: non-unified KV cache requires ggml_set_rows() - forcing unified KV cache\r\nllama_context: n_seq_max     = 1\r\nllama_context: n_ctx         = 4096\r\nllama_context: n_ctx_per_seq = 4096\r\nllama_context: n_batch       = 128\r\nllama_context: n_ubatch      = 64\r\nllama_context: causal_attn   = 1\r\nllama_context: flash_attn    = 0\r\nllama_context: kv_unified    = true\r\nllama_context: freq_base     = 1000000.0\r\nllama_context: freq_scale    = 1\r\nllama_context: n_ctx_per_seq (4096) < n_ctx_train (131072) -- the full capacity of the model will not be utilized\r\nllama_context:        CPU  output buffer size =     0.58 MiB\r\nllama_kv_cache_unified:        CPU KV buffer size =   224.00 MiB\r\nllama_kv_cache_unified: size =  224.00 MiB (  4096 cells,  28 layers,  1/ 1 seqs), K (f16):  112.00 MiB, V (f16):  112.00 MiB\r\nllama_kv_cache_unified: LLAMA_SET_ROWS=0, using old ggml_cpy() method for backwards compatibility\r\nllama_context:        CPU compute buffer size =    38.00 MiB\r\nllama_context: graph nodes  = 1126\r\nllama_context: graph splits = 1\r\ncommon_init_from_params: added <|endoftext|> logit bias = -inf\r\ncommon_init_from_params: added <|im_end|> logit bias = -inf\r\ncommon_init_from_params: added <|fim_pad|> logit bias = -inf\r\ncommon_init_from_params: added <|repo_name|> logit bias = -inf\r\ncommon_init_from_params: added <|file_sep|> logit bias = -inf\r\ncommon_init_from_params: setting dry_penalty_last_n to ctx_size = 4096\r\nsrv          init: initializing slots, n_slots = 1\r\nslot         init: id  0 | task -1 | new slot n_ctx_slot = 4096\r\nmain: model loaded\r\nmain: chat template, chat_template: {%- for message in messages -%}\r\n  {{- '<|im_start|>' + message.role + '\r\n' + message.content + '<|im_end|>\r\n' -}}\r\n{%- endfor -%}\r\n{%- if add_generation_prompt -%}\r\n  {{- '<|im_start|>assistant\r\n' -}}\r\n{%- endif -%}, example_format: '<|im_start|>system\r\nYou are a helpful assistant<|im_end|>\r\n<|im_start|>user\r\nHello<|im_end|>\r\n<|im_start|>assistant\r\nHi there<|im_end|>\r\n<|im_start|>user\r\nHow are you?<|im_end|>\r\n<|im_start|>assistant\r\n'\r\nmain: server is listening on http://127.0.0.1:18089 - starting the main loop\r\nsrv  update_slots: all slots are idle\r\nsrv  log_server_r: request: GET /health 127.0.0.1 200\r\nsrv  log_server_r: request: GET /v1/models 127.0.0.1 200\r\nsrv  log_server_r: request: GET /v1/models 127.0.0.1 200\r\nslot launch_slot_: id  0 | task 0 | processing task\r\nslot update_slots: id  0 | task 0 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 104\r\nslot update_slots: id  0 | task 0 | kv cache rm [0, end)\r\nslot update_slots: id  0 | task 0 | prompt processing progress, n_past = 104, n_tokens = 104, progress = 1.000000\r\nslot update_slots: id  0 | task 0 | prompt done, n_past = 104, n_tokens = 104\r\nslot      release: id  0 | task 0 | stop processing: n_past = 135, truncated = 0\r\nslot print_timing: id  0 | task 0 | \r\nprompt eval time =   12247.43 ms /   104 tokens (  117.76 ms per token,     8.49 tokens per second)\r\n       eval time =    6089.40 ms /    32 tokens (  190.29 ms per token,     5.26 tokens per second)\r\n      total time =   18336.83 ms /   136 tokens\r\nsrv  update_slots: all slots are idle\r\nsrv  log_server_r: request: POST /completion 127.0.0.1 200\r\nsrv  log_server_r: request: GET /v1/models 127.0.0.1 200\r\nslot launch_slot_: id  0 | task 33 | processing task\r\nslot update_slots: id  0 | task 33 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 114\r\nslot update_slots: id  0 | task 33 | kv cache rm [0, end)\r\nslot update_slots: id  0 | task 33 | prompt processing progress, n_past = 114, n_tokens = 114, progress = 1.000000\r\nslot update_slots: id  0 | task 33 | prompt done, n_past = 114, n_tokens = 114\r\nslot      release: id  0 | task 33 | stop processing: n_past = 134, truncated = 0\r\nslot print_timing: id  0 | task 33 | \r\nprompt eval time =   13048.72 ms /   114 tokens (  114.46 ms per token,     8.74 tokens per second)\r\n       eval time =    4193.45 ms /    21 tokens (  199.69 ms per token,     5.01 tokens per second)\r\n      total time =   17242.17 ms /   135 tokens\r\nsrv  update_slots: all slots are idle\r\nsrv  log_server_r: request: POST /completion 127.0.0.1 200\r\nsrv  log_server_r: request: GET /v1/models 127.0.0.1 200\r\nslot launch_slot_: id  0 | task 55 | processing task\r\nslot update_slots: id  0 | task 55 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 94\r\nslot update_slots: id  0 | task 55 | kv cache rm [0, end)\r\nslot update_slots: id  0 | task 55 | prompt processing progress, n_past = 94, n_tokens = 94, progress = 1.000000\r\nslot update_slots: id  0 | task 55 | prompt done, n_past = 94, n_tokens = 94\r\nslot      release: id  0 | task 55 | stop processing: n_past = 111, truncated = 0\r\nslot print_timing: id  0 | task 55 | \r\nprompt eval time =   10548.66 ms /    94 tokens (  112.22 ms per token,     8.91 tokens per second)\r\n       eval time =    3316.02 ms /    18 tokens (  184.22 ms per token,     5.43 tokens per second)\r\n      total time =   13864.68 ms /   112 tokens\r\nsrv  update_slots: all slots are idle\r\nsrv  log_server_r: request: POST /completion 127.0.0.1 200\r\nslot launch_slot_: id  0 | task 74 | processing task\r\nslot update_slots: id  0 | task 74 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 100\r\nslot update_slots: id  0 | task 74 | kv cache rm [0, end)\r\nslot update_slots: id  0 | task 74 | prompt processing progress, n_past = 100, n_tokens = 100, progress = 1.000000\r\nslot update_slots: id  0 | task 74 | prompt done, n_past = 100, n_tokens = 100\r\nslot      release: id  0 | task 74 | stop processing: n_past = 141, truncated = 0\r\nslot print_timing: id  0 | task 74 | \r\nprompt eval time =   11227.88 ms /   100 tokens (  112.28 ms per token,     8.91 tokens per second)\r\n       eval time =    8088.31 ms /    42 tokens (  192.58 ms per token,     5.19 tokens per second)\r\n      total time =   19316.19 ms /   142 tokens\r\nsrv  update_slots: all slots are idle\r\nsrv  log_server_r: request: POST /completion 127.0.0.1 200\r\nsrv  log_server_r: request: GET /v1/models 127.0.0.1 200\r\nslot launch_slot_: id  0 | task 117 | processing task\r\nslot update_slots: id  0 | task 117 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 101\r\nslot update_slots: id  0 | task 117 | kv cache rm [0, end)\r\nslot update_slots: id  0 | task 117 | prompt processing progress, n_past = 101, n_tokens = 101, progress = 1.000000\r\nslot update_slots: id  0 | task 117 | prompt done, n_past = 101, n_tokens = 101\r\nslot      release: id  0 | task 117 | stop processing: n_past = 111, truncated = 0\r\nslot print_timing: id  0 | task 117 | \r\nprompt eval time =   11184.22 ms /   101 tokens (  110.73 ms per token,     9.03 tokens per second)\r\n       eval time =    1860.28 ms /    11 tokens (  169.12 ms per token,     5.91 tokens per second)\r\n      total time =   13044.50 ms /   112 tokens\r\nsrv  update_slots: all slots are idle\r\nsrv  log_server_r: request: POST /completion 127.0.0.1 200\r\nslot launch_slot_: id  0 | task 129 | processing task\r\nslot update_slots: id  0 | task 129 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 121\r\nslot update_slots: id  0 | task 129 | kv cache rm [0, end)\r\nslot update_slots: id  0 | task 129 | prompt processing progress, n_past = 121, n_tokens = 121, progress = 1.000000\r\nslot update_slots: id  0 | task 129 | prompt done, n_past = 121, n_tokens = 121\r\nslot      release: id  0 | task 129 | stop processing: n_past = 136, truncated = 0\r\nslot print_timing: id  0 | task 129 | \r\nprompt eval time =   13978.97 ms /   121 tokens (  115.53 ms per token,     8.66 tokens per second)\r\n       eval time =    2924.67 ms /    16 tokens (  182.79 ms per token,     5.47 tokens per second)\r\n      total time =   16903.64 ms /   137 tokens\r\nsrv  update_slots: all slots are idle\r\nsrv  log_server_r: request: POST /completion 127.0.0.1 200\r\nsrv  log_server_r: request: GET /health 127.0.0.1 200\r\nsrv  log_server_r: request: GET /v1/models 127.0.0.1 200\r\n"}
+2026-12-03T08:36:52.0552534Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T08:36:52.0552916Z with:
+2026-12-03T08:36:52.0553185Z   name: res09-windows-local-model-c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d
+2026-12-03T08:36:52.0553510Z   path: evidence/**
+2026-12-03T08:36:52.0553689Z   if-no-files-found: error
+2026-12-03T08:36:52.0553874Z   retention-days: 14
+2026-12-03T08:36:52.0554062Z   compression-level: 6
+2026-12-03T08:36:52.0554239Z   overwrite: false
+2026-12-03T08:36:52.0554409Z   include-hidden-files: false
+2026-12-03T08:36:52.0554600Z   archive: true
+2026-12-03T08:36:52.0554747Z env:
+2026-12-03T08:36:52.0554894Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:36:52.0555070Z   PYTHONUTF8: 1
+2026-12-03T08:36:52.0555322Z   OMP_NUM_THREADS: 2
+2026-12-03T08:36:52.0555802Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T08:36:52.0556068Z   MKL_NUM_THREADS: 1
+2026-12-03T08:36:52.0556417Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:52.0557024Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T08:36:52.0557500Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:52.0557968Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:52.0558513Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T08:36:52.0559141Z   QWEN_CONTROLLER: D:\a\_temp\res09-qwen-shipped-python\environment\Scripts\python.exe
+2026-12-03T08:36:52.0559693Z ##[endgroup]
+2026-12-03T08:36:52.2064186Z With the provided path, there will be 48 files uploaded
+2026-12-03T08:36:52.2068071Z Artifact name is valid!
+2026-12-03T08:36:52.2069141Z Root directory input is valid!
+2026-12-03T08:36:52.5248735Z Uploading artifact: res09-windows-local-model-c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d.zip
+2026-12-03T08:36:52.5278035Z Beginning upload of artifact content to blob storage
+2026-12-03T08:36:52.8408639Z Uploaded bytes 40763
+2026-12-03T08:36:52.8980375Z Finished uploading artifact content to blob storage!
+2026-12-03T08:36:52.8981053Z SHA256 digest of uploaded artifact is 84662b4a32dd078a26bda2c47ea097eeec20f8620c3d83c7fa1d67336c5e4a68
+2026-12-03T08:36:52.8981602Z Finalizing artifact upload
+2026-12-03T08:36:53.3761149Z Artifact res09-windows-local-model-c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d successfully finalized. Artifact ID 15700920442
+2026-12-03T08:36:53.3762021Z Artifact res09-windows-local-model-c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d has been successfully uploaded! Final size is 40763 bytes. Artifact ID is 15700920442
+2026-12-03T08:36:53.3767072Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046897460/artifacts/15700920442
+2026-12-03T08:36:53.4024661Z Post job cleanup.
+2026-12-03T08:36:53.5345438Z Post job cleanup.
+2026-12-03T08:36:53.6845543Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T08:36:53.7068593Z git version 2.56.1.windows.1
+2026-12-03T08:36:53.7115054Z Temporarily overriding HOME='D:\a\_temp\e16d9a82-027e-4910-8efc-cc6ecffbf51e' before making global git config changes
+2026-12-03T08:36:53.7115726Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:36:53.7123986Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T08:36:53.7357989Z Removing SSH command configuration
+2026-12-03T08:36:53.7366972Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:36:53.7611262Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T08:36:54.1923233Z Removing HTTP extra header
+2026-12-03T08:36:54.1932359Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:36:54.2181556Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T08:36:54.6437986Z Removing includeIf entries pointing to credentials config files
+2026-12-03T08:36:54.6447960Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:36:54.6685100Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T08:36:55.0816522Z Cleaning up orphan processes
