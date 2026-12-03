@@ -60,12 +60,27 @@
     "Manual NVDA listening, physical keyboard/audio and Braille"
   ],
   "raw_artifact_members": {
-    "status": "PENDING_ARCHIVE",
-    "reason": "Executor disconnected before reading the three original NVDA members. They are retained in the root agent's SHA-verified original ZIP; no member bytes have been reconstructed from stdout.",
-    "members": [
-      "installed-nvda-en/result.json",
-      "installed-nvda-en/nvda-observations.jsonl",
-      "installed-nvda-en/nvda.log"
+    "status": "ARCHIVED_VERBATIM",
+    "source": "The root agent's original artifact ZIP, checked against the recorded SHA256 before reading each member.",
+    "files": [
+      {
+        "name": "installed-nvda-en/result.json",
+        "bytes": 58503,
+        "sha256": "8067c0da79f195302bdbf8b085ac85f75b504e45d59d7671a9b88be969194a8c",
+        "git_blob": "ff4b503da4a9d59921a2e9760b0c1b1b1c4d489b"
+      },
+      {
+        "name": "installed-nvda-en/nvda-observations.jsonl",
+        "bytes": 36874,
+        "sha256": "a11ea90f4f3cd08fb19cdac2407b51b39c89a31e69ac4c6ecd60679185d996fb",
+        "git_blob": "fb7e8ecd83c195837eede9605a17866b93d38a48"
+      },
+      {
+        "name": "installed-nvda-en/nvda.log",
+        "bytes": 51169,
+        "sha256": "ecb000dd01f1ae6b783ac08acdf74d701fd8681f728dfd94393b091b3bcd57f0",
+        "git_blob": "61c9fb0562a31bdc803a6d8959fd9b4d50a436db"
+      }
     ]
   },
   "original_artifact": {
@@ -111,6 +126,25 @@
       "kind": "Observed GitHub artifact metadata, serialized without changing values",
       "bytes": 945,
       "git_blob": "e7bfd770ee403a8f92f08da306a11c12e1403989"
+    },
+    {
+      "name": "installed-nvda-en/result.json",
+      "bytes": 58503,
+      "sha256": "8067c0da79f195302bdbf8b085ac85f75b504e45d59d7671a9b88be969194a8c",
+      "git_blob": "ff4b503da4a9d59921a2e9760b0c1b1b1c4d489b"
+    },
+    {
+      "name": "installed-nvda-en/nvda-observations.jsonl",
+      "bytes": 36874,
+      "sha256": "a11ea90f4f3cd08fb19cdac2407b51b39c89a31e69ac4c6ecd60679185d996fb",
+      "git_blob": "fb7e8ecd83c195837eede9605a17866b93d38a48"
+    },
+    {
+      "name": "installed-nvda-en/nvda.log",
+      "bytes": 51169,
+      "sha256": "ecb000dd01f1ae6b783ac08acdf74d701fd8681f728dfd94393b091b3bcd57f0",
+      "git_blob": "61c9fb0562a31bdc803a6d8959fd9b4d50a436db"
     }
-  ]
+  ],
+  "observation_digest_binding": "The original result.json observations_sha256 equals the SHA256 of the unchanged original nvda-observations.jsonl member."
 }
