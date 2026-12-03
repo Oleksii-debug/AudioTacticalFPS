@@ -300,3 +300,36 @@ def test_pinned_exports_cannot_hide_nel_as_whitespace(exports, format):
         files['vtt'].write_bytes(files['vtt'].read_bytes().replace('Привіт'.encode(), 'Привіт\x85'.encode()))
     with pytest.raises(ValueError):
         verify(exports)
+
+
+
+@pytest.mark.parametrize('depth', [33, 1500])
+def test_pinned_export_depth_rejected_before_decoder_and_media(exports, monkeypatch, depth):
+    import verify_subtitle_exports as module
+    path = exports[1]['json']
+    raw = path.read_bytes()
+    path.write_bytes(raw[:-1] + b',"unused":' + b'[' * depth + b'0' + b']' * depth + b'}')
+    def forbidden(*args, **kwargs):
+        pytest.fail('over-depth export reached decoder or media verification')
+    monkeypatch.setattr(json, 'loads', forbidden)
+    monkeypatch.setattr(module, 'verify_pcm_observation', forbidden)
+    with pytest.raises(ValueError, match='nested too deeply'):
+        verify(exports)
+
+
+def test_pinned_export_at_exact_json_depth_limit(exports):
+    path = exports[1]['json']
+    raw = path.read_bytes()
+    # The outer object counts as one container; the unused field adds 31.
+    path.write_bytes(raw[:-1] + b',"unused":' + b'[' * 31 + b'0' + b']' * 31 + b'}')
+    assert verify(exports)['formats']['vtt']['cues'] == 2
+
+
+def test_pinned_export_multiblock_escaped_metadata(exports):
+    path = exports[1]['json']
+    raw = path.read_bytes()
+    prefix = raw[:-1] + b',"unused":"'
+    # Position an escaping backslash at the last byte of a scan block.
+    padding = b'x' * (65535 - len(prefix))
+    path.write_bytes(prefix + padding + b'\\"' + b'[' * 64 + ' Україна English'.encode() + b'"}')
+    assert verify(exports)['formats']['srt']['cues'] == 2
