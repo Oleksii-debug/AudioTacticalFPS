@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "nemo-utf8-original-source-outcome",
+  "status": "FAIL",
+  "control_commit": "6155ecdc3b5776842cd402539abb9257b20d73e8",
+  "control_tree": "b837a6c3ec56113a150d00b12561325bf3d479ef",
+  "product_commit": "20e30ff10b18974a8b1199c0d33a561e612d546e",
+  "product_source": "30e029bea71d26bc43bd3e03874da152b1003208",
+  "run": 47162400225,
+  "job": 144453199768,
+  "python": "3.11.18",
+  "source_verdicts": [
+    "PASS: tests/packaging/test_nemo_utf8_manifest.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.55",
+    "FAIL: tests/packaging/test_nemo_utf8_diagnostic.py: junit_passed=5, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=1.59",
+    "PASS: scripts/qualification/res07/test_native_diarization_probe.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.97",
+    "PASS: scripts/qualification/res07/test_product_diarization_probe.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.34",
+    "PASS: tests/packaging/test_nemo_diarization_package.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.08",
+    "PASS: tests/test_transcription_diarization.py: junit_passed=79, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=27.31"
+  ],
+  "complete_modules": 6,
+  "passed_cases": 153,
+  "failed_cases": 3,
+  "skipped_cases": 0,
+  "source_failure": "Three new controller fixtures supplied unresolved Windows short-name temporary roots to the unchanged canonical-path guard.",
+  "native_step": "SKIPPED_BY_FAILED_SOURCE_GATE",
+  "neural_assets": "NOT_ACQUIRED",
+  "derived_pe_update": "NOT_RUN",
+  "unicode_native_inference": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "originals": {
+    "primary.log": {
+      "bytes": 133550,
+      "sha256": "0373dc928d7515cef0cf703ff8039ec200ec4bc66e905443cbd9146ba692072e"
+    },
+    "source-stdout.log": {
+      "bytes": 51090,
+      "sha256": "60f334c0c024e225e9f472f706b21641740ebcb242ded10293c7916f58d6695a"
+    },
+    "source-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-report.json": {
+      "bytes": 11742,
+      "sha256": "1a9954e344d9bd78965f82d23de531bcd464d0c54934747fea996c4d08480b63"
+    }
+  },
+  "artifact_metadata": [
+    {
+      "id": 15752354780,
+      "name": "res07-nemo-utf8-6155ecdc3b5776842cd402539abb9257b20d73e8",
+      "bytes": 12714,
+      "digest": "sha256:c8b35429786b459f4fd938ebda3d385cadbeef9ba9aa454369545b681b558fd9",
+      "run": 47162400225,
+      "head": "6155ecdc3b5776842cd402539abb9257b20d73e8"
+    }
+  ],
+  "artifact_scope": "API_METADATA_ONLY; archive was not downloaded"
+}
