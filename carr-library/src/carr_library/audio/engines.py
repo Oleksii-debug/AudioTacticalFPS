@@ -803,6 +803,34 @@ runpy.run_path(str(worker), run_name='__main__')
 '''
 
 
+def _dordiai_renderer(row, request):
+    """Bind each PCM chunk to the requested profile and language route.
+
+    The installed worker can fall back before emitting its first native chunk.
+    A successful PCM decode alone therefore cannot attest the selected voice.
+    Plain transport fixtures without a reference request keep their lower-level
+    framing scope; every production synthesize() request takes this branch.
+    """
+    if request.get('mode') != 'reference':
+        return
+    profile, language = request['profile'], request['language']
+    if row.get('profile') != profile:
+        raise EngineUnavailable('dordiai-voices returned an unbound or different voice profile.')
+    if request.get('wideLocale'):
+        expected = {'wide:' + language}
+    elif request.get('nativeLocale'):
+        expected = {'native-locale:' + language, 'classmate-locale:' + language}
+    elif request.get('nativeProfile'):
+        expected = {'profile'}
+    else:
+        expected = {'baseline'}
+    renderer = row.get('engine')
+    if type(renderer) is not str or renderer not in expected:
+        raise EngineUnavailable('dordiai-voices changed the selected renderer or fell back to another route.')
+    if (request.get('wideLocale') or request.get('nativeLocale')) and row.get('speaker') != profile:
+        raise EngineUnavailable('dordiai-voices returned a different or unbound speaker profile.')
+
+
 class DordiaiVoicesEngine:
     """dordiai-voices JSON-lines worker protocol, observed from local source.
 
@@ -870,13 +898,14 @@ class DordiaiVoicesEngine:
         if voice not in self._profiles:
             raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')
         self.manifest.verify(require_complete=True, cancelled=cancelled)
-        return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION, 'voice': voice,
+        return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION,
+                'dordiai_adapter_revision': 2, 'voice': voice,
                 'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
-        self.cache_identity(voice, cancelled=cancelled)
+        identity = self.cache_identity(voice, cancelled=cancelled)
         code = language.lower().replace('_', '-').split('-')[0]
         if code not in self._voice_languages[voice]:
             raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
@@ -902,6 +931,8 @@ class DordiaiVoicesEngine:
             temporary = Path(staging) / 'speech.wav'
             self._stream(command, request, temporary, cancelled)
             _wave_info(temporary, cancelled=cancelled)
+            if self.cache_identity(voice, cancelled=cancelled) != identity:
+                raise EngineUnavailable('The reviewed dordiai-voices runtime changed during synthesis.')
             if cancelled():
                 raise InterruptedError('Speech operation cancelled.')
             _publish(temporary, target, cancelled=cancelled)
@@ -1030,6 +1061,7 @@ class DordiaiVoicesEngine:
                             break
                         if ('chunk' in row) == ('pcm' in row):
                             raise ValueError('Expected one dordiai-voices PCM response.')
+                        _dordiai_renderer(row, request)
                         data = row.get('chunk', row.get('pcm'))
                         if not isinstance(data, str):
                             raise ValueError('dordiai-voices PCM is not an encoded string.')

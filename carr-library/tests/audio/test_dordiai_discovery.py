@@ -50,7 +50,8 @@ import base64,json,sys
 request=json.loads(sys.stdin.readline())
 assert request['mode']=='reference' and request['profile']=='fixture-alpha'
 assert request['language']=='uk' and request['text']=='Original synthetic sentence.'
-print(json.dumps({'chunk':base64.b64encode(b'\\x01\\x00'*48).decode()}),flush=True)
+print(json.dumps({'chunk':base64.b64encode(b'\\x01\\x00'*48).decode(),
+                  'engine':'baseline','profile':request['profile']}),flush=True)
 assert json.loads(sys.stdin.readline())=={'mode':'next'}
 print(json.dumps({'finished':True}),flush=True)
 '''
@@ -134,6 +135,84 @@ def test_constructor_discovery_and_existing_pcm_transport_work_together(installe
     with wave.open(str(output), 'rb') as data:
         assert data.getframerate() == 24000 and data.getnframes() == 48
         assert data.readframes(48) == b'\x01\x00' * 48
+
+
+def renderer_worker(installed, metadata, *, language='en', mutate=False):
+    """An actual child speaks the supplied runtime's metadata-bearing protocol."""
+    _, runtime = installed
+    (runtime / 'models/availability.json').write_text(json.dumps({
+        'installed': [language], 'builtin': {language: ['fixture-alpha']}}), encoding='utf-8')
+    source = '''import base64,json,sys
+from pathlib import Path
+request=json.loads(sys.stdin.readline())
+assert request['mode']=='reference' and request['profile']=='fixture-alpha'
+'''
+    if mutate:
+        source += "(Path(__file__).parent/'models/availability.json').write_text('{}',encoding='utf-8')\n"
+    source += ("reply=" + repr(metadata) + "\n"
+               "reply['chunk']=base64.b64encode(b'\\x01\\x00'*48).decode()\n"
+               "print(json.dumps(reply),flush=True)\n"
+               "assert json.loads(sys.stdin.readline())=={'mode':'next'}\n"
+               "print(json.dumps({'finished':True}),flush=True)\n")
+    (runtime / 'nvda_worker.py').write_text(source, encoding='utf-8')
+    return engine(installed)
+
+
+@pytest.mark.parametrize('metadata', [
+    {'engine': 'baseline', 'profile': 'fixture-alpha'},
+    {'engine': 'profile', 'profile': 'some-other-profile'},
+    {'engine': 'profile'},
+    {'profile': 'fixture-alpha'},
+    {'engine': False, 'profile': 'fixture-alpha'},
+    {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+])
+def test_selected_native_voice_never_publishes_fallback_or_unbound_pcm(installed, tmp_path, metadata):
+    provider = renderer_worker(installed, metadata)
+    target = tmp_path / 'selected-voice.wav'
+    with pytest.raises(EngineUnavailable, match='renderer|profile'):
+        provider.synthesize('Original synthetic sentence.', target,
+                            voice='dordiai-voices:fixture-alpha', language='en')
+    assert not target.exists()
+    assert not list(tmp_path.glob('.speech-*'))
+
+
+@pytest.mark.parametrize(('language', 'metadata'), [
+    ('uk', {'engine': 'baseline', 'profile': 'fixture-alpha'}),
+    ('en', {'engine': 'profile', 'profile': 'fixture-alpha'}),
+    ('sk', {'engine': 'native-locale:sk', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'}),
+    ('sk', {'engine': 'classmate-locale:sk', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'}),
+    ('ja', {'engine': 'wide:ja', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'}),
+])
+def test_selected_renderer_and_voice_publish_measured_pcm(installed, tmp_path, language, metadata):
+    provider = renderer_worker(installed, metadata, language=language)
+    target = provider.synthesize('Original synthetic sentence.', tmp_path / 'selected-voice.wav',
+                                voice='dordiai-voices:fixture-alpha', language=language)
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getframerate(), audio.getnframes(), audio.getnchannels()) == (24000, 48, 1)
+        assert audio.readframes(48) == b'\x01\x00' * 48
+
+
+@pytest.mark.parametrize('metadata', [
+    {'engine': 'native-locale:sk', 'profile': 'fixture-alpha'},
+    {'engine': 'native-locale:pl', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+    {'engine': 'native-locale:sk', 'profile': 'fixture-alpha', 'speaker': 'another-speaker'},
+])
+def test_locale_renderer_cannot_substitute_language_or_speaker(installed, tmp_path, metadata):
+    provider = renderer_worker(installed, metadata, language='sk')
+    target = tmp_path / 'wrong-locale.wav'
+    with pytest.raises(EngineUnavailable, match='renderer|profile|speaker'):
+        provider.synthesize('Original synthetic sentence.', target,
+                            voice='dordiai-voices:fixture-alpha', language='sk')
+    assert not target.exists()
+
+
+def test_runtime_changed_by_worker_cannot_publish_audio(installed, tmp_path):
+    provider = renderer_worker(installed, {'engine': 'profile', 'profile': 'fixture-alpha'}, mutate=True)
+    target = tmp_path / 'changed-runtime.wav'
+    with pytest.raises(ModelManifestError, match='Checksum mismatch'):
+        provider.synthesize('Original synthetic sentence.', target,
+                            voice='dordiai-voices:fixture-alpha', language='en')
+    assert not target.exists()
 
 
 def test_missing_resources_do_not_advertise_catalog_targets(installed):
