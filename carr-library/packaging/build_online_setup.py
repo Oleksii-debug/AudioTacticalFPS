@@ -153,6 +153,10 @@ def build(bundle, python_archive, output, commit):
     python = dict(url=provenance["url"], **online.checked(python_archive, maximum=online.MAX_DOWNLOAD))
     if python["sha256"] != provenance["sha256"]:
         raise ValueError("The selected bootstrap archive differs from the exact core Python.")
+    bootstrap_probe = dict(status="NOT_RUN", reason="The assembly host is not Windows.")
+    if sys.platform == "win32":
+        bootstrap_probe = module("probe_online_bootstrap").probe(
+            (HERE / "OnlineInstall.cmd").read_text(encoding="utf-8"), output.parent)
     wheels = wheel_records(bundle, manifest)
     with tempfile.TemporaryDirectory(prefix=".resonance-online-kit-", dir=output.parent) as temporary:
         ready = Path(temporary) / "ready"
@@ -213,7 +217,8 @@ def build(bundle, python_archive, output, commit):
                       manifest_sha256=descriptor["manifest_sha256"], dependency_count=55,
                       archive=dict(name=archive_name, **archive),
                       third_party_binary_payloads=0, native_payload_transferred=False,
-                      core_manifest_unchanged=True, owner_download_required=True)
+                      core_manifest_unchanged=True, owner_download_required=True,
+                      bootstrap_host_probe=bootstrap_probe)
         (ready / "online-kit-build.json").write_bytes(online.encoded(result))
         (ready / "SHA256SUMS.txt").write_text(archive["sha256"] + "  " + archive_name + "\n", encoding="ascii")
         verifier.verify(bundle, manifest_bytes=raw)
