@@ -489,6 +489,22 @@ class UpdateTransaction:
             self._rollback(record)
             return 'rolled-back'
 
+    def _plan_anchor(self, before, release):
+        # Admit a clock and a representable protected state before any staging,
+        # backup or activation. Do not coerce strings, booleans or user objects.
+        try:
+            value = self.clock()
+            if type(value) not in (int, float) or not 0 <= value <= 4102444800:
+                raise ValueError('Invalid UTC clock.')
+            now = int(value)
+        except Exception:
+            raise TrustError('The update UTC clock is unavailable or invalid; correct it or use owner recovery.') from None
+        if now + 300 < before.max_utc:
+            raise TrustError('The system clock moved backwards; update approval requires review.')
+        if release.build <= max(before.sequence, self.policy.current_build):
+            raise TrustError('Protected update state refuses a rollback or replay.')
+        return Anchor(release.build, release.sha256, max(before.max_utc, now))
+
     def apply(self, package: VerifiedPackage, *, cancelled=lambda: False):
         from ..library_backup import create_backup
         from ..ingest.writer_guard import exclusive_writer
@@ -501,15 +517,13 @@ class UpdateTransaction:
         with locked(self.work, '.update.lock'), self.idle_lease():
             _cancel(cancelled)
             existing = self._record() if os.path.lexists(self.journal) else None
-            before, now = self.anchor.load(), int(self.clock())
+            before = self.anchor.load()
             _cancel(cancelled)
             if existing is not None:
                 if self._terminal_phase(*existing, before) is None:
                     raise TrustError('Recover the interrupted update before preparing another.')
-            if now + 300 < before.max_utc:
-                raise TrustError('The system clock moved backwards; update approval requires review.')
-            if release.build <= max(before.sequence, self.policy.current_build):
-                raise TrustError('Protected update state refuses a rollback or replay.')
+            replacement = self._plan_anchor(before, release)
+            _cancel(cancelled)
             if existing is not None:
                 self._verify_terminal_program(existing[0], existing[2])
                 _cancel(cancelled)
@@ -571,7 +585,6 @@ class UpdateTransaction:
                     _cancel(cancelled)
                     self._write(record, 'health-checked')
                     _cancel(cancelled)
-                    replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))
                     self.anchor.compare_and_set(before, replacement, guard=lambda: _cancel(cancelled))
                 except Exception:
                     # A committed anchor must never be rolled back after a

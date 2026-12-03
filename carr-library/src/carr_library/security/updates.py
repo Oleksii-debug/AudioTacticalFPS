@@ -144,6 +144,8 @@ def _release(info, policy):
         raise TrustError('Update belongs to a different product or channel.')
     if type(value['build']) is not int or value['build'] <= policy.current_build:
         raise TrustError('An update must advance the installed build; rollback packages are refused.')
+    if value['build'] > 2**53 - 1:
+        raise TrustError('Signed update build exceeds the supported protected sequence range.')
     if type(value['data_schema']) is not int or value['data_schema'] != policy.data_schema:
         raise TrustError('This update requires an unsupported data migration. Owner review is required.')
     if not isinstance(value['version'], str) or not re.fullmatch('[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}', value['version']):
