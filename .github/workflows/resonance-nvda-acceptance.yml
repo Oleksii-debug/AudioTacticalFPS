@@ -2,7 +2,7 @@ name: Resonance installed NVDA keyboard and speech acceptance
 
 on:
   push:
-    branches: ['resonance/accessibility-final-*', 'resonance/final-product-*']
+    branches: ['resonance/accessibility-final-*', 'resonance/final-product-*', 'resonance/nvda-reading-final-578-20261203']
     paths: ['carr-library/**', '.github/workflows/resonance-nvda-acceptance.yml']
   workflow_dispatch:
     inputs:
@@ -53,6 +53,34 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
+      - name: Bind this observation correction to the unchanged final product
+        if: github.ref == 'refs/heads/resonance/nvda-reading-final-578-20261203'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-results | Out-Null
+          $expected = [ordered]@{
+            'carr-library/src' = '8c6f71e8cce8a382fbf3facf6e294660841ff3de'
+            'carr-library/bootstrap' = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
+            'carr-library/packaging' = '42ec1c3f54d9b1abbd02397359ab797404ee17a2'
+            'carr-library/scripts' = 'fbe2be07d2a01ef725c50e9182fc08b278fc26cb'
+            'carr-library/docs' = '3f556a070926438654f46f809a77be9549b62394'
+            'carr-library/pyproject.toml' = 'af9a5c2571cb9577740fdaacc2d67e560893ecf0'
+          }
+          $observed = [ordered]@{}
+          foreach ($path in $expected.Keys) {
+            $identity = (git rev-parse ("HEAD:" + $path)).Trim()
+            if ($LASTEXITCODE -ne 0 -or $identity -cne $expected[$path]) {
+              throw ("The final product object changed: " + $path)
+            }
+            $observed[$path] = $identity
+          }
+          [ordered]@{
+            status = 'PASS'
+            product_commit = '578a9091d3faf6b6f04ff3ed11699261656d0014'
+            qualification_commit = $env:GITHUB_SHA
+            scope = 'Unchanged product with a corrected native NVDA reading observation'
+            product_objects = $observed
+          } | ConvertTo-Json -Depth 4 | Out-File nvda-results/product-source-equivalence.json -Encoding utf8
       - name: Install this exact application's desktop wheel
         run: |
           $ErrorActionPreference = 'Stop'

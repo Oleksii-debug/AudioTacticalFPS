@@ -548,12 +548,32 @@ def main():
                           for row in speech_since("details")))
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
+                # NVDA deliberately announces only the character count for a
+                # selection of 512 or more characters. Read through the normal
+                # native caret instead; keep the exact-quotation speech oracle.
                 mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
+                press(wx.WXK_HOME, wx.MOD_CONTROL)
+                yield from wait(lambda: details.GetInsertionPoint() == 0,
+                                "Ctrl+Home reaches the source details origin")
+                for _ in range(64):
+                    if spoken("excerpt", [QUOTE]):
+                        break
+                    check("line reading keeps the actual read-only details focused",
+                          wx.Window.FindFocus() == details and not details.IsEditable())
+                    previous_position = details.GetInsertionPoint()
+                    mark("excerpt_line")
+                    press(wx.WXK_DOWN)
+                    yield from wait(
+                        lambda: details.GetInsertionPoint() != previous_position
+                        and bool(speech_since("excerpt_line")),
+                        "native Down moves the caret and NVDA reads the source line")
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
+                check("the exact quotation is read from the actual native details field",
+                      any(QUOTE.casefold() in row["text"].casefold()
+                          and row["focus"]["role"] == "EDITABLETEXT"
+                          and row["focus"]["name"] == captions["details"]
+                          and "READONLY" in row["focus"]["states"]
+                          for row in speech_since("excerpt")))
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
                 mark("context")
