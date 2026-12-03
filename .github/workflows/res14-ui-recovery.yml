@@ -1,0 +1,141 @@
+# Isolated execution of new UI bytes; the full composed and installed gates remain required.
+name: Resonance recovered MusicGen setup and profile UI source
+
+on:
+  push:
+    branches: ['evidence/res14-ui-recovery-20261203']
+    paths: ['.github/workflows/res14-ui-recovery.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-ui-recovery-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  ui-source:
+    name: Linux / exact recovered component UI contracts
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      SOURCE_COMMIT: '324e424e35b739b961859b25464025296b0f1ae9'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Release only the superseded AudioCraft qualification slot
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          RES05_CANCEL_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B - <<'PY'
+          import json, os, urllib.request
+          repository = 'Oleksii-debug/AudioTacticalFPS'
+          run_id = 47044275941
+          url = f'https://api.github.com/repos/{repository}/actions/runs/{run_id}'
+          headers = {'Authorization': 'Bearer ' + os.environ['RES05_CANCEL_TOKEN'],
+                     'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
+          request = urllib.request.Request(url, headers=headers)
+          with urllib.request.urlopen(request, timeout=30) as response:
+              raw = response.read(2 * 1024 * 1024 + 1)
+          if len(raw) > 2 * 1024 * 1024:
+              raise ValueError('The original run metadata exceeded its bound.')
+          run = json.loads(raw)
+          expected = {'id': run_id, 'head_sha': '3a9a8a86aef024894c0f51319a90189d3df102a2',
+                      'head_branch': 'resonance/res05-musicgen-windows-20261203',
+                      'path': '.github/workflows/res05-musicgen-windows.yml', 'event': 'push'}
+          if any(run.get(key) != value for key, value in expected.items()):
+              raise ValueError('Preserved a run whose immutable identity differs from the superseded route.')
+          if run.get('repository', {}).get('full_name') != repository:
+              raise ValueError('Preserved a run outside the authorized repository.')
+          if run['status'] == 'completed':
+              print(json.dumps({'run_id': run_id, 'action': 'already_completed', 'conclusion': run['conclusion']}))
+          elif run['status'] in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
+              request = urllib.request.Request(url + '/cancel', data=b'', method='POST', headers=headers)
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  if response.status != 202:
+                      raise ValueError('GitHub did not accept the exact cancellation request.')
+              print(json.dumps({'run_id': run_id, 'action': 'cancellation_requested',
+                                'reason': 'Superseded unshippable AudioCraft route; source proof retained.'}))
+          else:
+              print(json.dumps({'run_id': run_id, 'action': 'preserved', 'status': run['status']}))
+          PY
+      - name: Prepare declared source dependencies and attest the checkout
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p composed-source-results
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          git rev-parse HEAD > composed-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > composed-source-results/tested-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection', 'trusted-client'):
+              requirements.extend(project['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '-r', 'packaging/supplied-asr-build-requirements.txt'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate must use the exact source application, not a preinstalled copy.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()),
+                  str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > composed-source-results/dependencies.json
+          python -m compileall -q src tests scripts packaging
+      - name: Require all four complete source modules without skips
+        run: |
+          set -euo pipefail
+          python -B scripts/verify_offline.py --ci --jobs 2 \
+            tests/ui/test_engine_settings.py \
+            tests/ui/test_local_component_setup.py \
+            tests/audio/test_res05_generation_intent.py \
+            tests/ui/test_studio_generation_language.py \
+            2>&1 | tee composed-source-results/ui-contracts.txt
+      - name: Retain the primary source records
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-ui-source-${{ env.SOURCE_COMMIT }}
+          path: |
+            carr-library/composed-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 14
