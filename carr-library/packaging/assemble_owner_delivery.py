@@ -45,7 +45,7 @@ def extract_toolchain(archive: Path, target: Path, expected: dict):
                 key = name.rstrip("/").casefold()
                 canonical = path.as_posix() + ("/" if entry.is_dir() else "")
                 kind = stat.S_IFMT(entry.external_attr >> 16)
-                if (not path.parts or path.is_absolute() or "\\" in name or
+                if (entry.orig_filename != name or not path.parts or path.is_absolute() or "\\" in name or
                         name != canonical or any(part in (".", "..") or ":" in part or
                         part.rstrip(" .") != part for part in path.parts) or
                         kind not in (0, stat.S_IFREG, stat.S_IFDIR) or key in seen):

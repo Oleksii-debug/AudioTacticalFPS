@@ -32,7 +32,16 @@ class OwnerCompilerExtractionTests(unittest.TestCase):
             warnings.simplefilter("ignore", UserWarning)
             with zipfile.ZipFile(self.archive, "w") as packed:
                 for name, content in entries:
-                    packed.writestr(name, content)
+                    if isinstance(name, str):
+                        # ZipInfo normalizes backslashes on Windows and
+                        # truncates NULs. Write the requested raw hostile
+                        # member in both ZIP headers, on every platform.
+                        entry = zipfile.ZipInfo(name)
+                        entry.filename = name
+                        entry.orig_filename = name
+                    else:
+                        entry = name
+                    packed.writestr(entry, content)
         raw = self.archive.read_bytes()
         return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
 
@@ -69,22 +78,27 @@ class OwnerCompilerExtractionTests(unittest.TestCase):
         self.assertEqual(list(self.target.iterdir()), [marker])
 
     def test_unsafe_names_are_rejected_before_any_file_is_written(self):
-        for name in ("../outside", "/absolute", "C:/drive", "zig/../outside",
-                     "zig\\escape", "zig//alias", "zig/./alias", "zig/trailing."):
+        for number, name in enumerate((
+                "../outside", "/absolute", "C:/drive", "zig/../outside",
+                "zig\\escape", "zig/\x00hidden", "zig//alias", "zig/./alias", "zig/trailing.")):
             with self.subTest(name=name):
+                target = self.target.with_name(self.target.name + "-" + str(number))
                 lock = self.make_archive([("zig/ordinary", b"first"), (name, b"rejected")])
+                with zipfile.ZipFile(self.archive) as packed:
+                    self.assertEqual(packed.infolist()[1].orig_filename, name)
                 with self.assertRaisesRegex(ValueError, "unsafe or ambiguous"):
-                    ASSEMBLY.extract_toolchain(self.archive, self.target, lock)
-                self.assertFalse(self.target.exists())
+                    ASSEMBLY.extract_toolchain(self.archive, target, lock)
+                self.assertFalse(target.exists())
         self.assertFalse((self.root / "outside").exists())
 
     def test_duplicate_and_windows_case_aliases_are_rejected(self):
-        for second in ("zig/zig.exe", "ZIG/ZIG.EXE"):
+        for number, second in enumerate(("zig/zig.exe", "ZIG/ZIG.EXE")):
             with self.subTest(second=second):
+                target = self.target.with_name(self.target.name + "-" + str(number))
                 lock = self.make_archive([("zig/zig.exe", b"first"), (second, b"second")])
                 with self.assertRaisesRegex(ValueError, "unsafe or ambiguous"):
-                    ASSEMBLY.extract_toolchain(self.archive, self.target, lock)
-                self.assertFalse(self.target.exists())
+                    ASSEMBLY.extract_toolchain(self.archive, target, lock)
+                self.assertFalse(target.exists())
 
     def test_archive_link_is_rejected(self):
         link = zipfile.ZipInfo("zig/link")

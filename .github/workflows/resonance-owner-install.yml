@@ -223,16 +223,46 @@ jobs:
           python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
+          Copy-Item (Join-Path $output 'START_HERE_UK.txt') 'owner-install-results/START_HERE_UK.txt'
+          $delivery = Get-Content (Join-Path $output 'delivery-verification.json') -Raw | ConvertFrom-Json
+          $archiveName = 'Resonance-Windows-' + $env:GITHUB_SHA.Substring(0, 12) + '.zip'
+          if ($delivery.source_commit -cne $env:GITHUB_SHA -or $delivery.kind -cne 'private-local-complete-delivery' -or $delivery.archives.complete.path -cne $archiveName) { throw 'The verified complete ZIP does not match this source.' }
+          "RESONANCE_OWNER_DELIVERY_ZIP=$(Join-Path $output $archiveName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
-      - name: Retain verified owner installation files
+      - name: Retain the exact complete ZIP for one extraction
+        id: delivery-upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Resonance-Windows-${{ github.sha }}
-          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/
+          path: ${{ env.RESONANCE_OWNER_DELIVERY_ZIP }}
+          archive: false
           if-no-files-found: error
-          compression-level: 0
           retention-days: 30
+
+      - name: Require the consumer download to preserve the verified ZIP bytes
+        env:
+          DELIVERY_ARTIFACT_ID: ${{ steps.delivery-upload.outputs.artifact-id }}
+          DELIVERY_ARTIFACT_URL: ${{ steps.delivery-upload.outputs.artifact-url }}
+          DELIVERY_ARTIFACT_DIGEST: ${{ steps.delivery-upload.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $delivery = Get-Content 'owner-install-results/delivery-verification.json' -Raw | ConvertFrom-Json
+          $expected = $delivery.archives.complete.sha256
+          if ($delivery.source_commit -cne $env:GITHUB_SHA -or $expected -cnotmatch '^[0-9a-f]{64}$' -or $env:DELIVERY_ARTIFACT_DIGEST -cne $expected) { throw 'The direct upload digest differs from the original verified complete ZIP.' }
+          [long]$artifactId = 0
+          if (![long]::TryParse($env:DELIVERY_ARTIFACT_ID, [ref]$artifactId) -or $artifactId -le 0 -or !$env:DELIVERY_ARTIFACT_URL) { throw 'The direct upload did not return its artifact identity.' }
+          [ordered]@{
+            schema = 1; status = 'PASS'; source_commit = $env:GITHUB_SHA
+            source_tree = $delivery.source_tree; source_run_id = [long]$env:GITHUB_RUN_ID
+            source_run_attempt = [int]$env:GITHUB_RUN_ATTEMPT
+            archive_name = $delivery.archives.complete.path
+            archive_bytes = [long]$delivery.archives.complete.bytes
+            archive_sha256 = $expected; manifest_sha256 = $delivery.manifest_sha256
+            artifact_id = $artifactId; artifact_url = $env:DELIVERY_ARTIFACT_URL
+            artifact_digest = $env:DELIVERY_ARTIFACT_DIGEST
+            user_extractions_required = 1; payload_rebuilt = $false; payload_rearchived = $false
+            transferred_supplemental_runtime = $false; transferred_ffmpeg = $false
+          } | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/direct-delivery.json'
       - name: Collect owned setup failure logs
         if: always()
         run: |
