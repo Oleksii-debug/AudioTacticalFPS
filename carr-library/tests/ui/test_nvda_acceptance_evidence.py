@@ -129,5 +129,28 @@ class FreshSpeechTests(unittest.TestCase):
         self.assertFalse(probe.native_text_matches(expected + ' ', expected))
 
 
+
+class RealPcmFormatTests(unittest.TestCase):
+    def packet(self):
+        return bytes((129, 16, 2, 3, 0)) + b'\x01\x00\xff\xff' * 288
+
+    def test_pinned_driver_header_describes_complete_pcm_frames(self):
+        fmt, data = probe.parse_scream_packet(self.packet())
+        self.assertEqual(fmt, (44100, 16, 2, 3))
+        self.assertEqual(len(data), 1152)
+        self.assertEqual(data[:4], b'\x01\x00\xff\xff')
+
+    def test_truncated_oversized_and_mutable_packets_are_rejected(self):
+        for packet in (self.packet()[:-1], self.packet() + b'x', bytearray(self.packet())):
+            with self.subTest(length=len(packet)), self.assertRaises(AssertionError):
+                probe.parse_scream_packet(packet)
+
+    def test_invalid_rate_width_channel_count_and_incomplete_frames_are_rejected(self):
+        for header in ((128, 16, 2, 3, 0), (129, 8, 2, 3, 0),
+                       (129, 16, 0, 3, 0), (129, 16, 7, 3, 0)):
+            with self.subTest(header=header), self.assertRaises(AssertionError):
+                probe.parse_scream_packet(bytes(header) + self.packet()[5:])
+
+
 if __name__ == '__main__':
     unittest.main()
