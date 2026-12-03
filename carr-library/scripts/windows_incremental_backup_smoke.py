@@ -208,10 +208,15 @@ def _exercise_language(app, native_loop, language, result, *, extended):
         def dialogs():
             return [window for window in wx.GetTopLevelWindows()
                     if isinstance(window, wx.Dialog) and window and not window.IsBeingDeleted()
-                    and window.IsShown() and window.IsModal() and window.GetParent() is frame]
+                    and window.IsShown() and window.GetParent() is frame]
+
+        def active_modals():
+            # Dispatch only to a currently modal dialog, but keep the broader
+            # visible-window inventory for the leak and reentrancy assertions.
+            return [dialog for dialog in dialogs() if dialog.IsModal()]
 
         def close_modals():
-            for dialog in dialogs():
+            for dialog in active_modals():
                 if dialog.IsModal():
                     dialog.EndModal(wx.ID_CANCEL)
 
@@ -252,7 +257,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                     try:
                         if monotonic() >= deadline:
                             raise TimeoutError('Incremental native command did not complete.')
-                        active = dialogs()
+                        active = active_modals()
                         if active:
                             dialog = active[-1]
                             if isinstance(dialog, wx.SingleChoiceDialog):
@@ -367,7 +372,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                         try:
                             if monotonic() >= deadline:
                                 raise TimeoutError('Native guard modal exceeded five seconds.')
-                            active = dialogs()
+                            active = active_modals()
                             if not active:
                                 timers.append(wx.CallLater(25, visit))
                                 return
@@ -447,7 +452,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                     errors, seen = [], []
                     def choose_capacity():
                         try:
-                            active = dialogs()
+                            active = active_modals()
                             assert len(active) == 1
                             dialog = active[0]
                             remember_dialog(dialog)
