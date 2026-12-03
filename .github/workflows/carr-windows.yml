@@ -258,7 +258,7 @@ jobs:
       - name: Require the actual local HTTP planning fixture within numeric loopback
         timeout-minutes: 3
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Check the installed offline OCR catalogue and console entrypoint
@@ -1161,7 +1161,7 @@ jobs:
           '@
           $checkEmbeddedFixtures | & $python -I -B - $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-embedded-fixtures.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B scripts/installed_sync_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-transfer.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1928,7 +1928,7 @@ jobs:
         timeout-minutes: 3
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
       - name: Require the complete assistant platform-mixed modules on Linux
         timeout-minutes: 6
         run: |
