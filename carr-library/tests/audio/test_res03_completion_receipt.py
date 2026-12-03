@@ -1,6 +1,7 @@
 """RES-03: completion receipts must describe the full mandatory output."""
 import hashlib
 import json
+import wave
 
 import pytest
 
@@ -22,7 +23,13 @@ def receipt(tmp_path):
     records = []
     for name in names:
         path = tmp_path / name
-        path.write_bytes(name.encode())
+        if path.suffix == '.wav':
+            frames = 4000 if name.startswith('chapter-') else 8000
+            with wave.open(str(path), 'wb') as stream:
+                stream.setparams((2, 2, 8000, 0, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x00\x00\x01\x00' * frames)
+        else:
+            path.write_bytes(name.encode())
         records.append({'name': name, 'size': path.stat().st_size,
                         'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
     result = dict(schema_version=1, status='complete', run_key='key',
@@ -112,6 +119,8 @@ def test_valid_wav_no_stems(receipt):
         data.pop(field)
     data['stem_names'] = []
     data['files'] = [r for r in data['files'] if r['name'] not in ('master.mp3', 'stem-001.wav')]
+    for name in ('master.mp3', 'stem-001.wav'):
+        (root / name).unlink()
     write(root, data)
     plan = parse_script('[output format=wav sample_rate=8000 stems=false]\n# First\nOne.\n# Second\nTwo.')
     assert _verify(root, plan=plan) == data
@@ -121,6 +130,7 @@ def test_valid_silent_stem_enabled(receipt):
     root, data = receipt
     data['stem_names'] = []
     data['files'] = [r for r in data['files'] if r['name'] != 'stem-001.wav']
+    (root / 'stem-001.wav').unlink()
     write(root, data)
     plan = parse_script('[output format=mp3 sample_rate=8000 stems=true]\n# First\n[pause 0.5]\n# Second\n[pause 0.5]')
     assert _verify(root, plan=plan) == data

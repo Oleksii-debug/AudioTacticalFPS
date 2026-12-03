@@ -782,7 +782,49 @@ def _stem_inventory_matches(plan, result, cancelled):
                 or any(not isinstance(label, str) or not label.strip() for label in labels.values())
                 or len(set(labels.values())) != count):
             return False
+    # Current production receipts carry source and plan identity. Their labels
+    # are not arbitrary display strings: file order and track ownership come
+    # from the typed plan. Keep historical receipts without provenance
+    # compatible with the older count/one-to-one contract.
+    if 'plan_sha256' in result or 'source_sha256' in result:
+        if result.get('stem_labels') != _expected_stem_label_map(plan, roles, cancelled):
+            return False
     return True
+
+
+def _expected_stem_label_map(plan, used_roles, cancelled):
+    """Project the first-appearance export order without trusting a receipt."""
+    if not plan.export_stems:
+        return {}
+    role_names = [role.name for role in plan.roles if role.name in used_roles]
+    sound, music = _auxiliary_stem_labels(role_names)
+    ordered = {}
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        scene_labels = dict.fromkeys(role_names)
+        has_sound = False
+        for event in scene.events:
+            check_cancelled(cancelled)
+            has_sound = has_sound or isinstance(event, Sound)
+        if has_sound:
+            scene_labels[sound] = None
+        if scene.music is not None:
+            scene_labels[music] = None
+        tracks = set()
+        for clip in scene.clips:
+            check_cancelled(cancelled)
+            tracks.add(clip.track)
+        for track in ('sfx', 'ambience', 'music', 'microphone'):
+            if track in tracks:
+                label = 'Clip track: ' + track
+                while label in scene_labels:
+                    label = 'Clips / ' + label
+                scene_labels[label] = None
+        ordered.update(scene_labels)
+    suffix = ' (pre-master)' if plan.render_schema_version >= 3 else ''
+    check_cancelled(cancelled)
+    return {f'stem-{index:03d}.wav': label + suffix
+            for index, label in enumerate(ordered, 1)}
 
 
 def _fluid_midi_publication_names(plan, cancelled):

@@ -12,6 +12,7 @@ from .data_paths import guard_data_directory
 
 MAX_SETTINGS_BYTES = 64_000
 UI_LANGUAGES = ('en', 'uk')
+DEFAULT_UI_LANGUAGE = 'uk'
 
 
 def preference_file():
@@ -30,7 +31,7 @@ def _unique(items):
 
 def _read(path):
     if not os.path.lexists(path):
-        return {'version': 2, 'active_data_dir': None, 'ui_language': 'en', 'audio_runtime': None}
+        return {'version': 2, 'active_data_dir': None, 'ui_language': DEFAULT_UI_LANGUAGE, 'audio_runtime': None}
     from .audio.jobs import verified_reader
     with verified_reader(path) as stream:
         raw = stream.read(MAX_SETTINGS_BYTES + 1)
@@ -40,7 +41,7 @@ def _read(path):
     if type(value) is not dict or type(value.get('version')) is not int:
         raise ValueError('The desktop settings format is unsupported.')
     if value['version'] == 1 and set(value) == {'version', 'active_data_dir'}:
-        value = {**value, 'version': 2, 'ui_language': 'en', 'audio_runtime': None}
+        value = {**value, 'version': 2, 'ui_language': DEFAULT_UI_LANGUAGE, 'audio_runtime': None}
         if value['active_data_dir'] is None:
             raise ValueError('The saved library location is invalid.')
     elif value['version'] != 2 or set(value) != {'version', 'active_data_dir', 'ui_language', 'audio_runtime'}:

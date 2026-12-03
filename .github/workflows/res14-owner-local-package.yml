@@ -161,6 +161,7 @@ jobs:
           }
 
       - name: Bind exact core bytes to the actual local installation and verify the transfer
+        id: verified_core
         timeout-minutes: 12
         run: |
           $ErrorActionPreference = 'Stop'
@@ -178,8 +179,7 @@ jobs:
             Copy-Item -LiteralPath (Join-Path $binding $name) -Destination (Join-Path $evidence $name)
           }
           Copy-Item -LiteralPath (Join-Path $delivery 'delivery-verification.json') -Destination (Join-Path $evidence 'core-delivery-verification.json')
-          # The verified ZIPs remain local to this Windows qualification host.
-          # Public artifacts retain only the first-party wheel and fixed evidence files.
+          "archive_suffix=$($env:GITHUB_SHA.Substring(0, 12))" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
       - name: Prepare exact local speech inputs for the installed Studio
         timeout-minutes: 10
@@ -300,6 +300,20 @@ jobs:
           } finally {
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
           }
+
+      - name: Retain the verified transferable core download
+        if: ${{ success() && steps.verified_core.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-core-ocr-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/Universal-Research-Library-Application-${{ steps.verified_core.outputs.archive_suffix }}.zip
+            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/Universal-Research-Library-Sources-${{ steps.verified_core.outputs.archive_suffix }}.zip
+            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/delivery-verification.json
+            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/START_HERE_UK.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
 
       - name: Upload first-party wheel and textual qualification only
         if: always()
