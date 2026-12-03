@@ -27,7 +27,7 @@ class InstalledProbeContracts(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="qwen3-installed-contract-")
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve(strict=True)
         self.product, self.prefix = self.root / "product", self.root / "prefix"
         self.site = self.prefix / "Lib/site-packages"
         self.source = self.product / "carr-library/scripts/res09_quality_cases.py"
