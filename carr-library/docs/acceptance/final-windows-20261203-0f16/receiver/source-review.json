@@ -1,0 +1,52 @@
+{
+  "schema": "resonance.product-receiver.source-review.v1",
+  "decision": "APPROVED_SOURCE_ONLY",
+  "script": {
+    "blob_sha": "a518ecb063723c994b1bad48be30d75d75ee0bc4",
+    "intended_path": "/resonance-work-0f16/tools/receive_product.py",
+    "lines": 529
+  },
+  "binding": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47019807588,
+    "source_sha": "34b68a1ea01348eaab619537da1308158777699b",
+    "repository_tree": "c87c0c8f495aa1112ad427b7810e5ce4fe2f36fd",
+    "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+    "workflow_head": "b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7",
+    "workflow_blob": "a33140c8fad386f72cff5452e98c67b173e0cffc"
+  },
+  "reviews": [
+    {
+      "reviewer": "/root",
+      "decision": "APPROVED",
+      "scope": "Reviewed directory/output ownership, existing verifier reuse, actual receipt and NVDA checks, and the exact two-line offline Git source-tree preflight. No blocking issue found."
+    },
+    {
+      "reviewer": "/root/catalog_integration",
+      "decision": "APPROVED",
+      "scope": "Read all 529 lines, the exact frozen create_delivery and install_windows sources, and the producing workflow schema. Confirmed the five outer filenames, native helper path, installed 158 minimum as 57 core plus 101 focused cases, EN/UK twelve NVDA assertions and query speech, reused=False, manifest/receipt/hash fields, and the offline source-tree resolver before destination/download. No functional blocker found."
+    }
+  ],
+  "verification_design": [
+    "Accept only successful GitHub metadata matching the pinned run, source, product tree and workflow head; hash and size must match the downloaded outer ZIP.",
+    "Keep the signed download URL in memory only; emitted errors and saved metadata omit it.",
+    "Create a fresh absolute destination with held no-follow directory descriptors and exclusive plain-file writes; admit exactly two product ZIPs, the Ukrainian guide and two qualification receipts.",
+    "Read only the bounded inner manifest with stdlib ZIP support, then use unchanged frozen create_delivery.verify_archives and its transfer gates for sealed archive admission. No delivered dependency or code is installed or executed.",
+    "Bind installed Windows PASS, module inventory and reconciled 158-or-more case count, source/tree/manifest and both archive hashes. Require the Python, MiniLM and OCR profile.",
+    "Require exactly EN/UK NVDA generated-text results, twelve assertions and exit zero in each locale, actual required query labels, and explicit NOT_RUN physical/audio/manual-listening scope.",
+    "Remove only the operation's verified outer wrapper after all checks succeed, then exclusively write root-download-verification.json. Failed receives retain their files for inspection."
+  ],
+  "frozen_source_blobs": {
+    "carr-library/packaging/create_delivery.py": "e78c2d26401ded1f20d71983b1219fa412b1fd3a",
+    "carr-library/packaging/install_windows.py": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+    "carr-library/tests/ui/nvda_capture_plugin.py": "81461ceb09294396ce7ccbc39954719a38c2ab31"
+  },
+  "execution": {
+    "compile": "NOT_RUN_ENVIRONMENT_UNAVAILABLE",
+    "artifact_download": "NOT_RUN",
+    "artifact_verification": "NOT_RUN",
+    "product_payload_execution": "NOT_RUN",
+    "library_upload": "NOT_RUN",
+    "note": "Source approval is not execution evidence. Compile once after the executor returns, then run only against the actual successful current product artifact. No synthetic PASS data was produced."
+  }
+}
