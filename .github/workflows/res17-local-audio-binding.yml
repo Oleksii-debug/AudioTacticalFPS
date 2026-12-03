@@ -64,6 +64,33 @@ jobs:
             tests/ui/test_engine_settings.py \
             tests/ui/test_local_audio_settings.py \
             2>&1 | tee local-audio-results/installed-tests.txt
+      - name: Prepare and select the actual pinned Windows audio component
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -c "import os; from carr_library.audio.local_runtime import preference_file; assert not os.path.lexists(preference_file()), 'Refuse to replace an existing runner selection.'"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-local-audio-selection'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -I -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          'YES' | python -I -B packaging/setup_local_audio.py --interactive --activate --archive $archive --output $audioBin 2>&1 | Tee-Object local-audio-results/native-setup.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual native save reopen processing and forget without an environment override
+        if: runner.os == 'Windows'
+        timeout-minutes: 7
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audioBin = Join-Path $env:RUNNER_TEMP 'carr-local-audio-selection/audio-runtime'
+          python -I -B scripts/windows_local_audio_selection_smoke.py --runtime $audioBin --output local-audio-results/native-selection.json 2>&1 | Tee-Object local-audio-results/native-selection.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve exact textual evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
