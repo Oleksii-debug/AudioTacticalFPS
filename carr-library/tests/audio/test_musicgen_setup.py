@@ -1741,7 +1741,7 @@ def test_musicgen_launch_observer_counts_real_owned_child_once_and_matches_child
     from carr_library.audio import engines
 
     probe, _traces = _cleanup_probe(monkeypatch)
-    expected = Path(sys.executable)
+    expected = Path(sys._base_executable)
     worker = "import json, os; print(json.dumps({'pid': os.getpid(), 'cwd': os.getcwd()}))"
     command = [str(expected), "-I", "-B", "-u", "-c", worker]
     original = engines.start_owned_process

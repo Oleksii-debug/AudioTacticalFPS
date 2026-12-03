@@ -100,7 +100,7 @@ def owned_worker(work, output):
                     "The actual installed native owner differs from the pinned source: " + name)
             state["production_modules"][name] = {"source": str(source), "installed": str(installed), **actual}
 
-        executable = Path(sys.executable).resolve(strict=True)
+        executable = Path(sys._base_executable).resolve(strict=True)
         cwd = executable.parent.parent.resolve(strict=True)
         worker = (
             "import json, os, sys\n"
