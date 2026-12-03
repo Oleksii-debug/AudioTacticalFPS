@@ -1,4 +1,4 @@
-name: RES-13 converged source qualification bf7f347
+name: RES-13 converged source qualification f2bf681
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -18,11 +18,11 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      TESTED_SHA: bf7f3471dcda7dfe11acf450a3a9445af928debc
+      TESTED_SHA: f2bf681cccd670cb6d07a4e346e6fc40c0018939
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: bf7f3471dcda7dfe11acf450a3a9445af928debc
+          ref: f2bf681cccd670cb6d07a4e346e6fc40c0018939
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -71,7 +71,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Product discovery of actual Liblouis failed.' }
       - name: Strict combined source
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py tests/ui/test_audio_publication.py tests/ui/test_keyboard_labels.py tests/ui/test_keyboard_manager.py tests/ui/test_main_menu_language.py tests/ui/test_portable_sync.py tests/ui/test_progress_labels.py tests/ui/test_res13_job_control_state.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res11_exact_edition_search.py tests/reader/test_braille_export.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_workflow_templates.py tests/ui/test_literal_static_text.py tests/ui/test_res13_native_reader_receipt.py tests/ui/test_res13_literal_edit_name.py tests/ui/test_ebook_dialog.py tests/reader/test_ebook_reader.py tests/reader/test_ebook_contents.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py tests/ui/test_audio_publication.py tests/ui/test_keyboard_labels.py tests/ui/test_keyboard_manager.py tests/ui/test_main_menu_language.py tests/ui/test_portable_sync.py tests/ui/test_progress_labels.py tests/ui/test_res13_desktop_status_locale.py tests/ui/test_res13_job_control_state.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res11_exact_edition_search.py tests/reader/test_braille_export.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_workflow_templates.py tests/ui/test_literal_static_text.py tests/ui/test_res13_native_reader_receipt.py tests/ui/test_res13_literal_edit_name.py tests/ui/test_ebook_dialog.py tests/reader/test_ebook_reader.py tests/reader/test_ebook_contents.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
           $rc = $LASTEXITCODE
           $rc | Set-Content res13-convergence-results/exit-code.txt
           if ($rc -ne 0) { throw 'Source regression gate failed' }
@@ -127,6 +127,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-convergence-bf7f347
+          name: res13-convergence-f2bf681
           path: carr-library/res13-convergence-results/
           if-no-files-found: warn
