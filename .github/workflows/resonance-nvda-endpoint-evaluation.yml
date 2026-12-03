@@ -26,7 +26,6 @@ jobs:
       NVDA_SPEECH_OUTPUT: espeak
       PRODUCT_REF: '30ef0d74169d8cbf3000e327beaf676cad2116fb'
       DIAGNOSTIC_REF: ${{ github.sha }}
-      EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -108,6 +107,8 @@ jobs:
           }
       - name: Evaluate the pinned signed cable only on this fresh disposable runner
         timeout-minutes: 5
+        env:
+          EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           $ErrorActionPreference = 'Stop'
           $helper = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/prepare-nvda-evaluation-endpoint.ps1'
