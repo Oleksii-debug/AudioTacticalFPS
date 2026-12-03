@@ -291,7 +291,7 @@ class ReviewDialog:
         layout.Add(self.confirmed, 0, wx.EXPAND | wx.ALL, 8)
         layout.Add(wx.StaticText(self.dialog, label=tr('Source review status')),
                    0, wx.LEFT | wx.RIGHT, 8)
-        self.status = wx.TextCtrl(self.dialog, value=_page_status(session.page, tr), style=wx.TE_READONLY)
+        self.status = wx.TextCtrl(self.dialog, value=_page_status(session.page, tr), style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetName(tr('Source review status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)

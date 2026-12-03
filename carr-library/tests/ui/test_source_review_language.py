@@ -50,7 +50,7 @@ def test_full_review_has_native_captions_exact_source_and_safe_defaults(pdf_case
     assert guidance.style == reader.style == wx.TE_READONLY | wx.TE_MULTILINE
     assert guidance.value == tr(ui.REVIEW_GUIDANCE) and guidance.focused
     assert reader.value == current.page.preview and '$(this is data)' in reader.value
-    assert view.status.style == wx.TE_READONLY
+    assert view.status.style == wx.TE_READONLY | wx.TE_MULTILINE
     assert view.status.value == tr('Unverified. No independent text review is recorded.')
     assert view.reviewer.value == '' and view.confirmed.value is False and not view.record.enabled
     cancel, = [control for control in wx.created if control.default]

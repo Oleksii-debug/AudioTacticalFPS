@@ -63,7 +63,7 @@ jobs:
           python -m pip install '.[test]'
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python -m pip check
-          python -m compileall -q src tests/security tests/ui/native_trust_status_smoke.py tests/ui/test_trust_status_language.py tests/ui/test_kx47_dialog_language.py tests/ui/test_book_batch_dialog.py tests/ui/test_book_batch_dialog_language.py tests/ui/test_source_review.py tests/ui/test_source_review_language.py tests/ui/test_audio_native_probe_policy.py scripts/windows_book_batch_smoke.py
+          python -m compileall -q src tests/security tests/ui/native_trust_status_smoke.py tests/ui/test_trust_status_language.py tests/ui/test_kx47_dialog_language.py tests/ui/test_book_batch_dialog.py tests/ui/test_book_batch_dialog_language.py tests/ui/test_source_review.py tests/ui/test_source_review_language.py tests/ui/test_audio_native_probe_policy.py scripts/windows_book_batch_smoke.py tests/ui/native_source_review_smoke.py
           python -I -m carr_library.security status > trusted-results/installed-private-status.txt
           python -I -c "import carr_library.security.anchors,carr_library.security.installation; import importlib.metadata as m; expected={'cryptography':'50.0.2','tuf':'7.0.1','securesystemslib':'1.6.0','urllib3':'2.8.0','cffi':'2.1.1','pycparser':'3.12'}; actual={k:m.version(k) for k in expected}; assert actual==expected; print(actual)" > trusted-results/installed-trust-profile.txt
           python -m pip list --format=json > trusted-results/installed-packages.json
@@ -108,6 +108,16 @@ jobs:
         timeout-minutes: 3
         run: |
           python -I -B tests/ui/native_trust_status_smoke.py --native 2>&1 | Tee-Object 'trusted-results/native-trust-status.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise installed source review in both languages with native cancel decisions
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $commit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 tests/ui/native_source_review_smoke.py --native --source-commit $commit --report trusted-results/native-source-review.json 2>&1 | Tee-Object 'trusted-results/native-source-review.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the existing pinned FFmpeg runtime for native book work
         if: runner.os == 'Windows'

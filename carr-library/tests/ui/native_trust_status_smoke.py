@@ -15,7 +15,7 @@ def _provider_namespace():
 
     path = Path(__file__).resolve().parents[2] / 'tests/ui/probe_catalog_quality_providers.py'
     raw = path.read_bytes()
-    expected = 'b99373dfc40558a732aae67e9600eb3f9e678f27'
+    expected = '40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944'
     actual = sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
     if actual != expected:
         raise RuntimeError('The native trust provider helper differs from its reviewed Git bytes.')
