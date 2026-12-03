@@ -487,6 +487,7 @@ def test_local_only():
                      'tests/loopback/test_translation_local_adapter.py',
                      'tests/loopback/test_managed_translation.py',
                      'tests/loopback/test_translation_qwen_adapter.py',
+                     'tests/loopback/test_translation_qwen3_adapter.py',
                      'tests/packaging/test_local_model_setup.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)

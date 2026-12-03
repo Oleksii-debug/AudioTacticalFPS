@@ -233,6 +233,10 @@ def test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui(open
     open_workspace('uk', inspect)
 
 
+@pytest.mark.parametrize('adapter_module,endpoint', [
+    ('translation_qwen', 'http://127.0.0.1:18089'),
+    ('translation_qwen3', 'http://127.0.0.1:18090'),
+])
 @pytest.mark.parametrize('language,source_name,budget_name,fetch_name,status_name', [
     ('en', 'Source language', 'Maximum approved reservation in USD; no default price',
      'Fetch languages', 'Preview, language inventory and charge status'),
@@ -240,13 +244,15 @@ def test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui(open
      'Отримати перелік мов', 'Перегляд, перелік мов і стан оплати'),
 ])
 def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
-        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name):
-    from carr_library.assistant.translation_qwen import ADAPTER, MODEL
+        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name, adapter_module, endpoint):
+    from importlib import import_module
+    adapter = import_module('carr_library.assistant.' + adapter_module)
+    ADAPTER, MODEL = adapter.ADAPTER, adapter.MODEL
     original = PresentationService.__init__
     def initialize(self, root):
         original(self, root)
         self.profile = ProviderProfile('qwen-local', 'Qwen reviewed connection', ADAPTER,
-            'http://127.0.0.1:18089', MODEL, ('translation',), local=True)
+            endpoint, MODEL, ('translation',), local=True)
     monkeypatch.setattr(PresentationService, '__init__', initialize)
     def refresh(self, profile, *, approval, cancelled):
         assert not cancelled() and approval.mode == 'LOCAL_ONLY'
@@ -263,7 +269,7 @@ def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
         view.click(fetch_name)
         view.drain()
         assert view.service.calls == [('readiness',)] and len(view.questions) == 1
-        assert 'Qwen' in view.questions[0][0] and '127.0.0.1:18089' in view.questions[0][0]
+        assert 'Qwen' in view.questions[0][0] and endpoint in view.questions[0][0]
         message = view.find(status_name).value
         assert 'Qwen' in message
         assert ('not attested' if language == 'en' else 'не підтверджує') in message

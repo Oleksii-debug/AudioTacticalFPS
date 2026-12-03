@@ -8,7 +8,7 @@ from uuid import uuid4
 from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
-from ..providers import LOCAL_TRANSLATION_PROVIDER, LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER
+from ..providers import LOCAL_TRANSLATION_PROVIDER, LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDERS
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -188,7 +188,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                    and profiles[index].id.startswith('madlad-')
                    and profiles[index].model.startswith('madlad400-3b-mt-ct2-int8@'))
         auto = not managed and not (profiles and 0 <= provider.GetSelection() < len(profiles)
-                    and profiles[provider.GetSelection()].provider == QWEN_TRANSLATION_PROVIDER)
+                    and profiles[provider.GetSelection()].provider in QWEN_TRANSLATION_PROVIDERS)
         source_codes = (['auto'] if auto else []) + [row['language'] for row in source_rows]
         target_codes = [row['language'] for row in target_rows]
         source.SetItems(([t('auto — detect source language')] if auto else []) +
@@ -307,7 +307,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             if wx.MessageBox(
                     (t('Check the selected Qwen model at {endpoint}? No selected text is sent. '
                        'English/Ukrainian are adapter directions, not independently qualified language quality.',
-                       endpoint=chosen.endpoint) if chosen.provider == QWEN_TRANSLATION_PROVIDER else
+                       endpoint=chosen.endpoint) if chosen.provider in QWEN_TRANSLATION_PROVIDERS else
                      t('Contact this selected local translator at {endpoint} for its declared language pairs? '
                      'No selected text or credential is sent. This request does not attest its runtime or translation quality.',
                      endpoint=chosen.endpoint)
@@ -322,7 +322,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 load_languages()
                 report(t('The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
                          'model bytes and language quality are not attested by this request.')
-                       if chosen.provider == QWEN_TRANSLATION_PROVIDER else
+                       if chosen.provider in QWEN_TRANSLATION_PROVIDERS else
                        t('{count} provider-declared language codes cached for this exact profile. '
                        'This list is not a claim of independently verified translation quality.', count=len(rows)))
             begin('Fetching supported translation languages',

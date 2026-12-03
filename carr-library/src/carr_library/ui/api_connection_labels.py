@@ -51,6 +51,10 @@ UK = {
         "Локальний LibreTranslate: явно вибрана адреса цього комп’ютера, без облікових даних",
     "Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)":
         "Локальний переклад Qwen 2.5: англійська й українська; перевірений рушій",
+    "Local Qwen3 4B Instruct 2507 translation (English/Ukrainian; separate runtime)":
+        "Локальний переклад Qwen3 4B Instruct 2507: англійська й українська; окремий рушій",
+    "Selected Qwen3 translator origin; explicit loopback IP and port":
+        "Адреса вибраного перекладача Qwen3: явна локальна IP-адреса та порт",
     "Friendly account name":
         "Зрозуміла назва підключення",
     "Advanced v3 project":
