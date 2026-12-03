@@ -1,0 +1,108 @@
+{
+  "schema": "resonance-acceptance-index/1",
+  "scope": "Original actual installed NVDA English failure, retained without modifying raw bytes",
+  "source_commit": "a3979875c662f7ce0392317e066ef2e064a2858f",
+  "source_tree": "3c33928fa83d0cb058e27e888b843d82f89b95e0",
+  "workflow_run": 47021224876,
+  "workflow_job": 143963127839,
+  "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47021224876",
+  "workflow_status": "FAIL",
+  "nvda_status": "FAIL",
+  "ui_language": "en",
+  "installed_module_record_and_source": "PASS",
+  "completed_checks": [
+    {
+      "name": "NVDA observes the initial search field",
+      "result": "PASS"
+    },
+    {
+      "name": "Tab reaches advanced-query button",
+      "result": "PASS"
+    },
+    {
+      "name": "Shift+Tab returns to the search edit",
+      "result": "PASS"
+    },
+    {
+      "name": "F1 opens the main keyboard guide",
+      "result": "PASS"
+    },
+    {
+      "name": "Escape closes the main guide",
+      "result": "PASS"
+    }
+  ],
+  "failed_check": "Ctrl+R opens the real book chooser",
+  "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 342, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the real book chooser: focus='Full source page or text segment'; required speech=('Read a book', 'Resonance fixture')\n",
+  "observations_of_actual_reader": [
+    {
+      "sequence": 24,
+      "kind": "speech_queued",
+      "text": "Read book — Resonance fixture   dialog  ",
+      "focus": {
+        "process_id": 2568,
+        "name": "Read book — Resonance fixture",
+        "value": null,
+        "windowClassName": "#32770",
+        "windowHandle": 328436,
+        "role": "DIALOG",
+        "states": [
+          "FOCUSABLE"
+        ]
+      }
+    },
+    {
+      "sequence": 28,
+      "kind": "speech_queued",
+      "text": "Full source page or text segment   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  ",
+      "focus": {
+        "process_id": 2568,
+        "name": "Full source page or text segment",
+        "value": "Resonance fixture text. Український оригінал збережено.\r\nThis source is synthetic, local and unchanged by bookmarks.",
+        "windowClassName": "Edit",
+        "windowHandle": 131816,
+        "role": "EDITABLETEXT",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED",
+          "MULTILINE",
+          "READONLY"
+        ]
+      }
+    }
+  ],
+  "interpretation": "The strict chooser assertion failed because the actual product opened the catalog's already selected edition directly. The original report remains FAIL; reaching the source reader does not retroactively satisfy the chooser gate.",
+  "not_run": [
+    "Remaining English reader and Search Center steps",
+    "Ukrainian iteration in this owner run",
+    "Manual NVDA listening, physical keyboard/audio and Braille"
+  ],
+  "original_artifact": {
+    "id": 15686500255,
+    "bytes": 3247881,
+    "sha256": "dc18617b6e3c1d8fe7e0c78fcd3580333caf322873eb8af116d3e2549e232c77",
+    "members": 40
+  },
+  "related_full_job_log_commit": "2712dd95919da364d2b3cc99ba53d9762132c435",
+  "files": [
+    {
+      "name": "installed-nvda-en/result.json",
+      "bytes": 55525,
+      "sha256": "9567494cfb362aa6a59d1310b1ce24374c68c96165de0126a3e21ac4d8c130d3",
+      "git_blob": "efcfc6a75457ead21c8e1ba01ead6ca3888ec375"
+    },
+    {
+      "name": "installed-nvda-en/nvda-observations.jsonl",
+      "bytes": 26068,
+      "sha256": "2d473e9980b8eac301608e2b4da84cfaa618394a706f8fae137baa4cc11b085c",
+      "git_blob": "0852ed1532b405d1ce44285b171e30f086323026"
+    },
+    {
+      "name": "installed-nvda-en/nvda.log",
+      "bytes": 48835,
+      "sha256": "13acff2bdaa19729527698b4c6057bef401f2a2b0aa422833037cf9c1ee8ca4a",
+      "git_blob": "275e8a2b6a5546edef721e14fd5b96fcabf369f3"
+    }
+  ],
+  "contents_policy": "Only original textual observer/report/log bytes are preserved here; no runtime, model, audio, wheel or third-party archive bytes."
+}
