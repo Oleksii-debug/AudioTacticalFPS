@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "nvda_release": "2026.3.2",
+  "nvda_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+  "installer": {
+    "url": "https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe",
+    "filename": "nvda_2026.3.2.exe",
+    "bytes": 70215952,
+    "sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e"
+  },
+  "sources": [
+    {
+      "source": "tests/system/libraries/SystemTestSpy/speechSpyGlobalPlugin.py",
+      "url": "https://raw.githubusercontent.com/nvaccess/nvda/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/tests/system/libraries/SystemTestSpy/speechSpyGlobalPlugin.py",
+      "destination": "profile/scratchpad/globalPlugins/speechSpyGlobalPlugin/__init__.py",
+      "git_blob_sha1": "48b6bfaa889050e9e0a8ce7efd684d7c98f783bd",
+      "bytes": 20955
+    },
+    {
+      "source": "tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py",
+      "url": "https://raw.githubusercontent.com/nvaccess/nvda/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py",
+      "destination": "profile/scratchpad/synthDrivers/speechSpySynthDriver.py",
+      "git_blob_sha1": "994865f480671d1037ff8e2526063e5df74592a3",
+      "bytes": 4219
+    },
+    {
+      "source": "tests/system/libraries/SystemTestSpy/blockUntilConditionMet.py",
+      "url": "https://raw.githubusercontent.com/nvaccess/nvda/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/tests/system/libraries/SystemTestSpy/blockUntilConditionMet.py",
+      "destination": "profile/scratchpad/globalPlugins/speechSpyGlobalPlugin/blockUntilConditionMet.py",
+      "git_blob_sha1": "fe95d527e9ef9c7106ba48e51f7004b9a188f747",
+      "bytes": 3203
+    },
+    {
+      "source": "tests/system/nvdaSettingsFiles/standard-dontShowWelcomeDialog.ini",
+      "url": "https://raw.githubusercontent.com/nvaccess/nvda/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/tests/system/nvdaSettingsFiles/standard-dontShowWelcomeDialog.ini",
+      "destination": "profile/nvda.ini",
+      "git_blob_sha1": "c259ecf3a89c0885b82b8f04817eb28a52f777ba",
+      "bytes": 596
+    },
+    {
+      "source": "copying.txt",
+      "url": "https://raw.githubusercontent.com/nvaccess/nvda/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/copying.txt",
+      "destination": "licenses/nvda-copying.txt",
+      "git_blob_sha1": "014d8f7e9f95474cfa4e2705dee0486acf262700",
+      "bytes": 53408
+    }
+  ],
+  "robotremoteserver": {
+    "version": "1.1.1",
+    "url": "https://files.pythonhosted.org/packages/ce/77/532abf69fe4107cf0dea47c84816cb4ed65e15f376cee93690fe89b0ec78/robotremoteserver-1.1.1-py2.py3-none-any.whl",
+    "filename": "robotremoteserver-1.1.1-py2.py3-none-any.whl",
+    "bytes": 15218,
+    "sha256": "a344051d4e2bf435e0970365d4051cda13100395e072ff88cb740f9c363206bf"
+  },
+  "boundary": "Real NVDA process and its unchanged official SystemTestSpy. Speech events are captured by the upstream spy synth. Physical audibility, acoustic quality and manual NVDA acceptance are not measured."
+}

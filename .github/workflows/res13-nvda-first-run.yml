@@ -1,4 +1,4 @@
-name: RES13 remembered reader choices
+name: RES13 NVDA keyboard first launch
 
 on:
   push:
@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   remembered-reader:
-    name: Windows installed reader preferences
+    name: Windows installed reader and real NVDA keyboard flow
     runs-on: windows-2022
-    timeout-minutes: 18
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
@@ -78,11 +78,23 @@ jobs:
         run: |
           & $env:CARR_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 tests/reader/test_voice_preferences.py tests/ui/test_reader_voice_preferences.py tests/ui/test_live_reading.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/ui/test_res02_discovery_handoff.py tests/ui/test_res02_voice_status.py tests/reader/test_res02_checkpoint_source_commit.py 2>&1 | Tee-Object ci-results/reader-preferences.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the exact official portable NVDA and unchanged upstream spy
+        timeout-minutes: 6
+        run: |
+          $nvdaRoot = Join-Path $env:RUNNER_TEMP 'res13-nvda-upstream'
+          & $env:CARR_PYTHON -I -B scripts/qualification/res13_nvda/prepare.py --destination $nvdaRoot --report ci-results/nvda-inputs.json 2>&1 | Tee-Object ci-results/nvda-prepare.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require real NVDA keyboard import reading pause stop and restart
+        timeout-minutes: 12
+        run: |
+          $privateRoot = Join-Path $env:RUNNER_TEMP 'res13-first-run-private'
+          & $env:CARR_PYTHON -I -B scripts/qualification/res13_nvda/first_run.py --preparation ci-results/nvda-inputs.json --private $privateRoot --report ci-results/nvda-first-run.json 2>&1 | Tee-Object ci-results/nvda-first-run.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain textual qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-reader-preferences-${{ github.sha }}
+          name: res13-nvda-first-run-${{ github.sha }}
           path: |
             carr-library/ci-results/*.txt
             carr-library/ci-results/*.json
