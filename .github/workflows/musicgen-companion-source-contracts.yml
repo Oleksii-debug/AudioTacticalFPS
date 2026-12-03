@@ -1,0 +1,196 @@
+name: MusicGen companion source contracts
+
+on:
+  push:
+    branches: ['review/musicgen-companion-source-20261203']
+    paths: ['.github/workflows/musicgen-companion-source-contracts.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: musicgen-companion-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CONSUMER_COMMIT: '015634f90392dd5081eae4bc027d66b1f2e7b276'
+      ASSEMBLER_COMMIT: '27f9ff6b713de8b30ef355509bd9628e26f3dc7c'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PY_COLORS: '0'
+      NO_COLOR: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_INPUT: '1'
+      OMP_THREAD_LIMIT: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - name: Check out the exact consumer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '015634f90392dd5081eae4bc027d66b1f2e7b276'
+          path: consumer
+          persist-credentials: false
+      - name: Check out the exact assembler independently
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '27f9ff6b713de8b30ef355509bd9628e26f3dc7c'
+          path: assembler
+          persist-credentials: false
+      - name: Select exact source-test Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Bind both clean source identities before tests
+        shell: bash
+        run: |
+          python -I -B - <<'PY'
+          import hashlib, json, os, platform, subprocess, sys
+          from pathlib import Path
+          root = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          evidence = root / 'source-evidence'
+          evidence.mkdir(exist_ok=False)
+          if sys.implementation.name != 'cpython' or sys.version_info[:3] != (3, 11, 18) or sys.platform != 'linux':
+              raise SystemExit('Exact Linux CPython 3.11.18 is required.')
+          selected = (
+              ('consumer', os.environ['CONSUMER_COMMIT'], 'packaging/setup_musicgen_models.py', 'scripts/check_musicgen_model_setup.py'),
+              ('assembler', os.environ['ASSEMBLER_COMMIT'], 'packaging/package_musicgen_companion.py', 'scripts/check_musicgen_companion_package.py'),
+          )
+          inputs = {}
+          for name, expected, helper, checks in selected:
+              checkout = root / name
+              def git(*args):
+                  return subprocess.check_output(['git', '-C', str(checkout), *args], text=True).strip()
+              if git('rev-parse', 'HEAD') != expected or git('status', '--porcelain', '--untracked-files=no'):
+                  raise SystemExit('Source identity or tracked cleanliness differs: ' + name)
+              inputs[name] = {'commit': expected, 'tree': git('rev-parse', 'HEAD^{tree}'), 'files': {}}
+              for relative in (helper, checks, 'scripts/ci_check.py'):
+                  raw = (checkout / 'carr-library' / relative).read_bytes()
+                  inputs[name]['files'][relative] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          record = {'schema': 'resonance.musicgen-companion-source-inputs/1',
+                    'workflow_commit': os.environ['GITHUB_SHA'], 'run_id': os.environ['GITHUB_RUN_ID'],
+                    'python': sys.version, 'executable': sys.executable, 'platform': platform.platform(),
+                    'sources': inputs, 'scope': 'Linux source and filesystem contracts only; no native build, model acquisition or inference.'}
+          (evidence / 'inputs.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Install only the pinned source-test runner
+        shell: bash
+        run: |
+          python -m pip install --no-input pytest==9.0.2
+          python -m pip list --format=json > "$GITHUB_WORKSPACE/source-evidence/python-packages.json"
+      - name: Consumer 25 independent source cases
+        id: consumer
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 6
+        working-directory: consumer/carr-library
+        shell: bash
+        run: |
+          set +e
+          cpus=$(python -I -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')
+          ulimit -v 2097152 || exit $?
+          taskset -c "$cpus" python -B scripts/ci_check.py scripts/check_musicgen_model_setup.py 2>&1 | tee "$GITHUB_WORKSPACE/source-evidence/consumer.log"
+          statuses=("${PIPESTATUS[@]}")
+          status=${statuses[0]}
+          printf '%s\n' "$status" > "$GITHUB_WORKSPACE/source-evidence/consumer.exit"
+          if [[ "${statuses[1]}" -ne 0 ]]; then exit "${statuses[1]}"; fi
+          exit "$status"
+      - name: Assembler 19 independent source cases
+        id: assembler
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 6
+        working-directory: assembler/carr-library
+        shell: bash
+        run: |
+          set +e
+          cpus=$(python -I -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')
+          ulimit -v 2097152 || exit $?
+          taskset -c "$cpus" python -B scripts/ci_check.py scripts/check_musicgen_companion_package.py 2>&1 | tee "$GITHUB_WORKSPACE/source-evidence/assembler.log"
+          statuses=("${PIPESTATUS[@]}")
+          status=${statuses[0]}
+          printf '%s\n' "$status" > "$GITHUB_WORKSPACE/source-evidence/assembler.exit"
+          if [[ "${statuses[1]}" -ne 0 ]]; then exit "${statuses[1]}"; fi
+          exit "$status"
+      - name: Require both complete zero-skip source results
+        if: always()
+        env:
+          CONSUMER_OUTCOME: ${{ steps.consumer.outcome }}
+          ASSEMBLER_OUTCOME: ${{ steps.assembler.outcome }}
+        shell: bash
+        run: |
+          python -I -B - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+          root = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          evidence = root / 'source-evidence'
+          evidence.mkdir(exist_ok=True)
+          results, failures = {}, []
+          try:
+              inputs = json.loads((evidence / 'inputs.json').read_text(encoding='utf-8'))
+              if inputs['workflow_commit'] != os.environ['GITHUB_SHA'] or inputs['run_id'] != os.environ['GITHUB_RUN_ID']:
+                  raise ValueError('Source input receipt belongs to another workflow run.')
+              for name in ('consumer', 'assembler'):
+                  if inputs['sources'][name]['commit'] != os.environ[name.upper() + '_COMMIT']:
+                      raise ValueError('Source input receipt differs from the required tuple.')
+          except Exception as exc:
+              failures.append('input-receipt')
+              results['input_receipt'] = {'status': 'FAIL', 'error': type(exc).__name__ + ': ' + str(exc)}
+          for name, expected, suite, count in (
+              ('consumer', os.environ['CONSUMER_COMMIT'], 'scripts/check_musicgen_model_setup.py', 25),
+              ('assembler', os.environ['ASSEMBLER_COMMIT'], 'scripts/check_musicgen_companion_package.py', 19),
+          ):
+              row = {'source_commit': expected, 'required_collected_cases': count, 'status': 'FAIL'}
+              try:
+                  raw = (evidence / (name + '.log')).read_bytes()
+                  if len(raw) > 32 * 1024 * 1024:
+                      raise ValueError('Source log exceeds its retained bound.')
+                  text = raw.decode('utf-8', errors='strict')
+                  row['log_sha256'] = hashlib.sha256(raw).hexdigest()
+                  row['log_bytes'] = len(raw)
+                  row['step_outcome'] = os.environ[name.upper() + '_OUTCOME']
+                  row['exit_code'] = int((evidence / (name + '.exit')).read_text(encoding='ascii').strip())
+                  collected = re.findall(r'^collected (\d+) items?\s*$', text, flags=re.MULTILINE)
+                  match = re.findall(r'^PASS: ' + re.escape(suite) + r': junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=\d+\.\d+$', text, flags=re.MULTILINE)
+                  if row['step_outcome'] != 'success' or row['exit_code'] != 0 or collected != [str(count)] or len(match) != 1 or int(match[0]) < count:
+                      raise ValueError('Required exact collection or strict runner PASS is absent.')
+                  if text.count('Required suites complete: 1; passed=1; failed=0') != 1:
+                      raise ValueError('The one required suite did not finish completely.')
+                  checkout = root / name
+                  def git(*args):
+                      return subprocess.check_output(['git', '-C', str(checkout), *args], text=True).strip()
+                  if git('rev-parse', 'HEAD') != expected or git('status', '--porcelain', '--untracked-files=no'):
+                      raise ValueError('The source changed during verification.')
+                  row.update(status='PASS', collected_cases=count, junit_cases=int(match[0]), source_tree=git('rev-parse', 'HEAD^{tree}'))
+              except Exception as exc:
+                  row['error'] = type(exc).__name__ + ': ' + str(exc)
+                  failures.append(name)
+              results[name] = row
+          result = {'schema': 'resonance.musicgen-companion-source-results/1',
+                    'workflow_commit': os.environ['GITHUB_SHA'], 'run_id': os.environ['GITHUB_RUN_ID'],
+                    'status': 'PASS' if not failures else 'FAIL', 'sources': results,
+                    'boundaries': {'windows_native': 'NOT_RUN', 'model_acquisition': 'NOT_RUN',
+                                   'inference': 'NOT_RUN', 'redistribution_rights': 'NOT_ESTABLISHED',
+                                   'network_policy': 'Existing ci_check Python offline admission; not an OS sandbox.',
+                                   'junit': 'Strict runner validates then removes temporary XML; durable original stdout logs retained.',
+                                   'counts': 'Collected cases are independent executions; extra JUnit subtest rows are separate.'}}
+          (evidence / 'result.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(result, sort_keys=True))
+          if failures:
+              raise SystemExit('Required source gates failed: ' + ', '.join(failures))
+          PY
+      - name: Retain original source logs and identity receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: musicgen-companion-source-${{ github.run_id }}
+          path: source-evidence/
+          if-no-files-found: error
+          retention-days: 14
