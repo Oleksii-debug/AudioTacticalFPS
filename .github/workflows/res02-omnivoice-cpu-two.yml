@@ -110,7 +110,7 @@ jobs:
         timeout-minutes: 12
         run: |
           $ErrorActionPreference = 'Stop'
-          & $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile --require-hashes -r product/carr-library/packaging/windows-cp311.lock -r product/carr-library/packaging/trusted-client.lock
+          & $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile --require-hashes -r product/carr-library/packaging/windows-cp311.lock -r product/carr-library/packaging/trusted-client.lock -r product/carr-library/packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

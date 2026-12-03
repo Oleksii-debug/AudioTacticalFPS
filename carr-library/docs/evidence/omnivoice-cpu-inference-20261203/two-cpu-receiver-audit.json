@@ -91,15 +91,15 @@
     },
     {
       "path": ".github/workflows/res02-omnivoice-cpu-two.yml",
-      "bytes": 20881,
-      "sha256": "bc238b1f9cd261f8f94cda4a27cc1db542bb06861189ffe417fdd44b322bc5fc",
-      "blob": "1ffd6500f38f83a2c3c5a2977f4e02f0356458e7"
+      "bytes": 20944,
+      "sha256": "6a4ff67ed39bbfc3503560fd343c5544778625d7ebd63910cf81adb381bea9e4",
+      "blob": "4773a14d19c2c8439ed1db3f042b0f2924739799"
     },
     {
       "path": "carr-library/docs/evidence/omnivoice-cpu-inference-20261203/two-cpu-counterpart.md",
-      "bytes": 5474,
-      "sha256": "b52bb392eaf68a249170bd470e1f556804b987fd5b4fc1c6fb88013f31c4e503",
-      "blob": "7e24e06cc4483bc68bda28509675056ddf99bede"
+      "bytes": 5865,
+      "sha256": "02a54fec0c49cba63933a761534b0d862cf665d8978e78786d0fee490b505476",
+      "blob": "5450b7676265ca1a23aea91b4387494150959e87"
     }
   ],
   "inherited_workflows": [
@@ -551,5 +551,14 @@
       "on": "on:\n  push:\n    branches:\n      - resonance/windows-nvda-20261203\n      - resonance/full-product-20261203\n      - 'carr/v3-acceptance-*'\n    paths:\n      - carr-library/**\n      - .github/workflows/resonance-windows-nvda.yml\n  workflow_dispatch:\n",
       "review": "NO_PUSH_MATCH_FOR_LITERAL_TWO_CPU_BRANCH"
     }
-  ]
+  ],
+  "source_test_closure": {
+    "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+    "product": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+    "blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+    "installed_only_in_source_job": true,
+    "mode": "HASH_LOCKED_EXISTING_TEST_TOOLS_NO_APPLICATION_INSTALL",
+    "reason": "Full historical resource module requires pytest, absent from prior unittest-only environment."
+  },
+  "prepublication_correction": "1b53 source review found missing pytest closure; only new source workflow install plus documentation corrected before publication."
 }

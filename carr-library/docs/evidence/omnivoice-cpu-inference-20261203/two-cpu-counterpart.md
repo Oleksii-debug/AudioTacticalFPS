@@ -75,6 +75,12 @@ first-error retention, an actual ordinary child environment, native log
 admission and exact full-module verdict rejection. Their native log/API/archive
 inputs are explicit synthetic fixtures; they do not qualify an OmniVoice model.
 
+The source job additionally installs the existing exact4fb hash-locked
+packaging/windows-sync-test-cp311.lock (blob e3f6eda5976e867abe7267c04e0b867b1fd16f7a):
+pytest9.0.2 and its already reviewed complete test-tool closure. The original
+unittest-only environment did not include pytest. The native inference job's
+third-party closure is unchanged. No application distribution is installed.
+
 The gate also executes the complete historical exact4fb
 tests/operations/test_resources.py through that product's unchanged strict
 ci_check.py. It retains actual collection counts and original output and
