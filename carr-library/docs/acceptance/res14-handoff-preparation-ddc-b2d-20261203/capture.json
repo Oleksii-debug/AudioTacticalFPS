@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "status": "PREPARED_AND_INDEPENDENTLY_REVIEWED",
+  "scope": "Final handoff helper preparation and review only; actual artifact admission and Windows qualification are not claimed.",
+  "application_source_commit": "ddc791a4ab570c35ef10052428a0cd8567b7ba97",
+  "application_tree": "cd66b9ba7163636da727d3acda04c9daaac9e417",
+  "bootstrap_source_commit": "b2d011d49436f93f8c84256031d473e5a0e7e4ff",
+  "required_application_run": 47056221092,
+  "required_bootstrap_run": 47056832040,
+  "helper": {
+    "file": "prepare_final_handoff.py",
+    "bytes": 9130,
+    "sha256": "714906ca01ffa5337e04c022cc4850607d6d68540d9a0543e8fe17c3a3ea79ce",
+    "git_blob": "1d429cea3f693407b2acb0e36f626a04d01c77db"
+  },
+  "validation": {
+    "syntax": "PASS",
+    "independent_source_and_receipt_contract_review": "APPROVED_WITH_LITERAL_ONLY_REPIN",
+    "actual_artifact_admission": "NOT_RUN",
+    "actual_delivery_creation": "NOT_RUN"
+  },
+  "contract": {
+    "required_successful_exact_runs": 2,
+    "required_windows_pass_fields": 13,
+    "payload_files": 12,
+    "first_party_only": true,
+    "retains_payload_bytes": true,
+    "operation": "Removes only owner-package directory prefix; qualification evidence remains a separate receipt.",
+    "no_qualification_substitution": true
+  },
+  "review_basis": {
+    "bootstrap_workflow_blob": "550c4d3351031005b7222c1a7cfd56546229bc55",
+    "builder_blob": "c25ce163d2c035354462bd78493c5dbf94339252",
+    "prior_reviewed_helper_commit": "990e6a645e67eaf63058117aed0cfbc822256885",
+    "helper_change": "Only five exact application/tree/bootstrap/run constants changed; all payload sources, inventory, SHA and qualification admission checks are unchanged."
+  },
+  "limitations": [
+    "This preparation record does not certify any Windows run.",
+    "No third-party runtime or model is included here.",
+    "Physical listening, manual NVDA/Braille and signed release are not asserted."
+  ],
+  "work_status": "DONE"
+}
