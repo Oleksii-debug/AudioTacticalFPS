@@ -13,23 +13,26 @@ def page_coverage_status(baseline, candidate, budget):
     budget()
     if not baseline or len(candidate) < len(baseline):
         return 'page_candidate_incomplete_geometry'
-    used = set()
+    # Distinct TSV rows may report identical pixel coordinates. They cannot
+    # provide independent geometric coverage for two baseline words.
+    used_boxes = set()
     comparisons = 0
     for word in baseline:
         x, y, w, h = word['bbox']
-        for index, alternative in enumerate(candidate):
+        for alternative in candidate:
             comparisons += 1
             if comparisons > MAX_COVERAGE_COMPARISONS:
                 return 'page_candidate_geometry_budget'
             if comparisons % 256 == 0:
                 budget()
-            if index in used:
+            box = tuple(alternative['bbox'])
+            if box in used_boxes:
                 continue
-            a, b, c, d = alternative['bbox']
+            a, b, c, d = box
             overlap = (max(0, min(x + w, a + c) - max(x, a)) *
                        max(0, min(y + h, b + d) - max(y, b)))
             if 2 * overlap >= max(w * h, c * d):
-                used.add(index)
+                used_boxes.add(box)
                 break
         else:
             return 'page_candidate_incomplete_geometry'
