@@ -1,0 +1,85 @@
+RUN: required suite: tests/e2e/test_desktop_preferences.py
+RUN: required suite: tests/ui/test_res13_interface_language_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/final-product/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/ui/test_res13_interface_language_dialog.py::test_chooser_localizes_its_current_language_and_settles_before_change[0-en] PASSED [  4%]
+tests/ui/test_res13_interface_language_dialog.py::test_chooser_localizes_its_current_language_and_settles_before_change[0-uk] PASSED [  8%]
+tests/ui/test_res13_interface_language_dialog.py::test_chooser_localizes_its_current_language_and_settles_before_change[1-en] PASSED [ 12%]
+tests/ui/test_res13_interface_language_dialog.py::test_chooser_localizes_its_current_language_and_settles_before_change[1-uk] PASSED [ 16%]
+tests/ui/test_res13_interface_language_dialog.py::test_cancel_destroys_without_reading_selection_or_changing_language[en] PASSED [ 20%]
+tests/ui/test_res13_interface_language_dialog.py::test_cancel_destroys_without_reading_selection_or_changing_language[uk] PASSED [ 25%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[en--1] PASSED [ 29%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[en-2] PASSED [ 33%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[en-None] PASSED [ 37%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[en-True] PASSED [ 41%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[en-0.0] PASSED [ 45%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[en-0] PASSED [ 50%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[uk--1] PASSED [ 54%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[uk-2] PASSED [ 58%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[uk-None] PASSED [ 62%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[uk-True] PASSED [ 66%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[uk-0.0] PASSED [ 70%]
+tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[uk-0] PASSED [ 75%]
+tests/ui/test_res13_interface_language_dialog.py::test_exception_destroys_without_attempting_language_change PASSED [ 79%]
+tests/ui/test_res13_interface_language_dialog.py::test_accepted_language_is_saved_only_after_the_modal_is_destroyed[en-1] PASSED [ 83%]
+tests/ui/test_res13_interface_language_dialog.py::test_accepted_language_is_saved_only_after_the_modal_is_destroyed[uk-0] PASSED [ 87%]
+tests/ui/test_res13_interface_language_dialog.py::test_persistence_failure_keeps_chosen_session_language_and_explains_it[en-1] PASSED [ 91%]
+tests/ui/test_res13_interface_language_dialog.py::test_persistence_failure_keeps_chosen_session_language_and_explains_it[uk-0] PASSED [ 95%]
+tests/ui/test_res13_interface_language_dialog.py::test_cancel_does_not_call_persistent_preference_writer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-nrurqowu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_res13_interface_language_dialog.py::test_chooser_localizes_its_current_language_and_settles_before_change[0-en]
+0.00s setup    tests/ui/test_res13_interface_language_dialog.py::test_chooser_localizes_its_current_language_and_settles_before_change[0-en]
+0.00s call     tests/ui/test_res13_interface_language_dialog.py::test_exception_destroys_without_attempting_language_change
+0.00s call     tests/ui/test_res13_interface_language_dialog.py::test_accepted_language_is_saved_only_after_the_modal_is_destroyed[en-1]
+0.00s teardown tests/ui/test_res13_interface_language_dialog.py::test_invalid_selection_never_changes_language_and_reports_after_destroy[uk--1]
+============================== 24 passed in 0.22s ==============================
+PASS: tests/ui/test_res13_interface_language_dialog.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/final-product/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/e2e/test_desktop_preferences.py::test_remembered_folder_reopens_the_same_unicode_library PASSED [  4%]
+tests/e2e/test_desktop_preferences.py::test_incomplete_restore_cannot_replace_previous_folder PASSED [  8%]
+tests/e2e/test_desktop_preferences.py::test_failed_settings_publish_keeps_previous_location PASSED [ 12%]
+tests/e2e/test_desktop_preferences.py::test_invalid_settings_are_rejected_without_rewriting[{broken] PASSED [ 16%]
+tests/e2e/test_desktop_preferences.py::test_invalid_settings_are_rejected_without_rewriting[{"version": 1, "active_data_dir": "../relative"}] PASSED [ 20%]
+tests/e2e/test_desktop_preferences.py::test_language_is_durable_before_the_first_library_and_survives_location_changes PASSED [ 25%]
+tests/e2e/test_desktop_preferences.py::test_existing_v1_location_is_preserved_when_language_is_first_saved PASSED [ 29%]
+tests/e2e/test_desktop_preferences.py::test_failed_language_publish_keeps_both_previous_preferences PASSED [ 33%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{broken] PASSED [ 37%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":2,"active_data_dir":null,"ui_language":"en","ui_language":"uk","audio_runtime":null}] PASSED [ 41%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":true,"active_data_dir":null}] PASSED [ 45%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":2,"active_data_dir":null,"ui_language":"unknown","audio_runtime":null}] PASSED [ 50%]
+tests/e2e/test_desktop_preferences.py::test_malformed_or_future_settings_are_not_overwritten_by_language_choice[{"version":3,"active_data_dir":null,"ui_language":"en"}] PASSED [ 54%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[de] PASSED [ 58%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[] PASSED [ 62%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[None] PASSED [ 66%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[True] PASSED [ 70%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[1] PASSED [ 75%]
+tests/e2e/test_desktop_preferences.py::test_invalid_language_never_creates_settings[language5] PASSED [ 79%]
+tests/e2e/test_desktop_preferences.py::test_busy_settings_writer_does_not_drop_either_preference PASSED [ 83%]
+tests/e2e/test_desktop_preferences.py::test_first_ukrainian_launch_then_saved_english_survives_real_cli_dispatch PASSED [ 87%]
+tests/e2e/test_desktop_preferences.py::test_explicit_language_override_is_one_launch_and_never_rewrites_saved_choice[en-uk] PASSED [ 91%]
+tests/e2e/test_desktop_preferences.py::test_explicit_language_override_is_one_launch_and_never_rewrites_saved_choice[uk-en] PASSED [ 95%]
+tests/e2e/test_desktop_preferences.py::test_unreadable_language_uses_ukrainian_for_session_without_repairing_settings PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-978gjz5k/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s call     tests/e2e/test_desktop_preferences.py::test_remembered_folder_reopens_the_same_unicode_library
+0.02s call     tests/e2e/test_desktop_preferences.py::test_first_ukrainian_launch_then_saved_english_survives_real_cli_dispatch
+0.01s call     tests/e2e/test_desktop_preferences.py::test_language_is_durable_before_the_first_library_and_survives_location_changes
+0.01s call     tests/e2e/test_desktop_preferences.py::test_failed_settings_publish_keeps_previous_location
+0.01s call     tests/e2e/test_desktop_preferences.py::test_incomplete_restore_cannot_replace_previous_folder
+============================== 24 passed in 0.38s ==============================
+PASS: tests/e2e/test_desktop_preferences.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.76
+Required suites complete: 2; passed=2; failed=0
