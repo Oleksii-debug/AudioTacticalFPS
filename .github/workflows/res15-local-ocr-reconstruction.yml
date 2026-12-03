@@ -7,12 +7,14 @@ on:
       - 'carr-library/packaging/**'
       - 'carr-library/tests/packaging/test_res15_local_ocr_reconstruction.py'
       - 'carr-library/tests/packaging/test_res10_private_package.py'
+      - 'carr-library/tests/ui/test_managed_playback_queue.py'
       - '.github/workflows/res15-local-ocr-reconstruction.yml'
   pull_request:
     branches: [resonance/cloud-handoff]
     paths:
       - 'carr-library/packaging/res10_private_package.py'
       - 'carr-library/tests/packaging/test_res15_local_ocr_reconstruction.py'
+      - 'carr-library/tests/ui/test_managed_playback_queue.py'
       - '.github/workflows/res15-local-ocr-reconstruction.yml'
 
 permissions:
@@ -52,10 +54,17 @@ jobs:
         run: |
           python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_local_ocr_reconstruction.py --junitxml=local-reconstruction.xml
           python -B scripts/res15_check_junit.py local-reconstruction.xml
+      - name: Require Save All queue recovery with exact source dependencies
+        run: |
+          python -c "import sys, subprocess, tomllib; pins=tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']; subprocess.check_call([sys.executable,'-m','pip','install',*pins])"
+          python -B scripts/res15_check_junit.py --pytest -q tests/ui/test_managed_playback_queue.py --junitxml=queue-recovery.xml
+          python -B scripts/res15_check_junit.py queue-recovery.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: local-reconstruction-${{ matrix.os }}-${{ github.run_id }}
-          path: carr-library/local-reconstruction.xml
+          path: |
+            carr-library/local-reconstruction.xml
+            carr-library/queue-recovery.xml
           if-no-files-found: error
           retention-days: 7
