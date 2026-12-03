@@ -1,0 +1,21 @@
+name: RES-02 preserved NVDA failure observations
+on:
+  push:
+    branches: [diagnostics/res02-preserved-nvda-8f-20261203-0f16]
+    paths: ['carr-library/scripts/read_preserved_nvda_failure.py', '.github/workflows/res02-preserved-nvda-failure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-existing-observations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Decode the two exact completed artifacts without rerunning acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B -X utf8 carr-library/scripts/read_preserved_nvda_failure.py
