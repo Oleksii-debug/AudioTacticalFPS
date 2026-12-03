@@ -36,7 +36,7 @@ PINNED = {
     "packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
     "packaging/qwen-setup/source-lock.json": "fe41486242086f745062a45c06d460fbad36c749",
     "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
-    "src/carr_library/assistant/llm.py": "7b60fa4ea537320bce87ec6a69e0487808b7c1b1",
+    "src/carr_library/assistant/llm.py": "554de8892bdaa0a0d334148aeac5f7f60b9365d1",
     "src/carr_library/providers.py": "f58dc522ee5df41c7baf1b22b648e542e1e4feb6",
     "src/carr_library/assistant/service.py": "ff9203a0223b673d546b940462882ac9c4a59bdf",
     "src/carr_library/assistant/models.py": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
