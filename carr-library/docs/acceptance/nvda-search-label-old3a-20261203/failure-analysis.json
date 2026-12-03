@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "reviewed_at_utc": "2026-12-03T07:40:17Z",
+  "status": "DONE_OLD_HEAD_FAILURE_DIAGNOSIS_AND_CURRENT_SOURCE_REGRESSION",
+  "observed_native_failure": {
+    "source": "3a4595e97186e6ead16c58cd5232c74a3fbd345d",
+    "run_id": 47038056028,
+    "job_id": 144019157189,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47038056028",
+    "conclusion": "FAIL",
+    "phase": "search_query",
+    "timeout_seconds": 25,
+    "app_pid": 2304,
+    "nvda_pid": 4732,
+    "actual_active_synthesizer": "oneCore",
+    "completed_required_speech_phases": [
+      "library_name",
+      "library_description"
+    ],
+    "english": "FAIL_AT_SEARCH_QUERY",
+    "ukrainian": "NOT_REACHED",
+    "evidence_sequences": [
+      {
+        "schema": 1,
+        "sequence": 6,
+        "kind": "queued_speech",
+        "nvda_pid": 4732,
+        "target_pid": 2304,
+        "monotonic": 552.4162768,
+        "text": "Library name   edit   blank  ",
+        "focus": {
+          "process_id": 2304,
+          "name": "Library name",
+          "value": "",
+          "role": "EDITABLETEXT",
+          "window_handle": 66186
+        },
+        "synthesizer": "oneCore"
+      },
+      {
+        "schema": 1,
+        "sequence": 34,
+        "kind": "queued_speech",
+        "nvda_pid": 4732,
+        "target_pid": 2304,
+        "monotonic": 552.8462746,
+        "text": "Library description (optional)   edit   multi line   blank  ",
+        "focus": {
+          "process_id": 2304,
+          "name": "Library description (optional)",
+          "value": "",
+          "role": "EDITABLETEXT",
+          "window_handle": 197162
+        },
+        "synthesizer": "oneCore"
+      },
+      {
+        "schema": 1,
+        "sequence": 66,
+        "kind": "queued_speech",
+        "nvda_pid": 4732,
+        "target_pid": 2304,
+        "monotonic": 553.9753002,
+        "text": "Research Search Center   dialog   Edition (exact)  ",
+        "focus": {
+          "process_id": 2304,
+          "name": "Libraries to search (Space selects)",
+          "value": "",
+          "role": "EDITABLETEXT",
+          "window_handle": 66346
+        },
+        "synthesizer": "oneCore"
+      },
+      {
+        "schema": 1,
+        "sequence": 67,
+        "kind": "queued_speech",
+        "nvda_pid": 4732,
+        "target_pid": 2304,
+        "monotonic": 553.9798763,
+        "text": "Libraries to search (Space selects)   edit   blank  ",
+        "focus": {
+          "process_id": 2304,
+          "name": "Libraries to search (Space selects)",
+          "value": "",
+          "role": "EDITABLETEXT",
+          "window_handle": 66346
+        },
+        "synthesizer": "oneCore"
+      },
+      {
+        "schema": 1,
+        "sequence": 68,
+        "kind": "focus",
+        "nvda_pid": 4732,
+        "target_pid": 2304,
+        "monotonic": 553.9801878,
+        "focus": {
+          "process_id": 2304,
+          "name": "Libraries to search (Space selects)",
+          "value": "",
+          "role": "EDITABLETEXT",
+          "window_handle": 66346
+        }
+      },
+      {
+        "schema": 1,
+        "sequence": 69,
+        "kind": "ordinary_exit_requested",
+        "nvda_pid": 4732,
+        "target_pid": 2304,
+        "monotonic": 578.9573465,
+        "accepted": true
+      },
+      {
+        "schema": 1,
+        "sequence": 70,
+        "kind": "observer_stopped",
+        "nvda_pid": 4732,
+        "target_pid": 2304,
+        "monotonic": 578.9577744
+      }
+    ],
+    "interpretation": "The native Ctrl+Alt+F action opened Research Search Center. NVDA reported the focused editable query field with the preceding Libraries to search (Space selects) label. The expected query-label speech was absent; the mandatory timeout correctly failed."
+  },
+  "existing_product_fix": {
+    "commit": "9d3919f40a473e35c3a52f97dfb82e84dc847401",
+    "path": "carr-library/src/carr_library/ui/federated_search.py",
+    "old_blob": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+    "old_sha256": "e0521d6514380ac2bc83fdd3327c83c3a69e1a84e1b9f11cf385c05d4b4477f9",
+    "frozen_source": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+    "reviewed_current_source": "38d14c5d481c64aaa10f0046cc41093bd0fe82b0",
+    "current_and_frozen_blob": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+    "current_and_frozen_sha256": "f3c003f5758613abbd589f63b5b05b64bea128000ac5edc928fb325c22d9042b",
+    "binding": "Exact public Git blob bytes read back and hashed independently. The frozen b0 and current 38d field modules are identical.",
+    "behavior": "Create each native StaticText before calling its control factory, preserving native sibling label association, control order, localized SetName and initial focus.",
+    "new_product_changes": 0,
+    "new_test_implementation_changes": 0
+  },
+  "source_execution": {
+    "started_utc": "2026-12-03T07:35:15.436343Z",
+    "base_source": "38d14c5d481c64aaa10f0046cc41093bd0fe82b0",
+    "node": "tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus",
+    "regression_scope": "Four real constructor cases with controlled wx widgets: English/Ukrainian and current/missing active library; all ten fields, native sibling order, localized names and initial focus. This is not native Windows execution.",
+    "before_scope": "Only the field module was temporarily replaced by exact old 3a blob bytes over the clean current 38d checkout. This is not a complete old-head suite run.",
+    "after_scope": "The exact current field bytes were restored before the 67-case NVDA contract module plus four constructor cases. The checkout was verified clean afterward.",
+    "captured_summary": {
+      "status": "PASS_OLD_DEFECT_REPRODUCED_CURRENT_SOURCE_FIXED",
+      "before": {
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-o",
+          "addopts=",
+          "-q",
+          "tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus",
+          "--junitxml=/workspace/scratch/fc3f3d8214b3/evidence/nvda-3a-search-failure-20261203/old-module-regression.xml"
+        ],
+        "exit_code": 1,
+        "wall_seconds": 0.548,
+        "cases": 4,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0,
+        "stdout_sha256": "630451e6b502399ea4d3248fc9db20fe605e9f37fc0cfb736d96c7ca7a4633fd",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "xml_sha256": "8a0731f61e07c10ebed986ab90955096fe345857dc6fb256b37095bf895f0df7",
+        "module_sha256": "e0521d6514380ac2bc83fdd3327c83c3a69e1a84e1b9f11cf385c05d4b4477f9"
+      },
+      "after": {
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-o",
+          "addopts=",
+          "-q",
+          "tests/ui/test_nvda_probe_contracts.py",
+          "tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus",
+          "--junitxml=/workspace/scratch/fc3f3d8214b3/evidence/nvda-3a-search-failure-20261203/current-source-regression.xml"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.843,
+        "cases": 71,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "stdout_sha256": "c685a1b201699882ff9130bb76b0482b7abaf60d27d9ff61f8ca92c16cbabccb",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "xml_sha256": "df138c73c31830259b61a8515f2d883e29c63ce8b26726b0304765e606798b4d",
+        "module_sha256": "f3c003f5758613abbd589f63b5b05b64bea128000ac5edc928fb325c22d9042b"
+      },
+      "product_source_changes": 0,
+      "actual_current_nvda": "PENDING_EXISTING_B0_RUN_47045563244"
+    },
+    "source_execution_output": {
+      "path": "source-execution-output.jsonl",
+      "bytes": 2665,
+      "sha256": "c573569c025033f9e16b79cbfa8ac471765a9124376d1313c215f3d090b96d0d",
+      "provenance": "Exact execution tool output, preserved without reformatting."
+    },
+    "original_workspace_files": {
+      "source-command.json": "90bdf34c480e43b3d58b548398c560c3862c66c7347a50985f04f24bb2dcd610",
+      "source-result.json": "019f929cbe3b07bd9464d6a9912ade5e0b705bf21012fe95eaf8ebd3cf661f64",
+      "old-module-regression-stdout.txt": "630451e6b502399ea4d3248fc9db20fe605e9f37fc0cfb736d96c7ca7a4633fd",
+      "old-module-regression.xml": "8a0731f61e07c10ebed986ab90955096fe345857dc6fb256b37095bf895f0df7",
+      "current-source-regression-stdout.txt": "c685a1b201699882ff9130bb76b0482b7abaf60d27d9ff61f8ca92c16cbabccb",
+      "current-source-regression.xml": "df138c73c31830259b61a8515f2d883e29c63ce8b26726b0304765e606798b4d"
+    },
+    "raw_file_status": "Original command/result, logs, XML and reproduction script were written in the workspace during execution. After the executor became unavailable they were not reread or republished as fabricated originals. Captured execution output and the verified stdout bytes are included here.",
+    "fixture_file_sha256": "243c35f810c29b8843742dd5a950a975d4112d46884ee21182c95bd5a8d59866",
+    "nvda_contract_file_sha256": "30841515999d2707f0a702bead77b47356a2ac14b065faf9b6ecbb9b0678a452"
+  },
+  "workflow_change": {
+    "path": ".github/workflows/resonance-windows-nvda.yml",
+    "old_blob": "ab217059a9034489f9c9a9319af1b6b2f156a8b2",
+    "new_blob": "c8bdf4ac5083ca5bacc3e0e5eef85191cb6ca1ed",
+    "scope": "Add only the existing four-case constructor node to the current focused source pytest invocation. The entire native job, triggers, five fresh owned speech checks per language, active driver identity and ordinary shutdown requirements are unchanged.",
+    "parser_execution": "NOT_RUN_AFTER_EXECUTOR_OUTAGE",
+    "source_suite": "71_PASS_BEFORE_OUTAGE",
+    "native_retry_requested": false
+  },
+  "existing_current_native_run": {
+    "source": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+    "run_id": 47045563244,
+    "jobs": [
+      {
+        "id": 144044344328,
+        "status": "queued",
+        "steps": 0
+      },
+      {
+        "id": 144044344716,
+        "status": "queued",
+        "steps": 0
+      }
+    ],
+    "observation_utc": "2026-12-03T07:40:17Z",
+    "status": "QUEUED_NO_RESULT",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045563244"
+  },
+  "manual_nvda": "NOT_RUN",
+  "auditory_quality": "NOT_RUN",
+  "physical_braille": "NOT_RUN",
+  "acceptance_limit": "The old failure remains FAIL. The source diagnosis and regression are complete. Actual frozen-product NVDA acceptance remains open until the existing b0 job completes; no source result is promoted to native success."
+}

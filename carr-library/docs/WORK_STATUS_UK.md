@@ -229,3 +229,10 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 |---|---|---|---|
 | `DONE` | Окремий repacker незміненого AudioCraft: точні Git-об’єкти, власна назва дистрибуції, явні 27 залежностей, bounded output і повний RECORD | [a686629](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a68662959044528ede0c0ff53834f7c0d830bde8); [оригінальні журнали та незалежний огляд](acceptance/audiocraft-inference-wheel-20261203/README_UK.md). Остаточні 12 PASS, 0 FAIL/SKIP; strict core metadata PASS після збереженого початкового metadata FAIL | Справжній worker import без PESQ і Windows runtime — `NOT_RUN` у цьому checkpoint |
 | `DONE` | Фактичне складання й незалежна перевірка source-only wheel з exact upstream `896ec7c47f5e5d1e5aa1e4b260c4405328bf009d` | [Квитанція](acceptance/audiocraft-inference-wheel-20261203/independent-review.json): 135 незмінених файлів, 142 ZIP/RECORD записи, exact tree `5d0a93d140b19c73053d8ea4d22b699a7ddb8a90`, MIT notice, 326875 B, SHA-256 `66a44d4db974eb051570a42a3cf92d48f2b9d40045fb30c0fba6789593878f41`. У Git додано лише текстові докази | Нативна генерація, Windows-приймання і готовий споживчий MusicGen-компонент — `NOT_RUN`; умови розповсюдження зовнішнього runtime тут не встановлено |
+
+
+## 3 грудня 2026 — діагностика старого NVDA Search Center збою
+
+| Статус | Робота | Ревізія й докази | Відкрита пов’язана дія |
+|---|---|---|---|
+| `DONE` | Фактичний old-head `3a4595e` search-query failure локалізовано до native label construction; наявний `9d3919f` fix і точну тотожність field blob у frozen b0/current 38d перевірено; існуючі 4 constructor cases додано до focused source gate | [Первинні NVDA events і source proof](acceptance/nvda-search-label-old3a-20261203/README_UK.md). Old module overlay: **4 FAIL**; відновлений exact `38d14c5d481c64aaa10f0046cc41093bd0fe82b0`: **71 PASS, 0 FAIL/SKIP**, clean checkout. Product/test implementation не змінено | Actual frozen b0 [run 47045563244](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045563244) — `QUEUED` на 07:40 UTC; старий native FAIL збережено. Manual/listening/Braille — `NOT_RUN`; новий native run не запитано |
