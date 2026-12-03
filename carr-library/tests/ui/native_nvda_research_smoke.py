@@ -220,6 +220,10 @@ def main():
         import carr_library.ui.transcription_labels as transcription_labels_module
         import carr_library.ui.transcription_subtitle_editor as subtitle_module
         import carr_library.transcription_subtitles as subtitle_model
+        import carr_library.ui.reading_desk as reading_module
+        import carr_library.reader.reading_desk as reading_model
+        import carr_library.reader.reading_state as reading_state_module
+        import carr_library.ui.reading_shortcuts as reading_shortcuts_module
         from carr_library.citations.bibliography_workbench import BibliographyWorkbench, StylePreview
         from carr_library.extract.ocr_model_store import OcrModelStore
         from carr_library.application import LibraryApp
@@ -229,7 +233,8 @@ def main():
         modules = (app_module, desktop_module, federated_module, checked_module,
                    academic_module, word_module, ocr_module, search_module,
                    evidence_module, shell_module, topic_module, actions_module,
-                   transcription_module, transcription_labels_module, subtitle_module, subtitle_model)
+                   transcription_module, transcription_labels_module, subtitle_module, subtitle_model,
+                   reading_module, reading_model, reading_state_module, reading_shortcuts_module)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
         if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
@@ -358,6 +363,11 @@ def main():
             "subtitle_cues": "Timed subtitle cues" if en else "Сегменти субтитрів із часовими мітками",
             "subtitle_text": "Subtitle text" if en else "Текст сегмента субтитрів",
             "subtitle_status": "Subtitle editor status" if en else "Стан редактора субтитрів",
+            "reader_location": ("Current source location and verification status" if en else
+                                "Поточне місце в джерелі та стан перевірки"),
+            "reader_source": ("Full source page or text segment" if en else
+                              "Повна сторінка або фрагмент тексту джерела"),
+            "reader_status": "Reading operation status" if en else "Стан операції читання",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -860,6 +870,86 @@ def main():
                 report["transcription_observation"] = (
                     "production dialog accessibility over manually authored local service fixtures; "
                     "no recognition, inference, receipt qualification or timing-quality claim")
+
+                # Open the standalone production Reading Desk through its actual
+                # main-window accelerator. Its optional native chooser is driven
+                # with keys; no reader factory, job or handler is replaced.
+                yield from wait(lambda: not frame.working and frame.book.GetPage(1).ready
+                    and frame.book.GetPage(1).workspace == workspace,
+                    "Books and Collections is ready for the source reader")
+                reader_title = "Read book — NVDA source title"
+                mark("reader_open")
+                press(ord("R"), wx.MOD_CONTROL)
+                yield from wait(lambda: modal(reader_title) is not None
+                    or modal("Read a book") is not None, "Ctrl+R opens the actual source-reading route")
+                chooser = modal("Read a book")
+                if chooser is not None:
+                    pending_windows, lists = [chooser], []
+                    while pending_windows:
+                        current = pending_windows.pop()
+                        if isinstance(current, wx.ListBox):
+                            lists.append(current)
+                        pending_windows.extend(current.GetChildren())
+                    check("source chooser contains one actual native list", len(lists) == 1)
+                    source_list = lists[0]
+                    check("source chooser retains the single exact fixture book",
+                          source_list.GetCount() == 1 and "NVDA source title" in source_list.GetString(0))
+                    yield from tab_to(source_list, "reader_source_choice")
+                    press(wx.WXK_HOME)
+                    yield from wait(lambda: source_list.GetSelection() == 0,
+                                    "native keys select the retained source book")
+                    press(wx.WXK_RETURN)
+                yield from wait(lambda: modal(reader_title) is not None,
+                                "the selected source opens in Reading Desk")
+                reader = modal(reader_title)
+                check("Reading Desk is the owned production modal",
+                      reader.IsModal() and reader.GetParent() is frame)
+                source_text = named(reader, captions["reader_source"])
+                source_location = named(reader, captions["reader_location"])
+                reader_status = named(reader, captions["reader_status"])
+                yield from wait(lambda: source_text.GetValue() == RAW_SOURCE
+                    and wx.Window.FindFocus() == source_text and not frame.working,
+                    "Reading Desk displays and focuses the exact original source")
+                yield from speech("reader_open", [captions["reader_source"], QUOTE],
+                                  "standalone reader source caption and original text")
+                check("NVDA names the actual standalone source edit",
+                      named_edit_observed(source_text, captions["reader_source"], "reader_open"))
+                check("all Reading Desk text controls remain read-only",
+                      all(not control.IsEditable() for control in
+                          (source_location, source_text, reader_status)))
+                yield from observe_edit(source_location, "reader_location", captions["reader_location"])
+                check("reading location retains the selected title and author",
+                      "NVDA source title" in source_location.GetValue()
+                      and "NVDA synthetic author" in source_location.GetValue())
+                mark("reader_location_text")
+                press(ord("A"), wx.MOD_CONTROL)
+                yield from speech("reader_location_text", ["source title", "synthetic author"],
+                                  "standalone reader location metadata")
+                yield from observe_edit(source_text, "reader_source_return", captions["reader_source"])
+                mark("reader_exact_text")
+                press(ord("A"), wx.MOD_CONTROL)
+                yield from speech("reader_exact_text", [QUOTE, "Український оригінал"],
+                                  "standalone reader selected original English and Ukrainian text")
+                check("reader text selection leaves the original native value exact",
+                      source_text.GetValue() == RAW_SOURCE)
+                yield from observe_edit(reader_status, "reader_status", captions["reader_status"])
+                mark("reader_status_text")
+                press(ord("A"), wx.MOD_CONTROL)
+                yield from speech("reader_status_text", ["Source location loaded", "resume saved"],
+                                  "standalone reader completed operation status")
+                press(wx.WXK_ESCAPE)
+                yield from wait(lambda: modal(reader_title) is None and not frame.working,
+                                "normal Escape closes Reading Desk")
+                resume = reading_state_module.ReadingState(library.root).resume(workspace, imported["edition"])
+                check("source reading preserves the unsaved note, source scope and exact evidence",
+                      resume is not None and resume.edition == imported["edition"] and resume.index == 1
+                      and frame.evidence.note.GetValue() == DRAFT and frame._dirty()
+                      and frame.active == (workspace, topic)
+                      and library.evidence(workspace, topic) == before_evidence
+                      and library.assets.resolve(imported["asset"]).read_bytes() == before_source)
+                report["reading_desk_observation"] = (
+                    "actual Ctrl+R source reading, native location/source/status names and captured NVDA text; "
+                    "original source and unsaved research note retained")
                 report["word_automation"] = "NOT_RUN"
                 report["checklist_approvals_and_installs"] = "NOT_RUN"
                 captured = read_events(events_path)

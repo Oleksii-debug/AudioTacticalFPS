@@ -24,6 +24,84 @@ def source(tmp_path):
     return app, workspace, book, desk, raw
 
 
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('attribute,english,ukrainian', [
+    ('location', 'Current source location and verification status',
+     'Поточне місце в джерелі та стан перевірки'),
+    ('text', 'Full source page or text segment', 'Повна сторінка або фрагмент тексту джерела'),
+    ('status', 'Reading operation status', 'Стан операції читання'),
+])
+def test_reader_native_caption_precedes_its_control_without_changing_source(
+        source, monkeypatch, language, attribute, english, ukrainian):
+    """Execute the real constructor; native MSAA/NVDA remains a separate gate."""
+    import sys
+    from unittest.mock import Mock
+    from carr_library.ui import reading_desk as reader_module
+
+    native = Mock()
+    native.children = []
+    native.IsModal.return_value = False
+
+    def control(kind, *args, **kwargs):
+        widget = Mock()
+        widget.kind = kind
+        widget.label = kwargs.get('label', args[2] if len(args) > 2 else '')
+        widget.control_name = ''
+        widget.value = kwargs.get('value', '')
+        widget.style = kwargs.get('style', 0)
+        widget.GetLabel.side_effect = lambda: widget.label
+        widget.SetName.side_effect = lambda value: setattr(widget, 'control_name', value)
+        widget.GetName.side_effect = lambda: widget.control_name
+        widget.ChangeValue.side_effect = lambda value: setattr(widget, 'value', value)
+        widget.GetValue.side_effect = lambda: widget.value
+        if args and args[0] is native:
+            native.children.append(widget)
+        return widget
+
+    flags = ('VERTICAL HORIZONTAL TE_READONLY TE_MULTILINE EXPAND ALL LEFT RIGHT '
+             'TOP ALIGN_RIGHT EVT_BUTTON EVT_CLOSE ID_CANCEL').split()
+    wx = SimpleNamespace(Dialog=Mock(return_value=native), BoxSizer=Mock(), WrapSizer=Mock(),
+                         **{name: 1 << index for index, name in enumerate(flags)})
+    for kind in ('StaticText', 'TextCtrl', 'Button'):
+        setattr(wx, kind, Mock(side_effect=lambda *args, kind=kind, **kwargs:
+                               control(kind, *args, **kwargs)))
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    keyboard = Mock()
+    keyboard.shortcut.return_value = 'F1'
+    monkeypatch.setitem(sys.modules, 'carr_library.ui.reading_shortcuts',
+                        SimpleNamespace(ReaderKeyboardAdapter=Mock(return_value=keyboard)))
+    executor = Mock()
+    monkeypatch.setattr(reader_module, 'ThreadPoolExecutor', Mock(return_value=executor))
+    app, workspace, book, desk, raw = source
+    original = app.assets.resolve(book['asset']).read_bytes()
+    state = ReadingState(app.root)
+    reader = reader_module.ReadingDialog(SimpleNamespace(ui_language=language), desk, state, lambda: None)
+    try:
+        widget = getattr(reader, attribute)
+        index = native.children.index(widget)
+        assert index > 0, 'The field must follow its visible native caption.'
+        caption = native.children[index - 1]
+        assert caption.kind == 'StaticText'
+        assert caption.GetLabel() == widget.GetName() == (ukrainian if language == 'uk' else english)
+        focusable = [child for child in native.children if child.kind != 'StaticText']
+        assert focusable[-1].GetLabel() == 'Close reader'
+        assert focusable == [reader.location, reader.text, *reader.buttons,
+                             reader.status, reader.cancel, focusable[-1]]
+        for field in (reader.location, reader.text, reader.status):
+            assert field.style == wx.TE_READONLY | wx.TE_MULTILINE
+        executor.submit.assert_not_called()
+
+        reader._page(reader.controller.start())
+        assert reader.text.GetValue() == raw.split('\f')[0]
+        reader.text.SetInsertionPoint.assert_called_once_with(0)
+        reader.text.SetFocus.assert_called_once_with()
+        assert state.resume(workspace, book['edition']) == reader.controller.current.location
+        assert app.assets.resolve(book['asset']).read_bytes() == original
+    finally:
+        reader.close()
+
+
 def test_full_source_reading_resume_and_session_history(source):
     app, workspace, book, desk, raw = source
     state = ReadingState(app.root)
