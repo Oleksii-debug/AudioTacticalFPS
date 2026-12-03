@@ -121,6 +121,7 @@ def target(args):
                 raise PermissionError("Network access is forbidden during public-corpus inference.")
         sys.addaudithook(audit)
         import faster_whisper
+        BASE.require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_uk_imports")
         cases = json.loads(args.cases.read_text(encoding="utf-8"))
         if len(cases) != 3 or [case["row_index"] for case in cases] != [0, 1, 2]:
             raise ValueError("Use exactly the first three pinned corpus rows.")
@@ -151,8 +152,8 @@ def target(args):
                 BASE.write_json(args.report, report)
                 name = f"fleurs-uk-row-{case['row_index']:03d}-{selected}.txt"
                 (args.report.parent / name).write_text(transcript + "\n", encoding="utf-8")
-        report.update(status="PASS", input_count=3, inference_count=6,
-                      loaded_native_modules=BASE.loaded_modules(Path(sys.executable).parent))
+        BASE.require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_six_uk_inferences")
+        report.update(status="PASS", input_count=3, inference_count=6)
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
         BASE.write_json(args.report, report)
@@ -177,8 +178,14 @@ def run(args):
         head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         if (head != args.source_commit or previous.get("source_commit") != head
                 or previous.get("status") != "PASS" or previous.get("model_inference") != "PASS"
-                or previous.get("dependency_lock_sha256") != BASE.EXPECTED_LOCK_SHA256):
+                or previous.get("dependency_lock_sha256") != BASE.EXPECTED_LOCK_SHA256
+                or previous.get("loaded_vc_or_openmp_all_bundled") is not True
+                or previous.get("native_supplement_unchanged") != "PASS"):
             raise ValueError("First complete the exact-source public English runtime probe.")
+        builder = BASE.load_module("uk_probe_companion_builder", ROOT / "packaging/build_supplied_asr_companion.py")
+        native_report = builder.NATIVE.verify_native_runtime(work / "provenance/native-runtime")
+        if native_report != previous.get("native_supplement"):
+            raise ValueError("The qualified native supplement changed before natural-speech QA.")
         runtime = work / "extracted/python"
         before = BASE.inventory(runtime)
         if before != json.loads((evidence / "runtime-file-inventory.json").read_text(encoding="utf-8")):
@@ -191,7 +198,6 @@ def run(args):
         child_report = evidence / "fleurs-uk-inference.json"
         # Loading the builder reuses the product's existing offline environment
         # helper without putting the application in the acquired ASR interpreter.
-        BASE.load_module("uk_probe_companion_builder", ROOT / "packaging/build_supplied_asr_companion.py")
         from carr_library.audio.model_manifest import offline_environment
         environment = offline_environment()
         for key in list(environment):
@@ -205,7 +211,8 @@ def run(args):
             subprocess.run(command, cwd=evidence, env=environment, stdout=log, stderr=subprocess.STDOUT,
                            check=True, timeout=1200)
         observed = json.loads(child_report.read_text(encoding="utf-8"))
-        if observed.get("status") != "PASS" or len(observed["observations"]) != 6:
+        if (observed.get("status") != "PASS" or len(observed["observations"]) != 6
+                or observed.get("loaded_vc_or_openmp_all_bundled") is not True):
             raise ValueError("All six bounded Ukrainian inferences must complete.")
         quality_path = ROOT / "src/carr_library/transcription_quality.py"
         quality = load("public_uk_existing_quality", quality_path)
@@ -222,12 +229,16 @@ def run(args):
             metrics["word_error_rate"] = metrics["word_errors"] / metrics["reference_words"]
             metrics["all_detected_uk"] = all(row["detected_language"] == "uk" for row in group)
             totals[selected] = metrics
+        if builder.NATIVE.verify_native_runtime(work / "provenance/native-runtime") != native_report:
+            raise ValueError("The preserved native supplement changed during natural-speech QA.")
         if BASE.inventory(runtime) != before:
             raise ValueError("The acquired runtime changed during natural-speech QA.")
         report.update(status="PASS", input_count=len(cases), inference_count=6,
                       quality_scorer_sha256=BASE.sha(quality_path),
                       observations=scored, aggregate_by_selected_language=totals,
-                      runtime_unchanged="PASS",
+                      runtime_unchanged="PASS", native_supplement_unchanged="PASS",
+                      loaded_vc_or_openmp_all_bundled=observed["loaded_vc_or_openmp_all_bundled"],
+                      external_vc_or_openmp_modules=observed["external_vc_or_openmp_modules"],
                       interpretation="Measured word errors on three selected rows; no quality threshold or full-corpus claim.")
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))

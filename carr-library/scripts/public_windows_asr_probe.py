@@ -1,8 +1,9 @@
 """Public Windows ASR dependency/model compatibility QA, not supplied-worker acceptance.
 
-Only public pinned Python, wheels and model assets are acquired. The supplied
-private worker and user media are never inputs. Evidence contains generated
-speech and observations; downloaded runtimes/model weights are not artifacts.
+Only public pinned Python, wheels, the existing reviewed private-use native
+supplement and public model assets are acquired. The supplied private worker and
+user media are never inputs. Evidence contains generated speech and observations;
+downloaded runtime/native binaries, notices and model weights stay in runner work.
 """
 from __future__ import annotations
 
@@ -83,6 +84,8 @@ PHRASE = (
 )
 KEYWORDS = {"resonance", "local", "transcription", "public", "speech", "recognition", "model"}
 MAX_DOWNLOAD = 1024**3
+ZSTANDARD_VERSION = "0.25.0"
+WINDOWS_BASELINE_CRT = {"msvcrt.dll", "ucrtbase.dll", "msvcp_win.dll"}
 
 
 def sha(path):
@@ -171,6 +174,21 @@ def inventory(root):
     return result
 
 
+def native_module_flags(name):
+    """Distinguish OS CRT components from versioned VC/OpenMP prerequisites.
+
+    Microsoft documents msvcrt.dll as the legacy Windows CRT and the UCRT as an
+    OS component. Keep those observations; never copy or redistribute OS DLLs.
+    """
+    normalized = name.casefold()
+    return {
+        "windows_baseline_crt": normalized in WINDOWS_BASELINE_CRT,
+        "vc_or_openmp": bool(re.match(
+            r"^(msvcp\d|msvcr\d|vcruntime\d|concrt\d|vcomp\d|libiomp|libomp|libgomp)",
+            normalized)),
+    }
+
+
 def loaded_modules(runtime):
     """Observe actual loaded Windows modules, including external VC prerequisites."""
     psapi = ctypes.WinDLL("psapi", use_last_error=True)
@@ -198,8 +216,25 @@ def loaded_modules(runtime):
         path = Path(buffer.value)
         rows.append({"name": path.name, "path": str(path), "sha256": sha(path),
                      "in_bundled_runtime": path.is_relative_to(runtime),
-                     "vc_or_openmp": bool(re.match(r"(?i)^(msvcp|msvcr|vcruntime|concrt|vcomp|libiomp)", path.name))})
+                     **native_module_flags(path.name)})
     return sorted(rows, key=lambda row: row["path"].casefold())
+
+
+def require_bundled_native_modules(report, runtime, *, phase):
+    """Record all observed modules and reject borrowed VC/OpenMP prerequisites."""
+    modules = loaded_modules(runtime)
+    external = [row for row in modules if row["vc_or_openmp"] and not row["in_bundled_runtime"]]
+    report.update(loaded_native_modules=modules, external_vc_or_openmp_modules=external,
+                  loaded_vc_or_openmp_all_bundled=not external)
+    report.setdefault("native_closure_observations", []).append({
+        "phase": phase, "loaded_native_modules": modules,
+        "external_vc_or_openmp_modules": external,
+        "loaded_vc_or_openmp_all_bundled": not external,
+        "policy": "versioned VC/OpenMP prerequisites must load from the acquired runtime; OS DLLs remain external",
+    })
+    if external:
+        raise ValueError("A versioned VC/OpenMP prerequisite loaded outside the acquired runtime during "
+                         + phase + ": " + ", ".join(row["name"] for row in external))
 
 
 def native_runtime_candidates(runtime):
@@ -252,6 +287,7 @@ def target_probe(args):
         report.update(python=sys.version, interpreter_sha256=sha(sys.executable),
                       package_versions=versions, supported_cpu_compute_types=compute,
                       imports="PASS", network_policy="Python audit plus offline environment flags")
+        require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_imports")
         if not args.imports_only:
             started = time.monotonic()
             model = faster_whisper.WhisperModel(str(args.model), device="cpu", compute_type="int8",
@@ -271,10 +307,9 @@ def target_probe(args):
             (args.report.parent / "actual-transcript.txt").write_text(transcript + "\n", encoding="utf-8")
         else:
             report["model_inference"] = "NOT_RUN"
-        modules = loaded_modules(Path(sys.executable).parent)
-        external = [row for row in modules if row["vc_or_openmp"] and not row["in_bundled_runtime"]]
-        report.update(loaded_native_modules=modules, external_vc_or_openmp_modules=external,
-                      loaded_vc_or_openmp_all_bundled=not external, status="PASS")
+        require_bundled_native_modules(report, Path(sys.executable).parent,
+                                       phase="after_imports_only" if args.imports_only else "after_inference")
+        report["status"] = "PASS"
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
         if sys.platform == "win32":
@@ -342,6 +377,42 @@ def run_child(runtime, evidence, *, model=None, audio=None, imports_only=False):
     return json.loads(report.read_text(encoding="utf-8"))
 
 
+def stage_reviewed_native_supplement(builder, work, evidence, runtime):
+    """Acquire one exact existing source lock, then reuse the existing local preparer."""
+    if importlib.metadata.version("zstandard") != ZSTANDARD_VERSION:
+        raise ValueError("Use the existing pinned QA decompressor zstandard==" + ZSTANDARD_VERSION)
+    lock_path = ROOT / "packaging/native-runtime/source-lock.json"
+    raw = lock_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != builder.NATIVE.SOURCE_LOCK_SHA256:
+        raise ValueError("The reviewed native source lock differs from the product verifier.")
+    source = json.loads(raw)
+    if source["use_scope"] != "private-local-installation":
+        raise ValueError("The native supplement must preserve its existing private-local scope.")
+    package = source["package"]
+    archive = work / "reviewed-vc14-runtime.conda"
+    acquired = download(package["url"], archive, package["sha256"], package["size"])
+    preparer_path = ROOT / "packaging/prepare_native_runtime.py"
+    preparer = load_module("public_probe_existing_native_preparer", preparer_path)
+    prepared = work / "prepared-native-runtime"
+    admitted = preparer.prepare(archive, prepared)
+    copied = work / "provenance/native-runtime"
+    staged = builder._stage_native_runtime(prepared, runtime, copied, admitted)
+    write_json(evidence / "native-supplement-acquisition.json", {
+        "scope": "runner-owned component QA; private-local-installation",
+        "source_lock_sha256": builder.NATIVE.SOURCE_LOCK_SHA256,
+        "package": acquired, "preparer_sha256": sha(preparer_path),
+        "zstandard_version": ZSTANDARD_VERSION, "admitted": admitted, "staged": staged,
+        "preserved_inventory": inventory(copied),
+        "app_local_dlls": {name: sha(runtime / name) for name in builder.NATIVE.DLLS},
+        "unchanged_host_dlls": {name: sha(runtime / name) for name in builder.NATIVE.HOST_DLLS},
+        "license_acceptance_action": "NONE",
+        "installer_execution": "NOT_RUN",
+        "public_redistribution_permission": "NOT_ESTABLISHED",
+        "binary_and_notice_artifacts": "EXCLUDED; preserved only in runner work",
+    })
+    return staged
+
+
 def host_probe(args):
     if sys.platform != "win32":
         raise ValueError("This public probe requires a native Windows x64 runner.")
@@ -351,7 +422,7 @@ def host_probe(args):
     evidence.mkdir(parents=True, exist_ok=False)
     report = {
         "schema": "res07-public-windows-runtime-probe-v1",
-        "scope": "pinned public dependency and Small-model compatibility QA",
+        "scope": "pinned public dependencies, existing private-use native supplement and Small-model compatibility QA",
         "supplied_worker_execution": "NOT_RUN", "private_companion_acceptance": "NOT_RUN",
         "product_release_acceptance": "NOT_RUN", "status": "RUNNING",
     }
@@ -385,11 +456,14 @@ def host_probe(args):
         selected, _inventory = builder._stage_wheels(wheelhouse, lock, work / "admitted-wheels")
         runtime = builder._extract_python(archive, work / "extracted")
         builder._install_wheels(selected, runtime)
+        native_report = stage_reviewed_native_supplement(builder, work, evidence, runtime)
+        report["native_supplement"] = native_report
         before = inventory(runtime)
         write_json(evidence / "runtime-file-inventory.json", before)
         imported = run_child(runtime, evidence, imports_only=True)
         report.update(imports=imported["imports"], native_imports_status=imported["status"],
-                      external_vc_or_openmp_modules=imported["external_vc_or_openmp_modules"])
+                      external_vc_or_openmp_modules=imported["external_vc_or_openmp_modules"],
+                      loaded_vc_or_openmp_all_bundled=imported["loaded_vc_or_openmp_all_bundled"])
         write_json(evidence / "summary.json", report)
         if args.imports_only:
             report["model_inference"] = "NOT_RUN"
@@ -411,6 +485,9 @@ def host_probe(args):
                           model_revision=MODEL_REVISION, transcript=inference["transcript"],
                           external_vc_or_openmp_modules=inference["external_vc_or_openmp_modules"],
                           loaded_vc_or_openmp_all_bundled=inference["loaded_vc_or_openmp_all_bundled"])
+        if builder.NATIVE.verify_native_runtime(work / "provenance/native-runtime") != native_report:
+            raise ValueError("The preserved native supplement changed during public compatibility QA.")
+        report["native_supplement_unchanged"] = "PASS"
         after = inventory(runtime)
         if before != after:
             raise ValueError("The acquired runtime changed while running the public compatibility probe.")

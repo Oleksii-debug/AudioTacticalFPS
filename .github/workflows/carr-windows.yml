@@ -218,6 +218,11 @@ jobs:
             'tests/storage/test_book_audio_backup.py',
             'tests/ui/test_book_batch_dialog.py',
             'tests/conversion/test_calibre_selection.py',
+            'tests/audio/test_dordiai_output_identity.py',
+            'tests/conversion/test_office_profile.py',
+            'tests/search/test_thematic_catalog_handoff.py',
+            'tests/test_component_notices.py',
+            'tests/ui/test_about_dialog.py',
             'tests/conversion/test_calibre_process_ownership.py',
             'tests/assistant/test_typed_local_tools.py',
             'tests/assistant/test_scheduling.py',
@@ -262,7 +267,7 @@ jobs:
       - name: Require retained outputs, bounded FFmpeg and repeatable installation
         timeout-minutes: 10
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/packaging/test_install_system_runtime.py tests/assistant/test_dialog_lifecycle.py tests/test_res06_studio_result_callback.py tests/assistant/test_res06_saved_job_review.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object 'ci-results/finalize-product-contracts.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/audio/test_res05_neural_checkpoint_revision.py tests/packaging/test_install_system_runtime.py tests/assistant/test_dialog_lifecycle.py tests/test_res06_studio_result_callback.py tests/assistant/test_res06_saved_job_review.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object 'ci-results/finalize-product-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require Unicode CLI, installed child origins and worker-entry contracts
@@ -1364,6 +1369,13 @@ jobs:
                             'tests/storage/test_book_audio_backup.py',
                             'tests/ui/test_book_batch_dialog.py',
                             'tests/conversion/test_calibre_selection.py',
+                            'tests/audio/test_dordiai_output_identity.py',
+                            'tests/audio/test_res05_neural_checkpoint_revision.py',
+                            'tests/conversion/test_office_profile.py',
+                            'tests/search/test_thematic_catalog_handoff.py',
+                            'tests/test_component_notices.py',
+                            'tests/ui/test_about_dialog.py',
+                            'tests/e2e/test_import_worker_publication.py',
                             'tests/conversion/test_calibre_process_ownership.py',
                             'tests/assistant/test_typed_local_tools.py',
                             'tests/assistant/test_scheduling.py',
@@ -1866,6 +1878,12 @@ jobs:
             tests/storage/test_book_audio_backup.py \
             tests/ui/test_book_batch_dialog.py \
             tests/conversion/test_calibre_selection.py \
+            tests/audio/test_dordiai_output_identity.py \
+            tests/audio/test_res05_neural_checkpoint_revision.py \
+            tests/conversion/test_office_profile.py \
+            tests/search/test_thematic_catalog_handoff.py \
+            tests/test_component_notices.py \
+            tests/ui/test_about_dialog.py \
             tests/conversion/test_calibre_process_ownership.py \
             tests/assistant/test_typed_local_tools.py \
             tests/assistant/test_scheduling.py \

@@ -1045,6 +1045,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
         settings['musicgen_receipt_revision'] = 2
+    # ACE-Step receipts and minimum generated duration are also validated now.
+    # Reject legacy checkpoints without deleting their audio or state.
+    elif engine == 'ace-step':
+        settings['acestep_receipt_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:
