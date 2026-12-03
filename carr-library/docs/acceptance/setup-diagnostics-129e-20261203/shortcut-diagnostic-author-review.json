@@ -1,0 +1,165 @@
+{
+  "schema": "res14-shortcut-diagnostic-source-review/1",
+  "state": "SOURCE_REVIEW_ACCEPTED_EXECUTION_NOT_RUN",
+  "execution": "NOT_RUN_HOST_UNAVAILABLE",
+  "source_base_commit": "67094fafc0a0f7810b59f5e3246f0976d7be95f6",
+  "intended_root_parent": "5f0dbb051b87dbb4fc7d08de30308eabe3d39962",
+  "observed_failure": {
+    "run_id": 47170775153,
+    "job_id": 144483200951,
+    "primary_blob": "9225f042048ba9510d01bacba668969f91b600f2",
+    "primary_bytes": 768257,
+    "primary_sha256": "6aeb5a684a779c8509e11d26f58ed77646425f3ac6b25271bfcd0e082f58bea0",
+    "source_modules": 67,
+    "source_passed": 2425,
+    "numeric_loopback_modules": 4,
+    "numeric_loopback_passed": 173,
+    "diagnostic_loss": "The unchanged _shortcut caught every ordinary native/process/filesystem exception and returned None. Only the generic handoff failure and a CLIXML header were available.",
+    "underlying_native_cause": "NOT_CONFIRMED"
+  },
+  "files": [
+    {
+      "path": "carr-library/packaging/setup_local_native.py",
+      "preimage": "146211de5f18e5995110863d35de2de194f60a52",
+      "blob": "e954d0e3b0e63fcf422a698c681872c0b6c329f6",
+      "bytes": 45151,
+      "sha256": "46bd9a32a5ce8c76fe580b07ca1e50dbd4d2887c8990ef88424b53d477e573ba",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_native_setup.py",
+      "preimage": "3779e5b3c59c3a5b1188e2213bc196bbea988c73",
+      "blob": "7719d2c79554d8adda0d3e78f7684e381f4c8d95",
+      "bytes": 26751,
+      "sha256": "b0c7e0c42ecf986b272a7cc2b185e874538cd747b167cd82625e2e09b5ae01ff",
+      "readback": "EXACT"
+    }
+  ],
+  "preserved_contracts": [
+    "_shortcut returns None on the same ordinary failure paths.",
+    "The existing Unicode COM creator and exact target/working-directory readback are byte-identical.",
+    "The native creator retains timeout=30 and the same fixed PowerShell argv.",
+    "Real JobProcess ownership, process-family cleanup and no-replace final publication are unchanged.",
+    "Existing _read callers and _run_owned callers retain identical defaults.",
+    "No installer/model/native acquisition, shortcut target or success acceptance was changed."
+  ],
+  "diagnostics": {
+    "schema": "res14-shortcut-failure/1",
+    "fields": [
+      "stage",
+      "exception_type",
+      "elapsed_seconds",
+      "integer returncode/errno/winerror when present",
+      "owned fixed log path, full bounded-log SHA256/length and raw base64 tail"
+    ],
+    "maximum_log_bytes": 4194304,
+    "maximum_tail_bytes": 16384,
+    "ownership": "The existing exclusive log open supplies its held descriptor identity; the diagnostic _read checks it at the opened descriptor before reading. The original work-directory identity is checked before and after reading; ordinary/no-reparse/nlink and stable-file guards are retained.",
+    "never_emitted": [
+      "str(error)",
+      "CalledProcessError.args/cmd",
+      "the EncodedCommand argv"
+    ],
+    "diagnostic_failure": "Must not change the original None refusal."
+  },
+  "test_delta": {
+    "original_cases": 41,
+    "original_source_prefix": "BYTE_IDENTICAL",
+    "added_definitions": 7,
+    "added_cases": 9,
+    "expected_full_module_cases": 50,
+    "added_cases_scope": [
+      "Typed nonzero process exit, timeout and filesystem errno with exact real-file tail/hash (3 cases).",
+      "Replacement before the diagnostic's fresh stat cannot substitute a foreign log.",
+      "A replaced work directory is refused before log read.",
+      "An unowned existing log is not adopted.",
+      "Unavailable stderr preserves None.",
+      "The real empty-native-file guard emits its correct stage.",
+      "Publication collision retains foreign bytes and emits its correct stage."
+    ],
+    "new_execution": "NOT_RUN",
+    "append_sha256": "91545638ad5195470350825693cb40e69435b744d7dfb272d5d3e5a06f461c1e"
+  },
+  "static_checks": {
+    "ordered_reverse_to_preimage": "EXACT",
+    "all_original_test_bytes_preserved": true,
+    "native_creator_bytes": "EXACT",
+    "native_creator_runtime_literal": {
+      "utf8_bytes": 3168,
+      "sha256": "0418f4e1894561a8cda4b1e4320507ee3a8be721b2a44f4798ebf2c48bfc832b",
+      "definition": "Exact value of UNICODE_SHORTCUT_CREATOR, including its final LF."
+    },
+    "native_creator_lexical_assignment": {
+      "utf8_bytes": 3202,
+      "sha256": "1406b6451745ad4612c00e69f6b1f3337e6d11f64ccdff01cf40025ab79fa7c7",
+      "definition": "Exact source span starting UNICODE_SHORTCUT_CREATOR = r''' and ending its closing triple quote; excludes the following assignment LF."
+    }
+  },
+  "reversible_production_edits": {
+    "offset_unit": "V8 UTF-16 string index",
+    "application_order": "Apply entries sequentially; reverse in reverse order.",
+    "edits": [
+      {
+        "offset": 1682,
+        "old": "MAX_LOG = 4 * 1024 * 1024\n",
+        "new": "MAX_LOG = 4 * 1024 * 1024\nSHORTCUT_LOG_TAIL = 16 * 1024\n"
+      },
+      {
+        "offset": 2804,
+        "old": "def _read(path, limit, expected=None):",
+        "new": "def _read(path, limit, expected=None, *, owned_identity=None):"
+      },
+      {
+        "offset": 3273,
+        "old": "        opened = os.fstat(stream.fileno())\n        identity = lambda value:",
+        "new": "        opened = os.fstat(stream.fileno())\n        if owned_identity is not None and (opened.st_dev, opened.st_ino) != owned_identity:\n            raise ValueError('The owned setup log was replaced before reading.')\n        identity = lambda value:"
+      },
+      {
+        "offset": 22209,
+        "old": "def _run_owned(command, *, cwd, log, timeout=1800):",
+        "new": "def _run_owned(command, *, cwd, log, timeout=1800, on_log_open=None):"
+      },
+      {
+        "offset": 22983,
+        "old": "    with log.open('xb') as output:\n        try:\n            child = JobProcess",
+        "new": "    with log.open('xb') as output:\n        if on_log_open is not None:\n            info = os.fstat(output.fileno())\n            on_log_open((info.st_dev, info.st_ino))\n        try:\n            child = JobProcess"
+      },
+      {
+        "offset": 28418,
+        "old": "\ndef _shortcut(target, value, work):",
+        "new": "\ndef _shortcut_failure(error, *, stage, work, work_identity, log_identity, started):\n    \"\"\"Observe only this owned log; reporting never changes shortcut refusal.\"\"\"\n    try:\n        report = {\n            'schema': 'res14-shortcut-failure/1', 'status': 'FAIL',\n            'stage': stage, 'exception_type': type(error).__name__,\n            'elapsed_seconds': round(time.monotonic() - started, 6),\n            'log': {'status': 'NOT_CAPTURED', 'relative_path': 'shortcut.log'},\n        }\n        for key in ('returncode', 'errno', 'winerror'):\n            value = getattr(error, key, None)\n            if type(value) is int:\n                report[key] = value\n        # Never stringify the exception: CalledProcessError carries the complete\n        # EncodedCommand argv. Keep the real process output as bounded raw bytes.\n        if work_identity is not None and len(log_identity) == 1:\n            try:\n                directory = _ordinary(work, directory=True)\n                if (directory.st_dev, directory.st_ino) != work_identity:\n                    raise ValueError('The owned shortcut log directory was replaced.')\n                path = work / 'shortcut.log'\n                raw = _read(path, MAX_LOG, owned_identity=log_identity[0])\n                directory = _ordinary(work, directory=True)\n                if (directory.st_dev, directory.st_ino) != work_identity:\n                    raise ValueError('The owned shortcut log directory changed while reading.')\n                tail = raw[-SHORTCUT_LOG_TAIL:]\n                report['log'] = {\n                    'status': 'CAPTURED', 'path': str(path),\n                    'relative_path': 'shortcut.log', 'bytes': len(raw),\n                    'sha256': hashlib.sha256(raw).hexdigest(),\n                    'tail_bytes': len(tail), 'tail_truncated': len(tail) != len(raw),\n                    'tail_base64': base64.b64encode(tail).decode('ascii'),\n                }\n            except Exception as diagnostic_error:\n                report['log'] = {\n                    'status': 'UNAVAILABLE', 'relative_path': 'shortcut.log',\n                    'exception_type': type(diagnostic_error).__name__,\n                }\n        print(json.dumps(report, ensure_ascii=True, sort_keys=True),\n              file=sys.stderr, flush=True)\n    except Exception:\n        # Even a replaced/unreadable log or broken stderr must preserve None.\n        pass\n\n\ndef _shortcut(target, value, work):"
+      },
+      {
+        "offset": 32024,
+        "old": "    encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')\n    try:\n",
+        "new": "    encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')\n    started, stage, log_identity, work_identity = time.monotonic(), 'native-creator', [], None\n    try:\n        directory = _ordinary(work, directory=True)\n        work_identity = (directory.st_dev, directory.st_ino)\n    except Exception:\n        pass  # The existing owned process still decides whether this path works.\n    try:\n"
+      },
+      {
+        "offset": 32605,
+        "old": "                   cwd=target, log=work / 'shortcut.log', timeout=30)\n        info = temporary.lstat()",
+        "new": "                   cwd=target, log=work / 'shortcut.log', timeout=30,\n                   on_log_open=log_identity.append)\n        stage = 'native-file-admission'\n        info = temporary.lstat()"
+      },
+      {
+        "offset": 33276,
+        "old": "        if os.name == 'nt':\n            os.rename(temporary, path)\n        else:\n            os.link(temporary, path)\n    except Exception:\n        return None",
+        "new": "        stage = 'publish-no-replace'\n        if os.name == 'nt':\n            os.rename(temporary, path)\n        else:\n            os.link(temporary, path)\n    except Exception as error:\n        _shortcut_failure(error, stage=stage, work=work, work_identity=work_identity,\n                          log_identity=log_identity, started=started)\n        return None"
+      }
+    ]
+  },
+  "qualification_plan": "A separate root-frozen source candidate will first run the complete existing setup/handoff modules and a cold real Windows Unicode shortcut creator/JobProcess probe with collision preservation. No package build, model, launcher execution or timeout relaxation is needed for that focused probe.",
+  "boundaries": [
+    "This corrects proven diagnostic loss; it is not yet a repair claim for the unidentified native failure.",
+    "The original failed owner attempt remains failed.",
+    "No refs, owner branches or workflow runs were changed by these two inert blobs."
+  ],
+  "independent_peer": {
+    "reviewer": "release_audit",
+    "decision": "ACCEPT",
+    "files": [
+      "e954d0e3b0e63fcf422a698c681872c0b6c329f6",
+      "7719d2c79554d8adda0d3e78f7684e381f4c8d95"
+    ],
+    "review_scope": "Full source/test diff, unchanged guards/30s/Unicode creator, opened-descriptor log identity, typed bounded diagnostics, preservation of all original assertions.",
+    "execution": "NOT_RUN"
+  }
+}

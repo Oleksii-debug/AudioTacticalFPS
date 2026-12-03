@@ -1,0 +1,199 @@
+{
+  "schema": "res14-native-setup-diagnostic-coupling-review/1",
+  "review_status": "STATIC_COUPLING_REVIEW_ACCEPT",
+  "candidate": {
+    "commit": "129e52fc16df1382660f80e934ced8bdfb8f4670",
+    "tree": "1797bf011dbf84d268eeccc1d9af644f2f4d5f30",
+    "parent": "5f0dbb051b87dbb4fc7d08de30308eabe3d39962"
+  },
+  "reference_sources": {
+    "last_successful_owner": "a18472fb7d2625087ace215071aeb494c0f673cd",
+    "assistant_ui_source": "67094fafc0a0f7810b59f5e3246f0976d7be95f6"
+  },
+  "changed_packaging_file": {
+    "path": "carr-library/packaging/setup_local_native.py",
+    "before_blob": "146211de5f18e5995110863d35de2de194f60a52",
+    "after_blob": "e954d0e3b0e63fcf422a698c681872c0b6c329f6",
+    "modified_functions": [
+      "_read",
+      "_run_owned",
+      "_shortcut",
+      "_shortcut_failure"
+    ],
+    "unicode_shortcut_creator_byte_identical": true,
+    "unchanged_functions": [
+      "_worker_process",
+      "_worker",
+      "prepare",
+      "finish_installation"
+    ]
+  },
+  "blanket_packaging_unchanged_claim": false,
+  "application_src_subtree": {
+    "sha": "11898ea295ae4474a0d62bc48bdc0cdf183c7236",
+    "unchanged_from_ui_source": true
+  },
+  "inno_source_dependency_files": [
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "3d9093f3a6a6c66361080814c5c3e5052cf940bc",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/README.md",
+      "blob": "ecc11775260bfd7ea81715fa5025a78e6b291d4e",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/build_setup.py",
+      "blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/create_update_target.py",
+      "blob": "a8a706b177e0013578612ce97c74e21f485c6cd5",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "blob": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/prepare_inno.ps1",
+      "blob": "8222437089386c87599299d45bf4ea2ce84f2db9",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/setup.iss.in",
+      "blob": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/toolchain.lock.json",
+      "blob": "5092ad9c032b5b497f00b841295263a997534f9c",
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/windows_ci_steps.yml",
+      "blob": "8cea4156701529e227e8fb2d48189e4b3e648751",
+      "match": true
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "match": true
+    }
+  ],
+  "inno_coupling": {
+    "imports_or_executes_changed_helper": false,
+    "creator_constant_shared_by_import": false,
+    "native_readback": "windows_standard_installer_smoke.py owns its independent UNICODE_SHORTCUTS_SCRIPT; the changed helper's UNICODE_SHORTCUT_CREATOR is itself byte-identical.",
+    "execution_route": "windows_installer/maintenance.py::_bootstrap executes the installed bundle's install_windows.py. Inno [Icons] owns its shortcut creation.",
+    "passive_payload_relation": "install_windows.py::_verify_native_setup admits the tools/native-setup inventory. verify() checks its sealed bytes. Neither invokes setup_local_native.py.",
+    "changed_payload_requires_new_manifest": true,
+    "previous_actual_qualification": {
+      "application_source": "a18472fb7d2625087ace215071aeb494c0f673cd",
+      "controller": "f93c6cefb262ebaca25c2239546d0def7a110547",
+      "run": 47170867343,
+      "evidence_commit": "e3a6d1b7e1429ffedea3858c6dad47a90b423a66"
+    },
+    "repeat_614_or_inno_required_by_this_delta": false,
+    "exact_new_artifact_execution_inherited": false
+  },
+  "openvoice_core_pins": [
+    {
+      "path": "carr-library/src/carr_library/__init__.py",
+      "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+      "expected_sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+      "bytes": 181,
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/offline_policy.py",
+      "git_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+      "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0",
+      "expected_sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0",
+      "bytes": 1534,
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/native_runtime.py",
+      "git_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+      "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+      "expected_sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+      "bytes": 16308,
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "git_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+      "expected_sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+      "bytes": 2292,
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+      "git_blob": "d1a527529ef3d79631736ddf68d3c99df163400c",
+      "sha256": "675142d64545dda6209e9a19d620c3350f32292dfbd8d9a34f59d1b2ea20ef58",
+      "expected_sha256": "675142d64545dda6209e9a19d620c3350f32292dfbd8d9a34f59d1b2ea20ef58",
+      "bytes": 20682,
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "git_blob": "97df287beff6b4fef86dd7111bbf166e18e36aeb",
+      "sha256": "38a65a4eee4cb6ebff6c31e73d934ccb2ffa253c596fb98554982a16feca38f7",
+      "expected_sha256": "38a65a4eee4cb6ebff6c31e73d934ccb2ffa253c596fb98554982a16feca38f7",
+      "bytes": 15618,
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/openvoice_npz.py",
+      "git_blob": "00e867910fcb4e1dfbd815ac661220afe16f1a5b",
+      "sha256": "9d87521962dedd7c5190955ea700068ea0603e5d20dedf41ff5b24c2e4e4efa4",
+      "expected_sha256": "9d87521962dedd7c5190955ea700068ea0603e5d20dedf41ff5b24c2e4e4efa4",
+      "bytes": 5852,
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "git_blob": "31d49f2133ac8fa66d96ec7f0e56896c6595d491",
+      "sha256": "86a9bfc78bc61fe8b250b2492a619358c7745ad827153c7af389921a9bc576b6",
+      "expected_sha256": "86a9bfc78bc61fe8b250b2492a619358c7745ad827153c7af389921a9bc576b6",
+      "bytes": 13917,
+      "match": true
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "git_blob": "3d9093f3a6a6c66361080814c5c3e5052cf940bc",
+      "sha256": "eacaf70a8ed26e249b09e583e173b9fb86afaaaeafd06588b511a8007da3ac10",
+      "expected_sha256": "eacaf70a8ed26e249b09e583e173b9fb86afaaaeafd06588b511a8007da3ac10",
+      "bytes": 27029,
+      "match": true
+    }
+  ],
+  "openvoice_coupling": {
+    "core_pin_count": 8,
+    "installer_pin_count": 1,
+    "all_nine_match": true,
+    "changed_setup_helper_in_pin_set": false,
+    "owner_bootstrap_invokes_changed_setup_helper": false,
+    "accepted_bootstrap_and_model_execution": "UNCHANGED_HISTORICAL_SCOPES; NOT_RERUN_BY_THIS_REVIEW",
+    "required_followup": "Check final committed pins and use actual successful owner source_commit, source_tree and owner-local manifest SHA for the three-literal binding. The transfer-core manifest is not the owner-local binding.",
+    "binding_status": "PENDING_ACTUAL_SUCCESSFUL_OWNER_MANIFEST",
+    "private_delivery_files_or_refs_changed": false
+  },
+  "required_new_execution_scope": "The changed SetupLocalNative diagnostics and owner setup/handoff route must be exercised by their focused/native and actual owner gates.",
+  "review_actions": {
+    "source_reads": true,
+    "complete_candidate_tree_read": true,
+    "application_or_model_execution": false,
+    "ci_started": false,
+    "source_mutated": false,
+    "refs_moved": false
+  },
+  "evidence_boundary": "This record proves code dependency and byte identity only. It does not turn prior a184 execution into execution of the changed candidate or predict successful owner installation."
+}
