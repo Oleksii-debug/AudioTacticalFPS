@@ -75,7 +75,7 @@ jobs:
           if (!(Test-Path $executable)) { throw 'Extracted Zotero executable is absent.' }
           $programSignature = Get-AuthenticodeSignature $executable
           if ($programSignature.Status -ne 'Valid') { throw 'Extracted Zotero executable signature is not valid.' }
-          if (!(Select-String -LiteralPath (Join-Path $runtime 'application.ini') -Pattern '^Version=10\.0\.8$' -Quiet)) {
+          if (!(Select-String -LiteralPath (Join-Path $runtime 'app/application.ini') -Pattern '^Version=10\.0\.8$' -Quiet)) {
             throw 'Extracted application version differs from the selected official release.'
           }
           [ordered]@{
