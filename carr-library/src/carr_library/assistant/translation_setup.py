@@ -31,6 +31,7 @@ from .translation_assets import MODEL_FILES, MODEL_REPOSITORY, MODEL_REVISION, W
 ENGINE = 'madlad-local'
 DEFAULT_PORT = 5091
 GIB = 1024 ** 3
+MEMORY_BYTES = 6 * GIB
 MAX_UNPACKED = 600 * 1024 ** 2
 MAX_WHEEL_ENTRIES = 16000
 HOSTS = frozenset(('huggingface.co', 'cdn-lfs.huggingface.co', 'cdn-lfs.hf.co',
@@ -78,7 +79,7 @@ def plan(port=DEFAULT_PORT):
             'revision': MODEL_REVISION, 'license': 'Apache-2.0', 'wheel_profile': key,
             'port': _port(port), 'download_bytes': sum(item['bytes'] for item in files),
             'disk_allowance_bytes': sum(item['bytes'] for item in files) + MAX_UNPACKED + 32 * 1024 ** 2,
-            'memory_allowance_bytes': 4 * GIB, 'files': files,
+            'memory_allowance_bytes': MEMORY_BYTES, 'files': files,
             'quality': 'professional-quality-failed', 'distribution': 'owner-local-not-cleared'}
 
 
@@ -177,7 +178,7 @@ def wheel_inventory(archive, *, cancelled=lambda: False, extract=None,
                 raise ValueError('The inference wheel exceeds its entry allowance.')
             for item in members:
                 _stop(cancelled)
-                name = item.filename.rstrip('/') if item.is_dir() else item.filename
+                name = item.orig_filename.rstrip('/') if item.is_dir() else item.orig_filename
                 parts = PurePosixPath(name).parts
                 if (not parts or PurePosixPath(name).is_absolute() or '\\' in name or ':' in name
                         or any(part in ('', '.', '..') for part in name.split('/'))

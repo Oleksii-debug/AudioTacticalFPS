@@ -26,6 +26,8 @@ def archive_bytes(entries):
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         for name, raw, mode in entries:
             info = zipfile.ZipInfo(name)
+            # Keep the authored raw name; ZipInfo otherwise normalizes Windows separators.
+            info.filename = name
             info.create_system = 3
             info.external_attr = mode << 16
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -160,8 +162,8 @@ class SetupContracts(unittest.TestCase):
             'runtime/ggml-base.dll', 'runtime/LICENSE', 'NOTICE.txt',
             'models/fixture-00001-of-00002.gguf', 'models/fixture-00002-of-00002.gguf'})
         settings = setup.review_parameters(manifest)
-        self.assertEqual(Path(settings['server']), self.destination / 'runtime/llama-server.exe')
-        self.assertEqual(Path(settings['model']), self.destination / 'models/fixture-00001-of-00002.gguf')
+        self.assertEqual(Path(settings['server']), (self.destination / 'runtime/llama-server.exe').resolve(strict=True))
+        self.assertEqual(Path(settings['model']), (self.destination / 'models/fixture-00001-of-00002.gguf').resolve(strict=True))
         self.assertEqual((self.destination / 'downloads/llama-runtime.zip').read_bytes(), self.archive)
         self.assertFalse(list(self.root.glob('.director-*')))
 
@@ -193,10 +195,12 @@ class SetupContracts(unittest.TestCase):
 
     def test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused(self):
         unsafe = ('../outside', '/absolute', 'a/../outside', 'a//b', 'a\\b',
-                  'CON.txt', 'NUL', 'file:stream', 'trailing.', 'trailing ')
+                  'CON.txt', 'NUL', 'file:stream', 'trailing.', 'trailing ', 'nul\x00tail')
         for name in unsafe:
             with self.subTest(name=name):
                 self.set_archive(self.entries + [(name, b'bad', stat.S_IFREG | 0o644)])
+                with zipfile.ZipFile(io.BytesIO(self.archive)) as bundle:
+                    self.assertEqual(bundle.infolist()[-1].orig_filename, name)
                 with self.assertRaises(ValueError):
                     setup.archive_inventory(self.archive_path)
         self.set_archive(self.entries + [('LLAMA-SERVER.EXE', b'duplicate', stat.S_IFREG | 0o644)])

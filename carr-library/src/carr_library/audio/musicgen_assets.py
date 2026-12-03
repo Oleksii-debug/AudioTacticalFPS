@@ -23,5 +23,13 @@ ASSETS = (
 )
 
 
-# Unpublished draft: bind from the successful retained pack before shipping.
-WINDOWS_RUNTIME = None
+# Exact retained native component from successful Windows run 47083884069.
+WINDOWS_RUNTIME = {
+    "archive_sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3",
+    "archive_bytes": 738210079,
+    "manifest_sha256": "eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00",
+    "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3",
+    "workflow_run_id": 47083884069,
+    "files": 32764,
+    "unpacked_bytes": 2441528207
+}

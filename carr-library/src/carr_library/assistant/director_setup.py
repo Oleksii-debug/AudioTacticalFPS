@@ -153,7 +153,7 @@ def archive_inventory(archive, *, extract=None, cancelled=lambda: False):
         normalized = []
         for row in rows:
             _stop(cancelled)
-            name = row.filename
+            name = row.orig_filename
             if (type(name) is not str or not name or '\\' in name or '\x00' in name
                     or name.startswith('/') or row.flag_bits & 1
                     or row.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)):

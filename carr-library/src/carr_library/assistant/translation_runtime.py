@@ -22,7 +22,7 @@ from ..operations import ResourceBroker, ResourceRequest
 from ..providers import ProfileStore, ProviderProfile, LOCAL_TRANSLATION_PROVIDER
 from ..runtime_settings import EngineProfileStore
 from .translation_assets import MODEL_REVISION
-from .translation_setup import ENGINE, GIB, install, review_parameters
+from .translation_setup import ENGINE, MEMORY_BYTES, install, review_parameters
 
 STARTUP_SECONDS = 180
 MAX_READY_BYTES = 2048
@@ -132,7 +132,7 @@ class ManagedTranslation:
                     or broker.policy_path != self.root / 'state/operations/resources.json'):
                 raise ValueError('The translator resource coordinator belongs to another library.')
             threads = min(4, broker.limits.cpu_slots)
-            request = ResourceRequest(cpu_slots=threads, memory_bytes=4 * GIB,
+            request = ResourceRequest(cpu_slots=threads, memory_bytes=MEMORY_BYTES,
                                       devices=('tcp:127.0.0.1:' + str(settings['port']),))
             reservation = broker.reserve(request, operation_id='translation-runtime:' + profile_id,
                                          cancelled=stopped, timeout=0)

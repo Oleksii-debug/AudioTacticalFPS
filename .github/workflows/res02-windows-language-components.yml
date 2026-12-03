@@ -118,6 +118,8 @@ jobs:
           & $python -I -B -X utf8 -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "RES02_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $spellcheckWheel = Join-Path $spelling 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          "CARR_SPELLCHECK_WHEEL=$spellcheckWheel" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Require complete reading and preference regression modules with the existing strict policy
         timeout-minutes: 18

@@ -26,7 +26,7 @@ from carr_library.assistant.translation_runtime import ManagedTranslation, provi
 from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
 from carr_library.audio.jobs import atomic_json
 from carr_library.audio.model_manifest import LocalModelManifest, digest_file
-from carr_library.operations import ResourceBroker
+from carr_library.operations import ResourceBroker, ResourceUnavailable
 from carr_library.providers import ProviderError
 
 
@@ -43,6 +43,8 @@ def free_port():
 @pytest.fixture
 def installed(tmp_path, monkeypatch):
     app = LibraryApp(tmp_path / 'library')
+    broker = ResourceBroker.for_app(app.root)
+    broker.configure(replace(broker.limits, memory_bytes=8 * setup.GIB))
     model_root = tmp_path / 'owner-model'
     (model_root / 'model').mkdir(parents=True)
     (model_root / 'wheels').mkdir()
@@ -196,6 +198,35 @@ def test_owned_server_starts_health_checks_and_releases_actual_port_and_resource
     with pytest.raises(ValueError, match='stopped'):
         current.manager.health()
 
+
+
+@pytest.mark.parametrize('policy_gib', [4, 6, 8])
+def test_runtime_reserves_six_gib_without_raising_the_saved_policy(installed, monkeypatch, policy_gib):
+    import carr_library.assistant.translation_runtime as runtime
+    current = installed
+    broker = ResourceBroker.for_app(current.app.root)
+    broker.configure(replace(broker.limits, memory_bytes=policy_gib * setup.GIB))
+    saved_policy = broker.policy_path.read_bytes()
+    assert setup.plan()['memory_allowance_bytes'] == 6 * setup.GIB
+    if policy_gib == 4:
+        monkeypatch.setattr(runtime, 'start_owned_process',
+                            lambda *a, **k: pytest.fail('An insufficient policy must refuse before process creation'))
+        with pytest.raises(ResourceUnavailable, match='memory_bytes'):
+            current.manager.start(current.profile.id)
+        assert not current.manager.running and current.manager._process is None
+    else:
+        result = current.manager.start(current.profile.id)
+        process = current.manager._process
+        try:
+            assert result['status'] == 'running' and process.poll() is None
+            leases = broker.snapshot()['leases']
+            assert len(leases) == 1
+            assert leases[0]['request']['memory_bytes'] == 6 * setup.GIB
+        finally:
+            current.manager.stop()
+        assert process.poll() is not None
+    assert broker.snapshot()['leases'] == []
+    assert broker.policy_path.read_bytes() == saved_policy
 
 
 def test_owned_worker_pid_is_the_verified_base_interpreter_even_from_a_venv(installed, monkeypatch):
@@ -442,7 +473,11 @@ def test_changed_download_plan_is_rejected_before_network(tmp_path, monkeypatch,
 def test_wheel_paths_are_refused_without_writing_outside_stage(tmp_path, name):
     archive = tmp_path / 'invalid.whl'
     with zipfile.ZipFile(archive, 'w') as writer:
-        writer.writestr(name, b'bad')
+        item = zipfile.ZipInfo(name)
+        item.filename = name
+        writer.writestr(item, b'bad')
+    with zipfile.ZipFile(archive) as reader:
+        assert reader.infolist()[0].orig_filename == name
     with pytest.raises(ValueError):
         setup.wheel_inventory(archive, extract=tmp_path / 'stage')
     assert not (tmp_path / 'escape').exists()

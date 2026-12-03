@@ -71,6 +71,32 @@ def fresh_speech(rows, after, process_id):
             and row.get("focus", {}).get("process_id") == process_id]
 
 
+def observed_speech(rows, after, process_id, expected, *, nonce):
+    """Keep literal speech checks; admit only NVDA's spacing of this source nonce.
+
+    The complete 48-character nonce must follow its unchanged source context in
+    one fresh owned utterance. Never compact arbitrary speech or join nonce
+    characters across events. Exact native TextInfo remains a separate gate.
+    """
+    speech = fresh_speech(rows, after, process_id)
+    if nonce not in expected:
+        spoken = "\n".join(row["text"] for row in speech).casefold()
+        return all(part.casefold() in spoken for part in expected)
+    if (type(nonce) is not str or re.fullmatch(r"[0-9a-f]{48}", nonce) is None
+            or len(expected) < 2 or expected[-1] != nonce):
+        return False
+    context = expected[-2].casefold()
+    pattern = re.compile(re.escape(context)
+        + r" +([0-9a-f](?:[0-9a-f ]*[0-9a-f])?) *(?=[^\w\s]|$)")
+    for row in speech:
+        spoken = row["text"].casefold()
+        if all(part.casefold() in spoken for part in expected[:-1]):
+            for match in pattern.finditer(spoken):
+                if match.group(1).replace(" ", "") == nonce:
+                    return True
+    return False
+
+
 def checkbox_speech_matches(row, checked, *, pid, name):
     """Require actual speech and the matching owned accessible check state.
 
@@ -270,9 +296,7 @@ def run(args):
         return records(observation_path, nonce)
 
     def speech_since(index, expected):
-        spoken = "\n".join(row["text"] for row in
-                            fresh_speech(all_rows(), index, os.getpid())).casefold()
-        return all(part.casefold() in spoken for part in expected)
+        return observed_speech(all_rows(), index, os.getpid(), expected, nonce=nonce)
 
     def focus_name():
         focus = wx.Window.FindFocus()
