@@ -1,0 +1,157 @@
+name: RES12 integrated recovery and crash qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-integrated-recovery-084798d.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 084798d811373b0a3ce83e2611a6d64d9d96997f
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 084798d811373b0a3ce83e2611a6d64d9d96997f
+          test "$(git rev-parse HEAD:carr-library/tests/ui/native_save_all_smoke.py)" = 0417cd7d65496b0d91906563610558380c17003a
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = d1f4ff6c74dde356ea90b2e967bd9b9924e73b27
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/backup.py)" = 20c4bddb0ec84019665203ddb9ff4dbc9436b8bd
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_chunk_rollback_owner.py)" = a250f86926715264934bbcb0e3644ab4b16c6a8c
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_chunk_rollback_primary.py)" = 1f7b99d555aa148ceda34f10f9c8abe1e244ae56
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_manifest_close.py)" = 1a89631e8f5a4084a33f5b4f217916bb565d528f
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = b0ded444493d4270ab38acb11d14f09515530230
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = c4869818dd4df14f68452a5e2521270e09a05dd3
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_backup_writer_close.py)" = c2d5bd9f24901dff233579b26ddb037c80e7174a
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_descriptor_close.py)" = 88bc5a15db1a83720fa47f0f72a2785fcfd9856d
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_real_export_recovery.py)" = fe6c27ac4a0656e7b7f7c8609e8a0c96fe7d3bd7
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_media_recovery.py)" = c1f5612ec5a57588df1a64420f5ef781e40a2c97
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_chunk_recovery.py)" = e9d4f312f99cbfab044c496f41661efc36167229
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_uncertain_receipt.py)" = 7c53ee579384933796b0ee37ef9d0c4995729eaa
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_audio_backup.py)" = af7fbce8214d2ed62e5f7441c858779e3fc09289
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_project_backup.py)" = fbc106bd62b92a3a3597109ba777b9c3aeecf3ae
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_pending_backup_ocr.py)" = 364056f581845ce3a7eff4c66314a55e0c7927c0
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_transcription_crash_links.py)" = a7235a9c5b4d3f69ab283dc8907dbbb056b9fb7e
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_translation_structure_backup.py)" = ee122f3ca2d2c27e494dc7f77a698948f1cbbaed
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_historical_roundtrip.py)" = bb8d19ebd55054af0c7b1a21099d062a6e89dac3
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_crash_backup.py)" = 56f62614c5f32aff2435f76c08b37a7e451fd875
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_resource_boundaries.py)" = 611d259298fec37778377d92454f8a6073a0a044
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Complete graph and Save All storage contracts
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_res12_real_complete_graph.py tests/storage/test_res12_backup_writer_close.py tests/storage/test_library_backup.py tests/storage/test_pending_backup.py tests/storage/test_backup_boundary.py tests/storage/test_backup_pending_integration.py tests/ui/test_save_all.py tests/ui/test_save_all_current_drafts.py tests/ui/test_res12_dirty_predicate_boundary.py tests/ui/test_res12_save_final_stop.py tests/ui/test_res12_save_generation.py tests/ui/test_res12_save_admission.py tests/ui/test_save_all_receipt_delivery.py --junitxml=res12-native-results/graph.xml
+      - name: Chunk rollback and ZIP manifest exact regressions
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/audio/test_res12_chunk_rollback_owner.py tests/audio/test_res12_chunk_rollback_primary.py tests/audio/test_res12_manifest_close.py tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_owned_stage_stream.py tests/audio/test_res12_stage_close.py
+      - name: Descriptor recovery with explicit platform skips
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_res12_descriptor_close.py --junitxml=res12-native-results/descriptor.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/descriptor.xml').findall('.//testcase')
+          assert len(cases) == 10, len(cases)
+          skipped = sum(c.find('skipped') is not None for c in cases)
+          assert skipped == (6 if os.name == 'nt' else 0), skipped
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Exact descriptor cases:', len(cases)-skipped, 'PASS,', skipped, 'platform SKIP')
+          PY
+      - name: Real encoder and optional OCR identity
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, os, shutil, subprocess
+          from pathlib import Path
+          for name, env in (('ffmpeg', 'CARR_FFMPEG'), ('tesseract', '')):
+              raw = os.environ.get(env) if env else None
+              selected = raw or shutil.which(name)
+              if not selected or not Path(selected).is_file():
+                  print(name, 'NOT_RUN: executable unavailable')
+                  continue
+              p = Path(selected).resolve()
+              with p.open('rb') as stream:
+                  digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+              print(name, p, digest)
+              subprocess.run([str(p), '-version' if name == 'ffmpeg' else '--version'], check=True)
+          PY
+      - name: Crash, cache reuse, actual encoder and audio backup
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/audio/test_res12_real_export_recovery.py tests/audio/test_res12_media_recovery.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_audio_backup.py tests/audio/test_project_backup.py --junitxml=res12-native-results/audio-recovery.xml
+      - name: Import OCR, transcription, translation and SQLite crash recovery
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_pending_backup_ocr.py tests/storage/test_res12_transcription_crash_links.py tests/storage/test_translation_structure_backup.py tests/storage/test_res12_historical_roundtrip.py tests/storage/test_crash_backup.py tests/test_res12_resource_boundaries.py --junitxml=res12-native-results/queue-recovery.xml
+      - name: Native Windows Save All and Ctrl+S in EN and UK
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit 084798d811373b0a3ce83e2611a6d64d9d96997f --language en --output res12-native-results/save-en.json
+          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit 084798d811373b0a3ce83e2611a6d64d9d96997f --language uk --output res12-native-results/save-uk.json
+      - name: Native Windows incremental backup and separate-root restore
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit 084798d811373b0a3ce83e2611a6d64d9d96997f --output res12-native-results/incremental.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-native-save-${{ matrix.os }}-${{ github.run_attempt }}
+          path: carr-library/res12-native-results/
+          if-no-files-found: warn
+          retention-days: 7
