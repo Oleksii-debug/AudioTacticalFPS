@@ -1,0 +1,77 @@
+{
+  "status": "COMPONENTS_ACQUIRED_ASSEMBLY_INTERRUPTED",
+  "source_sha": "34b68a1ea01348eaab619537da1308158777699b",
+  "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+  "workflow_commit": "b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7",
+  "workflow_blob": "a33140c8fad386f72cff5452e98c67b173e0cffc",
+  "run_id": 47019807588,
+  "job_id": 143958371088,
+  "source_worktree": "/home/agent/resonance-work-0f16/local-assembly-34b/source",
+  "input_cache": "/tmp/res11-acquisition-cache-0f16",
+  "planned_output": "/resonance-work-0f16/local-assembly-34b",
+  "observed_completions": {
+    "source_and_seven_input_files": {
+      "status": "EXACT_BINDING_VERIFIED",
+      "inputs_identical_to_new_frozen_source": true
+    },
+    "windows_wheels": {
+      "status": "ACQUIRED",
+      "count": 55,
+      "bytes": 86477323,
+      "verification": "PIP_REQUIRE_HASHES",
+      "exit_code": 0,
+      "seconds": 22.008
+    },
+    "minilm": {
+      "status": "ACQUIRED_AND_SEALED",
+      "count": 9,
+      "bytes": 266905712,
+      "verification": "NATIVE_HF_HUB_1.16.1_TOKEN_FALSE_EXACT_REVISION_AND_EXISTING_SEAL_EQUALS_APPROVED_MANIFEST",
+      "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+      "exit_code": 0,
+      "seconds": 22.013,
+      "model_execution": "NOT_RUN"
+    },
+    "python": {
+      "status": "ACQUIRED_AND_HASH_VERIFIED",
+      "bytes": 25470122,
+      "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+      "exit_code": 0,
+      "seconds": 12.003
+    },
+    "ocr_inputs": {
+      "status": "ALL_LOCKED_ARTIFACTS_ACQUIRED_AND_HASH_SIZE_VERIFIED",
+      "exit_code": 0,
+      "seconds": 320.311,
+      "locked_total_bytes": 366181510,
+      "normalized_runtime": "NOT_RUN",
+      "corresponding_source_tar": "NOT_RUN"
+    },
+    "application_wheel": {
+      "status": "BUILT_FROM_FROZEN_SOURCE",
+      "bytes": 2567170,
+      "sha256": "0108f8fd5fc7af926cfe55d4b678a0e976ed0c6c45cd64bae01c373d4118b693",
+      "exit_code": 0,
+      "seconds": 2.001,
+      "native_execution": "NOT_RUN"
+    }
+  },
+  "historical_failure": {
+    "stage": "FIRST_LOCAL_HUB_ATTEMPT",
+    "status": "FAIL",
+    "reason": "Configured SOCKS proxy needed socksio in isolated build environment",
+    "remedy": "Installed normal httpx[socks]==0.29.0 extra, socksio1.0.0; no proxy or credentials changed"
+  },
+  "owned_cleanup": "Removed only duplicate HuggingFace cache after existing hashes() reconfirmed all9 ordinary retained model files",
+  "interruption": {
+    "observed": "exec-server transport disconnected and recovery failed; environment unavailable",
+    "cause": "NOT_ESTABLISHED",
+    "prepare_ocr_call": "NOT_INVOKED_AFTER_PREVIOUS_DEPENDENCY_TOOL_ERROR"
+  },
+  "transferable_bundle": "NOT_RUN",
+  "transfer_archives": "NOT_RUN",
+  "local_native_installation": "NOT_RUN",
+  "current_local_file_availability": "UNKNOWN_AFTER_ENVIRONMENT_INTERRUPTION",
+  "native_windows_outcome_at_last_observation": "QUEUED",
+  "recovery": "Inspect existing receipts and owned processes before retry; reacquire only missing files and reverify exact pinned hashes; never substitute local assembly for final Windows gate."
+}
