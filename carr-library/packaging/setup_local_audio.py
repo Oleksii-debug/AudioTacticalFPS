@@ -2,7 +2,8 @@
 
 Adapted from the canonical source-only setup flow. A plan never downloads or
 prepares a runtime. --interactive asks for YES; --download is explicit consent.
-The runtime stays outside the installation and no engine setting is changed.
+The runtime stays outside the installation. Explicit --activate publishes the
+verified runtime at the fixed per-user location used by automatic discovery.
 """
 from __future__ import annotations
 
@@ -111,7 +112,7 @@ def _default_output():
     return Path(base) / 'Resonance' / 'runtimes' / ('ffmpeg-full-' + stamp + '-' + uuid4().hex[:8])
 
 
-def _external_output(value):
+def _external_location(value):
     candidate = Path(value)
     if not candidate.is_absolute() or '..' in candidate.parts:
         raise ValueError('Choose an absolute local output path without parent traversal.')
@@ -119,13 +120,37 @@ def _external_output(value):
     installed = _installation_root()
     if output.is_relative_to(installed) or installed.is_relative_to(output):
         raise ValueError('The audio runtime must stay outside the application installation.')
-    if os.path.lexists(output):
-        raise FileExistsError('Choose a new output folder; existing data is never overwritten.')
     existing = output.parent
     while not existing.exists():
         existing = existing.parent
     checked_directory(existing)
     return output
+
+
+def _external_output(value):
+    output = _external_location(value)
+    if os.path.lexists(output):
+        raise FileExistsError('Choose a new output folder; existing data is never overwritten.')
+    return output
+
+
+def _activation_output():
+    selected = runtime.owner_runtime_directory()
+    if selected is None:
+        raise ValueError('LOCALAPPDATA is required for automatic local audio discovery.')
+    return _external_location(selected.parent)
+
+
+def _active_runtime(output, record):
+    """Reuse only an intact inventory at the one discoverable owner location."""
+    checked_directory(output)
+    target = output / 'runtime'
+    verified = runtime.verify_runtime(target)
+    return {'runtime': str(target), 'ffmpeg': str(target / 'ffmpeg.exe'),
+            'ffprobe': str(target / 'ffprobe.exe'), 'archive_sha256': record['sha256'],
+            'source_lock_sha256': record['source_lock_sha256'],
+            'files': len(verified['files']), 'native_execution': 'NOT_RUN',
+            'registration_changed': False, 'automatic_discovery': True}
 
 
 def _remote_url(value):
@@ -258,18 +283,51 @@ def _prepare(output, record, *, archive=None):
             'registration_changed': False}
 
 
-def _show_plan(record, output, archive):
-    print('Resonance: local FFmpeg FULL setup')
-    print('Version: ' + runtime.FFMPEG_VERSION + '; archive SHA-256: ' + record['sha256'])
-    print('New external runtime folder: ' + str(output))
+def _activate(record, *, archive=None):
+    """Publish a complete new owner runtime atomically; failed stages stay inert."""
+    _require_windows()
+    output = _activation_output()
+    if record != inputs():
+        raise ValueError('The audio plan changed after confirmation.')
+    if os.path.lexists(output):
+        return _active_runtime(output, record)
+    stage = output.with_name('.ffmpeg-setup-' + uuid4().hex)
+    _prepare(stage, record, archive=archive)
+    # The fixed discoverable name appears only after every payload and notice
+    # has passed the existing exact-inventory verifier. Never replace a winner.
+    publish_noreplace(stage, output)
+    return _active_runtime(output, record)
+
+
+def _text(language, english, ukrainian):
+    return ukrainian if language == 'uk' else english
+
+
+def _show_plan(record, output, archive, *, activate=False, language='en', details=True):
+    print(_text(language, 'Resonance: local FFmpeg FULL setup',
+                'Resonance: налаштування локального FFmpeg FULL'))
+    print(_text(language, 'Version: ', 'Версія: ') + runtime.FFMPEG_VERSION)
+    print(_text(language, 'Local runtime folder: ', 'Папка локального аудіокомпонента: ') + str(output))
     if archive is None:
-        print('Explicit download: ' + record['url'])
-        print('Download size: ' + str(record['bytes']) + ' bytes.')
+        print(_text(language, 'Download from github.com: ', 'Завантаження з github.com: ') +
+              str(round(record['bytes'] / (1024 * 1024))) + ' MiB')
     else:
-        print('Existing local archive: ' + str(archive) + '; no download.')
-    print('Original licenses and documents remain with the local runtime.')
-    print('No documents, voices, credentials or library settings are sent or registered.')
-    print('This local preparation does not authorize redistribution of the audio runtime.')
+        print(_text(language, 'Existing local archive, no download: ',
+                    'Наявний локальний архів, без завантаження: ') + str(archive))
+    print(_text(language, 'Original licenses and documentation remain with the runtime.',
+                'Оригінальні ліцензії та документація залишаться поруч з аудіокомпонентом.'))
+    if activate:
+        print(_text(language, 'After confirmation and verification, Studio, playback and conversion will find it automatically.',
+                    'Після підтвердження та перевірки студія, програвач і конвертер знайдуть його автоматично.'))
+    else:
+        print(_text(language, 'This preparation does not change the selected audio executable.',
+                    'Ця підготовка не змінює вибраний аудіокомпонент.'))
+    print(_text(language, 'No documents, voices or credentials are uploaded.',
+                'Документи, голоси та облікові дані нікуди не надсилаються.'))
+    if details:
+        print('Archive SHA-256: ' + record['sha256'])
+        print('Pinned source: ' + record['url'])
+        print('This local preparation does not authorize redistribution of the audio runtime.')
 
 
 @installed_entrypoint
@@ -277,41 +335,65 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='New folder outside the application installation.')
     parser.add_argument('--archive', type=Path, help='Existing exact FULL archive; interactive preparation uses no network.')
+    parser.add_argument('--activate', action='store_true',
+                        help='Use the fixed per-user location so the application discovers the verified runtime.')
+    parser.add_argument('--language', choices=('en', 'uk'), default='en')
+    parser.add_argument('--details', action='store_true', help='Show the complete source identity and download URL.')
     consent = parser.add_mutually_exclusive_group()
-    consent.add_argument('--interactive', action='store_true', help='Require YES before download or preparation.')
+    consent.add_argument('--interactive', action='store_true', help='Require YES or ТАК before download or preparation.')
     consent.add_argument('--download', action='store_true', help='Explicitly download and prepare the reviewed archive.')
     args = parser.parse_args(argv)
     try:
         if args.archive is not None and args.download:
             raise ValueError('Use --interactive with an existing archive; --download selects the reviewed remote archive.')
+        if args.activate and args.output is not None:
+            raise ValueError('--activate uses the fixed discoverable location; omit --output.')
         record = inputs()
-        output = _external_output(args.output if args.output is not None else _default_output())
+        output = (_activation_output() if args.activate else
+                  _external_output(args.output if args.output is not None else _default_output()))
         archive = local_path(args.archive) if args.archive is not None else None
-        _show_plan(record, output, archive)
+        _show_plan(record, output, archive, activate=args.activate, language=args.language,
+                   details=args.details or not args.interactive)
+        if args.activate and os.path.lexists(output):
+            _active_runtime(output, record)
+            print(_text(args.language, 'The verified local audio runtime is ready. No download is needed.',
+                        'Перевірений локальний аудіокомпонент готовий. Повторне завантаження не потрібне.'))
+            return 0
         if not args.download:
             if not args.interactive:
                 print('Plan only: no archive is downloaded and no runtime folder is created.')
                 print('Use --interactive to confirm this plan or --download for explicit unattended setup.')
                 return 0
-            if input('Type YES to prepare this exact local runtime: ').strip() != 'YES':
-                print('Cancelled before download or runtime preparation.')
+            prompt = _text(args.language, 'Type YES to prepare this exact local runtime, or press Enter to skip: ',
+                           'Введіть ТАК або YES для налаштування аудіо; Enter — пропустити: ')
+            if input(prompt).strip() not in ('YES', 'ТАК'):
+                print(_text(args.language, 'Skipped. Run SetupLocalAudio.cmd later to enable full audio.',
+                            'Пропущено. Для повного аудіо пізніше відкрийте SetupLocalAudio.cmd.'))
                 return 0
-        report = _prepare(output, record, archive=archive)
-        print('The pinned files were prepared and verified. No audio program was executed.')
-        print('Open Audio Studio, Production, then Choose FFmpeg executable:')
-        print(report['ffmpeg'])
-        print('Keep the entire runtime folder. FFprobe is beside FFmpeg:')
-        print(report['ffprobe'])
+        report = (_activate(record, archive=archive) if args.activate else
+                  _prepare(output, record, archive=archive))
+        if args.activate:
+            print(_text(args.language, 'Audio is ready. Open ResearchLibrary.cmd; the verified runtime is found automatically.',
+                        'Аудіо готове. Відкрийте ResearchLibrary.cmd; перевірений компонент буде знайдено автоматично.'))
+        else:
+            print('The pinned files were prepared and verified. No audio program was executed.')
+            print('Open Audio Studio, Production, then Choose FFmpeg executable:')
+            print(report['ffmpeg'])
+        print(_text(args.language, 'Keep the entire runtime folder: ', 'Збережіть усю папку аудіокомпонента: ') +
+              report['runtime'])
         return 0
     except EOFError:
-        print('Cancelled: no confirmation was received.')
+        print(_text(args.language, 'Skipped: no confirmation was received. Run SetupLocalAudio.cmd later.',
+                    'Пропущено: підтвердження не отримано. Пізніше відкрийте SetupLocalAudio.cmd.'))
         return 0
     except KeyboardInterrupt:
-        print('\nInterrupted. Engine settings were not changed; retain any created folder for review.')
+        print(_text(args.language, '\nInterrupted. Retain any created folder for review; existing settings were not overwritten.',
+                    '\nПерервано. Збережіть створені файли для перевірки; наявні налаштування не перезаписані.'))
         return 130
     except Exception as error:
         print('Local audio setup failed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
-        print('No engine settings were changed. Retain any created files and choose a new output folder.', file=sys.stderr)
+        print(_text(args.language, 'Retain existing files. SetupLocalAudio.cmd can retry a failed download; conflicting runtime folders require review.',
+                    'Збережіть наявні файли. SetupLocalAudio.cmd повторить невдале завантаження; конфліктну папку потрібно перевірити.'), file=sys.stderr)
         return 1
 
 

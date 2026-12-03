@@ -12,6 +12,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 from zipfile import ZIP_STORED, ZipFile
 
 import pytest
@@ -280,3 +281,185 @@ def test_download_revisits_deadline_between_single_buffer_reads(prepared, tmp_pa
         setup._download(setup.inputs(), folder)
     assert len(reads) == 1
     assert not list(folder.iterdir())
+
+
+@pytest.fixture
+def owner_audio(prepared, tmp_path, monkeypatch):
+    local = tmp_path / 'local appdata Україна'
+    monkeypatch.setenv('LOCALAPPDATA', str(local))
+    monkeypatch.delenv('CARR_FFMPEG', raising=False)
+    monkeypatch.setenv('PATH', '')
+    monkeypatch.setattr(setup.runtime, 'sys', SimpleNamespace(**(vars(sys) | {'platform': 'win32'})))
+    monkeypatch.setattr(setup.runtime, 'bundled_ffmpeg', lambda: None)
+    return local, setup.runtime.owner_runtime_directory()
+
+
+@pytest.mark.parametrize('arguments', [[], ['--interactive']])
+def test_owner_activation_plan_or_decline_does_not_create_local_state(
+        prepared, owner_audio, monkeypatch, arguments):
+    monkeypatch.setattr('builtins.input', lambda _: 'NO')
+    monkeypatch.setattr(setup, '_load_prepare', lambda: pytest.fail('A declined plan loaded the preparer.'))
+    assert setup.main(['--activate', *arguments]) == 0
+    assert not owner_audio[0].exists()
+    assert prepared['requests'] == []
+    assert setup.runtime.resolve_ffmpeg() is None
+
+
+def test_owner_activation_publishes_full_verified_runtime_and_survives_fresh_discovery(
+        prepared, owner_audio, monkeypatch):
+    target = owner_audio[1]
+    helper_bytes = {path: path.read_bytes() for path in prepared['helpers'].rglob('*') if path.is_file()}
+    result = setup._activate(setup.inputs())
+    assert result['automatic_discovery'] is True
+    assert result['registration_changed'] is False
+    assert result['runtime'] == str(target)
+    assert len(prepared['requests']) == 1
+    assert setup.runtime.verify_runtime(target)['files'] == {
+        name: {'sha256': checksum, 'bytes': size}
+        for name, (_, size, checksum) in prepared['members'].items()}
+    assert (target.parent / setup.inputs()['name']).read_bytes() == prepared['raw']
+    assert setup.runtime.resolve_ffmpeg() == target / 'ffmpeg.exe'
+    assert not list(target.parent.parent.glob('.ffmpeg-setup-*'))
+    assert all(path.read_bytes() == raw for path, raw in helper_bytes.items())
+
+    # A new module instance has no in-memory configuration from setup.
+    spec = importlib.util.spec_from_file_location('carr_library.audio.owner_discovery_test',
+                                                  setup.runtime.__file__)
+    fresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fresh)
+    monkeypatch.setattr(fresh, 'sys', setup.runtime.sys)
+    monkeypatch.setattr(fresh, 'ARCHIVE_MEMBERS', dict(setup.runtime.ARCHIVE_MEMBERS))
+    monkeypatch.setattr(fresh, 'FFMPEG_ARCHIVE_SHA256', setup.runtime.FFMPEG_ARCHIVE_SHA256)
+    monkeypatch.setattr(fresh, 'bundled_ffmpeg', lambda: None)
+    assert fresh.resolve_ffmpeg() == target / 'ffmpeg.exe'
+
+
+def test_repeated_owner_activation_reuses_only_verified_existing_inventory(
+        prepared, owner_audio, monkeypatch):
+    setup._activate(setup.inputs())
+    count = len(prepared['requests'])
+    monkeypatch.setattr(setup, '_load_prepare', lambda: pytest.fail('A verified runtime was prepared again.'))
+    monkeypatch.setattr('builtins.input', lambda _: pytest.fail('A verified runtime asked to download again.'))
+    assert setup.main(['--activate', '--interactive']) == 0
+    assert len(prepared['requests']) == count
+    assert setup.runtime.resolve_ffmpeg() == owner_audio[1] / 'ffmpeg.exe'
+
+
+@pytest.mark.parametrize('damage', ['missing-file', 'changed-file', 'forged-manifest', 'extra-file', 'incomplete'])
+def test_invalid_fixed_owner_runtime_never_reuses_downloads_or_falls_back_to_path(
+        prepared, owner_audio, monkeypatch, damage):
+    setup._activate(setup.inputs())
+    target = owner_audio[1]
+    if damage == 'missing-file':
+        (target / 'FFmpeg-LICENSE.txt').unlink()
+    elif damage == 'changed-file':
+        (target / 'ffmpeg.exe').write_bytes(b'changed executable')
+    elif damage == 'forged-manifest':
+        replacement = b'Replacement executable with a matching forged inventory.'
+        (target / 'ffmpeg.exe').write_bytes(replacement)
+        manifest_path = target / 'ffmpeg-runtime.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['files']['ffmpeg.exe'] = {
+            'bytes': len(replacement), 'sha256': hashlib.sha256(replacement).hexdigest()}
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    elif damage == 'extra-file':
+        (target / 'unexpected.exe').write_bytes(b'unknown executable')
+    else:
+        shutil.rmtree(target)
+    retained = {path: path.read_bytes() for path in target.parent.rglob('*') if path.is_file()}
+    before = len(prepared['requests'])
+    monkeypatch.setattr(setup, '_load_prepare', lambda: pytest.fail('A conflicting runtime was replaced.'))
+    monkeypatch.setattr('builtins.input', lambda _: pytest.fail('Conflict must be reported before a download prompt.'))
+    with pytest.raises((ValueError, OSError)):
+        setup._activate(setup.inputs())
+    assert setup.main(['--activate', '--interactive']) == 1
+    with pytest.raises((ValueError, OSError)):
+        setup.runtime.resolve_ffmpeg()
+    assert len(prepared['requests']) == before
+    assert all(path.read_bytes() == raw for path, raw in retained.items())
+
+
+def test_owner_activation_rejects_an_arbitrary_output_before_download(
+        prepared, owner_audio):
+    assert setup.main(['--activate', '--output', str(prepared['output']), '--download']) == 1
+    assert prepared['requests'] == []
+    assert not prepared['output'].exists() and not owner_audio[0].exists()
+
+
+def test_interrupted_owner_publication_stays_inert_and_can_retry_without_overwrite(
+        prepared, owner_audio, monkeypatch):
+    destination = owner_audio[1].parent
+    original = setup.publish_noreplace
+
+    def interrupt_before_publication(stage, target, **kwargs):
+        if target == destination:
+            raise OSError('Synthetic interruption after complete verification.')
+        return original(stage, target, **kwargs)
+
+    monkeypatch.setattr(setup, 'publish_noreplace', interrupt_before_publication)
+    with pytest.raises(OSError, match='interruption'):
+        setup._activate(setup.inputs())
+    assert not destination.exists()
+    assert setup.runtime.resolve_ffmpeg() is None
+    inert = tuple(destination.parent.glob('.ffmpeg-setup-*'))
+    assert len(inert) == 1
+    preserved = {path: path.read_bytes() for path in inert[0].rglob('*') if path.is_file()}
+    monkeypatch.setattr(setup, 'publish_noreplace', original)
+    result = setup._activate(setup.inputs())
+    assert result['runtime'] == str(owner_audio[1])
+    assert len(prepared['requests']) == 2
+    assert all(path.read_bytes() == raw for path, raw in preserved.items())
+    assert setup.runtime.resolve_ffmpeg() == owner_audio[1] / 'ffmpeg.exe'
+
+
+def test_owner_activation_refuses_a_concurrent_destination_and_preserves_its_contents(
+        prepared, owner_audio, monkeypatch):
+    destination = owner_audio[1].parent
+    original = setup.publish_noreplace
+
+    def another_owner_publishes(stage, target, **kwargs):
+        if target == destination:
+            target.mkdir()
+            (target / 'unrelated.txt').write_bytes(b'Concurrent destination owner.')
+        return original(stage, target, **kwargs)
+
+    monkeypatch.setattr(setup, 'publish_noreplace', another_owner_publishes)
+    with pytest.raises(FileExistsError):
+        setup._activate(setup.inputs())
+    assert (destination / 'unrelated.txt').read_bytes() == b'Concurrent destination owner.'
+    assert len(prepared['requests']) == 1
+    with pytest.raises(ValueError, match='incomplete'):
+        setup.runtime.resolve_ffmpeg()
+
+
+def test_explicit_and_environment_choices_remain_authoritative_after_activation(
+        prepared, owner_audio, tmp_path, monkeypatch):
+    setup._activate(setup.inputs())
+    explicit, environment = tmp_path / 'chosen.exe', tmp_path / 'configured.exe'
+    explicit.write_bytes(b'Explicit owner selection.')
+    environment.write_bytes(b'Environment selection.')
+    monkeypatch.setenv('CARR_FFMPEG', str(environment))
+    monkeypatch.setattr(setup.runtime, 'owner_ffmpeg',
+                        lambda: pytest.fail('An explicit choice fell back to automatic discovery.'))
+    assert setup.runtime.resolve_ffmpeg(explicit) == explicit
+    assert setup.runtime.resolve_ffmpeg() == environment
+
+
+def test_ukrainian_confirmation_activates_without_manual_executable_selection(
+        prepared, owner_audio, monkeypatch, capsys):
+    monkeypatch.setattr('builtins.input', lambda _: 'ТАК')
+    assert setup.main(['--activate', '--interactive', '--language', 'uk']) == 0
+    output = capsys.readouterr().out
+    assert 'Аудіо готове.' in output
+    assert setup.runtime.resolve_ffmpeg() == owner_audio[1] / 'ffmpeg.exe'
+    assert len(prepared['requests']) == 1
+
+
+@pytest.mark.parametrize('local_appdata', ['', 'relative-appdata'])
+def test_activation_does_not_create_a_runtime_from_missing_or_relative_appdata(
+        prepared, tmp_path, monkeypatch, local_appdata):
+    monkeypatch.setenv('LOCALAPPDATA', local_appdata)
+    monkeypatch.chdir(tmp_path)
+    assert setup.main(['--activate', '--download']) == 1
+    assert prepared['requests'] == []
+    assert not (tmp_path / 'relative-appdata').exists()

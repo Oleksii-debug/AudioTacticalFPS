@@ -23,4 +23,7 @@ if not "%CARR_NATIVE_SETUP_EXIT%"=="0" (
   exit /b %CARR_NATIVE_SETUP_EXIT%
 )
 call "%~dp0Install.cmd"
+set "CARR_CORE_SETUP_EXIT=%ERRORLEVEL%"
+if not "%CARR_CORE_SETUP_EXIT%"=="0" exit /b %CARR_CORE_SETUP_EXIT%
+call "%~dp0SetupLocalAudio.cmd" --activate --language uk %*
 exit /b %ERRORLEVEL%
