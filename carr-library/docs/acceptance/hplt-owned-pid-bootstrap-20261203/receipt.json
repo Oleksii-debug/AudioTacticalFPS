@@ -1,0 +1,40 @@
+{
+  "schema": "resonance.hplt-owned-python-bootstrap-failure/1",
+  "control": "cd01d951bf956e044653aa6ff19f282726ddf097",
+  "product": "6bf52209ed942f98a3a2075b8ffe415fb5ae0d71",
+  "run": 47124912577,
+  "job": 144318520492,
+  "status": "FAIL_PRESERVED",
+  "runtime": "Physical CPython3.11.18 Windows x64",
+  "source_contracts": {
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0
+  },
+  "receiver_contracts": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "phase": "NEW_OWNED_PID_PREFLIGHT_IMPORT",
+  "observed_error": "ModuleNotFoundError: No module named 'carr_library'",
+  "model_download": "NOT_RUN",
+  "conversion": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "quality": "NOT_REVIEWED",
+  "artifact": {
+    "id": 15730588719,
+    "bytes": 12816,
+    "sha256": "8601ff86d206d79f60a24052863323c4c951c2eed29f7a7d8043277cc2d8611b"
+  },
+  "original_log": {
+    "git_blob": "79c71ef96f2af578e42ae17b48b7d77387a07634",
+    "sha256": "6cc1c740f8f35106a9812dc723089059bb80bb5ff583f1e68b0696226729628c"
+  },
+  "correction": {
+    "path": "carr-library/scripts/check_res09_hplt_owned_python.py",
+    "before": "8c480f6216ea7d65c8e3f0bd32bce59aac6c778c",
+    "after": "ecd3e4e0ae698250543a0d7ead4dd1c6ee588b5e",
+    "change": "Call the existing checked tooling.load_setup(product) before its environment/owned-process imports, exactly as the already passing source contract runner does."
+  }
+}

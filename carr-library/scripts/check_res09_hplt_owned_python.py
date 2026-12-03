@@ -60,6 +60,7 @@ def run(args):
                      product / 'carr-library/scripts/qualify_res09_hplt_source.py',
                      'The owned process controller must come from the exact product.')
         tooling.admitted_source(product, gate.PRODUCT)
+        tooling.load_setup(product)
         env = tooling.environment(work)
         report['venv_creation'] = tooling.run_command(
             [str(python), '-I', '-B', '-X', 'utf8', '-m', 'venv', '--without-pip',
