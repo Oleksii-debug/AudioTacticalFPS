@@ -1,0 +1,234 @@
+{
+  "schema": "res02-omnivoice-linker-correction/1",
+  "source_commit": "cf38687c1e3f04555bbf98d913398389db663690",
+  "run_id": 47121783050,
+  "native_job_id": 144307708624,
+  "original_outcome": "FAIL",
+  "first_failed_command": {
+    "argv": [
+      "D:\\a\\_temp\\omnivoice-cpu-work\\cmake-tool\\cmake-3.31.8-windows-x86_64\\bin\\cmake.exe",
+      "-S",
+      "D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\source",
+      "-B",
+      "D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\build",
+      "-G",
+      "Ninja",
+      "-DCMAKE_MAKE_PROGRAM=D:\\a\\_temp\\omnivoice-cpu-work\\ninja-tool\\ninja.exe",
+      "-DCMAKE_TOOLCHAIN_FILE=D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\toolchain.cmake",
+      "-DGGML_SOURCE_DIR=D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\source\\ggml",
+      "-DOMNIVOICE_SHARED=ON",
+      "-DGGML_CPU=ON",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+      "-DFETCHCONTENT_FULLY_DISCONNECTED=ON",
+      "-DCMAKE_DISABLE_FIND_PACKAGE_CUDAToolkit=ON",
+      "-DCMAKE_DISABLE_FIND_PACKAGE_OpenMP=ON",
+      "-DBUILD_SHARED_LIBS=OFF",
+      "-DGGML_BACKEND_DL=OFF",
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_CCACHE=OFF",
+      "-DGGML_OPENMP=OFF",
+      "-DGGML_OPENMP_FETCH=OFF",
+      "-DGGML_CPU_KLEIDIAI=OFF",
+      "-DGGML_CPU_ALL_VARIANTS=OFF",
+      "-DGGML_SSE42=OFF",
+      "-DGGML_AVX=OFF",
+      "-DGGML_AVX2=OFF",
+      "-DGGML_AVX_VNNI=OFF",
+      "-DGGML_BMI2=OFF",
+      "-DGGML_FMA=OFF",
+      "-DGGML_F16C=OFF",
+      "-DGGML_AVX512=OFF",
+      "-DGGML_AVX512_VBMI=OFF",
+      "-DGGML_AVX512_VNNI=OFF",
+      "-DGGML_AVX512_BF16=OFF",
+      "-DGGML_AMX_TILE=OFF",
+      "-DGGML_AMX_INT8=OFF",
+      "-DGGML_AMX_BF16=OFF",
+      "-DGGML_VULKAN=OFF",
+      "-DGGML_CUDA=OFF",
+      "-DGGML_HIP=OFF",
+      "-DGGML_SYCL=OFF",
+      "-DGGML_MUSA=OFF",
+      "-DGGML_METAL=OFF",
+      "-DGGML_RPC=OFF",
+      "-DGGML_BLAS=OFF",
+      "-DGGML_LLAMAFILE=OFF",
+      "-DGGML_ACCELERATE=OFF",
+      "-DGGML_CPU_HBM=OFF",
+      "-DGGML_CANN=OFF",
+      "-DGGML_WEBGPU=OFF",
+      "-DGGML_OPENVINO=OFF",
+      "-DGGML_ET=OFF",
+      "-DGGML_ET_SYSEMU=OFF",
+      "-DGGML_OPENCL=OFF",
+      "-DGGML_HEXAGON=OFF",
+      "-DGGML_ZENDNN=OFF",
+      "-DGGML_ZDNN=OFF",
+      "-DGGML_VIRTGPU=OFF",
+      "-DGGML_VIRTGPU_BACKEND=OFF",
+      "-DGGML_BUILD_TESTS=OFF",
+      "-DGGML_BUILD_EXAMPLES=OFF",
+      "-DGGML_LTO=OFF",
+      "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
+      "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF"
+    ],
+    "cwd": "D:\\a\\_temp\\omnivoice-cpu-work\\build-a",
+    "elapsed_seconds": 0.8130000000000166,
+    "error": "RuntimeError: build-a-configure exited with status 1; original logs are retained.",
+    "exit_code": 1,
+    "label": "build-a-configure",
+    "pid": 3696,
+    "started_utc": "2026-12-03T14:02:15.248856+00:00",
+    "status": "FAIL",
+    "stderr": "09-build-a-configure.stderr.log",
+    "stdout": "09-build-a-configure.stdout.log"
+  },
+  "actual_c_compilation": "SUCCEEDED_IN_ORIGINAL_CMAKE_TRY_COMPILE",
+  "cause": "Pinned Zig rejects --no-insert-timestamp at the first executable link.",
+  "diagnostics": {
+    "stderr": {
+      "bytes": 2701,
+      "sha256": "e346bca9a4001328ac574a88fdb9dad4a2798dcd6b96689e6d6b38365498aaf1",
+      "independently_recomputed_sha256": "e346bca9a4001328ac574a88fdb9dad4a2798dcd6b96689e6d6b38365498aaf1"
+    },
+    "stdout": {
+      "bytes": 440,
+      "sha256": "3ba1c5d6795fdd0f2138009f7ac17f79dede3433b39953edb0e95677d36265e9",
+      "independently_recomputed_sha256": "3ba1c5d6795fdd0f2138009f7ac17f79dede3433b39953edb0e95677d36265e9"
+    }
+  },
+  "logs": {
+    "native": {
+      "bytes": 85453,
+      "sha256": "1d479887c6e3ac325ec2fe240d769a3f68e5b9494b337ac8848de2d78a2aa3cf"
+    },
+    "linux": {
+      "bytes": 36755,
+      "sha256": "cfc0c09dd775da700fa0580519fc7d50b6761194340a4516cfc63ac5d2c1f6ae"
+    },
+    "windows": {
+      "bytes": 36813,
+      "sha256": "5aa1ac6ee863d100e9c7c5f99edf3138fdd47f1e1d2c4963286fa645a9aeaaeb"
+    }
+  },
+  "portable_contracts": {
+    "linux": {
+      "job_id": 144307431383,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "observed_python": "3.11.18"
+    },
+    "windows": {
+      "job_id": 144307432802,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "observed_python": "3.11.9"
+    }
+  },
+  "artifact": {
+    "id": 15731672498,
+    "name": "res02-omnivoice-cpu-observations-cf38687c1e3f04555bbf98d913398389db663690",
+    "size_in_bytes": 1574541,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15731672498",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15731672498/zip",
+    "expired": false,
+    "created_at": "2026-12-03T14:02:17Z",
+    "expires_at": "2026-12-17T14:02:16Z",
+    "updated_at": "2026-12-03T14:02:17Z",
+    "digest": "sha256:acc9927fb06f445dcf19f9e3ef6abdf35e5d1a6527983d0497e48de3029a4238",
+    "workflow_run": {
+      "id": 47121783050,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-omnivoice-cpu-source-20261203",
+      "head_sha": "cf38687c1e3f04555bbf98d913398389db663690"
+    }
+  },
+  "correction": {
+    "old": "-Wl,--no-insert-timestamp,--dynamicbase,--high-entropy-va,--nxcompat",
+    "new": "-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat",
+    "locations": [
+      "CMake shared/executable linker initializers",
+      "independent C ABI layout executable"
+    ],
+    "unchanged": [
+      "Zig/tool/upstream pins",
+      "CPU architecture/model flags",
+      "ASLR/high-entropy/NX flags",
+      "actual PE admission",
+      "two independent build byte comparison",
+      "39 portable methods",
+      "workflow",
+      "bounded original failure observer"
+    ],
+    "new_execution": "NOT_RUN"
+  },
+  "primary_source": {
+    "repository": "ziglang/zig",
+    "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+    "parser": {
+      "path": "src/main.zig",
+      "blob": "911e1dc1af4c4ed052a9d5310b04161d093d6be7",
+      "lines": [
+        2664,
+        2665
+      ]
+    },
+    "lld_emission": {
+      "path": "src/link/Coff.zig",
+      "blob": "dc899e2b5689a31c90f773cfa129387fc1db1437",
+      "lines": [
+        1927,
+        1929
+      ]
+    },
+    "note": "The LLVM/LLD route receives -BREPRO. This does not imply a zero PE timestamp or a measured reproducible binary; actual PE fields and independent outputs remain required.",
+    "linker_token_audit": [
+      {
+        "token": "-Brepro",
+        "line": 2664,
+        "behavior": "Sets linker_repro, emitted as -BREPRO on the LLD COFF path."
+      },
+      {
+        "token": "--dynamicbase",
+        "line": 2562,
+        "behavior": "Sets linker_dynamicbase true; COFF only emits disabling switch when false."
+      },
+      {
+        "token": "--high-entropy-va",
+        "line": 2566,
+        "behavior": "Accepted explicitly, documented by pinned parser as no-op; actual required PE high-entropy bit remains checked."
+      },
+      {
+        "token": "--nxcompat",
+        "line": 2560,
+        "behavior": "Sets linker_nxcompat true; COFF emits -nxcompat."
+      },
+      {
+        "token": "--out-implib",
+        "line": 2659,
+        "behavior": "Consumes the generated import-library path."
+      },
+      {
+        "token": "--major-image-version",
+        "line": 2516,
+        "behavior": "Consumes unsigned integer major version."
+      },
+      {
+        "token": "--minor-image-version",
+        "line": 2522,
+        "behavior": "Consumes unsigned integer minor version."
+      }
+    ]
+  },
+  "collected_from": "GitHub job primary log; bounded original streams were decoded and their full byte counts and hashes independently recomputed. No artifact ZIP was downloaded.",
+  "timestamp_contract": {
+    "pe_observer_blob": "a39cddb573a60a4a635d11c543240203e66944dd",
+    "abi_observer_blob": "334f36a4898e27a3fd80ecd54d4d06093aee9a18",
+    "observation": "PE timestamp is recorded, not required to be zero. require_runtime checks x64 DLL/subsystem/PE protection bits/imports/exports. Independent two-build artifact SHA equality remains mandatory.",
+    "changed": false
+  }
+}

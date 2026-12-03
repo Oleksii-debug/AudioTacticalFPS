@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "kind": "res02-actual-system32-edge-observation",
+  "source": "4fb4fc3a10bc73ec0641e828692fc0da34ae3a08",
+  "source_tree": "6facba92cf1894f681ae6043b3b74c74a8f72b16",
+  "run": 47137191985,
+  "job": 144362427233,
+  "status": "TARGET_OBSERVED",
+  "contracts": {
+    "methods": 7,
+    "status": "PASS",
+    "failure": 0,
+    "skip": 0
+  },
+  "parent": [
+    {
+      "explicit_target_load_attempted": false,
+      "kind": "delay",
+      "name": "ext-ms-win-security-chambers-l1-1-0.dll",
+      "parent": "C:\\Windows\\System32\\sechost.dll",
+      "parent_bytes": 711968,
+      "parent_image": {
+        "bytes": 711968,
+        "delayed_imports": [
+          "rpcrt4.dll",
+          "cryptbase.dll",
+          "userenv.dll",
+          "api-ms-win-core-winrt-string-l1-1-0.dll",
+          "api-ms-win-core-com-l1-1-0.dll",
+          "api-ms-win-core-winrt-error-l1-1-0.dll",
+          "api-ms-win-core-winrt-l1-1-0.dll",
+          "api-ms-win-security-base-private-l1-1-1.dll",
+          "api-ms-win-appmodel-identity-l1-2-0.dll",
+          "ext-ms-win-eventing-rundown-l1-1-0.dll",
+          "ext-ms-win-security-chambers-l1-1-0.dll"
+        ],
+        "dll": true,
+        "dll_characteristics": 16736,
+        "exports": {},
+        "imports": [
+          "api-ms-win-core-crt-l1-1-0.dll",
+          "api-ms-win-core-crt-l2-1-0.dll",
+          "ntdll.dll",
+          "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "api-ms-win-core-debug-l1-1-0.dll",
+          "api-ms-win-core-errorhandling-l1-1-0.dll",
+          "api-ms-win-core-handle-l1-1-0.dll",
+          "api-ms-win-core-heap-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-0.dll",
+          "api-ms-win-core-synch-l1-1-0.dll",
+          "api-ms-win-core-util-l1-1-0.dll",
+          "api-ms-win-core-localization-l1-2-0.dll",
+          "api-ms-win-core-registry-l1-1-0.dll",
+          "api-ms-win-core-heap-l2-1-0.dll",
+          "api-ms-win-security-base-l1-1-0.dll",
+          "api-ms-win-core-string-l1-1-0.dll",
+          "api-ms-win-core-wow64-l1-1-1.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-core-threadpool-l1-2-0.dll",
+          "api-ms-win-core-sysinfo-l1-1-0.dll",
+          "api-ms-win-core-file-l1-1-0.dll",
+          "api-ms-win-core-memory-l1-1-0.dll",
+          "api-ms-win-core-io-l1-1-0.dll",
+          "bcrypt.dll",
+          "api-ms-win-core-rtlsupport-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-1.dll",
+          "api-ms-win-eventing-provider-l1-1-0.dll",
+          "api-ms-win-core-delayload-l1-1-1.dll",
+          "api-ms-win-core-delayload-l1-1-0.dll",
+          "api-ms-win-core-apiquery-l1-1-0.dll"
+        ],
+        "machine": "x86_64",
+        "name": "sechost.dll",
+        "ordinal_only_exports": 0,
+        "pe32_plus": true,
+        "schema": 1,
+        "sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978",
+        "subsystem": 3,
+        "timestamp": 863510434
+      },
+      "parent_sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978"
+    }
+  ],
+  "runner": {
+    "executable": "D:\\a\\_temp\\system32-edge-python\\Scripts\\python.exe",
+    "observed_utc": "2026-12-03T15:19:57.219854+00:00",
+    "platform": "Windows-10-10.0.20348-SP0",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "system_directory": "C:\\Windows\\System32",
+    "windows": [
+      10,
+      0,
+      20348,
+      2,
+      ""
+    ]
+  },
+  "visited_files": [
+    {
+      "path": "C:\\Windows\\System32\\ucrtbase.dll",
+      "bytes": 1149616,
+      "sha256": "d06d0a421398fb663c6c49586e09774143460fdb1dce489aa9844846b9398555"
+    },
+    {
+      "path": "C:\\Windows\\System32\\KernelBase.dll",
+      "bytes": 3679592,
+      "sha256": "45fed3fc0b4073c037e80ff26757138ffd249a6df2000867e234e3bf860d4e8b"
+    },
+    {
+      "path": "C:\\Windows\\System32\\sechost.dll",
+      "bytes": 711968,
+      "sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978"
+    }
+  ],
+  "evidence": {
+    "original-primary.log": {
+      "bytes": 69168,
+      "sha256": "76b58a771fd97a12c9517be3a136e69651973cf89b69f8595e18fadaf3129439"
+    },
+    "original-observation.json": {
+      "bytes": 42654,
+      "sha256": "1d6e4b67801dd452e350abfdba46ce24fa1b00bb031d93e8f25f8d66e964fdd9"
+    }
+  },
+  "source_file_hashes": "Independently recomputed all four emitted before/after source rows against exact4fb4 committed strings.",
+  "artifact_metadata": [
+    {
+      "id": 15740605603,
+      "name": "res02-system32-edge-4fb4fc3a10bc73ec0641e828692fc0da34ae3a08",
+      "size_in_bytes": 8256,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15740605603",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15740605603/zip",
+      "expired": false,
+      "created_at": "2026-12-03T15:19:57Z",
+      "expires_at": "2026-12-17T15:19:57Z",
+      "updated_at": "2026-12-03T15:19:57Z",
+      "digest": "sha256:09028e065dceb82fdae9865363b32ffe1a0c8e73228c7286377e1a2df198bc30",
+      "workflow_run": {
+        "id": 47137191985,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-system32-edge-20261203",
+        "head_sha": "4fb4fc3a10bc73ec0641e828692fc0da34ae3a08"
+      }
+    }
+  ],
+  "artifact_downloaded": false,
+  "scope": {
+    "candidate_build": "NOT_RUN",
+    "candidate_load": "NOT_RUN",
+    "explicit_target_load_attempted": false,
+    "native_loader_internal_attempts": "NOT_OBSERVED",
+    "previous_b5b": "FAIL_UNCHANGED",
+    "previous_edge_reconstruction": "NOT_CLAIMED",
+    "closure_correction": "NOT_RUN",
+    "native_abi": "NOT_QUALIFIED",
+    "model_inference": "NOT_RUN"
+  }
+}

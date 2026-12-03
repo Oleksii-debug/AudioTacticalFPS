@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "control_commit": "f5d2ef79c8f45368ff50d40f6ee256d073a91fd8",
+  "application_source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+  "run_id": 47135059423,
+  "job_id": 144354809073,
+  "raw_log": {
+    "path": "carr-library/review/nvda-f5d-actual-speech-silent-render-20261203/original-job.log",
+    "characters": 629797,
+    "utf8_bytes": 632170,
+    "sha256": "0c2efbaa64d7245cd7067fae469281fabe3fa329d962164e7a9ca2bd311ed471",
+    "git_blob": "63477a6e8750f01a0f8e70a3a7184d2304a5ebdc"
+  },
+  "actual_source": {
+    "python_contracts": 152,
+    "product_source_modules": [
+      {
+        "source_line": 707,
+        "module": "tests/ui/test_reading_desk_accessibility.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 0.69
+      },
+      {
+        "source_line": 736,
+        "module": "tests/ui/test_reader_keymap_context.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 0.62
+      },
+      {
+        "source_line": 771,
+        "module": "tests/ui/test_reader_command_dispatch.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 13.14
+      },
+      {
+        "source_line": 822,
+        "module": "tests/ui/test_reading_desk_actions.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 21.72
+      },
+      {
+        "source_line": 886,
+        "module": "tests/ui/test_federated_labels.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 10.5
+      },
+      {
+        "source_line": 927,
+        "module": "tests/ui/test_literal_static_text.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 0.36
+      },
+      {
+        "source_line": 1142,
+        "module": "tests/ui/test_federated_search.py",
+        "passed": 198,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 49.51
+      }
+    ],
+    "product_source_passed": 332,
+    "driver_contracts": 18,
+    "endpoint_policy_contracts": 6
+  },
+  "reader": {
+    "status": "FAIL",
+    "original_automated_nvda_field": "NOT_RUN",
+    "execution_boundary": "Owned NVDA was actually started and observed; its original report keeps automated_nvda=NOT_RUN because acceptance failed. No field is relabeled.",
+    "checks": [
+      "owned official NVDA and actual eSpeak driver started in fresh profile",
+      "Ukrainian main window announced by real NVDA",
+      "only the owned NVDA process shut down normally"
+    ],
+    "nvda_pid": 3696,
+    "product_pid": 968,
+    "shutdown": {
+      "status": "PASS",
+      "owned_pid": 3696,
+      "forced_termination": false,
+      "window_handle": 852520,
+      "request": "WM_QUIT to owned PID window",
+      "exit_code": 0
+    },
+    "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 844, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 805, in run\n    exercise_reader(private, events, nvda, native, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 663, in exercise_reader\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 46, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 609, in scenario\n    checkpoint('first source text announced', before_reader, first,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 555, in checkpoint\n    require(pump(locate), 'NVDA did not queue the actual ' + label + ': ' + text)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 46, in require\n    raise AssertionError(message)\nAssertionError: NVDA did not queue the actual first source text announced: First exact source 445baed380bb4050b4ef6082b6ac2b3f\n\nWASAPI capture also failed: WASAPI capture did not qualify: The endpoint produced no non-silent sample evidence.\nOwned render capture also failed: WASAPI capture did not qualify: The endpoint produced no non-silent sample evidence.\nOwned render capture also failed: The real selected-endpoint capture did not complete with owned cleanup.\n",
+    "actual_loopback": {
+      "status": "FAIL",
+      "endpoint_id": "{0.0.0.00000000}.{efe1c35a-c780-4809-876d-181c60132f4d}",
+      "packet_count": 1179,
+      "frames": 565920,
+      "audio_bytes": 4527360,
+      "nonzero_samples": 0,
+      "signal_packets": 0,
+      "silent_packets": 0,
+      "peak_normalized": 0,
+      "format": {
+        "kind": "float",
+        "channels": 2,
+        "sample_rate": 48000,
+        "container_bits": 32,
+        "valid_bits": 32,
+        "block_align": 8,
+        "channel_mask": 3,
+        "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+        "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+      },
+      "ended_by": "owner_stop",
+      "capture_seconds": 11.812999999999988,
+      "error": "CaptureError: The endpoint produced no non-silent sample evidence.",
+      "capture_errors": [
+        "CaptureError: WASAPI capture did not qualify: The endpoint produced no non-silent sample evidence.",
+        "AssertionError: The real selected-endpoint capture did not complete with owned cleanup."
+      ]
+    }
+  },
+  "research_original_stdout_results": [
+    {
+      "source_line": 1350,
+      "original_stdout_result": {
+        "status": "FAIL",
+        "checks": 10,
+        "failures": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 490, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: unchecked source state\n",
+          "NVDA keyboard acceptance exceeded 180 seconds.",
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 509, in _capture_session\n    packet = backend.packet(max_bytes - sink.audio_bytes)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 328, in packet\n    require(size <= min(MAX_PACKET_BYTES, remaining_bytes),\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 44, in require\n    raise CaptureError(message)\n_resonance_owned_windows_wasapi_capture.CaptureError: The acquired packet exceeds the remaining audio byte bound.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 534, in main\n    capture.__exit__(None, None, None)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\nvda_render_capture.py\", line 267, in __exit__\n    self._finish(kind, primary, tb)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\nvda_render_capture.py\", line 262, in _finish\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\nvda_render_capture.py\", line 219, in _finish\n    self._capture.__exit__(kind, primary, tb)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 617, in __exit__\n    raise problem\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 588, in _run\n    self.result = capture_endpoint(self.endpoint_id, self.output, seconds=self.seconds,\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 567, in capture_endpoint\n    result = _capture_session(_NativeWasapi(endpoint_id), endpoint_id, output,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 560, in _capture_session\n    raise CaptureError(\"WASAPI capture did not qualify: \" + str(exc), evidence) from exc\n_resonance_owned_windows_wasapi_capture.CaptureError: WASAPI capture did not qualify: The acquired packet exceeds the remaining audio byte bound.\nOwned render capture also failed: The real selected-endpoint capture did not complete with owned cleanup.\n",
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 539, in main\n    support.require(capture_started and capture.error is None\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 46, in require\n    raise AssertionError(message)\nAssertionError: The actual research/NVDA flow did not produce non-silent loopback PCM.\n"
+        ],
+        "report": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-en\\result.json"
+      }
+    },
+    {
+      "source_line": 1352,
+      "original_stdout_result": {
+        "status": "FAIL",
+        "checks": 5,
+        "failures": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 490, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: dialog and search input\n",
+          "NVDA keyboard acceptance exceeded 180 seconds.",
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 509, in _capture_session\n    packet = backend.packet(max_bytes - sink.audio_bytes)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 328, in packet\n    require(size <= min(MAX_PACKET_BYTES, remaining_bytes),\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 44, in require\n    raise CaptureError(message)\n_resonance_owned_windows_wasapi_capture.CaptureError: The acquired packet exceeds the remaining audio byte bound.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 534, in main\n    capture.__exit__(None, None, None)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\nvda_render_capture.py\", line 267, in __exit__\n    self._finish(kind, primary, tb)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\nvda_render_capture.py\", line 262, in _finish\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\nvda_render_capture.py\", line 219, in _finish\n    self._capture.__exit__(kind, primary, tb)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 617, in __exit__\n    raise problem\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 588, in _run\n    self.result = capture_endpoint(self.endpoint_id, self.output, seconds=self.seconds,\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 567, in capture_endpoint\n    result = _capture_session(_NativeWasapi(endpoint_id), endpoint_id, output,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 560, in _capture_session\n    raise CaptureError(\"WASAPI capture did not qualify: \" + str(exc), evidence) from exc\n_resonance_owned_windows_wasapi_capture.CaptureError: WASAPI capture did not qualify: The acquired packet exceeds the remaining audio byte bound.\nOwned render capture also failed: The real selected-endpoint capture did not complete with owned cleanup.\n",
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 539, in main\n    support.require(capture_started and capture.error is None\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 46, in require\n    raise AssertionError(message)\nAssertionError: The actual research/NVDA flow did not produce non-silent loopback PCM.\n"
+        ],
+        "report": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-uk\\result.json"
+      }
+    }
+  ],
+  "cleanup_original_observation": [
+    {
+      "source_line": 1418,
+      "original": {
+        "schema": 1,
+        "status": "OBSERVED_AFTER_ORIGINAL_REFUSAL",
+        "delete_driver_exit_code": 0,
+        "expected_published_inf": "oem13.inf",
+        "expected_device_id": "ROOT\\MEDIA\\0000",
+        "remaining_published_inf_count": 0,
+        "reported_packages": [],
+        "service_key_present": true,
+        "software_key_present": false,
+        "expected_software_key": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0000",
+        "native_driver_row_count": 0,
+        "reported_native_driver_rows": [],
+        "omitted_package_rows": 0,
+        "omitted_native_rows": 0,
+        "additional_removal": "NOT_RUN",
+        "cleanup_permission": "REFUSED"
+      }
+    }
+  ],
+  "interpretation": {
+    "reader_source": "Actual queued speech contains the exact source UUID with inserted spoken segment spaces; the literal contiguous nonce matcher failed.",
+    "research_en": "Native LISTITEM/selection state did not expose actual CHECKED; strict unchecked-source speech failed.",
+    "research_uk": "The query focus and generated caption were observed; required queued-query speech did not arrive before the original deadline. Cause is not reclassified.",
+    "secondary": "The original failure callback did not unwind the outer research loop, retaining the 180-second watchdog and capture-byte-bound failures.",
+    "audio": "Actual selected-endpoint WASAPI samples remained zero; no synthesizer-buffer substitution, hearing or final speech/audio acceptance follows.",
+    "cleanup": "The final original native observation retains the owned service key while package/software/native-driver rows are absent. No further deletion or ownership relaxation is claimed."
+  },
+  "artifact_download": "NOT_RUN; accompanying artifact file contains authenticated API metadata only, not downloaded or independently verified ZIP bytes.",
+  "printed_json_scope": "Reader and transcript/log-tail files are exact parsed stdout observations. They are not claimed to be independently extracted artifact members.",
+  "corrected_candidate_execution": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "physical_hearing": "NOT_RUN"
+}

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "kind": "qwen3-installed-source-original-platform-refusal",
+  "control": "152c215bff42c0098851208bdd0606818183105a",
+  "product": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+  "run_id": 47149325921,
+  "actual": [
+    {
+      "platform": "linux",
+      "job_id": 144406066701,
+      "complete_modules": 8,
+      "passed": 224,
+      "failed": 0,
+      "skipped": 2,
+      "qualification": "FAIL",
+      "source_before_after_equal": true,
+      "log": {
+        "bytes": 128121,
+        "sha256": "4aa5eabadafe7c9d6f6c799fe5c271b3d945d0c88a7e20866cea9bef11c26a2e"
+      }
+    },
+    {
+      "platform": "windows",
+      "job_id": 144406067385,
+      "complete_modules": 8,
+      "passed": 224,
+      "failed": 0,
+      "skipped": 2,
+      "qualification": "FAIL",
+      "source_before_after_equal": true,
+      "log": {
+        "bytes": 124289,
+        "sha256": "278dc08bc288f48e8712efb4ef22a0bbe0411092072f159330201db8ad4f9d46"
+      }
+    }
+  ],
+  "known_nodes": [
+    {
+      "module": "tests/ui/test_keyboard_labels.py",
+      "node": "test_native_ukrainian_keyboard_dialog_and_launcher",
+      "linux_reason": "Requires native Windows controls; NVDA is separate."
+    },
+    {
+      "module": "tests/ui/test_main_menu_language.py",
+      "node": "test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts",
+      "linux_reason": "Requires a native Windows desktop"
+    }
+  ],
+  "diagnosis": {
+    "observed": "Both original strict runners reported zero assertion failures and exactly the same two skipped native nodes. All six other full modules passed, including35 old setup and40 new Qwen3 setup cases.",
+    "source_evidence": "The first native node explicitly skips outside Windows, the second has an exact Windows skipif. Both call pytest.importorskip('wx') on Windows. The original receiver installs no wxPython. Its strict all-zero-skip assumption was therefore incompatible with these unchanged complete mixed-platform modules.",
+    "limits": "The original decoded logs do not print JUnit skip reason text. Expected Linux reasons above are read from the exact product source; the corrected receiver must verify them against actual JUnit records."
+  },
+  "correction_scope": "Retain all eight complete modules and unchanged product/tests. Admit only the two exact Linux native node skips with exact reasons; require no skips and actual native-node success on Windows after explicit pinned native dependencies. Preserve strict zero failures and all portable obligations.",
+  "artifacts": {
+    "scope": "GitHub API metadata only; original archives not downloaded in this observation.",
+    "records": [
+      {
+        "id": 15746918848,
+        "name": "res09-qwen3-installed-source-linux-152c215bff42c0098851208bdd0606818183105a",
+        "size_in_bytes": 8829,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15746918848",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15746918848/zip",
+        "expired": false,
+        "created_at": "2026-12-03T16:21:04Z",
+        "expires_at": "2026-12-17T16:21:03Z",
+        "updated_at": "2026-12-03T16:21:04Z",
+        "digest": "sha256:ffd595aace8b10903bfe35ec995fff4d94c83ec637985080166c12103e540f14",
+        "workflow_run": {
+          "id": 47149325921,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res09-qwen3-installed-source-20261203",
+          "head_sha": "152c215bff42c0098851208bdd0606818183105a"
+        }
+      },
+      {
+        "id": 15746634046,
+        "name": "res09-qwen3-installed-source-windows-152c215bff42c0098851208bdd0606818183105a",
+        "size_in_bytes": 9587,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15746634046",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15746634046/zip",
+        "expired": false,
+        "created_at": "2026-12-03T16:21:52Z",
+        "expires_at": "2026-12-17T16:21:51Z",
+        "updated_at": "2026-12-03T16:21:52Z",
+        "digest": "sha256:94727ae1f03eae62c5b344fd2beb23df0a533662385554ff6b2b2ee5b7824125",
+        "workflow_run": {
+          "id": 47149325921,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res09-qwen3-installed-source-20261203",
+          "head_sha": "152c215bff42c0098851208bdd0606818183105a"
+        }
+      }
+    ]
+  },
+  "application_build_install": "NOT_RUN",
+  "model_download": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "quality_acceptance": "NOT_ACCEPTED"
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "res09-qwen3-original-html-evidence-refusal/1",
+  "observed_utc": "2026-12-03T15:58:42Z",
+  "original_control": "2592af3673407a774ba04c9fc3e21d41267d721b",
+  "product": {
+    "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+    "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+    "application_src": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d"
+  },
+  "original_runs": [
+    {
+      "id": 47143769797,
+      "jobs": [
+        144386061173,
+        144386061620
+      ],
+      "status": "FAIL"
+    },
+    {
+      "id": 47143775411,
+      "jobs": [
+        144386079513
+      ],
+      "status": "FAIL"
+    }
+  ],
+  "original_logs": [
+    {
+      "job_id": 144386061173,
+      "bytes": 92026,
+      "sha256": "4d37a7afe5ba5ed326ebe0e06d947422ca4ce44c937ed11c4145c883f386b010",
+      "totals": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "job_id": 144386061620,
+      "bytes": 95675,
+      "sha256": "bfef9cc43d40071e205534443e80b8cc7daa756a765c28f6b626e0d8060ed829",
+      "totals": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "job_id": 144386079513,
+      "bytes": 357353,
+      "sha256": "88461f65c0a6a49aaf849eb41a5f398677c77c358182a011e458181052b51ee4",
+      "totals": {
+        "passed": 696,
+        "failed": 1,
+        "skipped": 0
+      }
+    }
+  ],
+  "actual_observation": "On all three jobs, all eight owner contracts passed, two probe contracts passed, and the full eighty-case synthetic application probe failed only when the final evidence collector rejected an export suffix. The real service/reopen/receipt/frame checks preceding collection completed. Synthetic output is source-contract evidence only, not model quality.",
+  "concrete_source_cause": {
+    "collector": {
+      "path": "carr-library/scripts/qualify_res09_qwen3_source.py",
+      "blob": "1dc91c377e23d756d9b820221238d8afb2439341",
+      "accepted_suffixes": [
+        ".json",
+        ".txt",
+        ".md"
+      ]
+    },
+    "exporter": {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+      "export": "structured-bilingual.html"
+    },
+    "scope": "The primary traceback does not print the offending pathname; the exact unchanged exporter supplies this HTML leaf and the collector refuses its suffix. No raw per-test temporary tree was retained."
+  },
+  "compatibility": {
+    "offline_modules": 29,
+    "offline_passed": 599,
+    "loopback_modules": 3,
+    "loopback_passed": 87,
+    "failed": 0,
+    "skipped": 0
+  },
+  "boundary": {
+    "required_source_final": "FAIL",
+    "weights": "NOT_DOWNLOADED_MODEL_STEP_SKIPPED",
+    "model_inference": "NOT_RUN",
+    "app_build_install": "NOT_RUN",
+    "quality": "NOT_REVIEWED",
+    "family_acceptance": "NOT_ACCEPTED"
+  },
+  "artifact_metadata": [
+    {
+      "id": 15745731621,
+      "name": "res09-qwen3-tooling-linux-2592af3673407a774ba04c9fc3e21d41267d721b",
+      "size_in_bytes": 7564,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15745731621",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15745731621/zip",
+      "expired": false,
+      "created_at": "2026-12-03T15:53:12Z",
+      "expires_at": "2026-12-17T15:53:10Z",
+      "updated_at": "2026-12-03T15:53:12Z",
+      "digest": "sha256:f40e0003639bc4279644a2879d5dd85d3fa7358acd7924376137d1fe1aabc019",
+      "workflow_run": {
+        "id": 47143769797,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-qwen3-tooling-20261203",
+        "head_sha": "2592af3673407a774ba04c9fc3e21d41267d721b"
+      }
+    },
+    {
+      "id": 15744798883,
+      "name": "res09-qwen3-tooling-windows-2592af3673407a774ba04c9fc3e21d41267d721b",
+      "size_in_bytes": 8283,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15744798883",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15744798883/zip",
+      "expired": false,
+      "created_at": "2026-12-03T15:53:52Z",
+      "expires_at": "2026-12-17T15:53:51Z",
+      "updated_at": "2026-12-03T15:53:52Z",
+      "digest": "sha256:79b5e16c0456144258afe26a361ac231b216046afebb0011c385e5957eeefea3",
+      "workflow_run": {
+        "id": 47143769797,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-qwen3-tooling-20261203",
+        "head_sha": "2592af3673407a774ba04c9fc3e21d41267d721b"
+      }
+    },
+    {
+      "id": 15745617892,
+      "name": "res09-qwen3-public80-2592af3673407a774ba04c9fc3e21d41267d721b",
+      "size_in_bytes": 31555,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15745617892",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15745617892/zip",
+      "expired": false,
+      "created_at": "2026-12-03T15:57:45Z",
+      "expires_at": "2026-12-17T15:57:44Z",
+      "updated_at": "2026-12-03T15:57:45Z",
+      "digest": "sha256:d9e16030201503c4a5a54d4e62488dfcfd62cae45189b6852d29f3eda2a392c8",
+      "workflow_run": {
+        "id": 47143775411,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-qwen3-runtime-20261203",
+        "head_sha": "2592af3673407a774ba04c9fc3e21d41267d721b"
+      }
+    }
+  ],
+  "retrieval": "Full decoded original job text obtained via GitHub logs connector. UTF-8 byte lengths and SHA256 bind these saved text representations. Artifact metadata observed; ZIP archives not downloaded by this review."
+}

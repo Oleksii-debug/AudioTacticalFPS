@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "kind": "observed-omnivoice-console-subsystem-recipe-correction",
+  "parent": "eb85f1b0d4bebead78cb42639715cac5ea31289b",
+  "producer_parent": "e7ef705b8a4a5a4247c96a8458c93bfa9723d0fa",
+  "original": {
+    "run": 47125857571,
+    "job": 144322229227,
+    "status": "FAIL",
+    "collector_commit": "ad44521174a7a4db356dd0ec5baebee8c880f1bc",
+    "collector_run": 47131551499,
+    "collector_job": 144342311348,
+    "collector_status": "SUCCESS",
+    "archive": {
+      "bytes": 2653732,
+      "sha256": "61216b750561091ae281caeda89ed0d8d507a5fd7130cfec2a03b6cf35b07978",
+      "downloaded_and_hashed": true,
+      "metadata": {
+        "id": 15733195671,
+        "node_id": "MDg6QXJ0aWZhY3QxNTczMzE5NTY3MQ==",
+        "name": "res02-omnivoice-cpu-observations-e7ef705b8a4a5a4247c96a8458c93bfa9723d0fa",
+        "size_in_bytes": 2653732,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15733195671",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15733195671/zip",
+        "expired": false,
+        "digest": "sha256:61216b750561091ae281caeda89ed0d8d507a5fd7130cfec2a03b6cf35b07978",
+        "created_at": "2026-12-03T14:24:54Z",
+        "updated_at": "2026-12-03T14:24:54Z",
+        "expires_at": "2026-12-17T14:24:53Z",
+        "workflow_run": {
+          "id": 47125857571,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res02-omnivoice-cpu-source-20261203",
+          "head_sha": "e7ef705b8a4a5a4247c96a8458c93bfa9723d0fa"
+        }
+      }
+    },
+    "pe_member": {
+      "bytes": 1363,
+      "sha256": "25dac7cb78fd94bea266f55313116682708937e7978ac208b270015e92b34b79"
+    },
+    "artifact": {
+      "bytes": 2627584,
+      "sha256": "4e5720df890431e8a62df9611631ce98b5ccd9bd0f8cc70bbbd5148fb496d949",
+      "status": "CREATED_NOT_VALIDATED"
+    },
+    "guard_predicates": {
+      "dll": true,
+      "subsystem3": false,
+      "protections": true,
+      "noDelayed": true,
+      "noOrdinalOnly": true,
+      "exports": true
+    },
+    "original_native_log": {
+      "bytes": 79206,
+      "sha256": "db5d779058c9b27cf1af5f79c7d9e61754134e6e8ede117d6ab74d524270c6bd",
+      "retained_commit": "ad44521174a7a4db356dd0ec5baebee8c880f1bc"
+    },
+    "collector_primary": {
+      "bytes": 45265,
+      "sha256": "c594d64f1cad5cc53069521b082ec35dc98e6b91947b22709e704426c0425bce"
+    }
+  },
+  "cause": "The actual built DLL's sole failed runtime-guard predicate is subsystem2; exact16 public exports, x64/DLL,0x160 protections/no delayed/ordinal-only exports already match.",
+  "change": {
+    "flags": "Add only --subsystem,console to both existing shared/executable linker initializers and independent C-layout linker vector; keep the PE guard's exact3 requirement.",
+    "primary_observer": "Include separate eb85 reviewed bounded original PE refusal observer; unchanged guard and first error retained."
+  },
+  "primary_source": {
+    "repository": "ziglang/zig",
+    "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+    "files": [
+      {
+        "path": "src/main.zig",
+        "blob": "911e1dc1af4c4ed052a9d5310b04161d093d6be7",
+        "lines": [
+          2373,
+          2374,
+          6873,
+          6875
+        ],
+        "finding": "The linker-argument route consumes --subsystem and parseSubSystem('console') selects Console."
+      },
+      {
+        "path": "src/link/Coff.zig",
+        "blob": "dc899e2b5689a31c90f773cfa129387fc1db1437",
+        "lines": [
+          1997,
+          1998,
+          2022,
+          2032
+        ],
+        "finding": "Explicit Console selection emits -SUBSYSTEM:console,<version> to actual COFF link route."
+      }
+    ]
+  },
+  "unchanged": [
+    "upstream/ggml/tool/compiler/archive pins",
+    "baseline x86_64 CPU/backend settings",
+    "all existing39 method selection",
+    "exact PE runtime guard",
+    "complete native ABI+dependency closure",
+    "two independent full-binary equality",
+    "no model/inference/product profile admission"
+  ],
+  "tests": {
+    "methods": 39,
+    "new_assertions": [
+      "all generated linkerinitializers retain explicit console",
+      "actual original PE metadata withsubsystem2 remains refused",
+      "bounded original failure observation and primary-error preservation"
+    ]
+  },
+  "parse": "NOT_RUN",
+  "portable_gate": "NOT_RUN",
+  "native_build": "NOT_RUN",
+  "no_publication_by_this_commit": true
+}

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "kind": "bounded-original-pe-refusal-primary-log-observer",
+  "parent": "e7ef705b8a4a5a4247c96a8458c93bfa9723d0fa",
+  "actual_failure": {
+    "run": 47125857571,
+    "job": 144322229227,
+    "boundary": "After first DLL creation and PE observation; unchanged require_runtime rejects original image",
+    "predicate": "NOT_YET_OBSERVED"
+  },
+  "change": "Wrap the unchanged runtime guard only to preserve its already-written bounded original PE metadata in the primary log; valid images do not invoke the observer.",
+  "authority": "NONE; original guard remains unchanged and original error always raised",
+  "bounds": {
+    "full_log_bytes": 33554432,
+    "primary_literal_bytes": 262144,
+    "oversized": "hash/length only, no truncation relabel"
+  },
+  "tests": {
+    "complete_module": "tests/packaging/test_res02_omnivoice_cpu_producer.py",
+    "methods": 39,
+    "coverage": [
+      "actual synthetic PE missing-export refusal remains",
+      "exact original JSON bytes/hash/literal output",
+      "valid image no observation",
+      "observation/print errors preserve first exception",
+      "oversized metadata retains hash/length only"
+    ]
+  },
+  "parse": "NOT_RUN",
+  "portable_execution": "NOT_RUN",
+  "native_build": "NOT_RUN",
+  "compiler_flags": "UNCHANGED",
+  "PE_guard": "UNCHANGED",
+  "two_build_binary_equality": "UNCHANGED"
+}

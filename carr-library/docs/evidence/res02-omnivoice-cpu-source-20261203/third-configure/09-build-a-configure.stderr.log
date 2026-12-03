@@ -1,0 +1,28 @@
+CMake Error at D:/a/_temp/omnivoice-cpu-work/cmake-tool/cmake-3.31.8-windows-x86_64/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:67 (message):
+  The C compiler
+
+    "D:/a/_temp/omnivoice-cpu-work/zig-tool/zig-x86_64-windows-0.14.1/zig.exe"
+
+  is not able to compile a simple test program.
+
+  It fails with the following output:
+
+    Change Dir: 'D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-kum1ej'
+    
+    Run Build Command(s): D:\a\_temp\omnivoice-cpu-work\ninja-tool\ninja.exe -v cmTC_4d733
+    [1/2] D:\a\_temp\omnivoice-cpu-work\zig-tool\zig-x86_64-windows-0.14.1\zig.exe cc --target=x86_64-windows-gnu   -march=x86_64 -mtune=x86_64 -ffile-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -fdebug-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -MD -MT CMakeFiles/cmTC_4d733.dir/testCCompiler.c.obj -MF CMakeFiles\cmTC_4d733.dir\testCCompiler.c.obj.d -o CMakeFiles/cmTC_4d733.dir/testCCompiler.c.obj -c D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-kum1ej/testCCompiler.c
+    [2/2] C:\Windows\system32\cmd.exe /C "cd . && D:\a\_temp\omnivoice-cpu-work\zig-tool\zig-x86_64-windows-0.14.1\zig.exe cc --target=x86_64-windows-gnu -march=x86_64 -mtune=x86_64 -ffile-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -fdebug-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -Wl,--no-insert-timestamp,--dynamicbase,--high-entropy-va,--nxcompat CMakeFiles/cmTC_4d733.dir/testCCompiler.c.obj -o cmTC_4d733.exe -Wl,--out-implib,libcmTC_4d733.dll.a -Wl,--major-image-version,0,--minor-image-version,0  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+    FAILED: [code=1] cmTC_4d733.exe 
+    C:\Windows\system32\cmd.exe /C "cd . && D:\a\_temp\omnivoice-cpu-work\zig-tool\zig-x86_64-windows-0.14.1\zig.exe cc --target=x86_64-windows-gnu -march=x86_64 -mtune=x86_64 -ffile-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -fdebug-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -Wl,--no-insert-timestamp,--dynamicbase,--high-entropy-va,--nxcompat CMakeFiles/cmTC_4d733.dir/testCCompiler.c.obj -o cmTC_4d733.exe -Wl,--out-implib,libcmTC_4d733.dll.a -Wl,--major-image-version,0,--minor-image-version,0  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+    error: unsupported linker arg: --no-insert-timestamp
+    ninja: build stopped: subcommand failed.
+    
+    
+
+  
+
+  CMake will not be able to correctly generate this project.
+Call Stack (most recent call first):
+  CMakeLists.txt:2 (project)
+
+

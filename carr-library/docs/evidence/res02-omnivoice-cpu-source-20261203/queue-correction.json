@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-03T09:46:06Z",
+  "scope": "Only the existing dedicated res02-omnivoice-cpu-source qualification branch concurrency group",
+  "original_control": "6857d92e0dbbe25dcd070a9eca25a5dfbe03e022",
+  "corrected_control": "94ba8b6ab89a8e66c5164d799d7bfe755618d1b1",
+  "original_run_id": 47075957696,
+  "original_jobs": [
+    {
+      "id": 144147127873,
+      "name": "Producer contracts / ubuntu-24.04",
+      "status": "queued",
+      "conclusion": null,
+      "steps": null
+    },
+    {
+      "id": 144147128542,
+      "name": "Producer contracts / windows-2022",
+      "status": "queued",
+      "conclusion": null,
+      "steps": null
+    }
+  ],
+  "reason": "The unexecuted original Windows setup requests an unavailable actions/python-versions artifact. The corrected controller preserves the exact existing public standalone CPython3.11.18 product pin. Supersede the obsolete queued attempt in its own dedicated concurrency group.",
+  "application_build_install": "NOT_RUN",
+  "original_native_producer": "NOT_STARTED; blocked on two unexecuted portable contract jobs",
+  "source_or_native_pass": "NOT_CLAIMED"
+}

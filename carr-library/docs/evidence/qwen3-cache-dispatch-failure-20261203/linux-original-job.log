@@ -1,0 +1,1366 @@
+﻿2026-12-03T15:27:31.9937217Z Current runner version: '2.338.2'
+2026-12-03T15:27:31.9956182Z ##[group]Runner Image Provisioner
+2026-12-03T15:27:31.9956955Z Hosted Compute Agent
+2026-12-03T15:27:31.9957366Z Version: 20261111.635
+2026-12-03T15:27:31.9957837Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T15:27:31.9958364Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T15:27:31.9958858Z Worker ID: {4d34df47-db63-4171-a6a4-f89d2c209946}
+2026-12-03T15:27:31.9959374Z Region: us-west-2
+2026-12-03T15:27:31.9959764Z Cloud: AWS
+2026-12-03T15:27:31.9960149Z ##[endgroup]
+2026-12-03T15:27:31.9961048Z ##[group]Operating System
+2026-12-03T15:27:31.9961469Z Ubuntu
+2026-12-03T15:27:31.9961847Z 24.04.5
+2026-12-03T15:27:31.9962206Z LTS
+2026-12-03T15:27:31.9962572Z ##[endgroup]
+2026-12-03T15:27:31.9963035Z ##[group]Runner Image
+2026-12-03T15:27:31.9963465Z Image: ubuntu-24.04
+2026-12-03T15:27:31.9963868Z Version: 20261129.29.1
+2026-12-03T15:27:31.9964772Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T15:27:31.9966057Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T15:27:31.9966763Z ##[endgroup]
+2026-12-03T15:27:31.9967534Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T15:27:31.9969258Z Contents: read
+2026-12-03T15:27:31.9969679Z Metadata: read
+2026-12-03T15:27:31.9970066Z ##[endgroup]
+2026-12-03T15:27:31.9971542Z Secret source: Actions
+2026-12-03T15:27:31.9972233Z Cache mode: write
+2026-12-03T15:27:31.9972701Z Prepare workflow directory
+2026-12-03T15:27:32.0255654Z Prepare all required actions
+2026-12-03T15:27:32.0307949Z Getting action download info
+2026-12-03T15:27:32.5299936Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T15:27:34.8049927Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T15:27:34.9649719Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T15:27:35.2284096Z Complete job name: source (linux, ubuntu-24.04, 3.11.18)
+2026-12-03T15:27:35.2823988Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T15:27:35.2824492Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T15:27:35.8146504Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T15:27:35.8147554Z env:
+2026-12-03T15:27:35.8147985Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:35.8148484Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:27:35.8148975Z   PYTHONUTF8: 1
+2026-12-03T15:27:35.8149371Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:27:35.8149786Z   OMP_NUM_THREADS: 1
+2026-12-03T15:27:35.8150076Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:27:35.8150357Z   MKL_NUM_THREADS: 1
+2026-12-03T15:27:35.8150673Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:27:35.8150933Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:27:35.8151210Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:27:35.8151520Z   DO_NOT_TRACK: 1
+2026-12-03T15:27:35.8151777Z ##[endgroup]
+2026-12-03T15:27:41.4974562Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T15:27:41.4975311Z with:
+2026-12-03T15:27:41.4975624Z   ref: e8982d6a8807aadaee3c50e1807ccc588e31da59
+2026-12-03T15:27:41.4975916Z   path: control
+2026-12-03T15:27:41.4976160Z   persist-credentials: false
+2026-12-03T15:27:41.4976450Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:41.4978287Z   token: ***
+2026-12-03T15:27:41.4978503Z   ssh-strict: true
+2026-12-03T15:27:41.4978722Z   ssh-user: git
+2026-12-03T15:27:41.4978959Z   clean: true
+2026-12-03T15:27:41.4979258Z   sparse-checkout-cone-mode: true
+2026-12-03T15:27:41.4979537Z   fetch-depth: 1
+2026-12-03T15:27:41.4979754Z   fetch-tags: false
+2026-12-03T15:27:41.4980031Z   show-progress: true
+2026-12-03T15:27:41.4980264Z   lfs: false
+2026-12-03T15:27:41.4980519Z   submodules: false
+2026-12-03T15:27:41.4980756Z   set-safe-directory: true
+2026-12-03T15:27:41.4981158Z   allow-unsafe-pr-checkout: false
+2026-12-03T15:27:41.4981395Z env:
+2026-12-03T15:27:41.4981747Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:41.4982059Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:27:41.4982406Z   PYTHONUTF8: 1
+2026-12-03T15:27:41.4982659Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:27:41.4982924Z   OMP_NUM_THREADS: 1
+2026-12-03T15:27:41.4983161Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:27:41.4983391Z   MKL_NUM_THREADS: 1
+2026-12-03T15:27:41.4983632Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:27:41.4983854Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:27:41.4984091Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:27:41.4984351Z   DO_NOT_TRACK: 1
+2026-12-03T15:27:41.4984589Z ##[endgroup]
+2026-12-03T15:27:45.0784201Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:45.0785738Z ##[group]Getting Git version info
+2026-12-03T15:27:45.0786216Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control'
+2026-12-03T15:27:45.0786829Z [command]/usr/bin/git version
+2026-12-03T15:27:45.0799179Z git version 2.56.1
+2026-12-03T15:27:45.0812019Z ##[endgroup]
+2026-12-03T15:27:45.0816680Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/308cde87-d6e8-49c7-83b0-c7ee1ce79a45/.gitconfig'
+2026-12-03T15:27:45.0821147Z Temporarily overriding HOME='/home/runner/work/_temp/308cde87-d6e8-49c7-83b0-c7ee1ce79a45' before making global git config changes
+2026-12-03T15:27:45.0821817Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:27:45.0824672Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T15:27:45.0852961Z ##[group]Determining repository object format
+2026-12-03T15:27:45.0853857Z ##[endgroup]
+2026-12-03T15:27:45.0854353Z ##[group]Initializing the repository
+2026-12-03T15:27:45.0857469Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T15:27:45.2702487Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T15:27:45.2703130Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T15:27:45.2703819Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T15:27:45.2704326Z hint: call:
+2026-12-03T15:27:45.2704552Z hint:
+2026-12-03T15:27:45.2704931Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T15:27:45.2705442Z hint:
+2026-12-03T15:27:45.2705763Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T15:27:45.2706202Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T15:27:45.2706536Z hint:
+2026-12-03T15:27:45.2706761Z hint: 	git branch -m <name>
+2026-12-03T15:27:45.2707013Z hint:
+2026-12-03T15:27:45.2707321Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T15:27:45.2714965Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T15:27:45.2725722Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:45.2788975Z ##[endgroup]
+2026-12-03T15:27:45.2789626Z ##[group]Disabling automatic garbage collection
+2026-12-03T15:27:45.2792574Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T15:27:45.2816514Z ##[endgroup]
+2026-12-03T15:27:45.2817081Z ##[group]Setting up auth
+2026-12-03T15:27:45.2817638Z Removing SSH command configuration
+2026-12-03T15:27:45.2821400Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:27:45.2849718Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:27:45.6716395Z Removing HTTP extra header
+2026-12-03T15:27:45.6723687Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:27:45.6751946Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:27:45.6898824Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:27:45.6903383Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:27:45.6927511Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:27:45.7078134Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T15:27:45.7106713Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path /home/runner/work/_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:45.7128476Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:45.7166440Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:45.7177132Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:45.7198158Z ##[endgroup]
+2026-12-03T15:27:45.7198576Z ##[group]Fetching the repository
+2026-12-03T15:27:45.7199138Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin e8982d6a8807aadaee3c50e1807ccc588e31da59
+2026-12-03T15:27:48.5527757Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:48.5528313Z  * branch            e8982d6a8807aadaee3c50e1807ccc588e31da59 -> FETCH_HEAD
+2026-12-03T15:27:48.5535973Z [command]/usr/bin/git rev-parse --verify --quiet e8982d6a8807aadaee3c50e1807ccc588e31da59^{object}
+2026-12-03T15:27:48.5565896Z e8982d6a8807aadaee3c50e1807ccc588e31da59
+2026-12-03T15:27:48.5577367Z ##[endgroup]
+2026-12-03T15:27:48.5577877Z ##[group]Determining the checkout info
+2026-12-03T15:27:48.5578594Z ##[endgroup]
+2026-12-03T15:27:48.5578996Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T15:27:48.5652580Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T15:27:48.5676977Z ##[group]Checking out the ref
+2026-12-03T15:27:48.5696303Z [command]/usr/bin/git checkout --progress --force e8982d6a8807aadaee3c50e1807ccc588e31da59
+2026-12-03T15:27:48.7984067Z Note: switching to 'e8982d6a8807aadaee3c50e1807ccc588e31da59'.
+2026-12-03T15:27:48.7984392Z 
+2026-12-03T15:27:48.7984633Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T15:27:48.7986030Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T15:27:48.7986633Z state without impacting any branches by switching back to a branch.
+2026-12-03T15:27:48.7986971Z 
+2026-12-03T15:27:48.7987174Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T15:27:48.7987750Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T15:27:48.7988040Z 
+2026-12-03T15:27:48.7988190Z   git switch -c <new-branch-name>
+2026-12-03T15:27:48.7988466Z 
+2026-12-03T15:27:48.7988661Z Or undo this operation with:
+2026-12-03T15:27:48.7988868Z 
+2026-12-03T15:27:48.7989006Z   git switch -
+2026-12-03T15:27:48.7989150Z 
+2026-12-03T15:27:48.7989394Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T15:27:48.7989708Z 
+2026-12-03T15:27:48.7989980Z HEAD is now at e8982d6 ci: qualify sixteen explicit Qwen3 source and loopback contracts
+2026-12-03T15:27:48.8003376Z ##[endgroup]
+2026-12-03T15:27:48.8053705Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T15:27:48.8075925Z e8982d6a8807aadaee3c50e1807ccc588e31da59
+2026-12-03T15:27:48.8080786Z ##[group]Removing auth
+2026-12-03T15:27:48.8081161Z Removing SSH command configuration
+2026-12-03T15:27:48.8084214Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:27:48.8110090Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:27:48.8267102Z Removing HTTP extra header
+2026-12-03T15:27:48.8270037Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:27:48.8294885Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:27:48.8443981Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:27:48.8446740Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:27:48.8469075Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T15:27:48.8469883Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T15:27:48.8470327Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T15:27:48.8470739Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T15:27:48.8482868Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T15:27:48.8494968Z /home/runner/work/_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:48.8506923Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8d140cb0\-8e9d\-47df\-aaed\-3a02ce31258c\.config
+2026-12-03T15:27:48.8530917Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T15:27:48.8547869Z /home/runner/work/_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:48.8555435Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8d140cb0\-8e9d\-47df\-aaed\-3a02ce31258c\.config
+2026-12-03T15:27:48.8580093Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T15:27:48.8596124Z /github/runner_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:48.8600775Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-8d140cb0\-8e9d\-47df\-aaed\-3a02ce31258c\.config
+2026-12-03T15:27:48.8623284Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T15:27:48.8639887Z /github/runner_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config
+2026-12-03T15:27:48.8644094Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8d140cb0\-8e9d\-47df\-aaed\-3a02ce31258c\.config
+2026-12-03T15:27:48.8671056Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:27:48.8816793Z Removing credentials config '/home/runner/work/_temp/git-credentials-8d140cb0-8e9d-47df-aaed-3a02ce31258c.config'
+2026-12-03T15:27:48.8823039Z ##[endgroup]
+2026-12-03T15:27:48.8973000Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T15:27:48.8973357Z with:
+2026-12-03T15:27:48.8973596Z   ref: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:48.8973931Z   path: product
+2026-12-03T15:27:48.8974161Z   persist-credentials: false
+2026-12-03T15:27:48.8974422Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:48.8976556Z   token: ***
+2026-12-03T15:27:48.8976800Z   ssh-strict: true
+2026-12-03T15:27:48.8977310Z   ssh-user: git
+2026-12-03T15:27:48.8977520Z   clean: true
+2026-12-03T15:27:48.8977741Z   sparse-checkout-cone-mode: true
+2026-12-03T15:27:48.8978024Z   fetch-depth: 1
+2026-12-03T15:27:48.8978260Z   fetch-tags: false
+2026-12-03T15:27:48.8978481Z   show-progress: true
+2026-12-03T15:27:48.8978709Z   lfs: false
+2026-12-03T15:27:48.8978917Z   submodules: false
+2026-12-03T15:27:48.8979156Z   set-safe-directory: true
+2026-12-03T15:27:48.8979423Z   allow-unsafe-pr-checkout: false
+2026-12-03T15:27:48.8979701Z env:
+2026-12-03T15:27:48.8980036Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:48.8980354Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:27:48.8980709Z   PYTHONUTF8: 1
+2026-12-03T15:27:48.8980935Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:27:48.8981197Z   OMP_NUM_THREADS: 1
+2026-12-03T15:27:48.8981420Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:27:48.8981638Z   MKL_NUM_THREADS: 1
+2026-12-03T15:27:48.8981887Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:27:48.8982101Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:27:48.8982333Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:27:48.8982570Z   DO_NOT_TRACK: 1
+2026-12-03T15:27:48.8982792Z ##[endgroup]
+2026-12-03T15:27:48.9607105Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:48.9608010Z ##[group]Getting Git version info
+2026-12-03T15:27:48.9608613Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-03T15:27:48.9635397Z [command]/usr/bin/git version
+2026-12-03T15:27:48.9666391Z git version 2.56.1
+2026-12-03T15:27:48.9679396Z ##[endgroup]
+2026-12-03T15:27:48.9682250Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/8782b746-6bd6-4b63-9841-b1ab10d43e91/.gitconfig'
+2026-12-03T15:27:48.9688849Z Temporarily overriding HOME='/home/runner/work/_temp/8782b746-6bd6-4b63-9841-b1ab10d43e91' before making global git config changes
+2026-12-03T15:27:48.9689772Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:27:48.9692399Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T15:27:48.9716754Z ##[group]Determining repository object format
+2026-12-03T15:27:48.9717962Z ##[endgroup]
+2026-12-03T15:27:48.9718374Z ##[group]Initializing the repository
+2026-12-03T15:27:48.9721912Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T15:27:48.9746439Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T15:27:48.9747184Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T15:27:48.9749410Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T15:27:48.9749889Z hint: call:
+2026-12-03T15:27:48.9750169Z hint:
+2026-12-03T15:27:48.9750695Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T15:27:48.9751049Z hint:
+2026-12-03T15:27:48.9751418Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T15:27:48.9751962Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T15:27:48.9752546Z hint:
+2026-12-03T15:27:48.9752845Z hint: 	git branch -m <name>
+2026-12-03T15:27:48.9753165Z hint:
+2026-12-03T15:27:48.9753586Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T15:27:48.9754252Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T15:27:48.9755922Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:48.9776860Z ##[endgroup]
+2026-12-03T15:27:48.9777407Z ##[group]Disabling automatic garbage collection
+2026-12-03T15:27:48.9780182Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T15:27:48.9803982Z ##[endgroup]
+2026-12-03T15:27:48.9806047Z ##[group]Setting up auth
+2026-12-03T15:27:48.9806347Z Removing SSH command configuration
+2026-12-03T15:27:48.9809506Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:27:48.9833460Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:27:48.9999755Z Removing HTTP extra header
+2026-12-03T15:27:49.0004159Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:27:49.0036577Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:27:49.0190049Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:27:49.0194515Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:27:49.0218933Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:27:49.0383532Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T15:27:49.0419818Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:49.0443175Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:49.0466738Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:49.0488835Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:49.0509248Z ##[endgroup]
+2026-12-03T15:27:49.0509696Z ##[group]Fetching the repository
+2026-12-03T15:27:49.0514053Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:52.5767442Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T15:27:52.5767993Z  * branch            c6a41621cd99f9714ba47da0a04f683386055346 -> FETCH_HEAD
+2026-12-03T15:27:52.5776843Z [command]/usr/bin/git rev-parse --verify --quiet c6a41621cd99f9714ba47da0a04f683386055346^{object}
+2026-12-03T15:27:52.5800615Z c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:52.5807570Z ##[endgroup]
+2026-12-03T15:27:52.5808213Z ##[group]Determining the checkout info
+2026-12-03T15:27:52.5808837Z ##[endgroup]
+2026-12-03T15:27:52.5810013Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T15:27:52.5846423Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T15:27:52.5869200Z ##[group]Checking out the ref
+2026-12-03T15:27:52.5872408Z [command]/usr/bin/git checkout --progress --force c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:52.8154097Z Note: switching to 'c6a41621cd99f9714ba47da0a04f683386055346'.
+2026-12-03T15:27:52.8154710Z 
+2026-12-03T15:27:52.8154992Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T15:27:52.8155986Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T15:27:52.8156731Z state without impacting any branches by switching back to a branch.
+2026-12-03T15:27:52.8157029Z 
+2026-12-03T15:27:52.8157476Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T15:27:52.8158019Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T15:27:52.8158406Z 
+2026-12-03T15:27:52.8158674Z   git switch -c <new-branch-name>
+2026-12-03T15:27:52.8158907Z 
+2026-12-03T15:27:52.8159095Z Or undo this operation with:
+2026-12-03T15:27:52.8159406Z 
+2026-12-03T15:27:52.8159625Z   git switch -
+2026-12-03T15:27:52.8159835Z 
+2026-12-03T15:27:52.8160196Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T15:27:52.8160575Z 
+2026-12-03T15:27:52.8160903Z HEAD is now at c6a4162 test: admit only the explicit Qwen3 numeric loopback fixture
+2026-12-03T15:27:52.8166407Z ##[endgroup]
+2026-12-03T15:27:52.8201523Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T15:27:52.8222158Z c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:52.8229744Z ##[group]Removing auth
+2026-12-03T15:27:52.8230230Z Removing SSH command configuration
+2026-12-03T15:27:52.8233173Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:27:52.8258551Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:27:52.8412311Z Removing HTTP extra header
+2026-12-03T15:27:52.8415440Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:27:52.8438706Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:27:52.8586281Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:27:52.8589016Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:27:52.8607123Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T15:27:52.8608099Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T15:27:52.8608723Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T15:27:52.8609162Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T15:27:52.8615320Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T15:27:52.8631205Z /home/runner/work/_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:52.8643565Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a5731331\-2467\-4724\-ac2c\-8676d2742479\.config
+2026-12-03T15:27:52.8668418Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T15:27:52.8684848Z /home/runner/work/_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:52.8691776Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a5731331\-2467\-4724\-ac2c\-8676d2742479\.config
+2026-12-03T15:27:52.8715855Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T15:27:52.8733643Z /github/runner_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:52.8738669Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-a5731331\-2467\-4724\-ac2c\-8676d2742479\.config
+2026-12-03T15:27:52.8762416Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T15:27:52.8780359Z /github/runner_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config
+2026-12-03T15:27:52.8784028Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a5731331\-2467\-4724\-ac2c\-8676d2742479\.config
+2026-12-03T15:27:52.8839807Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:27:52.8987547Z Removing credentials config '/home/runner/work/_temp/git-credentials-a5731331-2467-4724-ac2c-8676d2742479.config'
+2026-12-03T15:27:52.8993619Z ##[endgroup]
+2026-12-03T15:27:52.9113746Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T15:27:52.9114096Z with:
+2026-12-03T15:27:52.9114308Z   python-version: 3.11.18
+2026-12-03T15:27:52.9114579Z   architecture: x64
+2026-12-03T15:27:52.9114817Z   check-latest: false
+2026-12-03T15:27:52.9116884Z   token: ***
+2026-12-03T15:27:52.9117239Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T15:27:52.9117589Z   update-environment: true
+2026-12-03T15:27:52.9117839Z   allow-prereleases: false
+2026-12-03T15:27:52.9118091Z   freethreaded: false
+2026-12-03T15:27:52.9118291Z env:
+2026-12-03T15:27:52.9118555Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:52.9118860Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:27:52.9119096Z   PYTHONUTF8: 1
+2026-12-03T15:27:52.9119350Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:27:52.9119614Z   OMP_NUM_THREADS: 1
+2026-12-03T15:27:52.9119858Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:27:52.9120156Z   MKL_NUM_THREADS: 1
+2026-12-03T15:27:52.9120404Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:27:52.9120618Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:27:52.9120845Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:27:52.9121090Z   DO_NOT_TRACK: 1
+2026-12-03T15:27:52.9121298Z ##[endgroup]
+2026-12-03T15:27:52.9985563Z ##[group]Installed versions
+2026-12-03T15:27:53.0376522Z Successfully set up CPython (3.11.18)
+2026-12-03T15:27:53.0377573Z ##[endgroup]
+2026-12-03T15:27:53.0469528Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:27:53.0470243Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:27:53.0470988Z [36;1mif ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }[0m
+2026-12-03T15:27:53.0471862Z [36;1mif ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }[0m
+2026-12-03T15:27:53.0473221Z [36;1mif ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'dc26127d89c0614fa05b6e3d23cd7b480f97ae52') { throw 'Product tree mismatch.' }[0m
+2026-12-03T15:27:53.0474076Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-03T15:27:53.0475512Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T15:27:53.0477175Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }[0m
+2026-12-03T15:27:53.0477783Z [36;1m}[0m
+2026-12-03T15:27:53.0478239Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res09-qwen3-adapter-evidence'[0m
+2026-12-03T15:27:53.0478928Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'res09-qwen3-adapter-python'[0m
+2026-12-03T15:27:53.0479815Z [36;1mif ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Source qualification directories already exist.' }[0m
+2026-12-03T15:27:53.0480648Z [36;1mNew-Item -ItemType Directory -Path $stage | Out-Null[0m
+2026-12-03T15:27:53.0481194Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T15:27:53.0481878Z [36;1m"QWEN3_PROFILE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T15:27:53.0482701Z [36;1mif ($IsWindows) {[0m
+2026-12-03T15:27:53.0483092Z [36;1m  $extract = @'[0m
+2026-12-03T15:27:53.0483572Z [36;1mimport hashlib, json, pathlib, shutil, sys, tarfile, urllib.request[0m
+2026-12-03T15:27:53.0484150Z [36;1mstage, product = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T15:27:53.0484752Z [36;1mraw = (product / 'carr-library/packaging/windows-python.json').read_bytes()[0m
+2026-12-03T15:27:53.0485887Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':[0m
+2026-12-03T15:27:53.0486679Z [36;1m    raise SystemExit('Controller lock source bytes changed.')[0m
+2026-12-03T15:27:53.0487203Z [36;1mlock = json.loads(raw)[0m
+2026-12-03T15:27:53.0487553Z [36;1mrow = lock['download'][0m
+2026-12-03T15:27:53.0488174Z [36;1mif (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):[0m
+2026-12-03T15:27:53.0488913Z [36;1m    raise SystemExit('Wrong pinned controller identity.')[0m
+2026-12-03T15:27:53.0489602Z [36;1mif row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-03T15:27:53.0490252Z [36;1m    raise SystemExit('The reviewed controller pin changed.')[0m
+2026-12-03T15:27:53.0490813Z [36;1mif shutil.disk_usage(stage).free < 2 * 1024**3:[0m
+2026-12-03T15:27:53.0491435Z [36;1m    raise SystemExit('Source qualification requires at least 2 GiB free disk.')[0m
+2026-12-03T15:27:53.0492048Z [36;1marchive = stage / 'python.tar.gz'[0m
+2026-12-03T15:27:53.0492465Z [36;1mtotal, hashed = 0, hashlib.sha256()[0m
+2026-12-03T15:27:53.0493059Z [36;1mwith urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:[0m
+2026-12-03T15:27:53.0493729Z [36;1m    while chunk := source.read(1024**2):[0m
+2026-12-03T15:27:53.0494132Z [36;1m        total += len(chunk)[0m
+2026-12-03T15:27:53.0494522Z [36;1m        if total > 128 * 1024**2:[0m
+2026-12-03T15:27:53.0495380Z [36;1m            raise SystemExit('The pinned controller archive exceeded its byte bound.')[0m
+2026-12-03T15:27:53.0495940Z [36;1m        output.write(chunk)[0m
+2026-12-03T15:27:53.0496554Z [36;1m        hashed.update(chunk)[0m
+2026-12-03T15:27:53.0496966Z [36;1mif hashed.hexdigest() != row['sha256']:[0m
+2026-12-03T15:27:53.0497531Z [36;1m    raise SystemExit('Pinned controller archive checksum mismatch.')[0m
+2026-12-03T15:27:53.0498097Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-03T15:27:53.0498538Z [36;1m    members = source.getmembers()[0m
+2026-12-03T15:27:53.0499120Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:[0m
+2026-12-03T15:27:53.0499763Z [36;1m        raise SystemExit('Pinned controller inventory exceeds its bound.')[0m
+2026-12-03T15:27:53.0500302Z [36;1m    for item in members:[0m
+2026-12-03T15:27:53.0500722Z [36;1m        path = pathlib.PurePosixPath(item.name)[0m
+2026-12-03T15:27:53.0501282Z [36;1m        if (not path.parts or path.parts[0] != 'python' or path.is_absolute()[0m
+2026-12-03T15:27:53.0501907Z [36;1m            or '..' in path.parts or '\\' in item.name or ':' in item.name[0m
+2026-12-03T15:27:53.0502434Z [36;1m            or not (item.isfile() or item.isdir())):[0m
+2026-12-03T15:27:53.0503078Z [36;1m            raise SystemExit('Pinned controller archive contains an unsafe member.')[0m
+2026-12-03T15:27:53.0503711Z [36;1m    source.extractall(stage / 'expanded', filter='data')[0m
+2026-12-03T15:27:53.0504437Z [36;1mprint(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))[0m
+2026-12-03T15:27:53.0505680Z [36;1m'@[0m
+2026-12-03T15:27:53.0506366Z [36;1m  $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'windows-runtime-acquisition.json')[0m
+2026-12-03T15:27:53.0507196Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:27:53.0507962Z [36;1m  $basePython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T15:27:53.0508429Z [36;1m} else {[0m
+2026-12-03T15:27:53.0508797Z [36;1m  $basePython = (Get-Command python).Source[0m
+2026-12-03T15:27:53.0509215Z [36;1m}[0m
+2026-12-03T15:27:53.0510480Z [36;1m& $basePython -I -B -X utf8 -c "import json, struct, sys; assert sys.implementation.name == 'cpython'; assert sys.version_info[:3] == (3,11,18); assert struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version, executable=sys.executable)))" | Tee-Object (Join-Path $evidence 'base-runtime.json')[0m
+2026-12-03T15:27:53.0511952Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:27:53.0512710Z [36;1m& $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T15:27:53.0513337Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:27:53.0513979Z [36;1m$relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }[0m
+2026-12-03T15:27:53.0514698Z [36;1m$controller = Join-Path (Join-Path $stage 'environment') $relativePython[0m
+2026-12-03T15:27:53.0516138Z [36;1m"QWEN3_PROFILE_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T15:27:53.1245001Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T15:27:53.1245480Z env:
+2026-12-03T15:27:53.1245734Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:27:53.1246073Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:27:53.1246319Z   PYTHONUTF8: 1
+2026-12-03T15:27:53.1246602Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:27:53.1246857Z   OMP_NUM_THREADS: 1
+2026-12-03T15:27:53.1247073Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:27:53.1247331Z   MKL_NUM_THREADS: 1
+2026-12-03T15:27:53.1247544Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:27:53.1247782Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:27:53.1248024Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:27:53.1248258Z   DO_NOT_TRACK: 1
+2026-12-03T15:27:53.1248551Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:27:53.1248965Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:27:53.1249349Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:27:53.1249839Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:27:53.1250184Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:27:53.1250540Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:27:53.1250838Z ##[endgroup]
+2026-12-03T15:27:55.2263918Z {"python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python"}
+2026-12-03T15:28:00.4978154Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:28:00.4978501Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:28:00.4979268Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt[0m
+2026-12-03T15:28:00.4979988Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:00.4980813Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-sync-test-cp311.lock -r product/carr-library/packaging/trusted-client.lock[0m
+2026-12-03T15:28:00.4981646Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:00.4981982Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 -m pip check[0m
+2026-12-03T15:28:00.4982418Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:00.4983303Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"[0m
+2026-12-03T15:28:00.4984413Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:00.4984989Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:QWEN3_PROFILE_EVIDENCE 'dependencies.json') -Encoding utf8[0m
+2026-12-03T15:28:00.4985968Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:00.5005704Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T15:28:00.5006018Z env:
+2026-12-03T15:28:00.5006276Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:28:00.5006639Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:28:00.5006901Z   PYTHONUTF8: 1
+2026-12-03T15:28:00.5007120Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:28:00.5007402Z   OMP_NUM_THREADS: 1
+2026-12-03T15:28:00.5007641Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:28:00.5007869Z   MKL_NUM_THREADS: 1
+2026-12-03T15:28:00.5008097Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:28:00.5008340Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:28:00.5008610Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:28:00.5008844Z   DO_NOT_TRACK: 1
+2026-12-03T15:28:00.5009180Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:00.5009565Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:28:00.5009934Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:00.5010285Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:00.5010646Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:00.5011316Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:28:00.5011734Z   QWEN3_PROFILE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-adapter-evidence
+2026-12-03T15:28:00.5012214Z   QWEN3_PROFILE_PYTHON: /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:00.5012622Z ##[endgroup]
+2026-12-03T15:28:01.4278251Z Collecting pypdf==7.1.1 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 5))
+2026-12-03T15:28:01.4711001Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T15:28:01.5663685Z Collecting pypdfium2==5.13.0 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 6))
+2026-12-03T15:28:01.5754706Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T15:28:01.5878919Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66.5/66.5 kB 5.5 MB/s eta 0:00:00
+2026-12-03T15:28:01.6062384Z Collecting python-docx==1.2.0 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 7))
+2026-12-03T15:28:01.6150821Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T15:28:01.6424089Z Collecting platformdirs==4.10.0 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 8))
+2026-12-03T15:28:01.6507971Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T15:28:01.6811769Z Collecting filelock==3.29.0 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 9))
+2026-12-03T15:28:01.6908098Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T15:28:01.8350723Z Collecting Pillow==13.0.0 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 10))
+2026-12-03T15:28:01.8445195Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T15:28:01.8619688Z Collecting defusedxml==0.7.1 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 11))
+2026-12-03T15:28:01.8710416Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T15:28:01.8919125Z Collecting bibtexparser==2.1.0 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 12))
+2026-12-03T15:28:01.9022987Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T15:28:01.9284744Z Collecting pylatexenc==2.11 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 13))
+2026-12-03T15:28:01.9373761Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T15:28:01.9634954Z Collecting quickjs-ng==0.18.0.2 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 14))
+2026-12-03T15:28:01.9758135Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T15:28:02.1888773Z Collecting lxml==6.1.3 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 15))
+2026-12-03T15:28:02.1980239Z   Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-03T15:28:02.2193576Z Collecting typing-extensions==4.16.0 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 16))
+2026-12-03T15:28:02.2287215Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T15:28:02.3153525Z Collecting reportlab==4.4.9 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 17))
+2026-12-03T15:28:02.3251517Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T15:28:02.4656233Z Collecting charset-normalizer==3.5.3 (from -r control/carr-library/packaging/qwen3-adapter-source-test-requirements.txt (line 18))
+2026-12-03T15:28:02.4742689Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T15:28:02.4771542Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.3/43.3 kB 22.0 MB/s eta 0:00:00
+2026-12-03T15:28:02.5019065Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T15:28:02.5253872Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 421.0/421.0 kB 18.8 MB/s eta 0:00:00
+2026-12-03T15:28:02.5341295Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T15:28:02.5623250Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 140.2 MB/s eta 0:00:00
+2026-12-03T15:28:02.5712701Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T15:28:02.5746646Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.0/253.0 kB 136.6 MB/s eta 0:00:00
+2026-12-03T15:28:02.5831403Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T15:28:02.5932309Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T15:28:02.6030484Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T15:28:02.6353243Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 232.9 MB/s eta 0:00:00
+2026-12-03T15:28:02.6441343Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T15:28:02.6568501Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T15:28:02.6592285Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.1/50.1 kB 34.4 MB/s eta 0:00:00
+2026-12-03T15:28:02.6680261Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T15:28:02.6705566Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.5/137.5 kB 92.9 MB/s eta 0:00:00
+2026-12-03T15:28:02.6889094Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T15:28:02.7046399Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 175.7 MB/s eta 0:00:00
+2026-12-03T15:28:02.7136848Z Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.2 MB)
+2026-12-03T15:28:02.7365699Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 242.5 MB/s eta 0:00:00
+2026-12-03T15:28:02.7449163Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T15:28:02.7473588Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 29.5 MB/s eta 0:00:00
+2026-12-03T15:28:02.7598711Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T15:28:02.7716401Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 185.7 MB/s eta 0:00:00
+2026-12-03T15:28:02.7802923Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T15:28:02.7833288Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 263.4/263.4 kB 150.0 MB/s eta 0:00:00
+2026-12-03T15:28:02.8111675Z Installing collected packages: pylatexenc, typing-extensions, reportlab, quickjs-ng, python-docx, pypdfium2, pypdf, platformdirs, Pillow, lxml, filelock, defusedxml, charset-normalizer, bibtexparser
+2026-12-03T15:28:03.9750920Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 charset-normalizer-3.5.3 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 reportlab-4.4.9 typing-extensions-4.16.0
+2026-12-03T15:28:04.5663848Z 
+2026-12-03T15:28:04.5664847Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T15:28:04.5665553Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T15:28:05.5434977Z Collecting pytest==9.0.2 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T15:28:05.5866584Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T15:28:05.6185353Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 374.8/374.8 kB 12.4 MB/s eta 0:00:00
+2026-12-03T15:28:05.6372557Z Collecting pluggy==1.7.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T15:28:05.6467305Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T15:28:05.6629578Z Collecting iniconfig==2.3.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T15:28:05.6721013Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T15:28:05.6948215Z Collecting Pygments==2.21.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T15:28:05.7041545Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T15:28:05.7481475Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 29.3 MB/s eta 0:00:00
+2026-12-03T15:28:05.7687062Z Collecting colorama==0.4.6 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T15:28:05.7784752Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T15:28:05.8778730Z Collecting setuptools==84.2.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T15:28:05.8879120Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T15:28:05.9131383Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 37.1 MB/s eta 0:00:00
+2026-12-03T15:28:05.9374657Z Collecting wheel==0.48.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T15:28:05.9476825Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T15:28:05.9703352Z Collecting packaging==26.4 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T15:28:05.9806350Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T15:28:05.9843401Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 60.8 MB/s eta 0:00:00
+2026-12-03T15:28:06.0719099Z Collecting cffi==2.1.1 (from -r product/carr-library/packaging/trusted-client.lock (line 4))
+2026-12-03T15:28:06.0810763Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T15:28:06.0863146Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 56.0 MB/s eta 0:00:00
+2026-12-03T15:28:06.2751188Z Collecting cryptography==50.0.2 (from -r product/carr-library/packaging/trusted-client.lock (line 104))
+2026-12-03T15:28:06.2852093Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T15:28:06.3767726Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 52.8 MB/s eta 0:00:00
+2026-12-03T15:28:06.3962749Z Collecting pycparser==3.12 (from -r product/carr-library/packaging/trusted-client.lock (line 163))
+2026-12-03T15:28:06.4076853Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T15:28:06.4103269Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 35.8 MB/s eta 0:00:00
+2026-12-03T15:28:06.4309507Z Collecting securesystemslib==1.6.0 (from -r product/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-03T15:28:06.4497420Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T15:28:06.4626360Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 76.8 MB/s eta 0:00:00
+2026-12-03T15:28:06.4823152Z Collecting tuf==7.0.1 (from -r product/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-03T15:28:06.4929085Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T15:28:06.4954241Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 kB 38.0 MB/s eta 0:00:00
+2026-12-03T15:28:06.5221084Z Collecting urllib3==2.8.0 (from -r product/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-03T15:28:06.5320952Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T15:28:06.5349292Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.7/135.7 kB 80.6 MB/s eta 0:00:00
+2026-12-03T15:28:06.5506414Z Installing collected packages: wheel, urllib3, tuf, setuptools, securesystemslib, pytest, Pygments, pycparser, pluggy, packaging, iniconfig, cryptography, colorama, cffi
+2026-12-03T15:28:06.6292222Z   Attempting uninstall: setuptools
+2026-12-03T15:28:06.6337108Z     Found existing installation: setuptools 79.0.1
+2026-12-03T15:28:06.6499701Z     Uninstalling setuptools-79.0.1:
+2026-12-03T15:28:06.6609340Z       Successfully uninstalled setuptools-79.0.1
+2026-12-03T15:28:07.8054460Z Successfully installed Pygments-2.21.0 cffi-2.1.1 colorama-0.4.6 cryptography-50.0.2 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pytest-9.0.2 securesystemslib-1.6.0 setuptools-84.2.1 tuf-7.0.1 urllib3-2.8.0 wheel-0.48.0
+2026-12-03T15:28:08.3154137Z 
+2026-12-03T15:28:08.3155458Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T15:28:08.3156188Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T15:28:08.6892593Z No broken requirements found.
+2026-12-03T15:28:10.0012449Z 
+2026-12-03T15:28:10.0013923Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T15:28:10.0014664Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T15:28:10.0797510Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:28:10.0797906Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:28:10.0798640Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_qwen3_adapter.py --phase identity --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:QWEN3_PROFILE_EVIDENCE[0m
+2026-12-03T15:28:10.0799416Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:10.0818247Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T15:28:10.0818573Z env:
+2026-12-03T15:28:10.0818977Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:28:10.0819306Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:28:10.0819553Z   PYTHONUTF8: 1
+2026-12-03T15:28:10.0819771Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:28:10.0820075Z   OMP_NUM_THREADS: 1
+2026-12-03T15:28:10.0820335Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:28:10.0820580Z   MKL_NUM_THREADS: 1
+2026-12-03T15:28:10.0820885Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:28:10.0821141Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:28:10.0821381Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:28:10.0821607Z   DO_NOT_TRACK: 1
+2026-12-03T15:28:10.0821897Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.0822268Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:28:10.0822646Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.0823014Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.0823377Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.0823747Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:28:10.0824144Z   QWEN3_PROFILE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-adapter-evidence
+2026-12-03T15:28:10.0824634Z   QWEN3_PROFILE_PYTHON: /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:10.0825036Z ##[endgroup]
+2026-12-03T15:28:10.7175625Z Qwen3_PROFILE_SOURCE_PHASE {"schema": "res09-qwen3-explicit-profile-qualification/1", "phase": "identity", "status": "PASS", "started_at": "2026-12-03T15:28:10.668837+00:00", "manifest": {"bytes": 1217, "sha256": "6c0a793ac91a9e550cbcae1a0592f5b1a1bc058f0687aafce25e24801d12f014"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "runtime": {"python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "executable": "/home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python", "prefix": "/home/runner/work/_temp/res09-qwen3-adapter-python/environment", "base_prefix": "/opt/hostedtoolcache/Python/3.11.18/x64", "isolated": true, "dont_write_bytecode": true, "utf8_mode": true, "source_origins": {"carr_library": {"path": "src/carr_library/__init__.py", "bytes": 181, "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"}, "bootstrap": {"path": "bootstrap/__init__.py", "bytes": 42, "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"}}, "application_distribution": "ABSENT", "dependencies": [{"name": "bibtexparser", "version": "2.1.0"}, {"name": "cffi", "version": "2.1.1"}, {"name": "charset-normalizer", "version": "3.5.3"}, {"name": "colorama", "version": "0.4.6"}, {"name": "cryptography", "version": "50.0.2"}, {"name": "defusedxml", "version": "0.7.1"}, {"name": "filelock", "version": "3.29.0"}, {"name": "iniconfig", "version": "2.3.1"}, {"name": "lxml", "version": "6.1.3"}, {"name": "packaging", "version": "26.4"}, {"name": "pillow", "version": "13.0.0"}, {"name": "pip", "version": "24.0"}, {"name": "platformdirs", "version": "4.10.0"}, {"name": "pluggy", "version": "1.7.0"}, {"name": "pycparser", "version": "3.12"}, {"name": "Pygments", "version": "2.21.0"}, {"name": "pylatexenc", "version": "2.11"}, {"name": "pypdf", "version": "7.1.1"}, {"name": "pypdfium2", "version": "5.13.0"}, {"name": "pytest", "version": "9.0.2"}, {"name": "python-docx", "version": "1.2.0"}, {"name": "quickjs-ng", "version": "0.18.0.2"}, {"name": "reportlab", "version": "4.4.9"}, {"name": "securesystemslib", "version": "1.6.0"}, {"name": "setuptools", "version": "84.2.1"}, {"name": "tuf", "version": "7.0.1"}, {"name": "typing_extensions", "version": "4.16.0"}, {"name": "urllib3", "version": "2.8.0"}, {"name": "wheel", "version": "0.48.0"}]}, "identity_after": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "finished_at": "2026-12-03T15:28:10.715855+00:00"}
+2026-12-03T15:28:10.7559476Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:28:10.7559820Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:28:10.7560572Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_qwen3_adapter.py --phase common --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:QWEN3_PROFILE_EVIDENCE[0m
+2026-12-03T15:28:10.7561367Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:10.7580078Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T15:28:10.7580348Z env:
+2026-12-03T15:28:10.7580628Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:28:10.7580942Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:28:10.7581188Z   PYTHONUTF8: 1
+2026-12-03T15:28:10.7581428Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:28:10.7581704Z   OMP_NUM_THREADS: 1
+2026-12-03T15:28:10.7582227Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:28:10.7582471Z   MKL_NUM_THREADS: 1
+2026-12-03T15:28:10.7582792Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:28:10.7583018Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:28:10.7583268Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:28:10.7583518Z   DO_NOT_TRACK: 1
+2026-12-03T15:28:10.7583782Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.7584150Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:28:10.7584543Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.7584928Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.7585488Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:10.7585838Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:28:10.7586228Z   QWEN3_PROFILE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-adapter-evidence
+2026-12-03T15:28:10.7586733Z   QWEN3_PROFILE_PYTHON: /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:10.7587133Z ##[endgroup]
+2026-12-03T15:28:12.4853412Z RUN: required suite: tests/assistant/test_translation_qwen3_wire.py
+2026-12-03T15:28:12.4853953Z ============================= test session starts ==============================
+2026-12-03T15:28:12.4854521Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:12.4855006Z cachedir: .pytest_cache
+2026-12-03T15:28:12.4855616Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T15:28:12.4855999Z configfile: pyproject.toml
+2026-12-03T15:28:12.4856250Z collecting ... collected 9 items
+2026-12-03T15:28:12.4856446Z 
+2026-12-03T15:28:12.4856802Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_b6000_exact_binary32_settings_and_decimal_declarations PASSED [ 11%]
+2026-12-03T15:28:12.4857491Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_changed_sampling_types_and_native_result_fields_refuse 
+2026-12-03T15:28:12.4858172Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_changed_sampling_types_and_native_result_fields_refuse PASSED [ 22%]
+2026-12-03T15:28:12.4858889Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_chunked_unicode_retains_every_original_character_and_prompt_bound PASSED [ 33%]
+2026-12-03T15:28:12.4859805Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_existing_qwen2_prompt_and_approval_hash_stay_literal PASSED [ 44%]
+2026-12-03T15:28:12.4860523Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_fixed_publisher_suffix_general_instruction_and_sampling PASSED [ 55%]
+2026-12-03T15:28:12.4861173Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_full_source_cannot_hide_controls_at_a_chunk_boundary 
+2026-12-03T15:28:12.4861870Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_full_source_cannot_hide_controls_at_a_chunk_boundary PASSED [ 66%]
+2026-12-03T15:28:12.4862634Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_identifiers_and_reasoning_are_rejected_without_postediting 
+2026-12-03T15:28:12.4863305Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_identifiers_and_reasoning_are_rejected_without_postediting PASSED [ 77%]
+2026-12-03T15:28:12.4864057Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_json_extensions_surrogates_duplicates_and_overflow_refuse 
+2026-12-03T15:28:12.4864745Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_json_extensions_surrogates_duplicates_and_overflow_refuse PASSED [ 88%]
+2026-12-03T15:28:12.4865619Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_new_typed_profile_cannot_reinterpret_existing_family 
+2026-12-03T15:28:12.4866261Z tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_new_typed_profile_cannot_reinterpret_existing_family PASSED [100%]
+2026-12-03T15:28:12.4866609Z 
+2026-12-03T15:28:12.4866801Z ------------- generated xml file: /tmp/carr-ci-3vhe0xx2/junit.xml --------------
+2026-12-03T15:28:12.4867210Z ============================= slowest 5 durations ==============================
+2026-12-03T15:28:12.4867737Z 0.00s call     tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_changed_sampling_types_and_native_result_fields_refuse
+2026-12-03T15:28:12.4868453Z 0.00s call     tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_chunked_unicode_retains_every_original_character_and_prompt_bound
+2026-12-03T15:28:12.4869184Z 0.00s call     tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_new_typed_profile_cannot_reinterpret_existing_family
+2026-12-03T15:28:12.4869847Z 0.00s call     tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_identifiers_and_reasoning_are_rejected_without_postediting
+2026-12-03T15:28:12.4870550Z 0.00s call     tests/assistant/test_translation_qwen3_wire.py::Qwen3WireTests::test_json_extensions_surrogates_duplicates_and_overflow_refuse
+2026-12-03T15:28:12.4871088Z ==================== 9 passed, 37 subtests passed in 0.14s =====================
+2026-12-03T15:28:12.4871591Z PASS: tests/assistant/test_translation_qwen3_wire.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.90
+2026-12-03T15:28:12.4872215Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T15:28:12.5046777Z Qwen3_PROFILE_SOURCE_PHASE {"schema": "res09-qwen3-explicit-profile-qualification/1", "phase": "common", "status": "PASS", "started_at": "2026-12-03T15:28:11.340128+00:00", "manifest": {"bytes": 1217, "sha256": "6c0a793ac91a9e550cbcae1a0592f5b1a1bc058f0687aafce25e24801d12f014"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "required_suites": ["tests/assistant/test_translation_qwen3_wire.py"], "network_scope": "OFFLINE", "command": ["/home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python", "-I", "-B", "-X", "utf8", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py", "--jobs", "2", "tests/assistant/test_translation_qwen3_wire.py"], "per_suite_seconds": 600, "exit_code": 0, "log": {"path": "common.log", "bytes": 3467, "sha256": "5652f0521f29e38a813f54d485a18beba55c1584071c7dae9c10f1d58ae389ec"}, "module_results": [{"status": "PASS", "suite": "tests/assistant/test_translation_qwen3_wire.py", "passed": 9, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 0.9}], "modules": 1, "passed": 9, "failed": 0, "skipped": 0, "identity_after": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "finished_at": "2026-12-03T15:28:12.503853+00:00"}
+2026-12-03T15:28:12.5443824Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:28:12.5444205Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:28:12.5444967Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_qwen3_adapter.py --phase loopback --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:QWEN3_PROFILE_EVIDENCE[0m
+2026-12-03T15:28:12.5446218Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:12.5464440Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T15:28:12.5464762Z env:
+2026-12-03T15:28:12.5465226Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:28:12.5465534Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:28:12.5465836Z   PYTHONUTF8: 1
+2026-12-03T15:28:12.5466090Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:28:12.5466356Z   OMP_NUM_THREADS: 1
+2026-12-03T15:28:12.5466601Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:28:12.5466832Z   MKL_NUM_THREADS: 1
+2026-12-03T15:28:12.5467154Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:28:12.5467397Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:28:12.5467643Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:28:12.5467880Z   DO_NOT_TRACK: 1
+2026-12-03T15:28:12.5468178Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:12.5468559Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:28:12.5468953Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:12.5469602Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:12.5469942Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:12.5470281Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:28:12.5470703Z   QWEN3_PROFILE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-adapter-evidence
+2026-12-03T15:28:12.5471239Z   QWEN3_PROFILE_PYTHON: /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:12.5471634Z ##[endgroup]
+2026-12-03T15:28:14.0625652Z RUN: required suite: tests/loopback/test_translation_qwen3_adapter.py
+2026-12-03T15:28:14.0626324Z ============================= test session starts ==============================
+2026-12-03T15:28:14.0627102Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:14.0628253Z cachedir: .pytest_cache
+2026-12-03T15:28:14.0628738Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T15:28:14.0629263Z configfile: pyproject.toml
+2026-12-03T15:28:14.0629598Z collecting ... collected 7 items
+2026-12-03T15:28:14.0629797Z 
+2026-12-03T15:28:14.0630165Z tests/loopback/test_translation_qwen3_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source ERROR [ 14%]
+2026-12-03T15:28:14.0631053Z tests/loopback/test_translation_qwen3_adapter.py::test_protocol_and_prompt_bytes_are_part_of_fresh_approval ERROR [ 28%]
+2026-12-03T15:28:14.0631723Z tests/loopback/test_translation_qwen3_adapter.py::test_detection_glossary_credentials_price_and_old_schema_are_not_reused ERROR [ 42%]
+2026-12-03T15:28:14.0632770Z tests/loopback/test_translation_qwen3_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[metadata] ERROR [ 57%]
+2026-12-03T15:28:14.0633516Z tests/loopback/test_translation_qwen3_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[workspace] ERROR [ 71%]
+2026-12-03T15:28:14.0634236Z tests/loopback/test_translation_qwen3_adapter.py::test_qwen_complete_backup_retains_history_and_exports_without_model ERROR [ 85%]
+2026-12-03T15:28:14.0634943Z tests/loopback/test_translation_qwen3_adapter.py::test_qwen3_cache_cannot_reuse_an_old_model_or_persist_live_permission ERROR [100%]
+2026-12-03T15:28:14.0635513Z 
+2026-12-03T15:28:14.0635672Z ==================================== ERRORS ====================================
+2026-12-03T15:28:14.0636246Z _ ERROR at setup of test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source _
+2026-12-03T15:28:14.0636520Z 
+2026-12-03T15:28:14.0636746Z tmp_path = PosixPath('/tmp/carr-ci-iv6kxyfx/pytest/test_real_gateway_checkpoint_r0')
+2026-12-03T15:28:14.0636984Z 
+2026-12-03T15:28:14.0637125Z     @pytest.fixture
+2026-12-03T15:28:14.0637384Z     def local(tmp_path):
+2026-12-03T15:28:14.0637764Z         state = SimpleNamespace(calls=[], mutate=lambda value: value, entered=Event(), release=Event(), quiet=False)
+2026-12-03T15:28:14.0638225Z         class Handler(BaseHTTPRequestHandler):
+2026-12-03T15:28:14.0638547Z             def log_message(self, *args):
+2026-12-03T15:28:14.0638835Z                 pass
+2026-12-03T15:28:14.0639070Z             def send(self, value):
+2026-12-03T15:28:14.0639375Z                 raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+2026-12-03T15:28:14.0639732Z                 self.send_response(200)
+2026-12-03T15:28:14.0640043Z                 self.send_header('Content-Type', 'application/json')
+2026-12-03T15:28:14.0640450Z                 self.send_header('Content-Length', str(len(raw)))
+2026-12-03T15:28:14.0640797Z                 self.end_headers()
+2026-12-03T15:28:14.0641066Z                 try:
+2026-12-03T15:28:14.0641420Z                     self.wfile.write(raw)
+2026-12-03T15:28:14.0641853Z                 except (BrokenPipeError, ConnectionResetError):
+2026-12-03T15:28:14.0642305Z                     pass
+2026-12-03T15:28:14.0642666Z             def do_GET(self):
+2026-12-03T15:28:14.0643021Z                 state.calls.append(('GET', self.path, None))
+2026-12-03T15:28:14.0643496Z                 assert self.path == '/v1/models'
+2026-12-03T15:28:14.0643896Z                 self.send(discovery())
+2026-12-03T15:28:14.0644219Z             def do_POST(self):
+2026-12-03T15:28:14.0644660Z                 assert self.path == '/completion'
+2026-12-03T15:28:14.0645006Z                 assert not self.headers.get('Authorization')
+2026-12-03T15:28:14.0646382Z                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+2026-12-03T15:28:14.0646862Z                 state.calls.append(('POST', self.path, body))
+2026-12-03T15:28:14.0647197Z                 state.entered.set()
+2026-12-03T15:28:14.0647508Z                 if state.quiet:
+2026-12-03T15:28:14.0647768Z                     assert state.release.wait(5)
+2026-12-03T15:28:14.0648059Z                 self.send(state.mutate(reply(body)))
+2026-12-03T15:28:14.0648408Z         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-03T15:28:14.0648722Z         server.daemon_threads = True
+2026-12-03T15:28:14.0649105Z         thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+2026-12-03T15:28:14.0649463Z         thread.start()
+2026-12-03T15:28:14.0649836Z         try:
+2026-12-03T15:28:14.0650077Z             app = LibraryApp(tmp_path / 'library')
+2026-12-03T15:28:14.0650440Z             profiles = ProfileStore(app.root / 'api-connections.json')
+2026-12-03T15:28:14.0650982Z             selected = profiles.save(profile(endpoint=f'http://127.0.0.1:{server.server_port}'))
+2026-12-03T15:28:14.0651440Z             service = TranslationService(app.root, profiles=profiles,
+2026-12-03T15:28:14.0651850Z                 gateway=ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite')))
+2026-12-03T15:28:14.0652224Z             assert not state.calls
+2026-12-03T15:28:14.0652591Z >           service.refresh_languages(selected, approval=language_approval(selected))
+2026-12-03T15:28:14.0652906Z 
+2026-12-03T15:28:14.0653048Z tests/loopback/test_translation_qwen3_adapter.py:95: 
+2026-12-03T15:28:14.0653443Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0653936Z src/carr_library/assistant/translation.py:171: in refresh_languages
+2026-12-03T15:28:14.0654566Z     self.jobs.save_cache(profile, value, before_publish=admit)
+2026-12-03T15:28:14.0655256Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0655520Z 
+2026-12-03T15:28:14.0656057Z self = <carr_library.assistant.translation_state.TranslationStore object at 0x7f8707037a90>
+2026-12-03T15:28:14.0657205Z profile = ProviderProfile(id='qwen3-translator', name='Synthetic Qwen3 protocol', provider='qwen3-local-translation', endpoint='...://127.0.0.1:42985', model='qwen3-8b-q6_k-nonthinking', capabilities=('translation',), credential_ref=None, local=True)
+2026-12-03T15:28:14.0659354Z value = {'endpoint': 'http://127.0.0.1:42985', 'fetched_at': '2026-12-03T15:28:13.675687+00:00', 'languages': [{'language': 'e...ька', 'targets': ['en']}], 'languages_sha256': '37a0051d33de3846ec5b069010f9f016fec01256aca4948e9492c57715dd0f04', ...}
+2026-12-03T15:28:14.0659984Z 
+2026-12-03T15:28:14.0660179Z     def save_cache(self, profile, value, *, before_publish=None):
+2026-12-03T15:28:14.0660524Z         path = self.cache_path(profile)
+2026-12-03T15:28:14.0660850Z         validate_language_cache(value, profile_id=profile.id)
+2026-12-03T15:28:14.0661257Z         schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0661696Z                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0662224Z                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+2026-12-03T15:28:14.0662708Z         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+2026-12-03T15:28:14.0663185Z                 or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+2026-12-03T15:28:14.0663567Z                 or value['request_hash'] != translation_request(
+2026-12-03T15:28:14.0663903Z                     profile, operation='languages').fingerprint(profile)):
+2026-12-03T15:28:14.0664383Z >           raise ValueError('Language inventory must match the exact selected profile and request.')
+2026-12-03T15:28:14.0664874Z E           ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.0665388Z 
+2026-12-03T15:28:14.0665560Z src/carr_library/assistant/translation_state.py:487: ValueError
+2026-12-03T15:28:14.0666009Z _ ERROR at setup of test_protocol_and_prompt_bytes_are_part_of_fresh_approval __
+2026-12-03T15:28:14.0666373Z 
+2026-12-03T15:28:14.0666685Z tmp_path = PosixPath('/tmp/carr-ci-iv6kxyfx/pytest/test_protocol_and_prompt_bytes0')
+2026-12-03T15:28:14.0667095Z 
+2026-12-03T15:28:14.0667291Z     @pytest.fixture
+2026-12-03T15:28:14.0667602Z     def local(tmp_path):
+2026-12-03T15:28:14.0668189Z         state = SimpleNamespace(calls=[], mutate=lambda value: value, entered=Event(), release=Event(), quiet=False)
+2026-12-03T15:28:14.0668849Z         class Handler(BaseHTTPRequestHandler):
+2026-12-03T15:28:14.0669242Z             def log_message(self, *args):
+2026-12-03T15:28:14.0669689Z                 pass
+2026-12-03T15:28:14.0669958Z             def send(self, value):
+2026-12-03T15:28:14.0670272Z                 raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+2026-12-03T15:28:14.0670727Z                 self.send_response(200)
+2026-12-03T15:28:14.0671040Z                 self.send_header('Content-Type', 'application/json')
+2026-12-03T15:28:14.0671410Z                 self.send_header('Content-Length', str(len(raw)))
+2026-12-03T15:28:14.0671760Z                 self.end_headers()
+2026-12-03T15:28:14.0672003Z                 try:
+2026-12-03T15:28:14.0672405Z                     self.wfile.write(raw)
+2026-12-03T15:28:14.0672757Z                 except (BrokenPipeError, ConnectionResetError):
+2026-12-03T15:28:14.0673107Z                     pass
+2026-12-03T15:28:14.0673353Z             def do_GET(self):
+2026-12-03T15:28:14.0673629Z                 state.calls.append(('GET', self.path, None))
+2026-12-03T15:28:14.0673966Z                 assert self.path == '/v1/models'
+2026-12-03T15:28:14.0674255Z                 self.send(discovery())
+2026-12-03T15:28:14.0674544Z             def do_POST(self):
+2026-12-03T15:28:14.0674817Z                 assert self.path == '/completion'
+2026-12-03T15:28:14.0675441Z                 assert not self.headers.get('Authorization')
+2026-12-03T15:28:14.0675876Z                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+2026-12-03T15:28:14.0676280Z                 state.calls.append(('POST', self.path, body))
+2026-12-03T15:28:14.0676586Z                 state.entered.set()
+2026-12-03T15:28:14.0676852Z                 if state.quiet:
+2026-12-03T15:28:14.0677117Z                     assert state.release.wait(5)
+2026-12-03T15:28:14.0677467Z                 self.send(state.mutate(reply(body)))
+2026-12-03T15:28:14.0677815Z         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-03T15:28:14.0678209Z         server.daemon_threads = True
+2026-12-03T15:28:14.0678827Z         thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+2026-12-03T15:28:14.0679358Z         thread.start()
+2026-12-03T15:28:14.0679672Z         try:
+2026-12-03T15:28:14.0680017Z             app = LibraryApp(tmp_path / 'library')
+2026-12-03T15:28:14.0680975Z             profiles = ProfileStore(app.root / 'api-connections.json')
+2026-12-03T15:28:14.0681484Z             selected = profiles.save(profile(endpoint=f'http://127.0.0.1:{server.server_port}'))
+2026-12-03T15:28:14.0681958Z             service = TranslationService(app.root, profiles=profiles,
+2026-12-03T15:28:14.0682504Z                 gateway=ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite')))
+2026-12-03T15:28:14.0682936Z             assert not state.calls
+2026-12-03T15:28:14.0683262Z >           service.refresh_languages(selected, approval=language_approval(selected))
+2026-12-03T15:28:14.0683513Z 
+2026-12-03T15:28:14.0683674Z tests/loopback/test_translation_qwen3_adapter.py:95: 
+2026-12-03T15:28:14.0684003Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0684375Z src/carr_library/assistant/translation.py:171: in refresh_languages
+2026-12-03T15:28:14.0684787Z     self.jobs.save_cache(profile, value, before_publish=admit)
+2026-12-03T15:28:14.0685343Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0685570Z 
+2026-12-03T15:28:14.0685823Z self = <carr_library.assistant.translation_state.TranslationStore object at 0x7f8704223990>
+2026-12-03T15:28:14.0686685Z profile = ProviderProfile(id='qwen3-translator', name='Synthetic Qwen3 protocol', provider='qwen3-local-translation', endpoint='...://127.0.0.1:37103', model='qwen3-8b-q6_k-nonthinking', capabilities=('translation',), credential_ref=None, local=True)
+2026-12-03T15:28:14.0688386Z value = {'endpoint': 'http://127.0.0.1:37103', 'fetched_at': '2026-12-03T15:28:13.731003+00:00', 'languages': [{'language': 'e...ька', 'targets': ['en']}], 'languages_sha256': '37a0051d33de3846ec5b069010f9f016fec01256aca4948e9492c57715dd0f04', ...}
+2026-12-03T15:28:14.0689153Z 
+2026-12-03T15:28:14.0689375Z     def save_cache(self, profile, value, *, before_publish=None):
+2026-12-03T15:28:14.0689836Z         path = self.cache_path(profile)
+2026-12-03T15:28:14.0690333Z         validate_language_cache(value, profile_id=profile.id)
+2026-12-03T15:28:14.0690886Z         schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0691566Z                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0692312Z                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+2026-12-03T15:28:14.0692835Z         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+2026-12-03T15:28:14.0693353Z                 or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+2026-12-03T15:28:14.0693798Z                 or value['request_hash'] != translation_request(
+2026-12-03T15:28:14.0694175Z                     profile, operation='languages').fingerprint(profile)):
+2026-12-03T15:28:14.0694699Z >           raise ValueError('Language inventory must match the exact selected profile and request.')
+2026-12-03T15:28:14.0695385Z E           ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.0695685Z 
+2026-12-03T15:28:14.0695876Z src/carr_library/assistant/translation_state.py:487: ValueError
+2026-12-03T15:28:14.0696299Z _ ERROR at setup of test_detection_glossary_credentials_price_and_old_schema_are_not_reused _
+2026-12-03T15:28:14.0696578Z 
+2026-12-03T15:28:14.0696809Z tmp_path = PosixPath('/tmp/carr-ci-iv6kxyfx/pytest/test_detection_glossary_creden0')
+2026-12-03T15:28:14.0697098Z 
+2026-12-03T15:28:14.0697187Z     @pytest.fixture
+2026-12-03T15:28:14.0697421Z     def local(tmp_path):
+2026-12-03T15:28:14.0697829Z         state = SimpleNamespace(calls=[], mutate=lambda value: value, entered=Event(), release=Event(), quiet=False)
+2026-12-03T15:28:14.0698309Z         class Handler(BaseHTTPRequestHandler):
+2026-12-03T15:28:14.0698626Z             def log_message(self, *args):
+2026-12-03T15:28:14.0698899Z                 pass
+2026-12-03T15:28:14.0699137Z             def send(self, value):
+2026-12-03T15:28:14.0699456Z                 raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+2026-12-03T15:28:14.0699811Z                 self.send_response(200)
+2026-12-03T15:28:14.0700125Z                 self.send_header('Content-Type', 'application/json')
+2026-12-03T15:28:14.0700516Z                 self.send_header('Content-Length', str(len(raw)))
+2026-12-03T15:28:14.0700959Z                 self.end_headers()
+2026-12-03T15:28:14.0701314Z                 try:
+2026-12-03T15:28:14.0701635Z                     self.wfile.write(raw)
+2026-12-03T15:28:14.0702073Z                 except (BrokenPipeError, ConnectionResetError):
+2026-12-03T15:28:14.0702519Z                     pass
+2026-12-03T15:28:14.0702883Z             def do_GET(self):
+2026-12-03T15:28:14.0703277Z                 state.calls.append(('GET', self.path, None))
+2026-12-03T15:28:14.0703712Z                 assert self.path == '/v1/models'
+2026-12-03T15:28:14.0704039Z                 self.send(discovery())
+2026-12-03T15:28:14.0704349Z             def do_POST(self):
+2026-12-03T15:28:14.0704617Z                 assert self.path == '/completion'
+2026-12-03T15:28:14.0705026Z                 assert not self.headers.get('Authorization')
+2026-12-03T15:28:14.0705629Z                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+2026-12-03T15:28:14.0706038Z                 state.calls.append(('POST', self.path, body))
+2026-12-03T15:28:14.0706352Z                 state.entered.set()
+2026-12-03T15:28:14.0706616Z                 if state.quiet:
+2026-12-03T15:28:14.0706871Z                     assert state.release.wait(5)
+2026-12-03T15:28:14.0707232Z                 self.send(state.mutate(reply(body)))
+2026-12-03T15:28:14.0707550Z         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-03T15:28:14.0707996Z         server.daemon_threads = True
+2026-12-03T15:28:14.0708361Z         thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+2026-12-03T15:28:14.0708714Z         thread.start()
+2026-12-03T15:28:14.0708982Z         try:
+2026-12-03T15:28:14.0709216Z             app = LibraryApp(tmp_path / 'library')
+2026-12-03T15:28:14.0709549Z             profiles = ProfileStore(app.root / 'api-connections.json')
+2026-12-03T15:28:14.0710039Z             selected = profiles.save(profile(endpoint=f'http://127.0.0.1:{server.server_port}'))
+2026-12-03T15:28:14.0710461Z             service = TranslationService(app.root, profiles=profiles,
+2026-12-03T15:28:14.0710922Z                 gateway=ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite')))
+2026-12-03T15:28:14.0711290Z             assert not state.calls
+2026-12-03T15:28:14.0711641Z >           service.refresh_languages(selected, approval=language_approval(selected))
+2026-12-03T15:28:14.0711924Z 
+2026-12-03T15:28:14.0712049Z tests/loopback/test_translation_qwen3_adapter.py:95: 
+2026-12-03T15:28:14.0712499Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0713018Z src/carr_library/assistant/translation.py:171: in refresh_languages
+2026-12-03T15:28:14.0713460Z     self.jobs.save_cache(profile, value, before_publish=admit)
+2026-12-03T15:28:14.0713817Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0714020Z 
+2026-12-03T15:28:14.0714281Z self = <carr_library.assistant.translation_state.TranslationStore object at 0x7f870427f790>
+2026-12-03T15:28:14.0715625Z profile = ProviderProfile(id='qwen3-translator', name='Synthetic Qwen3 protocol', provider='qwen3-local-translation', endpoint='...://127.0.0.1:35683', model='qwen3-8b-q6_k-nonthinking', capabilities=('translation',), credential_ref=None, local=True)
+2026-12-03T15:28:14.0717489Z value = {'endpoint': 'http://127.0.0.1:35683', 'fetched_at': '2026-12-03T15:28:13.772020+00:00', 'languages': [{'language': 'e...ька', 'targets': ['en']}], 'languages_sha256': '37a0051d33de3846ec5b069010f9f016fec01256aca4948e9492c57715dd0f04', ...}
+2026-12-03T15:28:14.0718240Z 
+2026-12-03T15:28:14.0718459Z     def save_cache(self, profile, value, *, before_publish=None):
+2026-12-03T15:28:14.0718866Z         path = self.cache_path(profile)
+2026-12-03T15:28:14.0719264Z         validate_language_cache(value, profile_id=profile.id)
+2026-12-03T15:28:14.0719767Z         schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0720385Z                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0720996Z                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+2026-12-03T15:28:14.0721657Z         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+2026-12-03T15:28:14.0722256Z                 or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+2026-12-03T15:28:14.0722772Z                 or value['request_hash'] != translation_request(
+2026-12-03T15:28:14.0723225Z                     profile, operation='languages').fingerprint(profile)):
+2026-12-03T15:28:14.0723782Z >           raise ValueError('Language inventory must match the exact selected profile and request.')
+2026-12-03T15:28:14.0724428Z E           ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.0724818Z 
+2026-12-03T15:28:14.0724995Z src/carr_library/assistant/translation_state.py:487: ValueError
+2026-12-03T15:28:14.0732524Z _ ERROR at setup of test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[metadata] _
+2026-12-03T15:28:14.0732802Z 
+2026-12-03T15:28:14.0733059Z tmp_path = PosixPath('/tmp/carr-ci-iv6kxyfx/pytest/test_qwen_backup_rejects_rehas0')
+2026-12-03T15:28:14.0733307Z 
+2026-12-03T15:28:14.0733429Z     @pytest.fixture
+2026-12-03T15:28:14.0733779Z     def local(tmp_path):
+2026-12-03T15:28:14.0734211Z         state = SimpleNamespace(calls=[], mutate=lambda value: value, entered=Event(), release=Event(), quiet=False)
+2026-12-03T15:28:14.0734681Z         class Handler(BaseHTTPRequestHandler):
+2026-12-03T15:28:14.0735017Z             def log_message(self, *args):
+2026-12-03T15:28:14.0735595Z                 pass
+2026-12-03T15:28:14.0735828Z             def send(self, value):
+2026-12-03T15:28:14.0736179Z                 raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+2026-12-03T15:28:14.0736526Z                 self.send_response(200)
+2026-12-03T15:28:14.0736834Z                 self.send_header('Content-Type', 'application/json')
+2026-12-03T15:28:14.0737191Z                 self.send_header('Content-Length', str(len(raw)))
+2026-12-03T15:28:14.0737497Z                 self.end_headers()
+2026-12-03T15:28:14.0737754Z                 try:
+2026-12-03T15:28:14.0738042Z                     self.wfile.write(raw)
+2026-12-03T15:28:14.0738359Z                 except (BrokenPipeError, ConnectionResetError):
+2026-12-03T15:28:14.0738673Z                     pass
+2026-12-03T15:28:14.0738913Z             def do_GET(self):
+2026-12-03T15:28:14.0739297Z                 state.calls.append(('GET', self.path, None))
+2026-12-03T15:28:14.0739613Z                 assert self.path == '/v1/models'
+2026-12-03T15:28:14.0739888Z                 self.send(discovery())
+2026-12-03T15:28:14.0740179Z             def do_POST(self):
+2026-12-03T15:28:14.0740447Z                 assert self.path == '/completion'
+2026-12-03T15:28:14.0740809Z                 assert not self.headers.get('Authorization')
+2026-12-03T15:28:14.0741183Z                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+2026-12-03T15:28:14.0741556Z                 state.calls.append(('POST', self.path, body))
+2026-12-03T15:28:14.0741884Z                 state.entered.set()
+2026-12-03T15:28:14.0742146Z                 if state.quiet:
+2026-12-03T15:28:14.0742413Z                     assert state.release.wait(5)
+2026-12-03T15:28:14.0742737Z                 self.send(state.mutate(reply(body)))
+2026-12-03T15:28:14.0743062Z         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-03T15:28:14.0743417Z         server.daemon_threads = True
+2026-12-03T15:28:14.0743773Z         thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+2026-12-03T15:28:14.0744147Z         thread.start()
+2026-12-03T15:28:14.0744378Z         try:
+2026-12-03T15:28:14.0744615Z             app = LibraryApp(tmp_path / 'library')
+2026-12-03T15:28:14.0745009Z             profiles = ProfileStore(app.root / 'api-connections.json')
+2026-12-03T15:28:14.0745617Z             selected = profiles.save(profile(endpoint=f'http://127.0.0.1:{server.server_port}'))
+2026-12-03T15:28:14.0746094Z             service = TranslationService(app.root, profiles=profiles,
+2026-12-03T15:28:14.0746511Z                 gateway=ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite')))
+2026-12-03T15:28:14.0746897Z             assert not state.calls
+2026-12-03T15:28:14.0747245Z >           service.refresh_languages(selected, approval=language_approval(selected))
+2026-12-03T15:28:14.0747515Z 
+2026-12-03T15:28:14.0747643Z tests/loopback/test_translation_qwen3_adapter.py:95: 
+2026-12-03T15:28:14.0747978Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0748363Z src/carr_library/assistant/translation.py:171: in refresh_languages
+2026-12-03T15:28:14.0748735Z     self.jobs.save_cache(profile, value, before_publish=admit)
+2026-12-03T15:28:14.0749112Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0749299Z 
+2026-12-03T15:28:14.0749537Z self = <carr_library.assistant.translation_state.TranslationStore object at 0x7f8704267290>
+2026-12-03T15:28:14.0750395Z profile = ProviderProfile(id='qwen3-translator', name='Synthetic Qwen3 protocol', provider='qwen3-local-translation', endpoint='...://127.0.0.1:39885', model='qwen3-8b-q6_k-nonthinking', capabilities=('translation',), credential_ref=None, local=True)
+2026-12-03T15:28:14.0751857Z value = {'endpoint': 'http://127.0.0.1:39885', 'fetched_at': '2026-12-03T15:28:13.815080+00:00', 'languages': [{'language': 'e...ька', 'targets': ['en']}], 'languages_sha256': '37a0051d33de3846ec5b069010f9f016fec01256aca4948e9492c57715dd0f04', ...}
+2026-12-03T15:28:14.0752541Z 
+2026-12-03T15:28:14.0752724Z     def save_cache(self, profile, value, *, before_publish=None):
+2026-12-03T15:28:14.0753111Z         path = self.cache_path(profile)
+2026-12-03T15:28:14.0753502Z         validate_language_cache(value, profile_id=profile.id)
+2026-12-03T15:28:14.0754102Z         schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0754836Z                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0755678Z                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+2026-12-03T15:28:14.0756425Z         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+2026-12-03T15:28:14.0757191Z                 or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+2026-12-03T15:28:14.0757572Z                 or value['request_hash'] != translation_request(
+2026-12-03T15:28:14.0757941Z                     profile, operation='languages').fingerprint(profile)):
+2026-12-03T15:28:14.0758508Z >           raise ValueError('Language inventory must match the exact selected profile and request.')
+2026-12-03T15:28:14.0759004Z E           ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.0759303Z 
+2026-12-03T15:28:14.0759470Z src/carr_library/assistant/translation_state.py:487: ValueError
+2026-12-03T15:28:14.0759921Z _ ERROR at setup of test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[workspace] _
+2026-12-03T15:28:14.0760236Z 
+2026-12-03T15:28:14.0760470Z tmp_path = PosixPath('/tmp/carr-ci-iv6kxyfx/pytest/test_qwen_backup_rejects_rehas1')
+2026-12-03T15:28:14.0760725Z 
+2026-12-03T15:28:14.0760841Z     @pytest.fixture
+2026-12-03T15:28:14.0761072Z     def local(tmp_path):
+2026-12-03T15:28:14.0761529Z         state = SimpleNamespace(calls=[], mutate=lambda value: value, entered=Event(), release=Event(), quiet=False)
+2026-12-03T15:28:14.0761970Z         class Handler(BaseHTTPRequestHandler):
+2026-12-03T15:28:14.0762274Z             def log_message(self, *args):
+2026-12-03T15:28:14.0762532Z                 pass
+2026-12-03T15:28:14.0762869Z             def send(self, value):
+2026-12-03T15:28:14.0763211Z                 raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+2026-12-03T15:28:14.0763537Z                 self.send_response(200)
+2026-12-03T15:28:14.0763857Z                 self.send_header('Content-Type', 'application/json')
+2026-12-03T15:28:14.0764199Z                 self.send_header('Content-Length', str(len(raw)))
+2026-12-03T15:28:14.0764493Z                 self.end_headers()
+2026-12-03T15:28:14.0764775Z                 try:
+2026-12-03T15:28:14.0765009Z                     self.wfile.write(raw)
+2026-12-03T15:28:14.0765580Z                 except (BrokenPipeError, ConnectionResetError):
+2026-12-03T15:28:14.0765885Z                     pass
+2026-12-03T15:28:14.0766113Z             def do_GET(self):
+2026-12-03T15:28:14.0766432Z                 state.calls.append(('GET', self.path, None))
+2026-12-03T15:28:14.0766742Z                 assert self.path == '/v1/models'
+2026-12-03T15:28:14.0767014Z                 self.send(discovery())
+2026-12-03T15:28:14.0767295Z             def do_POST(self):
+2026-12-03T15:28:14.0767618Z                 assert self.path == '/completion'
+2026-12-03T15:28:14.0768047Z                 assert not self.headers.get('Authorization')
+2026-12-03T15:28:14.0768540Z                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+2026-12-03T15:28:14.0769025Z                 state.calls.append(('POST', self.path, body))
+2026-12-03T15:28:14.0769521Z                 state.entered.set()
+2026-12-03T15:28:14.0769835Z                 if state.quiet:
+2026-12-03T15:28:14.0770199Z                     assert state.release.wait(5)
+2026-12-03T15:28:14.0770566Z                 self.send(state.mutate(reply(body)))
+2026-12-03T15:28:14.0770954Z         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-03T15:28:14.0771370Z         server.daemon_threads = True
+2026-12-03T15:28:14.0771881Z         thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+2026-12-03T15:28:14.0772367Z         thread.start()
+2026-12-03T15:28:14.0772635Z         try:
+2026-12-03T15:28:14.0772923Z             app = LibraryApp(tmp_path / 'library')
+2026-12-03T15:28:14.0773376Z             profiles = ProfileStore(app.root / 'api-connections.json')
+2026-12-03T15:28:14.0773949Z             selected = profiles.save(profile(endpoint=f'http://127.0.0.1:{server.server_port}'))
+2026-12-03T15:28:14.0774526Z             service = TranslationService(app.root, profiles=profiles,
+2026-12-03T15:28:14.0775287Z                 gateway=ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite')))
+2026-12-03T15:28:14.0775691Z             assert not state.calls
+2026-12-03T15:28:14.0776140Z >           service.refresh_languages(selected, approval=language_approval(selected))
+2026-12-03T15:28:14.0776381Z 
+2026-12-03T15:28:14.0776605Z tests/loopback/test_translation_qwen3_adapter.py:95: 
+2026-12-03T15:28:14.0776937Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0777316Z src/carr_library/assistant/translation.py:171: in refresh_languages
+2026-12-03T15:28:14.0777698Z     self.jobs.save_cache(profile, value, before_publish=admit)
+2026-12-03T15:28:14.0778052Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0778266Z 
+2026-12-03T15:28:14.0778522Z self = <carr_library.assistant.translation_state.TranslationStore object at 0x7f87042324d0>
+2026-12-03T15:28:14.0779387Z profile = ProviderProfile(id='qwen3-translator', name='Synthetic Qwen3 protocol', provider='qwen3-local-translation', endpoint='...://127.0.0.1:34005', model='qwen3-8b-q6_k-nonthinking', capabilities=('translation',), credential_ref=None, local=True)
+2026-12-03T15:28:14.0780788Z value = {'endpoint': 'http://127.0.0.1:34005', 'fetched_at': '2026-12-03T15:28:13.855913+00:00', 'languages': [{'language': 'e...ька', 'targets': ['en']}], 'languages_sha256': '37a0051d33de3846ec5b069010f9f016fec01256aca4948e9492c57715dd0f04', ...}
+2026-12-03T15:28:14.0781441Z 
+2026-12-03T15:28:14.0781587Z     def save_cache(self, profile, value, *, before_publish=None):
+2026-12-03T15:28:14.0781959Z         path = self.cache_path(profile)
+2026-12-03T15:28:14.0782290Z         validate_language_cache(value, profile_id=profile.id)
+2026-12-03T15:28:14.0782685Z         schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0783221Z                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0783711Z                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+2026-12-03T15:28:14.0784202Z         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+2026-12-03T15:28:14.0784660Z                 or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+2026-12-03T15:28:14.0785228Z                 or value['request_hash'] != translation_request(
+2026-12-03T15:28:14.0785602Z                     profile, operation='languages').fingerprint(profile)):
+2026-12-03T15:28:14.0786047Z >           raise ValueError('Language inventory must match the exact selected profile and request.')
+2026-12-03T15:28:14.0786547Z E           ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.0786911Z 
+2026-12-03T15:28:14.0787060Z src/carr_library/assistant/translation_state.py:487: ValueError
+2026-12-03T15:28:14.0787520Z _ ERROR at setup of test_qwen_complete_backup_retains_history_and_exports_without_model _
+2026-12-03T15:28:14.0787977Z 
+2026-12-03T15:28:14.0788169Z tmp_path = PosixPath('/tmp/carr-ci-iv6kxyfx/pytest/test_qwen_complete_backup_reta0')
+2026-12-03T15:28:14.0788443Z 
+2026-12-03T15:28:14.0788551Z     @pytest.fixture
+2026-12-03T15:28:14.0788810Z     def local(tmp_path):
+2026-12-03T15:28:14.0789198Z         state = SimpleNamespace(calls=[], mutate=lambda value: value, entered=Event(), release=Event(), quiet=False)
+2026-12-03T15:28:14.0789621Z         class Handler(BaseHTTPRequestHandler):
+2026-12-03T15:28:14.0789928Z             def log_message(self, *args):
+2026-12-03T15:28:14.0790187Z                 pass
+2026-12-03T15:28:14.0790411Z             def send(self, value):
+2026-12-03T15:28:14.0790745Z                 raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+2026-12-03T15:28:14.0791083Z                 self.send_response(200)
+2026-12-03T15:28:14.0791409Z                 self.send_header('Content-Type', 'application/json')
+2026-12-03T15:28:14.0791756Z                 self.send_header('Content-Length', str(len(raw)))
+2026-12-03T15:28:14.0792067Z                 self.end_headers()
+2026-12-03T15:28:14.0792515Z                 try:
+2026-12-03T15:28:14.0792758Z                     self.wfile.write(raw)
+2026-12-03T15:28:14.0793096Z                 except (BrokenPipeError, ConnectionResetError):
+2026-12-03T15:28:14.0793394Z                     pass
+2026-12-03T15:28:14.0793677Z             def do_GET(self):
+2026-12-03T15:28:14.0793966Z                 state.calls.append(('GET', self.path, None))
+2026-12-03T15:28:14.0794460Z                 assert self.path == '/v1/models'
+2026-12-03T15:28:14.0794752Z                 self.send(discovery())
+2026-12-03T15:28:14.0795014Z             def do_POST(self):
+2026-12-03T15:28:14.0795568Z                 assert self.path == '/completion'
+2026-12-03T15:28:14.0795902Z                 assert not self.headers.get('Authorization')
+2026-12-03T15:28:14.0796274Z                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+2026-12-03T15:28:14.0796705Z                 state.calls.append(('POST', self.path, body))
+2026-12-03T15:28:14.0797000Z                 state.entered.set()
+2026-12-03T15:28:14.0797256Z                 if state.quiet:
+2026-12-03T15:28:14.0797532Z                     assert state.release.wait(5)
+2026-12-03T15:28:14.0797857Z                 self.send(state.mutate(reply(body)))
+2026-12-03T15:28:14.0798175Z         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-03T15:28:14.0798484Z         server.daemon_threads = True
+2026-12-03T15:28:14.0798856Z         thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+2026-12-03T15:28:14.0799247Z         thread.start()
+2026-12-03T15:28:14.0799467Z         try:
+2026-12-03T15:28:14.0799693Z             app = LibraryApp(tmp_path / 'library')
+2026-12-03T15:28:14.0800037Z             profiles = ProfileStore(app.root / 'api-connections.json')
+2026-12-03T15:28:14.0800494Z             selected = profiles.save(profile(endpoint=f'http://127.0.0.1:{server.server_port}'))
+2026-12-03T15:28:14.0800929Z             service = TranslationService(app.root, profiles=profiles,
+2026-12-03T15:28:14.0801347Z                 gateway=ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite')))
+2026-12-03T15:28:14.0801698Z             assert not state.calls
+2026-12-03T15:28:14.0802083Z >           service.refresh_languages(selected, approval=language_approval(selected))
+2026-12-03T15:28:14.0802337Z 
+2026-12-03T15:28:14.0802495Z tests/loopback/test_translation_qwen3_adapter.py:95: 
+2026-12-03T15:28:14.0802830Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0803200Z src/carr_library/assistant/translation.py:171: in refresh_languages
+2026-12-03T15:28:14.0803628Z     self.jobs.save_cache(profile, value, before_publish=admit)
+2026-12-03T15:28:14.0804086Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0804497Z 
+2026-12-03T15:28:14.0804793Z self = <carr_library.assistant.translation_state.TranslationStore object at 0x7f87072e4c50>
+2026-12-03T15:28:14.0806311Z profile = ProviderProfile(id='qwen3-translator', name='Synthetic Qwen3 protocol', provider='qwen3-local-translation', endpoint='...://127.0.0.1:40529', model='qwen3-8b-q6_k-nonthinking', capabilities=('translation',), credential_ref=None, local=True)
+2026-12-03T15:28:14.0808579Z value = {'endpoint': 'http://127.0.0.1:40529', 'fetched_at': '2026-12-03T15:28:13.909570+00:00', 'languages': [{'language': 'e...ька', 'targets': ['en']}], 'languages_sha256': '37a0051d33de3846ec5b069010f9f016fec01256aca4948e9492c57715dd0f04', ...}
+2026-12-03T15:28:14.0809318Z 
+2026-12-03T15:28:14.0809486Z     def save_cache(self, profile, value, *, before_publish=None):
+2026-12-03T15:28:14.0809843Z         path = self.cache_path(profile)
+2026-12-03T15:28:14.0810166Z         validate_language_cache(value, profile_id=profile.id)
+2026-12-03T15:28:14.0810720Z         schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0811166Z                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0811735Z                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+2026-12-03T15:28:14.0812252Z         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+2026-12-03T15:28:14.0812703Z                 or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+2026-12-03T15:28:14.0813095Z                 or value['request_hash'] != translation_request(
+2026-12-03T15:28:14.0813595Z                     profile, operation='languages').fingerprint(profile)):
+2026-12-03T15:28:14.0814074Z >           raise ValueError('Language inventory must match the exact selected profile and request.')
+2026-12-03T15:28:14.0814575Z E           ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.0814831Z 
+2026-12-03T15:28:14.0815003Z src/carr_library/assistant/translation_state.py:487: ValueError
+2026-12-03T15:28:14.0815669Z _ ERROR at setup of test_qwen3_cache_cannot_reuse_an_old_model_or_persist_live_permission _
+2026-12-03T15:28:14.0815951Z 
+2026-12-03T15:28:14.0816141Z tmp_path = PosixPath('/tmp/carr-ci-iv6kxyfx/pytest/test_qwen3_cache_cannot_reuse_0')
+2026-12-03T15:28:14.0816415Z 
+2026-12-03T15:28:14.0816541Z     @pytest.fixture
+2026-12-03T15:28:14.0816783Z     def local(tmp_path):
+2026-12-03T15:28:14.0817174Z         state = SimpleNamespace(calls=[], mutate=lambda value: value, entered=Event(), release=Event(), quiet=False)
+2026-12-03T15:28:14.0817668Z         class Handler(BaseHTTPRequestHandler):
+2026-12-03T15:28:14.0817956Z             def log_message(self, *args):
+2026-12-03T15:28:14.0818249Z                 pass
+2026-12-03T15:28:14.0818572Z             def send(self, value):
+2026-12-03T15:28:14.0818990Z                 raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+2026-12-03T15:28:14.0819424Z                 self.send_response(200)
+2026-12-03T15:28:14.0819869Z                 self.send_header('Content-Type', 'application/json')
+2026-12-03T15:28:14.0820323Z                 self.send_header('Content-Length', str(len(raw)))
+2026-12-03T15:28:14.0820730Z                 self.end_headers()
+2026-12-03T15:28:14.0821041Z                 try:
+2026-12-03T15:28:14.0821343Z                     self.wfile.write(raw)
+2026-12-03T15:28:14.0821750Z                 except (BrokenPipeError, ConnectionResetError):
+2026-12-03T15:28:14.0822181Z                     pass
+2026-12-03T15:28:14.0822513Z             def do_GET(self):
+2026-12-03T15:28:14.0822939Z                 state.calls.append(('GET', self.path, None))
+2026-12-03T15:28:14.0823369Z                 assert self.path == '/v1/models'
+2026-12-03T15:28:14.0823772Z                 self.send(discovery())
+2026-12-03T15:28:14.0824144Z             def do_POST(self):
+2026-12-03T15:28:14.0824644Z                 assert self.path == '/completion'
+2026-12-03T15:28:14.0825309Z                 assert not self.headers.get('Authorization')
+2026-12-03T15:28:14.0825883Z                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+2026-12-03T15:28:14.0826516Z                 state.calls.append(('POST', self.path, body))
+2026-12-03T15:28:14.0826952Z                 state.entered.set()
+2026-12-03T15:28:14.0827357Z                 if state.quiet:
+2026-12-03T15:28:14.0827721Z                     assert state.release.wait(5)
+2026-12-03T15:28:14.0828080Z                 self.send(state.mutate(reply(body)))
+2026-12-03T15:28:14.0828500Z         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-03T15:28:14.0828909Z         server.daemon_threads = True
+2026-12-03T15:28:14.0829461Z         thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+2026-12-03T15:28:14.0829968Z         thread.start()
+2026-12-03T15:28:14.0830256Z         try:
+2026-12-03T15:28:14.0830593Z             app = LibraryApp(tmp_path / 'library')
+2026-12-03T15:28:14.0831116Z             profiles = ProfileStore(app.root / 'api-connections.json')
+2026-12-03T15:28:14.0831846Z             selected = profiles.save(profile(endpoint=f'http://127.0.0.1:{server.server_port}'))
+2026-12-03T15:28:14.0832639Z             service = TranslationService(app.root, profiles=profiles,
+2026-12-03T15:28:14.0833217Z                 gateway=ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite')))
+2026-12-03T15:28:14.0833841Z             assert not state.calls
+2026-12-03T15:28:14.0834349Z >           service.refresh_languages(selected, approval=language_approval(selected))
+2026-12-03T15:28:14.0834972Z 
+2026-12-03T15:28:14.0992439Z tests/loopback/test_translation_qwen3_adapter.py:95: 
+2026-12-03T15:28:14.0993030Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0993379Z src/carr_library/assistant/translation.py:171: in refresh_languages
+2026-12-03T15:28:14.0993741Z     self.jobs.save_cache(profile, value, before_publish=admit)
+2026-12-03T15:28:14.0994035Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-03T15:28:14.0994217Z 
+2026-12-03T15:28:14.0994448Z self = <carr_library.assistant.translation_state.TranslationStore object at 0x7f87040ef710>
+2026-12-03T15:28:14.0995444Z profile = ProviderProfile(id='qwen3-translator', name='Synthetic Qwen3 protocol', provider='qwen3-local-translation', endpoint='...://127.0.0.1:43027', model='qwen3-8b-q6_k-nonthinking', capabilities=('translation',), credential_ref=None, local=True)
+2026-12-03T15:28:14.0996777Z value = {'endpoint': 'http://127.0.0.1:43027', 'fetched_at': '2026-12-03T15:28:13.950396+00:00', 'languages': [{'language': 'e...ька', 'targets': ['en']}], 'languages_sha256': '37a0051d33de3846ec5b069010f9f016fec01256aca4948e9492c57715dd0f04', ...}
+2026-12-03T15:28:14.0997302Z 
+2026-12-03T15:28:14.0997435Z     def save_cache(self, profile, value, *, before_publish=None):
+2026-12-03T15:28:14.0997758Z         path = self.cache_path(profile)
+2026-12-03T15:28:14.0998016Z         validate_language_cache(value, profile_id=profile.id)
+2026-12-03T15:28:14.0998376Z         schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0998770Z                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+2026-12-03T15:28:14.0999185Z                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+2026-12-03T15:28:14.0999616Z         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+2026-12-03T15:28:14.0999998Z                 or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+2026-12-03T15:28:14.1000323Z                 or value['request_hash'] != translation_request(
+2026-12-03T15:28:14.1000610Z                     profile, operation='languages').fingerprint(profile)):
+2026-12-03T15:28:14.1000983Z >           raise ValueError('Language inventory must match the exact selected profile and request.')
+2026-12-03T15:28:14.1001572Z E           ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1001806Z 
+2026-12-03T15:28:14.1001935Z src/carr_library/assistant/translation_state.py:487: ValueError
+2026-12-03T15:28:14.1002282Z ------------- generated xml file: /tmp/carr-ci-iv6kxyfx/junit.xml --------------
+2026-12-03T15:28:14.1002603Z ============================= slowest 5 durations ==============================
+2026-12-03T15:28:14.1003087Z 0.04s setup    tests/loopback/test_translation_qwen3_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source
+2026-12-03T15:28:14.1003652Z 0.02s setup    tests/loopback/test_translation_qwen3_adapter.py::test_protocol_and_prompt_bytes_are_part_of_fresh_approval
+2026-12-03T15:28:14.1004233Z 0.02s setup    tests/loopback/test_translation_qwen3_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[workspace]
+2026-12-03T15:28:14.1004856Z 0.02s setup    tests/loopback/test_translation_qwen3_adapter.py::test_detection_glossary_credentials_price_and_old_schema_are_not_reused
+2026-12-03T15:28:14.1005647Z 0.02s setup    tests/loopback/test_translation_qwen3_adapter.py::test_qwen_complete_backup_retains_history_and_exports_without_model
+2026-12-03T15:28:14.1006073Z =========================== short test summary info ============================
+2026-12-03T15:28:14.1006673Z ERROR tests/loopback/test_translation_qwen3_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source - ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1007568Z ERROR tests/loopback/test_translation_qwen3_adapter.py::test_protocol_and_prompt_bytes_are_part_of_fresh_approval - ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1008503Z ERROR tests/loopback/test_translation_qwen3_adapter.py::test_detection_glossary_credentials_price_and_old_schema_are_not_reused - ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1009460Z ERROR tests/loopback/test_translation_qwen3_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[metadata] - ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1010416Z ERROR tests/loopback/test_translation_qwen3_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[workspace] - ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1011348Z ERROR tests/loopback/test_translation_qwen3_adapter.py::test_qwen_complete_backup_retains_history_and_exports_without_model - ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1012244Z ERROR tests/loopback/test_translation_qwen3_adapter.py::test_qwen3_cache_cannot_reuse_an_old_model_or_persist_live_permission - ValueError: Language inventory must match the exact selected profile and request.
+2026-12-03T15:28:14.1012825Z ============================== 7 errors in 0.64s ===============================
+2026-12-03T15:28:14.1013235Z FAIL: tests/loopback/test_translation_qwen3_adapter.py: junit_passed=0, failed=7, skipped=0, pytest_exit=1, elapsed_seconds=0.87
+2026-12-03T15:28:14.1013639Z Required suites complete: 1; passed=0; failed=1
+2026-12-03T15:28:14.1013923Z Traceback (most recent call last):
+2026-12-03T15:28:14.1018614Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 314, in <module>
+2026-12-03T15:28:14.1019115Z     raise SystemExit(main())
+2026-12-03T15:28:14.1019299Z                      ^^^^^^
+2026-12-03T15:28:14.1019712Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 309, in main
+2026-12-03T15:28:14.1020190Z     raise primary.with_traceback(primary.__traceback__)
+2026-12-03T15:28:14.1020897Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 285, in main
+2026-12-03T15:28:14.1021458Z     run_group(product, evidence, args.phase, manifest, report)
+2026-12-03T15:28:14.1022084Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 217, in run_group
+2026-12-03T15:28:14.1022574Z     rows = verdicts(raw, modules, manifest)
+2026-12-03T15:28:14.1022777Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T15:28:14.1023245Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 171, in verdicts
+2026-12-03T15:28:14.1023710Z     require(all(r["status"] == "PASS" and r["passed"] > 0
+2026-12-03T15:28:14.1024185Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 40, in require
+2026-12-03T15:28:14.1024622Z     raise AssertionError(message)
+2026-12-03T15:28:14.1024879Z AssertionError: Every full module must pass with no failures or skips.
+2026-12-03T15:28:14.1030049Z Qwen3_PROFILE_SOURCE_PHASE {"schema": "res09-qwen3-explicit-profile-qualification/1", "phase": "loopback", "status": "FAIL", "started_at": "2026-12-03T15:28:13.126083+00:00", "manifest": {"bytes": 1217, "sha256": "6c0a793ac91a9e550cbcae1a0592f5b1a1bc058f0687aafce25e24801d12f014"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "required_suites": ["tests/loopback/test_translation_qwen3_adapter.py"], "network_scope": "NUMERIC_LOOPBACK_SYNTHETIC_HTTP_ONLY", "command": ["/home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python", "-I", "-B", "-X", "utf8", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py", "--jobs", "2", "--allow-loopback", "tests/loopback/test_translation_qwen3_adapter.py"], "per_suite_seconds": 600, "exit_code": 1, "log": {"path": "loopback.log", "bytes": 34146, "sha256": "76bd6b3ce8a9b23f8b9331c1c05ae61b40f0fab9937195071fa8fcd034d18b74"}, "identity_after": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "error": {"type": "AssertionError", "message": "Every full module must pass with no failures or skips.", "notes": []}, "finished_at": "2026-12-03T15:28:14.082769+00:00"}
+2026-12-03T15:28:14.1259242Z ##[error]Process completed with exit code 1.
+2026-12-03T15:28:14.1297255Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T15:28:14.1297549Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T15:28:14.1298198Z [36;1m& $env:QWEN3_PROFILE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_qwen3_adapter.py --phase final --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:QWEN3_PROFILE_EVIDENCE[0m
+2026-12-03T15:28:14.1298859Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T15:28:14.1317223Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T15:28:14.1317429Z env:
+2026-12-03T15:28:14.1317742Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:28:14.1317986Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:28:14.1318167Z   PYTHONUTF8: 1
+2026-12-03T15:28:14.1318347Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:28:14.1318538Z   OMP_NUM_THREADS: 1
+2026-12-03T15:28:14.1318702Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:28:14.1318872Z   MKL_NUM_THREADS: 1
+2026-12-03T15:28:14.1319074Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:28:14.1319232Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:28:14.1319403Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:28:14.1319574Z   DO_NOT_TRACK: 1
+2026-12-03T15:28:14.1319779Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.1320089Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:28:14.1320395Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.1320672Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.1320964Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.1321248Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:28:14.1321580Z   QWEN3_PROFILE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-adapter-evidence
+2026-12-03T15:28:14.1321998Z   QWEN3_PROFILE_PYTHON: /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:14.1322312Z ##[endgroup]
+2026-12-03T15:28:14.7506193Z Traceback (most recent call last):
+2026-12-03T15:28:14.7507064Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 314, in <module>
+2026-12-03T15:28:14.7511112Z Qwen3_PROFILE_SOURCE_PHASE {"schema": "res09-qwen3-explicit-profile-qualification/1", "phase": "final", "status": "FAIL", "started_at": "2026-12-03T15:28:14.714389+00:00", "manifest": {"bytes": 1217, "sha256": "6c0a793ac91a9e550cbcae1a0592f5b1a1bc058f0687aafce25e24801d12f014"}, "source_only": true, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "conversion": "NOT_RUN", "model_inference": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED", "runtime_admission": "NOT_PERFORMED", "identity_before": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "identity_after": {"product": {"commit": "c6a41621cd99f9714ba47da0a04f683386055346", "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52", "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"}, "control_commit": "e8982d6a8807aadaee3c50e1807ccc588e31da59", "control_tree": "4e3966f7e9b1944966e370e1597de761b3d41bbc"}, "error": {"type": "AssertionError", "message": "A required unchanged-source phase did not complete.", "notes": []}, "finished_at": "2026-12-03T15:28:14.750227+00:00"}
+2026-12-03T15:28:14.7514894Z     raise SystemExit(main())
+2026-12-03T15:28:14.7515213Z                      ^^^^^^
+2026-12-03T15:28:14.7515897Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 309, in main
+2026-12-03T15:28:14.7516398Z     raise primary.with_traceback(primary.__traceback__)
+2026-12-03T15:28:14.7516873Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 283, in main
+2026-12-03T15:28:14.7517313Z     finalize(evidence, manifest, report)
+2026-12-03T15:28:14.7517778Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 230, in finalize
+2026-12-03T15:28:14.7518277Z     require(row.get("phase") == phase and row.get("status") == expected
+2026-12-03T15:28:14.7518869Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_adapter.py", line 40, in require
+2026-12-03T15:28:14.7519312Z     raise AssertionError(message)
+2026-12-03T15:28:14.7519570Z AssertionError: A required unchanged-source phase did not complete.
+2026-12-03T15:28:14.7887558Z ##[error]Process completed with exit code 1.
+2026-12-03T15:28:14.7959577Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T15:28:14.7959890Z with:
+2026-12-03T15:28:14.7960149Z   name: res09-qwen3-adapter-linux-e8982d6a8807aadaee3c50e1807ccc588e31da59
+2026-12-03T15:28:14.7960496Z   path: /home/runner/work/_temp/res09-qwen3-adapter-evidence/
+2026-12-03T15:28:14.7960748Z   if-no-files-found: error
+2026-12-03T15:28:14.7960924Z   retention-days: 14
+2026-12-03T15:28:14.7961089Z   compression-level: 6
+2026-12-03T15:28:14.7961260Z   overwrite: false
+2026-12-03T15:28:14.7961421Z   include-hidden-files: false
+2026-12-03T15:28:14.7961612Z   archive: true
+2026-12-03T15:28:14.7961752Z env:
+2026-12-03T15:28:14.7961926Z   PRODUCT_SHA: c6a41621cd99f9714ba47da0a04f683386055346
+2026-12-03T15:28:14.7962158Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T15:28:14.7962331Z   PYTHONUTF8: 1
+2026-12-03T15:28:14.7962491Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T15:28:14.7962678Z   OMP_NUM_THREADS: 1
+2026-12-03T15:28:14.7962879Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T15:28:14.7963046Z   MKL_NUM_THREADS: 1
+2026-12-03T15:28:14.7963199Z   HF_HUB_OFFLINE: 1
+2026-12-03T15:28:14.7963357Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T15:28:14.7963530Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T15:28:14.7963696Z   DO_NOT_TRACK: 1
+2026-12-03T15:28:14.7963896Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.7964197Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T15:28:14.7964506Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.7964772Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.7965217Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T15:28:14.7965506Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T15:28:14.7965833Z   QWEN3_PROFILE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-adapter-evidence
+2026-12-03T15:28:14.7966245Z   QWEN3_PROFILE_PYTHON: /home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python
+2026-12-03T15:28:14.7966570Z ##[endgroup]
+2026-12-03T15:28:14.9071894Z With the provided path, there will be 10 files uploaded
+2026-12-03T15:28:14.9076851Z Artifact name is valid!
+2026-12-03T15:28:14.9077306Z Root directory input is valid!
+2026-12-03T15:28:15.4954016Z Uploading artifact: res09-qwen3-adapter-linux-e8982d6a8807aadaee3c50e1807ccc588e31da59.zip
+2026-12-03T15:28:15.4980982Z Beginning upload of artifact content to blob storage
+2026-12-03T15:28:15.9153201Z Uploaded bytes 10660
+2026-12-03T15:28:16.0040990Z Finished uploading artifact content to blob storage!
+2026-12-03T15:28:16.0041698Z SHA256 digest of uploaded artifact is 8e473ccef605e18c10a7042b2bb160311ea4e3cee0428eeae50e74abed4016e5
+2026-12-03T15:28:16.0042192Z Finalizing artifact upload
+2026-12-03T15:28:16.7302030Z Artifact res09-qwen3-adapter-linux-e8982d6a8807aadaee3c50e1807ccc588e31da59 successfully finalized. Artifact ID 15743380236
+2026-12-03T15:28:16.7302842Z Artifact res09-qwen3-adapter-linux-e8982d6a8807aadaee3c50e1807ccc588e31da59 has been successfully uploaded! Final size is 10660 bytes. Artifact ID is 15743380236
+2026-12-03T15:28:16.7304948Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138271336/artifacts/15743380236
+2026-12-03T15:28:16.7451422Z Post job cleanup.
+2026-12-03T15:28:16.8133021Z [command]/usr/bin/git version
+2026-12-03T15:28:16.8171578Z git version 2.56.1
+2026-12-03T15:28:16.8196589Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/2ebfd425-bcd0-4486-b98c-a0bb42c4be5b/.gitconfig'
+2026-12-03T15:28:16.8203976Z Temporarily overriding HOME='/home/runner/work/_temp/2ebfd425-bcd0-4486-b98c-a0bb42c4be5b' before making global git config changes
+2026-12-03T15:28:16.8204702Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:28:16.8208537Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T15:28:16.8234803Z Removing SSH command configuration
+2026-12-03T15:28:16.8240064Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:28:16.8266718Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:28:16.8432475Z Removing HTTP extra header
+2026-12-03T15:28:16.8457216Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:28:16.8487078Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:28:16.8653416Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:28:16.8658309Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:28:16.8680741Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:28:16.8959419Z Post job cleanup.
+2026-12-03T15:28:16.9616354Z [command]/usr/bin/git version
+2026-12-03T15:28:16.9652043Z git version 2.56.1
+2026-12-03T15:28:16.9676912Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/287c9fd6-4baf-49a9-9080-3cd6303ddf8a/.gitconfig'
+2026-12-03T15:28:16.9683831Z Temporarily overriding HOME='/home/runner/work/_temp/287c9fd6-4baf-49a9-9080-3cd6303ddf8a' before making global git config changes
+2026-12-03T15:28:16.9684490Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T15:28:16.9688597Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T15:28:16.9715368Z Removing SSH command configuration
+2026-12-03T15:28:16.9720705Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T15:28:16.9747113Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T15:28:16.9917030Z Removing HTTP extra header
+2026-12-03T15:28:16.9917985Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T15:28:16.9948100Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T15:28:17.0099987Z Removing includeIf entries pointing to credentials config files
+2026-12-03T15:28:17.0107151Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T15:28:17.0134529Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T15:28:17.0430284Z Cleaning up orphan processes

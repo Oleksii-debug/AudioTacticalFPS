@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "kind": "res02-unpublished-system-delay-closure-candidate",
+  "parent": "a5cbc0d82be23f502f9a9635f196f986c55e9b42",
+  "original_run": 47133288457,
+  "original_job": 144348782146,
+  "original_stderr_sha256": "d9edbcd78231d88d75550fbfa431147ffbfd5a30a95840da66258bdfcd6f8be5",
+  "original_edge_parent_and_kind": "NOT_RECORDED",
+  "publication_precondition": "Fresh static probe47137191985/source4fb4 actually observed the exact target as a sechost.dll delay declaration; root source review remains required. The original b5b edge was not recorded and is not retroactively reconstructed.",
+  "scope": {
+    "eager_edges": "REQUIRED_UNCHANGED",
+    "package_delayed_edges": "REQUIRED_UNCHANGED",
+    "system_delayed_edges": "EXPLICIT_DECLARATIONS_ONLY_NOT_FORCED",
+    "missing_required_edges": "FAIL_UNCHANGED",
+    "candidate_loader_and_abi": "REQUIRED_UNCHANGED",
+    "pe_guard": "BYTE_IDENTICAL",
+    "two_build_equality": "REQUIRED_UNCHANGED",
+    "source_tool_runtime_model_pins": "UNCHANGED",
+    "workflow": "BYTE_IDENTICAL",
+    "portable_inventory": 39,
+    "execution": "NOT_RUN"
+  },
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/cpp/build/reference/linker-support-for-delay-loaded-dlls",
+    "https://learn.microsoft.com/en-us/windows/win32/apiindex/api-set-loader-operation"
+  ],
+  "actual_probe": {
+    "run": 47137191985,
+    "job": 144362427233,
+    "source": "4fb4fc3a10bc73ec0641e828692fc0da34ae3a08",
+    "report_sha256": "1d6e4b67801dd452e350abfdba46ce24fa1b00bb031d93e8f25f8d66e964fdd9",
+    "parent": "C:\\Windows\\System32\\sechost.dll",
+    "parent_bytes": 711968,
+    "parent_sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978",
+    "kind": "delay",
+    "contracts": 7
+  }
+}

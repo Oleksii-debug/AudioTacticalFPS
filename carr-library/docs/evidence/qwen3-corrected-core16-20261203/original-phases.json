@@ -1,0 +1,818 @@
+{
+  "linux": [
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "identity",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:38:38.790005+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "runtime": {
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "executable": "/home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python",
+        "prefix": "/home/runner/work/_temp/res09-qwen3-adapter-python/environment",
+        "base_prefix": "/opt/hostedtoolcache/Python/3.11.18/x64",
+        "isolated": true,
+        "dont_write_bytecode": true,
+        "utf8_mode": true,
+        "source_origins": {
+          "carr_library": {
+            "path": "src/carr_library/__init__.py",
+            "bytes": 181,
+            "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+          },
+          "bootstrap": {
+            "path": "bootstrap/__init__.py",
+            "bytes": 42,
+            "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+          }
+        },
+        "application_distribution": "ABSENT",
+        "dependencies": [
+          {
+            "name": "bibtexparser",
+            "version": "2.1.0"
+          },
+          {
+            "name": "cffi",
+            "version": "2.1.1"
+          },
+          {
+            "name": "charset-normalizer",
+            "version": "3.5.3"
+          },
+          {
+            "name": "colorama",
+            "version": "0.4.6"
+          },
+          {
+            "name": "cryptography",
+            "version": "50.0.2"
+          },
+          {
+            "name": "defusedxml",
+            "version": "0.7.1"
+          },
+          {
+            "name": "filelock",
+            "version": "3.29.0"
+          },
+          {
+            "name": "iniconfig",
+            "version": "2.3.1"
+          },
+          {
+            "name": "lxml",
+            "version": "6.1.3"
+          },
+          {
+            "name": "packaging",
+            "version": "26.4"
+          },
+          {
+            "name": "pillow",
+            "version": "13.0.0"
+          },
+          {
+            "name": "pip",
+            "version": "24.0"
+          },
+          {
+            "name": "platformdirs",
+            "version": "4.10.0"
+          },
+          {
+            "name": "pluggy",
+            "version": "1.7.0"
+          },
+          {
+            "name": "pycparser",
+            "version": "3.12"
+          },
+          {
+            "name": "Pygments",
+            "version": "2.21.0"
+          },
+          {
+            "name": "pylatexenc",
+            "version": "2.11"
+          },
+          {
+            "name": "pypdf",
+            "version": "7.1.1"
+          },
+          {
+            "name": "pypdfium2",
+            "version": "5.13.0"
+          },
+          {
+            "name": "pytest",
+            "version": "9.0.2"
+          },
+          {
+            "name": "python-docx",
+            "version": "1.2.0"
+          },
+          {
+            "name": "quickjs-ng",
+            "version": "0.18.0.2"
+          },
+          {
+            "name": "reportlab",
+            "version": "4.4.9"
+          },
+          {
+            "name": "securesystemslib",
+            "version": "1.6.0"
+          },
+          {
+            "name": "setuptools",
+            "version": "84.2.1"
+          },
+          {
+            "name": "tuf",
+            "version": "7.0.1"
+          },
+          {
+            "name": "typing_extensions",
+            "version": "4.16.0"
+          },
+          {
+            "name": "urllib3",
+            "version": "2.8.0"
+          },
+          {
+            "name": "wheel",
+            "version": "0.48.0"
+          }
+        ]
+      },
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:38:38.853030+00:00"
+    },
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "common",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:38:39.518787+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "required_suites": [
+        "tests/assistant/test_translation_qwen3_wire.py"
+      ],
+      "network_scope": "OFFLINE",
+      "command": [
+        "/home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/assistant/test_translation_qwen3_wire.py"
+      ],
+      "per_suite_seconds": 600,
+      "exit_code": 0,
+      "log": {
+        "path": "common.log",
+        "bytes": 3467,
+        "sha256": "430babf025f1680dde0041edf01517bac53ef6ff5257458557fc28d4ee6259ac"
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_qwen3_wire.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 1.22
+        }
+      ],
+      "modules": 1,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:38:41.127837+00:00"
+    },
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "loopback",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:38:41.772487+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "required_suites": [
+        "tests/loopback/test_translation_qwen3_adapter.py"
+      ],
+      "network_scope": "NUMERIC_LOOPBACK_SYNTHETIC_HTTP_ONLY",
+      "command": [
+        "/home/runner/work/_temp/res09-qwen3-adapter-python/environment/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "--allow-loopback",
+        "tests/loopback/test_translation_qwen3_adapter.py"
+      ],
+      "per_suite_seconds": 600,
+      "exit_code": 0,
+      "log": {
+        "path": "loopback.log",
+        "bytes": 2518,
+        "sha256": "cb63f4c64294d63af6900b226975ea2c6b5e6a33fa873e3089e95d63733aa10d"
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/loopback/test_translation_qwen3_adapter.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 34.97
+        }
+      ],
+      "modules": 1,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:39:16.857939+00:00"
+    },
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "final",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:39:17.207558+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "phases": {
+        "identity": "PASS",
+        "common": "PASS",
+        "loopback": "PASS"
+      },
+      "totals": {
+        "modules": 2,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_qwen3_wire.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 1.22
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/loopback/test_translation_qwen3_adapter.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 34.97
+        }
+      ],
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:39:17.261220+00:00"
+    }
+  ],
+  "windows": [
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "identity",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:38:22.227583+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "runtime": {
+        "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+        "executable": "D:\\a\\_temp\\res09-qwen3-adapter-python\\environment\\Scripts\\python.exe",
+        "prefix": "D:\\a\\_temp\\res09-qwen3-adapter-python\\environment",
+        "base_prefix": "D:\\a\\_temp\\res09-qwen3-adapter-python\\expanded\\python",
+        "isolated": true,
+        "dont_write_bytecode": true,
+        "utf8_mode": true,
+        "source_origins": {
+          "carr_library": {
+            "path": "src/carr_library/__init__.py",
+            "bytes": 181,
+            "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+          },
+          "bootstrap": {
+            "path": "bootstrap/__init__.py",
+            "bytes": 42,
+            "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+          }
+        },
+        "application_distribution": "ABSENT",
+        "dependencies": [
+          {
+            "name": "bibtexparser",
+            "version": "2.1.0"
+          },
+          {
+            "name": "cffi",
+            "version": "2.1.1"
+          },
+          {
+            "name": "charset-normalizer",
+            "version": "3.5.3"
+          },
+          {
+            "name": "colorama",
+            "version": "0.4.6"
+          },
+          {
+            "name": "cryptography",
+            "version": "50.0.2"
+          },
+          {
+            "name": "defusedxml",
+            "version": "0.7.1"
+          },
+          {
+            "name": "filelock",
+            "version": "3.29.0"
+          },
+          {
+            "name": "iniconfig",
+            "version": "2.3.1"
+          },
+          {
+            "name": "lxml",
+            "version": "6.1.3"
+          },
+          {
+            "name": "packaging",
+            "version": "26.4"
+          },
+          {
+            "name": "pillow",
+            "version": "13.0.0"
+          },
+          {
+            "name": "pip",
+            "version": "26.3"
+          },
+          {
+            "name": "platformdirs",
+            "version": "4.10.0"
+          },
+          {
+            "name": "pluggy",
+            "version": "1.7.0"
+          },
+          {
+            "name": "pycparser",
+            "version": "3.12"
+          },
+          {
+            "name": "Pygments",
+            "version": "2.21.0"
+          },
+          {
+            "name": "pylatexenc",
+            "version": "2.11"
+          },
+          {
+            "name": "pypdf",
+            "version": "7.1.1"
+          },
+          {
+            "name": "pypdfium2",
+            "version": "5.13.0"
+          },
+          {
+            "name": "pytest",
+            "version": "9.0.2"
+          },
+          {
+            "name": "python-docx",
+            "version": "1.2.0"
+          },
+          {
+            "name": "quickjs-ng",
+            "version": "0.18.0.2"
+          },
+          {
+            "name": "reportlab",
+            "version": "4.4.9"
+          },
+          {
+            "name": "securesystemslib",
+            "version": "1.6.0"
+          },
+          {
+            "name": "setuptools",
+            "version": "84.2.1"
+          },
+          {
+            "name": "tuf",
+            "version": "7.0.1"
+          },
+          {
+            "name": "typing_extensions",
+            "version": "4.16.0"
+          },
+          {
+            "name": "urllib3",
+            "version": "2.8.0"
+          },
+          {
+            "name": "wheel",
+            "version": "0.48.0"
+          }
+        ]
+      },
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:38:22.806293+00:00"
+    },
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "common",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:38:23.557332+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "required_suites": [
+        "tests/assistant/test_translation_qwen3_wire.py"
+      ],
+      "network_scope": "OFFLINE",
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-adapter-python\\environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+        "--jobs",
+        "2",
+        "tests/assistant/test_translation_qwen3_wire.py"
+      ],
+      "per_suite_seconds": 600,
+      "exit_code": 0,
+      "log": {
+        "path": "common.log",
+        "bytes": 3486,
+        "sha256": "8f43f219a426dec4406358f4130aa0d60b8766adfc13718aa86f890520276038"
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_qwen3_wire.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 1.06
+        }
+      ],
+      "modules": 1,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:38:25.464803+00:00"
+    },
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "loopback",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:38:26.136772+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "required_suites": [
+        "tests/loopback/test_translation_qwen3_adapter.py"
+      ],
+      "network_scope": "NUMERIC_LOOPBACK_SYNTHETIC_HTTP_ONLY",
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-adapter-python\\environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+        "--jobs",
+        "2",
+        "--allow-loopback",
+        "tests/loopback/test_translation_qwen3_adapter.py"
+      ],
+      "per_suite_seconds": 600,
+      "exit_code": 0,
+      "log": {
+        "path": "loopback.log",
+        "bytes": 2548,
+        "sha256": "502453d3b887d04beee522a9cd3b0ef34bf3fc26184fa6a08f6f5c98f897e5c5"
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/loopback/test_translation_qwen3_adapter.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 82.97
+        }
+      ],
+      "modules": 1,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:39:49.900710+00:00"
+    },
+    {
+      "schema": "res09-qwen3-explicit-profile-qualification/1",
+      "phase": "final",
+      "status": "PASS",
+      "started_at": "2026-12-03T15:39:50.556591+00:00",
+      "manifest": {
+        "bytes": 1217,
+        "sha256": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498"
+      },
+      "source_only": true,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "linguistic_quality": "NOT_REVIEWED",
+      "runtime_admission": "NOT_PERFORMED",
+      "identity_before": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "phases": {
+        "identity": "PASS",
+        "common": "PASS",
+        "loopback": "PASS"
+      },
+      "totals": {
+        "modules": 2,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_qwen3_wire.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 1.06
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/loopback/test_translation_qwen3_adapter.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 82.97
+        }
+      ],
+      "identity_after": {
+        "product": {
+          "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+          "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+          "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        "control_commit": "b8b7f69fbb1dc3ed5de352dd3ddea297de2c534e",
+        "control_tree": "c97cf19b1be05f1d80557f832898d4fdbf78488e"
+      },
+      "finished_at": "2026-12-03T15:39:51.103222+00:00"
+    }
+  ]
+}

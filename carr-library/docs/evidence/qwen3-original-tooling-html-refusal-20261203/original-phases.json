@@ -1,0 +1,1759 @@
+[
+  {
+    "job_id": 144386061173,
+    "log": {
+      "bytes": 92026,
+      "sha256": "4d37a7afe5ba5ed326ebe0e06d947422ca4ce44c937ed11c4145c883f386b010"
+    },
+    "phases": [
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "identity",
+        "status": "PASS",
+        "started_at": "2026-12-03T15:53:14.291247+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "runtime": {
+          "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+          "executable": "D:\\a\\_temp\\res09-qwen3-tooling-python\\environment\\Scripts\\python.exe",
+          "prefix": "D:\\a\\_temp\\res09-qwen3-tooling-python\\environment",
+          "base_prefix": "D:\\a\\_temp\\res09-qwen3-tooling-python\\expanded\\python",
+          "isolated": true,
+          "dont_write_bytecode": true,
+          "utf8_mode": true,
+          "source_origins": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "bytes": 181,
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "bootstrap": {
+              "path": "bootstrap/__init__.py",
+              "bytes": 42,
+              "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+            }
+          },
+          "application_distribution": "ABSENT",
+          "dependencies": [
+            {
+              "name": "bibtexparser",
+              "version": "2.1.0"
+            },
+            {
+              "name": "cffi",
+              "version": "2.1.1"
+            },
+            {
+              "name": "charset-normalizer",
+              "version": "3.5.3"
+            },
+            {
+              "name": "colorama",
+              "version": "0.4.6"
+            },
+            {
+              "name": "cryptography",
+              "version": "50.0.2"
+            },
+            {
+              "name": "defusedxml",
+              "version": "0.7.1"
+            },
+            {
+              "name": "filelock",
+              "version": "3.29.0"
+            },
+            {
+              "name": "iniconfig",
+              "version": "2.3.1"
+            },
+            {
+              "name": "lxml",
+              "version": "6.1.3"
+            },
+            {
+              "name": "packaging",
+              "version": "26.4"
+            },
+            {
+              "name": "pillow",
+              "version": "13.0.0"
+            },
+            {
+              "name": "pip",
+              "version": "26.3"
+            },
+            {
+              "name": "platformdirs",
+              "version": "4.10.0"
+            },
+            {
+              "name": "pluggy",
+              "version": "1.7.0"
+            },
+            {
+              "name": "pycparser",
+              "version": "3.12"
+            },
+            {
+              "name": "Pygments",
+              "version": "2.21.0"
+            },
+            {
+              "name": "pylatexenc",
+              "version": "2.11"
+            },
+            {
+              "name": "pypdf",
+              "version": "7.1.1"
+            },
+            {
+              "name": "pypdfium2",
+              "version": "5.13.0"
+            },
+            {
+              "name": "pytest",
+              "version": "9.0.2"
+            },
+            {
+              "name": "python-docx",
+              "version": "1.2.0"
+            },
+            {
+              "name": "quickjs-ng",
+              "version": "0.18.0.2"
+            },
+            {
+              "name": "reportlab",
+              "version": "4.4.9"
+            },
+            {
+              "name": "securesystemslib",
+              "version": "1.6.0"
+            },
+            {
+              "name": "setuptools",
+              "version": "84.2.1"
+            },
+            {
+              "name": "tuf",
+              "version": "7.0.1"
+            },
+            {
+              "name": "typing_extensions",
+              "version": "4.16.0"
+            },
+            {
+              "name": "urllib3",
+              "version": "2.8.0"
+            },
+            {
+              "name": "wheel",
+              "version": "0.48.0"
+            }
+          ]
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "finished_at": "2026-12-03T15:53:14.753420+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "tooling",
+        "status": "FAIL",
+        "started_at": "2026-12-03T15:53:15.300893+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "required_suites": [
+          "tests/packaging/test_res09_qwen3_source_qualification.py",
+          "tests/packaging/test_res09_qwen3_runtime_probe.py"
+        ],
+        "network_scope": "OFFLINE",
+        "command": [
+          "D:\\a\\_temp\\res09-qwen3-tooling-python\\environment\\Scripts\\python.exe",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+          "--jobs",
+          "2",
+          "tests/packaging/test_res09_qwen3_source_qualification.py",
+          "tests/packaging/test_res09_qwen3_runtime_probe.py"
+        ],
+        "per_suite_seconds": 600,
+        "exit_code": 1,
+        "log": {
+          "path": "tooling.log",
+          "bytes": 10505,
+          "sha256": "d87c059686e48a02c5662536b85ab24f142f4ef8a9926e7facdc2404c010589a"
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "error": {
+          "type": "AssertionError",
+          "message": "Every full module must pass with no failures or skips.",
+          "notes": []
+        },
+        "finished_at": "2026-12-03T15:53:50.700080+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "tooling-final",
+        "status": "FAIL",
+        "started_at": "2026-12-03T15:53:51.232039+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "error": {
+          "type": "AssertionError",
+          "message": "A required unchanged-source phase did not complete.",
+          "notes": []
+        },
+        "finished_at": "2026-12-03T15:53:51.672077+00:00"
+      }
+    ],
+    "rows": [
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_res09_qwen3_source_qualification.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 3.11
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/packaging/test_res09_qwen3_runtime_probe.py",
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 34.76
+      }
+    ],
+    "totals": {
+      "passed": 10,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  {
+    "job_id": 144386061620,
+    "log": {
+      "bytes": 95675,
+      "sha256": "bfef9cc43d40071e205534443e80b8cc7daa756a765c28f6b626e0d8060ed829"
+    },
+    "phases": [
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "identity",
+        "status": "PASS",
+        "started_at": "2026-12-03T15:53:03.418843+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "runtime": {
+          "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+          "executable": "/home/runner/work/_temp/res09-qwen3-tooling-python/environment/bin/python",
+          "prefix": "/home/runner/work/_temp/res09-qwen3-tooling-python/environment",
+          "base_prefix": "/opt/hostedtoolcache/Python/3.11.18/x64",
+          "isolated": true,
+          "dont_write_bytecode": true,
+          "utf8_mode": true,
+          "source_origins": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "bytes": 181,
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "bootstrap": {
+              "path": "bootstrap/__init__.py",
+              "bytes": 42,
+              "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+            }
+          },
+          "application_distribution": "ABSENT",
+          "dependencies": [
+            {
+              "name": "bibtexparser",
+              "version": "2.1.0"
+            },
+            {
+              "name": "cffi",
+              "version": "2.1.1"
+            },
+            {
+              "name": "charset-normalizer",
+              "version": "3.5.3"
+            },
+            {
+              "name": "colorama",
+              "version": "0.4.6"
+            },
+            {
+              "name": "cryptography",
+              "version": "50.0.2"
+            },
+            {
+              "name": "defusedxml",
+              "version": "0.7.1"
+            },
+            {
+              "name": "filelock",
+              "version": "3.29.0"
+            },
+            {
+              "name": "iniconfig",
+              "version": "2.3.1"
+            },
+            {
+              "name": "lxml",
+              "version": "6.1.3"
+            },
+            {
+              "name": "packaging",
+              "version": "26.4"
+            },
+            {
+              "name": "pillow",
+              "version": "13.0.0"
+            },
+            {
+              "name": "pip",
+              "version": "24.0"
+            },
+            {
+              "name": "platformdirs",
+              "version": "4.10.0"
+            },
+            {
+              "name": "pluggy",
+              "version": "1.7.0"
+            },
+            {
+              "name": "pycparser",
+              "version": "3.12"
+            },
+            {
+              "name": "Pygments",
+              "version": "2.21.0"
+            },
+            {
+              "name": "pylatexenc",
+              "version": "2.11"
+            },
+            {
+              "name": "pypdf",
+              "version": "7.1.1"
+            },
+            {
+              "name": "pypdfium2",
+              "version": "5.13.0"
+            },
+            {
+              "name": "pytest",
+              "version": "9.0.2"
+            },
+            {
+              "name": "python-docx",
+              "version": "1.2.0"
+            },
+            {
+              "name": "quickjs-ng",
+              "version": "0.18.0.2"
+            },
+            {
+              "name": "reportlab",
+              "version": "4.4.9"
+            },
+            {
+              "name": "securesystemslib",
+              "version": "1.6.0"
+            },
+            {
+              "name": "setuptools",
+              "version": "84.2.1"
+            },
+            {
+              "name": "tuf",
+              "version": "7.0.1"
+            },
+            {
+              "name": "typing_extensions",
+              "version": "4.16.0"
+            },
+            {
+              "name": "urllib3",
+              "version": "2.8.0"
+            },
+            {
+              "name": "wheel",
+              "version": "0.48.0"
+            }
+          ]
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "finished_at": "2026-12-03T15:53:03.465910+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "tooling",
+        "status": "FAIL",
+        "started_at": "2026-12-03T15:53:04.091683+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "required_suites": [
+          "tests/packaging/test_res09_qwen3_source_qualification.py",
+          "tests/packaging/test_res09_qwen3_runtime_probe.py"
+        ],
+        "network_scope": "OFFLINE",
+        "command": [
+          "/home/runner/work/_temp/res09-qwen3-tooling-python/environment/bin/python",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "tests/packaging/test_res09_qwen3_source_qualification.py",
+          "tests/packaging/test_res09_qwen3_runtime_probe.py"
+        ],
+        "per_suite_seconds": 600,
+        "exit_code": 1,
+        "log": {
+          "path": "tooling.log",
+          "bytes": 10369,
+          "sha256": "4c550824913cacac4b030f19636e469eaf1cf9272053105040199306454c50b4"
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "error": {
+          "type": "AssertionError",
+          "message": "Every full module must pass with no failures or skips.",
+          "notes": []
+        },
+        "finished_at": "2026-12-03T15:53:09.784855+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "tooling-final",
+        "status": "FAIL",
+        "started_at": "2026-12-03T15:53:10.402556+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "error": {
+          "type": "AssertionError",
+          "message": "A required unchanged-source phase did not complete.",
+          "notes": []
+        },
+        "finished_at": "2026-12-03T15:53:10.439659+00:00"
+      }
+    ],
+    "rows": [
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_res09_qwen3_source_qualification.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.23
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/packaging/test_res09_qwen3_runtime_probe.py",
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 5.56
+      }
+    ],
+    "totals": {
+      "passed": 10,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  {
+    "job_id": 144386079513,
+    "log": {
+      "bytes": 357353,
+      "sha256": "88461f65c0a6a49aaf849eb41a5f398677c77c358182a011e458181052b51ee4"
+    },
+    "phases": [
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "identity",
+        "status": "PASS",
+        "started_at": "2026-12-03T15:53:26.746457+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "runtime": {
+          "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+          "executable": "D:\\a\\_temp\\res09-qwen3-public80-python\\environment\\Scripts\\python.exe",
+          "prefix": "D:\\a\\_temp\\res09-qwen3-public80-python\\environment",
+          "base_prefix": "D:\\a\\_temp\\res09-qwen3-public80-python\\expanded\\python",
+          "isolated": true,
+          "dont_write_bytecode": true,
+          "utf8_mode": true,
+          "source_origins": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "bytes": 181,
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "bootstrap": {
+              "path": "bootstrap/__init__.py",
+              "bytes": 42,
+              "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+            }
+          },
+          "application_distribution": "ABSENT",
+          "dependencies": [
+            {
+              "name": "bibtexparser",
+              "version": "2.1.0"
+            },
+            {
+              "name": "cffi",
+              "version": "2.1.1"
+            },
+            {
+              "name": "charset-normalizer",
+              "version": "3.5.3"
+            },
+            {
+              "name": "colorama",
+              "version": "0.4.6"
+            },
+            {
+              "name": "cryptography",
+              "version": "50.0.2"
+            },
+            {
+              "name": "defusedxml",
+              "version": "0.7.1"
+            },
+            {
+              "name": "filelock",
+              "version": "3.29.0"
+            },
+            {
+              "name": "iniconfig",
+              "version": "2.3.1"
+            },
+            {
+              "name": "lxml",
+              "version": "6.1.3"
+            },
+            {
+              "name": "packaging",
+              "version": "26.4"
+            },
+            {
+              "name": "pillow",
+              "version": "13.0.0"
+            },
+            {
+              "name": "pip",
+              "version": "26.3"
+            },
+            {
+              "name": "platformdirs",
+              "version": "4.10.0"
+            },
+            {
+              "name": "pluggy",
+              "version": "1.7.0"
+            },
+            {
+              "name": "pycparser",
+              "version": "3.12"
+            },
+            {
+              "name": "Pygments",
+              "version": "2.21.0"
+            },
+            {
+              "name": "pylatexenc",
+              "version": "2.11"
+            },
+            {
+              "name": "pypdf",
+              "version": "7.1.1"
+            },
+            {
+              "name": "pypdfium2",
+              "version": "5.13.0"
+            },
+            {
+              "name": "pytest",
+              "version": "9.0.2"
+            },
+            {
+              "name": "python-docx",
+              "version": "1.2.0"
+            },
+            {
+              "name": "quickjs-ng",
+              "version": "0.18.0.2"
+            },
+            {
+              "name": "reportlab",
+              "version": "4.4.9"
+            },
+            {
+              "name": "securesystemslib",
+              "version": "1.6.0"
+            },
+            {
+              "name": "setuptools",
+              "version": "84.2.1"
+            },
+            {
+              "name": "tuf",
+              "version": "7.0.1"
+            },
+            {
+              "name": "typing_extensions",
+              "version": "4.16.0"
+            },
+            {
+              "name": "urllib3",
+              "version": "2.8.0"
+            },
+            {
+              "name": "wheel",
+              "version": "0.48.0"
+            }
+          ]
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "finished_at": "2026-12-03T15:53:27.345556+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "tooling",
+        "status": "FAIL",
+        "started_at": "2026-12-03T15:53:28.044619+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "required_suites": [
+          "tests/packaging/test_res09_qwen3_source_qualification.py",
+          "tests/packaging/test_res09_qwen3_runtime_probe.py"
+        ],
+        "network_scope": "OFFLINE",
+        "command": [
+          "D:\\a\\_temp\\res09-qwen3-public80-python\\environment\\Scripts\\python.exe",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+          "--jobs",
+          "2",
+          "tests/packaging/test_res09_qwen3_source_qualification.py",
+          "tests/packaging/test_res09_qwen3_runtime_probe.py"
+        ],
+        "per_suite_seconds": 600,
+        "exit_code": 1,
+        "log": {
+          "path": "tooling.log",
+          "bytes": 10507,
+          "sha256": "8de962f99bddfcf7aa7c0db510bf15aa327ae49c33582017f08dc4a0d3f1e0b4"
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "error": {
+          "type": "AssertionError",
+          "message": "Every full module must pass with no failures or skips.",
+          "notes": []
+        },
+        "finished_at": "2026-12-03T15:54:03.934417+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "common",
+        "status": "PASS",
+        "started_at": "2026-12-03T15:54:04.638085+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "required_suites": [
+          "tests/assistant/test_res12_translation_preflight.py",
+          "tests/assistant/test_translation.py",
+          "tests/assistant/test_translation_advanced.py",
+          "tests/assistant/test_translation_local_wire.py",
+          "tests/assistant/test_translation_markdown_boundaries.py",
+          "tests/assistant/test_translation_retained_page_fences.py",
+          "tests/assistant/test_translation_structure.py",
+          "tests/assistant/test_translation_qwen3_wire.py",
+          "tests/e2e/test_google_translation_gateway.py",
+          "tests/e2e/test_google_translation_v3.py",
+          "tests/e2e/test_provider_budget_transitions.py",
+          "tests/e2e/test_provider_gateway.py",
+          "tests/e2e/test_provider_ledger_lifetime.py",
+          "tests/e2e/test_provider_transport_boundaries.py",
+          "tests/e2e/test_provider_transport_contract.py",
+          "tests/e2e/test_res14_active_provider_reservation.py",
+          "tests/e2e/test_res14_provider_composition.py",
+          "tests/e2e/test_res14_direct_profile_validation.py",
+          "tests/e2e/test_res14_profile_admission.py",
+          "tests/e2e/test_res14_profile_publication.py",
+          "tests/storage/test_translation_structure_backup.py",
+          "tests/test_translation_cli.py",
+          "tests/ui/test_api_connections.py",
+          "tests/ui/test_api_connections_locale.py",
+          "tests/ui/test_res15_translation_lifecycle.py",
+          "tests/ui/test_translation_advanced.py",
+          "tests/ui/test_translation_dialog.py",
+          "tests/ui/test_translation_locale.py",
+          "tests/ui/test_translation_structure.py"
+        ],
+        "network_scope": "OFFLINE",
+        "command": [
+          "D:\\a\\_temp\\res09-qwen3-public80-python\\environment\\Scripts\\python.exe",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+          "--jobs",
+          "2",
+          "tests/assistant/test_res12_translation_preflight.py",
+          "tests/assistant/test_translation.py",
+          "tests/assistant/test_translation_advanced.py",
+          "tests/assistant/test_translation_local_wire.py",
+          "tests/assistant/test_translation_markdown_boundaries.py",
+          "tests/assistant/test_translation_retained_page_fences.py",
+          "tests/assistant/test_translation_structure.py",
+          "tests/assistant/test_translation_qwen3_wire.py",
+          "tests/e2e/test_google_translation_gateway.py",
+          "tests/e2e/test_google_translation_v3.py",
+          "tests/e2e/test_provider_budget_transitions.py",
+          "tests/e2e/test_provider_gateway.py",
+          "tests/e2e/test_provider_ledger_lifetime.py",
+          "tests/e2e/test_provider_transport_boundaries.py",
+          "tests/e2e/test_provider_transport_contract.py",
+          "tests/e2e/test_res14_active_provider_reservation.py",
+          "tests/e2e/test_res14_provider_composition.py",
+          "tests/e2e/test_res14_direct_profile_validation.py",
+          "tests/e2e/test_res14_profile_admission.py",
+          "tests/e2e/test_res14_profile_publication.py",
+          "tests/storage/test_translation_structure_backup.py",
+          "tests/test_translation_cli.py",
+          "tests/ui/test_api_connections.py",
+          "tests/ui/test_api_connections_locale.py",
+          "tests/ui/test_res15_translation_lifecycle.py",
+          "tests/ui/test_translation_advanced.py",
+          "tests/ui/test_translation_dialog.py",
+          "tests/ui/test_translation_locale.py",
+          "tests/ui/test_translation_structure.py"
+        ],
+        "per_suite_seconds": 600,
+        "exit_code": 0,
+        "log": {
+          "path": "common.log",
+          "bytes": 129067,
+          "sha256": "3ef918f3448b66cbd870708a381e486f238d7fd799e68f66bb25aa45a2ec97f7"
+        },
+        "module_results": [
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_res12_translation_preflight.py",
+            "passed": 28,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.19
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_translation_advanced.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 15.36
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_translation_local_wire.py",
+            "passed": 34,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.05
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_translation.py",
+            "passed": 41,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 18.58
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+            "passed": 49,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.11
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_translation_retained_page_fences.py",
+            "passed": 19,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.14
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_translation_qwen3_wire.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.03
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_google_translation_gateway.py",
+            "passed": 45,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 5.34
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_google_translation_v3.py",
+            "passed": 57,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 5.17
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_provider_budget_transitions.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 4.83
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_provider_gateway.py",
+            "passed": 18,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 3.91
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 0.91
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_provider_transport_boundaries.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 5.5
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_provider_transport_contract.py",
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.08
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/assistant/test_translation_structure.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 30.89
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_res14_active_provider_reservation.py",
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 3.72
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_res14_provider_composition.py",
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 2
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_res14_direct_profile_validation.py",
+            "passed": 86,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.08
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_res14_profile_admission.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.08
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/e2e/test_res14_profile_publication.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.17
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/test_translation_cli.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 14.94
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/storage/test_translation_structure_backup.py",
+            "passed": 3,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 16.77
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/ui/test_api_connections.py",
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.58
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/ui/test_res15_translation_lifecycle.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.45
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/ui/test_api_connections_locale.py",
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 2.12
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/ui/test_translation_advanced.py",
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.64
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/ui/test_translation_dialog.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.47
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/ui/test_translation_locale.py",
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 1.53
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/ui/test_translation_structure.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 17.55
+          }
+        ],
+        "modules": 29,
+        "passed": 599,
+        "failed": 0,
+        "skipped": 0,
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "finished_at": "2026-12-03T15:55:36.080772+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "loopback",
+        "status": "PASS",
+        "started_at": "2026-12-03T15:55:36.768419+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "required_suites": [
+          "tests/loopback/test_translation_local_adapter.py",
+          "tests/loopback/test_translation_qwen_adapter.py",
+          "tests/loopback/test_translation_qwen3_adapter.py"
+        ],
+        "network_scope": "NUMERIC_LOOPBACK_SYNTHETIC_HTTP_ONLY",
+        "command": [
+          "D:\\a\\_temp\\res09-qwen3-public80-python\\environment\\Scripts\\python.exe",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+          "--jobs",
+          "2",
+          "--allow-loopback",
+          "tests/loopback/test_translation_local_adapter.py",
+          "tests/loopback/test_translation_qwen_adapter.py",
+          "tests/loopback/test_translation_qwen3_adapter.py"
+        ],
+        "per_suite_seconds": 600,
+        "exit_code": 0,
+        "log": {
+          "path": "loopback.log",
+          "bytes": 76180,
+          "sha256": "eceae75c3d9efac6362c3aa7f976eddc42c521fd9f986da96bdc33938e9dfa6b"
+        },
+        "module_results": [
+          {
+            "status": "PASS",
+            "suite": "tests/loopback/test_translation_local_adapter.py",
+            "passed": 40,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 22.17
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/loopback/test_translation_qwen_adapter.py",
+            "passed": 40,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 114.39
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/loopback/test_translation_qwen3_adapter.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "seconds": 102.81
+          }
+        ],
+        "modules": 3,
+        "passed": 87,
+        "failed": 0,
+        "skipped": 0,
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "finished_at": "2026-12-03T15:57:42.609117+00:00"
+      },
+      {
+        "schema": "res09-qwen3-tooling-public80-source-phase/1",
+        "phase": "final",
+        "status": "FAIL",
+        "started_at": "2026-12-03T15:57:43.298108+00:00",
+        "manifest": {
+          "bytes": 3772,
+          "sha256": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e"
+        },
+        "source_only": true,
+        "application_build_install": "NOT_RUN",
+        "model_download": "NOT_RUN",
+        "conversion": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "runtime_admission": "NOT_PERFORMED",
+        "identity_before": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "identity_after": {
+          "product": {
+            "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+            "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+            "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+            "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+            "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+          },
+          "control_commit": "2592af3673407a774ba04c9fc3e21d41267d721b",
+          "control_tree": "c30919fd13cedef76ae4d73051bd79f3cb0dcef4"
+        },
+        "error": {
+          "type": "AssertionError",
+          "message": "A required unchanged-source phase did not complete.",
+          "notes": []
+        },
+        "finished_at": "2026-12-03T15:57:43.876665+00:00"
+      }
+    ],
+    "rows": [
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_res09_qwen3_source_qualification.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 3.86
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/packaging/test_res09_qwen3_runtime_probe.py",
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 35.05
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_res12_translation_preflight.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.19
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_advanced.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 15.36
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_local_wire.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.05
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 18.58
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.11
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_retained_page_fences.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.14
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_qwen3_wire.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.03
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_google_translation_gateway.py",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 5.34
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_google_translation_v3.py",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 5.17
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_provider_budget_transitions.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 4.83
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 3.91
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.91
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_provider_transport_boundaries.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 5.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_provider_transport_contract.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.08
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_structure.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 30.89
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_res14_active_provider_reservation.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 3.72
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_res14_provider_composition.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 2
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_res14_direct_profile_validation.py",
+        "passed": 86,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.08
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_res14_profile_admission.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.08
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_res14_profile_publication.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.17
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_translation_cli.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 14.94
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_translation_structure_backup.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 16.77
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_api_connections.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.58
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_res15_translation_lifecycle.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_api_connections_locale.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 2.12
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_advanced.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.47
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_locale.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.53
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_structure.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 17.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/loopback/test_translation_local_adapter.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 22.17
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/loopback/test_translation_qwen_adapter.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 114.39
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/loopback/test_translation_qwen3_adapter.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 102.81
+      }
+    ],
+    "totals": {
+      "passed": 696,
+      "failed": 1,
+      "skipped": 0
+    }
+  }
+]

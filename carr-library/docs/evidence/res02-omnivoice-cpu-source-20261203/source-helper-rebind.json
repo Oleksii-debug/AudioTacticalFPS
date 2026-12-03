@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "kind": "omnivoice-producer-source-helper-identity-rebind",
+  "parent_control": "2d31f0970c8c15b4be4ec1b268b86c3e47873d7c",
+  "original_run": 47080579252,
+  "previous_product": {
+    "commit": "151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1",
+    "tree": "8c323afbca5249e9065c9db45b605db93c450c3b",
+    "source_tree": "40a55a68e9c79778dbc0ba639e64a004b87e3378",
+    "capture_process_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+  },
+  "candidate_product": {
+    "commit": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+    "tree": "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c",
+    "source_tree": "c0bbd74f553e238af8c39d2030144f75dd8e7620",
+    "capture_process_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+  },
+  "product_delta": [
+    "carr-library/src/carr_library/audio/capture_process.py",
+    "carr-library/tests/audio/test_capture_startup_ownership.py"
+  ],
+  "producer_helper_bodies_unchanged": [
+    "start_owned_process",
+    "stop_owned_process",
+    "wait_for_cleanup"
+  ],
+  "producer_calls_run_process": false,
+  "explanation": "Align the admitted process-helper source closure with the separately qualified startup fix; do not classify the original native configuration failure as caused by it.",
+  "unchanged": {
+    "portable_methods": 39,
+    "test_module": {
+      "path": "carr-library/tests/packaging/test_res02_omnivoice_cpu_producer.py",
+      "blob": "e866a59642d5d9af31df8a77f5aa8e8686f6b3a3"
+    },
+    "source_lock": {
+      "path": "carr-library/packaging/omnivoice-cpu/source-lock.json",
+      "blob": "381619f22af86d108d51154ddaada40d002694f7"
+    },
+    "abi_observer_blob": "334f36a4898e27a3fd80ecd54d4d06093aee9a18",
+    "pe_observer_blob": "a39cddb573a60a4a635d11c543240203e66944dd",
+    "upstream_commit": "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4",
+    "ggml_commit": "0d403add5cb6329935290f02462e1072045aacd2",
+    "python_lock_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+    "branch": "verification/res02-omnivoice-cpu-source-20261203",
+    "workflow_triggers": "unchanged",
+    "compile_flags": "unchanged",
+    "model_pins": "unchanged",
+    "inference_artifact_selector": "unchanged"
+  },
+  "candidate_execution": "NOT_RUN",
+  "ref_update": "NOT_RUN",
+  "workflow_dispatch": "NOT_RUN",
+  "application_build_install": "NOT_RUN"
+}

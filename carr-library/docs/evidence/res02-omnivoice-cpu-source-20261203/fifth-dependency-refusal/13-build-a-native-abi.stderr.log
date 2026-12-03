@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res02_omnivoice_cpu_abi.py", line 233, in <module>
+    main()
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res02_omnivoice_cpu_abi.py", line 229, in main
+    print(json.dumps(native_check(args.dll, layout, args.version), ensure_ascii=True, sort_keys=True))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res02_omnivoice_cpu_abi.py", line 163, in native_check
+    closure = dependency_closure(dll, resolve_system=resolve_system)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res02_omnivoice_cpu_abi.py", line 124, in dependency_closure
+    target = package.get(imported) or _plain(resolve_system(imported))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res02_omnivoice_cpu_abi.py", line 152, in resolve_system
+    module = C.WinDLL(name, winmode=0x800)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\omnivoice-cpu-controller\expanded\python\Lib\ctypes\__init__.py", line 376, in __init__
+    self._handle = _dlopen(self._name, mode)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: Could not find module 'ext-ms-win-security-chambers-l1-1-0.dll' (or one of its dependencies). Try using the full path with constructor syntax.
