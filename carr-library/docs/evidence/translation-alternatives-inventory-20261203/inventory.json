@@ -1,0 +1,253 @@
+{
+  "schema": "res09-existing-translation-alternatives/1",
+  "observed_utc": "2026-12-03T18:45:09Z",
+  "scope": {
+    "product_commit": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+    "product_tree": "e455bdb5ab3344798fc4259098c387fc750e4ef9",
+    "providers_blob": "9ce3bcae0b85b4829b7f2434c7a9c0f15df0b8f0",
+    "live_reference_observed": "36b1d537db1a7d4c4bfc74fef06ec16ac9818ba6",
+    "live_providers_blob": "61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee",
+    "live_difference": "The canonical live provider inventory omits the separately staged Qwen3 family; this is not a claim that the new family is activated or quality-qualified."
+  },
+  "decision": "NO_EXISTING_LOCAL_PROFILE_HAS_ACCEPTED_FULL_EN_UK_LANGUAGE_QUALITY",
+  "adapters": [
+    {
+      "provider": "google-translation-v2",
+      "implementation": "CURRENT_PRODUCT",
+      "model": "nmt",
+      "endpoint": "https://translation.googleapis.com/language/translate/v2",
+      "credentials": "Explicit existing vault credential and remote text-transfer/budget approval",
+      "qualification": "Source/protocol/workflow evidence; no retained real frozen80 language acceptance",
+      "next_scope": "Use only through existing explicit user permission; no paid call performed by this inventory."
+    },
+    {
+      "provider": "google-translation-v3",
+      "implementation": "CURRENT_PRODUCT",
+      "model": "general/nmt",
+      "endpoint": "Typed official project/location parent and translateText",
+      "credentials": "Explicit existing IAM/ADC OAuth credential and remote text-transfer/budget approval",
+      "qualification": "Source/protocol/workflow evidence; no retained real frozen80 language acceptance"
+    },
+    {
+      "provider": "libretranslate-local",
+      "implementation": "CURRENT_PRODUCT",
+      "model": "Explicit operator-selected runtime label; not loaded-weight attestation",
+      "endpoint": "Credential-free numeric loopback GET /languages and POST /translate",
+      "qualification": "Real TCP fixtures and historical real Argos/MADLAD/HPLT inference are separate; generic adapter is not a qualified model"
+    },
+    {
+      "provider": "qwen-local-translation",
+      "implementation": "CURRENT_PRODUCT",
+      "model": {
+        "alias": "qwen2.5-7b-instruct-q4_k_m",
+        "files": {
+          "model-00001-of-00002.gguf": {
+            "bytes": 3993201344,
+            "sha256": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+            "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf"
+          },
+          "model-00002-of-00002.gguf": {
+            "bytes": 689872288,
+            "sha256": "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a",
+            "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf"
+          }
+        },
+        "license": "Apache-2.0",
+        "license_source_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+        "repository": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+        "revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891"
+      },
+      "qualification": "Actual Linux and Windows64 fail independent linguistic review; already-completed three-arm26-case diagnostic also retains material errors",
+      "source_lock_blob": "fe41486242086f745062a45c06d460fbad36c749",
+      "runtime": {
+        "release": "b6000",
+        "revision": "4762ad7316dcdec20016ab5985fb46a27902204d"
+      }
+    },
+    {
+      "provider": "qwen3-local-translation",
+      "implementation": "STAGED_IN_COHERENT_PRODUCT_NOT_QUALITY_ACTIVATED",
+      "model": {
+        "repository": "Qwen/Qwen3-8B-GGUF",
+        "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+        "filename": "Qwen3-8B-Q6_K.gguf",
+        "bytes": 6725899040,
+        "sha256": "cb042ccd76795a8830d6be6bd4165245847cc68e41797b13bd61aed4c2cfbce6"
+      },
+      "qualification": "Actual80: 40PASS/28MINOR/12MATERIAL; presence0 paired16 gives no repair. NO_FULL80_REPEAT_AUTHORIZED_BY_THIS_DIAGNOSTIC."
+    }
+  ],
+  "models": [
+    {
+      "family": "Argos",
+      "scope": "HISTORICAL_APPLICATION_RUNTIME_AND_RETAINED_INDEPENDENT_REVIEW",
+      "packages": [
+        {
+          "direction": "en-uk",
+          "version": "1.4",
+          "url": "https://argos-net.com/v1/translate-en_uk-1_4.argosmodel",
+          "sha256": "037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3"
+        },
+        {
+          "direction": "uk-en",
+          "version": "1.9",
+          "url": "https://argos-net.com/v1/translate-uk_en-1_9.argosmodel",
+          "sha256": "374fd797fd403875c241d018398c77f239b092c6ba5ed7488320838fa1532850"
+        }
+      ],
+      "runtime": {
+        "libretranslate": "1.10.0",
+        "argos_translate_lt": "1.12.1",
+        "minisbd": "0.9.5"
+      },
+      "source": "c2d535f640b4fcd80d40b6039a949e4319ae20a6",
+      "run": 46694756914,
+      "job": 142811566882,
+      "artifact": {
+        "id": 15511798159,
+        "bytes": 558654,
+        "sha256": "c2e80cdc9fef5d80e7aaab3fac6fb6270fa92a50faf63fa2b811f4504b262507"
+      },
+      "linguistic": "NOT_ACCEPTED_BY_RETAINED_HISTORICAL_REVIEW",
+      "original_job_log": {
+        "bytes": 121275,
+        "sha256": "97bdf28ee797ed0b6fc0c7b8a6a609cf0033d9032dc6bc13df895de7f1632d46"
+      },
+      "archive_downloaded_in_this_inventory": false,
+      "review_boundary": "Current inventory re-read historical audit and full original log; it did not independently extract historical64 from the ZIP or rerun inference."
+    },
+    {
+      "family": "MADLAD400-3B-CT2-int8",
+      "repository": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+      "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+      "model_bin": {
+        "bytes": 2950208329,
+        "sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa"
+      },
+      "sentencepiece": {
+        "bytes": 4427844,
+        "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"
+      },
+      "runtime": {
+        "ctranslate2": "4.9.1",
+        "sentencepiece": "0.2.3",
+        "compute_type": "int8"
+      },
+      "source": "d809b88a0fb10ad445434c73e93b191e86458d98",
+      "run": 47003707014,
+      "job": 143902999775,
+      "corpus": 64,
+      "linguistic": "NOT_ACCEPTED: retained triage has eight material defects; independent root review also rejects",
+      "later_installed_scope": {
+        "repository": "Oleksii-debug/kx-47",
+        "run": 47122977405,
+        "source": "f8811ea06eaad219ef94f686e211cb4de1711944",
+        "job": 144311614457,
+        "conclusion": "FAILURE",
+        "failed_step": "Require actual Unicode launcher, full-f317 installed client and unchanged native ownership",
+        "language_quality": "NO_NEW_ACCEPTANCE_EVIDENCE"
+      }
+    },
+    {
+      "family": "hplt-v2-opus-en-uk-ct2-float32-1",
+      "implementation": "SEPARATE_SOURCE_QUALIFIED_DRAFT_NOT_IN_D934",
+      "assets": {
+        "en-uk.npz": {
+          "url": "https://huggingface.co/HPLT/translate-en-uk-v2.0-hplt_opus/resolve/96dd95196d381304e0127be1917f7180c565ed4c/model.npz.best-chrf.npz",
+          "bytes": 307935566,
+          "sha256": "175586ed42c3f52ab8a62d2c334ead615cde02ab3332c544fdb32a651f5f3c08",
+          "repository": "HPLT/translate-en-uk-v2.0-hplt_opus",
+          "revision": "96dd95196d381304e0127be1917f7180c565ed4c"
+        },
+        "uk-en.npz": {
+          "url": "https://huggingface.co/HPLT/translate-uk-en-v2.0-hplt_opus/resolve/d99972f6c264208bad811c8e836557cc0e511362/model.npz.best-chrf.npz",
+          "bytes": 307935566,
+          "sha256": "da505c6a4d31db8f73598962f4cb9942f8b55657811912c70523b028e1f5c28b",
+          "repository": "HPLT/translate-uk-en-v2.0-hplt_opus",
+          "revision": "d99972f6c264208bad811c8e836557cc0e511362"
+        },
+        "shared.spm": {
+          "url": "https://huggingface.co/HPLT/translate-en-uk-v2.0-hplt_opus/resolve/96dd95196d381304e0127be1917f7180c565ed4c/model.en-uk.spm",
+          "bytes": 1642012,
+          "sha256": "a57065267cdc1d75d64780a5286cd4d1279b4a037bab11540f61ed3989155238",
+          "repository": "HPLT/translate-en-uk-v2.0-hplt_opus",
+          "revision": "96dd95196d381304e0127be1917f7180c565ed4c",
+          "matching_reverse_url": "https://huggingface.co/HPLT/translate-uk-en-v2.0-hplt_opus/resolve/d99972f6c264208bad811c8e836557cc0e511362/model.uk-en.spm"
+        }
+      },
+      "conversion": {
+        "ctranslate2": "4.9.1",
+        "ctranslate2_commit": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+        "marian_converter_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+        "sentencepiece": "0.2.3",
+        "numpy": "2.2.6",
+        "pyyaml": "6.0.3",
+        "quantization": "float32",
+        "device": "cpu",
+        "compute_type": "float32",
+        "beam_size": 4,
+        "intra_threads": 4,
+        "inter_threads": 1,
+        "automatic_fallback": false,
+        "python_version": "3.11.18",
+        "python_implementation": "cpython"
+      },
+      "source": "8138ec057754fca3bb67f5ed5871f85230788396",
+      "control": "66a752135caeaacd72737e80e7c787d669fb8931",
+      "run": 47127113539,
+      "job": 144326463444,
+      "linguistic": {
+        "PASS": 46,
+        "MINOR": 11,
+        "MATERIAL": 23
+      },
+      "decision": "NOT_ACCEPTED"
+    },
+    {
+      "family": "historical-mults-HPLT-CT2-int8",
+      "scope": "Earlier independent conversion lineage, not the official-NPZ float32 candidate",
+      "model_revisions": {
+        "en_uk": "6e8a680d22fd557ee08b77cdd657ff1e488f42f6",
+        "uk_en": "c2a0b79629e5a02059677292ed7838963216cdc7"
+      },
+      "run": 46737724688,
+      "decision": "NOT_ACCEPTED_BY_RETAINED_HISTORICAL64_REVIEW"
+    }
+  ],
+  "not_implemented": [
+    "A generic OpenAI-compatible translation route: current profile is explicitly llm-only.",
+    "A current typed DeepL, NLLB, or arbitrary chat-model translation provider."
+  ],
+  "evidence_limits": [
+    "No model or dependency download, inference, application build/install or paid API call performed.",
+    "No current output, corpus, reference, threshold, default or profile modified.",
+    "Human/professional linguistic acceptance remains separate from AI textual review.",
+    "No cross-run timing or score is a controlled same-host benchmark."
+  ],
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "ref": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc"
+    },
+    {
+      "path": "carr-library/scripts/res09_historical_audit/README.md",
+      "ref": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+      "blob": "9dd8139afcfa3b41187f7ed32cfd99f55c164d95"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/manifest.json",
+      "ref": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+      "blob": "2ea349842419483d2798f2a692d89f25970ee917"
+    },
+    {
+      "path": "carr-library/docs/evidence/hplt-runtime80-20261203/review/summary.json",
+      "ref": "6681619154f407dfdd58f9c6d3e9ee8748e3113e",
+      "blob": "df1183e0e113de3aef9b19320a0a6bfb8469a02d"
+    },
+    {
+      "path": "carr-library/docs/evidence/qwen64-windows-independent-20261203/independent-text-review.json",
+      "ref": "6681619154f407dfdd58f9c6d3e9ee8748e3113e",
+      "blob": "b28e1dff7c193a778dfa6e5111c273d95b5f82de"
+    }
+  ]
+}
