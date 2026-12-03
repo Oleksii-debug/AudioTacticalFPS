@@ -1,0 +1,79 @@
+{
+  "schema": "res09-qwen3-tooling-public80-source/1",
+  "product": {
+    "commit": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+    "tree": "edc3afcde5877a43c9d034c691591f46a98f0629",
+    "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+  },
+  "groups": {
+    "tooling": [
+      "tests/packaging/test_res09_qwen3_source_qualification.py",
+      "tests/packaging/test_res09_qwen3_runtime_probe.py"
+    ],
+    "common": [
+      "tests/assistant/test_res12_translation_preflight.py",
+      "tests/assistant/test_translation.py",
+      "tests/assistant/test_translation_advanced.py",
+      "tests/assistant/test_translation_local_wire.py",
+      "tests/assistant/test_translation_markdown_boundaries.py",
+      "tests/assistant/test_translation_retained_page_fences.py",
+      "tests/assistant/test_translation_structure.py",
+      "tests/assistant/test_translation_qwen3_wire.py",
+      "tests/e2e/test_google_translation_gateway.py",
+      "tests/e2e/test_google_translation_v3.py",
+      "tests/e2e/test_provider_budget_transitions.py",
+      "tests/e2e/test_provider_gateway.py",
+      "tests/e2e/test_provider_ledger_lifetime.py",
+      "tests/e2e/test_provider_transport_boundaries.py",
+      "tests/e2e/test_provider_transport_contract.py",
+      "tests/e2e/test_res14_active_provider_reservation.py",
+      "tests/e2e/test_res14_provider_composition.py",
+      "tests/e2e/test_res14_direct_profile_validation.py",
+      "tests/e2e/test_res14_profile_admission.py",
+      "tests/e2e/test_res14_profile_publication.py",
+      "tests/storage/test_translation_structure_backup.py",
+      "tests/test_translation_cli.py",
+      "tests/ui/test_api_connections.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/ui/test_res15_translation_lifecycle.py",
+      "tests/ui/test_translation_advanced.py",
+      "tests/ui/test_translation_dialog.py",
+      "tests/ui/test_translation_locale.py",
+      "tests/ui/test_translation_structure.py"
+    ],
+    "loopback": [
+      "tests/loopback/test_translation_local_adapter.py",
+      "tests/loopback/test_translation_qwen_adapter.py",
+      "tests/loopback/test_translation_qwen3_adapter.py"
+    ]
+  },
+  "counts": {
+    "tooling": 2,
+    "common": 29,
+    "loopback": 3,
+    "windows_full": 34,
+    "portable_tooling": 2
+  },
+  "exact_new_cases": {
+    "tests/assistant/test_translation_qwen3_wire.py": 9,
+    "tests/loopback/test_translation_qwen3_adapter.py": 7,
+    "tests/packaging/test_res09_qwen3_source_qualification.py": 8,
+    "tests/packaging/test_res09_qwen3_runtime_probe.py": 3
+  },
+  "scope": {
+    "portable_tooling": "Both OS run the two complete new owner/probe modules, exactly11 cases.",
+    "windows_before_weights": "The actual Windows receiver requires all34 complete modules, including all27 new core/tooling cases, before any public model acquisition.",
+    "linux_owned_publication": "The full Windows inventory omits tests/e2e/test_res14_profile_owned_publication.py, the same explicitly POSIX-only complete module omitted by fd966. The portable tooling receiver does not claim the full Linux compatibility inventory.",
+    "donor": "fd9666be096659cf526b45da45ae47f7f47ce654: retain every Windows compatibility module; replace its two unactivated HPLT modules with this distinct Qwen3 family, add both tooling modules."
+  },
+  "boundaries": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "existing_profiles": "UNCHANGED",
+    "quality_acceptance": "NOT_ACCEPTED",
+    "source_only_tooling": "NO_MODEL_DOWNLOAD_OR_INFERENCE",
+    "runtime": "Only a separate explicit Windows branch after all hard source steps."
+  }
+}
