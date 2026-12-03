@@ -1,0 +1,65 @@
+{
+  "schema": "res05-windows-controller-correction/1",
+  "source_commit": "5160f15f553e19c6bb94f1047d5e96c977a51dfc",
+  "run_id": 47066006895,
+  "job_id": 144113063362,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47066006895",
+  "observed_conclusion": "FAILURE_BEFORE_QUALIFICATION",
+  "primary_failure": {
+    "step": "actions/setup-python",
+    "message": "The version '3.11.18' with architecture 'x64' was not found for Windows 2022.",
+    "occurred_at": "2026-12-03T10:06:36.7007941Z"
+  },
+  "primary_log": {
+    "path": "windows-5160-controller-failure.log",
+    "git_blob": "b120fd6835c850b6ecbd7e00ec053aa56587a856",
+    "bytes": 22722,
+    "sha256": "593e329923d06a927893041cb72c8e9de9b9fb0f74b650f2c019322ce00b40ae"
+  },
+  "hosted_controller": {
+    "before": "3.11.18",
+    "after": "3.11.9",
+    "purpose": "Original public acquisition, source tests and metadata only.",
+    "observed_availability": {
+      "run_id": 47044275941,
+      "job_id": 144040055439,
+      "lines": [
+        "2026-12-03T08:04:50.8986048Z   python-version: 3.11.9",
+        "2026-12-03T08:04:51.0498826Z Successfully set up CPython (3.11.9)"
+      ]
+    }
+  },
+  "actual_component_runtime": {
+    "python": "3.11.18",
+    "standalone_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "changed": false
+  },
+  "workflow": {
+    "path": ".github/workflows/res05-musicgen-transformers-windows.yml",
+    "before_blob": "92248b6351ca21b26223672282a923832f1ee45f",
+    "after_blob": "6ae662d366015296898b9d6d9419ff65216fcf19",
+    "edits": [
+      "Hosted setup-python version 3.11.18 to observed available 3.11.9",
+      "Add controller_python to source.json receipt"
+    ],
+    "reverse_edits_restore_original_bytes": true,
+    "independent_review": "ACCEPT"
+  },
+  "unchanged": [
+    "Application/backend/helper code",
+    "Exact public source and model pins",
+    "29-wheel input contract and windows_qualified:false",
+    "Standalone component runtime and host DLL hashes",
+    "Complete source320 gate",
+    "Native import ownership",
+    "ActiveStore executable egress rules",
+    "Nine actual upstream mask cases",
+    "Registered five-second synthesis and twenty-five-second continuation with five-second context",
+    "Strict full runtime inventory and receipts"
+  ],
+  "source_tests_on_failed_windows_run": "NOT_RUN",
+  "actual_windows_model_inference": "NOT_RUN",
+  "installed_core_acceptance": "NOT_RUN",
+  "corrected_workflow_execution": "NOT_RUN",
+  "source_lock_promotion": false
+}
