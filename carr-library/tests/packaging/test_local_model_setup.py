@@ -379,7 +379,8 @@ def test_loading_http_server_is_not_a_ready_model():
 
 
 @pytest.mark.parametrize('raw', [b'{"status":"loading"}',
-    b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)])
+    b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)],
+    ids=['loading-status', 'duplicate-status', 'oversize-health'])
 def test_invalid_health_never_reads_or_admits_model(raw):
     with readiness_server([(200, raw)]) as requests:
         with pytest.raises(ValueError):
