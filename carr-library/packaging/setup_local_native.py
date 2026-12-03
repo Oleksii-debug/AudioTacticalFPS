@@ -8,7 +8,6 @@ Neither the source archive nor an existing application/library is rewritten.
 from __future__ import annotations
 
 import argparse
-import base64
 import codecs
 from contextlib import contextmanager
 import hashlib
@@ -554,9 +553,9 @@ def _shortcut_bytes(path, verifier):
 def _shortcut(target, value, work, verifier):
     """Build a new Shell Link privately, then publish it without replacement."""
     try:
-        appdata, windows = os.environ.get('APPDATA'), os.environ.get('SystemRoot')
-        if not appdata or not windows:
-            raise RuntimeError('Windows did not provide the Start menu or system directory.')
+        appdata = os.environ.get('APPDATA')
+        if not appdata:
+            raise RuntimeError('Windows did not provide the Start menu directory.')
         folder = _mkdir(Path(appdata) / 'Microsoft/Windows/Start Menu/Programs')
         label = 'Резонанс — Resonance (' + value['source_commit'][:12] + ')'
         path = folder / (label + '.lnk')
@@ -564,24 +563,15 @@ def _shortcut(target, value, work, verifier):
             path = folder / (label + '-' + uuid.uuid4().hex[:8] + '.lnk')
         executable = target / ('ResearchLibrary.exe' if (target / 'ResearchLibrary.exe').is_file()
                                else 'ResearchLibrary.cmd')
-        quote = lambda item: "'" + str(item).replace("'", "''") + "'"
-        # CreateShortcut may load an existing .lnk. Do not feed it a zero-byte
-        # placeholder and do not let COM save over a user's existing shortcut.
         with tempfile.TemporaryDirectory(prefix='.resonance-shortcut-', dir=folder) as temporary:
             stage = Path(temporary) / 'Resonance.lnk'
-            script = ("$ErrorActionPreference='Stop'; "
-                      "$env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules'); "
-                      "$w=New-Object -ComObject WScript.Shell; "
-                      "$s=$w.CreateShortcut(" + quote(stage) + "); $s.TargetPath=" + quote(executable)
-                      + '; $s.WorkingDirectory=' + quote(target)
-                      + "; $s.Arguments=''; $s.WindowStyle=1; $s.Description='Resonance'; $s.Save(); "
-                      "$c=$w.CreateShortcut(" + quote(stage) + "); "
-                      "if($c.TargetPath -ine " + quote(executable)
-                      + " -or $c.WorkingDirectory -ine " + quote(target)
-                      + " -or $c.Arguments -ne ''){throw 'Shortcut read-back does not match this installation.'}")
-            encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
-            _run_owned([Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe',
-                        '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+            # The verified installed first-party wheel supplies the Unicode COM
+            # implementation. Its private save and fresh-object read-back stay
+            # inside the existing bounded, cancellable Windows Job process.
+            _run_owned([target / '.venv/Scripts/python.exe', '-I', '-B', '-X', 'utf8',
+                        '-m', 'carr_library.windows_shortcuts', 'create',
+                        '--link', stage, '--target', executable,
+                        '--working-directory', target],
                        cwd=Path(temporary), log=work / 'shortcut.log', timeout=30)
             raw = _shortcut_bytes(stage, verifier)
             if os.name == 'nt':

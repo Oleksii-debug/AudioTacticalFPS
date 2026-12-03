@@ -1,13 +1,12 @@
 """Read the actual per-user Start-menu link after a fresh Windows installation.
 
 The probe does not create, save or repair a shortcut. It checks the exact newly
-published bytes recorded by setup and uses WScript.Shell to read the link's
+published bytes recorded by setup and uses IShellLinkW to read the link's
 native target, working directory and arguments before publishing its evidence.
 """
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import importlib.util
 import json
@@ -73,19 +72,9 @@ def admit_readback(record, installed):
 
 
 def native_readback(path, installed):
-    windows = os.environ.get('SystemRoot')
-    require(windows is not None and Path(windows).is_absolute(),
-            'Windows did not provide its system directory.')
-    executable = Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
-    quote = lambda value: "'" + str(value).replace("'", "''") + "'"
-    script = ("$ErrorActionPreference='Stop'; "
-              "$env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules'); "
-              "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
-              "$s=(New-Object -ComObject WScript.Shell).CreateShortcut(" + quote(path) + "); "
-              "@{target=$s.TargetPath;working_directory=$s.WorkingDirectory;"
-              "arguments=$s.Arguments;window_style=[int]$s.WindowStyle}|ConvertTo-Json -Compress")
-    command = [str(executable), '-NoLogo', '-NoProfile', '-NonInteractive',
-               '-EncodedCommand', base64.b64encode(script.encode('utf-16-le')).decode('ascii')]
+    executable = installed / '.venv/Scripts/python.exe'
+    command = [str(executable), '-I', '-B', '-X', 'utf8',
+               '-m', 'carr_library.windows_shortcuts', 'read', '--link', str(path)]
     result = subprocess.run(command, cwd=installed, stdin=subprocess.DEVNULL,
                             capture_output=True, timeout=30, check=False)
     require(result.returncode == 0,
@@ -172,7 +161,7 @@ def probe(setup_report, report):
                   arguments=readback['arguments'], window_style=readback['window_style'],
                   shortcut_sha256=hashlib.sha256(raw).hexdigest(), shortcut_bytes=len(raw),
                   setup_report_sha256=hashlib.sha256(original_setup).hexdigest(),
-                  wscript_readback='PASS', new_link_file=True,
+                  ishelllinkw_readback='PASS', new_link_file=True,
                   scope='Actual Windows Start-menu shortcut byte identity and native Shell Link read-back')
     write_report(report, result, verifier)
     print(json.dumps(result, ensure_ascii=False))
