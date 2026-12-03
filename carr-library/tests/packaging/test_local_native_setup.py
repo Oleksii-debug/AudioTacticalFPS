@@ -138,9 +138,17 @@ def test_incomplete_or_already_extended_input_cannot_start_setup(core, case):
     elif case == 'different-verifier':
         with (core / setup.TOOLKIT / 'install_windows.py').open('a') as stream:
             stream.write('\n# different helper\n')
+    elif case == 'already-native':
+        for name in ('native-runtime/native-manifest.json',
+                     'native-runtime/bin/msvcp140.dll',
+                     'native-runtime/bin/msvcp140_1.dll'):
+            path = core / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'Public inert native inventory fixture; never executed.\n')
     fields = {'bundled_native_runtime': True} if case == 'already-native' else {}
     seal(core, **fields)
-    with pytest.raises(ValueError):
+    message = 'without a native runtime supplement' if case == 'already-native' else None
+    with pytest.raises(ValueError, match=message):
         setup._verify_bundle(core)
 
 

@@ -28,7 +28,7 @@ jobs:
     name: Windows x64 / CPython 3.11 / integrated desktop
     runs-on: windows-2022
     # Preserve all source, optional-component and installed/native acceptance gates.
-    timeout-minutes: 150
+    timeout-minutes: 180
     defaults:
       run:
         shell: pwsh
@@ -1411,6 +1411,410 @@ jobs:
           if ($result.authenticode_verified -or $result.nvda_verified -or $result.native_network_trace -ne 'NOT_RUN' -or $result.unprivileged_account_qualification -ne 'NOT_RUN') { throw 'This gate cannot claim unrelated release qualifications.' }
           Copy-Item (Join-Path $buildRoot 'setup-build.json') (Join-Path $report 'setup-build.json')
           Copy-Item (Join-Path $compilerRoot 'toolchain-receipt.json') (Join-Path $report 'toolchain-receipt.json')
+
+      - name: Assemble the source-qualified full application for transfer
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'carr-full-delivery-ci'
+          $previous = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
+          if (Test-Path -LiteralPath $work) { throw 'Use a new full delivery workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $core = Join-Path $work 'core'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proof = Get-Content ci-results/tested-application-wheel.json -Raw | ConvertFrom-Json
+          $wheels = @(Get-ChildItem -LiteralPath ci-results/tested-application-wheel -Filter '*.whl')
+          if ($wheels.Count -ne 1 -or $proof.status -ne 'PASS' -or $proof.source_commit -ne $source -or $proof.installed_bundle -ne 'PASS') { throw 'Reuse the exact application wheel that passed full installed acceptance.' }
+          $wheel = $wheels[0].FullName
+          if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash.ToLowerInvariant() -ne $proof.sha256) { throw 'Tested first-party wheel checksum mismatch.' }
+          $standard = Get-Content ci-results/standard-installer/result.json -Raw | ConvertFrom-Json
+          if ($standard.status -ne 'PASS' -or $standard.source_commit -ne $source -or -not $standard.actual_inno_install -or -not $standard.actual_repair -or -not $standard.actual_uninstall) { throw 'Full native standard installation gates must complete before final packaging.' }
+          $wheelhouse = Join-Path $previous 'wheelhouse'
+          $pythonArchive = Join-Path $previous 'windows-python.tar.gz'
+          $ocrSource = Join-Path $previous 'ocr-corresponding-source.tar'
+          & $env:CARR_PYTHON -B packaging/build_windows_bundle.py --wheel $wheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $env:CARR_CI_OCR_DIR --ocr-source-archive $ocrSource --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $source --output $core 2>&1 | Tee-Object ci-results/full-transfer-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Pin comes from the source-controlled qualification helper; download
+          # occurs before the installation's offline execution boundary.
+          $nvdaPin = & $env:CARR_PYTHON -I -B -X utf8 -c "import importlib.util,json; s=importlib.util.spec_from_file_location('nvda_probe','scripts/windows_installed_nvda_smoke.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(json.dumps(m.NVDA))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $nvdaInstaller = Join-Path $work $nvdaPin.filename
+          Invoke-WebRequest -Uri $nvdaPin.url -OutFile $nvdaInstaller
+          if ((Get-Item -LiteralPath $nvdaInstaller).Length -ne $nvdaPin.bytes -or (Get-FileHash -LiteralPath $nvdaInstaller -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nvdaPin.sha256) { throw 'The downloaded NVDA installer differs from the exact published pin.' }
+          "CARR_FULL_DELIVERY_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Qualify the exact transfer payload after explicit local native preparation
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_FULL_DELIVERY_WORK
+          $core = Join-Path $work 'core'
+          $bundle = Join-Path $work 'prepared'
+          $corePython = Join-Path $core 'runtime/python.exe'
+          $helper = Join-Path $core 'tools/native-setup/setup_local_native.py'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $before = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash
+          & $corePython -I -B -X utf8 $helper --output $bundle --ui-language uk 2>&1 | Tee-Object ci-results/full-transfer-native-plan.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath $bundle) { throw 'The read-only native plan created an output.' }
+          & $corePython -I -B -X utf8 $helper --download --output $bundle --ui-language uk 2>&1 | Tee-Object ci-results/full-transfer-native-prepare.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash -ne $before) { throw 'Preparation changed the original transfer payload.' }
+          if ((Test-Path (Join-Path $core '.venv')) -or (Test-Path (Join-Path $bundle '.venv'))) { throw 'Preparation installed an application implicitly.' }
+          if (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'The native setup worker did not release its temporary dependency.' }
+          $bootstrap = Join-Path $bundle 'runtime/python.exe'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
+          $env:TESSDATA_PREFIX = Join-Path $bundle 'ocr/tessdata'
+          $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
+          $env:CARR_PROGRAM_DIR = $bundle
+          Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+          $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+          $env:PIP_CONFIG_FILE = 'NUL'
+          $nvdaInstaller = Join-Path $work 'nvda_2026.3.2.exe'
+          $nvdaWork = Join-Path $work 'nvda-private-qualification'
+          $programs = @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'ResearchLibrary.exe'), $nvdaInstaller) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
+          $rules = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              $rule = 'resonance-full-delivery-' + [Guid]::NewGuid().ToString('N')
+              $rules += $rule
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+            }
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled firewall profiles.' }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Runtime outbound blocks are not active.' }
+            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Offline execution rules do not cover the exact prepared programs.' }
+            & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object ci-results/full-transfer-offline-install.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object ci-results/full-transfer-production-dependencies.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object ci-results/full-transfer-native-checks.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object ci-results/full-transfer-self-test.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object ci-results/full-transfer-cmd-launchers.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $source --report ci-results/full-transfer-desktop.json 2>&1 | Tee-Object ci-results/full-transfer-desktop.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m unittest discover -s tests/ui -p test_windows_installed_nvda_smoke.py -v 2>&1 | Tee-Object ci-results/full-transfer-nvda-contracts.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # The verified installer itself is already covered by $programs.
+            & $installed -I -B -X utf8 scripts/windows_installed_nvda_smoke.py --prepare --bundle $bundle --source-commit $source --installer $nvdaInstaller --work-dir $nvdaWork --report ci-results/full-transfer-nvda-prepare.json 2>&1 | Tee-Object ci-results/full-transfer-nvda-prepare.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $nvdaPrepared = Get-Content ci-results/full-transfer-nvda-prepare.json -Raw | ConvertFrom-Json
+            if ($nvdaPrepared.status -ne 'PREPARED' -or $nvdaPrepared.source_commit -ne $source -or @($nvdaPrepared.executables).Count -eq 0) { throw 'The private NVDA preparation did not produce its verified executable inventory.' }
+            $nvdaPrefix = [System.IO.Path]::GetFullPath((Join-Path $nvdaWork 'portable')) + [System.IO.Path]::DirectorySeparatorChar
+            foreach ($candidate in $nvdaPrepared.executables) {
+              $program = [System.IO.Path]::GetFullPath($candidate)
+              if (-not $program.StartsWith($nvdaPrefix, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'An NVDA executable escaped the private portable tree.' }
+              $rule = 'resonance-nvda-generated-speech-' + [Guid]::NewGuid().ToString('N')
+              $rules += $rule
+              $programs += $program
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Application and private NVDA outbound blocks are not active.' }
+            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Offline execution rules do not cover the exact application and NVDA programs.' }
+            & $installed -I -B -X utf8 scripts/windows_installed_nvda_smoke.py --run --bundle $bundle --source-commit $source --work-dir $nvdaWork --report ci-results/full-transfer-nvda.json 2>&1 | Tee-Object ci-results/full-transfer-nvda.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report ci-results/full-transfer-launcher.json 2>&1 | Tee-Object ci-results/full-transfer-native-launcher.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # Test dependencies enter only the disposable local installation,
+            # after all production checks. They never enter either delivery ZIP.
+            $testWheels = Join-Path $env:RUNNER_TEMP 'carr-test-wheels'
+            & $installed -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --find-links $testWheels pytest==9.0.2
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $semantic = @'
+          import ctypes, hashlib, importlib, importlib.util, json, os, pathlib, sys
+          import xml.etree.ElementTree as ET
+          from ctypes import wintypes
+          project = pathlib.Path.cwd()
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          commit = sys.argv[2]
+          import carr_library, bootstrap
+          origins = {name: pathlib.Path(module.__file__).resolve(strict=True).parent
+                     for name, module in (('carr_library', carr_library), ('bootstrap', bootstrap))}
+          if not all(path.is_relative_to(root / '.venv') for path in origins.values()):
+              raise ValueError('Semantic qualification must load the actual installed application.')
+          from carr_library.native_runtime import activate_bundled_runtime
+          native_handle = activate_bundled_runtime(bundle_root=root)
+          if native_handle is None:
+              raise ValueError('The locally prepared native runtime is required.')
+          spec = importlib.util.spec_from_file_location('delivery_existing_ci', project / 'scripts/ci_check.py')
+          checker = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(checker)
+          identity = {}
+          exec(checker.INSTALLED_IDENTITY, identity)
+          python_files = identity['verify_packaged_python'](project, origins)
+          from carr_library.semantic import APPROVED_MANIFEST, verify_model_bundle
+          model = root / 'models/minilm'
+          if not pathlib.Path(os.environ['CARR_TEST_MODEL_DIR']).samefile(model):
+              raise ValueError('Semantic qualification must use the exact transferred model.')
+          verify_model_bundle(model, root / 'models/minilm-manifest.json')
+          os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
+          for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH'):
+              os.environ.pop(key, None)
+          import pytest
+          class ExactOutcomes:
+              rejected = False
+              def pytest_runtest_logreport(self, report):
+                  if report.skipped or hasattr(report, 'wasxfail'):
+                      self.rejected = True
+              def pytest_deselected(self, items):
+                  if items:
+                      self.rejected = True
+          policy = ExactOutcomes()
+          junit = project / 'ci-results/full-transfer-semantic.xml'
+          status = pytest.main(['-o', 'addopts=', '-o', 'pythonpath=', '-o', 'xfail_strict=true',
+                               '--import-mode=importlib', '--junitxml=' + str(junit),
+                               'tests/e2e/test_semantic_runtime.py'], plugins=[policy])
+          if status:
+              raise SystemExit(status)
+          cases = list(ET.parse(junit).iter('testcase'))
+          expected = {
+              'test_actual_multilingual_ranker_and_complete_token_coverage',
+              'test_actual_application_semantic_scope_and_original_quotes',
+              'test_actual_minilm_exact_edition_excludes_lookalike_sources[complete]',
+              'test_actual_minilm_exact_edition_excludes_lookalike_sources[paged]',
+              'test_long_source_tail_is_not_silently_truncated',
+              'test_overlong_query_has_explicit_lexical_fallback',
+              'test_manifest_cannot_approve_another_model',
+              'test_linked_model_directory_is_rejected',
+              'test_actual_persistent_embeddings_reopen_without_reinference',
+              'test_actual_semantic_snapshot_survives_concurrent_membership_revocation'}
+          if (policy.rejected or len(cases) != len(expected) or
+                  {case.get('name') for case in cases} != expected or
+                  any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped'))):
+              raise ValueError('All ten existing actual-model cases must pass without skips or expected failures.')
+          for name, module in tuple(sys.modules.items()):
+              if name == 'carr_library' or name.startswith('carr_library.') or name == 'bootstrap' or name.startswith('bootstrap.'):
+                  filename = getattr(module, '__file__', None)
+                  if filename and not pathlib.Path(filename).resolve(strict=True).is_relative_to(root / '.venv'):
+                      raise ValueError('A source checkout shadowed an installed semantic component: ' + name)
+          kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+          kernel.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+          kernel.GetModuleHandleW.restype = wintypes.HMODULE
+          kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+          kernel.GetModuleFileNameW.restype = wintypes.DWORD
+          for name in ('msvcp140.dll', 'msvcp140_1.dll'):
+              module = kernel.GetModuleHandleW(name)
+              path = ctypes.create_unicode_buffer(32768)
+              length = kernel.GetModuleFileNameW(module, path, len(path)) if module else 0
+              if not 0 < length < len(path) or not pathlib.Path(path.value).samefile(root / 'native-runtime/bin' / name):
+                  raise ValueError('Actual inference loaded a C++ dependency outside the local supplement.')
+          raw = (root / 'bundle-manifest.json').read_bytes()
+          manifest = json.loads(raw)
+          if manifest['source_commit'] != commit:
+              raise ValueError('The semantic installation source changed.')
+          result = dict(status='PASS', source_commit=commit,
+                        manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                        passed=len(cases), failed=0, skipped=0, installed_python_files=python_files,
+                        model_revision=APPROVED_MANIFEST['revision'],
+                        model_sha256=manifest['files']['models/minilm/model_optimized.onnx'],
+                        private_native_dll_paths_verified=True,
+                        held_out_relevance_study='NOT_RUN', nvda='NOT_RUN')
+          (project / 'ci-results/full-transfer-semantic.json').write_bytes(
+              (json.dumps(result, indent=2, sort_keys=True) + '\n').encode('utf-8'))
+          print(json.dumps(result, indent=2, sort_keys=True))
+          '@
+            $semantic | & $installed -I -B -X utf8 - $bundle $source 2>&1 | Tee-Object ci-results/full-transfer-semantic.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            @{ status='PASS'; source_commit=$source; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; nvda_generated_speech='PASS'; nvda_audio_listening='NOT_RUN'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/full-transfer-installation.json
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+
+      - name: Create the verified full application delivery without local-only runtime payloads
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_FULL_DELIVERY_WORK
+          $core = Join-Path $work 'core'
+          $prepared = Join-Path $work 'prepared'
+          $destination = Join-Path $work 'delivery'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $deliver = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          project = pathlib.Path.cwd()
+          core, prepared, destination = map(pathlib.Path, sys.argv[1:4])
+          commit = sys.argv[4]
+          def load(name):
+              path = project / 'packaging' / (name + '.py')
+              spec = importlib.util.spec_from_file_location('core_delivery_' + name, path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+          verifier, publisher = load('install_windows'), load('create_delivery')
+          raw = verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          source_manifest = verifier._manifest(core, raw)
+          local_raw = verifier._read_metadata(prepared, prepared / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          local_manifest = verifier._manifest(prepared, local_raw)
+          require(source_manifest['source_commit'] == local_manifest['source_commit'] == commit,
+                  'Core, prepared installation and checkout must share one exact source commit.')
+          require(source_manifest['source_tree'] == local_manifest['source_tree'],
+                  'Prepared installation changed the source tree.')
+          require(all(source_manifest.get(name) is True for name in
+                      ('bundled_python', 'bundled_ocr', 'bundled_model', 'bundled_launcher')),
+                  'Transfer requires the tested Python, OCR, approved model and source-bound native launcher.')
+          require(all(source_manifest.get(name, False) is False for name in
+                      ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio')),
+                  'This delivery profile excludes supplemental native and FFmpeg payloads.')
+          publisher._require_transferable_runtime_inventory(source_manifest)
+          verifier.verify(core, manifest_bytes=raw)
+          verifier.verify(prepared, manifest_bytes=local_raw)
+          original_files, local_files = source_manifest['files'], local_manifest['files']
+          require(local_manifest.get('bundled_native_runtime') is True and
+                  all(local_files.get(name) == digest for name, digest in original_files.items()),
+                  'The actual installed local copy must retain every transferred byte unchanged.')
+          extra = set(local_files) - set(original_files)
+          require(extra and all(name.startswith('native-runtime/') for name in extra),
+                  'The local installation may add only its separately acquired native supplement.')
+          core_digest = hashlib.sha256(raw).hexdigest()
+          prepared_digest = hashlib.sha256(local_raw).hexdigest()
+          qualification = json.loads((project / 'ci-results/full-transfer-installation.json').read_bytes())
+          desktop = json.loads((project / 'ci-results/full-transfer-desktop.json').read_bytes())
+          require(qualification.get('status') == 'PASS' and qualification.get('source_commit') == commit and
+                  all(qualification.get(name) == 'PASS' for name in
+                      ('offline_install', 'native_dependencies', 'self_test', 'launchers')),
+                  'The actual pre-install, offline installation and native launch gates must pass first.')
+          require(desktop.get('status') == 'PASS' and desktop.get('source_commit') == commit and
+                  desktop.get('manifest_sha256') == prepared_digest and len(desktop.get('checks', [])) == 8,
+                  'The actual Ukrainian desktop qualification must match this prepared manifest.')
+          nvda = json.loads((project / 'ci-results/full-transfer-nvda.json').read_bytes())
+          require(nvda.get('status') == 'PASS' and nvda.get('source_commit') == commit and
+                  nvda.get('manifest_sha256') == prepared_digest and
+                  nvda.get('nvda_generated_speech') == 'PASS' and nvda.get('native_keyboard') == 'PASS' and
+                  nvda.get('owned_process_cleanup') == 'PASS' and len(nvda.get('observations', [])) == 5 and
+                  nvda.get('audio_listening') == nvda.get('human_nvda_acceptance') == 'NOT_RUN' and
+                  nvda.get('nvda', {}).get('version') == '2026.3.2' and
+                  nvda['nvda'].get('source_commit') == '4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42' and
+                  nvda['nvda'].get('sha256') == 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e',
+                  'Actual private NVDA generated-speech observations must bind this exact installation.')
+          nvda_log = nvda['logs']['nvda.log']
+          log_bytes = (project / nvda_log['path']).read_bytes()
+          require(len(log_bytes) == nvda_log['bytes'] and
+                  hashlib.sha256(log_bytes).hexdigest() == nvda_log['sha256'],
+                  'The retained NVDA IO log differs from the observed result.')
+          require((prepared / '.venv/.installation-complete').is_file(),
+                  'The prepared installation is incomplete.')
+          require(not (core / '.venv').exists(), 'The transferred core must remain uninstalled.')
+          builder = load('build_windows_bundle')
+          pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
+          require(len(pins) == 55, 'The full application requires its reviewed 55-pin inventory.')
+          base_sbom = json.loads((project / 'packaging/windows-semantic-sbom.cdx.json').read_bytes())
+          spelling = builder.spellcheck_snapshot(pathlib.Path(sys.argv[5]))
+          expected_sbom = builder.spellcheck_sbom_bytes(base_sbom, spelling)
+          require(original_files.get('runtime-sbom.cdx.json') == hashlib.sha256(expected_sbom).hexdigest(),
+                  'The delivery must retain the same 55-pin SBOM and admitted optional spelling component.')
+          semantic = json.loads((project / 'ci-results/full-transfer-semantic.json').read_bytes())
+          launcher = json.loads((project / 'ci-results/full-transfer-launcher.json').read_bytes())
+          require(semantic.get('status') == 'PASS' and semantic.get('source_commit') == commit and
+                  semantic.get('manifest_sha256') == prepared_digest and semantic.get('passed') == 10 and
+                  semantic.get('failed') == 0 and semantic.get('skipped') == 0 and
+                  semantic.get('private_native_dll_paths_verified') is True,
+                  'Actual installed MiniLM inference must match this exact locally prepared installation.')
+          require(launcher.get('status') == 'passed' and
+                  launcher.get('actual_installed_app_self_test_verified') is True and
+                  launcher.get('launcher_sha256') == original_files['ResearchLibrary.exe'],
+                  'The transferred native launcher must have passed against this actual installed copy.')
+          require(semantic['model_revision'] == 'faf4aa4225822f3bc6376869cb1164e8e3feedd0' and
+                  semantic['model_sha256'] == original_files['models/minilm/model_optimized.onnx'],
+                  'The tested inference model differs from the transferred pinned model.')
+          complete = pathlib.Path(sys.argv[6])
+          complete_raw = verifier._read_metadata(complete, complete / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          complete_manifest = verifier._manifest(complete, complete_raw)
+          require(complete_manifest['source_commit'] == commit and
+                  complete_manifest['source_tree'] == source_manifest['source_tree'] and
+                  all(complete_manifest['files'].get(name) == digest for name, digest in original_files.items()),
+                  'Transferable payload bytes must be the same as the full accepted platform payload.')
+
+          apps = [name for name in original_files
+                  if name.startswith('wheelhouse/universal_research_library-') and name.endswith('-py3-none-any.whl')]
+          require(len(apps) == 1, 'Expected one exact source-qualified first-party wheel.')
+          proof = load('source_wheel').verify_application_wheel(core / apps[0], project.parent, commit)
+          require(proof['source_tree'] == source_manifest['source_tree'] and
+                  proof['wheel_sha256'] == original_files[apps[0]],
+                  'The transferred application differs from the exact tested source.')
+          # The unchanged publisher rejects native/FFmpeg payloads, requires the
+          # OCR source archive, and verifies every member of both delivery ZIPs.
+          result = publisher.create_delivery(core, commit, destination)
+          archives = result['archives']
+          verified = publisher.verify_archives(destination / archives['application']['path'],
+                                               destination / archives['sources']['path'], raw, commit)
+          for name, actual in verified.items():
+              require(all(actual[key] == archives[name][key]
+                          for key in ('sha256', 'bytes', 'entries', 'payload_bytes')),
+                      'Published archives differ from their exact delivery verification.')
+          receipt = dict(
+              schema=1, status='PASS', scope='Windows application with all 55 pinned dependencies, OCR and approved local MiniLM',
+              source_commit=commit, source_tree=source_manifest['source_tree'],
+              transferred_manifest_sha256=core_digest,
+              locally_prepared_manifest_sha256=prepared_digest,
+              first_party_wheel_sha256=proof['wheel_sha256'], third_party_dependencies=len(pins),
+              optional_spelling_component='spylls==0.1.7+carr.1',
+              prior_full_platform_manifest_sha256=hashlib.sha256(complete_raw).hexdigest(),
+              every_transferred_file_identical_in_accepted_full_platform=True,
+              transferred_files=len(original_files), local_native_files=len(extra),
+              every_transferred_file_identical_in_tested_installation=True,
+              local_native_preparation='PASS', offline_installation='PASS',
+              native_dependencies='PASS', actual_ukrainian_desktop='PASS',
+              actual_ukrainian_desktop_checks=len(desktop['checks']),
+              launchers='PASS', native_exe_launcher='PASS', archive_union_verification='PASS',
+              installed_semantic_inference='PASS', installed_semantic_cases=semantic['passed'],
+              model_revision=semantic['model_revision'], model_sha256=semantic['model_sha256'],
+              model_publisher_declared_license='Apache-2.0',
+              model_notice_sha256=original_files['models/minilm/README.md'],
+              nvda='NOT_RUN', signed_release='NOT_RUN',
+              nvda_generated_speech='PASS', nvda_version=nvda['nvda']['version'],
+              nvda_installer_sha256=nvda['nvda']['sha256'],
+              nvda_generated_speech_scope='four Ukrainian landing controls and native Shift+Tab focus return',
+              nvda_synthesizer=nvda['synthesizer'], nvda_audio_listening='NOT_RUN',
+              human_nvda_acceptance='NOT_RUN', nvda_speech_log_sha256=nvda_log['sha256'],
+              nvda_generated_announcements=[{key: item[key] for key in
+                  ('control', 'expected_name', 'navigation', 'query', 'speech', 'native_focus')}
+                  for item in nvda['observations']],
+              semantic_model='INCLUDED_AND_TESTED', ffmpeg_payload='NOT_INCLUDED',
+              supplemental_native_payload='NOT_INCLUDED',
+              archives={name: {key: archives[name][key]
+                               for key in ('path', 'sha256', 'bytes', 'entries', 'payload_bytes')}
+                        for name in ('application', 'sources')})
+          publisher._write_verified_bytes(destination / 'application-installation-qualification.json',
+              (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf-8'),
+              lambda: False)
+          expected = {archives['application']['path'], archives['sources']['path'],
+                      'START_HERE_UK.txt', 'delivery-verification.json', 'application-installation-qualification.json'}
+          require({path.name for path in destination.iterdir()} == expected,
+                  'Delivery must contain only the two verified ZIPs, instructions and receipts.')
+          print(json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True))
+          '@
+          $deliver | & $env:CARR_PYTHON -I -B -X utf8 - $core $prepared $destination $source $env:CARR_SPELLCHECK_WHEEL $env:CARR_CI_BUNDLE 2>&1 | Tee-Object ci-results/full-application-delivery.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Make the qualified full application package available to download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-application-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/carr-full-delivery-ci/delivery/Universal-Research-Library-Application-*.zip
+            ${{ runner.temp }}/carr-full-delivery-ci/delivery/Universal-Research-Library-Sources-*.zip
+            ${{ runner.temp }}/carr-full-delivery-ci/delivery/START_HERE_UK.txt
+            ${{ runner.temp }}/carr-full-delivery-ci/delivery/delivery-verification.json
+            ${{ runner.temp }}/carr-full-delivery-ci/delivery/application-installation-qualification.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
 
       - name: Preserve exact-commit runtime and test evidence
         if: always()

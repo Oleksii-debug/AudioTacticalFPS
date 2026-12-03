@@ -30,8 +30,10 @@ source package and existing research data remain unchanged. The setup command
 also accepts exact previously downloaded inputs; see
 [local native setup](LOCAL_NATIVE_SETUP.md).
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
-startup fails, so a screen reader can read the error. Installation and
+After installation, open `ResearchLibrary.cmd`; its normal launch uses the
+Ukrainian interface. `ResearchLibrary.exe`, when included, also opens in Ukrainian.
+For English, run `ResearchLibrary.cmd --ui-language en`. The terminal stays visible
+if startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
 When OCR is included, the checks also recognize a generated test image.
