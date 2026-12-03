@@ -1,0 +1,85 @@
+{
+  "schema": "res02-owned-speaker-selection/1",
+  "status": "NOT_RUN",
+  "parent": "64e5cb5b97189ff684159999f095cb7a45d64046",
+  "original": {
+    "source": "ad6f56c4d8462abb9eb2a0edd9b55abf706355ec",
+    "run_id": 47125942152,
+    "job_id": 144322231359,
+    "proof_commit": "cd2ee237e48615d0df2849dcaa471d5b60454166",
+    "primary_sha256": "3bf0b8e22c0bd5450dd8bcd88f8ca2278ed506f41b99cd53d556dc31fbac258a",
+    "actual_status": "FAIL",
+    "native_semantics": [
+      {
+        "form_factor": 1,
+        "form_factor_vartype": 19,
+        "jack_subtype": "DFF21CE1-F70F-11D0-B917-00A0C9223196",
+        "jack_vartype": 31
+      },
+      {
+        "form_factor": 2,
+        "form_factor_vartype": 19,
+        "jack_subtype": "DFF21FE3-F70F-11D0-B917-00A0C9223196",
+        "jack_vartype": 31
+      }
+    ],
+    "actual_capture_or_nvda": "NOT_RUN"
+  },
+  "policy": {
+    "name": "owned-speakers-v1",
+    "applies_to": "ordinary_signed_vbcable_pack46_x64_driver only",
+    "required": "Exact admitted adapter, active eRender, one connector, native VT_UI4 Speakers1 and VT_LPWSTR KSNODETYPE_SPEAKER, exactly one match, two stable owned native observations",
+    "basis": "Explicit output-category choice for the actual observed ordinary speaker route; no literal display name, default route, format, endpoint ordering or parsed identifier suffix participates.",
+    "old_behavior": "Generic observe_endpoints/select_endpoint and old Scream exact-one/UDP paths remain unchanged.",
+    "record": "Original six-field endpoint plus exact selection_policy in the runtime receipt; actual typed properties and full opaque connector identity retained before and after real WASAPI capture.",
+    "refusal": "Zero/multiple matches, wrong/missing types, unknown/missing VBCABLE policy, different source/adapter/endpoint/semantic binding, and after-capture changes remain failures."
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/windows/win32/api/mmdeviceapi/ne-mmdeviceapi-endpointformfactor",
+      "facts": "Speakers1 and LineLevel2"
+    },
+    {
+      "url": "https://learn.microsoft.com/windows/win32/coreaudio/pkey-audioendpoint-formfactor",
+      "facts": "FormFactor is VT_UI4"
+    },
+    {
+      "url": "https://learn.microsoft.com/windows/win32/coreaudio/pkey-audioendpoint-jacksubtype",
+      "facts": "JackSubType is VT_LPWSTR KS category GUID"
+    },
+    {
+      "repository": "microsoft/win32metadata",
+      "path": "generation/WinSDK/RecompiledIdlHeaders/shared/ksmedia.h",
+      "blob": "9855433fe52151d5ba25a774e938ba50a0e14faa",
+      "facts": "Exact KSNODETYPE_SPEAKER and KSNODETYPE_LINE_CONNECTOR constants"
+    }
+  ],
+  "actual_inf": {
+    "proof": "a8b3e1c1ab0d667c5833c722292508e5291c7171",
+    "path": "carr-library/review/vbcable-pack46-inf-observed-20261203/original-vbMmeCable64_win10.inf",
+    "sha256": "cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee",
+    "interpretation": "Both endpoints share the same admitted driver topology. The INF sets wildcard association and identical OEM formats; neither property nor a mutable friendly name is used to disambiguate."
+  },
+  "contracts": {
+    "python_methods": 151,
+    "prior_methods": 141,
+    "new_native_boundary_methods": 6,
+    "new_capture_binding_methods": 4,
+    "powershell_producer_methods": 18,
+    "powershell_speaker_consumer_methods": 6,
+    "all_before_driver_preparation": true,
+    "execution": "NOT_RUN"
+  },
+  "preserved": {
+    "cleanup_parent_three_blobs": "EXACT",
+    "kernel_catalog_member_checks": 4,
+    "ordinary_signing_policy": "UNCHANGED",
+    "device_ownership": "UNCHANGED",
+    "source_only": "No application build/install",
+    "passive_nvda": "No synth/WavePlayer change"
+  },
+  "native_selection": "NOT_RUN",
+  "wasapi": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "manual_hearing": "NOT_RUN"
+}

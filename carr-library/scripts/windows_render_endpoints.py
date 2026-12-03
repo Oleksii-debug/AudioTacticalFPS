@@ -542,6 +542,88 @@ def select_endpoint(rows, adapter_instance_id):
     return matches[0]
 
 
+
+# Explicit qualification policy for the verified VBCABLE ordinary speaker route.
+# Microsoft mmdeviceapi.h: Speakers=1 (VT_UI4); JackSubType is VT_LPWSTR.
+# ksmedia.h blob9855433fe52151d5ba25a774e938ba50a0e14faa:
+# KSNODETYPE_SPEAKER = DFF21CE1-F70F-11D0-B917-00A0C9223196.
+OWNED_SPEAKERS_POLICY = "owned-speakers-v1"
+AUDIO_ENDPOINT_PROPERTIES = "1da5d803-d492-4edd-8c23-e0c0ffee7f0e"
+KSNODETYPE_SPEAKER = UUID("dff21ce1-f70f-11d0-b917-00a0c9223196")
+
+
+def _speaker_rows(rows, observations, adapter_instance_id):
+    """Admit only typed native semantics; names, formats and ID suffixes are unused."""
+    matches = sorted((row for row in rows if row["adapter_instance_id"] == adapter_instance_id),
+                     key=lambda row: row["endpoint_id"])
+    require(matches and type(observations) is list and len(observations) == len(matches)
+            and all(type(item) is dict for item in observations)
+            and [item.get("endpoint") for item in observations] == matches,
+            "The speaker property observations must cover every exact owned-adapter endpoint.")
+    admitted = []
+    for item in observations:
+        properties = item.get("properties")
+        require(type(properties) is list and len(properties) <= MAX_PROPERTIES,
+                "The speaker property inventory is incomplete or exceeds its bound.")
+        def property_value(pid, vartype):
+            found = [value for value in properties if type(value) is dict
+                     and value.get("key") == dict(fmtid=AUDIO_ENDPOINT_PROPERTIES, pid=pid)]
+            require(len(found) == 1 and found[0].get("status") == "OBSERVED"
+                    and type(found[0].get("vartype")) is int
+                    and found[0]["vartype"] == vartype,
+                    "An owned endpoint lacks one correctly typed native speaker property.")
+            return found[0].get("value")
+        factor = property_value(0, 19)  # PKEY_AudioEndpoint_FormFactor / VT_UI4.
+        jack = property_value(8, 31)    # PKEY_AudioEndpoint_JackSubType / VT_LPWSTR.
+        require(type(factor) is int and 0 <= factor <= 10,
+                "The native endpoint form factor is outside the documented enumeration.")
+        jack = _text(jack, "Native endpoint jack category GUID")
+        try:
+            UUID(jack)
+        except (ValueError, AttributeError) as error:
+            raise InventoryError("The native jack subtype is not a category GUID.") from error
+        part = _text(item.get("connected_connector_id"), "Opaque connected connector ID")
+        admitted.append(dict(endpoint=dict(item["endpoint"]),
+            form_factor=dict(vartype=19, value=factor),
+            jack_subtype=dict(vartype=31, value=jack), connected_connector_id=part))
+    return admitted
+
+
+def observe_selected_endpoint(adapter_instance_id, *, selection_policy, timeout=MAX_SECONDS):
+    """Select one explicit speaker route after two complete owned native observations.
+
+    This opt-in policy does not change the generic exact-one selector. It never
+    uses a friendly name, default endpoint, format, ordering or opaque-ID suffix.
+    """
+    require(type(selection_policy) is str and selection_policy == OWNED_SPEAKERS_POLICY,
+            "The native endpoint selection policy is not admitted.")
+    expected = _text(adapter_instance_id, "The owned adapter instance ID")
+    outcome = _observe_worker(timeout=timeout, diagnostic_adapter=expected)
+    observations = outcome.get("property_observations")
+    require(type(observations) is list and len(observations) == 2,
+            "The speaker selection requires two complete native property observations.")
+    evidence = dict(endpoints=outcome["rows"], selection_policy=selection_policy,
+                    observation_passes=2, selected_endpoint=None)
+    try:
+        passes = [_speaker_rows(outcome["rows"], values, expected) for values in observations]
+        evidence["selection_observations"] = passes
+        require(passes[0] == passes[1],
+                "The owned endpoint speaker semantics or opaque connector changed between observations.")
+        matches = [item["endpoint"] for item in passes[0]
+                   if item["form_factor"]["value"] == 1
+                   and UUID(item["jack_subtype"]["value"]) == KSNODETYPE_SPEAKER]
+        require(len(matches) == 1,
+                "Exactly one active owned render endpoint must have Speakers and KSNODETYPE_SPEAKER; found "
+                + str(len(matches)) + ".")
+        evidence["selected_endpoint"] = dict(matches[0])
+        return evidence
+    except BaseException as error:
+        # The worker has already settled. Retain its complete topology and any
+        # typed property observations without converting a refusal to success.
+        error.endpoint_selection_observation = evidence
+        raise
+
+
 def _save(path, report):
     raw = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     require(len(raw) <= MAX_REPORT_BYTES, "The inventory report exceeds its byte bound.")
@@ -560,6 +642,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adapter-instance-id")
+    parser.add_argument("--selection-policy", choices=(OWNED_SPEAKERS_POLICY,))
     parser.add_argument("--timeout-seconds", type=float, default=MAX_SECONDS)
     args = parser.parse_args(argv)
     report = dict(status="FAIL", schema=1, kind="carr-render-endpoint-inventory",
@@ -575,6 +658,14 @@ def main(argv=None):
         if not IS_WINDOWS:
             report["status"], code = "NOT_RUN", 77
             report["reason"] = "Actual MMDevice enumeration requires Windows."
+        elif args.selection_policy is not None:
+            require(args.adapter_instance_id is not None,
+                    "An explicit speaker policy requires the exact owned adapter instance ID.")
+            selected = observe_selected_endpoint(args.adapter_instance_id,
+                selection_policy=args.selection_policy, timeout=args.timeout_seconds)
+            report.update(selected, endpoint_count=len(selected["endpoints"]),
+                          actual_native="MMDEVICE_TOPOLOGY_OBSERVED")
+            report["status"], code = "PASS", 0
         else:
             rows = observe_endpoints(timeout=args.timeout_seconds)
             report.update(endpoints=rows, endpoint_count=len(rows), observation_passes=2,
@@ -597,6 +688,10 @@ def main(argv=None):
             report["selected_endpoint"] = next((row for row in rows if row["endpoint_id"] == selected), None)
             report["status"], code = "PASS", 0
     except BaseException as error:
+        observed = getattr(error, "endpoint_selection_observation", None)
+        if type(observed) is dict:
+            report.update(observed, endpoint_count=len(observed["endpoints"]),
+                          actual_native="MMDEVICE_TOPOLOGY_OBSERVED")
         report.update(error=type(error).__name__ + ": " + str(error),
                       error_notes=list(getattr(error, "__notes__", ())))
     try:

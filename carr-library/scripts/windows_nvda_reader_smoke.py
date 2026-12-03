@@ -209,7 +209,8 @@ def create_render_capture(receipt, path):
     support = render_capture_support()
     endpoint = support.receipt_endpoint(receipt)
     return (LoopbackPcmCapture(path) if endpoint is None
-            else support.OwnedWasapiCapture(endpoint, path))
+            else support.OwnedWasapiCapture(endpoint, path,
+                selection_policy=support.receipt_selection_policy(receipt)))
 
 
 def parse_scream_packet(packet):

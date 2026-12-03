@@ -133,7 +133,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 141 and result.wasSuccessful()
+          assert result.testsRun == 151 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -143,6 +143,8 @@ jobs:
         timeout-minutes: 2
         run: |
           pwsh -NoProfile -NonInteractive -File tests/ui/test_vbcable_audio.ps1 2>&1 | Tee-Object nvda-source-results/vbcable-source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -NonInteractive -File tests/ui/test_owned_render_selection.ps1 2>&1 | Tee-Object nvda-source-results/speaker-selection-source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require complete source reader and search regressions
         id: product_contracts
@@ -366,6 +368,7 @@ jobs:
                   retained = results / "vbcable-prerequisites" / Path(file["path"]).name
                   assert retained.stat().st_size == file["bytes"]
                   assert sha256(retained.read_bytes()).hexdigest() == file["sha256"]
+          from uuid import UUID
           required = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
                       "carr_library.ui.federated_search"}
           def require_bound_wasapi(report, directory, receipt, startup, transcript):
@@ -378,6 +381,21 @@ jobs:
               assert audio["status"] == "PASS" and audio["backend"] == "wasapi-loopback"
               assert audio["actual_native"] == "WASAPI_CAPTURED" and audio["binding_status"] == "PASS"
               assert audio["selected_endpoint"] == audio["binding_before"] == audio["binding_after"] == endpoint
+              assert selected["selection_policy"] == audio["selection_policy"] == "owned-speakers-v1"
+              bindings = audio["selection_observations"]
+              assert type(bindings) is list and len(bindings) == 2
+              for observed in bindings:
+                  assert observed["selection_policy"] == selected["selection_policy"]
+                  assert observed["selected_endpoint"] == endpoint and observed["observation_passes"] == 2
+                  passes = observed["selection_observations"]
+                  assert type(passes) is list and len(passes) == 2 and passes[0] == passes[1]
+                  speakers = [row for row in passes[0]
+                      if row["form_factor"] == {"vartype": 19, "value": 1}
+                      and row["jack_subtype"]["vartype"] == 31
+                      and UUID(row["jack_subtype"]["value"]) ==
+                          UUID("dff21ce1-f70f-11d0-b917-00a0c9223196")]
+                  assert len(speakers) == 1 and speakers[0]["endpoint"] == endpoint
+              assert bindings[0]["selection_observations"] == bindings[1]["selection_observations"]
               assert audio["endpoint_id"] == endpoint["endpoint_id"]
               assert audio["cleanup"] == "OWNED_RESOURCES_CLOSED" and audio["ended_by"] == "owner_stop"
               assert audio["capture_error"] is None and not audio["capture_errors"]

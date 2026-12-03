@@ -95,6 +95,16 @@ class ReceiptBindingTests(unittest.TestCase):
                 reader.validate_runtime_receipt(receipt)
 
 
+    def test_explicit_speaker_policy_cannot_attach_to_an_unrelated_legacy_driver(self):
+        value = selected_receipt()
+        value["render_capture"]["selection_policy"] = "owned-speakers-v1"
+        with patch.object(reader, "render_capture_support", return_value=binding), \
+                patch.object(binding, "_load_script") as native, \
+                self.assertRaisesRegex(AssertionError, "VBCABLE"):
+            reader.create_render_capture(value, Path("unused.wav"))
+        native.assert_not_called()
+
+
 class ProfileBindingTests(unittest.TestCase):
     def test_literal_configobj_strings_retain_backslashes_comments_and_punctuation(self):
         values = {
@@ -357,6 +367,62 @@ class CaptureBindingTests(unittest.TestCase):
                 else:
                     self.path.unlink()
             self.assertEqual(self.rows.call_count - before, 2)
+
+
+    def speaker_observation(self):
+        one = dict(endpoint=dict(ENDPOINT), form_factor=dict(vartype=19, value=1),
+                   jack_subtype=dict(vartype=31,
+                       value="{DFF21CE1-F70F-11D0-B917-00A0C9223196}"),
+                   connected_connector_id="literal opaque connected speaker part")
+        return dict(endpoints=[dict(ENDPOINT)], selected_endpoint=dict(ENDPOINT),
+                    selection_policy="owned-speakers-v1", observation_passes=2,
+                    selection_observations=[[deepcopy(one)], [deepcopy(one)]])
+
+    def test_explicit_speaker_capture_reobserves_same_policy_without_generic_fallback(self):
+        self.topology.observe_selected_endpoint = Mock(side_effect=lambda *args, **kwargs: self.speaker_observation())
+        capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path,
+                                             selection_policy="owned-speakers-v1")
+        with capture:
+            pass
+        self.rows.assert_not_called()
+        self.assertEqual(self.topology.observe_selected_endpoint.call_count, 2)
+        for called in self.topology.observe_selected_endpoint.call_args_list:
+            self.assertEqual(called.args, (ENDPOINT["adapter_instance_id"],))
+            self.assertEqual(called.kwargs, dict(selection_policy="owned-speakers-v1", timeout=10.0))
+        evidence = capture.evidence()
+        self.assertEqual(evidence["selection_policy"], "owned-speakers-v1")
+        self.assertEqual(evidence["selection_observations"],
+                         [self.speaker_observation(), self.speaker_observation()])
+        self.assertEqual(evidence["binding_before"], evidence["binding_after"])
+
+    def test_native_speaker_refusal_before_capture_never_uses_default_or_generic_path(self):
+        primary = endpoints.InventoryError("no unique typed speaker")
+        self.topology.observe_selected_endpoint = Mock(side_effect=primary)
+        capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path,
+                                             selection_policy="owned-speakers-v1")
+        with self.assertRaises(endpoints.InventoryError) as caught:
+            capture.__enter__()
+        self.assertIs(caught.exception, primary)
+        self.assertEqual(self.calls, [])
+        self.rows.assert_not_called()
+        self.assertEqual(capture.evidence()["status"], "FAIL")
+
+    def test_changed_speaker_property_or_opaque_part_after_capture_retains_native_pcm_but_fails(self):
+        first = self.speaker_observation()
+        changed = deepcopy(first)
+        for observation in changed["selection_observations"]:
+            observation[0]["connected_connector_id"] = "another opaque part"
+        self.topology.observe_selected_endpoint = Mock(side_effect=[first, changed])
+        capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path,
+                                             selection_policy="owned-speakers-v1")
+        with self.assertRaisesRegex(AssertionError, "changed during"):
+            with capture:
+                pass
+        self.assertEqual(capture.evidence()["status"], "FAIL")
+        self.assertEqual(capture.evidence()["wav_sha256"], sha256(self.path.read_bytes()).hexdigest())
+        self.assertEqual(self.calls[-1][0], "closed")
+        self.assertEqual(capture.evidence()["selection_observations"], [first, changed])
+        self.rows.assert_not_called()
 
 
 class ReaderCleanupTests(unittest.TestCase):

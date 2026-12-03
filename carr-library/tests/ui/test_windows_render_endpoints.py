@@ -654,6 +654,130 @@ class RenderEndpointContracts(unittest.TestCase):
                     self.assertEqual(report["endpoint_property_diagnostics"]["status"], "ERROR")
 
 
+
+def speaker_fixture(native=None):
+    native = PropertyMMDevice() if native is None else native
+    native.property_rows["one"] = [
+        (subject.AUDIO_ENDPOINT_PROPERTIES, 0, 19, 1),
+        (subject.AUDIO_ENDPOINT_PROPERTIES, 8, 31, "{DFF21CE1-F70F-11D0-B917-00A0C9223196}"),
+        # Mutable display text and an unrelated integer cannot choose the route.
+        ("a45c254e-df1c-4efd-8020-67d146a850e0", 14, 31, "Misleading 16-channel name")]
+    native.property_rows["two"] = [
+        (subject.AUDIO_ENDPOINT_PROPERTIES, 0, 19, 2),
+        (subject.AUDIO_ENDPOINT_PROPERTIES, 8, 31, "{DFF21FE3-F70F-11D0-B917-00A0C9223196}"),
+        ("a45c254e-df1c-4efd-8020-67d146a850e0", 14, 31, "Speakers")]
+    return native
+
+
+class SpeakerSelectionContracts(unittest.TestCase):
+    def observe(self, native):
+        with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                subject, "_system_library", return_value=native.library):
+            return subject.observe_selected_endpoint(r"ROOT\OWNED_AUDIO\0000",
+                selection_policy="owned-speakers-v1")
+        
+    def settled(self, native):
+        self.assertFalse(native.callback_errors)
+        self.assertFalse(native.buffers)
+        self.assertTrue(all(count == 0 for count in native.references.values()))
+        self.assertEqual(native.initialized, 0)
+        self.assertEqual(len({thread for _, thread in native.events}), 1)
+
+    def test_real_walker_selects_typed_owned_speaker_without_names_or_order(self):
+        native = speaker_fixture()
+        native.snapshots = [list(reversed(rows)) for rows in native.snapshots]
+        result = self.observe(native)
+        self.assertEqual(result["selected_endpoint"]["endpoint_id"], "one")
+        self.assertEqual(result["selection_policy"], "owned-speakers-v1")
+        self.assertEqual(result["observation_passes"], 2)
+        self.assertEqual(result["selection_observations"][0], result["selection_observations"][1])
+        self.assertEqual(len(result["selection_observations"][0]), 2)
+        self.assertEqual(result["selection_observations"][0][0]["connected_connector_id"],
+                         "opaque connected part one")
+        self.assertFalse(any(endpoint == "foreign" for endpoint, _ in native.property_reads))
+        self.settled(native)
+
+    def test_zero_or_multiple_native_speaker_matches_remain_refused(self):
+        for count in (0, 2):
+            with self.subTest(matches=count):
+                native = speaker_fixture()
+                if count == 0:
+                    native.property_rows["one"] = list(native.property_rows["two"])
+                else:
+                    native.property_rows["two"] = list(native.property_rows["one"])
+                with self.assertRaisesRegex(subject.InventoryError, "Exactly one") as caught:
+                    self.observe(native)
+                evidence = caught.exception.endpoint_selection_observation
+                self.assertIsNone(evidence["selected_endpoint"])
+                self.assertEqual(len(evidence["selection_observations"]), 2)
+                self.settled(native)
+
+    def test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select(self):
+        changes = ("factor-type", "jack-type", "missing", "duplicate", "guid", "range")
+        for change in changes:
+            with self.subTest(change=change):
+                native = speaker_fixture()
+                rows = native.property_rows["one"]
+                if change == "factor-type":
+                    rows[0] = (subject.AUDIO_ENDPOINT_PROPERTIES, 0, 31, "1")
+                elif change == "jack-type":
+                    rows[1] = (subject.AUDIO_ENDPOINT_PROPERTIES, 8, 19, 1)
+                elif change == "missing":
+                    rows.pop(1)
+                elif change == "duplicate":
+                    rows.append(rows[0])
+                elif change == "guid":
+                    rows[1] = (subject.AUDIO_ENDPOINT_PROPERTIES, 8, 31, "Speakers")
+                else:
+                    rows[0] = (subject.AUDIO_ENDPOINT_PROPERTIES, 0, 19, 99)
+                with self.assertRaises(subject.InventoryError):
+                    self.observe(native)
+                self.settled(native)
+
+    def test_changed_semantics_or_opaque_connector_between_passes_is_refused(self):
+        for target in ("properties", "connector"):
+            with self.subTest(target=target):
+                class Changed(PropertyMMDevice):
+                    def enumerate(self, *args):
+                        if self.pass_number == 1:
+                            if target == "properties":
+                                self.property_rows["one"][0] = (subject.AUDIO_ENDPOINT_PROPERTIES, 0, 19, 2)
+                            else:
+                                self.snapshots[1][0]["part"] = "different opaque connected part"
+                        return super().enumerate(*args)
+                native = speaker_fixture(Changed())
+                with self.assertRaisesRegex(subject.InventoryError, "changed between") as caught:
+                    self.observe(native)
+                self.assertIsNone(caught.exception.endpoint_selection_observation["selected_endpoint"])
+                self.settled(native)
+
+    def test_unknown_or_untyped_policy_stops_before_any_native_library(self):
+        for value in (None, "", False, "default", "owned-speakers-v2"):
+            with self.subTest(policy=value), patch.object(subject, "_system_library") as library:
+                with self.assertRaises(subject.InventoryError):
+                    subject.observe_selected_endpoint(r"ROOT\OWNED_AUDIO\0000", selection_policy=value)
+                library.assert_not_called()
+
+    def test_explicit_cli_retains_native_policy_observations_and_default_stays_strict(self):
+        native = speaker_fixture()
+        with TemporaryDirectory() as directory, redirect_stdout(io.StringIO()) as stdout, \
+                patch.object(subject, "IS_WINDOWS", True), \
+                patch.object(subject, "_system_library", return_value=native.library):
+            path = Path(directory) / "selected.json"
+            code = subject.main(["--output", str(path), "--adapter-instance-id",
+                r"ROOT\OWNED_AUDIO\0000", "--selection-policy", "owned-speakers-v1"])
+            report = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(code, 0)
+            self.assertEqual(report["status"], "PASS")
+            self.assertEqual(report["selected_endpoint"]["endpoint_id"], "one")
+            self.assertEqual(len(report["selection_observations"]), 2)
+            self.assertFalse(report["default_routing_changed"])
+            self.assertEqual(json.loads(stdout.getvalue()), report)
+        self.settled(native)
+        with self.assertRaisesRegex(subject.InventoryError, "Exactly one"):
+            subject.select_endpoint(native.expected(), r"ROOT\OWNED_AUDIO\0000")
+
+
 if __name__ == "__main__":
     unittest.main()
 

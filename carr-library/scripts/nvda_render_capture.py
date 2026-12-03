@@ -28,6 +28,9 @@ def _identifier(value):
     return value
 
 
+OWNED_SPEAKERS_POLICY = "owned-speakers-v1"
+
+
 def receipt_endpoint(receipt):
     """Only an old Scream receipt without selection retains historical UDP."""
     if "render_capture" not in receipt:
@@ -37,10 +40,20 @@ def receipt_endpoint(receipt):
                 "VBCABLE requires an explicit owned WASAPI render selection; UDP is unavailable.")
         return None
     selected = receipt["render_capture"]
-    require(type(selected) is dict and set(selected) == {"schema", "backend", "endpoint"}
+    require(type(selected) is dict and set(selected) in (
+                {"schema", "backend", "endpoint"},
+                {"schema", "backend", "endpoint", "selection_policy"})
             and type(selected["schema"]) is int and selected["schema"] == 1
             and selected["backend"] == "wasapi-loopback",
             "A present render-capture selection must be the complete WASAPI contract.")
+    audio = receipt.get("audio_endpoint")
+    vbcable = type(audio) is dict and audio.get("preparation") == "ordinary_signed_vbcable_pack46_x64_driver"
+    if "selection_policy" in selected:
+        require(vbcable and type(selected["selection_policy"]) is str
+                and selected["selection_policy"] == OWNED_SPEAKERS_POLICY,
+                "A present native selection policy must be the exact admitted VBCABLE speaker policy.")
+    else:
+        require(not vbcable, "VBCABLE requires its explicit native speaker selection policy.")
     row = selected["endpoint"]
     require(type(row) is dict and set(row) == {"endpoint_id", "adapter_device_id",
             "adapter_instance_id", "state", "data_flow", "connector_count"},
@@ -58,6 +71,13 @@ def receipt_endpoint(receipt):
             "The selected render endpoint does not belong to the exact admitted adapter.")
     # Copies prevent a caller's mutable receipt from retargeting an admitted run.
     return dict(row)
+
+
+def receipt_selection_policy(receipt):
+    """Validate every present policy before any capture factory can select a route."""
+    receipt_endpoint(receipt)
+    selected = receipt.get("render_capture")
+    return selected.get("selection_policy") if type(selected) is dict else None
 
 
 def profile_audio_section(endpoint_id):
@@ -108,12 +128,18 @@ def _load_script(name):
 class OwnedWasapiCapture:
     """Re-observe one owned adapter around actual bounded WASAPI capture."""
 
-    def __init__(self, endpoint, path):
+    def __init__(self, endpoint, path, *, selection_policy=None):
         # The caller already validated the official runtime/driver receipt.
         # Reuse its complete endpoint contract rather than accept a loose ID.
-        self.endpoint = receipt_endpoint({"render_capture": dict(
-            schema=1, backend="wasapi-loopback", endpoint=endpoint),
-            "audio_endpoint": dict(device_ids=[endpoint.get("adapter_instance_id")])})
+        selected = dict(schema=1, backend="wasapi-loopback", endpoint=endpoint)
+        audio = dict(device_ids=[endpoint.get("adapter_instance_id")])
+        if selection_policy is not None:
+            selected["selection_policy"] = selection_policy
+            audio["preparation"] = "ordinary_signed_vbcable_pack46_x64_driver"
+        checked = dict(render_capture=selected, audio_endpoint=audio)
+        self.endpoint = receipt_endpoint(checked)
+        self.selection_policy = receipt_selection_policy(checked)
+        self.selection_observations = []
         self.path = Path(path)
         self.error = None
         self.before = self.after = None
@@ -124,8 +150,34 @@ class OwnedWasapiCapture:
         self.helper_sha256 = {}
 
     def _observe(self):
-        rows = self._endpoints.observe_endpoints(timeout=10.0)
-        selected = self._endpoints.select_endpoint(rows, self.endpoint["adapter_instance_id"])
+        if self.selection_policy is None:
+            rows = self._endpoints.observe_endpoints(timeout=10.0)
+            selected = self._endpoints.select_endpoint(rows, self.endpoint["adapter_instance_id"])
+        else:
+            try:
+                observed = self._endpoints.observe_selected_endpoint(self.endpoint["adapter_instance_id"],
+                    selection_policy=self.selection_policy, timeout=10.0)
+            except BaseException as error:
+                partial = getattr(error, "endpoint_selection_observation", None)
+                if type(partial) is dict:
+                    self.selection_observations.append(partial)
+                raise
+            require(type(observed) is dict and observed.get("selection_policy") == self.selection_policy
+                    and type(observed.get("observation_passes")) is int
+                    and observed["observation_passes"] == 2
+                    and type(observed.get("selection_observations")) is list
+                    and len(observed["selection_observations"]) == 2
+                    and observed["selection_observations"][0] == observed["selection_observations"][1],
+                    "The native speaker route did not retain two stable typed observations.")
+            previous = self.selection_observations[0] if self.selection_observations else None
+            self.selection_observations.append(observed)
+            if previous is not None:
+                require(observed["selection_observations"] == previous["selection_observations"],
+                        "The typed owned speaker route changed during native capture.")
+            rows = observed["endpoints"]
+            require(observed.get("selected_endpoint") == self.endpoint,
+                    "The explicit owned speaker route changed before or after capture.")
+            selected = observed["selected_endpoint"]["endpoint_id"]
         require(selected == self.endpoint["endpoint_id"],
                 "The owned adapter now selects a different native render endpoint.")
         matches = [row for row in rows if row.get("endpoint_id") == selected]
@@ -232,6 +284,8 @@ class OwnedWasapiCapture:
         result = dict(self.result) if type(self.result) is dict else {}
         result.update(backend="wasapi-loopback", selected_endpoint=dict(self.endpoint),
             binding_before=self.before, binding_after=self.after,
+            selection_policy=self.selection_policy,
+            selection_observations=list(self.selection_observations),
             binding_status="PASS" if self._finished and self.error is None else "FAIL",
             source_helper_sha256=dict(self.helper_sha256), capture_errors=list(self.errors),
             capture_error=None if self.error is None else str(self.error),

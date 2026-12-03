@@ -102,7 +102,8 @@ def receipt():
         devcon=deepcopy(old.RuntimePinTests().receipt()["audio_endpoint"]["devcon"]),
         install_started=True, installation=result(work / "vbcable-install.log"),
         device_ids=[INSTANCE], device_status=[deepcopy(owner["device_status"])], ownership=owner, error=None)
-    runtime["render_capture"] = dict(schema=1, backend="wasapi-loopback", endpoint=dict(
+    runtime["render_capture"] = dict(schema=1, backend="wasapi-loopback",
+        selection_policy="owned-speakers-v1", endpoint=dict(
         endpoint_id="{0.0.0.00000000}.{literal-owned-endpoint}", adapter_device_id=r"\\?\ROOT#MEDIA#0001#topology",
         adapter_instance_id=INSTANCE, state=1, data_flow="eRender", connector_count=1))
     return runtime
@@ -117,6 +118,11 @@ class VbCableReceiptTests(unittest.TestCase):
         value = receipt()
         reader.validate_runtime_receipt(value)
         self.assertEqual(binding.receipt_endpoint(value), value["render_capture"]["endpoint"])
+        self.assertEqual(binding.receipt_selection_policy(value), "owned-speakers-v1")
+        with patch.object(reader, "render_capture_support", return_value=binding):
+            capture = reader.create_render_capture(value, Path("unused.wav"))
+        self.assertIsInstance(capture, binding.OwnedWasapiCapture)
+        self.assertEqual(capture.selection_policy, "owned-speakers-v1")
         audio = value["audio_endpoint"]
         self.assertEqual({row["name"] for row in audio["ownership"]["package"]["files"]},
                          {cable.INF, cable.CAT, cable.SYS})
@@ -160,6 +166,20 @@ class VbCableReceiptTests(unittest.TestCase):
         value = receipt()
         value["render_capture"]["endpoint"]["adapter_instance_id"] = r"ROOT\MEDIA\0002"
         self.assert_rejected(value)
+        for policy in (None, "", False, "default", "owned-speakers-v2"):
+            value = receipt()
+            value["render_capture"]["selection_policy"] = policy
+            with self.subTest(policy=policy):
+                self.assert_rejected(value)
+                with patch.object(reader, "render_capture_support", return_value=binding), \
+                        patch.object(binding, "_load_script") as native, \
+                        self.assertRaises(AssertionError):
+                    reader.create_render_capture(value, Path("unused.wav"))
+                native.assert_not_called()
+        value = receipt()
+        del value["render_capture"]["selection_policy"]
+        self.assert_rejected(value)
+
 
     def test_archive_source_and_all_declared_members_are_required(self):
         for field, changed in (("source", "https://example.test/cable.zip"),

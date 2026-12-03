@@ -211,6 +211,76 @@ function Initialize-OwnedAudioEndpoint {
 }
 
 
+
+function Get-OwnedSpeakerSelection($Observation, [string]$AdapterInstanceId) {
+    if ($Observation.selection_policy -cne 'owned-speakers-v1' -or
+        -not ($Observation.observation_passes -is [int] -or $Observation.observation_passes -is [long]) -or
+        $Observation.observation_passes -ne 2) {
+        throw 'The explicit native speaker policy or observation count differs.'
+    }
+    $owned = @($Observation.endpoints | Where-Object { $_.adapter_instance_id -ceq $AdapterInstanceId })
+    $passes = @($Observation.selection_observations)
+    if ($owned.Count -lt 1 -or $owned.Count -gt 64 -or $passes.Count -ne 2) {
+        throw 'The typed speaker observations must cover the exact owned adapter.'
+    }
+    $prior = $null
+    $selected = $null
+    foreach ($pass in $passes) {
+        $rows = @($pass)
+        if ($rows.Count -ne $owned.Count) { throw 'A complete speaker observation is missing an owned endpoint.' }
+        $ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $speakers = [Collections.Generic.List[object]]::new()
+        foreach ($row in $rows) {
+            $endpoint = $row.endpoint
+            if (-not ($endpoint.endpoint_id -is [string]) -or -not $ids.Add($endpoint.endpoint_id)) {
+                throw 'A typed speaker observation repeats or omits an endpoint ID.'
+            }
+            $actual = @($owned | Where-Object { $_.endpoint_id -ceq $endpoint.endpoint_id })
+            if ($actual.Count -ne 1) { throw 'A speaker observation belongs to another native endpoint.' }
+            foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id',
+                                 'state', 'data_flow', 'connector_count')) {
+                if ($actual[0].$field -cne $endpoint.$field) {
+                    throw 'A typed speaker observation differs from the complete native topology.'
+                }
+            }
+            if ($endpoint.state -ne 1 -or $endpoint.data_flow -cne 'eRender' -or
+                $endpoint.connector_count -ne 1 -or
+                -not ($row.form_factor.vartype -is [int] -or $row.form_factor.vartype -is [long]) -or
+                $row.form_factor.vartype -ne 19 -or
+                -not ($row.form_factor.value -is [int] -or $row.form_factor.value -is [long]) -or
+                $row.form_factor.value -lt 0 -or $row.form_factor.value -gt 10 -or
+                -not ($row.jack_subtype.vartype -is [int] -or $row.jack_subtype.vartype -is [long]) -or
+                $row.jack_subtype.vartype -ne 31 -or
+                -not ($row.jack_subtype.value -is [string]) -or
+                -not ($row.connected_connector_id -is [string]) -or
+                [string]::IsNullOrEmpty($row.connected_connector_id) -or
+                $row.connected_connector_id.Length -gt 4096 -or
+                $row.connected_connector_id.Contains([string][char]0)) {
+                throw 'The native speaker properties have the wrong type or bounded identity.'
+            }
+            $category = [guid]::Empty
+            if (-not [guid]::TryParse($row.jack_subtype.value, [ref]$category)) {
+                throw 'The native speaker jack subtype is not a category GUID.'
+            }
+            if ($row.form_factor.value -eq 1 -and
+                $category -eq [guid]'dff21ce1-f70f-11d0-b917-00a0c9223196') {
+                $speakers.Add($endpoint)
+            }
+        }
+        if ($speakers.Count -ne 1) { throw 'Exactly one owned Speakers/KSNODETYPE_SPEAKER route is required.' }
+        $current = $rows | ConvertTo-Json -Depth 12 -Compress
+        if ($null -ne $prior -and $current -cne $prior) {
+            throw 'The native speaker properties or opaque connected part changed between observations.'
+        }
+        $prior = $current
+        $selected = $speakers[0]
+    }
+    if ($selected.endpoint_id -cne $Observation.selected_endpoint.endpoint_id) {
+        throw 'The selected endpoint is not the unique typed owned speaker route.'
+    }
+    $selected
+}
+
 function Get-OwnedRenderCapture([string]$runtimePath) {
     if ([string]::IsNullOrWhiteSpace($runtimePath)) {
         throw 'The endpoint observer requires the exact prepared source-test Python.'
@@ -235,9 +305,17 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
             throw 'A native observer argument cannot be represented as one literal process argument.'
         }
     }
-    Invoke-OwnedProcess $python @('-I', '-B', '-X', 'utf8', ('"' + $observer + '"'),
+    $selectionPolicy = $null
+    if ($audio.preparation -ceq 'ordinary_signed_vbcable_pack46_x64_driver') {
+        $selectionPolicy = 'owned-speakers-v1'
+    }
+    $observerArguments = @('-I', '-B', '-X', 'utf8', ('"' + $observer + '"'),
         '--output', ('"' + $observationFile + '"'), '--adapter-instance-id',
-        ('"' + $devices[0] + '"')) (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
+        ('"' + $devices[0] + '"'))
+    if ($null -ne $selectionPolicy) {
+        $observerArguments += @('--selection-policy', $selectionPolicy)
+    }
+    Invoke-OwnedProcess $python $observerArguments (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
     $observation = Get-Content -LiteralPath $observationFile -Raw | ConvertFrom-Json
     $observerHash = (Get-FileHash -LiteralPath $observer -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($observation.status -cne 'PASS' -or $observation.schema -ne 1 -or
@@ -267,15 +345,24 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
             throw 'The native endpoint selection has an invalid bounded identity.'
         }
     }
-    $matching = @($rows | Where-Object { $_.adapter_instance_id -ceq $devices[0] })
-    if ($matching.Count -ne 1) { throw 'The admitted adapter has an ambiguous render endpoint.' }
+    if ($null -ne $selectionPolicy) {
+        $matching = @(Get-OwnedSpeakerSelection $observation $devices[0])
+    } else {
+        if ($observation.PSObject.Properties.Name -contains 'selection_policy') {
+            throw 'A legacy exact-one receipt cannot introduce a native selection policy.'
+        }
+        $matching = @($rows | Where-Object { $_.adapter_instance_id -ceq $devices[0] })
+        if ($matching.Count -ne 1) { throw 'The admitted adapter has an ambiguous render endpoint.' }
+    }
     foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id',
                          'state', 'data_flow', 'connector_count')) {
         if ($matching[0].$field -cne $selected.$field) {
             throw 'The selected endpoint differs from the complete native topology row.'
         }
     }
-    return [ordered]@{ schema = 1; backend = 'wasapi-loopback'; endpoint = $selected }
+    $result = [ordered]@{ schema = 1; backend = 'wasapi-loopback'; endpoint = $selected }
+    if ($null -ne $selectionPolicy) { $result['selection_policy'] = $selectionPolicy }
+    return $result
 }
 
 # Immutable official release asset; release API was checked on 2026-12-03.
