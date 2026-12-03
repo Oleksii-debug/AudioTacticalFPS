@@ -383,7 +383,7 @@ def strict_result(raw):
                     for name, count in observed.items()),
             "The complete five modules or their fixed counts did not all pass.")
     collected = [int(count) for count in re.findall(
-        r"^collected (\d+) items?\r?$", raw, re.MULTILINE)]
+        r"^(?:collecting \.\.\. )?collected (\d+) items?\r?$", raw, re.MULTILINE)]
     require(collected == list(observed.values()),
             "A complete module collection differs from its strict JUnit count.")
     summaries = re.findall(r"^Required suites complete: (\d+); passed=(\d+); failed=(\d+)\r?$",

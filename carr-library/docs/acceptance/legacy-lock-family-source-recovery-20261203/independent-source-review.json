@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS_ORIGINAL_EXECUTION_READBACK_VERIFIED",
+  "reviewer": "native_voice_verify",
+  "candidate_parser": "c65adc71d80e8000c9337af2b9295e40a4ddf7b8",
+  "executed_parser": "9c9408d7d7b64a18d009eeeb388288df9836d721",
+  "original_source": {
+    "commit": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+    "tree": "80182c86ac018523abbc5d6e4da88ef2b1b11843"
+  },
+  "original_run": 47167548953,
+  "original_controller": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be",
+  "original_overall_conclusion": "FAILURE_RETAINED",
+  "readback": {
+    "run": 47170633931,
+    "job": 144482710989,
+    "log_bytes": 186375,
+    "log_sha256": "b87d9467078cbc85b7e348ae456169af273a952051e0b334cd86b63ddf2a2130",
+    "verified_original_utf8_texts": 12
+  },
+  "actual_original_modules": [
+    {
+      "artifact": 15756129810,
+      "bytes": 55152,
+      "sha256": "f48aac7367bccdc8bf63bbc704f573699ef295d4c79ee07564d65a956b2e93f7",
+      "old_collections": [],
+      "new_collections": [
+        156,
+        27,
+        35,
+        16,
+        36
+      ],
+      "rows": [
+        {
+          "module": "tests/storage/test_legacy_transcription_recovery.py",
+          "passed": 156
+        },
+        {
+          "module": "tests/audio/test_owned_audio_processes.py",
+          "passed": 27
+        },
+        {
+          "module": "tests/audio/test_omnivoice_cpu_runtime.py",
+          "passed": 35
+        },
+        {
+          "module": "tests/packaging/test_omnivoice_cpu_setup.py",
+          "passed": 16
+        },
+        {
+          "module": "tests/audio/test_kx47_omnivoice.py",
+          "passed": 36
+        }
+      ],
+      "summaries": [
+        [
+          "5",
+          "5",
+          "0"
+        ]
+      ],
+      "total": 270
+    },
+    {
+      "artifact": 15755994834,
+      "bytes": 54774,
+      "sha256": "55b3ad85a8979272a8885679b710f068428451d318b31115795eeeaab4c76a6f",
+      "old_collections": [],
+      "new_collections": [
+        156,
+        27,
+        35,
+        16,
+        36
+      ],
+      "rows": [
+        {
+          "module": "tests/storage/test_legacy_transcription_recovery.py",
+          "passed": 156
+        },
+        {
+          "module": "tests/audio/test_owned_audio_processes.py",
+          "passed": 27
+        },
+        {
+          "module": "tests/audio/test_omnivoice_cpu_runtime.py",
+          "passed": 35
+        },
+        {
+          "module": "tests/packaging/test_omnivoice_cpu_setup.py",
+          "passed": 16
+        },
+        {
+          "module": "tests/audio/test_kx47_omnivoice.py",
+          "passed": 36
+        }
+      ],
+      "summaries": [
+        [
+          "5",
+          "5",
+          "0"
+        ]
+      ],
+      "total": 270
+    }
+  ],
+  "original_failed_node": {
+    "node": "tests/storage/test_legacy_transcription_recovery.py::test_actual_other_process_canonical_lock_refuses_backup_without_copying",
+    "per_artifact": [
+      {
+        "artifact": 15756129810,
+        "matched": 1
+      },
+      {
+        "artifact": 15755994834,
+        "matched": 1
+      }
+    ]
+  },
+  "source_snapshot_report": {
+    "each_before_after_bytes": 907975,
+    "each_sha256": "766d0000714695c5ca26258ba091e9e1b874af2c3ad26fca261826d96d01c99e",
+    "complete_tracked_files": 3705
+  },
+  "mechanical_delta": "Exactly one regex adds only the optional literal collecting ... prefix before the existing anchored collected count. Reversing that literal exactly reproduces the executed complete controller.",
+  "unchanged_guards": [
+    "Exact five RUN modules and matching strict JUnit PASS/zero-failure/zero-skip/exit0 rows.",
+    "Exact collection count per module and total270.",
+    "Exactly5/5/0 completion summary.",
+    "Original failing case executes exactly once and passes.",
+    "Source-only scope remains explicit; no installed inference or full product promotion."
+  ],
+  "validation_scope": {
+    "source_review": "PASS",
+    "actual_original_source_cases": "270 PASS Windows;270 PASS Linux; no new product run",
+    "equivalent_v8_regex_replay": "PASS",
+    "candidate_python_execution": "NOT_RUN",
+    "models": "NOT_RUN_BY_THIS_GATE"
+  },
+  "findings": []
+}
