@@ -1,0 +1,647 @@
+{
+  "schema": "res02-actual-nvda-outcome/1",
+  "source_commit": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+  "run_id": 47058679368,
+  "status": "FAIL",
+  "raw_logs": {
+    "uk": "096a3bd0ce1a2ad3132b6c229ab484d3c4432ebf",
+    "en": "b0fb0b34d15bff88b658c46346572f4dd7fd262c"
+  },
+  "reports": {
+    "uk": [
+      {
+        "schema": "resonance-actual-nvda/1",
+        "status": "FAIL",
+        "commit": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+        "ui_language": "uk",
+        "mode": "source",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "product_version": "0.2.0.dev3",
+        "nvda_version": "2026.3.1",
+        "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+        "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+        "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+        "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events",
+        "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+        "automatic_page_narration": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "braille": "NOT_RUN",
+        "nvda_synthesized_audio": "NOT_RUN",
+        "application_installation": "NOT_RUN",
+        "installation_kind": "source",
+        "complete_windows_bundle_acceptance": "NOT_RUN",
+        "checks": [
+          {
+            "name": "NVDA observes the initial search field",
+            "result": "PASS",
+            "focus": "Пошукові слова або фраза",
+            "first_sequence": 3,
+            "last_sequence": 7,
+            "expected_speech": [
+              "Пошукові слова або фраза"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Резонанс  ",
+              "tab control  ",
+              "Пошукові слова або фраза   edit   blank  "
+            ]
+          },
+          {
+            "name": "Tab reaches advanced-query button",
+            "result": "PASS",
+            "focus": "Створити розширений запит",
+            "first_sequence": 8,
+            "last_sequence": 9,
+            "expected_speech": [
+              "Створити розширений запит",
+              "button"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Створити розширений запит (A)   button   Alt plus   a"
+            ]
+          },
+          {
+            "name": "Shift+Tab returns to the search edit",
+            "result": "PASS",
+            "focus": "Пошукові слова або фраза",
+            "first_sequence": 10,
+            "last_sequence": 11,
+            "expected_speech": [
+              "Пошукові слова або фраза",
+              "edit"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Пошукові слова або фраза   edit   blank  "
+            ]
+          },
+          {
+            "name": "F1 opens the main keyboard guide",
+            "result": "PASS",
+            "focus": "Посібник з керування клавіатурою",
+            "first_sequence": 12,
+            "last_sequence": 18,
+            "expected_speech": [
+              "Посібник з керування клавіатурою"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Посібник з керування клавіатурою   dialog  ",
+              "edit   read only   multi line   Alt відкриває системні меню програми. Alt plus O відкриває Параметри. Tab і Shift plus Tab переміщують між елементами керування.  "
+            ]
+          },
+          {
+            "name": "Escape closes the main guide",
+            "result": "PASS",
+            "focus": "Пошукові слова або фраза",
+            "first_sequence": 19,
+            "last_sequence": 23,
+            "expected_speech": [],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Резонанс  ",
+              "tab control  ",
+              "Пошукові слова або фраза   edit   blank  "
+            ]
+          }
+        ],
+        "nvda_startup": {
+          "sequence": 2,
+          "kind": "startup_complete",
+          "nonce": "269f311f10b08e1ed227a6135e12cbe3ea4500046d2bec08",
+          "monotonic": 559.981062,
+          "nvda_version": "2026.3.1",
+          "synthesizer": "oneCore",
+          "nvda_pid": 7172,
+          "target_pid": 4764,
+          "config_path": "D:\\a\\_temp\\resonance-nvda-f6cku8r1\\nvda-profile",
+          "observer_path": "D:\\a\\_temp\\resonance-nvda-f6cku8r1\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+        },
+        "nvda_synthesis_driver": "oneCore",
+        "nvda_espeak_driver": "UNAVAILABLE",
+        "errors": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 549, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the selected source reader: focus='Повна сторінка або фрагмент тексту джерела'; required speech=('Повна сторінка або фрагмент тексту джерела', 'Resonance fixture text', '269f311f10b08e1ed227a6135e12cbe3ea4500046d2bec08')\n"
+        ],
+        "foreground_input_checks": [
+          {
+            "window": 524330,
+            "process_id": 4764
+          },
+          {
+            "window": 524330,
+            "process_id": 4764
+          },
+          {
+            "window": 524330,
+            "process_id": 4764
+          },
+          {
+            "window": 66322,
+            "process_id": 4764
+          },
+          {
+            "window": 524330,
+            "process_id": 4764
+          }
+        ],
+        "observations_sha256": "efed94f60ab6e6282a081c439e026746533651f8e5c483d6f317dd5e623ad0f8",
+        "nvda_automated_speech_and_focus": "FAIL"
+      },
+      {
+        "schema": "resonance-actual-nvda/1",
+        "status": "FAIL",
+        "commit": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+        "ui_language": "uk",
+        "mode": "installed",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "product_version": "0.2.0.dev3",
+        "nvda_version": "2026.3.1",
+        "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+        "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+        "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+        "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events",
+        "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+        "automatic_page_narration": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "braille": "NOT_RUN",
+        "nvda_synthesized_audio": "NOT_RUN",
+        "application_installation": "EXECUTED",
+        "installation_kind": "wheel",
+        "complete_windows_bundle_acceptance": "NOT_RUN",
+        "checks": [
+          {
+            "name": "NVDA observes the initial search field",
+            "result": "PASS",
+            "focus": "Пошукові слова або фраза",
+            "first_sequence": 3,
+            "last_sequence": 7,
+            "expected_speech": [
+              "Пошукові слова або фраза"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Резонанс  ",
+              "tab control  ",
+              "Пошукові слова або фраза   edit   blank  "
+            ]
+          },
+          {
+            "name": "Tab reaches advanced-query button",
+            "result": "PASS",
+            "focus": "Створити розширений запит",
+            "first_sequence": 8,
+            "last_sequence": 9,
+            "expected_speech": [
+              "Створити розширений запит",
+              "button"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Створити розширений запит (A)   button   Alt plus   a"
+            ]
+          },
+          {
+            "name": "Shift+Tab returns to the search edit",
+            "result": "PASS",
+            "focus": "Пошукові слова або фраза",
+            "first_sequence": 10,
+            "last_sequence": 11,
+            "expected_speech": [
+              "Пошукові слова або фраза",
+              "edit"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Пошукові слова або фраза   edit   blank  "
+            ]
+          },
+          {
+            "name": "F1 opens the main keyboard guide",
+            "result": "PASS",
+            "focus": "Посібник з керування клавіатурою",
+            "first_sequence": 12,
+            "last_sequence": 18,
+            "expected_speech": [
+              "Посібник з керування клавіатурою"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Посібник з керування клавіатурою   dialog  ",
+              "edit   read only   multi line   Alt відкриває системні меню програми. Alt plus O відкриває Параметри. Tab і Shift plus Tab переміщують між елементами керування.  "
+            ]
+          },
+          {
+            "name": "Escape closes the main guide",
+            "result": "PASS",
+            "focus": "Пошукові слова або фраза",
+            "first_sequence": 19,
+            "last_sequence": 23,
+            "expected_speech": [],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Резонанс  ",
+              "tab control  ",
+              "Пошукові слова або фраза   edit   blank  "
+            ]
+          }
+        ],
+        "nvda_startup": {
+          "sequence": 2,
+          "kind": "startup_complete",
+          "nonce": "a4636d2b9c0844952b82f7433e6186a9118ee9cf9eb741fd",
+          "monotonic": 590.5500507,
+          "nvda_version": "2026.3.1",
+          "synthesizer": "oneCore",
+          "nvda_pid": 3384,
+          "target_pid": 2352,
+          "config_path": "D:\\a\\_temp\\resonance-nvda-2uikot1_\\nvda-profile",
+          "observer_path": "D:\\a\\_temp\\resonance-nvda-2uikot1_\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+        },
+        "nvda_synthesis_driver": "oneCore",
+        "nvda_espeak_driver": "UNAVAILABLE",
+        "errors": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 549, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the selected source reader: focus='Повна сторінка або фрагмент тексту джерела'; required speech=('Повна сторінка або фрагмент тексту джерела', 'Resonance fixture text', 'a4636d2b9c0844952b82f7433e6186a9118ee9cf9eb741fd')\n"
+        ],
+        "foreground_input_checks": [
+          {
+            "window": 917666,
+            "process_id": 2352
+          },
+          {
+            "window": 917666,
+            "process_id": 2352
+          },
+          {
+            "window": 917666,
+            "process_id": 2352
+          },
+          {
+            "window": 197358,
+            "process_id": 2352
+          },
+          {
+            "window": 917666,
+            "process_id": 2352
+          }
+        ],
+        "observations_sha256": "ca9d6cfd8b6dbf3c6b3a5a04c9ecfaadc2d1133f7c3652f1992adf0fa1972d65",
+        "nvda_automated_speech_and_focus": "FAIL"
+      }
+    ],
+    "en": [
+      {
+        "schema": "resonance-actual-nvda/1",
+        "status": "FAIL",
+        "commit": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+        "ui_language": "en",
+        "mode": "source",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "product_version": "0.2.0.dev3",
+        "nvda_version": "2026.3.1",
+        "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+        "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+        "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+        "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events",
+        "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+        "automatic_page_narration": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "braille": "NOT_RUN",
+        "nvda_synthesized_audio": "NOT_RUN",
+        "application_installation": "NOT_RUN",
+        "installation_kind": "source",
+        "complete_windows_bundle_acceptance": "NOT_RUN",
+        "checks": [
+          {
+            "name": "NVDA observes the initial search field",
+            "result": "PASS",
+            "focus": "Search words or phrase",
+            "first_sequence": 3,
+            "last_sequence": 7,
+            "expected_speech": [
+              "Search words or phrase"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Resonance  ",
+              "tab control  ",
+              "Search words or phrase   edit   blank  "
+            ]
+          },
+          {
+            "name": "Tab reaches advanced-query button",
+            "result": "PASS",
+            "focus": "Build advanced query",
+            "first_sequence": 8,
+            "last_sequence": 9,
+            "expected_speech": [
+              "Build advanced query",
+              "button"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Build advanced query   button   Alt plus   a"
+            ]
+          },
+          {
+            "name": "Shift+Tab returns to the search edit",
+            "result": "PASS",
+            "focus": "Search words or phrase",
+            "first_sequence": 10,
+            "last_sequence": 11,
+            "expected_speech": [
+              "Search words or phrase",
+              "edit"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Search words or phrase   edit   blank  "
+            ]
+          },
+          {
+            "name": "F1 opens the main keyboard guide",
+            "result": "PASS",
+            "focus": "Keyboard guide",
+            "first_sequence": 12,
+            "last_sequence": 18,
+            "expected_speech": [
+              "Keyboard guide"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Keyboard guide   dialog  ",
+              "edit   read only   multi line   Alt opens the native menus. Alt plus O opens Options. Tab and Shift plus Tab move between controls.  "
+            ]
+          },
+          {
+            "name": "Escape closes the main guide",
+            "result": "PASS",
+            "focus": "Search words or phrase",
+            "first_sequence": 19,
+            "last_sequence": 23,
+            "expected_speech": [],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Resonance  ",
+              "tab control  ",
+              "Search words or phrase   edit   blank  "
+            ]
+          }
+        ],
+        "nvda_startup": {
+          "sequence": 2,
+          "kind": "startup_complete",
+          "nonce": "336bc5552339ec5daf0a6468e78e663d81a60529cf8d5a6c",
+          "monotonic": 433.7919563,
+          "nvda_version": "2026.3.1",
+          "synthesizer": "oneCore",
+          "nvda_pid": 8164,
+          "target_pid": 1592,
+          "config_path": "D:\\a\\_temp\\resonance-nvda-bd8rsgb5\\nvda-profile",
+          "observer_path": "D:\\a\\_temp\\resonance-nvda-bd8rsgb5\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+        },
+        "nvda_synthesis_driver": "oneCore",
+        "nvda_espeak_driver": "UNAVAILABLE",
+        "errors": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 549, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the selected source reader: focus='Full source page or text segment'; required speech=('Full source page or text segment', 'Resonance fixture text', '336bc5552339ec5daf0a6468e78e663d81a60529cf8d5a6c')\n"
+        ],
+        "foreground_input_checks": [
+          {
+            "window": 524354,
+            "process_id": 1592
+          },
+          {
+            "window": 524354,
+            "process_id": 1592
+          },
+          {
+            "window": 524354,
+            "process_id": 1592
+          },
+          {
+            "window": 131830,
+            "process_id": 1592
+          },
+          {
+            "window": 524354,
+            "process_id": 1592
+          }
+        ],
+        "observations_sha256": "c5f4a7d9eec0fbc77de4c35d494c166754b1daa6d00063dd010b300397c80cd6",
+        "nvda_automated_speech_and_focus": "FAIL"
+      },
+      {
+        "schema": "resonance-actual-nvda/1",
+        "status": "FAIL",
+        "commit": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+        "ui_language": "en",
+        "mode": "installed",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "product_version": "0.2.0.dev3",
+        "nvda_version": "2026.3.1",
+        "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+        "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+        "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+        "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events",
+        "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+        "automatic_page_narration": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "braille": "NOT_RUN",
+        "nvda_synthesized_audio": "NOT_RUN",
+        "application_installation": "EXECUTED",
+        "installation_kind": "wheel",
+        "complete_windows_bundle_acceptance": "NOT_RUN",
+        "checks": [
+          {
+            "name": "NVDA observes the initial search field",
+            "result": "PASS",
+            "focus": "Search words or phrase",
+            "first_sequence": 3,
+            "last_sequence": 7,
+            "expected_speech": [
+              "Search words or phrase"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Resonance  ",
+              "tab control  ",
+              "Search words or phrase   edit   blank  "
+            ]
+          },
+          {
+            "name": "Tab reaches advanced-query button",
+            "result": "PASS",
+            "focus": "Build advanced query",
+            "first_sequence": 8,
+            "last_sequence": 9,
+            "expected_speech": [
+              "Build advanced query",
+              "button"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Build advanced query   button   Alt plus   a"
+            ]
+          },
+          {
+            "name": "Shift+Tab returns to the search edit",
+            "result": "PASS",
+            "focus": "Search words or phrase",
+            "first_sequence": 10,
+            "last_sequence": 11,
+            "expected_speech": [
+              "Search words or phrase",
+              "edit"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Search words or phrase   edit   blank  "
+            ]
+          },
+          {
+            "name": "F1 opens the main keyboard guide",
+            "result": "PASS",
+            "focus": "Keyboard guide",
+            "first_sequence": 12,
+            "last_sequence": 18,
+            "expected_speech": [
+              "Keyboard guide"
+            ],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Keyboard guide   dialog  ",
+              "edit   read only   multi line   Alt opens the native menus. Alt plus O opens Options. Tab and Shift plus Tab move between controls.  "
+            ]
+          },
+          {
+            "name": "Escape closes the main guide",
+            "result": "PASS",
+            "focus": "Search words or phrase",
+            "first_sequence": 19,
+            "last_sequence": 23,
+            "expected_speech": [],
+            "native_text_verified": false,
+            "observed_speech": [
+              "Resonance  ",
+              "tab control  ",
+              "Search words or phrase   edit   blank  "
+            ]
+          }
+        ],
+        "nvda_startup": {
+          "sequence": 2,
+          "kind": "startup_complete",
+          "nonce": "e09dcf8518206b59337639fd19693a1bdd17e617c1aebbcf",
+          "monotonic": 464.37231,
+          "nvda_version": "2026.3.1",
+          "synthesizer": "oneCore",
+          "nvda_pid": 3916,
+          "target_pid": 736,
+          "config_path": "D:\\a\\_temp\\resonance-nvda-49v9za_l\\nvda-profile",
+          "observer_path": "D:\\a\\_temp\\resonance-nvda-49v9za_l\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+        },
+        "nvda_synthesis_driver": "oneCore",
+        "nvda_espeak_driver": "UNAVAILABLE",
+        "errors": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 549, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the selected source reader: focus='Full source page or text segment'; required speech=('Full source page or text segment', 'Resonance fixture text', 'e09dcf8518206b59337639fd19693a1bdd17e617c1aebbcf')\n"
+        ],
+        "foreground_input_checks": [
+          {
+            "window": 262900,
+            "process_id": 736
+          },
+          {
+            "window": 262900,
+            "process_id": 736
+          },
+          {
+            "window": 262900,
+            "process_id": 736
+          },
+          {
+            "window": 197320,
+            "process_id": 736
+          },
+          {
+            "window": 262900,
+            "process_id": 736
+          }
+        ],
+        "observations_sha256": "7a2f5dbed724dfd797e239bbb6b73118f790af9faf6233d610443f7ca5b126b1",
+        "nvda_automated_speech_and_focus": "FAIL"
+      }
+    ]
+  },
+  "analysis": {
+    "common_failure": "Ctrl+R selected source reader; native focus label correct, combined exact TextInfo/speech predicate timed out after first five PASS checks.",
+    "cause": "UNDETERMINED_PENDING_ACTUAL_OBSERVATION_ROWS",
+    "contract_cases": 15,
+    "checkbox_scenarios": "NOT_REACHED",
+    "standard_exe": "NOT_RUN",
+    "required_checks_per_mode": 36
+  },
+  "artifacts": [
+    {
+      "id": 15705552318,
+      "node_id": "MDg6QXJ0aWZhY3QxNTcwNTU1MjMxOA==",
+      "name": "res02-actual-nvda-uk-8f1b3e10468d826575a47f0f221ad9b7c858109f-1",
+      "size_in_bytes": 83818,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15705552318",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15705552318/zip",
+      "expired": false,
+      "digest": "sha256:9a7438c300765fc2d3bcd24f668c47811e6fb4d14407ef082f99fa18587c3c59",
+      "created_at": "2026-12-03T09:44:10Z",
+      "updated_at": "2026-12-03T09:44:10Z",
+      "expires_at": "2026-12-10T09:44:09Z",
+      "workflow_run": {
+        "id": 47058679368,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "8f1b3e10468d826575a47f0f221ad9b7c858109f"
+      }
+    },
+    {
+      "id": 15704813409,
+      "node_id": "MDg6QXJ0aWZhY3QxNTcwNDgxMzQwOQ==",
+      "name": "res02-actual-nvda-en-8f1b3e10468d826575a47f0f221ad9b7c858109f-1",
+      "size_in_bytes": 79185,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15704813409",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15704813409/zip",
+      "expired": false,
+      "digest": "sha256:68b2608c2cc7ce828339f6cfae3aa0897e5314935022affbb65c2eaa508973b0",
+      "created_at": "2026-12-03T09:47:25Z",
+      "updated_at": "2026-12-03T09:47:25Z",
+      "expires_at": "2026-12-10T09:47:23Z",
+      "workflow_run": {
+        "id": 47058679368,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "8f1b3e10468d826575a47f0f221ad9b7c858109f"
+      }
+    }
+  ],
+  "diagnostic_source": "9f8486160c10b8295ca0899f0b29e841645de10f"
+}
