@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "phase": "platform",
+  "status": "PASS",
+  "started_at": "2026-12-03T19:57:49.714119+00:00",
+  "source_only": true,
+  "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+  "actual_model_qualification": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "native_uia_msaa_acceptance": "NOT_RUN",
+  "nvda_acceptance": "NOT_RUN",
+  "managed_windows_update": "NOT_RUN",
+  "identity_before": {
+    "product": {
+      "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+      "tree": "6e7af253bee6346a615c36d643c7455089bfd428",
+      "source_tree": "ed9db0759057b591854331c88e13ac1c802b4c69",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+    },
+    "control_commit": "4c44d5059ddae29b6e5ee9f3b4c321411dd27fa5",
+    "control_tree": "284f6d0ef70261692e535ce73ede41392f8156ad",
+    "manifest_sha256": "d46b6d6eb9738191b6b444ad963c58adb0278dc47313b775900b555d314d18e5",
+    "driver_sha256": "81c6ddb429051360f08a804f84b14710863d9b44f236f0d0610f15a64539a3b0"
+  },
+  "required_suites": [
+    "tests/storage/test_res12_descriptor_close.py",
+    "tests/test_res12_native_lock_nontruncating.py",
+    "tests/extract/test_res10_osd_consistency.py"
+  ],
+  "command": [
+    "/home/runner/work/_temp/composed-source-runtime/environment/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "tests/storage/test_res12_descriptor_close.py",
+    "tests/test_res12_native_lock_nontruncating.py",
+    "tests/extract/test_res10_osd_consistency.py"
+  ],
+  "network_scope": "OFFLINE",
+  "native_fixture_before": {
+    "kind": "OBSERVED_LINUX_DISTRIBUTION_FIXTURE",
+    "files": [
+      {
+        "requested": "/usr/bin/ffmpeg",
+        "path": "/usr/bin/ffmpeg",
+        "bytes": 342488,
+        "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+      },
+      {
+        "requested": "/usr/bin/ffprobe",
+        "path": "/usr/bin/ffprobe",
+        "bytes": 191888,
+        "sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f"
+      },
+      {
+        "requested": "/usr/bin/fluidsynth",
+        "path": "/usr/bin/fluidsynth",
+        "bytes": 35944,
+        "sha256": "7a1c066c88e882fa885f2e6eda0eec033ef26d261a2a96a18b269fa974fd3e91"
+      },
+      {
+        "requested": "/usr/bin/tesseract",
+        "path": "/usr/bin/tesseract",
+        "bytes": 39320,
+        "sha256": "9f831cab7525c3dab04af41bda35182af7ea1df9dceeaaa2f3bf207ac45c06a5"
+      },
+      {
+        "requested": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3",
+        "path": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.2.2",
+        "bytes": 559448,
+        "sha256": "7473582d1d09f2832ecf26599c4b6a27972d6c5ca26f2d6aa57e870673237e47"
+      },
+      {
+        "requested": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+        "path": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+        "bytes": 5969788,
+        "sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854"
+      },
+      {
+        "requested": "/usr/share/doc/timgm6mb-soundfont/copyright",
+        "path": "/usr/share/doc/timgm6mb-soundfont/copyright",
+        "bytes": 2307,
+        "sha256": "6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9"
+      },
+      {
+        "requested": "/usr/share/doc/libfluidsynth3/copyright",
+        "path": "/usr/share/doc/libfluidsynth3/copyright",
+        "bytes": 25087,
+        "sha256": "0a46b5f6e1bebb093c950d1cfffe434ab163b7cf8b61809bd09e59cb3aed0610"
+      },
+      {
+        "requested": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "bytes": 759720,
+        "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+        "bytes": 10562727,
+        "sha256": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+        "bytes": 4113088,
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+        "bytes": 3825102,
+        "sha256": "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+        "bytes": 4427661,
+        "sha256": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+      }
+    ],
+    "version_output": {
+      "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers\nbuilt with gcc 13 (Ubuntu 13.2.0-23ubuntu3)\nconfiguration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared\nlibavutil      58. 29.100 / 58. 29.100\nlibavcodec     60. 31.102 / 60. 31.102\nlibavformat    60. 16.100 / 60. 16.100\nlibavdevice    60.  3.100 / 60.  3.100\nlibavfilter     9. 12.100 /  9. 12.100\nlibswscale      7.  5.100 /  7.  5.100\nlibswresample   4. 12.100 /  4. 12.100\nlibpostproc    57.  3.100 / 57.  3.100\n",
+      "fluidsynth": "FluidSynth runtime version 2.3.4\nCopyright (C) 2000-2023 Peter Hanappe and others.\nDistributed under the LGPL license.\nSoundFont(R) is a registered trademark of Creative Technology Ltd.\n\nFluidSynth executable version 2.3.4\nSample type=double\n",
+      "tesseract": "tesseract 5.3.4\n leptonica-1.82.0\n  libgif 5.2.1 : libjpeg 8d (libjpeg-turbo 2.1.5) : libpng 1.6.43 : libtiff 4.5.1 : zlib 1.3 : libwebp 1.3.2 : libopenjp2 2.5.0\n Found AVX512BW\n Found AVX512F\n Found AVX512VNNI\n Found AVX2\n Found AVX\n Found FMA\n Found SSE4.1\n Found OpenMP 201511\n Found libarchive 3.7.2 zlib/1.3 liblzma/5.4.5 bz2lib/1.0.8 liblz4/1.9.4 libzstd/1.5.5\n Found libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\n"
+    },
+    "package_policy": "existing RES-05/RES-10 native fixture only",
+    "executable_runtime_admission": "NOT_GRANTED"
+  },
+  "exit_code": 0,
+  "log": {
+    "path": "platform.log",
+    "bytes": 9236,
+    "sha256": "328e810dd82801da062df7e5325a095b47a684a5d775274dc472233b97ced4b9"
+  },
+  "module_results": [
+    {
+      "status": "PASS",
+      "suite": "tests/test_res12_native_lock_nontruncating.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.4
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_res12_descriptor_close.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.7
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/extract/test_res10_osd_consistency.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.64
+    }
+  ],
+  "modules": 3,
+  "passed": 51,
+  "failed": 0,
+  "skipped": 0,
+  "native_fixture_after": {
+    "kind": "OBSERVED_LINUX_DISTRIBUTION_FIXTURE",
+    "files": [
+      {
+        "requested": "/usr/bin/ffmpeg",
+        "path": "/usr/bin/ffmpeg",
+        "bytes": 342488,
+        "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+      },
+      {
+        "requested": "/usr/bin/ffprobe",
+        "path": "/usr/bin/ffprobe",
+        "bytes": 191888,
+        "sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f"
+      },
+      {
+        "requested": "/usr/bin/fluidsynth",
+        "path": "/usr/bin/fluidsynth",
+        "bytes": 35944,
+        "sha256": "7a1c066c88e882fa885f2e6eda0eec033ef26d261a2a96a18b269fa974fd3e91"
+      },
+      {
+        "requested": "/usr/bin/tesseract",
+        "path": "/usr/bin/tesseract",
+        "bytes": 39320,
+        "sha256": "9f831cab7525c3dab04af41bda35182af7ea1df9dceeaaa2f3bf207ac45c06a5"
+      },
+      {
+        "requested": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3",
+        "path": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.2.2",
+        "bytes": 559448,
+        "sha256": "7473582d1d09f2832ecf26599c4b6a27972d6c5ca26f2d6aa57e870673237e47"
+      },
+      {
+        "requested": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+        "path": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+        "bytes": 5969788,
+        "sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854"
+      },
+      {
+        "requested": "/usr/share/doc/timgm6mb-soundfont/copyright",
+        "path": "/usr/share/doc/timgm6mb-soundfont/copyright",
+        "bytes": 2307,
+        "sha256": "6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9"
+      },
+      {
+        "requested": "/usr/share/doc/libfluidsynth3/copyright",
+        "path": "/usr/share/doc/libfluidsynth3/copyright",
+        "bytes": 25087,
+        "sha256": "0a46b5f6e1bebb093c950d1cfffe434ab163b7cf8b61809bd09e59cb3aed0610"
+      },
+      {
+        "requested": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "bytes": 759720,
+        "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+        "bytes": 10562727,
+        "sha256": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+        "bytes": 4113088,
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+        "bytes": 3825102,
+        "sha256": "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b"
+      },
+      {
+        "requested": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+        "path": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+        "bytes": 4427661,
+        "sha256": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+      }
+    ],
+    "version_output": {
+      "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers\nbuilt with gcc 13 (Ubuntu 13.2.0-23ubuntu3)\nconfiguration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared\nlibavutil      58. 29.100 / 58. 29.100\nlibavcodec     60. 31.102 / 60. 31.102\nlibavformat    60. 16.100 / 60. 16.100\nlibavdevice    60.  3.100 / 60.  3.100\nlibavfilter     9. 12.100 /  9. 12.100\nlibswscale      7.  5.100 /  7.  5.100\nlibswresample   4. 12.100 /  4. 12.100\nlibpostproc    57.  3.100 / 57.  3.100\n",
+      "fluidsynth": "FluidSynth runtime version 2.3.4\nCopyright (C) 2000-2023 Peter Hanappe and others.\nDistributed under the LGPL license.\nSoundFont(R) is a registered trademark of Creative Technology Ltd.\n\nFluidSynth executable version 2.3.4\nSample type=double\n",
+      "tesseract": "tesseract 5.3.4\n leptonica-1.82.0\n  libgif 5.2.1 : libjpeg 8d (libjpeg-turbo 2.1.5) : libpng 1.6.43 : libtiff 4.5.1 : zlib 1.3 : libwebp 1.3.2 : libopenjp2 2.5.0\n Found AVX512BW\n Found AVX512F\n Found AVX512VNNI\n Found AVX2\n Found AVX\n Found FMA\n Found SSE4.1\n Found OpenMP 201511\n Found libarchive 3.7.2 zlib/1.3 liblzma/5.4.5 bz2lib/1.0.8 liblz4/1.9.4 libzstd/1.5.5\n Found libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\n"
+    },
+    "package_policy": "existing RES-05/RES-10 native fixture only",
+    "executable_runtime_admission": "NOT_GRANTED"
+  },
+  "identity_after": {
+    "product": {
+      "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+      "tree": "6e7af253bee6346a615c36d643c7455089bfd428",
+      "source_tree": "ed9db0759057b591854331c88e13ac1c802b4c69",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+    },
+    "control_commit": "4c44d5059ddae29b6e5ee9f3b4c321411dd27fa5",
+    "control_tree": "284f6d0ef70261692e535ce73ede41392f8156ad",
+    "manifest_sha256": "d46b6d6eb9738191b6b444ad963c58adb0278dc47313b775900b555d314d18e5",
+    "driver_sha256": "81c6ddb429051360f08a804f84b14710863d9b44f236f0d0610f15a64539a3b0"
+  },
+  "finished_at": "2026-12-03T19:57:53.300192+00:00"
+}
