@@ -17,7 +17,8 @@ import subprocess
 from tempfile import TemporaryFile
 import time
 
-from ..audio.jobs import checked_directory, file_identity, regular_file, verified_reader
+from ..audio.jobs import (checked_directory, file_identity, publish_new, regular_file,
+                          sha256_file, verified_reader)
 from .models import ConversionError, ConversionUnavailable
 
 CALIBRE_SUFFIXES = frozenset(('.azw', '.azw3', '.chm', '.djvu', '.lit', '.mobi', '.prc', '.tcr'))
@@ -288,6 +289,42 @@ def _run(args, stage, deadline, *, environment, output=None, output_limit=0, sta
             process.wait()
 
 
+def _verify_chm_input(path, identity, digest, deadline):
+    """The native-only copy grants no authority to change the held source."""
+    from .adapters import _remaining
+    def cancelled():
+        _remaining(deadline)
+        return False
+    info = regular_file(path)
+    if info.st_nlink != 1 or file_identity(info) != identity:
+        raise ConversionError('The private CHM input changed during conversion.')
+    if sha256_file(path, expected_identity=identity, cancelled=cancelled) != digest:
+        raise ConversionError('The private CHM input checksum changed during conversion.')
+
+
+def _chm_input(source, data, private, budget, deadline):
+    """CHMLib's Windows reader opens with exclusive sharing.
+
+    Preserve the parent's immutable snapshot lease. Give this native reader an
+    independent private copy, with no live descriptor while it opens the copy.
+    The current worker already owns the verified source bytes in data.
+    """
+    from .adapters import _remaining
+    if type(data) is not bytes or not 0 < len(data) <= budget.max_source_bytes:
+        raise ConversionError('The private CHM input exceeds its source budget.')
+    def cancelled():
+        _remaining(deadline)
+        return False
+    info = regular_file(source)
+    if info.st_nlink != 1 or info.st_size != len(data):
+        raise ConversionError('The private CHM source identity changed.')
+    path = private / 'source.chm'
+    publish_new(source, path, cancelled=cancelled, expected_identity=file_identity(info))
+    identity, digest = file_identity(regular_file(path)), sha256(data).hexdigest()
+    _verify_chm_input(path, identity, digest, deadline)
+    return path, identity, digest
+
+
 def calibre_records(source, data, suffix, budget, deadline, selection):
     from .adapters import _remaining
     _input_header(data, suffix)
@@ -299,20 +336,27 @@ def calibre_records(source, data, suffix, budget, deadline, selection):
     for name in ('home', 'config', 'cache', 'temporary'):
         (private / name).mkdir(mode=0o700)
     environment = _environment(private, Path(selection['root']))
-    stage_limit = budget.max_source_bytes + budget.max_text_bytes + PRIVATE_BYTES
+    # The existing parent reservation funds two source-sized private copies.
+    source_copies = 2 if suffix == '.chm' else 1
+    stage_limit = source_copies * budget.max_source_bytes + budget.max_text_bytes + PRIVATE_BYTES
     version, _ = _run([executable, '--version'], source.parent, deadline,
                      environment=environment, stage_limit=stage_limit)
     version = version.decode('utf-8', 'strict').strip()
-    if not re.fullmatch(r'ebook-convert(?:\.exe)? \(calibre [0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?\)', version):
+    if not re.fullmatch(r'ebook-convert(?:\.exe)? \(calibre [0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?\)'
+                        r'(?:\r?\nCreated by: Kovid Goyal <kovid@kovidgoyal\.net>)?', version):
         raise ConversionUnavailable('The selected executable did not identify a compatible bounded Calibre CLI.')
     _admit(selection, deadline)
     output = source.parent / 'calibre-reading.txt'
     if os.path.lexists(output):
         raise ConversionError('Private Calibre output already exists.')
-    _, had_warnings = _run([executable, source, output, '--txt-output-encoding=utf-8',
+    native_input = _chm_input(source, data, private, budget, deadline) if suffix == '.chm' else None
+    native_source = native_input[0] if native_input is not None else source
+    _, had_warnings = _run([executable, native_source, output, '--txt-output-encoding=utf-8',
         '--txt-output-formatting=plain', '--newline=unix', '--max-line-length=0'],
         source.parent, deadline, environment=environment, output=output,
         output_limit=budget.max_text_bytes, stage_limit=stage_limit)
+    if native_input is not None:
+        _verify_chm_input(*native_input, deadline)
     _admit(selection, deadline)
     info = regular_file(output)
     if info.st_nlink != 1 or not 0 < info.st_size <= budget.max_text_bytes:
