@@ -1,0 +1,68 @@
+{
+  "schema": "carr-native-schema-artifact-preparation-review/1",
+  "parent": "353ef8425809deb51e6f71b7d7b0331a2d0c40ef",
+  "authority": "ISOLATED_SYNTHETIC_TEST_ONLY",
+  "status": "SOURCE_REVIEW_CANDIDATE_NOT_EXECUTED",
+  "source_roles": {
+    "a0": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "a5": "091a38bcb776c616e1f734a9064315ec19b1dd8d",
+    "b6": "457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9"
+  },
+  "source_proof": {
+    "a5": "Original49complete846PASSbothOS, distinct actual source runtimes retained",
+    "b6_control": "b8ea8f0314e01787ff85e1f4319d3ee73af71d2e",
+    "b6_tree": "4cae621ab52422bb8bf690599152bb56f0d227a8",
+    "b6_src": "074eab0267df21367d12a45dea9591d047197cac",
+    "b6_manifest_sha256": "4186c6d9c5f816431c1da3bcb96fa26145629007f2c247f32e37cd5fac8f36bf",
+    "b6_driver_sha256": "6a036582180483ab11dda41ba668f6787357c4d8c53db40b21858235a3c37077",
+    "b6_platform_modules": {
+      "linux": 204,
+      "windows": 211
+    },
+    "b6_status": "PENDING_ACTUAL_COMPLETE_PROOFS; newer canonical source requires explicit later rebind"
+  },
+  "native_input_schema": "carr-native-schema-bridge-input/3",
+  "host_receipt_schema": "carr-native-schema-host-input/2",
+  "runtime": {
+    "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "lock_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+    "expected_inventory": "DERIVED_FROM_AUTHENTICATED_ARCHIVE_ONLY",
+    "caller_manifest": "REFUSED",
+    "scope": "Before every actual native Owner invocation and after full family settlement; actual external worker base checked before application import.",
+    "venv_config": "Exact home/executable/version3.11.18/system-site=false, unique five-field cfg, retained actual digest",
+    "venv_stub": "Bytes derived from pinned archive's actual CPython launcher location, not caller-resealed receipt",
+    "primary_source": {
+      "repository": "python/cpython",
+      "ref": "v3.11.18",
+      "path": "Lib/venv/__init__.py",
+      "blob": "4403f2b1c4ef60c4175ad69d5d9d1eb4b358451b",
+      "configuration_lines": [
+        185,
+        216
+      ],
+      "launcher_lines": [
+        254,
+        280
+      ]
+    }
+  },
+  "regression_inventory": [
+    {
+      "path": "tests/schema_transition/test_native_bridge_contract.py",
+      "methods": 24
+    },
+    {
+      "path": "tests/schema_transition/test_native_bridge_artifacts.py",
+      "methods": 15
+    }
+  ],
+  "regression_status": "NOT_RUN",
+  "syntax_parse": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "operator_host_install": "NOT_RUN",
+  "managed_install": "NOT_RUN",
+  "native_update": "NOT_RUN",
+  "remote_refs_changed": false,
+  "old_evidence": "Original13contracts, A49, retained19pair, old2399 failures/successes keep exact old source identities. No outcome transfer.",
+  "scope_files": "Only native test/preparation scripts, portable contracts, their frozen suite manifest and documentation. No application production/updater/DDL/workflow changes."
+}

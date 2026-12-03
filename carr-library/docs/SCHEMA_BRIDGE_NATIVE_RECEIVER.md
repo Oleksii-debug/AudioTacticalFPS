@@ -12,14 +12,14 @@ executed or established by this candidate.
 | --- | --- | --- |
 | A0 | `665acf2c1fdb5a30a05ef31c482eb02dcaf1e141` | Genuine schema-5 source baseline; its commit is not signed-release provenance. |
 | A5 | `091a38bcb776c616e1f734a9064315ec19b1dd8d` | Genuine schema-5 bridge with the retained admission-mutex correction and actual 49-module source qualification. |
-| B6 | `d4842a9bc8bd3c44fcd4ee7a55e527668dec9781` | The current composed schema-6 source, including concurrent canonical changes and the translation validation correction. |
+| B6 | `457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9` | Explicit schema-6 qualification candidate, including the then-current canonical fixes and corrected positive OmniVoice fixtures; this is not a final delivery identity. |
 
 A5 source run 47101031670 actually completed all 49 full modules / 846 passing
 cases on both Linux and Windows. The Windows source runner was CPython 3.11.9;
 that evidence is distinct from the exact CPython 3.11.18 native controller.
 
 B6 is bound to the exact source receiver
-`2399c20eddfa9a70d4e0e9fd344d4441c349d65e`. Its complete platform gates
+`b8ea8f0314e01787ff85e1f4319d3ee73af71d2e`. Its complete platform gates
 are pending. Native admission requires their actual original per-phase records;
 a planned manifest, an older B source result or an aggregate-only report cannot
 satisfy this boundary. No B build, installer, prepared operator host or installed
@@ -39,11 +39,12 @@ The top-level JSON has exactly these fields:
 
 | Field | Exact meaning |
 | --- | --- |
-| `schema` | `carr-native-schema-bridge-input/2` |
+| `schema` | `carr-native-schema-bridge-input/3` |
 | `authority` | `ISOLATED_SYNTHETIC_TEST_ONLY` |
 | `repositories` | Separate ordinary absolute local checkouts for `a0`, `a5`, `b6`. |
 | `builds` | The exact already-produced artifacts below for each of those roles. |
 | `hosts` | Two separate already-prepared external operator-host receipts, `a0` and `a5`. |
+| `operator_runtime` | Exactly `archive` (a retained file reference) and `root` (the complete expanded base directory), derived from the fixed product CPython archive. |
 | `qualification` | The original A49 Linux/Windows reports and all seven original B phase reports per OS, with exact source/control identities. |
 
 Every artifact reference has exactly `path`, positive `bytes` and a complete
@@ -82,9 +83,9 @@ publication-edition 5→6 plan.
 
 Each host receipt has exactly:
 
-`schema, source_commit, wheel_sha256, python, prefix, site_packages, python_sha256, python_version, payload_sha256`.
+`schema, source_commit, wheel_sha256, python, prefix, site_packages, python_sha256, python_version, payload_sha256, runtime_root, pyvenv_cfg`.
 
-The schema is `carr-native-schema-host-input/1`, the version is the actual
+The schema is `carr-native-schema-host-input/2`, the version is the actual
 `[3, 11, 18]`, the interpreter is `prefix/Scripts/python.exe`, and the
 packages are under `prefix/Lib/site-packages`. The complete actual
 `carr_library` and `bootstrap` payloads must equal their exact verified
@@ -125,15 +126,49 @@ unexpectedly skipped nodes fail admission even when aggregate counts match.
 The original Windows media receipt must be unchanged before and after its real
 complete media modules.
 
-Final counts are 193 modules on Linux and 200 on Windows, including the three
+Final counts are 204 modules on Linux and 211 on Windows, including the three
 complete loopback modules. Aggregated case counts must equal every supplied
 module row, and the final skip count must be the explicit native-platform
 obligation. This receiver does not call those overall results zero-skip.
 
-The input schema is now version2 because B source qualification contains the
-seven original phase records instead of one aggregate record. This does not
+The input schema is now version3 because the immutable public base-runtime archive and actual venv configuration are explicit required inputs. B source qualification still requires all seven original phase records instead of one aggregate record. This does not
 change the production updater's v1 schema-equality admission, the signed
 transition plan or protected commit semantics.
+
+### Fixed base runtime and venv provenance
+
+Both A operator hosts must use the retained original CPython 3.11.18 Windows
+archive fixed by the unchanged product lock:
+SHA256 `f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f`.
+The receiver verifies that complete compressed byte identity, parses only
+bounded ordinary tar members, and derives the entire expected base file and
+directory inventory itself. A caller-supplied inventory is not accepted.
+The actual expanded executable, Python DLL, standard library and every other
+file and directory must match that authenticated archive. Added empty
+directories, bytecode, redirected/hardlinked files and changed payloads refuse.
+
+Each host's `pyvenv.cfg` must be the actual file under its prefix, have its retained
+hash, and declare the exact fixed home/executable, version3.11.18 and disabled
+system site packages. Duplicate or additional configuration fields refuse.
+The venv stub is also independently compared with the archive's launcher bytes:
+exact CPython v3.11.18 selects `Lib/venv/scripts/nt/python.exe` or its
+documented existing `venvlauncher.exe` fallback. Resealing a substituted
+stub in a host receipt cannot admit it.
+
+The actual native `Owner` performs the complete runtime/host check before
+every application, installer, staged-lock or helper invocation and again after
+its real Job family has settled, before closing its owned log. A changed base
+or cfg cannot become success; a secondary identity failure preserves the
+original command error. External workers independently compare their actual
+`sys.base_prefix` and `sys._base_executable` with that same base before
+loading either application package. Installed application workers retain
+their existing managed-program inventory admission.
+
+The portable tests use an explicitly synthetic, non-executable tar and replace
+the fixed digest only within each fixture scope. They test rejection of
+resealed archives/stubs, cfg redirection, unlisted files/directories, special
+tar entries, a changed actual worker base, and before-start/after-settlement
+identity failures. They do not manufacture native qualification.
 
 ## Actual native sequence
 
@@ -237,7 +272,7 @@ review rather than being removed with a broad recursive cleanup.
 
 ## Portable source contracts and current limits
 
-`tests/schema_transition/test_native_bridge_contract.py` has 17 portable
+`tests/schema_transition/test_native_bridge_contract.py` has 24 portable
 unittest methods with multiple boundary cases. It uses small actual synthetic
 files for artifact/receipt validation and explicit doubles for the controller's
 ownership/error boundary. It never runs a setup, Python product process or
@@ -262,3 +297,22 @@ Authenticode qualification, NVDA and deliberate crash-window execution are not
 claimed. The final corrected source identities, complete artifact receipts and
 already admitted native environments remain prerequisites for the explicit
 later installation phase.
+
+## Connected artifact preparation
+
+The separate executable preparer is
+`scripts/prepare_schema_bridge_native_artifacts.py`.
+Its contract, exact input/output paths, admitted public tool sources and the
+three-role sequence are documented in
+[SCHEMA_BRIDGE_ARTIFACT_PREPARER.md](SCHEMA_BRIDGE_ARTIFACT_PREPARER.md).
+It first admits the original A49 and complete B source reports, then may build
+private source-bound test artifacts and isolated A operator hosts only under
+its explicit build flag. It does not run a Resonance setup or updater.
+
+The current combined planned source gate is 24 native-input/ownership methods
+plus 15 preparer methods, all portable and without compiler, installer, model
+or application execution. The seven new runtime-boundary methods and the
+preparer's 15 methods are **NOT_RUN**. The prior 13-method result, actual A49
+results, old2399 Linux fixture failure and Windows success retain their
+original source identities. No result is transferred to this new control,
+the selected457 product, a newer canonical source or a future native build.

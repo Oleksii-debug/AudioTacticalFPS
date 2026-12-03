@@ -178,6 +178,10 @@ class Owner:
         c = self.r.c
         c.require(not self.path.exists(), "Owned command labels must be unique.")
         self.deadline = time.monotonic() + self.r.remaining(self.maximum)
+        # No command, including installers and the staged-lock child, can
+        # bypass the fixed base-runtime and both venv bindings.
+        self.record["operator_runtime_before"] = self.r.validate_runtime()
+        c.require(time.monotonic() < self.deadline, "Runtime admission exhausted the command deadline.")
         try:
             self.stream = self.path.open("xb")
             self.r.processes.append(self.record)
@@ -227,6 +231,17 @@ class Owner:
             else:
                 failure.add_note("Native family cleanup also failed: " + repr(error))
         try:
+            observed = self.r.validate_runtime()
+            self.record["operator_runtime_after"] = observed
+            self.r.c.require(observed == self.record["operator_runtime_before"],
+                             "The fixed operator runtime changed across an actual native command.")
+        except BaseException as error:
+            self.record["runtime_error"] = type(error).__name__ + ": " + str(error)
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note("Final fixed runtime identity also failed: " + repr(error))
+        try:
             if self.stream is not None:
                 self.stream.close()
         except BaseException as error:
@@ -271,6 +286,9 @@ class Receiver:
         self.before_edits = self.after_recovery = None
         self.install_attempted = False
         self.ordinal = 0
+
+    def validate_runtime(self):
+        return self.inputs.recheck_runtime()
 
     def remaining(self, maximum):
         remaining = self.deadline - time.monotonic()
@@ -319,7 +337,10 @@ class Receiver:
         if self.seed is not None:
             cfg["seed"] = self.seed
         cfg.update(configuration or {})
-        request = dict(schema="carr-native-schema-worker/1", mode=mode, role=role,
+        request = dict(schema="carr-native-schema-worker/2", mode=mode, role=role,
+                       operator_runtime=None if installed else self.inputs.runtime.value(),
+                       pyvenv_cfg=None if installed else dict(path=str(host.pyvenv_cfg.path),
+                           bytes=host.pyvenv_cfg.bytes, sha256=host.pyvenv_cfg.sha256),
                        worker_sha256=self.worker_sha, contract_sha256=self.contract_sha,
                        python=str(python), prefix=str(prefix), site_packages=str(site),
                        python_sha256=python_sha, version=build.version, payload=payload,
@@ -770,9 +791,7 @@ def execute(c, inputs, identities, work, report, control_commit, timeout):
                              build.target, build.target_receipt):
                     if item is not None:
                         item.recheck(16 * 1024**3)
-            for host in inputs.hosts:
-                c.admit_host(host.role, dict(path=str(host.receipt.path), bytes=host.receipt.bytes,
-                                            sha256=host.receipt.sha256), inputs.build(host.role))
+            inputs.recheck_runtime()
             receiver.passed("inputs_unchanged")
             result = c.final_result(receiver.completed, processes=receiver.processes,
                                     before_edits=receiver.before_edits,
@@ -822,7 +841,8 @@ def main(argv=None):
     work, report = _future(c, args.work), _future(c, args.evidence)
     roots = [work, report, CONTROL.resolve(strict=True),
              *(build.repository.resolve(strict=True) for build in inputs.builds),
-             *(host.prefix.resolve(strict=True) for host in inputs.hosts)]
+             *(host.prefix.resolve(strict=True) for host in inputs.hosts),
+             inputs.runtime.root.resolve(strict=True)]
     _separate(c, roots)
     for build in inputs.builds:
         for item in (build.wheel, build.wheel_receipt, build.setup, build.setup_receipt,
@@ -830,6 +850,8 @@ def main(argv=None):
             if item is not None:
                 c.require(not any(item.path.is_relative_to(path) for path in roots),
                           "Prepared artifacts must be outside source, host, work and evidence trees.")
+    c.require(not any(inputs.runtime.archive.path.is_relative_to(path) for path in roots),
+              "The fixed archive must stay outside all source, runtime, host and native work roots.")
     identities = verify_sources(c, inputs, args.control_commit)
     execute(c, inputs, identities, work, report, args.control_commit, args.timeout)
     return 0

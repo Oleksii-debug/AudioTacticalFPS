@@ -106,6 +106,25 @@ class ExactPackage(importlib.abc.MetaPathFinder):
             submodule_search_locations=[str(selected.parent)] if package else None)
 
 
+
+def _operator_runtime(c, request):
+    prefix = Path(request["prefix"])
+    installed = Path(request["program"]) / "app/.venv"
+    if prefix == installed:
+        c.require(request["operator_runtime"] is None and request["pyvenv_cfg"] is None,
+                  "An installed worker must retain its managed program inventory boundary.")
+        return None
+    c.require(request["role"] in ("a0", "a5") and request["operator_runtime"] is not None
+              and request["pyvenv_cfg"] is not None,
+              "An external worker requires the explicit pinned operator base.")
+    runtime = c.admit_runtime(request["operator_runtime"])
+    c.host_configuration(prefix, runtime, request["pyvenv_cfg"])
+    c.require(Path(sys.base_prefix) == runtime.root
+              and Path(sys._base_executable) == runtime.root / "python.exe",
+              "The actual external process loaded another base Python runtime.")
+    return runtime.recheck()
+
+
 def _owned(c, request):
     c.require(os.name == "nt" and sys.flags.isolated and sys.dont_write_bytecode
               and sys.flags.utf8_mode and sys.version_info[:3] == (3, 11, 18),
@@ -113,8 +132,8 @@ def _owned(c, request):
     c.object_fields(request, ("schema", "mode", "role", "worker_sha256", "contract_sha256",
         "python", "prefix", "site_packages", "python_sha256", "version", "payload",
         "payload_sha256", "source_commit", "root", "owner_sha256", "owner_token",
-        "program", "data", "output", "configuration"), "native worker request")
-    c.require(request["schema"] == "carr-native-schema-worker/1" and request["mode"] in MODES
+        "program", "data", "output", "configuration", "operator_runtime", "pyvenv_cfg"), "native worker request")
+    c.require(request["schema"] == "carr-native-schema-worker/2" and request["mode"] in MODES
               and request["role"] in c.SOURCES, "Unsupported fixed native worker role.")
     root = Path(request["root"])
     c.plain(root, directory=True)
@@ -133,6 +152,7 @@ def _owned(c, request):
               and Path(sys.prefix).resolve(strict=True) == Path(request["prefix"])
               and c.file_digest(Path(sys.executable), 64 * 1024**2)["sha256"] ==
                   request["python_sha256"], "The actual native interpreter differs from its receipt.")
+    _operator_runtime(c, request)
     site = Path(request["site_packages"])
     c.require(site == Path(sys.prefix).resolve(strict=True) / "Lib/site-packages",
               "The worker's installed package directory differs.")
@@ -613,6 +633,7 @@ def main(argv=None):
     except BaseException as error:
         failure = error
     try:
+        _operator_runtime(c, request)
         _packages(c, request, roots)
         origins = _origins(c, roots)
     except BaseException as error:

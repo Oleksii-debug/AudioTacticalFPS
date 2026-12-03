@@ -8,9 +8,12 @@ the unchanged installed/bridge entry points only in its explicit native run.
 from copy import deepcopy
 from hashlib import sha256
 import importlib.util
+import gzip
+import io
 import json
 from pathlib import Path
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -32,6 +35,7 @@ def load(name, filename):
 
 contract = load("native_bridge_contract_test_subject", "schema_bridge_native_contract.py")
 controller = load("native_bridge_controller_test_subject", "windows_schema_bridge_native_smoke.py")
+worker = load("native_bridge_worker_test_subject", "schema_bridge_native_worker.py")
 
 
 def file_record(path):
@@ -96,7 +100,7 @@ def qualification(role, platform):
                                                        fixture="SYNTHETIC ONLY")
                 report["media_runtime_after"] = deepcopy(report["media_runtime_before"])
     reports["mixed"]["expected_skip_ids"] = obligation["expected_skip_ids"]
-    total_modules = 200 if platform == "windows" else 193
+    total_modules = 211 if platform == "windows" else 204
     reports["final"].update(groups={phase: reports[phase]["status"]
                                     for phase in contract.B_SOURCE_PHASES if phase != "final"},
         totals=dict(modules=total_modules, offline_modules=total_modules - 3, loopback_modules=3,
@@ -106,12 +110,47 @@ def qualification(role, platform):
     return reports
 
 
+SYNTHETIC_RUNTIME_FILES = {
+    "python.exe": b"SYNTHETIC NON-EXECUTABLE BASE PYTHON\n",
+    "python311.dll": b"SYNTHETIC NON-EXECUTABLE PYTHON DLL\n",
+    "Lib/venv/scripts/nt/python.exe": b"SYNTHETIC NON-EXECUTABLE VENV LAUNCHER\n",
+    "Lib/encodings/__init__.py": b"# Synthetic standard library, never imported.\n",
+}
+
+
+def runtime_archive(files=None, extra=None):
+    """Deterministic inert tar; its digest is patched only inside source tests."""
+    result = io.BytesIO()
+    with gzip.GzipFile(filename="", fileobj=result, mode="wb", mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w") as package:
+            for name, raw in (files or SYNTHETIC_RUNTIME_FILES).items():
+                item = tarfile.TarInfo("python/" + name)
+                item.size, item.mtime, item.mode = len(raw), 0, 0o644
+                package.addfile(item, io.BytesIO(raw))
+            if extra is not None:
+                package.addfile(extra)
+    return result.getvalue()
+
+
+SYNTHETIC_RUNTIME_ARCHIVE = runtime_archive()
+
+
 class Inputs:
     """Actual small files with explicitly synthetic non-executable payloads."""
     def __init__(self, root):
         self.root, self.documents, self.payloads = root, {}, {}
         self.value = dict(schema=contract.INPUT_SCHEMA, authority="ISOLATED_SYNTHETIC_TEST_ONLY",
                           repositories={}, builds={}, hosts={}, qualification={})
+        self.runtime_root = root / "SYNTHETIC-operator-python"
+        self.runtime_root.mkdir()
+        for name, raw in SYNTHETIC_RUNTIME_FILES.items():
+            path = self.runtime_root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        self.runtime_archive = root / "SYNTHETIC-runtime.tar.gz"
+        self.runtime_archive.write_bytes(SYNTHETIC_RUNTIME_ARCHIVE)
+        self.value["operator_runtime"] = dict(archive=file_record(self.runtime_archive),
+                                               root=str(self.runtime_root))
         for role in contract.SOURCES:
             source = contract.SOURCES[role]["commit"]
             repository = root / ("source-" + role)
@@ -158,7 +197,7 @@ class Inputs:
             prefix = root / ("host-" + role)
             python = prefix / "Scripts/python.exe"
             python.parent.mkdir(parents=True)
-            python.write_bytes(("SYNTHETIC NON-EXECUTABLE PYTHON " + role).encode())
+            python.write_bytes(SYNTHETIC_RUNTIME_FILES["Lib/venv/scripts/nt/python.exe"])
             site = prefix / "Lib/site-packages"
             for name, raw in self.payloads[role].items():
                 path = site / name
@@ -166,7 +205,14 @@ class Inputs:
                 path.write_bytes(raw)
             payload = {name: dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
                        for name, raw in self.payloads[role].items()}
+            cfg = prefix / "pyvenv.cfg"
+            cfg.write_text("home = " + str(self.runtime_root) + "\n"
+                "include-system-site-packages = false\nversion = 3.11.18\n"
+                "executable = " + str(self.runtime_root / "python.exe") + "\n"
+                "command = " + str(self.runtime_root / "python.exe")
+                + " -m venv --without-pip " + str(prefix) + "\n", encoding="utf-8")
             record = dict(schema=contract.HOST_SCHEMA,
+                runtime_root=str(self.runtime_root), pyvenv_cfg=file_record(cfg),
                 source_commit=contract.SOURCES[role]["commit"],
                 wheel_sha256=self.value["builds"][role]["wheel"]["sha256"],
                 python=str(python), prefix=str(prefix), site_packages=str(site),
@@ -240,6 +286,14 @@ class Inputs:
 
 
 class NativeInputContracts(unittest.TestCase):
+    def setUp(self):
+        # Only these inert parser fixtures replace the fixed public archive
+        # hash; no runtime qualification or native command uses this patch.
+        selected = patch.object(contract, "PYTHON_ARCHIVE_SHA256",
+                                sha256(SYNTHETIC_RUNTIME_ARCHIVE).hexdigest())
+        selected.start()
+        self.addCleanup(selected.stop)
+
     def test_complete_synthetic_inputs_are_read_only_observations(self):
         with TemporaryDirectory() as temporary:
             fixture = Inputs(Path(temporary))
@@ -440,6 +494,191 @@ class NativeInputContracts(unittest.TestCase):
             self.assertEqual(original.read_bytes(), b"Original bytes.")
 
 
+    def test_runtime_authority_cannot_be_resealed_or_replaced_by_a_manifest(self):
+        for mutation in ("archive-bytes", "manifest", "absent"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                contract.admit_inputs(fixture.raw())
+                if mutation == "archive-bytes":
+                    fixture.runtime_archive.write_bytes(SYNTHETIC_RUNTIME_ARCHIVE + b"resealed")
+                    fixture.value["operator_runtime"]["archive"] = file_record(fixture.runtime_archive)
+                elif mutation == "manifest":
+                    fixture.value["operator_runtime"]["files"] = {
+                        "python.exe": file_record(fixture.runtime_root / "python.exe")}
+                else:
+                    fixture.value.pop("operator_runtime")
+                with patch.object(controller, "contract", return_value=contract), \
+                     patch.object(controller.subprocess, "run",
+                                  side_effect=AssertionError("No external command before admission")) as run:
+                    path = fixture.root / "native-input.json"
+                    path.write_bytes(fixture.raw())
+                    with self.assertRaises(ValueError):
+                        controller.main(["--inputs", str(path), "--inputs-sha256", file_record(path)["sha256"],
+                            "--control-commit", "c" * 40, "--work", str(fixture.root / "new-work"),
+                            "--evidence", str(fixture.root / "new-evidence"), "--disposable-windows-account"])
+                    run.assert_not_called()
+                self.assertFalse((fixture.root / "new-work").exists())
+
+    def test_complete_runtime_tree_rejects_changed_files_and_unlisted_empty_directories(self):
+        for mutation in ("base", "dll", "stdlib", "extra-file", "extra-directory", "bytecode"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                observed = contract.admit_inputs(fixture.raw())
+                original_archive = fixture.runtime_archive.read_bytes()
+                selected = {"base": "python.exe", "dll": "python311.dll",
+                            "stdlib": "Lib/encodings/__init__.py"}
+                if mutation in selected:
+                    (fixture.runtime_root / selected[mutation]).write_bytes(b"substituted")
+                elif mutation == "extra-directory":
+                    (fixture.runtime_root / "unlisted-empty").mkdir()
+                else:
+                    name = "Lib/extra.pyc" if mutation == "bytecode" else "extra.dll"
+                    (fixture.runtime_root / name).write_bytes(b"unlisted")
+                with self.assertRaisesRegex(ValueError, "actual operator base tree"):
+                    observed.recheck_runtime()
+                self.assertEqual(fixture.runtime_archive.read_bytes(), original_archive)
+
+    def test_venv_redirection_and_resealed_stub_are_refused_independently_of_receipts(self):
+        for mutation in ("home", "executable", "version", "shared-site", "duplicate", "extra", "stub"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                contract.admit_inputs(fixture.raw())
+                record = deepcopy(fixture.documents[("a5", "host")])
+                cfg = Path(record["pyvenv_cfg"]["path"])
+                text = cfg.read_text(encoding="utf-8")
+                if mutation == "home":
+                    text = text.replace("home = " + str(fixture.runtime_root),
+                                        "home = " + str(fixture.root))
+                elif mutation == "executable":
+                    text = text.replace("executable = " + str(fixture.runtime_root / "python.exe"),
+                                        "executable = " + str(fixture.root / "foreign.exe"))
+                elif mutation == "version":
+                    text = text.replace("version = 3.11.18", "version = 3.11.9")
+                elif mutation == "shared-site":
+                    text = text.replace("include-system-site-packages = false",
+                                        "include-system-site-packages = true")
+                elif mutation == "duplicate":
+                    text += "home = " + str(fixture.runtime_root) + "\n"
+                elif mutation == "extra":
+                    text += "unreviewed-base = accepted\n"
+                else:
+                    python = Path(record["python"])
+                    python.write_bytes(b"RESEALED BUT NOT ARCHIVE-DERIVED STUB")
+                    record["python_sha256"] = file_record(python)["sha256"]
+                cfg.write_text(text, encoding="utf-8")
+                record["pyvenv_cfg"] = file_record(cfg)
+                fixture.replace("a5", "host", record)
+                with self.assertRaises(ValueError):
+                    contract.admit_inputs(fixture.raw())
+
+    def test_runtime_tar_rejects_special_paths_before_any_expansion_or_execution(self):
+        for kind in ("symlink", "hardlink", "fifo", "alias", "collision", "traversal"):
+            with self.subTest(kind=kind), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                fixture = Inputs(root)
+                extra = tarfile.TarInfo("python/extra")
+                if kind == "symlink":
+                    extra.type, extra.linkname = tarfile.SYMTYPE, "../outside"
+                elif kind == "hardlink":
+                    extra.type, extra.linkname = tarfile.LNKTYPE, "python/python.exe"
+                elif kind == "fifo":
+                    extra.type = tarfile.FIFOTYPE
+                elif kind == "alias":
+                    extra.name, extra.type = "python/PYTHON.EXE", tarfile.REGTYPE
+                elif kind == "collision":
+                    extra.name, extra.type = "python/python.exe", tarfile.DIRTYPE
+                else:
+                    extra.name, extra.type = "python/../outside", tarfile.REGTYPE
+                raw = runtime_archive(extra=extra)
+                fixture.runtime_archive.write_bytes(raw)
+                selected = dict(archive=file_record(fixture.runtime_archive),
+                                root=str(fixture.runtime_root))
+                before = {str(p): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+                with patch.object(contract, "PYTHON_ARCHIVE_SHA256", sha256(raw).hexdigest()):
+                    with self.assertRaises(ValueError):
+                        contract.admit_runtime(selected)
+                self.assertEqual(before, {str(p): p.read_bytes()
+                                          for p in root.rglob("*") if p.is_file()})
+
+    def test_owned_command_revalidates_runtime_before_start_and_after_family_settlement(self):
+        for phase in ("before", "after", "after-primary"):
+            with self.subTest(phase=phase), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                fixture = Inputs(root)
+                observed = contract.admit_inputs(fixture.raw())
+                events, streams = [], []
+                original = RuntimeError("original owned operation")
+                dll = fixture.runtime_root / "python311.dll"
+
+                def start(*args, **kwargs):
+                    events.append("started")
+                    streams.append(kwargs["stdout"])
+                    return SimpleNamespace(pid=1234)
+
+                def stop(child):
+                    self.assertFalse(streams[0].closed)
+                    events.append("quiescent")
+                    dll.write_bytes(b"base changed after real owner boundary")
+                    return True
+
+                receiver = SimpleNamespace(c=contract, report=root, work=root, environment={},
+                    processes=[], remaining=lambda maximum: maximum,
+                    validate_runtime=observed.recheck_runtime,
+                    process=SimpleNamespace(start_owned_process=start, stop_owned_process=stop))
+                if phase == "before":
+                    dll.write_bytes(b"changed before native command")
+                with self.assertRaises((ValueError, RuntimeError)) as raised:
+                    with controller.Owner(receiver, ["synthetic-non-executable"], "runtime-" + phase, 30):
+                        if phase == "after-primary":
+                            raise original
+                if phase == "before":
+                    self.assertEqual(events, [])
+                    self.assertFalse((root / ("runtime-" + phase + ".log")).exists())
+                else:
+                    self.assertEqual(events, ["started", "quiescent"])
+                    self.assertTrue(streams[0].closed)
+                    self.assertTrue(receiver.processes[0]["quiescent"])
+                    self.assertIn("runtime_error", receiver.processes[0])
+                    if phase == "after-primary":
+                        self.assertIs(raised.exception, original)
+                        self.assertIn("fixed runtime identity", " ".join(original.__notes__))
+
+    def test_actual_external_worker_base_identity_must_match_the_pinned_cfg(self):
+        with TemporaryDirectory() as temporary:
+            fixture = Inputs(Path(temporary))
+            observed = contract.admit_inputs(fixture.raw())
+            host = observed.host("a5")
+            request = dict(prefix=str(host.prefix), program=str(fixture.root / "managed-program"),
+                role="a5", operator_runtime=observed.runtime.value(),
+                pyvenv_cfg=dict(path=str(host.pyvenv_cfg.path), bytes=host.pyvenv_cfg.bytes,
+                                sha256=host.pyvenv_cfg.sha256))
+            with patch.object(worker.sys, "base_prefix", str(observed.runtime.root)), \
+                 patch.object(worker.sys, "_base_executable", str(observed.runtime.root / "python.exe")):
+                self.assertEqual(worker._operator_runtime(contract, request), observed.runtime.recheck())
+                with patch.object(worker.sys, "base_prefix", str(fixture.root)):
+                    with self.assertRaisesRegex(ValueError, "loaded another base"):
+                        worker._operator_runtime(contract, request)
+            installed = dict(request, prefix=str(Path(request["program"]) / "app/.venv"),
+                             operator_runtime=None, pyvenv_cfg=None)
+            self.assertIsNone(worker._operator_runtime(contract, installed))
+            with self.assertRaises(ValueError):
+                worker._operator_runtime(contract, dict(request, operator_runtime=None))
+
+    def test_runtime_parser_close_preserves_the_original_failure(self):
+        original = ValueError("primary authenticated archive decode")
+        closed = []
+        class Stream:
+            def close(self):
+                closed.append(True)
+                raise OSError("secondary parser close")
+        with self.assertRaises(ValueError) as raised:
+            with contract._closing_input(Stream(), "synthetic archive"):
+                raise original
+        self.assertIs(raised.exception, original)
+        self.assertEqual(closed, [True])
+        self.assertIn("secondary parser close", " ".join(original.__notes__))
+
+
 class NativeVerdictContracts(unittest.TestCase):
     def _bridge(self, action="apply", status="complete"):
         operation = dict(operation=action, status=status, bridge_source_commit=contract.A5,
@@ -503,7 +742,9 @@ class NativeVerdictContracts(unittest.TestCase):
                     contract.fault_observation(code, raw, value, **arguments)
 
     def test_only_complete_cleaned_scenario_with_exact_later_bytes_can_pass(self):
-        process = dict(quiescent=True, cleanup_error=None)
+        process = dict(quiescent=True, cleanup_error=None,
+                       operator_runtime_before=dict(synthetic=True),
+                       operator_runtime_after=dict(synthetic=True))
         before = dict(database="LATER B EDITS", payload="LATER B ORIGINAL")
         result = contract.final_result(contract.REQUIRED_STEPS, processes=[process],
                                        before_edits=before, after_recovery=deepcopy(before))
@@ -513,6 +754,8 @@ class NativeVerdictContracts(unittest.TestCase):
                 (contract.REQUIRED_STEPS[:-1], [process], before, None),
                 (contract.REQUIRED_STEPS, [dict(process, quiescent=False)], before, None),
                 (contract.REQUIRED_STEPS, [dict(process, cleanup_error="close")], before, None),
+                (contract.REQUIRED_STEPS, [dict(process, operator_runtime_after={})], before, None),
+                (contract.REQUIRED_STEPS, [dict(process, runtime_error="changed")], before, None),
                 (contract.REQUIRED_STEPS, [process], dict(before, database="OLD V5"), None),
                 (contract.REQUIRED_STEPS, [process], before, RuntimeError("original failure"))):
             with self.subTest(steps=len(steps), processes=processes), self.assertRaises(ValueError):
@@ -547,6 +790,7 @@ class NativeOwnerContracts(unittest.TestCase):
 
             receiver = SimpleNamespace(c=contract, report=root, work=root, environment={},
                 processes=[], remaining=lambda maximum: maximum,
+                validate_runtime=lambda: dict(synthetic=True),
                 process=SimpleNamespace(start_owned_process=start, stop_owned_process=stop))
             with self.assertRaises(RuntimeError) as raised:
                 with controller.Owner(receiver, [str(root / "nonexecuted.exe")], "owned-test", 2):
@@ -561,9 +805,11 @@ class NativeOwnerContracts(unittest.TestCase):
             root, events = Path(temporary), []
             receiver = SimpleNamespace(c=contract, report=root, work=root,
                 processes=[], remaining=lambda maximum: maximum,
+                validate_runtime=lambda: dict(synthetic=True),
                 process=SimpleNamespace(stop_owned_process=lambda child: events.append("quiescent") or True))
             owner = controller.Owner(receiver, [str(root / "nonexecuted.exe")], "close-test", 2)
             owner.child = object()
+            owner.record["operator_runtime_before"] = dict(synthetic=True)
 
             class BadLog:
                 def close(self):

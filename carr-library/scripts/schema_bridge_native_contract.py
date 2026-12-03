@@ -8,6 +8,7 @@ updates still use the normal TUF and protected-anchor entry points.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from contextlib import contextmanager
 from hashlib import sha256
 import io
 import json
@@ -15,17 +16,18 @@ import os
 from pathlib import Path
 import re
 import stat
+import tarfile
 from zipfile import ZIP_STORED, ZipFile
 
 A0 = "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141"
 A5 = "091a38bcb776c616e1f734a9064315ec19b1dd8d"
-B6 = "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781"
+B6 = "457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9"
 SOURCES = {
     "a0": dict(commit=A0, tree="7113483d1d6287ed60c5115704232d66f7dde501", schema=5),
     "a5": dict(commit=A5, tree="dbdca6b4d9a465778f9aa43f446783ce6f3eb760",
                source_tree="b4e5abbcb8ec9475c9dcfef2916989211406c3c4", schema=5),
-    "b6": dict(commit=B6, tree="3ea196dee5c2d439ed7116c6f57589ad133b4617",
-               source_tree="23b575df0168be47903cc6e0aa6f548065699806", schema=6),
+    "b6": dict(commit=B6, tree="4cae621ab52422bb8bf690599152bb56f0d227a8",
+               source_tree="074eab0267df21367d12a45dea9591d047197cac", schema=6),
 }
 FINGERPRINTS = {
     5: "c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220",
@@ -135,21 +137,21 @@ A_CASE_COUNTS = {
 }
 B_PROOF_IDENTITY = {
     "product": {
-        "commit": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781",
-        "tree": "3ea196dee5c2d439ed7116c6f57589ad133b4617",
-        "source_tree": "23b575df0168be47903cc6e0aa6f548065699806",
+        "commit": "457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9",
+        "tree": "4cae621ab52422bb8bf690599152bb56f0d227a8",
+        "source_tree": "074eab0267df21367d12a45dea9591d047197cac",
         "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
         "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
     },
-    "control_commit": "2399c20eddfa9a70d4e0e9fd344d4441c349d65e",
-    "control_tree": "3c23ca79ac9fe5c4b0e4a8b9ae8d5e8969d0bd20",
-    "manifest_sha256": "73fbabe884ad56db1491dcc8236dec99b10cd8532a2288ba44d1799317a84d45",
-    "driver_sha256": "c619bde37422d51ac66dd6c3459504119bb9af3eb20d5c2b680d6f974e552777"
+    "control_commit": "b8ea8f0314e01787ff85e1f4319d3ee73af71d2e",
+    "control_tree": "2379ed0e4681c92547e1153329e8df407d0092b0",
+    "manifest_sha256": "4186c6d9c5f816431c1da3bcb96fa26145629007f2c247f32e37cd5fac8f36bf",
+    "driver_sha256": "6a036582180483ab11dda41ba668f6787357c4d8c53db40b21858235a3c37077"
 }
 B_SOURCE_PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
 
-HOST_SCHEMA = "carr-native-schema-host-input/1"
-INPUT_SCHEMA = "carr-native-schema-bridge-input/2"
+HOST_SCHEMA = "carr-native-schema-host-input/2"
+INPUT_SCHEMA = "carr-native-schema-bridge-input/3"
 RESULT_SCHEMA = "carr-native-schema-bridge/1"
 FAULT = "Installed B did not complete the fixed staged-data health helper."
 HELPERS = {
@@ -360,6 +362,230 @@ def admit_file(value, maximum):
     return result.recheck(maximum)
 
 
+
+# This is the existing immutable product archive, independently retained by the
+# preparer. A caller-provided inventory or resealed host receipt is never its
+# authority. Actual observed archive size was 25,470,122 bytes; the read bound
+# below remains finite and the exact SHA256 fixes every compressed byte.
+PYTHON_ARCHIVE_SHA256 = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
+PYTHON_ARCHIVE_MAX = 64 * 1024**2
+RUNTIME_FILE_MAX = 256 * 1024**2
+RUNTIME_TOTAL_MAX = 2 * 1024**3
+RUNTIME_FILES_MAX = 50000
+
+
+@contextmanager
+def _closing_input(resource, label):
+    """Close an owned parser stream without replacing its first failure."""
+    failure = None
+    try:
+        yield resource
+    except BaseException as error:
+        failure = error
+    try:
+        resource.close()
+    except BaseException as error:
+        if failure is None:
+            failure = error
+        else:
+            failure.add_note(label + " close also failed: " + repr(error))
+    if failure is not None:
+        raise failure
+
+
+def _runtime_member(name):
+    require(type(name) is str and 0 < len(name) <= 4096 and "\\" not in name
+            and not name.startswith("/") and not any(ord(ch) < 32 for ch in name),
+            "Invalid pinned-runtime archive member.")
+    parts = name.rstrip("/").split("/")
+    reserved = {"CON", "PRN", "AUX", "NUL",
+                *("COM" + str(i) for i in range(1, 10)),
+                *("LPT" + str(i) for i in range(1, 10))}
+    require(parts[0] == "python" and all(
+        part and part not in (".", "..") and len(part) <= 255
+        and part == part.rstrip(" .") and not any(ch in part for ch in '<>:"|?*')
+        and part.split(".")[0].upper() not in reserved for part in parts),
+        "The pinned runtime contains an unsafe or redirected path.")
+    return "/".join(parts[1:])
+
+
+def _runtime_layout(archive):
+    require(archive.sha256 == PYTHON_ARCHIVE_SHA256,
+            "The operator base must use the fixed product CPython archive.")
+    raw = read_file(archive.path, PYTHON_ARCHIVE_MAX, expected=PYTHON_ARCHIVE_SHA256)
+    require(len(raw) == archive.bytes, "The retained Python archive length differs.")
+    files, directories, seen, total = {}, set(), set(), 0
+    with _closing_input(io.BytesIO(raw), "Runtime archive memory") as source:
+        with _closing_input(tarfile.open(fileobj=source, mode="r:gz"),
+                            "Runtime archive parser") as package:
+            for index, member in enumerate(package, 1):
+                require(index <= RUNTIME_FILES_MAX and member.type in
+                        (tarfile.REGTYPE, tarfile.AREGTYPE, tarfile.DIRTYPE)
+                        and not member.issparse(),
+                        "The pinned runtime requires bounded ordinary archive entries.")
+                relative = _runtime_member(member.name)
+                alias = relative.casefold()
+                require(alias not in seen, "The pinned runtime contains duplicate or aliased paths.")
+                seen.add(alias)
+                if member.isdir():
+                    require(member.size == 0, "A runtime directory has a payload.")
+                    if relative:
+                        directories.add(relative)
+                    continue
+                require(relative and type(member.size) is int
+                        and 0 <= member.size <= RUNTIME_FILE_MAX,
+                        "A runtime file exceeds its finite bound.")
+                total += member.size
+                require(total <= RUNTIME_TOTAL_MAX, "The complete runtime exceeds its finite bound.")
+                stream = package.extractfile(member)
+                require(stream is not None, "A runtime file has no readable payload.")
+                digest, count = sha256(), 0
+                with _closing_input(stream, "Runtime member") as incoming:
+                    while block := incoming.read(1024 * 1024):
+                        count += len(block)
+                        require(count <= member.size, "A runtime member grew during decoding.")
+                        digest.update(block)
+                require(count == member.size, "A runtime member is truncated.")
+                files[relative] = dict(bytes=count, sha256=digest.hexdigest())
+                parts = relative.split("/")
+                directories.update("/".join(parts[:i]) for i in range(1, len(parts)))
+    require("python.exe" in files and "python311.dll" in files,
+            "The pinned runtime does not contain its actual base executable and Python DLL.")
+    # Include implicit parents of explicit directory entries too, and reject
+    # file/directory collisions after the complete authenticated archive parse.
+    for directory in tuple(directories):
+        parts = directory.split("/")
+        directories.update("/".join(parts[:i]) for i in range(1, len(parts)))
+    folded = {}
+    for name, kind in [*((name, "file") for name in files),
+                       *((name, "directory") for name in directories)]:
+        old = folded.setdefault(name.casefold(), (name, kind))
+        require(old == (name, kind), "A runtime path aliases another file or directory.")
+    archive.recheck(PYTHON_ARCHIVE_MAX)
+    return tuple((name, row["bytes"], row["sha256"]) for name, row in sorted(files.items())), \
+        tuple(sorted(directories))
+
+
+def _runtime_walk_error(error):
+    raise error
+
+
+def _runtime_inventory(root):
+    root = Path(root)
+    before = plain(root, directory=True)
+    folders_seen, files, total = {"": stamp(before)}, {}, 0
+    for current, folders, names in os.walk(root, followlinks=False, onerror=_runtime_walk_error):
+        current = Path(current)
+        relative = current.relative_to(root).as_posix()
+        if relative == ".":
+            relative = ""
+        require(relative in folders_seen and stamp(plain(current, directory=True)) ==
+                folders_seen[relative], "A runtime directory changed during its inventory.")
+        folders.sort()
+        for name in folders:
+            path = current / name
+            key = path.relative_to(root).as_posix()
+            folders_seen[key] = stamp(plain(path, directory=True))
+            require(len(folders_seen) + len(files) <= RUNTIME_FILES_MAX,
+                    "The complete runtime inventory exceeds its entry bound.")
+        for name in sorted(names):
+            path = current / name
+            key = path.relative_to(root).as_posix()
+            row = file_digest(path, RUNTIME_FILE_MAX)
+            total += row["bytes"]
+            require(len(folders_seen) + len(files) < RUNTIME_FILES_MAX
+                    and total <= RUNTIME_TOTAL_MAX,
+                    "The complete runtime inventory exceeds its finite bounds.")
+            files[key] = row
+    for relative, identity in folders_seen.items():
+        require(stamp(plain(root / relative, directory=True)) == identity,
+                "The runtime directory tree changed during observation.")
+    return tuple((name, row["bytes"], row["sha256"]) for name, row in sorted(files.items())), \
+        tuple(sorted(name for name in folders_seen if name))
+
+
+@dataclass(frozen=True)
+class RuntimeInput:
+    archive: FileInput
+    root: Path
+    files: tuple[tuple[str, int, str], ...]
+    directories: tuple[str, ...]
+
+    def value(self):
+        return dict(archive=dict(path=str(self.archive.path), bytes=self.archive.bytes,
+                                 sha256=self.archive.sha256), root=str(self.root))
+
+    def recheck(self):
+        require(self.archive.sha256 == PYTHON_ARCHIVE_SHA256,
+                "The operator runtime is not the fixed product archive.")
+        self.archive.recheck(PYTHON_ARCHIVE_MAX)
+        require(_runtime_inventory(self.root) == (self.files, self.directories),
+                "The actual operator base tree differs from the authenticated archive.")
+        self.archive.recheck(PYTHON_ARCHIVE_MAX)
+        return dict(schema="carr-native-operator-runtime-observation/1", **self.value(),
+                    files=len(self.files), directories=len(self.directories),
+                    bytes=sum(row[1] for row in self.files),
+                    inventory_sha256=sha256(json_bytes(
+                        dict(files=self.files, directories=self.directories))).hexdigest())
+
+    def launcher(self):
+        files = {name: dict(bytes=size, sha256=digest) for name, size, digest in self.files}
+        # Exact CPython 3.11.18 Lib/venv/__init__.py chooses this installed
+        # launcher, or its existing build-layout fallback, before shutil.copyfile.
+        relative = "Lib/venv/scripts/nt/python.exe"
+        if relative not in files:
+            relative = "venvlauncher.exe"
+        require(relative in files, "The authenticated base has no supported Windows venv launcher.")
+        return files[relative]
+
+
+def admit_runtime(value):
+    object_fields(value, ("archive", "root"), "fixed operator runtime input")
+    require(type(value["root"]) is str and "\x00" not in value["root"],
+            "Invalid operator base path.")
+    archive = admit_file(value["archive"], PYTHON_ARCHIVE_MAX)
+    root = Path(value["root"])
+    plain(root, directory=True)
+    require(not archive.path.is_relative_to(root),
+            "The retained archive must be outside its expanded runtime tree.")
+    files, directories = _runtime_layout(archive)
+    result = RuntimeInput(archive, root, files, directories)
+    result.recheck()
+    return result
+
+
+def host_configuration(prefix, runtime, value):
+    """Bind genuine venv configuration and stub to the authenticated base."""
+    require(isinstance(runtime, RuntimeInput) and
+            runtime.archive.sha256 == PYTHON_ARCHIVE_SHA256,
+            "The operator host requires an admitted fixed runtime.")
+    prefix = Path(prefix)
+    plain(prefix, directory=True)
+    require(not prefix.is_relative_to(runtime.root) and
+            not runtime.root.is_relative_to(prefix),
+            "The operator host and base runtime must be separate trees.")
+    cfg = admit_file(value, 16 * 1024)
+    require(cfg.path == prefix / "pyvenv.cfg", "The host configuration belongs to another venv.")
+    raw = read_file(cfg.path, 16 * 1024, expected=cfg.sha256)
+    fields = {}
+    for line in raw.decode("utf-8").splitlines():
+        require(line and "=" in line, "Unexpected venv configuration syntax.")
+        key, item = (part.strip() for part in line.split("=", 1))
+        require(key and item and key not in fields and "\x00" not in item,
+                "Duplicate or empty venv configuration field.")
+        fields[key] = item
+    object_fields(fields, ("home", "include-system-site-packages", "version",
+                          "executable", "command"), "fixed venv configuration")
+    require(Path(fields["home"]) == runtime.root
+            and Path(fields["executable"]) == runtime.root / "python.exe"
+            and fields["version"] == "3.11.18"
+            and fields["include-system-site-packages"] == "false",
+            "The operator venv redirects or widens its fixed base runtime.")
+    require(file_digest(prefix / "Scripts/python.exe", 64 * 1024**2) == runtime.launcher(),
+            "The operator venv executable differs from the authenticated CPython launcher.")
+    return cfg
+
+
 def wheel_payload(wheel):
     raw = read_file(wheel.path, 64 * 1024**2, expected=wheel.sha256)
     result, total = {}, 0
@@ -534,17 +760,21 @@ class HostInput:
     site_packages: Path
     python_sha256: str
     payload_sha256: str
+    pyvenv_cfg: FileInput
 
 
-def admit_host(role, value, build):
+def admit_host(role, value, build, runtime):
+    require(role in ("a0", "a5"), "Only an exact A operator host is admitted.")
     receipt = admit_file(value, 128 * 1024)
     report = decode(read_file(receipt.path, 128 * 1024), 128 * 1024)
     object_fields(report, ("schema", "source_commit", "wheel_sha256", "python", "prefix",
-                          "site_packages", "python_sha256", "python_version", "payload_sha256"),
+                          "site_packages", "python_sha256", "python_version", "payload_sha256",
+                          "runtime_root", "pyvenv_cfg"),
                   "independent host receipt")
     require(report["schema"] == HOST_SCHEMA and report["source_commit"] == SOURCES[role]["commit"]
             and report["wheel_sha256"] == build.wheel.sha256
-            and report["python_version"] == [3, 11, 18],
+            and report["python_version"] == [3, 11, 18]
+            and report["runtime_root"] == str(runtime.root),
             "The independent operator host is not bound to this exact wheel and runtime.")
     require(all(type(report[k]) is str and "\x00" not in report[k]
                 for k in ("python", "prefix", "site_packages")), "Invalid host paths.")
@@ -553,6 +783,7 @@ def admit_host(role, value, build):
     plain(site, directory=True)
     require(python == prefix / "Scripts/python.exe" and site == prefix / "Lib/site-packages",
             "Use the explicitly prepared independent Windows venv.")
+    cfg = host_configuration(prefix, runtime, report["pyvenv_cfg"])
     require(file_digest(python, 64 * 1024**2)["sha256"] == checksum(report["python_sha256"]),
             "The external host interpreter changed.")
     expected = wheel_payload(build.wheel)
@@ -560,14 +791,17 @@ def admit_host(role, value, build):
               for key, item in inventory(site / family).items()}
     require(actual == expected and sha256(json_bytes(actual)).hexdigest() ==
             checksum(report["payload_sha256"]), "The independent installed host differs from its wheel.")
+    cfg.recheck(16 * 1024)
+    receipt.recheck(128 * 1024)
     return HostInput(role, receipt, python, prefix, site,
-                     report["python_sha256"], report["payload_sha256"])
+                     report["python_sha256"], report["payload_sha256"], cfg)
 
 
 @dataclass(frozen=True)
 class NativeInputs:
     builds: tuple[BuildInput, ...]
     hosts: tuple[HostInput, ...]
+    runtime: RuntimeInput
     qualification: tuple[FileInput, ...]
     input_sha256: str
 
@@ -576,6 +810,24 @@ class NativeInputs:
 
     def host(self, role):
         return next(item for item in self.hosts if item.role == role)
+
+    def recheck_runtime(self):
+        # Called before every actual native command and after its full Job
+        # family has settled. The expected tree comes only from the fixed tar.
+        observed = self.runtime.recheck()
+        rows = []
+        for host in self.hosts:
+            repeated = admit_host(host.role, dict(path=str(host.receipt.path),
+                bytes=host.receipt.bytes, sha256=host.receipt.sha256),
+                self.build(host.role), self.runtime)
+            require(repeated == host, "An admitted operator host changed.")
+            rows.append(dict(role=host.role, prefix=str(host.prefix),
+                python_sha256=host.python_sha256, pyvenv_cfg_sha256=host.pyvenv_cfg.sha256,
+                payload_sha256=host.payload_sha256, receipt_sha256=host.receipt.sha256))
+        # A cfg/host observer cannot silently change base bytes after the first
+        # check; its complete archive-derived inventory is checked again.
+        require(self.runtime.recheck() == observed, "The operator base changed during host admission.")
+        return dict(runtime=observed, hosts=rows)
 
 
 def _source_report(file):
@@ -707,7 +959,7 @@ def _b_source_qualification(operating_system, value):
             "The complete platform obligations differ from their reviewed exact set.")
     final = reports["final"]
     expected_statuses = {phase: status for phase, status in statuses.items() if phase != "final"}
-    total_modules = 200 if operating_system == "windows" else 193
+    total_modules = 211 if operating_system == "windows" else 204
     expected_totals = dict(modules=total_modules, offline_modules=total_modules - 3,
                            loopback_modules=3, passed=sum(row["passed"] for row in all_rows),
                            failed=0, skipped=obligation["expected_skipped"])
@@ -746,7 +998,7 @@ def admit_inputs(raw):
     """Finish all receipt, byte and prepared-host checks before any subprocess."""
     value = decode(raw)
     object_fields(value, ("schema", "authority", "repositories", "builds", "hosts",
-                          "qualification"), "native bridge input")
+                          "qualification", "operator_runtime"), "native bridge input")
     require(value["schema"] == INPUT_SCHEMA and value["authority"] == "ISOLATED_SYNTHETIC_TEST_ONLY",
             "This receiver has only explicit isolated test authority.")
     object_fields(value["repositories"], SOURCES, "source repositories")
@@ -759,10 +1011,12 @@ def admit_inputs(raw):
     require(len({item.setup.sha256 for item in builds}) == 3
             and len({item.wheel.sha256 for item in builds}) == 3,
             "The baseline, bridge and B artifacts must be distinct.")
-    hosts = tuple(admit_host(role, value["hosts"][role], lookup[role]) for role in ("a0", "a5"))
+    runtime = admit_runtime(value["operator_runtime"])
+    hosts = tuple(admit_host(role, value["hosts"][role], lookup[role], runtime)
+                  for role in ("a0", "a5"))
     require(hosts[0].prefix != hosts[1].prefix, "Old and bridge operator environments must be separate.")
     qualifications = admit_qualifications(value["qualification"])
-    return NativeInputs(builds, hosts, qualifications, sha256(raw).hexdigest())
+    return NativeInputs(builds, hosts, runtime, qualifications, sha256(raw).hexdigest())
 
 
 def command_records(raw):
@@ -826,6 +1080,10 @@ def final_result(completed, *, processes, before_edits, after_recovery, failure=
     require(bool(processes) and all(item.get("quiescent") is True
             and item.get("cleanup_error") is None for item in processes),
             "Every actual owned process family must settle.")
+    require(all(type(item.get("operator_runtime_before")) is dict and bool(item["operator_runtime_before"])
+                and item.get("operator_runtime_after") == item["operator_runtime_before"]
+                and item.get("runtime_error") is None for item in processes),
+            "Every native command must retain its fixed base-runtime observation.")
     require(before_edits == after_recovery and bool(before_edits),
             "Committed recovery changed later B user bytes.")
     return dict(schema=RESULT_SCHEMA, status="PASS", a0_kind="source-baseline",
