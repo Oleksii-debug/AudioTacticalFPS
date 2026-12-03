@@ -174,7 +174,7 @@ class PreservedSourceExecutionContracts(unittest.TestCase):
             value = q.run_original(self.root)
             self.assertIs(sys.argv, argv)
         self.assertIs(sys.argv, previous)
-        self.assertEqual(value["observed_argv"], [str(self.root / "nvda_worker.py"), *argv[1:]])
+        self.assertEqual(value["observed_argv"], [str((self.root / "nvda_worker.py").resolve(strict=True)), *argv[1:]])
         self.assertEqual(value["result"], {"corrected":True})
         self.assertNotIn("windows_runtime", sys.modules)
         self.assertEqual((self.root / "nvda_worker.py").read_bytes(), self.worker)
