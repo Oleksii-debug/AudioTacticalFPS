@@ -1,0 +1,89 @@
+QWEN3: ЛОКАЛЬНИЙ ПЕРЕКЛАД / LOCAL TRANSLATION
+
+УКРАЇНСЬКОЮ
+
+Цей окремий компонент призначено для перекладу між українською та англійською.
+Він не замінює Qwen2.5 для помічника. Потрібна версія програми, що містить
+окремий профіль Qwen3. Якість конкретної поставки описано в доданому звіті;
+саме встановлення не підтверджує правильність кожного машинного перекладу.
+
+1. Збережіть усі надані файли моделі .gguf та ZIP набору в одну власну папку.
+   Розпакуйте ZIP повністю. Залиште всі частини моделі разом: вони перевіряються
+   за точними хешами, а жодна частина окремо не є повною моделлю.
+2. Відкрийте SetupQwen3Translation.cmd. Введіть папку встановленої програми,
+   яка містить .venv. Для стандартної інсталяції це підпапка app у вибраній
+   папці програми. Не потрібно відкривати середовище розробника.
+3. Вкажіть нову папку для перекладача поза програмою та наданим набором.
+   Потім вкажіть папку, де лежать усі .gguf. Буде показано точний обсяг
+   копіювання, потрібне вільне місце й оригінальні ліцензії. Для згоди
+   введіть YES. Будь-яка інша відповідь скасовує встановлення.
+4. Відкрийте StartQwen3Translation.cmd, знову вкажіть папку програми та
+   виберіть створений qwen3-translation-runtime.json. Підтвердьте запуск
+   словом YES. Перевірка всіх файлів може тривати; дочекайтеся «Готово / Ready».
+   Залиште це вікно відкритим під час перекладу. Ctrl+C зупиняє цей сервер.
+5. У програмі відкрийте налаштування підключень. Створіть окремий профіль
+   Qwen3 для локального перекладу, дайте йому зрозумілу назву та залиште адресу
+   http://127.0.0.1:18090. Ключ доступу не потрібний; нульовий бюджет для
+   локального перекладу застосовується автоматично. У вікні перекладу виберіть
+   цей профіль і натисніть «Отримати перелік мов (&F)». Окремо погодьте
+   отримання переліку; текст документа на цьому кроці не передається.
+   Після цього виберіть українську або англійську як мову оригіналу та іншу
+   з цих двох мов як мову перекладу. Автовизначення тут не використовується.
+6. Натисніть «Переглянути (&P)» та перевірте точний текст, підключення й мови.
+   Потім натисніть «Перекласти / продовжити (&R)» і окремо погодьте передавання
+   саме цього тексту локальному серверу. Після виконання перевірте й збережіть
+   результат; «Експортувати похідну версію (&E)» створить звичайні вихідні файли
+   програми. Вихідний текст залишається окремим від перекладу.
+
+Після встановлення й запуску з цього набору файли не завантажуються.
+Якщо порт 18090 уже зайнятий, запуск буде відхилено: наявний сторонній процес
+не зупиняється і не приймається за потрібну модель. Закрийте власне попереднє
+вікно Qwen3 або перевірте, яка ваша програма займає порт, і повторіть запуск.
+
+Для перенесення зупиніть сервер, перемістіть усю встановлену папку перекладача,
+а потім у StartQwen3Translation.cmd виберіть manifest у новому місці.
+Не змінюйте окремі файли або manifest. Профіль підключення використовує ту саму
+локальну адресу. Оригінальні ліцензії й картку моделі залишено в notices.
+
+ENGLISH
+
+This separate component translates between Ukrainian and English. It does not
+replace the Qwen2.5 assistant. Use an application version with the distinct
+Qwen3 translation profile. The attached qualification describes this delivery;
+installation alone does not certify every machine translation.
+
+1. Save every supplied .gguf model shard and the kit ZIP in your own folder.
+   Extract the complete ZIP. Keep all model shards together; each is checked
+   against its exact hash and no individual shard is a complete model.
+2. Open SetupQwen3Translation.cmd. Enter the installed application folder
+   containing .venv. For a standard installation this is the app subfolder.
+   A developer shell is not required.
+3. Choose a NEW translator folder outside both the application and supplied
+   kit, then the folder containing every .gguf. Setup displays exact import
+   bytes, required free disk space and original licenses. Type YES to accept.
+   Every other response cancels.
+4. Open StartQwen3Translation.cmd, enter the application folder and choose the
+   created qwen3-translation-runtime.json. Type YES to start. Complete file
+   verification can take time; wait for Ready. Leave the window open while
+   translating. Ctrl+C stops this owned server.
+5. In application connection settings, create the separate local Qwen3
+   translation profile, give it a friendly name and retain
+   http://127.0.0.1:18090. No API key is required; the local zero-cost budget
+   is automatic. In Translation, select this profile, press Fetch languages
+   and approve the separate supported-language discovery confirmation. This
+   discovery does not send your document text. Then select explicit Ukrainian
+   and English source/target languages. Automatic detection is not used here.
+6. Press Preview and check the exact text, connection and language pair.
+   Press Translate / resume and separately approve transferring that exact
+   text to the local server. Review and save the completed result, then use
+   Export derivative. The original source remains separate from translation.
+
+Setup imports the delivered local files; start performs no acquisition.
+An occupied port18090 causes refusal. No existing unrelated process is adopted
+or stopped. Close your own previous Qwen3 window or inspect your own program
+using that port before starting again.
+
+To move the installed translator, stop the server, move its ENTIRE folder and
+choose the manifest at its new location in StartQwen3Translation.cmd. Preserve
+all files and manifest bytes. The connection profile retains the same local
+endpoint. Original licenses and model card remain in notices.

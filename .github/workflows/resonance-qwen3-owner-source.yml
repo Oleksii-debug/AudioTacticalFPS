@@ -1,0 +1,146 @@
+name: Qwen3 owner kit source contracts
+
+on:
+  push:
+    branches: ["resonance/qwen3-owner-source-20261203-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Preserve exact committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Bind every source and run all36 isolated stdlib contracts
+        timeout-minutes: 9
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RUNNER_TEMP ('qwen3-owner-source-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $evidence) { throw 'Evidence output must be new.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "Q3_OWNER_SOURCE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $env:Q3_OWNER_SOURCE_EVIDENCE = $evidence
+          $program = @'
+          import ast, hashlib, json, os, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3,11,9) and sys.flags.isolated and sys.dont_write_bytecode
+          root=pathlib.Path.cwd()
+          base="f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+          tree="f00a52ed397723c3234d51fd11d5e1a6d393b731"
+          expected={
+              "carr-library/scripts/qualification/res09/qwen3_installed_probe.py": "102a39a85d7de88520fed8ac67e351ae3708546a",
+              "carr-library/scripts/qualification/res09/qualify_qwen3_owner.py": "6c6420cf570a1822a5f357b6cc06424c82a640aa",
+              "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+              "carr-library/scripts/prepare_owner_engine_core.ps1": "f1738b47af17f3a12587cb4cdc732da746aab4e5",
+              "carr-library/scripts/qualify_musicgen_owner_kit.py": "0a23d0da3164cd93e60d0bc36744ccfdb3d6576d",
+              "carr-library/packaging/build_qwen3_owner_kit.py": "e9a64c5ce3d77b456e502e3a356bcf9775fa1743",
+              "carr-library/tests/packaging/test_qwen3_owner_kit.py": "49161b611f426cb5e0054cce2a752674c144ec54",
+              "carr-library/tests/qualification/test_qwen3_owner.py": "890f957289f8c3c4fbe5006f012e191fe26d3826",
+              "carr-library/tests/qualification/test_qwen3_exports.py": "b965cb10fda2197d21c535803146f31714133d11",
+              "carr-library/packaging/qwen3-translation-setup/setup_qwen3_translation.py.in": "900906505ee24d8f158900f0d20eab73bd8b9b74",
+              "carr-library/packaging/qwen3-translation-setup/qwen3-owner.ps1": "4b66de1c66db90132000530c4816a63cfe609674",
+              "carr-library/packaging/qwen3-translation-setup/SetupQwen3Translation.cmd": "bc8033e7a60fd9708cf50d3eb3108f1fdb50cb35",
+              "carr-library/packaging/qwen3-translation-setup/StartQwen3Translation.cmd": "1c41b5f9d124da114e5bd2da34ab93d9e65d4d1a",
+              "carr-library/packaging/qwen3-translation-setup/QWEN3_OWNER_SETUP.txt": "4aca5e05f9be37faf6fde0d3506e0ac374b9bb57",
+              "carr-library/scripts/qualification/res09/qwen3-input-metadata.json": "727b238dce7c21bc41f8adad551002d0ec6e55bc"
+          }
+          workflow=".github/workflows/resonance-qwen3-owner-source.yml"
+          def git(*args):
+              return subprocess.check_output(["git","--no-replace-objects",*args],timeout=30).decode().strip()
+          assert git("rev-parse",base+"^{tree}")==tree
+          assert set(git("diff","--name-status",base,"HEAD","--").splitlines())=={"A\t"+p for p in (*expected,workflow)}
+          def sources():
+              result={}
+              for name in (*expected,workflow):
+                  path=root/name
+                  assert path.is_file() and not path.is_symlink()
+                  raw=path.read_bytes()
+                  sha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+                  assert sha==git("rev-parse","HEAD:"+name)
+                  if name in expected:
+                      assert sha==expected[name]
+                  if name.endswith(".py"):
+                      ast.parse(raw.decode("utf-8"),filename=name,feature_version=(3,11))
+                      compile(raw,name,"exec")
+                  result[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":sha}
+              return result
+          before=sources()
+          script="""import importlib.util,json,pathlib,sys,unittest
+          path=pathlib.Path(sys.argv[1]); count=int(sys.argv[2])
+          spec=importlib.util.spec_from_file_location("_isolated_qwen3_contract",path)
+          module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+          suite=unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases()==count
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun==count and result.wasSuccessful() and not result.skipped
+          print(json.dumps({"status":"PASS","tests":count,"skipped":0}))
+          """
+          selected=(("carr-library/tests/packaging/test_qwen3_owner_kit.py",15),
+                    ("carr-library/tests/qualification/test_qwen3_owner.py",8),
+                    ("carr-library/tests/qualification/test_qwen3_exports.py",13))
+          reports=[]
+          evidence=pathlib.Path(os.environ["Q3_OWNER_SOURCE_EVIDENCE"])
+          for path,count in selected:
+              result=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",script,str(root/path),str(count)],
+                                    capture_output=True,timeout=150,check=False)
+              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2
+              (evidence/(pathlib.Path(path).stem+".stdout.log")).write_bytes(result.stdout)
+              (evidence/(pathlib.Path(path).stem+".stderr.log")).write_bytes(result.stderr)
+              print(result.stderr.decode("utf-8",errors="replace"),end="")
+              assert result.returncode==0, "Complete contract module failed: "+path
+              row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
+              assert row=={"status":"PASS","tests":count,"skipped":0}
+              reports.append({"path":path,**row})
+          after=sources()
+          assert before==after and not git("diff","--name-only","HEAD","--")
+          report={"status":"PASS","scope":"SOURCE_CONTRACTS_ONLY","source_commit":git("rev-parse","HEAD"),
+                  "application_commit":base,"application_tree":tree,"tests":sum(r["tests"] for r in reports),
+                  "modules":reports,"source_before":before,"source_after":after,
+                  "native":"NOT_RUN","model_acquisition":"NOT_RUN","quality":"NOT_REVIEWED"}
+          assert report["tests"]==36
+          (evidence/"source-contracts.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8",newline="\n")
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Complete source contracts failed.' }
+          $files = @(
+            'carr-library/scripts/prepare_owner_engine_core.ps1',
+            'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1',
+            'carr-library/packaging/qwen3-translation-setup/qwen3-owner.ps1'
+          )
+          foreach ($path in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE $path), [ref]$tokens, [ref]$errors)
+            if ($errors.Count) { throw ('PowerShell parse failed: ' + $path) }
+          }
+          $pwsh = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'
+          if (-not (Test-Path -LiteralPath $pwsh)) { throw 'Use the exact available PowerShell7 boundary host.' }
+          & $pwsh -NoProfile -NonInteractive -Command '$ErrorActionPreference="Stop"; foreach($name in @("Get-FileHash","Get-NetFirewallProfile","Set-NetFirewallProfile","New-NetFirewallRule","Get-NetFirewallRule","Get-NetFirewallApplicationFilter","Get-NetFirewallAddressFilter","Remove-NetFirewallRule")) { [void](Get-Command $name -ErrorAction Stop) }'
+          if ($LASTEXITCODE -ne 0) { throw 'Native boundary command availability failed.' }
+      - name: Retain only source evidence
+        if: always() && env.Q3_OWNER_SOURCE_EVIDENCE != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qwen3-owner-source-${{ github.run_id }}
+          path: |
+            ${{ env.Q3_OWNER_SOURCE_EVIDENCE }}/*.json
+            ${{ env.Q3_OWNER_SOURCE_EVIDENCE }}/*.log
+          if-no-files-found: warn
+          retention-days: 14
