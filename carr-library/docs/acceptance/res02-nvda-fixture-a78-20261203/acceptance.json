@@ -1,0 +1,41 @@
+{
+  "schema": "resonance-acceptance-index/1",
+  "scope": "Exact two changed acceptance scripts compile and the real pre-GUI two-book NVDA fixture",
+  "source_commit": "a78ce815b687c8fbf1bcdf6c3749dcfe26be78d7",
+  "source_tree": "01de4eee91ee45b61a3ccdebb9dc5a9507fef14a",
+  "production_tree": "9b898b73280071fc8e550949b54edf6d9c06894b",
+  "status": "PASS",
+  "actual_execution": {
+    "runtime": "Linux CPython 3.12.16, existing qualification environment unchanged",
+    "duration_seconds": 0.3705875140003627,
+    "checks": [
+      "Byte-exact Git blob hashes and compile() for both changed scripts",
+      "Production source tree and clean checkout before/after",
+      "Actual LibraryApp execution of the exact harness fixture AST through both original text imports",
+      "Actual browse order matches primary then nonmatching second edition",
+      "Actual phrase search returns exactly one verified hit, belonging to the primary source"
+    ]
+  },
+  "not_run": [
+    "Windows",
+    "wx native catalog no-selection and native chooser selection",
+    "Actual NVDA speech, focus and keyboard scenario"
+  ],
+  "files": [
+    {
+      "name": "verify-fixture.py",
+      "bytes": 5062,
+      "sha256": "0d2aabf7c0f57f637430b36a3f34728ac2c26915705b434015a9faaa6680759e"
+    },
+    {
+      "name": "result.json",
+      "bytes": 2144,
+      "sha256": "4df78ca190fdfe666d2e738b2490ff6d601adf240680af73310ab43724439f3f"
+    },
+    {
+      "name": "run.txt",
+      "bytes": 460,
+      "sha256": "bc94b5df14856defbc55f964042a4fb6a81d72820397e2bfbc9c1ffbdc9e1d7b"
+    }
+  ]
+}
