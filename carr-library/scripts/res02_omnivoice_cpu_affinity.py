@@ -19,6 +19,12 @@ import sys
 import threading
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import res02_omnivoice_cpu_abi as _abi
+for _sibling in ('res02_omnivoice_cpu_abi', 'res02_omnivoice_cpu_pe'):
+    if Path(sys.modules[_sibling].__file__).resolve() != HERE / (_sibling + '.py'):
+        raise ValueError('The native witness must use its exact admitted sibling helpers.')
 DATA = HERE.parent / 'packaging/omnivoice-cpu/affinity'
 CONTRACT = {
     "schema": 1,
@@ -215,7 +221,7 @@ def observe_native(dll, layout, *, expect_affinity):
     require(not list(importlib.metadata.distributions(name='universal-research-library')),
             'The application must remain uninstalled.')
     from ctypes import wintypes as W
-    from res02_omnivoice_cpu_abi import Init, native_check
+    Init, native_check = _abi.Init, _abi.native_check
     dll = ordinary(dll)
     require(0 < dll.stat().st_size <= 128 * 1024**2, 'Native runtime exceeds its existing byte bound.')
     before = dict(bytes=dll.stat().st_size, sha256=sha256(dll.read_bytes()).hexdigest())

@@ -112,3 +112,12 @@ owned diagnostic process exits. The original error stays primary; no release or
 successful count is inferred. The existing real-ctypes method now checks these
 handoff and retained-lifetime cases without loading any native DLL. The complete
 portable method count remains ten.
+
+## Isolated native entry correction
+
+The witness now admits its exact script directory before importing the sibling
+ABI helper, and verifies both ABI and PE helper origins. Imports occur before
+the CLI parser, so the existing first method's actual independent `-I -B -X utf8
+... --help` process exercises this boundary without loading a DLL. The old
+in-process test's own sys.path insertion cannot make that child succeed. Ten
+complete methods and all native admission conditions remain unchanged.

@@ -144,6 +144,15 @@ class AffinityContracts(unittest.TestCase):
             return affinity.observe_native(dll, {}, expect_affinity=expect_affinity)
 
     def test_exact_header_definition_and_real_git_patch_agree(self):
+        # Exercise the exact shipped -I entry before any native call. Parent
+        # sys.path edits cannot supply a sibling to this independent child.
+        child = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8',
+            str(SCRIPTS / 'res02_omnivoice_cpu_affinity.py'), '--help'],
+            cwd=self.root, capture_output=True, text=True, encoding='utf-8',
+            errors='strict', timeout=20)
+        self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+        self.assertIn('--expect-affinity', child.stdout)
+        self.assertNotIn('ModuleNotFoundError', child.stderr)
         definition = affinity.definition()
         self.assertEqual(definition['original_git_blob'], '2b7dcc0148fed4902ae7cd9c30d6d2c96ba4246c')
         self.assertEqual(definition['changed_path'], 'src/backend.h')
