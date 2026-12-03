@@ -1,64 +1,49 @@
-# Universal Research Library
+# Resonance
 
-An offline desktop research library with separate workspaces, books and
-collections, literal and thematic search, source context, saved evidence, notes,
-and exports. Quotations retain their source revision and page or text-segment
-reference. Unknown printed page numbers remain explicitly unknown.
+An offline desktop research library and audio workspace with books, collections,
+reading, literal and thematic search, retained source context, notes and exports.
+Quotations retain their source revision and page or text-segment reference.
+Unknown printed page numbers remain explicitly unknown.
 
-This is a development build. Windows and NVDA acceptance are recorded separately
-from automated checks; a successful installation is not an accessibility verdict.
-The prepared Windows bundle is for your private installation. Its Microsoft
-runtime terms are included; publishing or redistributing that binary package
-requires the applicable Microsoft redistribution grant.
+## Windows product package
 
-## Windows offline package
+The Windows x64 package includes CPython 3.11, the reviewed complete dependency
+profile, the native launcher, and local Tesseract OCR with pinned English,
+Ukrainian and Slovak models plus orientation detection. It retains the required
+original notices and OCR corresponding source in the same complete archive.
 
-The Windows x64 package targets CPython 3.11. The complete package includes its
-own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
-environment inside that folder and uses only included, hash-checked wheels.
-It does not contact a package index and does not require administrator access.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. Its manifest identifies whether Python is included.
+Extract the whole ZIP into a new folder, then open **Install.cmd**. The first run
+presents the owner-local native dependency plan and its destination. After
+confirmation it downloads only the exact pinned native input and temporary setup
+decoder, verifies their hashes, builds a new sealed local copy, and runs the
+existing offline installer and production checks. No global Python or
+administrator access is required. The downloaded native supplement remains in
+the account holder's installation with its original terms.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
-startup fails, so a screen reader can read the error. Installation and
-`CheckInstallation.cmd` verify that native desktop and document components can
-load before reporting success, then run the synthetic application self-test.
-When OCR is included, the checks also recognize a generated test image.
-These checks do not change your research data.
+The installer creates a versioned per-user Start-menu shortcut. The original
+**ResearchLibrary.cmd** and **ResearchLibrary.exe** also locate the matching
+verified installation. **CheckInstallation.cmd** repeats installed diagnostics.
+The transfer folder retains its original inventory; its launchers never create a
+partial environment beside that inventory.
 
-The launchers require the installation-complete marker created after all install
-checks succeed. If installation fails or is interrupted, extract the package to
-a fresh program folder and run `Install.cmd` there. Keep research data in its
-existing separate location; the installer does not overwrite an environment.
+The installed environment is activated only after its complete checks succeed.
+If a download or installation is interrupted, run Install.cmd again and follow
+its status message. Existing program folders and research data are not replaced.
+Keep data and backups outside every program folder.
 
-A private complete package may include the verified Microsoft C++ runtime
-supplement required by wxPython and ONNX Runtime. Its original licenses and
-source provenance accompany the files. This supplement is for the account
-holder's private local installation; it does not grant public redistribution
-rights. See `packaging/NATIVE_RUNTIME.md` in the source distribution.
+OCR results still require explicit independent review before a complete book is
+published for verified searching and quotation. OCR does not establish printed
+page numbers. See packaging/OCR_RUNTIME.md for the retained provenance.
 
-The complete package includes local Tesseract OCR with pinned English,
-Ukrainian and Slovak models and an orientation model. The launcher selects the
-included engine and models automatically. Scanned pages wait for explicit
-independent review before the complete book is published for searching and
-quotation. OCR does not establish printed page numbers. No language download
-is needed. See `packaging/OCR_RUNTIME.md` in the source distribution for the
-review and runtime verification details.
+The default data directory is
+%LOCALAPPDATA%\\Universal Research Library. A newly installed version opens the
+remembered library location. Before updating, create and verify a library backup;
+retain the old version separately. Do not reopen migrated data with an older
+version; restore its backup into another data directory when needed.
 
-The default data location is `%LOCALAPPDATA%\Universal Research Library`.
-The portable launcher identifies its program folder. The application rejects
-library data and backup/restore destinations inside that folder, including paths
-that resolve there through an alias or junction. Existing saved library locations
-use the same check. Choose a separate location for your research and backups.
-
-To uninstall, close the application and check your selected library, backup and
-export locations first. Earlier builds may have allowed research or backups
-inside the extracted program folder. Copy any such personal files to a separate
-location and verify the copy before deleting that program folder. Never delete
-a folder containing your only research copy. The application does not silently
-move existing data. The installer refuses to replace an existing environment.
+Automated Windows/NVDA observations are bound to an exact build in its
+qualification receipt. The receipt records manual listening and physical-device
+checks separately; installation success alone does not assert those checks.
 
 ## Optional local audio setup
 
