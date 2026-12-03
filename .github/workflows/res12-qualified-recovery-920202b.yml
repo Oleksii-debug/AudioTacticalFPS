@@ -1,0 +1,194 @@
+name: RES12 composed recovery exact source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-qualified-recovery-920202b.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f0af531f992a772ea0a62635b9f5c555383429d9
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-migration-results
+          test "$(git rev-parse HEAD)" = f0af531f992a772ea0a62635b9f5c555383429d9
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = d77c55b9e7ea741351be68f3e31af62631a4c236
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = cf4d7ca8703ceb6f9f0eb71f62ca4ec6d0638a8c
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_legacy_lease_retirement.py)" = 8cd033c737a60ad840ba889e75f23e808f3b476c
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_per_lease_release_race.py)" = 1806157bec613b6c1656f606d8fd29aebf0a404b
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_retained_lease_slots.py)" = 69e7ae8280a6fbddd43fdded1d2e2c44c843e356
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_resource_boundaries.py)" = 7b2251db8f9900e6c685297e86580e86b698da5d
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_broker_io_cleanup.py)" = 59544a245652a31267f544b9602139b225ee232b
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 9c1a78a7f5025b8a2e702c0f746b30d273bfa8d0
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_publication_flush_close.py)" = ba24e34f687cc3eafb9f399fbc6e3a50936d93ec
+          git rev-parse HEAD > res12-migration-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-migration-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+      - name: Exact retained and legacy retirement regressions
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/test_res12_legacy_lease_retirement.py tests/test_res12_per_lease_release_race.py tests/test_res12_retained_lease_slots.py --junitxml=res12-migration-results/migration.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('res12-migration-results/migration.xml').findall('.//testcase')
+          skipped = sum(c.find('skipped') is not None for c in cases)
+          assert len(cases) == 20, len(cases)
+          assert skipped == (8 if os.name == 'nt' else 0), skipped
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          PY
+      - name: Existing resource, maintenance and lock boundaries
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/test_res12_resource_boundaries.py tests/test_res12_broker_io_cleanup.py tests/test_res12_persistent_admission_gate.py tests/test_res12_native_validation_cleanup.py tests/test_res12_resource_metadata_close.py --junitxml=res12-migration-results/adjacent.xml
+      - name: Existing non-truncating POSIX backend
+        if: runner.os == 'Linux'
+        run: python scripts/ci_check.py tests/test_res12_native_lock_nontruncating.py
+      - name: Publication and rollback on the composed source
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/audio/test_res12_publication_flush_close.py tests/audio/test_res12_stage_close.py tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_chunk_rollback_owner.py tests/audio/test_res12_windows_json_rename_cleanup.py
+      - name: Real old-source process must drain and old rollback must fail closed
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess, sys, tempfile, time
+          from pathlib import Path
+          from carr_library.operations.broker import ResourceBroker
+          from carr_library.operations.models import ResourceRequest, ResourceTimeout
+
+          with tempfile.TemporaryDirectory(prefix='res12-transition-') as name:
+              temp = Path(name)
+              old = temp / 'old'
+              root = temp / 'coordinator'
+              ready = temp / 'ready.json'
+              subprocess.run(['git', 'worktree', 'add', '--detach', str(old), 'bcc44a83c8d3e85adcde787f92e80cb71dc94ec5'], check=True)
+              try:
+                  env = dict(os.environ, PYTHONPATH=str(old / 'carr-library' / 'src'))
+                  old_hold = """
+          import json, sys
+          from pathlib import Path
+          from carr_library.operations.broker import ResourceBroker
+          from carr_library.operations.models import ResourceRequest, ResourceLimits
+          b = ResourceBroker(sys.argv[1], limits=ResourceLimits(cpu_slots=2,max_leases=2))
+          with b.reserve(ResourceRequest(), operation_id='legacy-owner') as lease:
+              Path(sys.argv[2]).write_text(json.dumps({'id':lease.id}), encoding='utf-8')
+              sys.stdin.readline()
+          """
+                  child = subprocess.Popen([sys.executable, '-c', old_hold, str(root), str(ready)],
+                                           env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                           stderr=subprocess.PIPE, text=True, encoding='utf-8')
+                  try:
+                      deadline = time.monotonic() + 30
+                      while not ready.is_file():
+                          assert child.poll() is None, child.communicate()
+                          assert time.monotonic() < deadline, 'Old worker did not acquire its lease.'
+                          time.sleep(.05)
+                      old_id = json.loads(ready.read_text(encoding='utf-8'))['id']
+                      current = ResourceBroker(root)
+                      leases = current.snapshot()['leases']
+                      assert len(leases) == 1 and leases[0]['id'] == old_id
+                      assert leases[0]['schema'] == 'carr-resource-lease/1'
+                      try:
+                          with current.reserve(ResourceRequest(), operation_id='new-owner', timeout=0):
+                              raise AssertionError('New work entered before legacy drain.')
+                      except ResourceTimeout:
+                          pass
+                      assert not list(current.leases_root.glob('slot-*.lock'))
+                      _, err = child.communicate(input='\n', timeout=30)
+                      assert child.returncode == 0, err
+                      assert current.snapshot()['leases'] == []
+                  finally:
+                      if child.poll() is None:
+                          child.kill()
+                          child.communicate(timeout=10)
+                  with current.reserve(ResourceRequest(), operation_id='new-owner') as lease:
+                      assert lease.record['schema'] == 'carr-resource-lease/2'
+                      assert lease.id != old_id
+                      assert current.snapshot()['leases'] == [lease.record]
+                  assert current.snapshot()['leases'] == []
+                  names = sorted(p.name for p in current.leases_root.iterdir())
+                  assert names == ['slot-000.lock'], names
+                  old_attempt = """
+          import sys
+          from carr_library.operations.broker import ResourceBroker
+          from carr_library.operations.models import ResourceRequest, ResourceStateError
+          try:
+              b = ResourceBroker(sys.argv[1])
+              with b.reserve(ResourceRequest(), operation_id='rollback-owner', timeout=0):
+                  raise SystemExit('ERROR: old source admitted a new lease')
+          except ResourceStateError as exc:
+              print('Legacy source refused the retained namespace:', exc)
+          else:
+              raise SystemExit('ERROR: old source did not reject retained slots')
+          """
+                  result = subprocess.run([sys.executable, '-c', old_attempt, str(root)], env=env,
+                                          capture_output=True, text=True, encoding='utf-8', timeout=30)
+                  assert result.returncode == 0, result.stderr + result.stdout
+                  print(result.stdout)
+                  assert sorted(p.name for p in current.leases_root.iterdir()) == names
+                  assert current.snapshot()['leases'] == []
+                  report = {'old_source':'bcc44a83c8d3e85adcde787f92e80cb71dc94ec5', 'new_source':'f0af531f992a772ea0a62635b9f5c555383429d9',
+                            'old_live_visible':True, 'new_blocked_until_drain':True,
+                            'new_admitted_after_drain':True, 'old_rollback_fails_closed':True,
+                            'retained_namespace_unchanged':True}
+                  Path('res12-migration-results/actual-transition.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+                  print(report)
+              finally:
+                  subprocess.run(['git','worktree','remove','--force',str(old)],check=True)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-composed-recovery-${{ matrix.os }}-${{ github.run_attempt }}
+          path: carr-library/res12-migration-results/
+          if-no-files-found: warn
+          retention-days: 7
