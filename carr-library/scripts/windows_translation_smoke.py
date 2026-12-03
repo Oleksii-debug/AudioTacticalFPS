@@ -15,6 +15,179 @@ from time import monotonic
 from types import SimpleNamespace
 
 
+
+def check_api_profile_locales(parent, wx):
+    """Real native profile entry, with synthetic values and transport forbidden."""
+    from unittest.mock import patch
+    from carr_library import providers
+    from carr_library.ui import api_connections
+    from carr_library.ui.api_connection_labels import UK
+    from carr_library.ui.studio_dialog_language import accessible_caption
+
+    source_root = Path(__file__).resolve().parents[1] / 'src'
+    module = Path(api_connections.__file__).resolve()
+    if module.is_relative_to(source_root):
+        raise RuntimeError('Native connection settings must come from the installed wheel.')
+    results = []
+    for language in ('en', 'uk'):
+        for provider_index, provider, model in (
+            (4, 'libretranslate-local', 'Власна {model} & runtime'),
+            (5, 'qwen-local-translation', 'qwen2.5-7b-instruct-q4_k_m'),
+        ):
+            with TemporaryDirectory(prefix='carr-native-api-locales-') as folder:
+                root = Path(folder).resolve()
+                host = wx.Frame(parent, title='Owned native connection settings probe')
+                host.library = SimpleNamespace(root=root)
+                host.ui_language = language
+                host.Show()
+                label = lambda value: UK.get(value, value) if language == 'uk' else value
+                name = 'Власний {name} & профіль — Ångström'
+                endpoint = 'http://127.0.0.1:55123'
+                deadline = monotonic() + 30
+                phase, active, timer, errors = [0], [True], [None], []
+                checked = {}
+                def owned_dialogs():
+                    rows = []
+                    for window in wx.GetTopLevelWindows():
+                        if not isinstance(window, wx.Dialog):
+                            continue
+                        ancestor, seen = window.GetParent(), set()
+                        while ancestor is not None and id(ancestor) not in seen:
+                            seen.add(id(ancestor))
+                            if ancestor == host:
+                                rows.append(window)
+                                break
+                            ancestor = ancestor.GetParent()
+                    return rows
+                def children(window):
+                    for child in window.GetChildren():
+                        yield child
+                        yield from children(child)
+                def click(dialog, caption):
+                    button = wx.FindWindowByName(accessible_caption(label(caption)), dialog)
+                    if not isinstance(button, wx.Button) or not button.IsEnabled():
+                        raise AssertionError('Missing available native settings button: ' + caption)
+                    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                    event.SetEventObject(button)
+                    if not button.GetEventHandler().ProcessEvent(event):
+                        raise AssertionError('Native settings button did not dispatch.')
+                def drive():
+                    if not active[0]:
+                        return
+                    # Schedule before dispatch: Add opens nested real modal loops.
+                    timer[0] = wx.CallLater(40, drive)
+                    try:
+                        if monotonic() >= deadline:
+                            raise TimeoutError('Native connection settings exceeded30seconds.')
+                        dialogs = owned_dialogs()
+                        outer = next((w for w in dialogs if w.GetTitle() == label('AI and API connections')
+                                      and w.IsModal() and w.IsShown()), None)
+                        if outer is None:
+                            return
+                        if phase[0] == 0:
+                            assert not (root / 'api-connections.json').exists()
+                            profiles = wx.FindWindowByName(label('Saved provider accounts'), outer)
+                            status = wx.FindWindowByName(label('Connection status'), outer)
+                            assert isinstance(profiles, wx.ListBox) and isinstance(status, wx.TextCtrl)
+                            assert outer.GetEscapeId() == wx.ID_CLOSE
+                            area = outer.GetScreenRect()
+                            for caption in ('&Add profile', '&Edit profile', '&Remove profile and key',
+                                            'E&xport profiles', 'Run a re&viewed task', 'Cl&ose'):
+                                control = wx.FindWindowByName(accessible_caption(label(caption)), outer)
+                                assert isinstance(control, wx.Button) and control.IsShownOnScreen()
+                                bounds = control.GetScreenRect()
+                                assert (area.GetLeft() <= bounds.GetLeft() <= bounds.GetRight() <= area.GetRight()
+                                        and area.GetTop() <= bounds.GetTop() <= bounds.GetBottom() <= area.GetBottom())
+                            profiles.SetFocus()
+                            phase[0] = .5
+                        elif phase[0] == .5:
+                            profiles = wx.FindWindowByName(label('Saved provider accounts'), outer)
+                            assert wx.Window.FindFocus() == profiles
+                            phase[0] = 1
+                            click(outer, '&Add profile')
+                        elif phase[0] == 1:
+                            chooser = next((w for w in dialogs if isinstance(w, wx.SingleChoiceDialog)), None)
+                            if chooser is None:
+                                return
+                            assert chooser.GetTitle() == label('Provider adapter')
+                            choices = next(w for w in children(chooser) if isinstance(w, wx.ListBox))
+                            assert len(choices.GetItems()) == 6
+                            assert ('Qwen' if provider_index == 5 else 'LibreTranslate') in choices.GetString(provider_index)
+                            chooser.SetSelection(provider_index)
+                            assert chooser.GetSelection() == provider_index
+                            phase[0] = 2
+                            chooser.EndModal(wx.ID_OK)
+                        elif phase[0] in (2, 3, 4):
+                            entry = next((w for w in dialogs if isinstance(w, wx.TextEntryDialog)), None)
+                            if entry is None:
+                                return
+                            assert entry.GetTitle() == label('Connection profile')
+                            if phase[0] == 2:
+                                assert entry.GetValue() == ''
+                                entry.SetValue(name)
+                                phase[0] = 3
+                            elif phase[0] == 3:
+                                assert entry.GetValue() == ('http://127.0.0.1:18089' if provider_index == 5
+                                                            else 'http://127.0.0.1:5000')
+                                entry.SetValue(endpoint)
+                                phase[0] = 5 if provider_index == 5 else 4
+                            else:
+                                assert entry.GetValue() == ''
+                                entry.SetValue(model)
+                                phase[0] = 5
+                            entry.EndModal(wx.ID_OK)
+                        elif phase[0] == 5:
+                            if any(isinstance(w, (wx.SingleChoiceDialog, wx.TextEntryDialog)) for w in dialogs):
+                                return
+                            selected, = providers.ProfileStore(root / 'api-connections.json').profiles()
+                            assert (selected.name, selected.provider, selected.endpoint, selected.model) == (
+                                name, provider, endpoint, model)
+                            assert selected.local and selected.capabilities == ('translation',)
+                            assert selected.credential_ref is None
+                            assert not (root / 'api-operations.sqlite').exists()
+                            status = wx.FindWindowByName(label('Connection status'), outer).GetValue()
+                            assert status.startswith(label('Profile saved. No credential test or generation request was sent.'))
+                            checked.update(language=language, provider=provider, status='PASS',
+                                native_controls=True, native_controls_visible=True,
+                                native_focus=True, exact_literal_profile=True,
+                                profile_fingerprint=selected.fingerprint,
+                                input_method='programmatic native choices, entries and button events',
+                                network_requests=0, actual_model_inference='NOT_RUN', nvda='NOT_RUN')
+                            phase[0] = 6
+                            active[0] = False
+                            timer[0].Stop()
+                            click(outer, 'Cl&ose')
+                    except BaseException as exc:
+                        errors.append(type(exc).__name__ + ': ' + str(exc))
+                        active[0] = False
+                        timer[0].Stop()
+                        for window in reversed(owned_dialogs()):
+                            if window.IsModal():
+                                window.EndModal(wx.ID_CANCEL)
+                timer[0] = wx.CallLater(40, drive)
+                try:
+                    with patch.object(providers.DirectTransport, 'get', side_effect=AssertionError(
+                            'Opening or saving settings must not contact a model.')) as get, \
+                         patch.object(providers.DirectTransport, 'post', side_effect=AssertionError(
+                            'Opening or saving settings must not generate output.')) as post:
+                        api_connections.show_api_connections(host)
+                        assert not get.called and not post.called
+                    if errors or phase[0] != 6:
+                        raise RuntimeError('Native connection settings failed: ' + '; '.join(errors or ['incomplete flow']))
+                    wx.YieldIfNeeded()
+                    assert not owned_dialogs()
+                    results.append(checked)
+                finally:
+                    active[0] = False
+                    timer[0].Stop()
+                    for window in reversed(owned_dialogs()):
+                        if window.IsModal():
+                            window.EndModal(wx.ID_CANCEL)
+                    host.Destroy()
+    return {'schema': 'carr-native-api-profile-locales/1', 'status': 'PASS', 'cases': results,
+            'installed_module': str(module), 'module_sha256': sha256(module.read_bytes()).hexdigest(),
+            'actual_model_inference': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
@@ -128,6 +301,16 @@ def main():
 
         frame = Frame()
         frame.Show()
+        native_profile_ui = None
+        try:
+            if args.local:
+                native_profile_ui = check_api_profile_locales(frame, wx)
+        except BaseException:
+            frame._closing = True
+            frame.cancel_event.set()
+            frame.executor.shutdown(wait=True, cancel_futures=True)
+            frame.Destroy()
+            raise
         native_message_box, native_dir_dialog = wx.MessageBox, wx.DirDialog
         def approve(message, title, *args, **kwargs):
             approvals.append(title)
@@ -329,7 +512,8 @@ def main():
             frame.Destroy()
         if failures or phase[0] != 5:
             raise RuntimeError('Native translation probe failed: ' + '; '.join(failures or ['incomplete flow']))
-    final.update(adapter='libretranslate-local' if args.local else 'google-translation-v2',
+    final.update(native_connection_profiles=native_profile_ui,
+                 adapter='libretranslate-local' if args.local else 'google-translation-v2',
                  local_runtime_inference='NOT_RUN', local_model_identity='NOT_ATTESTED',
                  transport='Injected synthetic responses; actual loopback transport has a separate strict suite')
     args.output.parent.mkdir(parents=True, exist_ok=True)
