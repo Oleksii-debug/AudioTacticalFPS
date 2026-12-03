@@ -880,7 +880,7 @@ class DordiaiVoicesEngine:
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
-        self.cache_identity(voice, cancelled=cancelled)
+        identity = self.cache_identity(voice, cancelled=cancelled)
         code = language.lower().replace('_', '-').split('-')[0]
         if code not in self._voice_languages[voice]:
             raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
@@ -908,6 +908,8 @@ class DordiaiVoicesEngine:
             _wave_info(temporary, cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Speech operation cancelled.')
+            if self.cache_identity(voice, cancelled=cancelled) != identity:
+                raise EngineUnavailable('The reviewed dordiai-voices runtime changed during synthesis.')
             _publish(temporary, target, cancelled=cancelled)
         return target
 
