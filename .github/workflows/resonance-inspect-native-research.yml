@@ -1,7 +1,7 @@
-name: Inspect original installed research NVDA copy evidence
+name: Inspect original native quotation timeout evidence
 on:
   push:
-    branches: [resonance/inspect-native8ddd-20261203-764ac38]
+    branches: [resonance/inspect-natived234-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-native-research.yml]
   workflow_dispatch:
 permissions:
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15744272783
-          EXPECTED_SIZE = 170627
-          EXPECTED_SHA = "e86d1c9ae29aca5b115af7d59962f419999b3964947e9e70d6e62495d67fe8a9"
-          SOURCE = "8ddd4fea52f6085b8a32f08dbd1993dc5bb0eb23"
+          ARTIFACT_ID = 15746932113
+          EXPECTED_SIZE = 167624
+          EXPECTED_SHA = "ff5538947c31f0ddd224cf52e617f0b289731a0d98948425e4e2d573c571252f"
+          SOURCE = "d234c284bffbe5708fb303394a20221741d3e5c5"
           
           def require(value, message):
               if not value:
@@ -124,7 +124,7 @@ jobs:
               print("NATIVE_RESEARCH_EVIDENCE_JSON_BEGIN", flush=True)
               print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47140905631,
+                  "original_qualification_commit": SOURCE, "original_run": 47146333127,
                   "original_status": "FAIL", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
