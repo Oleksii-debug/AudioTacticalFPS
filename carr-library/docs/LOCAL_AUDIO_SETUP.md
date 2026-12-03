@@ -2,7 +2,7 @@
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks, the pinned core dependency lock, or the pinned semantic dependency lock.
 
 After installing the core application, choose **Tools → Set up local audio…**
 or find **Set up local audio** through command search. In Ukrainian, use
