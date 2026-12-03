@@ -37,6 +37,28 @@ def test_real_apa_keeps_name_mode_explicit_and_never_infers_quotation_page(resea
     assert controller.get(row.id) == row
 
 
+def test_publication_edition_reaches_real_csl_word_and_invalidates_old_preview(research, tmp_path):
+    controller, row, workbench = research
+    row = controller.update(row, {'edition': '2'})
+    preview = workbench.preview(identity=row.id, name_mode='family-given')
+    assert '2nd ed.' in preview.bibliography
+    assert '(Smith, 2020)' in preview.citations
+    assert 'PrivateNote' not in preview.explanation
+    word = workbench.export(preview, tmp_path / 'edition.docx', format='docx')
+    from docx import Document
+    document = Document(BytesIO(word))
+    assert any('2nd ed.' in paragraph.text for paragraph in document.paragraphs)
+    revised = controller.update(row, {'edition': '3'})
+    with pytest.raises(ValueError, match='changed'):
+        workbench.copy_text(preview)
+    with pytest.raises(ValueError, match='changed'):
+        workbench.export(preview, tmp_path / 'stale-edition.txt')
+    assert not (tmp_path / 'stale-edition.txt').exists()
+    current = workbench.preview(identity=revised.id, name_mode='family-given')
+    assert '3rd ed.' in current.bibliography and '2nd ed.' not in current.bibliography
+    assert controller.get(row.id).edition == '3'
+
+
 @pytest.mark.parametrize('mode', ['literal', 'family-given'])
 def test_corporate_name_marker_remains_literal(mode):
     rows, warnings = records_for_style(json.dumps([dict(id='org', type='book', title='Report',
