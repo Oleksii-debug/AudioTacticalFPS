@@ -49,7 +49,7 @@ jobs:
           echo "Q3_ROOT=$qwen3_stage" >> "$GITHUB_ENV"
           echo "Q3_EVIDENCE=$qwen3_stage/evidence" >> "$GITHUB_ENV"
           python -I -B -c 'import os,sys; print("Q3_BOOTSTRAP="+sys.executable)' >> "$GITHUB_ENV"
-      - name: Admit exact sources and all34 finite contracts before payload acquisition
+      - name: Admit exact sources and all40 finite contracts before payload acquisition
         timeout-minutes: 6
         run: |
           set -euo pipefail
@@ -73,6 +73,8 @@ jobs:
               "carr-library/scripts/qualification/res09/namespace_qwen3.py":"face0b8695b00551051d5a84f2e891c667ca4357",
               "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py":"8f0a3fe514329072668de01db034e8b1af2dc69e",
               "carr-library/tests/packaging/test_qwen3_conversion.py":"814c4b7e9b5068e1dddaee39a8b32b0958ec82fd",
+              "carr-library/scripts/observe_owner_publisher.py":"2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/tests/packaging/test_owner_publisher_observation.py":"0eefac5232fcbb126aed709b217a21ee8805eb48",
           }
           workflow = ".github/workflows/resonance-qwen3-translation.yml"
           assert set(git("diff","--name-status",base,"HEAD","--").splitlines()) == {"A\t"+p for p in (*expected,workflow)}
@@ -97,6 +99,7 @@ jobs:
           for index,(path,count) in enumerate((
               ("carr-library/tests/packaging/test_qwen3_conversion.py",21),
               ("carr-library/tests/packaging/test_owner_draft_delivery.py",13),
+              ("carr-library/tests/packaging/test_owner_publisher_observation.py",6),
           )):
               spec = importlib.util.spec_from_file_location("_q3_contract_"+str(index),root/path)
               module = importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
@@ -105,11 +108,11 @@ jobs:
               suite.addTests(selected)
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           after = source_state()
-          assert result.testsRun == 34 and result.wasSuccessful() and not result.skipped and before == after
+          assert result.testsRun == 40 and result.wasSuccessful() and not result.skipped and before == after
           assert not git("diff","--name-only","HEAD","--")
           assert pathlib.Path("/usr/bin/unshare").is_file() and pathlib.Path("/usr/sbin/ip").is_file()
           out=pathlib.Path(os.environ["Q3_EVIDENCE"])/"source-contracts.json"
-          out.write_text(json.dumps({"status":"PASS","tests":34,"source_before":before,"source_after":after},indent=2)+"\n",encoding="utf-8")
+          out.write_text(json.dumps({"status":"PASS","tests":40,"source_before":before,"source_after":after},indent=2)+"\n",encoding="utf-8")
           PY
       - name: Acquire the exact27 converter wheels only
         timeout-minutes: 22
@@ -180,11 +183,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py \
+          python -I -B -X utf8 carr-library/scripts/observe_owner_publisher.py \
+            --qualification-root "$GITHUB_WORKSPACE/qualification" --qualification-commit "$GITHUB_SHA" \
+            --observation "$Q3_EVIDENCE/publication-request-observation.json" -- \
             --repository "$GITHUB_REPOSITORY" --application-repository Oleksii-debug/AudioTacticalFPS \
             --application-commit "$Q3_APPLICATION" --artifact-dir "$Q3_ROOT/private-inputs" \
             --manifest "$Q3_ROOT/private-inputs/private-handoff-manifest.json" \
             --receipt "$Q3_EVIDENCE/private-input-publication.json"
+      - name: Expose only bounded numeric publication outcome
+        if: always() && env.Q3_EVIDENCE != ''
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import json, os, pathlib
+          path=pathlib.Path(os.environ["Q3_EVIDENCE"])/"publication-request-observation.json"
+          if path.is_file():
+              assert path.stat().st_size <= 2*1024**2
+              report=json.loads(path.read_bytes())
+              assert report["schema"]=="resonance-owner-publisher-request-observation/1"
+              rows=report["records"]
+              assert type(rows) is list and len(rows)<=512
+              selected=[row for row in rows if row.get("status")==403 or "transport_error_type" in row]
+              selected.extend(rows[-8:])
+              fields=("sequence","method","stage","host","authenticated","started_at_epoch",
+                      "responded_at_epoch","status","numeric_headers","closed","transport_error_type")
+              summary={"status":report["status"],"bounded_error_code":report.get("bounded_error_code"),
+                       "request_count":len(rows),"publisher_class_restored":report.get("publisher_class_restored"),
+                       "source_unchanged":report.get("source_before")==report.get("source_after"),
+                       "requests":[{key:row[key] for key in fields if key in row} for row in selected]}
+              print("PUBLICATION_NUMERIC_OUTCOME="+json.dumps(summary,sort_keys=True))
+          else:
+              print('PUBLICATION_NUMERIC_OUTCOME={"status":"PUBLICATION_NOT_REACHED"}')
+          PY
       - name: Retain public source and execution evidence without any model or wheel payload
         if: always() && env.Q3_EVIDENCE != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
