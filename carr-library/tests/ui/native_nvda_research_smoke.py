@@ -14,6 +14,7 @@ output driver. It does not qualify audio synthesis or replace the eSpeak mode.
 """
 from argparse import ArgumentParser
 import ctypes
+from ctypes import wintypes
 from hashlib import sha256
 import json
 import os
@@ -106,6 +107,36 @@ def start_nvda(root, profile, log, requested_synth):
             process.terminate()
             process.wait(timeout=15)
         raise
+
+
+def stop_owned_nvda(process):
+    """Use NVDA's normal WM_QUIT route only for this process's actual window."""
+    if process.poll() is not None:
+        raise RuntimeError(f"Owned NVDA exited before normal shutdown: {process.returncode}.")
+    user32 = ctypes.windll.user32
+    user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user32.FindWindowW.restype = wintypes.HWND
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    user32.PostMessageW.restype = wintypes.BOOL
+    try:
+        handle = user32.FindWindowW("wxWindowClassNR", "NVDA")
+        owner = wintypes.DWORD()
+        if (not handle or not user32.GetWindowThreadProcessId(handle, ctypes.byref(owner))
+                or owner.value != process.pid):
+            raise RuntimeError("The live NVDA window is not owned by this acceptance process.")
+        # This is the same normal shutdown message used by the pinned NVDA
+        # --quit command, with the target PID checked before dispatch.
+        if not user32.PostMessageW(handle, 0x0012, 0, 0):
+            raise RuntimeError("Owned NVDA did not accept its normal shutdown message.")
+        process.wait(timeout=15)
+        if process.returncode != 0:
+            raise RuntimeError(f"Owned NVDA shutdown returned {process.returncode}.")
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=15)
 
 
 def main():
@@ -438,11 +469,7 @@ def main():
     finally:
         if process is not None:
             try:
-                stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
-                                         timeout=15, check=False, capture_output=True)
-                process.wait(timeout=15)
-                if stopped.returncode != 0:
-                    raise RuntimeError(f"Owned NVDA quit returned {stopped.returncode}.")
+                stop_owned_nvda(process)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
         if report["failures"]:
