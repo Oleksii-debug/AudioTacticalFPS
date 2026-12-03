@@ -1,0 +1,80 @@
+*** Begin Patch
+*** Update File: /workspace/scratch/e28fef40c29c/owner-bootstrap-work/.github/workflows/res14-owner-bootstrap.yml
+@@
+-          & $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installed_desktop_smoke.py') --bundle $env:OWNER_APPLICATION --source-commit $env:APPLICATION_SHA --report (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/installed-desktop.json') 2>&1 | Tee-Object bootstrap-results/installed-desktop.txt
++          # The frozen probe's parent omits -X utf8 from its child. Keep its
++          # admission and unchanged real child; own that child here with UTF-8.
++          $desktop = @'
++          import argparse, hashlib, importlib.util, json, os, pathlib, sys
++          from tempfile import TemporaryDirectory
++          root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
++          application = root / 'qualified-application/carr-library'
++          script = application / 'scripts/windows_installed_desktop_smoke.py'
++          script_digest = hashlib.sha256(script.read_bytes()).hexdigest()
++          spec = importlib.util.spec_from_file_location('_original_installed_desktop_probe', script)
++          probe = importlib.util.module_from_spec(spec)
++          spec.loader.exec_module(probe)
++          args = argparse.Namespace(bundle=pathlib.Path(os.environ['OWNER_APPLICATION']),
++              source_commit=os.environ['APPLICATION_SHA'],
++              report=root / 'bootstrap-results/installed-desktop.json', probe_root=None)
++          caller = dict(status='FAIL', bootstrap_source_commit=os.environ['GITHUB_SHA'],
++              application_source_commit=args.source_commit, application_probe_sha256=script_digest,
++              workflow_sha256=hashlib.sha256((root / 'bootstrap-source/.github/workflows/res14-owner-bootstrap.yml').read_bytes()).hexdigest(),
++              child_utf8=True, timeout_seconds=probe.TIMEOUT, owned_process_tree=True)
++          report = dict(status='FAIL', source_commit=args.source_commit, checks=[],
++              nvda='NOT_RUN', native_file_picker='NOT_RUN', physical_devices='NOT_RUN')
++          diagnostic = b''
++          try:
++              probe.require(sys.flags.utf8_mode == 1, 'The CI caller requires explicit UTF-8.')
++              bundle, manifest_digest = probe.admit(args)
++              interpreter = str(pathlib.Path(sys.executable).resolve(strict=True))
++              caller.update(manifest_sha256=manifest_digest, interpreter=interpreter)
++              report.update(manifest_sha256=manifest_digest, interpreter=interpreter)
++              from carr_library.audio.capture_process import run_process, wait_for_cleanup
++              from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
++              with TemporaryDirectory(prefix='res14 installed desktop ') as temporary:
++                  private = pathlib.Path(temporary)
++                  child_report = private / 'result.json'
++                  (private / 'local').mkdir()
++                  (private / 'roaming').mkdir()
++                  environment = dict(os.environ, LOCALAPPDATA=str(private / 'local'),
++                      APPDATA=str(private / 'roaming'))
++                  command = [interpreter, '-I', '-B', '-X', 'utf8', str(script),
++                      '--bundle', str(bundle), '--source-commit', args.source_commit,
++                      '--report', str(child_report), '--probe-root', str(private)]
++                  try:
++                      result = run_process(command, cwd=probe.CHECKOUT, env=environment,
++                          budget=AudioBudget(timeout=probe.TIMEOUT, max_log_bytes=256*1024),
++                          owned_tree=True, stop_requested=None, allow_failure=True)
++                  except AudioCleanupPending as error:
++                      wait_for_cleanup(error)
++                      raise
++                  diagnostic = result.stdout + result.stderr
++                  (root / 'bootstrap-results/installed-desktop-child.txt').write_bytes(diagnostic)
++                  caller['child_returncode'] = result.returncode
++                  probe.require(child_report.is_file() and child_report.stat().st_size <= 512*1024,
++                      'The actual child must write a bounded private report.')
++                  raw = child_report.read_bytes()
++                  report = json.loads(raw)
++                  probe.require(type(report) is dict and report.get('status') == 'PASS'
++                      and result.returncode == 0, 'The installed desktop child did not pass.')
++                  probe.require(report.get('source_commit') == args.source_commit
++                      and report.get('manifest_sha256') == manifest_digest
++                      and report.get('interpreter') == interpreter,
++                      'The actual child report differs from the admitted installation.')
++                  probe.require(hashlib.sha256(script.read_bytes()).hexdigest() == script_digest,
++                      'The original desktop probe changed during execution.')
++                  caller.update(status='PASS', child_report_sha256=hashlib.sha256(raw).hexdigest())
++          except Exception as error:
++              if type(report) is not dict:
++                  report = dict(status='FAIL', source_commit=args.source_commit)
++              report.update(status='FAIL', error=str(error),
++                  child_log_tail=diagnostic[-16000:].decode('utf-8', 'replace'))
++              caller.update(status='FAIL', error=str(error))
++          probe.write_report(args.report, report)
++          probe.write_report(root / 'bootstrap-results/installed-desktop-caller.json', caller)
++          print(json.dumps(caller, ensure_ascii=False), flush=True)
++          raise SystemExit(0 if caller['status'] == 'PASS' and report['status'] == 'PASS' else 1)
++          '@
++          & $installed -I -B -X utf8 -c $desktop 2>&1 | Tee-Object bootstrap-results/installed-desktop.txt
+*** End Patch

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "SUPERSEDED",
+  "scope": "Reviewed CI-only UTF-8 caller for the frozen a397 desktop probe",
+  "bootstrap_parent": "a4f2ac9101480a661dd546fe18414b117c7e4499",
+  "original_workflow_blob": "46301f6c1518e106ea051379d366c80d6fa54134",
+  "reviewed_workflow_blob": "148683511b76eca4a19f8a2bbd56c3bf5e752ade",
+  "reviewed_workflow_sha256": "eaf94ba78ac893dd6e33fc4376c40d59ac143bc22968963e61c4801ecbcd9327",
+  "reviewed_workflow_bytes": 48398,
+  "original_patch_input_blob": "2f4b94cad74729322126e128f195285a3178a37e",
+  "application_source_commit": "a3979875c662f7ce0392317e066ef2e064a2858f",
+  "exact_delta": {
+    "changed_files": 1,
+    "additions": 75,
+    "deletions": 1,
+    "scope": "One desktop invocation only",
+    "prefix_and_suffix_identical": true
+  },
+  "observed_local_checks": {
+    "yaml": "PASS",
+    "embedded_workflow_python_blocks": 8,
+    "python_compile": "PASS",
+    "git_diff_check": "PASS",
+    "actual_windows": "NOT_RUN"
+  },
+  "independent_review": {
+    "root": "APPROVE exact blob",
+    "integration_review": "APPROVE exact blob",
+    "scope": "Static source/API/child admission and native-owned lifecycle review; no actual Windows execution"
+  },
+  "disposition": "Never published to either bootstrap code branch. Superseded because the required application fixture correction now permits the existing reviewed two-line UTF-8 fix in the original application probe, retaining the simpler original bootstrap caller.",
+  "planned_original_probe_fix_blob": "4bf24aed",
+  "remote_bootstrap_refs_at_disposition": "Both remain a4f2ac9101480a661dd546fe18414b117c7e4499 with the original simple caller.",
+  "local_cleanup": "The sole uncommitted workflow delta will be removed after the explicitly unavailable executor is restored, only after verifying the exact reviewed blob. No local restoration is claimed here."
+}
