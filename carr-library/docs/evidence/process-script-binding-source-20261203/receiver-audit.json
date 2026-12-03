@@ -224,7 +224,7 @@
     {
       "path": ".github/workflows/res02-process-script-binding-source.yml",
       "bytes": 4417,
-      "sha256": "ee0e45b5933a1cdfcdd6fe44e74570cf950a3cc1869474ddd89e32fcc17a3575"
+      "sha256": "ddf5b4078b1ad6b5250d4bea3e0b4f9b3db28ba13abbd48f522327245344d433"
     }
   ],
   "inherited_workflow_count": 63,
@@ -1344,5 +1344,19 @@
   ],
   "review_scope": "All 63 exact inherited workflow blobs and complete on blocks match the reviewed source95 inventory. Each literal or single-star push pattern was re-evaluated against this new literal branch: zero matches. No PR exists or is created. No inherited create/workflow_run event exists; dispatch/call events are not invoked. The e327 tree has the exact same 63 inherited workflow blobs. All 45 push branch filters were re-evaluated against the same fresh literal branch; no matches. The only continue-on-error applies to optional artifact upload; source execution and primary receipt remain strict.",
   "syntax_or_execution": "NOT_RUN; no unavailable executor was retried",
-  "unexecuted_predecessor_control": "82b5d2c3fc5237750dc2aabf0a4c3c7d3497ba27"
+  "unexecuted_predecessor_control": "82b5d2c3fc5237750dc2aabf0a4c3c7d3497ba27",
+  "control_followup": {
+    "parent": "fe7a4799fa2f99678d1c4439e475e93e52d529cb",
+    "reason": "Actual setup failed before checkout because a label count replacement corrupted the two checkout action SHA literals.",
+    "original_run": 47229998337,
+    "original_jobs": [
+      144694256288,
+      144694256835
+    ],
+    "only_executable_delta": "Restore the two exact checkout SHA literals; source/driver/manifest/all140 cases unchanged.",
+    "restored_checkout_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "checkout_primary_api": "https://api.github.com/repos/actions/checkout/git/commits/3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "source_tests": "NOT_RUN",
+    "native": "NOT_RUN"
+  }
 }

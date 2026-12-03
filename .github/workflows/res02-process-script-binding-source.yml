@@ -42,14 +42,14 @@ jobs:
       - name: Preserve exact source bytes before checkout
         run: git config --global core.autocrlf false
       - name: Check out the verification controller
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181403ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
           path: verification
           fetch-depth: 1
           persist-credentials: false
       - name: Check out the immutable process-script-binding source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181403ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: e327f99f420f69f38123230a105a6fd94e975614
           path: source
