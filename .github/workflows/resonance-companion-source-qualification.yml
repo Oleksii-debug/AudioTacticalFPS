@@ -111,6 +111,7 @@ jobs:
               "carr-library/packaging/qwen-retained-support/audio/model_manifest.py",
               "carr-library/packaging/res10_core_delivery.py",
               "carr-library/packaging/windows_installer/build_setup.py",
+              "carr-library/packaging/windows_installer/create_update_target.py",
               "carr-library/packaging/windows_installer/local_native.iss.in",
               "carr-library/packaging/windows_installer/local_native_bootstrap.py",
               "carr-library/packaging/windows_installer/setup.iss.in",
@@ -133,6 +134,7 @@ jobs:
               "carr-library/scripts/windows_companion_process.py",
               "carr-library/scripts/windows_local_companion_gui_smoke.py",
               "carr-library/scripts/windows_madlad_companion_smoke.py",
+              "carr-library/scripts/windows_managed_update_smoke.py",
               "carr-library/scripts/windows_modeless_job_focus_smoke.py",
               "carr-library/scripts/windows_omnivoice_cpu_qualification.py",
               "carr-library/scripts/windows_qwen_companion_smoke.py",
@@ -170,6 +172,7 @@ jobs:
               "carr-library/src/carr_library/runtime_settings.py",
               "carr-library/src/carr_library/security/controller.py",
               "carr-library/src/carr_library/security/installed_updates.py",
+              "carr-library/src/carr_library/security/managed_installation.py",
               "carr-library/src/carr_library/security/update_http_worker.py",
               "carr-library/src/carr_library/security/update_source.py",
               "carr-library/src/carr_library/security/update_transport.py",
@@ -239,6 +242,7 @@ jobs:
               "carr-library/tests/packaging/test_transcription_package_gui_probe.py",
               "carr-library/tests/packaging/test_windows_bundle.py",
               "carr-library/tests/security/test_installed_updates.py",
+              "carr-library/tests/security/test_local_native_managed_update.py",
               "carr-library/tests/security/test_res14_download_identity.py",
               "carr-library/tests/security/test_update_https.py",
               "carr-library/tests/security/test_update_source.py",
@@ -344,6 +348,7 @@ jobs:
             tests/packaging/test_windows_bundle.py \
             tests/packaging/test_res10_core_delivery.py \
             tests/packaging/test_local_native_installer.py \
+            tests/security/test_local_native_managed_update.py \
             tests/packaging/test_standard_installer.py \
             tests/packaging/test_res14_wheel_license_evidence.py \
             tests/packaging/test_res14_staged_wheel_runtime.py \

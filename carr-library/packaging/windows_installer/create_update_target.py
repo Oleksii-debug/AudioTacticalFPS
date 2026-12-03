@@ -36,13 +36,73 @@ TARGET = 'managed-update.zip'
 MAX_TARGET = 2 * 1024**3
 
 
+NATIVE_HELPERS = ('local_native_bootstrap.py', 'local-native-target.json', 'local-native-runtime.json')
+SELF_CACHE = 'Source: "{srcexe}"; DestDir: "{app}\\maintenance"; DestName: "ResonanceSetup.exe"; Flags: external ignoreversion; Check: CacheNeeded'
+
+
+def _local_native_source(prepared, receipt, document, script_raw):
+    """Reuse the trusted source plan; never import the proposed copied helper."""
+    plan = receipt['local_native_preparation']
+    helper = prepared / 'helpers'
+    bridge = builder.load('resonance_managed_local_native_plan', HERE / 'local_native_bootstrap.py')
+    bridge.validate_plan(prepared / 'payload', plan['core_manifest_sha256'],
+        builder.maintenance.read(helper / 'local-native-target.json'), plan['target_manifest_sha256'],
+        builder.maintenance.read(helper / 'local-native-runtime.json'), plan['native_manifest_sha256'])
+    if (builder.maintenance.sha(helper / 'local_native_bootstrap.py') != plan['bootstrap_sha256']
+            or builder.maintenance.sha(HERE / 'local_native_bootstrap.py') != plan['bootstrap_sha256']):
+        raise ValueError('The captured local-native bootstrap differs from the trusted build source.')
+    # Independently require the complete core and fixed helpers in the compiler
+    # input. An opaque EXE plus a self-declared no-native flag is insufficient.
+    expected = []
+    for name in sorted({**document['files'], 'bundle-manifest.json': plan['core_manifest_sha256']}):
+        relative = builder.maintenance.relative(name)
+        destination = '{tmp}\\payload'
+        if str(relative.parent) != '.':
+            destination += '\\' + str(relative.parent).replace('/', '\\')
+        expected.append('Source: ' + builder.quoted((prepared / 'payload').joinpath(*relative.parts)) +
+                        '; DestDir: "' + destination + '"; Flags: dontcopy')
+    for name in receipt['maintenance_sha256']:
+        for destination, flags in (('{tmp}\\helpers', 'dontcopy'), ('{app}\\maintenance', 'ignoreversion')):
+            expected.append('Source: ' + builder.quoted(helper / name) +
+                            '; DestDir: "' + destination + '"; Flags: ' + flags)
+    for name in NATIVE_HELPERS:
+        expected.append('Source: ' + builder.quoted(helper / name) +
+                        '; DestDir: "{tmp}\\helpers"; Flags: dontcopy')
+    expected.append(SELF_CACHE)
+    lines = script_raw.decode('utf-8-sig').splitlines()
+    constants = {'BundleHash': plan['target_manifest_sha256'],
+                 'CoreBundleHash': plan['core_manifest_sha256'],
+                 'NativeManifestHash': plan['native_manifest_sha256'],
+                 'NativeBootstrapHash': plan['bootstrap_sha256']}
+    for name, checksum in constants.items():
+        if sum(line.strip() == name + " = '" + checksum + "';" for line in lines) != 1:
+            raise ValueError('The compiler input does not bind the exact local-native manifests and source.')
+    if any(line.lstrip().startswith('#') for line in lines):
+        raise ValueError('The captured local-native compiler input cannot add preprocessor sources.')
+    sections = [index for index, line in enumerate(lines) if line.strip().casefold() == '[files]']
+    if len(sections) != 1 or lines[sections[0]].strip() != '[Files]':
+        raise ValueError('The local-native compiler input requires one exact Files section.')
+    actual = []
+    for line in lines[sections[0] + 1:]:
+        stripped = line.strip()
+        if stripped.startswith('[') and stripped.endswith(']'):
+            break
+        if stripped and not stripped.startswith(';'):
+            actual.append(stripped)
+    if len(actual) != len(expected) or sorted(actual) != sorted(expected):
+        raise ValueError('The local-native setup must embed only its complete core and fixed text helpers.')
+
+
 def _checked_source(prepared, expected_source_commit):
     raw = read_bytes(prepared / 'setup-build.json', 128 * 1024)
     value = builder.maintenance.verifier._decode_metadata(raw)
     if type(value) is not dict or value.get('source_commit') != expected_source_commit:
         raise ValueError('The compiled setup is not from the selected exact source commit.')
     manifest_raw = builder.maintenance.read(prepared / 'payload/bundle-manifest.json')
-    if hashlib.sha256(manifest_raw).hexdigest() != value.get('bundle_manifest_sha256'):
+    plan = value.get('local_native_preparation')
+    core_hash = (plan.get('core_manifest_sha256') if type(plan) is dict
+                 else value.get('bundle_manifest_sha256'))
+    if hashlib.sha256(manifest_raw).hexdigest() != core_hash:
         raise ValueError('The compiled setup payload manifest changed after its build.')
     manifest = builder.maintenance.verifier._decode_metadata(manifest_raw)
     if type(manifest) is not dict or type(manifest.get('files')) is not dict:
@@ -50,7 +110,7 @@ def _checked_source(prepared, expected_source_commit):
     # Reuse the one existing rights gate. Flags alone do not hide a sealed
     # audio/, audio-runtime/ or native-runtime/ namespace.
     delivery._require_transferable_runtime_inventory(manifest)
-    document = builder.maintenance.bundle(prepared / 'payload', value.get('bundle_manifest_sha256'))
+    document = builder.maintenance.bundle(prepared / 'payload', core_hash)
     if document['source_commit'] != expected_source_commit:
         raise ValueError('The compiled setup payload has another source commit.')
     version = builder.application_version(prepared / 'payload')
@@ -59,11 +119,19 @@ def _checked_source(prepared, expected_source_commit):
         source_commit=expected_source_commit, version=version)
     if builder.maintenance.sha(prepared / 'ResonanceSetup.iss') != receipt['template_sha256']:
         raise ValueError('The compiled setup template changed after its build.')
-    if set((prepared / 'helpers').iterdir()) != {prepared / 'helpers' / name for name in receipt['maintenance_sha256']}:
+    names = set(receipt['maintenance_sha256'])
+    if 'local_native_preparation' in receipt:
+        names.update(NATIVE_HELPERS)
+    if set((prepared / 'helpers').iterdir()) != {prepared / 'helpers' / name for name in names}:
         raise ValueError('The captured installer helper inventory changed.')
     for name, digest in receipt['maintenance_sha256'].items():
         if builder.maintenance.sha(prepared / 'helpers' / name) != digest:
             raise ValueError('The compiled setup helper bytes changed after its build.')
+    if 'local_native_preparation' in receipt:
+        script_raw = builder.maintenance.read(prepared / 'ResonanceSetup.iss', 2 * 1024**2)
+        if hashlib.sha256(script_raw).hexdigest() != receipt['template_sha256']:
+            raise ValueError('The local-native compiler input changed before capture verification.')
+        _local_native_source(prepared, receipt, document, script_raw)
     return raw, receipt, setup
 
 
@@ -120,6 +188,9 @@ def create_update_target(prepared, expected_source_commit, output, *, cancelled=
             managed_upgrade_protocol=receipt['managed_upgrade_protocol'],
             publisher_authority='NOT_PROVISIONED', native_update='NOT_RUN',
             audio_transfer_payload=False)
+        if 'local_native_preparation' in receipt:
+            report['local_native_preparation'] = receipt['local_native_preparation']
+            report['native_supplement_transfer_payload'] = False
         report_path = stage / 'target-build.json'
         report_raw = (json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
         with report_path.open('xb') as stream:
