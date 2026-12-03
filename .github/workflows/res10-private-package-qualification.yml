@@ -120,6 +120,8 @@ jobs:
             }
             & (Join-Path $core 'Install.cmd') --download --output $bundle --native-archive $env:RES10_OWNER_NATIVE --decoder-wheel $env:RES10_OWNER_DECODER --report (Join-Path $evidence 'owner-local-setup.json') 2>&1 | Tee-Object (Join-Path $evidence 'offline-install.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $setupReceipt = Get-Content -Raw -Encoding utf8 (Join-Path $evidence 'owner-local-setup.json') | ConvertFrom-Json
+            if ($setupReceipt.status -ne 'PASS' -or $setupReceipt.shortcut_target_integrity -ne 'PASS' -or [string]::IsNullOrWhiteSpace($setupReceipt.shortcut) -or -not (Test-Path -LiteralPath $setupReceipt.shortcut -PathType Leaf)) { throw 'The installed Unicode Start-menu shortcut did not pass native saved-target readback.' }
             Copy-Item -LiteralPath (Join-Path $evidence 'bundle-manifest.json') -Destination (Join-Path $evidence 'core-bundle-manifest.json')
             Copy-Item -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Destination (Join-Path $evidence 'bundle-manifest.json') -Force
             New-Item -ItemType Directory -Force (Join-Path $evidence 'native-runtime') | Out-Null

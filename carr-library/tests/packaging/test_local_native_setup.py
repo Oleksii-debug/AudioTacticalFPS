@@ -1,4 +1,5 @@
 """Owner-local completion with public synthetic inputs; no native execution claim."""
+import base64
 import hashlib
 import importlib.util
 import io
@@ -442,3 +443,89 @@ def test_incomplete_in_place_core_never_becomes_a_completed_root(core, monkeypat
     assert {path: path.read_bytes() for path in environment.rglob('*') if path.is_file()} == before
     assert (core.root / 'bundle-manifest.json').read_bytes() == core.raw
     assert list(core.local.iterdir()) == []
+
+
+@pytest.fixture
+def shortcut_case(tmp_path, monkeypatch):
+    """Synthetic process doubles; actual .lnk creation is a Windows release gate."""
+    target = tmp_path / "Резонанс local Ω 'quoted'"
+    target.mkdir()
+    (target / 'ResearchLibrary.cmd').write_bytes(b'PUBLIC NONEXECUTABLE COMMAND SENTINEL')
+    roaming = tmp_path / 'Профіль Ω'
+    folder = roaming / 'Microsoft/Windows/Start Menu/Programs'
+    folder.mkdir(parents=True)
+    windows = tmp_path / 'Windows'
+    windows.mkdir()
+    work = tmp_path / 'work'
+    work.mkdir()
+    monkeypatch.setenv('APPDATA', str(roaming))
+    monkeypatch.setenv('SystemRoot', str(windows))
+    value = dict(source_commit='a' * 40)
+    final = folder / ('Резонанс — Resonance (' + 'a' * 12 + ').lnk')
+    return SimpleNamespace(target=target, folder=folder, windows=windows,
+                           work=work, value=value, final=final)
+
+
+def test_shortcut_passes_exact_unicode_and_quotes_to_native_creator(shortcut_case, monkeypatch):
+    case = shortcut_case
+    calls = []
+
+    def run(command, **options):
+        calls.append(command)
+        assert command[-2] == '-EncodedCommand' and command[-1].isascii()
+        assert '-Sta' in command
+        script = base64.b64decode(command[-1], validate=True).decode('utf-16-le')
+        assert str(case.target).replace("'", "''") in script
+        assert str(case.target / 'ResearchLibrary.cmd').replace("'", "''") in script
+        assert options['cwd'] == case.target
+        temporary, = case.folder.glob('.resonance-shortcut-*.lnk')
+        temporary.write_bytes(b'PUBLIC SYNTHETIC SHORTCUT SENTINEL')
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    assert setup._shortcut(case.target, case.value, case.work) == case.final
+    assert case.final.read_bytes() == b'PUBLIC SYNTHETIC SHORTCUT SENTINEL'
+    assert len(calls) == 1
+    assert list(case.folder.iterdir()) == [case.final]
+
+
+@pytest.mark.parametrize('moment', ['before', 'during'])
+def test_shortcut_retains_a_foreign_destination(shortcut_case, monkeypatch, moment):
+    case = shortcut_case
+    if moment == 'before':
+        case.final.write_bytes(b'FOREIGN LINK MUST REMAIN')
+
+    def run(command, **options):
+        if moment == 'before':
+            pytest.fail('An existing shortcut must be refused before native execution.')
+        case.final.write_bytes(b'FOREIGN LINK MUST REMAIN')
+        temporary, = case.folder.glob('.resonance-shortcut-*.lnk')
+        temporary.write_bytes(b'PUBLIC SYNTHETIC SHORTCUT SENTINEL')
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    assert case.final.read_bytes() == b'FOREIGN LINK MUST REMAIN'
+    assert list(case.folder.iterdir()) == [case.final]
+
+
+@pytest.mark.parametrize('failure', ['process', 'empty', 'overlarge', 'symlink'])
+def test_failed_shortcut_does_not_publish_a_placeholder(shortcut_case, monkeypatch, failure):
+    case = shortcut_case
+    foreign = case.work / 'foreign.txt'
+    foreign.write_bytes(b'FOREIGN BYTES MUST REMAIN')
+
+    def run(command, **options):
+        temporary, = case.folder.glob('.resonance-shortcut-*.lnk')
+        if failure == 'process':
+            raise RuntimeError('Synthetic native readback refused a different target.')
+        if failure == 'overlarge':
+            temporary.write_bytes(b'x' * (1024 * 1024 + 1))
+        if failure == 'symlink':
+            temporary.unlink()
+            temporary.symlink_to(foreign)
+        # The empty case retains mkstemp's zero-byte placeholder.
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    assert not case.final.exists()
+    assert list(case.folder.iterdir()) == []
+    assert foreign.read_bytes() == b'FOREIGN BYTES MUST REMAIN'

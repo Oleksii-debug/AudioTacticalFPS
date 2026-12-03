@@ -411,6 +411,79 @@ def _write_state(raw, value, target, verifier):
     _write_json(state, record)
 
 
+# The standard installer probe uses this same explicitly Unicode Shell-link
+# interface. WScript.Shell.TargetPath can silently pass through the ANSI code
+# page, even when PowerShell received an exact Unicode EncodedCommand.
+# https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-ishelllinkw
+UNICODE_SHORTCUT_CREATOR = r'''$ErrorActionPreference='Stop'
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+
+[ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+class ResonanceShellLink {}
+
+[ComImport, Guid("000214F9-0000-0000-C000-000000000046"),
+ InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface ResonanceUnicodeShellLink {
+    void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path,
+                 int characters, IntPtr findData, uint flags);
+    void GetIDList(out IntPtr pidl);
+    void SetIDList(IntPtr pidl);
+    void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder value, int characters);
+    void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string value);
+    void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder value, int characters);
+    void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string value);
+    void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder value, int characters);
+    void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string value);
+    void GetHotkey(out short value);
+    void SetHotkey(short value);
+    void GetShowCmd(out int value);
+    void SetShowCmd(int value);
+    void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder value,
+                         int characters, out int index);
+    void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string value, int index);
+    void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string value, uint reserved);
+    void Resolve(IntPtr window, uint flags);
+    void SetPath([MarshalAs(UnmanagedType.LPWStr)] string value);
+}
+
+public static class ResonanceShortcut {
+    public static void Create(string filename, string target, string directory) {
+        object link = new ResonanceShellLink();
+        try {
+            var shell = (ResonanceUnicodeShellLink)link;
+            shell.SetPath(target);
+            shell.SetWorkingDirectory(directory);
+            shell.SetDescription("Resonance");
+            ((IPersistFile)link).Save(filename, true);
+        } finally {
+            Marshal.FinalReleaseComObject(link);
+        }
+        // Read the saved file through a fresh object before publishing it.
+        // Resolve is deliberately never called: a different target is failure.
+        object saved = new ResonanceShellLink();
+        try {
+            ((IPersistFile)saved).Load(filename, 0);
+            var shell = (ResonanceUnicodeShellLink)saved;
+            var path = new StringBuilder(32768);
+            var work = new StringBuilder(32768);
+            shell.GetPath(path, path.Capacity, IntPtr.Zero, 4);
+            shell.GetWorkingDirectory(work, work.Capacity);
+            if (!String.Equals(path.ToString(), target, StringComparison.OrdinalIgnoreCase)
+                || !String.Equals(work.ToString(), directory, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The saved shortcut differs from its Unicode target.");
+        } finally {
+            Marshal.FinalReleaseComObject(saved);
+        }
+    }
+}
+'@
+'''
+
+
 def _shortcut(target, value, work):
     """Create a fresh, versioned per-user shortcut; never replace another link."""
     appdata, windows = os.environ.get('APPDATA'), os.environ.get('SystemRoot')
@@ -423,20 +496,32 @@ def _shortcut(target, value, work):
     executable = target / ('ResearchLibrary.exe' if (target / 'ResearchLibrary.exe').is_file()
                            else 'ResearchLibrary.cmd')
     quote = lambda item: "'" + str(item).replace("'", "''") + "'"
-    with path.open('xb'):
-        pass
-    script = ("$ErrorActionPreference='Stop'; $s=(New-Object -ComObject WScript.Shell).CreateShortcut("
-              + quote(path) + '); $s.TargetPath=' + quote(executable)
-              + '; $s.WorkingDirectory=' + quote(target) + "; $s.Description='Resonance'; $s.Save()")
+    descriptor, temporary_name = tempfile.mkstemp(prefix='.resonance-shortcut-', suffix='.lnk', dir=folder)
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+    script = (UNICODE_SHORTCUT_CREATOR + '[ResonanceShortcut]::Create('
+              + quote(temporary) + ', ' + quote(executable) + ', ' + quote(target) + ')')
     encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
     try:
         _run_owned([Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe',
-                    '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+                    '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand', encoded],
                    cwd=target, log=work / 'shortcut.log', timeout=30)
+        info = temporary.lstat()
+        if (not stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)
+                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                or not 0 < info.st_size <= 1024 * 1024):
+            raise ValueError('The native shortcut was not saved as a bounded regular file.')
+        # Windows rename refuses an existing destination. Keep a foreign link
+        # created after the initial admission, including a concurrent installer.
+        if os.name == 'nt':
+            os.rename(temporary, path)
+        else:
+            os.link(temporary, path)
     except Exception:
-        if path.is_file() and not path.is_symlink() and path.stat().st_size == 0:
-            path.unlink()
         return None
+    finally:
+        if temporary.is_file() or temporary.is_symlink():
+            temporary.unlink(missing_ok=True)
     return path
 
 
@@ -518,6 +603,7 @@ def _install(root, raw, value, verifier, args):
                 native_archive=native, setup_decoder=DECODER,
                 original_bundle_unchanged=True, native_preparation='PASS', offline_install='PASS',
                 installed_payload_integrity='PASS', shortcut=str(shortcut) if shortcut else None,
+                shortcut_target_integrity='PASS' if shortcut else 'NOT_RUN',
                 setup_logs=str(work), nvda='NOT_RUN', authenticode='NOT_CLAIMED',
                 scope='Owner-local native runtime completion and existing offline installer'))
     print('Встановлення завершено / Installation complete.')
