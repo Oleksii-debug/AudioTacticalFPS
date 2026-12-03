@@ -41,6 +41,7 @@ def checked(hr, action):
 class Annotation:
     def __init__(self, hwnd):
         self.hwnd = hwnd
+        self.active = []
         self.pointer = ctypes.c_void_p()
         self.ole32 = ctypes.WinDLL('ole32')
         self.ole32.CoInitializeEx.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
@@ -82,11 +83,17 @@ class Annotation:
         for prop in props:
             checked(self.set(self.pointer, self.hwnd, OBJID_CLIENT, 0, prop, name),
                     'SetHwndPropStr')
+            self.active.append(prop)
 
     def reset(self):
-        props = (GUID * 2)(MSAA_NAME, UIA_NAME)
-        checked(self.clear(self.pointer, self.hwnd, OBJID_CLIENT, 0, props, len(props)),
-                'ClearHwndProps')
+        # Clear only properties actually admitted by the COM service, one at
+        # a time. Never ask it to remove an annotation that was never set.
+        while self.active:
+            prop = self.active[-1]
+            props = (GUID * 1)(prop)
+            checked(self.clear(self.pointer, self.hwnd, OBJID_CLIENT, 0, props, 1),
+                    'ClearHwndProps')
+            self.active.pop()
 
     def close(self):
         try:
@@ -156,8 +163,15 @@ def run(report):
                 set_literal_static_text(label, caption)
                 query.SetName(caption)
                 baseline = read(mode + ':baseline', caption)
-                native.apply(props, caption)
-                annotated = read(mode + ':annotated', caption)
+                try:
+                    native.apply(props, caption)
+                    annotated = read(mode + ':annotated', caption)
+                except Exception:
+                    report.setdefault('strategy_errors', []).append(
+                        dict(mode=mode, caption=caption, error=traceback.format_exc()))
+                    native.reset()
+                    rows.append(False)
+                    continue
                 native.reset()
                 restored = read(mode + ':cleared', caption)
                 cleanup = (restored['row']['uia'].get('name') == baseline['row']['uia'].get('name')
