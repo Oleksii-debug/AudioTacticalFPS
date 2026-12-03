@@ -1,0 +1,53 @@
+{
+  "representation": "LOG_EXTRACTED_JSON_ORIGINAL_ARTIFACT_BYTES_NOT_CLAIMED",
+  "primary": {
+    "git_blob": "76f2c62cd22a34c4b4f79182ef6b3231f254f800",
+    "utf8_bytes": 1084346,
+    "sha256": "b8adf1658cac44ba32182e86dff50a0a0f12174f01646e1ad0f362b3cf139c74",
+    "run_id": 47143270090,
+    "job_id": 144384285463
+  },
+  "primary_lines": [
+    5454,
+    5492
+  ],
+  "value": {
+    "output": "D:\\a\\_temp\\res14-owner-local-package\\private-core-delivery",
+    "schema": 1,
+    "kind": "private-local-delivery",
+    "source_commit": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+    "source_tree": "9aa04882776eb48730123db1b7a432b6471c896b",
+    "manifest_sha256": "e10bef1890944eff9f83209471992108b312249b2ac168992057895b76c430f9",
+    "manifest_bytes": 545713,
+    "manifest_payload_files": 4354,
+    "archive_prefix": "Universal-Research-Library/",
+    "archives": {
+      "application": {
+        "sha256": "c5f5433c0e2a87608c143f961677509431356e2cac595d67378acc17d4c1a786",
+        "bytes": 364669532,
+        "entries": 4354,
+        "payload_bytes": 484441413,
+        "path": "Universal-Research-Library-Application-62c396a1c1af.zip",
+        "reused": false
+      },
+      "sources": {
+        "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243",
+        "bytes": 311594934,
+        "entries": 1,
+        "payload_bytes": 311715840,
+        "path": "Universal-Research-Library-Sources-62c396a1c1af.zip",
+        "reused": false
+      }
+    },
+    "instructions": "Extract both archives into the same destination so their shared Universal-Research-Library folder contains the complete manifest inventory. If SetupLocalNative.cmd is included and native-runtime is absent, run that setup to prepare and install the program, then use its Start-menu shortcut. Otherwise run Install.cmd in the extracted folder. The application ZIP alone is incomplete.",
+    "boundaries": {
+      "manifest_unchanged": true,
+      "both_archives_required": true,
+      "inventory": "Only sealed files plus the exact bundle manifest",
+      "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source",
+      "native_execution": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    }
+  }
+}
