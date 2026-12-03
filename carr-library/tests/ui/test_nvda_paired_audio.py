@@ -235,6 +235,9 @@ class PairedAudioContracts(unittest.TestCase):
             wrong[key] += " different"
             with self.subTest(key=key), self.assertRaises(endpoints.InventoryError):
                 endpoints._capture_pair(outcome, wrong)
+        for key in ("state", "connector_count"):
+            wrong = {**self.selected(outcome), key: True}
+            self.assertRaises(endpoints.InventoryError, endpoints._capture_pair, outcome, wrong)
 
     def test_actual_native_initialize_uses_loopback_only_for_render(self):
         for flow, flags in ((0, 0x20000), (1, 0)):
@@ -394,24 +397,121 @@ class PairedAudioContracts(unittest.TestCase):
         calls, primary = [], KeyboardInterrupt("first join interrupted")
         class Owner:
             def __init__(self, name):
-                self.name = name
+                self.name, self.attempts, self.settled = name, 0, False
             def join(self, timeout):
                 if not streams.stop.is_set():
                     raise AssertionError("Both streams must stop before either join")
                 calls.append(self.name)
-                if self.name == "render":
+                self.attempts += 1
+                if self.name == "render" and self.attempts <= 2:
                     raise primary
+                self.settled = True
             def is_alive(self):
-                return True
+                return not self.settled
         streams.rows["render_loopback"]["thread"] = Owner("render")
         streams.rows["paired_capture"]["thread"] = Owner("capture")
         report = {}
         with self.assertRaises(KeyboardInterrupt) as caught:
             streams.finish(report)
         self.assertIs(caught.exception, primary)
-        self.assertEqual(calls, ["render", "render", "capture"])
+        self.assertEqual(calls, ["render", "capture", "render", "render"])
         self.assertEqual(set(report), {"render_loopback", "paired_capture"})
-        self.assertTrue(all(row["observation"] == "CLEANUP_NOT_CONFIRMED" for row in report.values()))
+        self.assertTrue(all(row["native_worker_settled"] for row in report.values()))
+        self.assertTrue(streams.cleanup_wait["all_workers_settled"])
+
+    def test_cleanup_deadline_retains_enclosing_scope_until_real_capture_worker_settles(self):
+        pair = dict(render_endpoint=dict(endpoint_id="render"),
+                    capture_endpoint=dict(endpoint_id="capture"))
+        blocked, release, exited = threading.Event(), threading.Event(), threading.Event()
+        backends, held, errors, report = [], [], [], {}
+        class BlockedBackend(FlowBackend):
+            def packet(self, remaining):
+                blocked.set()
+                if not release.wait(3):
+                    raise TimeoutError("controlled native fixture was not released")
+                return super().packet(remaining)
+        def backend(endpoint, *, data_flow):
+            value = BlockedBackend(1) if data_flow else FlowBackend(0, zero=True)
+            backends.append(value)
+            return value
+        with patch.object(probe, "CLEANUP_DEADLINE_SECONDS", .02), \
+             patch.object(capture, "_NativeWasapi", side_effect=backend), \
+             patch.object(FlowBackend, "audio_diagnostics",
+                          return_value={"status": "FIXTURE_NOT_NATIVE"}, create=True):
+            streams = probe.PairedStreams(capture, pair, self.directory, 123)
+            streams.start()
+            self.assertTrue(blocked.wait(1))
+            def finish():
+                try:
+                    with (self.directory / "held-enclosing-owner").open("xb") as stream:
+                        held.append(stream)
+                        streams.finish(report)
+                except BaseException as error:
+                    errors.append(error)
+                finally:
+                    exited.set()
+            caller = threading.Thread(target=finish)
+            caller.start()
+            try:
+                deadline = time.monotonic() + 1
+                while not streams.cleanup_wait["deadline_exceeded"] and time.monotonic() < deadline:
+                    time.sleep(.005)
+                self.assertTrue(streams.cleanup_wait["deadline_exceeded"])
+                self.assertTrue(caller.is_alive())
+                self.assertFalse(exited.is_set())
+                self.assertTrue(held and not held[0].closed)
+                self.assertFalse(streams.cleanup_wait["all_workers_settled"])
+            finally:
+                release.set()
+                caller.join(3)
+            self.assertFalse(caller.is_alive())
+            self.assertEqual(len(errors), 1)
+            self.assertIsInstance(errors[0], TimeoutError)
+            self.assertTrue(held[0].closed)
+            self.assertTrue(streams.cleanup_wait["all_workers_settled"])
+            self.assertTrue(all(value.cleanup_complete for value in backends))
+            self.assertTrue(all(row["native_worker_settled"] for row in report.values()))
+
+    def test_paired_inventory_deadline_retains_scope_until_actual_com_worker_cleanup(self):
+        fake = BothFlowMMDevice()
+        fake.block_on = "collection1:3"
+        prepared = dict(endpoint_id="one", adapter_device_id="topology-one",
+                        adapter_instance_id=ADAPTER, state=1, data_flow="eRender", connector_count=1)
+        held, errors, results = [], [], []
+        exited = threading.Event()
+        retained_wait = endpoints._retain_observer_until_settled
+        with patch.object(endpoints, "IS_WINDOWS", True), \
+             patch.object(endpoints, "_retain_observer_until_settled",
+                          side_effect=lambda worker, seconds: retained_wait(worker, .03)), \
+             patch.object(endpoints, "_system_library", return_value=fake.library):
+            def observe():
+                try:
+                    with (self.directory / "held-inventory-owner").open("xb") as stream:
+                        held.append(stream)
+                        results.append(endpoints.observe_capture_pair(prepared,
+                            selection_policy=endpoints.OWNED_SPEAKERS_POLICY, timeout=2))
+                except BaseException as error:
+                    errors.append(error)
+                finally:
+                    exited.set()
+            caller = threading.Thread(target=observe)
+            caller.start()
+            try:
+                self.assertTrue(fake.blocked.wait(1))
+                caller.join(.15)
+                self.assertTrue(caller.is_alive())
+                self.assertFalse(exited.is_set())
+                self.assertTrue(held and not held[0].closed)
+            finally:
+                fake.resume.set()
+                caller.join(3)
+            self.assertFalse(caller.is_alive())
+            self.assertFalse(results)
+            self.assertEqual(len(errors), 1)
+            self.assertIsInstance(errors[0], endpoints.InventoryError)
+            self.assertIn("cleanup deadline", str(errors[0]))
+            self.assertTrue(held[0].closed)
+            fake.assert_clean(self, owner_thread=fake.worker.ident)
 
     def test_partial_startup_native_error_stays_primary_and_other_owner_is_stopped(self):
         pair = dict(render_endpoint=dict(endpoint_id="render"),

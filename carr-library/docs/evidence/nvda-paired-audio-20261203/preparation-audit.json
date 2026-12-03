@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "PREPARED_NOT_EXECUTED",
-  "parent": "84deea496e6adfc505f5966bc1cf22bdf1046a86",
+  "status": "RETAINED_OWNER_CORRECTION_PREPARED_NOT_EXECUTED",
+  "parent": "3647f9857ad29ab18104e5b58ef045f28c1b618d",
   "harness_basis": "5ba1550fa621e0de8e1d5be8691b3e45d4d92359",
   "original_failure": "7eecc41ed3fa7c7d4cdaf1b01f48992fd64a4cf8",
   "original_evidence_commit": "46ed804584ac38145787525e980c4279e37df3ee",
@@ -616,7 +616,7 @@
   ],
   "inherited_receiver_count": 0,
   "intended_receiver": ".github/workflows/res02-nvda-paired-audio.yml",
-  "intended_receiver_sha256": "ee4b5f10f8eb03ce12ad67bb4f60ee5bf06b843ba73c1c361ab5976b9a70d0c3",
+  "intended_receiver_sha256": "adeeba0b917eda647e095015a853e7935dcfaab0099a0be67da44b8b05cda6f9",
   "app_build": "NOT_RUN",
   "app_install": "NOT_RUN",
   "default_audio_route_changes": "NONE",
@@ -627,8 +627,8 @@
     "original_full_modules": 8,
     "original_cases": 166,
     "added_full_modules": 1,
-    "added_cases": 18,
-    "total": 184,
+    "added_cases": 20,
+    "total": 186,
     "ps_cases": [
       18,
       6
@@ -642,7 +642,9 @@
     "scenario_seconds": 90,
     "capture_seconds": 20,
     "raw_bytes_per_stream": 16777216,
-    "join_seconds": 12
+    "join_deadline_seconds": 12,
+    "late_cleanup": "RETAIN_OWNERS_UNTIL_ACTUAL_SETTLEMENT_WITH_ORIGINAL_FAILURE",
+    "cancel_in_progress": false
   },
   "claims": {
     "product_nvda": "NOT_RUN",
@@ -650,9 +652,15 @@
     "physical_hearing": "NOT_RUN"
   },
   "source_sha256": {
-    "scripts/windows_render_endpoints.py": "0422f88d266ee753cbd4311c9096a332e581b70318cef79b05eb2c9a8ecce847",
+    "scripts/windows_render_endpoints.py": "498d826c3684330d243697416046f340349cc31826421d8a47b5c66c603d417f",
     "scripts/windows_wasapi_capture.py": "137ba7690830a348b2d1f5f4c9df16fe99e7ba5007350a0b4171c0bcaea4556e",
-    "scripts/windows_nvda_paired_audio.py": "884bff6d2ec0bebff968a44789da0d22222a402f63e9582cb925285d29958c8c",
-    "tests/ui/test_nvda_paired_audio.py": "125dfb760e5de95b691616e9edd7077c9c89fb75256df2660abb9537ee7c2f78"
-  }
+    "scripts/windows_nvda_paired_audio.py": "462a0bf950deaaad719e128aa69d9edb396bbcd4a06544172a1525a182261712",
+    "tests/ui/test_nvda_paired_audio.py": "92a44954fdf468d1f9547f99d4963a3b5fb1bbf407b2a87d004a526dff90ee6b"
+  },
+  "required_corrections": [
+    "A capture cleanup deadline retains both actual native workers and every enclosing scope until positive thread settlement; late settlement preserves the deadline failure.",
+    "All event/state/join/clock probes are inside the retained interruption boundary; default render observer behavior is unchanged.",
+    "The opt-in eAll observer also retains its actual COM worker after its deadline.",
+    "The new dedicated native branch cannot cancel an active run on a later push."
+  ]
 }

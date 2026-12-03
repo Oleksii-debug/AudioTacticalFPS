@@ -491,6 +491,46 @@ class _AllEndpointDiagnosticNative(_PropertyDiagnosticNative):
     data_flow = 2  # EDataFlow.eAll; row() retains each observed 0/1 value.
 
 
+def _retain_observer_until_settled(worker, seconds):
+    """The paired caller keeps its scopes across a late/failed native cleanup."""
+    first, deadline, late, notes = None, None, False, 0
+    while True:
+        try:
+            if not worker.is_alive():
+                break
+            try:
+                now = time.monotonic()
+                if deadline is None:
+                    deadline = now + seconds
+                if now >= deadline and not late:
+                    late = True
+                    error = InventoryError(
+                        "The paired endpoint observer exceeded its cleanup deadline; ownership stayed retained.")
+                    if first is None:
+                        first = error
+                    elif notes < 16:
+                        first.add_note(str(error))
+                        notes += 1
+            except BaseException as error:
+                if first is None:
+                    first = error
+                elif notes < 16 and error is not first:
+                    first.add_note("Paired observer clock also failed: " + str(error))
+                    notes += 1
+            worker.join(.05)
+        except BaseException as error:
+            if first is None:
+                first = error
+            elif notes < 16 and error is not first:
+                try:
+                    first.add_note("Paired observer retained wait also failed: " + str(error))
+                except BaseException:
+                    pass
+                notes += 1
+    if first is not None:
+        raise first
+
+
 def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None, all_flows=False):
     """Observe on one fresh MTA worker, even when the caller already owns an STA.
 
@@ -527,12 +567,23 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None, all_flows=F
                 outcome["property_observations"] = observer.observations
         except BaseException as error:
             outcome["error"] = error
-    worker = threading.Thread(target=run, name="resonance-render-endpoints", daemon=True)
+    worker = threading.Thread(target=run, name="resonance-render-endpoints", daemon=not all_flows)
     worker.start()
-    worker.join(timeout + CLEANUP_WAIT_SECONDS)
-    if worker.is_alive():
-        raise InventoryCleanupPending(
-            "The owned render-endpoint worker did not finish cleanup; stop this probe process.")
+    if all_flows:
+        try:
+            _retain_observer_until_settled(worker, timeout + CLEANUP_WAIT_SECONDS)
+        except BaseException as primary:
+            if "error" in outcome and outcome["error"] is not primary:
+                try:
+                    primary.add_note("Settled paired observer also reported: " + str(outcome["error"]))
+                except BaseException:
+                    pass
+            raise
+    else:
+        worker.join(timeout + CLEANUP_WAIT_SECONDS)
+        if worker.is_alive():
+            raise InventoryCleanupPending(
+                "The owned render-endpoint worker did not finish cleanup; stop this probe process.")
     if "error" in outcome:
         raise outcome["error"]
     require("rows" in outcome, "The owned render-endpoint worker returned no complete inventory.")
@@ -658,6 +709,10 @@ def _capture_pair(outcome, expected_render):
     require(type(expected_render) is dict and set(expected_render) == fields,
             "Paired capture requires the previously admitted complete render row.")
     adapter = _text(expected_render.get("adapter_instance_id"), "The exact paired adapter")
+    require(type(expected_render["state"]) is int and expected_render["state"] == 1
+            and expected_render["data_flow"] == "eRender"
+            and type(expected_render["connector_count"]) is int and expected_render["connector_count"] == 1,
+            "The prepared paired render row must retain its exact active native types.")
     identifiers = []
     for row in rows:
         require(type(row) is dict and set(row) == fields

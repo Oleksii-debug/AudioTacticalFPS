@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: res02-nvda-paired-audio-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   observe-owned-pair:
@@ -151,7 +151,7 @@ jobs:
           Path("nvda-paired-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 184 and result.wasSuccessful()
+          assert result.testsRun == 186 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-paired-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -326,7 +326,7 @@ jobs:
                               "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
                               "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py",
                               "test_nvda_paired_audio.py")
-          assert contracts["modules"] == list(expected_modules) and contracts["tests"] == 184
+          assert contracts["modules"] == list(expected_modules) and contracts["tests"] == 186
           assert all(contracts[key] == 0 for key in (
               "failures", "errors", "skipped", "expected_failures", "unexpected_successes"))
           directory = results / "paired"
@@ -345,6 +345,8 @@ jobs:
           assert endpoints._capture_pair(dict(rows=pair["endpoints"],
               property_observations=pair["property_observations"]), endpoint) == pair
           probe.validate_overlap(report)
+          assert report["capture_cleanup_wait"] == dict(deadline_seconds=12.0,
+              deadline_exceeded=False, all_workers_settled=True)
           for name, flow, key in (("render_loopback", 0, "render_endpoint"),
                                   ("paired_capture", 1, "capture_endpoint")):
               row = report["streams"][name]

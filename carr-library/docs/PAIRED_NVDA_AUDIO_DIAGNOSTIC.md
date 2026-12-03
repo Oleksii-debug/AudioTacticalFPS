@@ -47,7 +47,11 @@ a truncated, disconnected or unsettled capture without converting either to
 audio PASS. Signal-bearing observations retain their original strict result.
 
 The capture duration is at most 20 seconds and each raw stream at most 16 MiB.
-Both workers are stopped before either is joined. The complete paired topology
+Both workers are stopped before either is joined. A twelve-second cleanup
+  deadline records failure but retains every enclosing scope until both actual
+  workers settle; later settlement cannot erase that failure. The opt-in paired
+  inventory follows the same retained-worker rule. A stuck native call reaches
+  only the outer CI process/job deadline and supplies no completion claim. The complete paired topology
 and properties are re-observed after capture; only the owned NVDA is shut down.
 The normal preparer then performs its unchanged exact owned-device cleanup.
 An unresolved owner or failed cleanup fails the workflow.
@@ -60,7 +64,7 @@ application wheel/build/install, default-route change, or unrelated workflow is
 requested. The inherited 62 workflows retain their exact blobs.
 
 The source gate runs all eight existing full NVDA/helper modules plus the new
-18-case paired module: 184 planned unittest cases, zero allowed failures,
+20-case paired module: 186 planned unittest cases, zero allowed failures,
 errors or skips. Both existing PowerShell modules remain 18 + 6 contracts.
 Actual WDK validation and the same ordinary driver admission precede the
 three-minute paired probe. The job has 35 minutes including dependencies and

@@ -27,6 +27,7 @@ CHECKOUT = Path(__file__).resolve().parents[1]
 MAX_CAPTURE_SECONDS = 20.0
 MAX_CAPTURE_BYTES = 16 * 1024 * 1024
 MAX_REPORT_BYTES = 8 * 1024 * 1024
+CLEANUP_DEADLINE_SECONDS = 12.0
 SCENARIO_SECONDS = 90.0
 SOURCE_NAME = "Paired audio diagnostic source"
 SCRIPT_NAMES = ("windows_nvda_reader_smoke", "nvda_render_capture",
@@ -91,8 +92,10 @@ def helper_hashes():
 
 
 def record_problem(errors, label, error):
+    if len(errors) >= 32:
+        return
     errors.append(error)
-    if len(errors) > 1:
+    if len(errors) > 1 and error is not errors[0]:
         try:
             errors[0].add_note(label + ": " + type(error).__name__ + ": " + str(error))
         except BaseException:
@@ -145,6 +148,8 @@ class PairedStreams:
                 done=threading.Event(), thread=None, core=None, error=None,
                 ready_at=None, finished_at=None)
         self.started = False
+        self.cleanup_wait = dict(deadline_seconds=CLEANUP_DEADLINE_SECONDS,
+                                 deadline_exceeded=False, all_workers_settled=False)
 
     def _run(self, row):
         capture = self.capture
@@ -172,7 +177,7 @@ class PairedStreams:
         self.started = True
         for name, row in self.rows.items():
             row["thread"] = threading.Thread(target=self._run, args=(row,),
-                name="paired-audio-" + name, daemon=True)
+                name="paired-audio-" + name, daemon=False)
             row["thread"].start()
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
@@ -187,45 +192,63 @@ class PairedStreams:
         raise TimeoutError("Both owned native streams did not start within ten seconds.")
 
     def finish(self, report):
-        self.stop.set()
-        deadline = time.monotonic() + 12
-        errors = []
-        for name, row in self.rows.items():
-            thread = row["thread"]
-            if thread is None:
-                continue
+        """Retain every enclosing owner until both native workers actually stop.
+
+        Twelve seconds is a diagnostic deadline, never permission to abandon
+        a COM/WAV owner. Late settlement keeps the original deadline failure.
+        Every join/state/clock probe is inside the interruption retry boundary.
+        The CI process/job bound is the outer operational limit, not a settlement.
+        """
+        errors, deadline = [], None
+        pending = [name for name, row in self.rows.items() if row["thread"] is not None]
+        while True:
             try:
-                thread.join(max(0.0, deadline - time.monotonic()))
-            except BaseException as error:
-                record_problem(errors, name + " owned join", error)
-                # A second interruption must not skip the other already-stopped owner.
+                self.stop.set()  # signal both before observing/waiting for either
+                if not pending:
+                    break
                 try:
-                    thread.join(max(0.0, deadline - time.monotonic()))
-                except BaseException as secondary:
-                    record_problem(errors, name + " retained join", secondary)
-            result = dict(endpoint_id=row["endpoint_id"], data_flow=row["data_flow"],
-                          ready_at=row["ready_at"], finished_at=row["finished_at"])
-            report[name] = result
-            if thread.is_alive():
-                result.update(observation="CLEANUP_NOT_CONFIRMED")
-                record_problem(errors, name, RuntimeError(
-                    "An owned native capture is still active; this probe process must stop."))
-                continue
-            result["native_worker_settled"] = True
-            result["capture"] = row["core"]
-            if row["error"] is not None:
-                result["original_error"] = type(row["error"]).__name__ + ": " + str(row["error"])
-            try:
-                result.update(stream_observation(row["core"], endpoint_id=row["endpoint_id"],
-                    data_flow=row["data_flow"], path=row["path"]))
-            except BaseException as error:
-                original = row["error"]
-                if original is not None and original is not error:
+                    now = time.monotonic()
+                    if deadline is None:
+                        deadline = now + CLEANUP_DEADLINE_SECONDS
+                    if now >= deadline and not self.cleanup_wait["deadline_exceeded"]:
+                        self.cleanup_wait["deadline_exceeded"] = True
+                        record_problem(errors, "owned capture deadline", TimeoutError(
+                            "Paired native cleanup exceeded twelve seconds; owners remain retained until settlement."))
+                except BaseException as error:
+                    record_problem(errors, "owned cleanup clock", error)
+                for name in tuple(pending):
+                    row, thread = self.rows[name], self.rows[name]["thread"]
                     try:
-                        original.add_note("Stream completion evidence also refused: " + str(error))
-                    except BaseException:
-                        pass
-                record_problem(errors, name, original if original is not None else error)
+                        if thread.is_alive():
+                            thread.join(.05)
+                        if thread.is_alive():
+                            continue
+                    except BaseException as error:
+                        record_problem(errors, name + " retained native wait", error)
+                        continue
+                    # Only this actual settled observation permits row admission.
+                    pending.remove(name)
+                    result = dict(endpoint_id=row["endpoint_id"], data_flow=row["data_flow"],
+                                  ready_at=row["ready_at"], finished_at=row["finished_at"],
+                                  native_worker_settled=True, capture=row["core"])
+                    report[name] = result
+                    if row["error"] is not None:
+                        result["original_error"] = type(row["error"]).__name__ + ": " + str(row["error"])
+                    try:
+                        result.update(stream_observation(row["core"], endpoint_id=row["endpoint_id"],
+                            data_flow=row["data_flow"], path=row["path"]))
+                    except BaseException as error:
+                        original = row["error"]
+                        if original is not None and original is not error:
+                            try:
+                                original.add_note("Stream completion evidence also refused: " + str(error))
+                            except BaseException:
+                                pass
+                        record_problem(errors, name, original if original is not None else error)
+            except BaseException as error:
+                # A second interruption in a probe/wait cannot escape ownership.
+                record_problem(errors, "retained paired cleanup", error)
+        self.cleanup_wait["all_workers_settled"] = True
         if errors:
             raise errors[0]
 
@@ -411,6 +434,8 @@ def run(args, report):
                         streams.finish(report["streams"])
                     except BaseException as error:
                         record_problem(errors, "paired capture completion", error)
+                    finally:
+                        report["capture_cleanup_wait"] = dict(streams.cleanup_wait)
                 try:
                     report["pair_after"] = endpoints.observe_capture_pair(endpoint, selection_policy=policy)
                     require(report["pair_after"] == pair,
