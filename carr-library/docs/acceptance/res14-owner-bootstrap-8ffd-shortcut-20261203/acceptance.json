@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "scope": "Exact 8ffd Windows owner bootstrap actual CMD installation and Start Menu shortcut",
+  "source_commit": "8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+  "application_source_commit": "ddc791a4ab570c35ef10052428a0cd8567b7ba97",
+  "application_qualification_run": 47056221092,
+  "run_id": 47062881584,
+  "job_id": 144102467789,
+  "conclusion": "failure",
+  "run_updated_at": "2026-12-03T10:06:04Z",
+  "original_log_characters": 89305,
+  "original_log_utf8_bytes": 89798,
+  "observed": {
+    "strict_source_63": "PASS",
+    "native_powershell_parser": "PASS",
+    "actual_declined_cmd": "PASS",
+    "exact_successful_application_artifact_admission": "PASS",
+    "first_party_handoff_generation": "PASS",
+    "actual_cmd_download_prepare_install_progress": "All nine existing stages reached completion and the installed launcher was printed",
+    "final_setup_message": "Готово. Запуск програми:",
+    "launcher": "D:\\a\\_temp\\Resonance Owner Application Ω-start.cmd",
+    "shortcut": "FAIL: The Start Menu shortcut target differs.",
+    "shortcut_actual_reopened_properties": "NOT_RETAINED in original job log",
+    "full_owner_windows_qualification": "FAIL",
+    "subsequent_installed_desktop_audio_voice_checks": "NOT_RUN",
+    "subsequent_offline_semantic_outer_cmd_checks": "NOT_RUN",
+    "final_installed_and_handoff_binding": "NOT_RUN",
+    "final_user_artifact": "NOT_CREATED"
+  },
+  "decisive_timestamps_utc": {
+    "setup_ready": "2026-12-03T10:05:54.5972324Z",
+    "shortcut_failure": "2026-12-03T10:05:55.1213865Z"
+  },
+  "diagnosis": "The shipped CMD returned exit 1 after setup_owner completed its nine stages because its strict COM shortcut reopen TargetPath/WorkingDirectory comparison failed. The original log does not retain the two reopened property values, so their cause is still under investigation. No source or acceptance gate was changed for this observation.",
+  "application_scope": "The independent ddc application owner run remains COMPLETED/SUCCESS. This failed wrapper run does not revoke or replace that exact application evidence.",
+  "evidence_artifact": {
+    "id": 15707041668,
+    "size_in_bytes": 7218,
+    "sha256": "15364a9de13e31dbd0572816200bb2eacc0bc116676ed56cc06b5fa75599acb9",
+    "downloaded_by_this_agent": false
+  },
+  "original_files": {
+    "log": "owner-job.original.log",
+    "run": "workflow-run.original.json",
+    "artifacts": "artifacts.tool.json",
+    "jobs": "jobs.tool.json"
+  }
+}
