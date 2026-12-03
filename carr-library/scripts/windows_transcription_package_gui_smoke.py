@@ -60,13 +60,75 @@ def modal_failure_utilities():
     return namespace["native_window_belongs_to"], namespace["NativeModalFailureUnwind"]
 
 
+def taskdialog_button_pair(rows, handle, expected_pid):
+    """Accept the actual observed zero-ID native Yes/No shape, never positions."""
+    buttons = [row for row in rows
+               if row.get("class_name") == "Button" and row.get("pid") == expected_pid
+               and row.get("root") == handle and row.get("visible") is True
+               and row.get("enabled") is True]
+    if len(buttons) != 2 or any(row.get("control_id") != 0 for row in buttons):
+        return None
+    yes = [row for row in buttons if row.get("title") in ("&Yes", "Yes")]
+    no = [row for row in buttons if row.get("title") in ("&No", "No")]
+    if (len(yes) != 1 or len(no) != 1 or yes[0]["hwnd"] == no[0]["hwnd"]
+            or type(yes[0].get("style")) is not int or type(no[0].get("style")) is not int
+            or yes[0]["style"] & 0xF != 0 or no[0]["style"] & 0xF != 1):
+        return None  # The native No must remain BS_DEFPUSHBUTTON.
+    return yes[0]["hwnd"], no[0]["hwnd"]
+
+
+def native_taskdialog_buttons(native, handle):
+    """Read bounded same-process descendants; no focus or input is changed."""
+    c, w, user = native.c, native.w, native.user
+    callback_type = c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    user.EnumChildWindows.argtypes, user.EnumChildWindows.restype = [w.HWND, callback_type, w.LPARAM], w.BOOL
+    user.GetDlgCtrlID.argtypes, user.GetDlgCtrlID.restype = [w.HWND], c.c_int
+    user.GetWindowLongPtrW.argtypes, user.GetWindowLongPtrW.restype = [w.HWND, c.c_int], c.c_ssize_t
+    rows, errors, seen = [], [], set()
+
+    @callback_type
+    def observe(window, _):
+        try:
+            window = int(window)
+            if window in seen or len(seen) >= 128:
+                errors.append("ambiguous_or_excess_descendants")
+                return False
+            seen.add(window)
+            pid = native.process_id(window)
+            if pid != os.getpid():
+                errors.append("foreign_descendant")
+                return False  # Do not read another process's title or controls.
+            kind = native.text(window, class_name=True)
+            if kind == "Button":
+                rows.append({"hwnd": window, "pid": pid, "class_name": kind,
+                    "title": native.text(window), "control_id": int(user.GetDlgCtrlID(window)),
+                    "root": int(user.GetAncestor(window, 2) or 0),
+                    "visible": bool(user.IsWindowVisible(window)),
+                    "enabled": bool(user.IsWindowEnabled(window)),
+                    "style": int(user.GetWindowLongPtrW(window, -16))})
+            return True
+        except BaseException as error:
+            errors.append(type(error).__name__)
+            return False
+
+    user.EnumChildWindows(handle, observe, 0)
+    if errors:
+        return None
+    return taskdialog_button_pair(rows, handle, os.getpid())
+
+
 def native_consent_buttons(native, handle):
-    """Readiness only: an invisible native dialog has not presented its choice."""
+    """Readiness only: invisible or incomplete native choices remain unready."""
     if (not handle or native.process_id(handle) != os.getpid()
             or not native.user.IsWindowVisible(handle)
             or not native.user.IsWindowEnabled(handle)):
         return None
     buttons = tuple(native.user.GetDlgItem(handle, identifier) for identifier in (6, 7))
+    if not any(buttons):
+        # Actual Windows2022 wx TaskDialog keeps both nested Button IDs at zero.
+        # The separate production-consent probe observed this in EN and UK,
+        # including the real default No, False return and owned-window cleanup.
+        return native_taskdialog_buttons(native, handle)
     for button in buttons:
         if (not button or native.process_id(button) != os.getpid()
                 or native.text(button, class_name=True).casefold() != "button"

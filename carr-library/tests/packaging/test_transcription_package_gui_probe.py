@@ -222,6 +222,93 @@ class ConsentObservation(NativeObservation):
         self.item_reads.append(identifier)
         return self.items.get(identifier)
 
+class TaskConsentObservation(ConsentObservation):
+    """Replay the retained TaskDialog Win32 shape; this is not native evidence."""
+    def __init__(self, probe):
+        from types import SimpleNamespace
+        super().__init__(probe)
+        self.items = {}
+        self.records[21].update(title="&Yes", control_id=0, style=1342177280)
+        self.records[22].update(title="&No", control_id=0, style=1342177281)
+        self.descendants = [21, 22]
+        self.c = SimpleNamespace(WINFUNCTYPE=lambda *args: lambda callback: callback,
+                                 c_int=int, c_ssize_t=int)
+        self.w = SimpleNamespace(BOOL=bool, HWND=int, LPARAM=int)
+        def enumerate_children(owner, callback, data):
+            assert owner == 20
+            for child in self.descendants:
+                if not callback(child, data):
+                    return False
+            return True
+        self.user.EnumChildWindows = enumerate_children
+        self.user.GetDlgCtrlID = lambda child: self.records[child]["control_id"]
+        self.user.GetWindowLongPtrW = lambda child, index: self.records[child]["style"]
+
+
+def test_actual_zero_id_taskdialog_pair_is_found_without_input_or_direct_ids(probe):
+    native = TaskConsentObservation(probe)
+    assert probe.native_consent_buttons(native, 20) == (21, 22)
+    assert set(native.item_reads) == {6, 7}
+    assert native.items == {} and native.focus() == 22
+
+
+@pytest.mark.parametrize("damage", [
+    "missing-yes", "duplicate-no", "changed-no", "nonzero-id", "not-default",
+    "foreign-button", "wrong-root", "disabled-no", "hidden-yes", "wrong-class",
+])
+def test_taskdialog_caption_alone_cannot_authorize_a_native_choice(probe, damage):
+    native = TaskConsentObservation(probe)
+    if damage == "missing-yes":
+        native.descendants.remove(21)
+    elif damage == "duplicate-no":
+        native.records[21]["title"] = "&No"
+    elif damage == "changed-no":
+        native.records[22]["title"] = "&Continue"
+    elif damage == "nonzero-id":
+        native.records[22]["control_id"] = 99
+    elif damage == "not-default":
+        native.records[22]["style"] = 1342177280
+    elif damage == "foreign-button":
+        native.records[22]["pid"] += 1
+    elif damage == "wrong-root":
+        native.roots[22] = 99
+    elif damage == "disabled-no":
+        native.records[22]["enabled"] = False
+    elif damage == "hidden-yes":
+        native.records[21]["visible"] = False
+    else:
+        native.records[22]["class_name"] = "Edit"
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.focus() == 22
+
+
+def test_taskdialog_foreign_descendant_is_refused_without_reading_its_title(probe):
+    native = TaskConsentObservation(probe)
+    native.records[21]["pid"] += 1
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.read_titles == []
+
+
+def test_taskdialog_native_read_failure_never_becomes_readiness(probe):
+    native = TaskConsentObservation(probe)
+    def failed(_child, _index):
+        raise OSError("Actual native read failed")
+    native.user.GetWindowLongPtrW = failed
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.focus() == 22
+
+
+def test_taskdialog_enumeration_is_bounded_and_duplicate_handles_are_refused(probe):
+    native = TaskConsentObservation(probe)
+    native.descendants.append(22)
+    assert probe.native_consent_buttons(native, 20) is None
+    native = TaskConsentObservation(probe)
+    for child in range(1000, 1129):
+        native.records[child] = dict(native.records[21], class_name="Static")
+    native.descendants = list(range(1000, 1129)) + [21, 22]
+    assert probe.native_consent_buttons(native, 20) is None
+    assert len(native.read_titles) == 128
+
 
 def test_native_consent_waits_for_dialog_and_controls_before_reading_choice(probe):
     native = ConsentObservation(probe)
@@ -271,7 +358,8 @@ def test_native_consent_does_not_inspect_foreign_dialog_controls(probe):
 
 
 @pytest.mark.parametrize("approved", [False, True])
-def test_actual_permission_generator_waits_inside_its_original_deadline(probe, approved):
+@pytest.mark.parametrize("layout", ["ordinary", "taskdialog"])
+def test_actual_permission_generator_waits_inside_its_original_deadline(probe, approved, layout):
     import ast
     from types import SimpleNamespace
     tree = ast.parse(Path(probe.__file__).read_text(encoding="utf-8"))
@@ -279,7 +367,7 @@ def test_actual_permission_generator_waits_inside_its_original_deadline(probe, a
     nodes = [node for node in ast.walk(tree)
              if isinstance(node, ast.FunctionDef) and node.name in names]
     assert {node.name for node in nodes} == names and len(nodes) == 3
-    native = ConsentObservation(probe)
+    native = (TaskConsentObservation if layout == "taskdialog" else ConsentObservation)(probe)
     native.records[20]["visible"] = False
     checks, inputs = [], []
     def checked(label, condition):
