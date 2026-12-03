@@ -244,3 +244,13 @@ collector log are retained in
 Their literal diagnostic lengths/hashes were independently recomputed from the
 collector's emitted bytes before this correction. The source change and its
 39-method execution remain NOT_RUN until a new exact gate runs.
+
+## Third observed configure failure and the supported COFF option
+
+Run [47121783050](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47121783050) on exact `cf38687c1e3f04555bbf98d913398389db663690` completed all 39 portable contracts on both OSes. The native job reached a successful C compilation with the corrected `x86_64` CPU model, then failed its first executable link: `unsupported linker arg: --no-insert-timestamp`. The bounded primary-log observer retained the complete original 2,701-byte stderr (SHA256 `e346bca9a4001328ac574a88fdb9dad4a2798dcd6b96689e6d6b38365498aaf1`) directly; no diagnostic rebuild or collector was needed.
+
+Pinned Zig commit `d03a147ea0a590ca711b3db07106effc559b0fc6` explicitly accepts [`-Brepro` in its linker argument parser](https://github.com/ziglang/zig/blob/d03a147ea0a590ca711b3db07106effc559b0fc6/src/main.zig#L2664-L2665) and emits [`-BREPRO` to its COFF LLD route](https://github.com/ziglang/zig/blob/d03a147ea0a590ca711b3db07106effc559b0fc6/src/link/Coff.zig#L1927-L1929). The correction replaces only that unsupported timestamp switch in the shared/executable CMake flags and the independent C layout observer. ASLR, high-entropy and NX requests remain unchanged.
+
+LLD's reproducible-link mode must not be described as a measured zero timestamp or a successful native build. The original failure remains a failure; the next native configure/build/ABI result is **NOT_RUN** for this correction. Actual PE inspection and byte equality between the two independent outputs remain mandatory. Original primary logs, exact emitted diagnostic JSON and literal streams are preserved under `docs/evidence/res02-omnivoice-cpu-source-20261203/third-configure/`.
+
+The entire actual failed link argument set was checked against that same pinned parser: retained `--dynamicbase`, `--high-entropy-va`, `--nxcompat` and CMake's `--out-implib`, `--major-image-version`, `--minor-image-version` are all explicitly recognized. `--high-entropy-va` is an accepted no-op at this parser boundary; the required actual PE bit remains enforced. Neither the producer nor its PE/ABI receipt validators require a zero timestamp; they record it and retain the independent full-binary comparison.

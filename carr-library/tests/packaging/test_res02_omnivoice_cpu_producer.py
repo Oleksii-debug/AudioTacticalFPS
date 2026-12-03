@@ -525,6 +525,15 @@ class Boundaries(unittest.TestCase):
         self.assertNotIn('-mtune=generic', toolchain)
         self.assertNotIn('-march=native', toolchain)
         self.assertNotIn('-mtune=native', toolchain)
+        # Zig's actual COFF parser accepts -Brepro, not GNU timestamp switches.
+        # Preserve the same deterministic-link and PE protection request for
+        # both the shared runtime and CMake's executable/compiler checks.
+        linker_flags = '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat'
+        self.assertEqual(toolchain.count(linker_flags), 2)
+        for kind in ('SHARED', 'EXE'):
+            self.assertIn('set(CMAKE_' + kind + '_LINKER_FLAGS_INIT "'
+                          + linker_flags + '")', toolchain)
+        self.assertNotIn('--no-insert-timestamp', toolchain)
 
     def test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization(self):
         zig, source = self.root / 'tool with spaces/zig.exe', self.root / 'build-a/source'
