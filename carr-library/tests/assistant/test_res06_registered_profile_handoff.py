@@ -167,10 +167,13 @@ def test_missing_local_model_profile_rejected_without_transport(tmp_path, probe,
 @pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
 @pytest.mark.parametrize('edited', [False, True])
 def test_exact_typed_fixture_plan(probe, languages, edited):
+    from dataclasses import replace
     from carr_library.audio.production import parse_script
 
-    plan = parse_script(probe.script_for(VOICE, languages, edited=edited))
-    assert probe.validate_fixture_plan(plan, VOICE, languages, edited=edited) is plan
+    plan = replace(parse_script(probe.script_for(VOICE, languages, edited=edited)),
+                   disk_budget_bytes=probe.BUDGET)
+    assert probe.validate_fixture_plan(plan, VOICE, languages,
+                                       expected_title='Audio project', edited=edited) is plan
 
 
 @pytest.mark.parametrize('field,value', [
@@ -179,13 +182,16 @@ def test_exact_typed_fixture_plan(probe, languages, edited):
     ('voice', 'other:voice'), ('role_language', 'en'), ('rate', 1),
     ('volume', 0.5), ('scene_title', 'Other chapter'), ('minimum_duration', 1),
     ('text', 'Changed dialogue'), ('line_language', 'uk'),
+    ('title', 'Changed reviewed title'), ('disk_budget_bytes', 1024 ** 2),
+    ('disk_budget_bytes', 1024 ** 3), ('first_line_language', 'uk'),
 ])
 def test_mutated_typed_fixture_rejected_before_render(probe, field, value):
     from dataclasses import replace
     from carr_library.audio.production import parse_script
 
     languages = ('uk', 'en')
-    plan = parse_script(probe.script_for(VOICE, languages))
+    plan = replace(parse_script(probe.script_for(VOICE, languages)),
+                   disk_budget_bytes=probe.BUDGET)
     if field in ('voice', 'role_language', 'rate', 'volume'):
         role = replace(plan.roles[0], **{('language' if field == 'role_language' else field): value})
         plan = replace(plan, roles=(role,))
@@ -196,10 +202,14 @@ def test_mutated_typed_fixture_rejected_before_render(probe, field, value):
         scene = plan.scenes[1]
         line = replace(scene.events[0], **{('language' if field == 'line_language' else field): value})
         plan = replace(plan, scenes=(plan.scenes[0], replace(scene, events=(line,))))
+    elif field == 'first_line_language':
+        scene = plan.scenes[0]
+        line = replace(scene.events[0], language=value)
+        plan = replace(plan, scenes=(replace(scene, events=(line,)), plan.scenes[1]))
     else:
         plan = replace(plan, **{field: value})
     with pytest.raises(ValueError, match='Typed plan changed'):
-        probe.validate_fixture_plan(plan, VOICE, languages)
+        probe.validate_fixture_plan(plan, VOICE, languages, expected_title='Audio project')
 
 
 def test_cancelled_studio_artifact_rejected_before_second_render(tmp_path, probe, monkeypatch):

@@ -37,13 +37,14 @@ def validate_exact_fixture(reviewed, scope, original, voice, languages):
     return reviewed
 
 
-def validate_fixture_plan(plan, voice, languages, *, edited=False):
+def validate_fixture_plan(plan, voice, languages, *, expected_title, edited=False):
     """Independently bind the parsed draft to the authorized dry fixture."""
     from carr_library.audio.models import Line
 
     require(plan.original_script == script_for(voice, languages, edited=edited)
             and plan.input_kind == 'script' and plan.output_format == 'mp3'
-            and plan.sample_rate == 24000 and plan.export_stems is True,
+            and plan.sample_rate == 24000 and plan.export_stems is True
+            and plan.title == expected_title and plan.disk_budget_bytes == BUDGET,
             'Typed plan changed the fixture source or output settings.')
     require(len(plan.roles) == 1 and len(plan.scenes) == 2,
             'Typed plan changed the fixture roles or scenes.')
@@ -53,14 +54,14 @@ def validate_fixture_plan(plan, voice, languages, *, edited=False):
             and not role.effects and not plan.master_effects and plan.master_mix == 1
             and not plan.markers, 'Typed plan changed the fixture voice or processing.')
     expected = (CASES[languages[0]][0], CASES[languages[1]][int(edited)])
-    for scene, language, spoken, title in zip(plan.scenes, languages, expected,
-            ('First chapter', 'Second chapter')):
+    for scene, language, spoken, title in zip(plan.scenes, (None, languages[1]), expected,
+            ('First chapter', 'Second chapter'), strict=True):
         require(scene.title == title and len(scene.events) == 1 and not scene.clips
                 and scene.music is None and scene.minimum_duration == 0,
                 'Typed plan changed the dry fixture scene.')
         line = scene.events[0]
         require(isinstance(line, Line) and line.role == role.name and line.text == spoken
-                and (line.language or role.language) == language and not line.literal
+                and line.language == language and not line.literal
                 and line.selected_take is None and line.delivery is None,
                 'Typed plan changed the fixture dialogue, language or delivery.')
     return plan
@@ -155,7 +156,10 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
     row = current_studio_result(service, studio_results(service.get(job)), 0)
     require(row['rendered'] is False and not list(agent.iterdir())
             and not list(manual.iterdir()), 'Plan handoff rendered audio.')
-    plan = validate_fixture_plan(ProductionPlan.from_dict(row['production_plan']), voice, languages)
+    # Bind metadata to the reviewed operation, not the returned production plan.
+    expected_title = reviewed.steps[0].arguments.get('title', 'Assistant narration')
+    plan = validate_fixture_plan(ProductionPlan.from_dict(row['production_plan']), voice, languages,
+                                 expected_title=expected_title)
     studio = StudioController.from_production_plan(
         app.root, plan, studio_defaults=row.get('studio_defaults'))
     require(studio.plan() == plan and studio.script == original, 'Studio changed the reviewed plan.')
@@ -164,7 +168,8 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
     saved = studio.save(output / 'project.json')
     saved_sha = sha(saved)
     reopened = StudioController(private_root=app.root, registry=registry, ffmpeg=ffmpeg).open(saved)
-    edited_plan = validate_fixture_plan(reopened.plan(), voice, languages, edited=True)
+    edited_plan = validate_fixture_plan(reopened.plan(), voice, languages,
+                                        expected_title=expected_title, edited=True)
     require(edited_plan == studio.plan() and reopened.result is None, 'Reopen changed the edited plan.')
     require(edited_plan.original_script == edited and sha(source) == source_sha,
             'Edited or original source changed.')
@@ -177,7 +182,9 @@ def render_checked(handoff, voice, languages):
     from carr_library.assistant import Plan, Step
     from carr_library.assistant.studio_handoff import current_studio_result, studio_results
     studio, service, scope, job, row, source, source_sha, saved, saved_sha = handoff
-    plan = validate_fixture_plan(studio.plan(), voice, languages, edited=True)
+    # The retained result was already independently bound to the reviewed title.
+    plan = validate_fixture_plan(studio.plan(), voice, languages,
+                                 expected_title=row['production_plan']['title'], edited=True)
     require(studio.output_dir is not None and not list(studio.output_dir.iterdir())
             and not list(scope.output_root.iterdir()), 'Render destinations are not empty.')
     try:
