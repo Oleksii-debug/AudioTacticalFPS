@@ -225,6 +225,7 @@ class DesktopSearchPanel(PagedSearchPanel):
 
     def _update_edition_scope(self):
         from carr_library.ui.edition_search import edition_search_summary
+        from carr_library.ui.literal_static_text import set_literal_static_text
 
         selected = self._selected_edition
         self.edition_scope.ChangeValue(edition_search_summary(selected, self._caption))
@@ -233,7 +234,7 @@ class DesktopSearchPanel(PagedSearchPanel):
         caption = (self._caption('Search words or phrase in selected edition: {title}',
                                  title=selected.title or self._caption('Not specified'))
                    if selected is not None else self._caption('Search words or phrase'))
-        self.field_labels['Search words or phrase'].SetLabel(caption)
+        set_literal_static_text(self.field_labels['Search words or phrase'], caption)
         self.query.SetName(caption)
 
     def set_selected_edition(self, edition):
