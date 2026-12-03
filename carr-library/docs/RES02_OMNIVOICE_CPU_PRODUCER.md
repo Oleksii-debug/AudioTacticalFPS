@@ -66,6 +66,18 @@ owned-process and verified-compiler helpers.
    fails qualification while retaining both output artifacts and full logs.
    Recheck original sources and all extracted tools before reporting completion.
 
+The fixed toolchain selects a generated zig-rules.cmake through
+CMAKE_USER_MAKE_RULES_OVERRIDE. The official CMake 3.31.8
+[override contract](https://github.com/Kitware/CMake/blob/v3.31.8/Help/variable/CMAKE_USER_MAKE_RULES_OVERRIDE.rst)
+loads those rules after compiler/platform initialization and before compiler
+checks. This is required because its
+[Windows GNU platform](https://github.com/Kitware/CMake/blob/v3.31.8/Modules/Platform/Windows-GNU.cmake)
+overwrites early archive commands and enables the resource-compiler language.
+The post-platform rules use the pinned Zig executable's ar and rc subcommands;
+no ambient windres, Windows SDK resource compiler or archiver is selected.
+Release flags are initialized at that same documented point, and the exact
+override file is retained with each build's evidence.
+
 The portable PE tests use synthetic bytes. Their PASS would not establish that
 Zig/CMake can compile this engine or that Windows can load it. The actual producer
 fails with its original logs if that toolchain combination is incompatible; it
@@ -73,14 +85,14 @@ does not switch silently to an ambient compiler or another runtime.
 
 ## Source contracts and control workflow
 
-tests/packaging/test_res02_omnivoice_cpu_producer.py contains 38 portable methods.
+tests/packaging/test_res02_omnivoice_cpu_producer.py contains 39 portable methods.
 They exercise real temporary archives/files and Git repositories, synthetic PE
 boundaries, exact download digests/lengths, independent x64 layout values, and
 controlled owned-process lifetime/error ordering. No model or compiler runs.
 
 The new workflow .github/workflows/res02-omnivoice-cpu-source.yml has a single
 specific push branch: verification/res02-omnivoice-cpu-source-20261203. It first
-requires all 38 contracts on Linux and Windows, with zero failures/skips. One
+requires all 39 contracts on Linux and Windows, with zero failures/skips. One
 Windows job then performs the third-party producer with an 80-minute cooperative
 deadline inside a 90-minute step and 105-minute job. Native helpers retain their
 owners during cleanup; the job leaves additional time to preserve artifacts.
@@ -104,7 +116,7 @@ The actual opt-in producer accepts:
 
 The output contains separate build-a/build-b runtime DLLs, C/ctypes ABI and
 resolved dependency receipts, generated C source, CMake cache, compile commands,
-Ninja build file, toolchain file, source notices, full command logs and the final
+Ninja build file, toolchain and post-platform rules files, source notices, full command logs and the final
 qualification JSON. Compiler archives, source clones and caches remain in the
 separate newly owned work directory; their exact identities are preserved.
 
@@ -116,7 +128,7 @@ approval or installed-product acceptance. Those remain distinct requirements.
 ## Current acceptance
 
 Implementation and immutable source review preparation are complete.
-Python/YAML parsing, all 38 portable tests, actual third-party compilation,
+Python/YAML parsing, all 39 portable tests, actual third-party compilation,
 Windows DLL loading, binary reproducibility and inference are NOT_RUN while the
 executor is unavailable. Existing application _ASSETS and private-profile
 identities are unchanged. No output hashes or runtime PASS are invented.

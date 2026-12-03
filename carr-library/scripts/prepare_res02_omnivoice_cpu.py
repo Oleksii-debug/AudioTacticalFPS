@@ -423,9 +423,26 @@ def cmake_literal(value):
     return '[==[' + value + ']==]'
 
 
+def platform_rules_text():
+    # CMake 3.31.8 resets these in Windows-GNU/Clang platform initialization.
+    # CMAKE_USER_MAKE_RULES_OVERRIDE is loaded after that initialization and
+    # before the first compiler check, including its try_compile projects.
+    lines = []
+    for language in ('C', 'CXX'):
+        lines.extend([
+            f'set(CMAKE_{language}_ARCHIVE_CREATE "<CMAKE_AR> ar qc <TARGET> <LINK_FLAGS> <OBJECTS>")',
+            f'set(CMAKE_{language}_ARCHIVE_APPEND "<CMAKE_AR> ar q <TARGET> <LINK_FLAGS> <OBJECTS>")',
+            f'set(CMAKE_{language}_ARCHIVE_FINISH "<CMAKE_AR> ar s <TARGET>")',
+            f'set(CMAKE_{language}_FLAGS_RELEASE_INIT "-O2 -DNDEBUG")'])
+    lines.append('set(CMAKE_RC_COMPILE_OBJECT '
+                 '"<CMAKE_RC_COMPILER> rc /x /c 65001 <DEFINES> <INCLUDES> <FLAGS> /fo <OBJECT> <SOURCE>")')
+    return '\n'.join(lines) + '\n'
+
+
 def toolchain_text(zig, source):
     flags = ('-march=x86-64 -mtune=generic -ffile-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice '
              '-fdebug-prefix-map="' + str(source).replace('\\', '/') + '"=/omnivoice')
+    rules = Path(source).parent / 'zig-rules.cmake'
     lines = [
         'set(CMAKE_SYSTEM_NAME Windows)', 'set(CMAKE_SYSTEM_PROCESSOR AMD64)',
         'set(CMAKE_C_COMPILER ' + cmake_literal(zig) + ')',
@@ -436,15 +453,11 @@ def toolchain_text(zig, source):
         'set(CMAKE_AR ' + cmake_literal(zig) + ')',
         'set(CMAKE_RANLIB ' + cmake_literal(zig) + ')',
         'set(CMAKE_LINKER ' + cmake_literal(zig) + ')',
+        'set(CMAKE_RC_COMPILER ' + cmake_literal(zig) + ')',
+        'set(CMAKE_USER_MAKE_RULES_OVERRIDE ' + cmake_literal(rules) + ')',
         'set(CMAKE_C_FLAGS_INIT ' + cmake_literal(flags) + ')',
         'set(CMAKE_CXX_FLAGS_INIT ' + cmake_literal(flags) + ')',
     ]
-    for language in ('C', 'CXX'):
-        lines.extend([
-            f'set(CMAKE_{language}_ARCHIVE_CREATE "<CMAKE_AR> ar qc <TARGET> <LINK_FLAGS> <OBJECTS>")',
-            f'set(CMAKE_{language}_ARCHIVE_APPEND "<CMAKE_AR> ar q <TARGET> <LINK_FLAGS> <OBJECTS>")',
-            f'set(CMAKE_{language}_ARCHIVE_FINISH "<CMAKE_AR> ar s <TARGET>")',
-            f'set(CMAKE_{language}_FLAGS_RELEASE "-O2 -DNDEBUG")'])
     for kind in ('SHARED', 'EXE'):
         lines.append(f'set(CMAKE_{kind}_LINKER_FLAGS_INIT '
                      '"-Wl,--no-insert-timestamp,--dynamicbase,--high-entropy-va,--nxcompat")')
@@ -531,7 +544,8 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
                                  gitlinks={'ggml': lock['ggml']['commit']})
     ggml = verify_repository(source / 'ggml', lock['ggml']['commit'], lock['ggml']['tree'])
     env = build_environment(list(tools.values()), GIT, directory, lock['upstream']['source_date_epoch'])
-    toolchain = directory / 'toolchain.cmake'
+    toolchain, rules = directory / 'toolchain.cmake', directory / 'zig-rules.cmake'
+    rules.write_text(platform_rules_text(), encoding='utf-8', newline='\n')
     toolchain.write_text(toolchain_text(tools['zig'], source), encoding='utf-8', newline='\n')
     configure = [str(tools['cmake']), '-S', str(source), '-B', str(build), '-G', 'Ninja',
                  '-DCMAKE_MAKE_PROGRAM=' + str(tools['ninja']),
@@ -578,6 +592,7 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
     for file in ('CMakeCache.txt', 'compile_commands.json', 'build.ninja'):
         copy_file(build / file, package / file)
     copy_file(toolchain, package / 'toolchain.cmake')
+    copy_file(rules, package / 'zig-rules.cmake')
     copy_file(layout_c, package / 'abi-layout.c')
     copy_file(source / 'LICENSE', package / 'LICENSE-OmniVoice.txt')
     copy_file(source / 'ggml/LICENSE', package / 'LICENSE-ggml.txt')

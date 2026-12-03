@@ -464,9 +464,24 @@ class Boundaries(unittest.TestCase):
             self.assertIn(value, options)
         toolchain = producer.toolchain_text(self.root / 'zig.exe', self.root / 'source')
         self.assertIn('CMAKE_CXX_COMPILER_ARG1 c++', toolchain)
-        self.assertIn('<CMAKE_AR> ar qc', toolchain)
+        self.assertIn('<CMAKE_AR> ar qc', producer.platform_rules_text())
         self.assertIn('-march=x86-64 -mtune=generic', toolchain)
         self.assertNotIn('-march=native', toolchain)
+
+    def test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization(self):
+        zig, source = self.root / 'tool with spaces/zig.exe', self.root / 'build-a/source'
+        toolchain = producer.toolchain_text(zig, source)
+        self.assertIn('set(CMAKE_RC_COMPILER ' + producer.cmake_literal(zig) + ')', toolchain)
+        self.assertIn('set(CMAKE_USER_MAKE_RULES_OVERRIDE '
+                      + producer.cmake_literal(self.root / 'build-a/zig-rules.cmake') + ')', toolchain)
+        self.assertNotIn('ARCHIVE_CREATE', toolchain)
+        rules = producer.platform_rules_text()
+        for language in ('C', 'CXX'):
+            self.assertIn('set(CMAKE_' + language + '_ARCHIVE_CREATE "<CMAKE_AR> ar qc ', rules)
+            self.assertIn('set(CMAKE_' + language + '_ARCHIVE_FINISH "<CMAKE_AR> ar s ', rules)
+            self.assertIn('set(CMAKE_' + language + '_FLAGS_RELEASE_INIT "-O2 -DNDEBUG")', rules)
+        self.assertIn('"<CMAKE_RC_COMPILER> rc /x /c 65001 ', rules)
+        self.assertNotIn('windres', toolchain + rules)
 
     def test_new_output_cannot_overlap_or_mutate_source_tree(self):
         source = self.root / 'source'
@@ -487,7 +502,7 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(value['build'], 'NOT_RUN')
 
 
-EXPECTED_TESTS = 38
+EXPECTED_TESTS = 39
 
 
 def main():
