@@ -474,9 +474,13 @@ class TranscriptionDialog:
         self.wx.CallAfter(self._package_progress_display, self.session.generation, message)
 
     def _package_progress_display(self, generation, message):
-        if (not self.session.closed and self.session.current() and self.session.busy
-                and generation == self.session.generation):
-            self.report(message)
+        try:
+            if (not self.session.closed and self.session.current() and self.session.busy
+                    and generation == self.session.generation):
+                self.report(message)
+        except Exception:
+            # A queued presentation can outlive its widget; it never owns work.
+            pass
 
     def _selected_package(self, result):
         self.session.guard()

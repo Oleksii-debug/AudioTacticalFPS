@@ -635,3 +635,13 @@ def test_package_progress_cannot_overwrite_a_newer_or_completed_operation(tmp_pa
     view.session.busy = False
     view._package_progress_display(4, 'late completion')
     assert view.status.value == 'Checked 123 bytes'
+
+
+def test_delayed_package_presentation_error_does_not_escape_the_native_event_callback(tmp_path):
+    view, _ = view_fixture(tmp_path)
+    view.session.busy, view.session.generation = True, 4
+    view.report = Mock(side_effect=RuntimeError('The native widget was already destroyed.'))
+    view._package_progress_display(4, 'Checked bytes')
+    view.report.assert_called_once_with('Checked bytes')
+    assert view.session.busy and view.session.generation == 4
+    assert view.service.calls == [] and not view.session.cancel.is_set()
