@@ -35,7 +35,7 @@ jobs:
               return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30).decode().strip()
           assert git("rev-parse", app + "^{tree}") == tree
           names = {
-              "carr-library/scripts/qualification/res09/prepare_qwen3_metadata.py": "ee058c770295e4440ef8cb23c46401895741aca4",
+              "carr-library/scripts/qualification/res09/prepare_qwen3_metadata.py": "08b8a683872d5fbb675d2f5bae187215ed3eb6ec",
               "carr-library/scripts/qualification/res09/qwen3-base-conversion-inputs.json": "26b573954a5da3ef9cad00c7c4fb6fa1c6972b10",
           }
           workflow = ".github/workflows/resonance-qwen3-translation.yml"

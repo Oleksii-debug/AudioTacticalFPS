@@ -32,7 +32,7 @@ WEIGHTS = {
 SMALL = {".gitattributes", "LICENSE", "README.md", "config.json", "generation_config.json",
          "merges.txt", "model.safetensors.index.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"}
 HOSTS = {"huggingface.co", "cdn-lfs.huggingface.co", "cdn-lfs-us-1.hf.co", "cdn-lfs-eu-1.hf.co",
-         "cas-bridge.xethub.hf.co", "download.pytorch.org", "download-r2.pytorch.org", "pypi.org"}
+         "cas-bridge.xethub.hf.co", "us.aws.cdn.hf.co", "download.pytorch.org", "download-r2.pytorch.org", "pypi.org"}
 TORCH_FILE = "torch-2.2.1+cpu-cp312-cp312-linux_x86_64.whl"
 
 
