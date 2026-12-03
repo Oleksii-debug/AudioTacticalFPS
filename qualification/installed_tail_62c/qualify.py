@@ -479,8 +479,10 @@ def remaining(checkout, bundle, evidence):
     os.environ["CARR_OCR_DIR"] = str(bundle / "ocr")
     os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     from carr_library.audio.runtime import resolve_ffmpeg
-    require(resolve_ffmpeg().samefile(bundle / "audio-runtime/ffmpeg.exe"),
+    ffmpeg = resolve_ffmpeg()
+    require(ffmpeg.samefile(bundle / "audio-runtime/ffmpeg.exe"),
             "Remaining native audio tests must use the sealed local FFmpeg.")
+    os.environ["CARR_FFMPEG"] = str(ffmpeg)
     for name in ORIGIN_MODULES:
         component = importlib.import_module(name)
         require(Path(component.__file__).resolve(strict=True).is_relative_to(bundle / ".venv"),
