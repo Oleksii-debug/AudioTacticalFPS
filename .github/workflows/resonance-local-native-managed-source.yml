@@ -1,0 +1,177 @@
+name: Local-native managed update source qualification
+on:
+  push:
+    branches: [resonance/local-native-managed-source-950a02c-20261203]
+    paths:
+      - '.github/workflows/resonance-local-native-managed-source.yml'
+      - 'carr-library/src/carr_library/security/managed_installation.py'
+      - 'carr-library/packaging/windows_installer/create_update_target.py'
+      - 'carr-library/scripts/windows_managed_update_smoke.py'
+      - 'carr-library/tests/security/test_local_native_managed_update.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_PYTHON: ${{ matrix.python }}
+      MANAGED_PINS: '{"src/carr_library/security/managed_installation.py":"9dfc4f32078887cdd04c4b671254ba181aa10b2f","packaging/windows_installer/create_update_target.py":"1bff27e9debca2f300dacfbf33081b7da83c564f","scripts/windows_managed_update_smoke.py":"ff68d7d72f047acfaf427ac3a207fda40eab6f01","tests/security/test_local_native_managed_update.py":"b3ce994daa2c715dda08b807dec3b5628e7ebef8","scripts/ci_check.py":"23cb8be8e56e5500c5041ca88226249f08737878","packaging/windows_installer/local_native_bootstrap.py":"e415837e9d60c5779fcd7bd73e8666f270e888f6","packaging/windows_installer/build_setup.py":"9e49fa36cfce6f0a4d71d0042e06a6286f05d2c3","packaging/windows_installer/maintenance.py":"3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90","packaging/create_delivery.py":"64452f1c7d127b5565a7204381a5431aa28d76f5","packaging/trusted-client.lock":"6c4b48ac09572dc259d62d0d801057ab47c04583","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","tests/security/test_managed_installation.py":"0b7b427d175e075c3488725df9e15cd267a6704e","tests/security/test_managed_registration.py":"1ef87a2afe3f8e20e4d8fb0b8fa34d64b295d622","tests/security/conftest.py":"b8e01dcd3d4145e9e9c433fc177fadc0f3304e18","tests/packaging/test_res14_update_target_admission.py":"54e5c72db948481bbf11dc302053e80e1e659d91","tests/packaging/test_managed_update_native_policy.py":"02f7bca4682a64a2eaa4c9095982a65c6d5ea908","tests/packaging/test_res14_runtime_transfer_rights.py":"53a93acdad408aba519122d96dcf6e882c24aabf","tests/packaging/test_local_native_installer.py":"48733ad35c5d655af7fea7543341cee0d530ee26","tests/packaging/test_standard_installer.py":"2d89adb0efec328f81c914d4e3f2ca3965ea0eb4"}'
+      MANAGED_SUITES: '["tests/security/test_local_native_managed_update.py","tests/security/test_managed_installation.py","tests/security/test_managed_registration.py","tests/packaging/test_res14_update_target_admission.py","tests/packaging/test_managed_update_native_policy.py","tests/packaging/test_res14_runtime_transfer_rights.py","tests/packaging/test_local_native_installer.py","tests/packaging/test_standard_installer.py"]'
+    steps:
+      - name: Preserve exact reviewed checkout bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 950a02c56ec299f0355ff7a060695dc1b11196fe
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind the exact product, unchanged test policy and real fixture sources
+        run: |
+          set -euo pipefail
+          python -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, struct, subprocess, sys
+          root = pathlib.Path.cwd()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          assert commit == '950a02c56ec299f0355ff7a060695dc1b11196fe'
+          assert tree == '65083151fc2f8b467dc90d1d468f8e8ae0632460'
+          assert sys.version.split()[0] == os.environ['EXPECTED_PYTHON'] and struct.calcsize('P') == 8
+          pins = json.loads(os.environ['MANAGED_PINS'])
+          for name, expected in pins.items():
+              raw = (root / name).read_bytes()
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              assert actual == expected, (name, actual, expected)
+              if name.endswith('.py'):
+                  compile(ast.parse(raw, filename=name), name, 'exec')
+          results = root / 'ci-results/local-native-managed'
+          results.mkdir(parents=True, exist_ok=False)
+          record = dict(source_commit=commit, source_tree=tree, python=sys.version, source_blobs=pins,
+                        source_parse='PASS', native_installer='NOT_RUN', native_update='NOT_RUN')
+          (results / 'source.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Install the existing source-test and signed-fixture dependencies
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 installer==0.7.0
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          PY
+          python -m pip check
+          python -m pip freeze --all > ci-results/local-native-managed/dependencies.txt
+      - name: Require new core-to-target contracts and the complete legacy update suites
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/security/test_local_native_managed_update.py \
+            tests/security/test_managed_installation.py \
+            tests/security/test_managed_registration.py \
+            tests/packaging/test_res14_update_target_admission.py \
+            tests/packaging/test_managed_update_native_policy.py \
+            tests/packaging/test_res14_runtime_transfer_rights.py \
+            tests/packaging/test_local_native_installer.py \
+            tests/packaging/test_standard_installer.py \
+            2>&1 | tee ci-results/local-native-managed/required.txt
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess
+          directory = pathlib.Path('ci-results/local-native-managed')
+          text = (directory / 'required.txt').read_text(encoding='utf-8')
+          rows = re.findall(r'^(PASS|FAIL): ([^:\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+),', text, re.M)
+          suites = json.loads(os.environ['MANAGED_SUITES'])
+          assert len(rows) == len(suites) and sorted(row[1] for row in rows) == sorted(suites), rows
+          counts = {}
+          for status, name, passed, failed, skipped, code in rows:
+              assert status == 'PASS' and int(passed) > 0 and (int(failed), int(skipped), int(code)) == (0, 0, 0), rows
+              counts[name] = int(passed)
+          assert counts['tests/security/test_local_native_managed_update.py'] == 44
+          assert counts['tests/packaging/test_local_native_installer.py'] == 28
+          assert counts['tests/packaging/test_standard_installer.py'] == 98
+          assert text.count('Required suites complete: 8; passed=8; failed=0') == 1
+          for name, expected in json.loads(os.environ['MANAGED_PINS']).items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          subprocess.check_call(['git', 'diff', '--exit-code', '--', '.'])
+          record = dict(status='PASS', source_commit='950a02c56ec299f0355ff7a060695dc1b11196fe',
+                        suites=counts, passed=sum(counts.values()), native_installer='NOT_RUN',
+                        native_update='NOT_RUN', source_fixture_scope='REAL_FILES_TUF_LEASE_RECOVERY_SYNTHETIC_EXECUTABLES')
+          (directory / 'summary.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Retain bounded exact source diagnostics in the job log
+        if: always()
+        timeout-minutes: 2
+        env:
+          SOURCE_JOB_STATUS: ${{ job.status }}
+        run: |
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().absolute()
+          directory = root / 'ci-results/local-native-managed'
+          total = 0
+          for name in ('source.json', 'dependencies.txt', 'required.txt', 'summary.json'):
+              path = directory / name
+              if not path.exists():
+                  print(json.dumps(dict(name=name, status='ABSENT', job_status=os.environ['SOURCE_JOB_STATUS'])))
+                  continue
+              current = root
+              for part in path.relative_to(root).parts:
+                  current = current / part
+                  item = current.lstat()
+                  if stat.S_ISLNK(item.st_mode) or getattr(item, 'st_file_attributes', 0) & 0x400:
+                      raise RuntimeError('Diagnostic path is not an ordinary owned path: ' + name)
+              before = path.stat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > 4 * 1024**2:
+                  raise RuntimeError('Diagnostic file exceeds its ordinary bounded scope: ' + name)
+              with path.open('rb') as stream:
+                  held = os.fstat(stream.fileno())
+                  raw = stream.read(4 * 1024**2 + 1)
+                  after = os.fstat(stream.fileno())
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if stamp(before) != stamp(held) or stamp(held) != stamp(after) or stamp(after) != stamp(path.stat()):
+                  raise RuntimeError('Diagnostic file changed while held: ' + name)
+              selected = raw if len(raw) <= 256 * 1024 else raw[-64 * 1024:]
+              total += len(selected)
+              if total > 1024**2:
+                  raise RuntimeError('Source diagnostic aggregate exceeded its bound.')
+              decoded = selected.decode('utf-8', errors='replace')
+              print(json.dumps(dict(name=name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  selection='COMPLETE' if selected is raw else 'TAIL_65536', selected_bytes=len(selected),
+                  invalid_utf8_replacements=decoded.count('\ufffd'), text=decoded,
+                  job_status=os.environ['SOURCE_JOB_STATUS']), ensure_ascii=True))
+          PY
