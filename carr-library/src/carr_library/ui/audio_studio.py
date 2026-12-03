@@ -2156,10 +2156,14 @@ class AudioStudioDialog:
         self._message(_studio_text(self, 'Cancellation requested. Waiting for the local worker to checkpoint and stop.'), focus=True)
 
     def _cancel_content_request(self):
+        # Also revoke an action whose synchronous media_action call has not
+        # returned its request yet.
+        self._content_token = None
         request = getattr(self, '_content_request', None)
         if request is not None:
             request.close()
-            self._content_request = None
+            if self._content_request is request:
+                self._content_request = None
 
     def _with_quiet_output(self, action):
         self._cancel_content_request()
@@ -2169,10 +2173,39 @@ class AudioStudioDialog:
             return
         controller = self.controller
         result = controller.result
-        self._content_request = progress.media_action(action,
-            alive=lambda: (not self.closed and self.controller is controller
-                           and controller.result is result),
-            failed=self._error)
+        token = self._content_token = object()
+        request = None
+
+        def current():
+            return (self._content_token is token and not self.closed
+                    and self.controller is controller and controller.result is result
+                    and self.operation_progress is progress
+                    and not getattr(progress, 'closed', False)
+                    and getattr(progress, 'scope_current', True))
+
+        def invoke():
+            if not current() or request is not None and request.closed:
+                return
+            self._content_token = None
+            self._content_request = None
+            action()
+
+        def failed(exc):
+            if self._content_token is token:
+                self._content_token = None
+                self._content_request = None
+            self._error(exc)
+
+        request = progress.media_action(invoke, alive=current, failed=failed)
+        if self._content_token is token:
+            if request is not None and not request.closed:
+                self._content_request = request
+            else:
+                self._content_token = None
+        elif request is not None:
+            # An immediate action may have scheduled a newer request. Never
+            # overwrite that request with this already-consumed one.
+            request.close()
 
     def play(self, event=None):
         self._with_quiet_output(lambda: self._play_after_progress(event))
@@ -2475,10 +2508,63 @@ class AudioStudioDialog:
     def clear_playlist(self, event=None):
         self.queue_state.clear(event)
 
+    def _selected_playback_context(self):
+        """Bind one explicit choice to its existing queue and playback session."""
+        player, controller = self.playback, self.controller
+        queue, path, index = player._queue, player.path, player.playlist_index
+        segments, device = player.segments, player._device_id
+        native, process = player.native, player.process
+        result = controller.result
+        project = (getattr(controller, 'project_id', None),
+                   getattr(controller, 'project_path', None))
+
+        def session():
+            if native is None:
+                return None
+            # Read only the session identity under the PCM lock. Progress
+            # callbacks and play/seek acquire this lock themselves.
+            with native._lock:
+                return native._thread, native._stop_generation
+
+        original_session = session()
+
+        def require_current():
+            if (self.closed or self.busy or getattr(self, 'close_pending', False)
+                    or self.playback is not player or self.controller is not controller
+                    or controller.result is not result
+                    or (getattr(controller, 'project_id', None),
+                        getattr(controller, 'project_path', None)) != project
+                    or player._queue is not queue or player.path != path
+                    or player.playlist_index != index or player.segments is not segments
+                    or player._device_id != device or player.native is not native
+                    or player.process is not process or session() != original_session):
+                raise ValueError('Playback changed while this command was waiting. Choose the command again.')
+
+        return player, require_current
+
     def play_selected(self, event=None):
-        selected = self.playback_device.GetSelection()
-        device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
-        self._playback_action(lambda: self.playback.play_index(self.playlist_choice.GetSelection(), device_id=device))
+        try:
+            player, require_current = self._selected_playback_context()
+            index = self.playlist_choice.GetSelection()
+            if type(index) is not int or not 0 <= index < len(player._queue):
+                raise ValueError('Choose a recording in the current playlist.')
+            devices = self.playback_device_ids
+            inventory = tuple(devices)
+            selected = self.playback_device.GetSelection()
+            if type(selected) is not int or not 0 <= selected < len(inventory):
+                raise ValueError('Choose an available playback output.')
+            device = inventory[selected]
+
+            def play():
+                require_current()
+                if self.playback_device_ids is not devices or tuple(devices) != inventory:
+                    raise ValueError('Playback changed while this command was waiting. Choose the command again.')
+                return player.play_index(index, device_id=device)
+
+            self._playback_action(play)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def previous_recording(self, event=None):
         self._playback_action(self.playback.previous_track)
@@ -2499,7 +2585,20 @@ class AudioStudioDialog:
         self._playback_action(apply)
 
     def selected_segment(self, event=None):
-        self._playback_action(lambda: self.playback.seek_segment(self.segment_choice.GetSelection()))
+        try:
+            player, require_current = self._selected_playback_context()
+            index = self.segment_choice.GetSelection()
+            if type(index) is not int or not 0 <= index < len(player.segments):
+                raise ValueError('Choose an available segment.')
+
+            def seek():
+                require_current()
+                return player.seek_segment(index)
+
+            self._playback_action(seek)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def previous_segment(self, event=None):
         self._playback_action(self.playback.previous_segment)
