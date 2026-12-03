@@ -1,0 +1,220 @@
+{
+  "schema": "resonance-res03-e6-controller-failure/1",
+  "status": "WORKFLOW_FAILED_STALE_COUNT",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "source_tree": "58ca2e9eead43b476586833b800a9d31a1caf6c0",
+  "carr_library_tree": "aad53b4330c2f6a516678b293e82c17c5e613bea",
+  "run_id": 47106488148,
+  "job_id": 144253567373,
+  "platform": "Ubuntu 24.04 / Linux",
+  "workflow_git_blob": "2c9d75becb32db27914af7934bc4b2f2dd100a5c",
+  "workflow_conclusion": "failure",
+  "primary": {
+    "path": "res03-original/job-144253567373.log",
+    "git_blob": "e7e41f6cb626e65574651685ebe71f437a883a9e",
+    "bytes": 129747,
+    "sha256": "d631331c8be94839cac6c645f6c97d991a882add4ff37f68ee38b5bb39358e1b",
+    "representation": "PRIMARY_GITHUB_DECODED_UTF8_JOB_LOG"
+  },
+  "source_pytest": {
+    "distinct_modules": 20,
+    "groups": 10,
+    "passed": 1871,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "results": [
+      {
+        "line": 1020,
+        "passed": 114,
+        "summary": "114 passed in 0.50s"
+      },
+      {
+        "line": 1046,
+        "passed": 24,
+        "summary": "24 passed in 0.30s"
+      },
+      {
+        "line": 1072,
+        "passed": 12,
+        "summary": "12 passed in 0.34s"
+      },
+      {
+        "line": 1111,
+        "passed": 495,
+        "summary": "495 passed in 33.57s"
+      },
+      {
+        "line": 1140,
+        "passed": 258,
+        "summary": "258 passed in 0.95s"
+      },
+      {
+        "line": 1173,
+        "passed": 141,
+        "summary": "141 passed in 0.87s"
+      },
+      {
+        "line": 1209,
+        "passed": 42,
+        "summary": "42 passed in 3.81s"
+      },
+      {
+        "line": 1235,
+        "passed": 31,
+        "summary": "31 passed in 0.24s"
+      },
+      {
+        "line": 1270,
+        "passed": 263,
+        "summary": "263 passed in 2.00s"
+      },
+      {
+        "line": 1308,
+        "passed": 491,
+        "summary": "491 passed in 3.13s"
+      }
+    ],
+    "inventory": {
+      "commands": [
+        "-q tests/audio/test_res03_global_event_identity.py --junitxml=res03-source-results/event-identity.xml 2>&1 | tee res03-source-results/event-identity.txt",
+        "-q tests/ui/test_res03_dialogue_cursor_boundaries.py --junitxml=res03-source-results/cursor.xml 2>&1 | tee res03-source-results/cursor.txt",
+        "-q tests/audio/test_res03_render_stop.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt",
+        "-q tests/audio/test_res03_chapter_metadata.py --junitxml=res03-source-results/chapter-metadata.xml 2>&1 | tee res03-source-results/chapter-metadata.txt",
+        "-q tests/audio/test_res03_marker_receipt.py tests/audio/test_res03_marker_receipt_integration.py --junitxml=res03-source-results/marker-receipts.xml 2>&1 | tee res03-source-results/marker-receipts.txt",
+        "-q tests/audio/test_res03_receipt_provenance.py --junitxml=res03-source-results/receipt-provenance.xml 2>&1 | tee res03-source-results/receipt-provenance.txt",
+        "-q tests/audio/test_res03_stem_routing.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py --junitxml=res03-source-results/combined-receipts.xml 2>&1 | tee res03-source-results/combined-receipts.txt",
+        "-q docs/reference/kx47/studio-fixture/test_delivery_contract.py --junitxml=res03-source-results/delivery-contract.xml 2>&1 | tee res03-source-results/delivery-contract.txt",
+        "-q tests/audio/test_res03_line_edit_transaction.py tests/audio/test_res03_plan_save_limit.py tests/audio/test_res03_narration_cross_contract.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_narration_scene_boundaries.py tests/audio/test_res03_speech_boundaries.py --junitxml=res03-source-results/plan-boundaries.xml 2>&1 | tee res03-source-results/plan-boundaries.txt",
+        "-q tests/audio/test_res03_role_effect_boundaries.py tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py --junitxml=res03-source-results/role-stems.xml 2>&1 | tee res03-source-results/role-stems.txt"
+      ],
+      "modules": [
+        "tests/audio/test_res03_global_event_identity.py",
+        "tests/ui/test_res03_dialogue_cursor_boundaries.py",
+        "tests/audio/test_res03_render_stop.py",
+        "tests/audio/test_res03_chapter_metadata.py",
+        "tests/audio/test_res03_marker_receipt.py",
+        "tests/audio/test_res03_marker_receipt_integration.py",
+        "tests/audio/test_res03_receipt_provenance.py",
+        "tests/audio/test_res03_stem_routing.py",
+        "tests/audio/test_res03_completion_receipt.py",
+        "tests/audio/test_res03_export_receipt_identity.py",
+        "docs/reference/kx47/studio-fixture/test_delivery_contract.py",
+        "tests/audio/test_res03_line_edit_transaction.py",
+        "tests/audio/test_res03_plan_save_limit.py",
+        "tests/audio/test_res03_narration_cross_contract.py",
+        "tests/audio/test_res03_narration_planner_compat.py",
+        "tests/audio/test_res03_narration_scene_boundaries.py",
+        "tests/audio/test_res03_speech_boundaries.py",
+        "tests/audio/test_res03_role_effect_boundaries.py",
+        "tests/audio/test_res03_stem_inventory.py",
+        "tests/audio/test_res03_stem_geometry.py"
+      ]
+    }
+  },
+  "failure": {
+    "step": "Completed receipt provenance",
+    "command_primary_line": 1147,
+    "tests_summary_primary_line": 1173,
+    "exception_primary_lines": [
+      1174,
+      1175,
+      1176,
+      1177
+    ],
+    "expected_count": 130,
+    "actual_passed": 141,
+    "type": "post-pytest AssertionError",
+    "no_skip_assertion": "unchanged",
+    "production_or_test_failure": "NOT_OBSERVED"
+  },
+  "chapter_reports": [
+    {
+      "line": 1335,
+      "representation": "LOG_EXTRACTED_JSON_ORIGINAL_FILE_BYTES_NOT_CLAIMED",
+      "report": {
+        "source_commit_argument": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+        "status": "PASS",
+        "speech": "synthetic PCM only",
+        "cancelled_first_chapter": true,
+        "chapters": 2,
+        "first_attempt_synthesis_requests": 3,
+        "resumed_synthesis_requests": 2,
+        "avoided_synthesis_requests_on_resume": 3,
+        "text_edit_new_requests": 1,
+        "text_edit_unchanged_lines": 4,
+        "take_selection_and_replacement_new_requests": 0,
+        "take_replacement_unchanged_lines": 4,
+        "exact_replay_new_requests": 0,
+        "stress_edit_new_requests": 1,
+        "stress_edit_unchanged_lines": 4,
+        "stress_copy_reopened": true,
+        "delivery_only_new_requests": 0,
+        "delivery_edit_unchanged_lines": 4,
+        "delivery_presets_verified": 5,
+        "source_sha256": "27295ab0a4ccbb02186b38e3a8a503efadcfa234ae88bf2f9c97f6a0252c9cb9",
+        "final_frames": 34107,
+        "run_keys": [
+          "666a87ee7d8954dc6cd95c8c509b792455dd560f4ec005b33c74c8984f523612",
+          "68cd586a6ada5251469608b9f67534cd732ae3574ec0e4c762b1119cbb4fe52c",
+          "e74f86faa4681c4a990818e5b78d96aaf0253aee9f8c12a69ffa4be83d170712",
+          "596d4c323e618e54a17a9f5a417fcff8dd3e94490532e44fd44aa76b8582f442",
+          "244e519a4654bb530cce09bad2ea214fb7f050cffd581eb9b613af5b04c30a91",
+          "72c5d139ae9eea4bae2bda85f95ebe0fd6bea76ad8c1f525cfebda2da7eb4963"
+        ],
+        "final_manifest_sha256": "24148f6df6c2a0b5ef6715b4df083fd7aab17c9ba411b5470db7ce8b1f57032b",
+        "real_voice": "NOT_RUN",
+        "native_keyboard": "NOT_RUN",
+        "NVDA": "NOT_RUN",
+        "listening_quality": "NOT_RUN",
+        "long_duration": "NOT_RUN"
+      }
+    },
+    {
+      "line": 1362,
+      "representation": "LOG_EXTRACTED_JSON_ORIGINAL_FILE_BYTES_NOT_CLAIMED",
+      "report": {
+        "source_commit_argument": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+        "status": "PASS",
+        "speech": "synthetic PCM only",
+        "chapters": 12,
+        "lines": 24,
+        "cancelled_after_chapters": 6,
+        "first_attempt_synthesis_requests": 12,
+        "resume_synthesis_requests": 12,
+        "avoided_synthesis_requests_on_resume": 12,
+        "text_edit_new_requests": 1,
+        "text_edit_unchanged_lines": 23,
+        "take_replacement_new_requests": 0,
+        "take_replacement_unchanged_lines": 23,
+        "exact_replay_new_requests": 0,
+        "dialogue_export_pcm_exact": true,
+        "original_sha256": "8630cee1c1892ae92994774db81f75768a444231c71bcde6f560fb80393f16f8",
+        "final_frames": 162881,
+        "real_voice": "NOT_RUN",
+        "listening_quality": "NOT_RUN",
+        "NVDA": "NOT_RUN",
+        "native_keyboard": "NOT_RUN",
+        "long_duration": "NOT_RUN"
+      }
+    }
+  ],
+  "accepted_correction": {
+    "generic_one_literal_blob": "60edd93a42ae4204191e4c82bab22cff4f16dc29",
+    "isolated_controller_blob": "fbad79f84eec02cc25f161d790606a5964550319",
+    "branch": "qualification/res03-e6-count-20261203",
+    "commit": "d80cba1703e38acbf810b596be2335b4149dc235",
+    "tree": "64af79ca70f40b3f86dd666673ed01ee46de9a1d",
+    "run_id": 47110799425,
+    "job_id": 144268742665,
+    "frozen_source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+    "rerun_state_at_record": "queued",
+    "owner_ref": "UNCHANGED",
+    "projection": "All 58 push workflows checked; only RES03 matches isolated branch/path."
+  },
+  "boundaries": [
+    "Both chapter pipelines use synthetic PCM; real neural voice/listening/NVDA/native keyboard/long duration remain NOT_RUN in this scope.",
+    "A failed controller is not marked workflow PASS despite passed underlying tests."
+  ]
+}

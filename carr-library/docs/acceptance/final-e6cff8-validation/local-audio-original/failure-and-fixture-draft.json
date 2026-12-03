@@ -1,0 +1,170 @@
+{
+  "schema": "resonance-final-e6-audio-collection-failure/1",
+  "status": "FAILED_COLLECTION_FIXTURE_IMPORTS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "source_tree": "58ca2e9eead43b476586833b800a9d31a1caf6c0",
+  "carr_library_tree": "aad53b4330c2f6a516678b293e82c17c5e613bea",
+  "run_id": 47106488184,
+  "job_id": 144253568353,
+  "workflow_git_blob": "aef0602662b13c01ccd25c1166026044150ef14c",
+  "workflow_conclusion": "failure",
+  "platform": "Windows Server 2022 / x64",
+  "primary": {
+    "path": "local-audio-original/job-144253568353.log",
+    "git_blob": "9462ffad59df47f1cfda2daeb6b686c7521ffe80",
+    "bytes": 739165,
+    "sha256": "e10cfdad57bfafa6ad5581c22fea39a925369993ebc21bd3376b2375aa1a675c",
+    "representation": "PRIMARY_GITHUB_DECODED_UTF8_JOB_LOG"
+  },
+  "failure": {
+    "step": 15,
+    "step_name": "Run provider safety, source integrity and audio recovery regressions",
+    "collection_preflight_count": 22765,
+    "collection_errors": 2,
+    "tests_executed_in_failed_selection": 0,
+    "trace": [
+      {
+        "file": "tests/audio/test_dordiai_native_child.py",
+        "line": 21,
+        "primary_log_lines": [
+          5419,
+          5434
+        ],
+        "message": "ModuleNotFoundError: No module named 'test_dordiai_discovery'"
+      },
+      {
+        "file": "tests/audio/test_dordiai_output_identity.py",
+        "line": 13,
+        "primary_log_lines": [
+          5435,
+          5450
+        ],
+        "message": "ModuleNotFoundError: No module named 'test_dordiai_discovery'"
+      }
+    ],
+    "pytest_import_mode": "importlib"
+  },
+  "steps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Install pinned desktop and separately verified test audio runtime",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Require fixture imports under the unchanged audio collection mode",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Require native MP3 decoded boundaries before the full audio selection",
+      "conclusion": "success"
+    },
+    {
+      "number": 7,
+      "name": "Verify real offline SAPI output, native controls and OS credential vault",
+      "conclusion": "success"
+    },
+    {
+      "number": 8,
+      "name": "Check native player controls or record the unavailable audio device",
+      "conclusion": "success"
+    },
+    {
+      "number": 9,
+      "name": "Exercise the installed native effect parameter dialogs",
+      "conclusion": "success"
+    },
+    {
+      "number": 10,
+      "name": "Exercise installed native capture, clip and audiobook controls",
+      "conclusion": "success"
+    },
+    {
+      "number": 11,
+      "name": "Require recording state and native-control contracts without skips",
+      "conclusion": "success"
+    },
+    {
+      "number": 12,
+      "name": "Require exact installed backup receipt integrity without skips",
+      "conclusion": "success"
+    },
+    {
+      "number": 13,
+      "name": "Exercise installed book, structured translation and schedule windows",
+      "conclusion": "success"
+    },
+    {
+      "number": 14,
+      "name": "Require actual numeric-loopback translation transport",
+      "conclusion": "success"
+    },
+    {
+      "number": 15,
+      "name": "Run provider safety, source integrity and audio recovery regressions",
+      "conclusion": "failure"
+    },
+    {
+      "number": 16,
+      "name": "Verify the installed library still works",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 17,
+      "name": "Preserve audio evidence without recordings or runtime payloads",
+      "conclusion": "success"
+    },
+    {
+      "number": 33,
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 34,
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "number": 35,
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "accepted_fixture_draft": [
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "preimage": "b9884a8b81b7a11372368d2d4163e6a85d6a1a56",
+      "new_blob": "abe199b96eb4b7d8676979dbd6eee5e391bc1afb"
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_output_identity.py",
+      "preimage": "43357fc555969d0e2e44faf8e7c33ac153002786",
+      "new_blob": "68263134bdc7b1ed006fafce21af947ce0f4021c"
+    }
+  ],
+  "draft_review": "Independent release_audit accepted the three package-qualified import replacements; every test body/assertion is unchanged.",
+  "draft_execution": "NOT_RUN",
+  "boundaries": [
+    "Step 16 installed-library smoke is skipped after collection failure.",
+    "The mutually exclusive reader-only sibling job is intentionally skipped for the owner branch and is not counted green.",
+    "Earlier successful native steps remain scoped to their actual commands; this failed full source selection is not marked PASS.",
+    "No application, owner branch or test selection was changed by this diagnosis."
+  ]
+}

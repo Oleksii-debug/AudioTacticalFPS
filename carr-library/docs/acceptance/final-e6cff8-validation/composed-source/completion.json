@@ -1,0 +1,48 @@
+{
+  "schema": "resonance-final-composed-source-evidence/1",
+  "status": "DONE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "source_tree": "58ca2e9eead43b476586833b800a9d31a1caf6c0",
+  "carr_library_tree": "aad53b4330c2f6a516678b293e82c17c5e613bea",
+  "run_id": 47106488229,
+  "job_id": 144253568347,
+  "workflow_git_blob": "ee92b7b8a7c8353f4de32aac58dbf798c3c1f29d",
+  "workflow_conclusion": "success",
+  "platform": "Ubuntu 24.04 / Linux",
+  "primary": {
+    "path": "composed-source/job-144253568347.log",
+    "git_blob": "c737f19c188db601b559c0a08540665fe55d4f0b",
+    "bytes": 650715,
+    "sha256": "e44c71064716fdc9a3aa17c5a1c8fba480920adbdeac1c571359f56eb004e6b0",
+    "representation": "PRIMARY_GITHUB_DECODED_UTF8_JOB_LOG"
+  },
+  "modules": 62,
+  "passed": 2467,
+  "failed": 0,
+  "skipped": 0,
+  "groups": [
+    {
+      "scope": "offline",
+      "modules": 57,
+      "passed": 2241
+    },
+    {
+      "scope": "runner",
+      "modules": 1,
+      "passed": 53
+    },
+    {
+      "scope": "loopback",
+      "modules": 4,
+      "passed": 173
+    }
+  ],
+  "exact_inventory_and_results": "module-results.json",
+  "boundaries": [
+    "Full distinct selected modules only; no skipped tests counted as green.",
+    "The runner-controls module runs outside the blanket deny wrapper because its tests exercise child launch/guard behavior.",
+    "Four numeric-loopback modules use the existing explicit loopback harness.",
+    "This is source validation, not the final installed-core acceptance."
+  ]
+}
