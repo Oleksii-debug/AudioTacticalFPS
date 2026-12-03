@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -13,9 +14,10 @@ import wave
 FIRST = 'На горі стоїть ста́рий за́мок.'
 SECOND = 'На дверях висить нови́й замо́к.'
 TEXT = FIRST + '\r\n' + SECOND
+MAX_PCM_BYTES = 120 * 22050 * 2 + 65536
 
 
-def validate_reader_pcm(excerpt, text, expected, language):
+def validate_reader_pcm(excerpt, text, expected, language, *, artifact=None):
     start, end = excerpt.selection.start, excerpt.selection.end
     if not 0 <= start < end <= len(text) or text[start:end] != expected:
         raise AssertionError('Reader returned a different source range.')
@@ -23,10 +25,13 @@ def validate_reader_pcm(excerpt, text, expected, language):
         raise AssertionError('Reader returned a different language.')
     if excerpt.text_sha256 != hashlib.sha256(expected.encode('utf-8')).hexdigest():
         raise AssertionError('Reader text digest mismatch.')
-    payload = excerpt.path.read_bytes()
+    with excerpt.path.open('rb') as stream:
+        payload = stream.read(MAX_PCM_BYTES + 1)
+    if len(payload) > MAX_PCM_BYTES:
+        raise AssertionError('Reader PCM exceeds the evidence byte budget.')
     if hashlib.sha256(payload).hexdigest() != excerpt.sha256:
         raise AssertionError('Reader PCM digest mismatch.')
-    with wave.open(str(excerpt.path), 'rb') as audio:
+    with wave.open(io.BytesIO(payload), 'rb') as audio:
         frames = audio.getnframes()
         if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getcomptype()) != (1, 2, 22050, 'NONE'):
             raise AssertionError('Reader PCM format mismatch.')
@@ -35,7 +40,11 @@ def validate_reader_pcm(excerpt, text, expected, language):
         samples = audio.readframes(frames)
     if len(samples) != 2 * frames or not any(samples):
         raise AssertionError('Reader PCM is incomplete or silent.')
+    if artifact is not None:
+        with artifact.open('xb') as stream:
+            stream.write(payload)
     return dict(start=start, end=end, language=language, text=expected,
+                wav=artifact.name if artifact is not None else None,
                 text_sha256=excerpt.text_sha256, wav_sha256=excerpt.sha256,
                 frames=frames, sample_rate=22050)
 
@@ -127,13 +136,15 @@ def run(args):
         session = new_session(settings)
         try:
             first = session.render_next()
-            records.append(dict(case='first_stopped', **validate_reader_pcm(first, TEXT, FIRST, 'uk')))
+            records.append(dict(case='first_stopped', **validate_reader_pcm(
+                first, TEXT, FIRST, 'uk', artifact=args.output / 'first_stopped.wav')))
             require(session.pin_playback() == first, 'PCM pin failed.')
             session.check_playback()
             session.release(completed=False)
             require(session.cursor == 0 and not first.path.exists(), 'Stop advanced or retained unplayed PCM.')
             retry = session.render_next()
-            records.append(dict(case='first_retry', **validate_reader_pcm(retry, TEXT, FIRST, 'uk')))
+            records.append(dict(case='first_retry', **validate_reader_pcm(
+                retry, TEXT, FIRST, 'uk', artifact=args.output / 'first_retry.wav')))
             require(session.pin_playback() == retry, 'Retry PCM pin failed.')
             session.check_playback()
             session.release(completed=True)  # Test acknowledgement, not physical playback.
@@ -156,7 +167,8 @@ def run(args):
         session = new_session(settings, saved['cursor'])
         try:
             second = session.render_next()
-            records.append(dict(case='second_after_reopen', **validate_reader_pcm(second, TEXT, SECOND, 'uk')))
+            records.append(dict(case='second_after_reopen', **validate_reader_pcm(
+                second, TEXT, SECOND, 'uk', artifact=args.output / 'second_after_reopen.wav')))
             require(session.pin_playback() == second, 'Resumed PCM pin failed.')
             session.check_playback()
             session.release(completed=True)
