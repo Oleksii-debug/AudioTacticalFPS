@@ -55,6 +55,7 @@ function Reset-Scenario {
     $script:kernelCalls = 0; $script:installed = $false; $script:copyCalls = 0
     $script:foreignUse = $false; $script:removed = $false; $script:deleted = $false
     $script:driverPackage = $null
+    $script:cleanupNow = 0.0; $script:serviceResidueUntil = 0.0; $script:softwareResidueUntil = 0.0
     $script:saved = $null; $script:commands = [Collections.Generic.List[object]]::new()
     $script:owner = [ordered]@{
         schema = 1; device_id = 'ROOT\MEDIA\0001'; hardware_ids = @('VBAudioVACWDM')
@@ -232,7 +233,16 @@ function Invoke-InstalledImageOwnership([string]$Directory, [string]$SystemDrive
 # Capture the real filesystem Test-Path. Only registry observations are a stub.
 function Test-Path {
     param([string]$LiteralPath, [string]$PathType)
-    if ($LiteralPath.StartsWith('HKLM:', [StringComparison]::Ordinal)) { return (-not $script:deleted) }
+    if ($LiteralPath.StartsWith('HKLM:', [StringComparison]::Ordinal)) {
+        if (-not $script:deleted) { return $true }
+        if ($LiteralPath -ceq 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME') {
+            return ($script:cleanupNow -lt $script:serviceResidueUntil)
+        }
+        if ($LiteralPath -ceq ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $script:owner.driver_key)) {
+            return ($script:cleanupNow -lt $script:softwareResidueUntil)
+        }
+        return $false
+    }
     if ($PathType) { Microsoft.PowerShell.Management\Test-Path -LiteralPath $LiteralPath -PathType $PathType }
     else { Microsoft.PowerShell.Management\Test-Path -LiteralPath $LiteralPath }
 }
@@ -406,6 +416,45 @@ try {
         Assert-Equal 2 $script:commands.Count 'Exact bounded removal commands'
         Assert-Equal '/remove-device|ROOT\MEDIA\0001' ($script:commands[0].arguments -join '|') 'Exact device removal'
         Assert-Equal '/delete-driver|oem42.inf' ($script:commands[1].arguments -join '|') 'No wildcard, force, uninstall or reboot'
+        Assert-Equal 'OBSERVED_ABSENCE' $script:saved.cleanup_registry_settlement.status 'Actual key absence, not request success'
+        & {
+            # Only time and registry observations are supplied at the boundary.
+            # The shipped whole cleanup and unchanged final absence guard run.
+            function Get-VbCableCleanupClock { $script:cleanupNow }
+            function Wait-VbCableCleanupInterval { $script:cleanupNow += 0.25 }
+            foreach ($key in @('service', 'software')) {
+                Reset-Scenario
+                Initialize-OwnedVbCableEndpoint | Out-Null
+                $receipt = Copy-TestObject $script:saved
+                $script:commands.Clear()
+                if ($key -ceq 'service') { $script:serviceResidueUntil = 3.0 }
+                else { $script:softwareResidueUntil = 3.0 }
+                Remove-OwnedVbCableEndpoint $receipt
+                Assert-Equal 'PASS' $script:saved.cleanup ('Asynchronous ' + $key + ' removal settled')
+                $settled = $script:saved.cleanup_registry_settlement
+                Assert-Equal 'OBSERVED_ABSENCE' $settled.status 'Read-only settlement requires absence'
+                Assert-True ($settled.elapsed_seconds -ge 3 -and $settled.elapsed_seconds -lt 15) 'Actual delayed observations retained'
+                Assert-True ($settled.observations.Count -gt 1 -and $settled.observations.Count -le 64) 'Finite complete observation history'
+                Assert-True (-not $settled.observations[-1].service_key_present -and -not $settled.observations[-1].software_key_present) 'Both keys absent before final guard'
+                Assert-Equal 2 $script:commands.Count 'Waiting adds no mutation command'
+            }
+            foreach ($key in @('service', 'software')) {
+                Reset-Scenario
+                Initialize-OwnedVbCableEndpoint | Out-Null
+                $receipt = Copy-TestObject $script:saved
+                $script:commands.Clear()
+                if ($key -ceq 'service') { $script:serviceResidueUntil = 100.0 }
+                else { $script:softwareResidueUntil = 100.0 }
+                Assert-Throws { Remove-OwnedVbCableEndpoint $receipt } ('Persistent ' + $key + ' residue was admitted')
+                Assert-Equal 'FAIL' $script:saved.cleanup 'Deadline never becomes cleanup PASS'
+                Assert-True ($script:saved.cleanup_error.Contains('The exact owned service, software key or package remains')) 'Original refusal remains actionable'
+                $settled = $script:saved.cleanup_registry_settlement
+                Assert-Equal 'RESIDUE_AT_DEADLINE' $settled.status 'Persistent native residue recorded'
+                Assert-True ($settled.elapsed_seconds -ge 15 -and $settled.observations.Count -le 64) 'Fixed finite settlement budget'
+                Assert-Equal 'NOT_RUN' $settled.additional_removal 'No extra service or registry deletion'
+                Assert-Equal 2 $script:commands.Count 'Only original device/package deletion'
+            }
+        }
     }
     Invoke-Contract 'Changed native ownership or foreign package use causes zero removal commands' {
         foreach ($failure in @('image', 'foreign')) {

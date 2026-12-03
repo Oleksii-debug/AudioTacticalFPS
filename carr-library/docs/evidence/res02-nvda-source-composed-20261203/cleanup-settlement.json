@@ -1,0 +1,40 @@
+{
+  "schema": "res02-vbcable-bounded-cleanup-settlement/1",
+  "prepared_at_utc": "2026-12-03 14:35:50 UTC",
+  "parent": "ad6f56c4d8462abb9eb2a0edd9b55abf706355ec",
+  "original": {
+    "run": 47125942152,
+    "job": 144322231359,
+    "primary_bytes": 759861,
+    "primary_sha256": "3bf0b8e22c0bd5450dd8bcd88f8ca2278ed506f41b99cd53d556dc31fbac258a",
+    "status": "FAIL",
+    "observed": {
+      "delete_driver_exit_code": 0,
+      "remaining_published_inf_count": 0,
+      "service_key_present": true,
+      "software_key_present": false,
+      "native_driver_row_count": 0
+    }
+  },
+  "change": "After an exit-zero exact package removal, observe only the two exact previously-owned registry keys for at most fifteen seconds and 64 observations. Require actual absence, then execute the original unchanged final package/service/software guard. No additional mutation, wildcard, service deletion, registry deletion, force, reboot or trust change.",
+  "reason": "Microsoft documents asynchronous service deletion after all service handles close and the service stops. The original immediate refusal does not establish whether its residual key was transient. This candidate records the actual bounded observation history; no cause or success is inferred.",
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-deleteservice",
+      "support": "Service database and key removal requires stopped service and closed service handles."
+    },
+    {
+      "url": "https://github.com/microsoft/referencesource/blob/main/System.ServiceProcess/ServiceInstaller.cs",
+      "support": "Microsoft reference service installer explicitly allows time for asynchronous service deletion."
+    }
+  ],
+  "contracts": {
+    "methods": 18,
+    "new_methods": 0,
+    "extended_existing": "Complete cleanup with delayed service/software disappearance and persistent service/software residue; both command counts remain exactly two.",
+    "execution": "NOT_RUN"
+  },
+  "original_final_guard": "BYTE_IDENTICAL",
+  "endpoint_selection": "UNCHANGED",
+  "driver_or_app_execution": "NOT_RUN"
+}

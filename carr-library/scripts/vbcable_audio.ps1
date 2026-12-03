@@ -765,6 +765,41 @@ function New-VbCableCleanupMismatch($Deleted, $Owned) {
     $failure
 }
 
+function Get-VbCableCleanupClock {
+    [double][Diagnostics.Stopwatch]::GetTimestamp() / [double][Diagnostics.Stopwatch]::Frequency
+}
+function Wait-VbCableCleanupInterval { Start-Sleep -Milliseconds 250 }
+function Wait-VbCableRegistrySettlement($Owned) {
+    # Windows service removal is asynchronous. Only observe the two exact
+    # previously-owned keys; do not stop/delete a service, remove registry
+    # values or infer settlement from a successful deletion request.
+    $started = Get-VbCableCleanupClock
+    $observations = [Collections.Generic.List[object]]::new()
+    while ($true) {
+        $servicePresent = Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME'
+        $softwarePresent = Test-Path -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $Owned.driver_key)
+        $elapsed = (Get-VbCableCleanupClock) - $started
+        $observations.Add([ordered]@{
+            elapsed_seconds = $elapsed; service_key_present = [bool]$servicePresent
+            software_key_present = [bool]$softwarePresent })
+        if (-not $servicePresent -and -not $softwarePresent) {
+            $status = 'OBSERVED_ABSENCE'
+            break
+        }
+        if ($elapsed -ge 15 -or $observations.Count -ge 64) {
+            $status = 'RESIDUE_AT_DEADLINE'
+            break
+        }
+        Wait-VbCableCleanupInterval
+    }
+    [ordered]@{
+        schema = 1; status = $status; maximum_seconds = 15
+        maximum_observations = 64; elapsed_seconds = $elapsed
+        observations = @($observations.ToArray()); additional_removal = 'NOT_RUN'
+        scope = 'EXACT_PREVIOUSLY_OWNED_SERVICE_AND_SOFTWARE_KEYS'
+    }
+}
+
 function Remove-OwnedVbCableEndpoint($Receipt) {
     if ($Receipt.preparation -cne 'ordinary_signed_vbcable_pack46_x64_driver' -or
         $Receipt.run_id -cne $env:GITHUB_RUN_ID -or $Receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
@@ -821,6 +856,13 @@ function Remove-OwnedVbCableEndpoint($Receipt) {
         Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
         $deleted = Invoke-VbCableProcess $pnputil @('/delete-driver', $owned.package.published_inf) (Join-Path $work 'vbcable-delete-package.log') 30
         $Receipt | Add-Member -NotePropertyName package_removal -NotePropertyValue $deleted -Force
+        if ($deleted.exit_code -eq 0) {
+            $settlement = Wait-VbCableRegistrySettlement $owned
+            $Receipt | Add-Member -NotePropertyName cleanup_registry_settlement -NotePropertyValue $settlement -Force
+            if ($settlement.status -cne 'OBSERVED_ABSENCE') {
+                throw (New-VbCableCleanupMismatch $deleted $owned)
+            }
+        }
         if ($deleted.exit_code -ne 0 -or
             @(Get-WindowsDriver -Online | Where-Object { $_.Driver -ceq $owned.package.published_inf }).Count -ne 0 -or
             (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME') -or
