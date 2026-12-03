@@ -1,0 +1,52 @@
+name: Audit the completed private ASR delivery
+run-name: Existing ASR four-asset audit / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/audit-supplied-asr-delivery-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-existing-asr-delivery-audit.yml
+      - carr-library/scripts/audit_existing_asr_owner_delivery.py
+permissions:
+  contents: read
+jobs:
+  existing-private-delivery:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Preserve admitted source bytes
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Parse the exact read-only audit source
+        timeout-minutes: 1
+        shell: pwsh
+        run: |
+          $source = @'
+          import ast, pathlib
+          for name in ('audit_existing_asr_owner_delivery.py', 'materialize_supplied_asr_inputs.py', 'publish_owner_draft.py'):
+              raw = pathlib.Path('carr-library/scripts', name).read_bytes()
+              ast.parse(raw, filename=name, feature_version=(3, 11))
+              compile(raw, name, 'exec', dont_inherit=True)
+          '@
+          $source | & python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Audit only existing uploaded identities and private visibility
+        timeout-minutes: 6
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 carr-library/scripts/audit_existing_asr_owner_delivery.py --qualification-root $env:GITHUB_WORKSPACE --qualification-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
