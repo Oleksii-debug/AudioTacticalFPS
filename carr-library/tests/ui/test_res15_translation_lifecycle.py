@@ -47,7 +47,9 @@ def ui(tmp_path):
     controller = NS(reviewed='old approval')
     controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate')}
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
-               dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
+               dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
+                                     CallAfter=lambda function, *args: function(*args)),
+               close_guard=NS(closing=False, settled=Mock()),
                profiles=[NS(fingerprint='p')], controls=Mock(), report=Mock(),
                t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json, **controls)
     exec(handlers(), env)

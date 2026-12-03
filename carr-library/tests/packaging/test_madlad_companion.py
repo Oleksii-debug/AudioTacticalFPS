@@ -427,3 +427,30 @@ def test_late_readiness_never_accepts_a_real_owned_child(companion, monkeypatch,
     assert json.loads((owner.state / "stopped.json").read_text()) == {
         "status": "STOPPED", "pid": children[0].pid, "family_quiescent": True}
     assert c.api.verify(c.root, expected_sha256=c.checksum)["manifest_sha256"] == c.checksum
+
+
+@pytest.mark.parametrize("boundary", ["before_read", "after_extract", "before_publish"])
+def test_install_cancellation_keeps_parts_and_never_publishes_a_partial(companion, monkeypatch, boundary):
+    c = companion
+    parts, output = c.parent / "parts-cancel", c.parent / "not-published"
+    c.delivery.pack(c.root, parts)
+    before = {path.name: path.read_bytes() for path in parts.iterdir()}
+    cancelled = [boundary == "before_read"]
+    original = c.api.verify
+    def verified(root, **kwargs):
+        result = original(root, **kwargs)
+        if Path(root) != c.root and boundary == "after_extract":
+            cancelled[0] = True
+        return result
+    monkeypatch.setattr(c.api, "verify", verified)
+    digest = c.delivery._digest_snapshot
+    def record_read(path, **kwargs):
+        result = digest(path, **kwargs)
+        if Path(path) == parts / c.delivery.PART_MANIFEST and boundary == "before_publish":
+            cancelled[0] = True
+        return result
+    monkeypatch.setattr(c.delivery, "_digest_snapshot", record_read)
+    with pytest.raises(InterruptedError, match="cancelled"):
+        c.delivery.install(parts / c.delivery.PART_MANIFEST, output, cancelled=lambda: cancelled[0])
+    assert not output.exists() and not list(c.parent.glob("res09-install-*"))
+    assert {path.name: path.read_bytes() for path in parts.iterdir()} == before

@@ -1,0 +1,207 @@
+"""Native package controls and close settlement for the translation window."""
+from __future__ import annotations
+
+from pathlib import Path
+import threading
+
+from .. import local_translation_runtime as runtime
+from ..local_companion_settings import selected_companion
+from .studio_dialog_language import accessible_caption
+
+
+class TranslationCloseGuard:
+    """Retain the modal until the current operation and owned server have stopped."""
+    def __init__(self, *, cancel, dispatch, busy, has_owner, cleanup, changed, report, end):
+        self.cancel, self.dispatch, self.busy = cancel, dispatch, busy
+        self.has_owner, self.cleanup = has_owner, cleanup
+        self.changed, self.report, self.end = changed, report, end
+        self.closing = self.stopping = self.closed = False
+        self.thread = None
+
+    def request(self):
+        if self.closed:
+            return True
+        self.closing = True
+        self.cancel.set()
+        self.changed()
+        if self.busy() or self.stopping:
+            return False
+        if not self.has_owner():
+            self.closed = True
+            self.end()
+            return True
+        self.stopping = True
+        self.changed()
+
+        def stop():
+            error = None
+            try:
+                self.cleanup()
+            except BaseException as caught:
+                error = caught
+            self.dispatch(self._stopped, error)
+
+        self.thread = threading.Thread(target=stop, daemon=False)
+        try:
+            self.thread.start()
+        except BaseException as error:
+            self.stopping = False
+            self.report(error)
+            self.changed()
+        return False
+
+    def _stopped(self, error):
+        if self.closed:
+            return
+        self.stopping = False
+        if error is not None:
+            self.report(error)
+            self.changed()
+            return
+        if self.has_owner():
+            self.report(RuntimeError("The local translation owner has not stopped."))
+            self.changed()
+            return
+        self.request()
+
+    def settled(self):
+        if self.closing and not self.closed:
+            self.request()
+
+
+class LocalTranslationControls:
+    """Keep all native hashing, installation and lifecycle work on workers."""
+    def __init__(self, wx, frame, dialog, layout, field, *, translate, begin,
+                 busy, closing, cancelled, report, profile_ready, profile_store):
+        self.wx, self.frame, self.dialog = wx, frame, dialog
+        self.t, self.begin, self.busy, self.closing = translate, begin, busy, closing
+        self.cancelled, self.report, self.profile_ready = cancelled, report, profile_ready
+        self.profile_store = profile_store
+        self.owner = None
+        self.folder = field("Installed local translation package", style=wx.TE_READONLY)
+        row = wx.WrapSizer(wx.HORIZONTAL)
+        self.buttons = {}
+        for name, label in (("install", "Install local translation package..."),
+                            ("choose", "Choose installed local translator..."),
+                            ("start", "Start local translator"),
+                            ("stop", "Stop local translator")):
+            caption = self.t(label)
+            button = wx.Button(dialog, label=caption)
+            button.SetName(accessible_caption(caption))
+            button.Bind(wx.EVT_BUTTON, getattr(self, name))
+            row.Add(button, 0, wx.ALL, 3)
+            self.buttons[name] = button
+        layout.Add(row, 0, wx.EXPAND)
+
+    def refresh(self):
+        try:
+            selected = selected_companion("translation")
+            self.folder.ChangeValue(selected["root"] if selected else self.t("No local translation package selected."))
+        except Exception as error:
+            self.folder.ChangeValue(self.t("Local translation selection needs review."))
+            self.report(str(error))
+        self.controls()
+
+    def has_owner(self):
+        return self.owner is not None and self.owner.process is not None
+
+    def controls(self):
+        enabled = not self.busy() and not self.closing()
+        owned = self.has_owner()
+        for name in ("install", "choose", "start"):
+            self.buttons[name].Enable(enabled and not owned)
+        self.buttons["stop"].Enable(enabled and owned)
+
+    def choose(self, event=None):
+        if self.busy() or self.closing() or self.has_owner():
+            return
+        wx = self.wx
+        chooser = wx.DirDialog(self.dialog, self.t("Choose the installed local translation folder"),
+                               style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+        try:
+            if chooser.ShowModal() != wx.ID_OK:
+                return
+            root = Path(chooser.GetPath())
+        finally:
+            chooser.Destroy()
+        self.begin("Verifying the installed local translator",
+            lambda: runtime.choose_companion(root, cancelled=self.cancelled),
+            lambda result: self._selected(result))
+
+    def _selected(self, result):
+        self.refresh()
+        self.report(self.t("Selected local translation package: {path}", path=result["root"]))
+
+    def install(self, event=None):
+        if self.busy() or self.closing() or self.has_owner():
+            return
+        wx = self.wx
+        source = wx.FileDialog(self.dialog, self.t("Choose madlad-parts.json beside all downloaded parts"),
+            wildcard="MADLAD package (madlad-parts.json)|madlad-parts.json",
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            if source.ShowModal() != wx.ID_OK:
+                return
+            parts = Path(source.GetPath())
+        finally:
+            source.Destroy()
+        target = wx.DirDialog(self.dialog,
+            self.t("Choose a parent folder for a NEW local translator installation"),
+            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+        try:
+            if target.ShowModal() != wx.ID_OK:
+                return
+            parent = Path(target.GetPath())
+        finally:
+            target.Destroy()
+        from uuid import uuid4
+        destination = parent / ("Resonance-Translation-" + uuid4().hex[:8])
+        self.begin("Installing the local translator from verified parts",
+            lambda: runtime.install_companion(parts, destination, cancelled=self.cancelled),
+            lambda result: self._selected(result))
+
+    def start(self, event=None):
+        if self.busy() or self.closing() or self.has_owner():
+            return
+
+        def work():
+            owner = runtime.TranslationOwner.selected()
+            self.owner = owner
+            try:
+                result = owner.start(cancelled=self.cancelled)
+                runtime._cancel(self.cancelled)
+                profile = runtime.ensure_profile(self.profile_store, result)
+                runtime._cancel(self.cancelled)
+                return {**result, "profile_id": profile.id}
+            except BaseException:
+                # Also settle a ready owner if profile admission failed or the
+                # window changed before returning its result to the GUI.
+                owner.stop(force=True)
+                if owner.process is None:
+                    self.owner = None
+                raise
+
+        def ready(result):
+            self.controls()
+            self.profile_ready(result)
+            self.report(self.t("Local translator is running at {origin}. English ↔ Ukrainian. "
+                "Fetch languages, then preview and approve the selected text before translation.",
+                origin=result["origin"]))
+
+        self.begin("Starting the verified local translator", work, ready)
+
+    def cleanup(self):
+        owner = self.owner
+        if owner is None:
+            return
+        try:
+            owner.stop()
+        finally:
+            if owner.process is None:
+                self.owner = None
+
+    def stop(self, event=None):
+        if self.busy() or self.closing() or not self.has_owner():
+            return
+        self.begin("Stopping the owned local translator", self.cleanup,
+            lambda result: self.report(self.t("Local translator stopped. Other processes were left running.")))

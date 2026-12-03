@@ -10,6 +10,7 @@ import pytest
 from carr_library.providers import ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT
 from carr_library.ui.translation_dialog import TranslationController
 from carr_library.ui.studio_dialog_language import dialog_translator
+from carr_library.ui.local_translation import TranslationCloseGuard
 
 
 class Service:
@@ -108,10 +109,16 @@ def native_callbacks():
     factory = ast.parse('''
 def callbacks(frame, dialog, status, controls, cancel, wx):
     alive, busy = True, False
+    local_controls = SimpleNamespace(has_owner=lambda: False, cleanup=Mock())
+    close_guard = None
+    close_guard = TranslationCloseGuard(cancel=cancel, dispatch=wx.CallAfter, busy=lambda: busy,
+        has_owner=local_controls.has_owner, cleanup=local_controls.cleanup,
+        changed=controls, report=lambda error: report(str(error)), end=end_close)
     return begin, close, report
 ''').body[0]
-    factory.body[1:1] = [helpers['report'], helpers['begin'], helpers['close']]
-    namespace = {'t': dialog_translator(None, {})}
+    factory.body[3:3] = [helpers['report'], helpers['begin'], helpers['end_close'], helpers['close']]
+    namespace = {'t': dialog_translator(None, {}), 'SimpleNamespace': SimpleNamespace,
+                 'Mock': Mock, 'TranslationCloseGuard': TranslationCloseGuard}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['callbacks']
@@ -127,12 +134,15 @@ def test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets():
         captured.update(callbacks)
     frame.run_job.side_effect = start
     begin, close, report = native_callbacks()(
-        frame, dialog, status, controls, cancel, SimpleNamespace(ID_CLOSE=42))
+        frame, dialog, status, controls, cancel, SimpleNamespace(ID_CLOSE=42, CallAfter=lambda function, *args: function(*args)))
     assert begin('Translation', lambda: None, completed)
     close()
     close()
     assert cancel.is_set()
+    dialog.EndModal.assert_not_called()  # retain modal until the current worker settles
+    captured['done']({'status': 'cancelled'})
     dialog.EndModal.assert_called_once_with(42)
+    completed.assert_not_called()
     status.reset_mock()
     controls.reset_mock()
     captured['done']({'status': 'complete'})
@@ -146,7 +156,7 @@ def test_translation_cannot_start_beside_another_shared_operation(busy, closing)
     frame = SimpleNamespace(working=busy, _closing=closing, run_job=Mock())
     dialog, status, controls = Mock(), Mock(), Mock()
     begin, _, _ = native_callbacks()(
-        frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42))
+        frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42, CallAfter=lambda function, *args: function(*args)))
     assert begin('Translation', lambda: None, Mock()) is False
     frame.run_job.assert_not_called()
     assert status.ChangeValue.called
@@ -156,7 +166,7 @@ def test_failed_worker_submission_releases_dialog_controls():
     frame = SimpleNamespace(working=False, _closing=False, run_job=Mock(return_value=False))
     dialog, status, controls = Mock(), Mock(), Mock()
     begin, _, _ = native_callbacks()(
-        frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42))
+        frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42, CallAfter=lambda function, *args: function(*args)))
     assert begin('Translation', lambda: None, Mock()) is False
     assert controls.call_count == 2
 

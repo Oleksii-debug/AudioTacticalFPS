@@ -95,6 +95,29 @@ class WindowsBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 
+    def test_translation_setup_is_a_complete_sealed_source_closure(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            "SetupLocalTranslation.cmd": ROOT / "packaging/SetupLocalTranslation.cmd",
+            "LOCAL_TRANSLATION_SETUP.txt": ROOT / "docs/LOCAL_TRANSLATION_SETUP.txt",
+            "tools/translation-setup/madlad_companion_delivery.py": ROOT / "packaging/madlad_companion_delivery.py",
+            "tools/translation-setup/madlad_companion.py": ROOT / "scripts/madlad_companion.py",
+            "tools/translation-setup/windows_companion_process.py": ROOT / "scripts/windows_companion_process.py",
+        }
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        self.assertEqual({name for name in manifest if name.startswith("tools/translation-setup/")},
+                         {name for name in expected if name.startswith("tools/translation-setup/")})
+        self.assertNotIn("model/model.bin", manifest)
+        helper = self.output / "tools/translation-setup/madlad_companion_delivery.py"
+        helper.write_bytes(helper.read_bytes() + b"\\n# altered after admission\\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
     def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
         # The real builder uses synthetic wheel bytes; no pip or setup is run.
         self.build()

@@ -229,7 +229,11 @@ def _part_record(path, api):
     return raw, checksum
 
 
-def install(parts_manifest, output):
+def install(parts_manifest, output, *, cancelled=lambda: False):
+    def active():
+        if cancelled():
+            raise InterruptedError("Local translation installation cancelled.")
+    active()
     api, source = controller()
     parts_manifest, output = local_path(parts_manifest), local_path(output, must_exist=False)
     if (output.exists() or not output.parent.is_dir()
@@ -239,6 +243,7 @@ def install(parts_manifest, output):
     with ExitStack() as held:
         streams, whole = [], hashlib.sha256()
         for row in record["parts"]:
+            active()
             part = local_path(parts_manifest.parent / row["name"])
             before = part.stat()
             if before.st_nlink != 1 or before.st_size != row["bytes"]:
@@ -246,6 +251,7 @@ def install(parts_manifest, output):
             stream = held.enter_context(verified_reader(part, expected_identity=file_identity(before)))
             digest = hashlib.sha256()
             for block in iter(lambda: stream.read(1024**2), b""):
+                active()
                 digest.update(block)
                 whole.update(block)
             if digest.hexdigest() != row["sha256"]:
@@ -280,11 +286,13 @@ def install(parts_manifest, output):
                 stage = Path(temporary) / "companion"
                 stage.mkdir()
                 for row in entries:
+                    active()
                     target = stage / _relative(row.filename)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     count = 0
                     with archive.open(row) as incoming, target.open("xb") as outgoing:
                         for block in iter(lambda: incoming.read(1024**2), b""):
+                            active()
                             count += len(block)
                             if count > row.file_size:
                                 raise ValueError("A ZIP entry expanded beyond its declared size.")
@@ -295,12 +303,13 @@ def install(parts_manifest, output):
                 # authority. A replacement script inside an archive is refused.
                 if (stage / "madlad_companion.py").read_bytes() != api["_ordinary_bytes"](source, 512 * 1024):
                     raise ValueError("The archive controller differs from this product helper.")
-                result = api["verify"](stage, expected_sha256=record["companion_manifest_sha256"])
+                result = api["verify"](stage, expected_sha256=record["companion_manifest_sha256"], cancelled=cancelled)
                 if _digest_snapshot(parts_manifest, require_unlinked=True)[0] != receipt_hash:
                     raise ValueError("The delivery part record changed during installation.")
                 # Closing the retained input scopes verifies their identities
                 # before the new directory becomes visible.
                 held.close()
+                active()
                 publish_directory_no_replace(stage, output)
     return {"status": "INSTALLED_FILES_VERIFIED", "output": str(output), **result,
             "windows_execution": "NOT_RUN", "professional_linguistic_acceptance": "FAIL"}

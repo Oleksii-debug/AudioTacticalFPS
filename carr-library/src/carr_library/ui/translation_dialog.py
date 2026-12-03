@@ -13,6 +13,7 @@ from ..assistant.translation_structure import capture_text, source_text, structu
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .translation_labels import UK
+from .local_translation import LocalTranslationControls, TranslationCloseGuard
 
 
 class TranslationController:
@@ -68,6 +69,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     scoped_library = frame.library
     profiles, source_codes, target_codes = [], [], []
     alive, busy, current_job = True, False, None
+    close_guard = local_controls = None
     structured_source = None
     cancel = threading.Event()
     dialog = wx.Dialog(frame, title=t('Translation — selected text derivatives'), size=(900, 900),
@@ -109,6 +111,12 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                         style=wx.TE_MULTILINE | wx.TE_READONLY)
     status = field('Preview, language inventory and charge status', proportion=1,
                    style=wx.TE_MULTILINE | wx.TE_READONLY)
+    local_controls = LocalTranslationControls(
+        wx, frame, dialog, layout, field, translate=t,
+        begin=lambda *args, **kwargs: begin(*args, **kwargs),
+        busy=lambda: busy, closing=lambda: close_guard is not None and close_guard.closing,
+        cancelled=lambda: stopped(), report=lambda value: report(value),
+        profile_ready=lambda value: local_profile_ready(value), profile_store=service.profiles)
     buttons = {}
     for entries in (
             [('settings', 'AI/API &connections'), ('languages', '&Fetch languages'),
@@ -147,7 +155,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def controls():
         if not alive:
             return
-        editable = not busy and current_job is None
+        closing = close_guard is not None and close_guard.closing
+        editable = not busy and not closing and current_job is None
         for control in (provider, job_title, source, target, selected, rate, budget):
             control.Enable(editable)
         for control in source_buttons.values():
@@ -161,10 +170,11 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         for name in ('settings', 'languages', 'preview'):
             buttons[name].Enable(editable)
         for name in ('new', 'jobs', 'run'):
-            buttons[name].Enable(not busy)
-        buttons['pause'].Enable(busy)
-        buttons['charges'].Enable(not busy and current_job is not None)
-        buttons['export'].Enable(not busy and current_job is not None)
+            buttons[name].Enable(not busy and not closing)
+        buttons['pause'].Enable(busy and not closing)
+        buttons['charges'].Enable(not busy and not closing and current_job is not None)
+        buttons['export'].Enable(not busy and not closing and current_job is not None)
+        local_controls.controls()
 
     def load_languages(event=None):
         nonlocal source_codes, target_codes
@@ -204,9 +214,18 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             provider.SetSelection(0)
         load_languages()
 
+    def local_profile_ready(value):
+        load_profiles()
+        index = next((index for index, row in enumerate(profiles)
+                      if row.id == value["profile_id"]), None)
+        if index is None:
+            raise ValueError("The newly verified local translation profile is unavailable.")
+        provider.SetSelection(index)
+        load_languages()
+
     def begin(label, operation, complete, on_error=None):
         nonlocal busy
-        if busy or not alive:
+        if busy or not alive or close_guard.closing:
             return False
         if getattr(frame, 'working', False) or getattr(frame, '_closing', False):
             report('Another operation is active. Finish or cancel it before starting translation.')
@@ -222,9 +241,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             settled = True
             busy = False
             controls()
+            close_guard.settled()
             return True
         def finish(result):
-            if not settle():
+            if not settle() or close_guard.closing:
                 return
             try:
                 complete(result)
@@ -234,16 +254,28 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 else:
                     report(str(error))
         def failed(error):
-            if not settle():
+            if not settle() or close_guard.closing:
                 return
             if on_error is not None:
                 on_error(error)
             else:
                 report(str(error))
+        def worker_settled():
+            # A changed/closing frame may suppress its ordinary result callback.
+            # Worker completion still settles this modal's owned cleanup.
+            if close_guard.closing:
+                settle()
+                close_guard.settled()
         def guarded_operation():
-            if settled or not alive or cancel.is_set():
-                raise InterruptedError('Translation operation cancelled before execution.')
-            return operation()
+            try:
+                if settled or not alive or cancel.is_set():
+                    raise InterruptedError('Translation operation cancelled before execution.')
+                return operation()
+            finally:
+                try:
+                    wx.CallAfter(worker_settled)
+                except RuntimeError:
+                    pass
         try:
             started = frame.run_job(t(label), guarded_operation, done=finish, failed=failed)
         except Exception as error:
@@ -505,13 +537,29 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
               lambda: service.export(identity, destination, cancelled=stopped),
               lambda result: report(t('New derivative and immutable original saved in: {path}', path=result['path'])))
 
-    def close(event=None):
+    def end_close():
         nonlocal alive
         if not alive:
             return
-        cancel.set()
         alive = False
-        dialog.EndModal(wx.ID_CLOSE)
+        if dialog.IsModal():
+            dialog.EndModal(wx.ID_CLOSE)
+        else:
+            dialog.Destroy()
+
+    def close(event=None):
+        if not alive:
+            return
+        if busy or local_controls.has_owner():
+            report('Stopping; waiting for translation and its owned local service to finish.')
+        finished = close_guard.request()
+        if not finished and event is not None and callable(getattr(event, 'CanVeto', None)) and event.CanVeto():
+            event.Veto()
+
+    close_guard = TranslationCloseGuard(
+        cancel=cancel, dispatch=wx.CallAfter, busy=lambda: busy,
+        has_owner=local_controls.has_owner, cleanup=local_controls.cleanup,
+        changed=controls, report=lambda error: report(str(error)), end=end_close)
 
     handlers = {'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
                 'pause': lambda event: cancel.set(), 'new': new, 'jobs': jobs,
@@ -531,12 +579,17 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                'Advanced v3 verifies its project, location, general/nmt model and optional existing regional glossary. '
                'Choose selected text, retained documents or chapter ranges. Tested structure profiles retain paragraph boundaries and ATX heading levels; other layout and independent language quality are not guaranteed.')
         load_profiles()
+        local_controls.refresh()
         controls()
         dialog.ShowModal()
     finally:
-        alive = False
         cancel.set()
-        dialog.Destroy()
+        if alive:
+            # An exceptional modal exit still retains the window and owner
+            # until the worker/cancellation boundary has actually settled.
+            close_guard.request()
+        else:
+            dialog.Destroy()
 
 
 

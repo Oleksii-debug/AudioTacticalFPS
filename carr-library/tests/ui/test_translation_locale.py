@@ -27,6 +27,8 @@ class PresentationService:
             LOCAL_TRANSLATION_PROVIDER, 'http://127.0.0.1:5000', 'Synthetic {model}',
             ('translation',), local=True)
         self.calls = []
+        self.profiles = N(profiles=self.available_profiles, save=Mock(side_effect=AssertionError(
+            'This presentation fixture must not create a local runtime profile.')))
         self.jobs = N(load=lambda identity: {'receipts': [{'text': DERIVATIVE}]})
 
     def available_profiles(self):
@@ -57,6 +59,8 @@ class PresentationService:
 @pytest.fixture
 def open_workspace(tmp_path, monkeypatch):
     def open_view(language, inspect, *, approve=lambda *args: True):
+        from carr_library.ui import local_translation
+        monkeypatch.setattr(local_translation, 'selected_companion', lambda kind: None)
         wx = ModuleType('wx')
         widgets, questions, queued = [], [], []
         constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
@@ -95,11 +99,16 @@ def open_workspace(tmp_path, monkeypatch):
             def GetSelection(self): return self.selection
             def SetSelection(self, value): self.selection = value
             def GetValue(self): return self.value
-            def EndModal(self, value): self.modal_result = value
+            def IsModal(self): return getattr(self, 'modal_active', False)
+            def EndModal(self, value):
+                self.modal_result = value
+                self.modal_active = False
             def Destroy(self): self.destroyed = True
             def ShowModal(self):
+                self.modal_active = True
                 inspect(N(dialog=self, find=find, click=click, frame=frame,
                           service=service, wx=wx, questions=questions, drain=drain))
+                self.modal_active = False
                 return wx.ID_CLOSE
 
         def find(name):

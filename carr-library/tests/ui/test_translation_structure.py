@@ -194,18 +194,23 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
     scoped_library, structured_source = frame.library, document
     cancel = Event()
     status = Control()
-    dialog = SimpleNamespace(EndModal=lambda code: None)
+    dialog = SimpleNamespace(EndModal=lambda code: None, IsModal=lambda: True)
+    local_controls = SimpleNamespace(has_owner=lambda: False, cleanup=lambda: None)
+    close_guard = None
     job_title, rate, glossary = Control('Worker source'), Control(''), Control('')
     values = lambda: chosen
     widget_threads = []
     controls = lambda: widget_threads.append(get_ident())
     def state():
         return current_job, busy, status.value, widget_threads
+    close_guard = TranslationCloseGuard(cancel=cancel, dispatch=wx.CallAfter, busy=lambda: busy,
+        has_owner=local_controls.has_owner, cleanup=local_controls.cleanup,
+        changed=controls, report=lambda error: report(str(error)), end=end_close)
     return run, close, state
 ''').body[0]
-    factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'begin', 'run', 'close')]
+    factory.body[-2:-2] = [helpers[name] for name in ('report', 'stopped', 'begin', 'run', 'end_close', 'close')]
     namespace = dict(Decimal=Decimal, Path=Path, Event=Event, Control=Control,
-                     SimpleNamespace=SimpleNamespace,
+                     SimpleNamespace=SimpleNamespace, TranslationCloseGuard=translation_dialog.TranslationCloseGuard,
                      t=translation_dialog.dialog_translator(None, translation_dialog.UK))
     from threading import get_ident
     namespace['get_ident'] = get_ident

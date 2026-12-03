@@ -852,7 +852,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd"):
+                     "SetupLocalAudio.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd", "SetupLocalTranslation.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -901,6 +901,16 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(source_notice), speech_notices / source_notice.name)
         shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES_SETUP.txt"),
                         staged / "UKRAINIAN_VOICES_SETUP.txt")
+        # The optional translator is an external private package. Only its
+        # reviewed source installer/owner enters this application bundle.
+        translation_setup = staged / "tools" / "translation-setup"
+        translation_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "madlad_companion_delivery.py"),
+                        translation_setup / "madlad_companion_delivery.py")
+        for name in ("madlad_companion.py", "windows_companion_process.py"):
+            shutil.copyfile(regular(HERE.parent / "scripts" / name), translation_setup / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP.txt"),
+                        staged / "LOCAL_TRANSLATION_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
