@@ -1,0 +1,87 @@
+{
+  "schema": "res05-native-picker-activation-and-cleanup-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "60dc54148072da8bcf20d8758db383293bb26778",
+  "baseline": {
+    "probe": "bc811b24a337e26d0d91959146fd032be075d859",
+    "tests": "c664d7772322dc1af6e6ffa292931a1120c42727"
+  },
+  "reviewed": {
+    "activation": {
+      "blob": "00ec6269d54836483b1fa662624bfe2f5d674d3a",
+      "bytes": 52403,
+      "sha256": "6e4bad293a69e1a5a90c93e065fecd5e808d9a628558c99f510087bbea2036b1"
+    },
+    "activation_tests": {
+      "blob": "61215adb926401a397a92dd0ab742afe5cd3f421",
+      "bytes": 38501,
+      "sha256": "8278abf8e0ca26a0f303500670e3bbb2d3b2452b1daf3b3e325562ec654d6b02"
+    },
+    "cleanup": {
+      "blob": "1e8bc4a73dfca357413ab83cd7f4924fa3a76a3d",
+      "bytes": 52273,
+      "sha256": "274bc63446c5245dee105b8c2a52e7197c7772f7594271e42cb461c1ac6ef5eb"
+    },
+    "cleanup_tests": {
+      "blob": "288e798821b755adef344ef5766ed98897fd5e63",
+      "bytes": 37015,
+      "sha256": "cd29dafd5442a25abd57cd89f08537ffae891619851fb14527a72376525bc806"
+    }
+  },
+  "original_failure": {
+    "raw_blob": "da7b526573fa81690ac3753f4f32521c0fda8ce8",
+    "setup_log_blob": "e665291adccee1b929457da071c1693e6b5229fa",
+    "setup_log_bytes": 46894,
+    "run_id": 47142675146,
+    "job_id": 144382150942,
+    "confirmed": "Owned locator and exact path entry completed; strict UIA Button('Open') cardinality assertion failed. The original evidence does not distinguish zero from multiple candidates or identify the provider control type."
+  },
+  "source_checks": {
+    "activation_one_picker_block_reverse_exact": true,
+    "cleanup_five_anchors_unique_and_reconstruct_exact": true,
+    "activation_generic_button_window_until_unchanged": true,
+    "both_tests_original_prefix_exact": true,
+    "original_cases": 34,
+    "activation_added_cases": 14,
+    "cleanup_added_cases": 8,
+    "combined_expected_cases": 56,
+    "git_blob_identities_computed_from_utf8_and_match": true,
+    "activation_guards": "Actual owned filename edit contains exact literal path, is enabled/read-write/focused, foreground is exact owned dialog HWND/PID; Enter key down/up requires two queued events. Name captured before SendInput; actual picker invisibility must follow. Folder action remains the existing explicit Select Folder button.",
+    "tracking": "Exactly four plain fields HWND/PID/title/GW_OWNER are captured before filename lookup; visible owned parent and unique native identity admitted. No UIA object passed to main-thread cleanup.",
+    "cleanup_guards": "Rechecks HWND/PID/title/GW_OWNER and owner PID, posts WM_CLOSE once to enabled visible tracked picker, waits disappearance and owner enabled or gone, defers wx cleanup to following event turn. It does not use the observer stop signal, and fails closed before outer Close on identity/timeout/post failure.",
+    "unchanged_scope": "No product handlers, selected-result substitution, original model/inventory/runtime/receipt assertions, deadlines or full workflow gates modified."
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput",
+      "supports": "Return count reports queued input, not successful dialog acceptance; downstream native observations remain required."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomationelement-setfocus",
+      "supports": "Actual UIA element keyboard focus."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/dlgbox/dlgbox-programming-considerations",
+      "supports": "Enter uses native default dialog action; WM_CLOSE uses IDCANCEL path; disabled cancellation can refuse."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-postmessagew",
+      "supports": "Asynchronous typed HWND/message queue operation; nonzero return is posting success only."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-close",
+      "supports": "Message number0x0010, unused wParam/lParam."
+    }
+  ],
+  "limitations": {
+    "compile": "NOT_RUN",
+    "portable_cases": "NOT_RUN",
+    "native_open_save_folder_cleanup_preflight": "NOT_RUN",
+    "installed_musicgen": "NOT_RUN",
+    "whole_product": "NOT_QUALIFIED",
+    "original_failure": "PRESERVED"
+  },
+  "refs_changed": [],
+  "ci_runs_scheduled": []
+}

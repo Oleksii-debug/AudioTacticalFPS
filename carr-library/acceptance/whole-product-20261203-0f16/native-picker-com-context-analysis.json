@@ -1,0 +1,32 @@
+{
+  "schema": "res05-native-picker-preflight-com-context-review/1",
+  "status": "SOURCE_SUPPORTED_CONTEXT_MISMATCH",
+  "harness": "2e2b788c159e471a902e3c397c582dcc48a7d8de",
+  "bound_harness_pin_only_successor": "a41ad54",
+  "actual_probe": "bc811b24a337e26d0d91959146fd032be075d859",
+  "candidate_picker_api": "00ec6269d54836483b1fa662624bfe2f5d674d3a",
+  "upstream": {
+    "repository": "enthought/comtypes",
+    "version": "1.5.0",
+    "tag": "1.5.0",
+    "commit": "7732dc3de25797e658d26f375e78310bd7febbda",
+    "path": "comtypes/__init__.py",
+    "blob": "4187dc863563513b5daf57cf1f5f23a0d6563cc5",
+    "url": "https://github.com/enthought/comtypes/blob/7732dc3de25797e658d26f375e78310bd7febbda/comtypes/__init__.py"
+  },
+  "windows_contract": "https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-coinitializeex",
+  "findings": [
+    "comtypes 1.5.0 initializes COM on its first-import thread; absent sys.coinit_flags, its default is STA.",
+    "NativeControls imports comtypes, then explicitly initializes MTA on its observer thread.",
+    "Actual installed probe run_ui imports comtypes.client and sets gen_dir=None on the GUI/main thread before wx and before creating the observer, so its later observer import does not execute module initialization again.",
+    "The isolated fixture lacks that main-thread import; the first import can therefore initialize STA inside the observer immediately before its explicit MTA call.",
+    "Microsoft documents incompatible repeated apartment initialization on one thread as RPC_E_CHANGED_MODE. This is a source-supported diagnosis candidate until the original actual log is read."
+  ],
+  "minimal_proposed_harness_change": "In child(), before import wx, mirror actual run_ui: import comtypes.client; comtypes.client.gen_dir = None.",
+  "diagnostic_fail_fast": "After retaining first unsuccessful child log/report, append its actual FAIL record, mark remaining modes NOT_RUN and break. Keep the existing exact-six/all-PASS aggregate condition unchanged.",
+  "product_changes": [],
+  "runtime_result": "NOT_ASSERTED_WITHOUT_TERMINAL_LOG",
+  "compile": "NOT_RUN",
+  "source_or_native_rerun": "NOT_RUN",
+  "refs_changed": []
+}

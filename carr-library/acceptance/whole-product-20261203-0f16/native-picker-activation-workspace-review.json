@@ -1,0 +1,46 @@
+{
+  "schema": "res05-native-picker-activation-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "baseline_probe": "bc811b24a337e26d0d91959146fd032be075d859",
+  "candidate_probe": "00ec6269d54836483b1fa662624bfe2f5d674d3a",
+  "tests": "61215adb926401a397a92dd0ab742afe5cd3f421",
+  "baseline_tests": "c664d7772322dc1af6e6ffa292931a1120c42727",
+  "findings": [
+    "Exact tracked native HWND/PID/title/visible/enabled/owned owner registered before field lookup",
+    "Plain metadata survives error/COM close; compatible with native_picker callback",
+    "Open/Save uses exact retained filename field focus and own foreground native keyboard Enter down/up",
+    "Generic product button and Folder selection behavior unchanged",
+    "Positive waits only captured HWND disappearance because synchronous product handler can immediately open next owned modal",
+    "Control caption captured before SendInput avoids querying destroyed UIA field",
+    "Full baseline tests exact prefix;14 added cases",
+    "All five cleanup hunks compose/reverse exactly; combined cases56"
+  ],
+  "outside_picker_block_exact": false,
+  "compile": "NOT_RUN",
+  "native_preflight": "NOT_RUN",
+  "full_product": "NOT_RUN",
+  "refs_changed": [],
+  "ci_runs_scheduled": [],
+  "additional_delta": "One blank separator line before the inserted helper block.",
+  "block_plus_separator_reverse_exact": true,
+  "composition": {
+    "probe": {
+      "blob": "5cd24296820f5418d28149b881dcf392dc51469a",
+      "sha256": "73460c75566651295d2818d0f411a5e387aa47c29303afe60524af14f038e74d",
+      "bytes": 57691
+    },
+    "tests": {
+      "blob": "3f51876a6cedb164ce3acd93ea1d407cdb081469",
+      "sha256": "b20e7c3fb869f41ae1f9130efb7981aea44ce2d406a526cbf0496932c0622bd3",
+      "bytes": 44809
+    },
+    "cases": 56,
+    "reverse_to_research_exact": true,
+    "publication": "NOT_PUBLISHED_ROOT_OWNS_MERGE"
+  },
+  "actual_failure": {
+    "setup_log_blob": "e665291adccee1b929457da071c1693e6b5229fa",
+    "run_id": 47142675146,
+    "scope": "Field retained exact runtime ZIP path; failure was missing/ambiguous UIA Open button. Observed count/type is not claimed."
+  }
+}

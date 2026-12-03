@@ -1,0 +1,316 @@
+RES05_NATIVE_UI_TRACE {"event": "probe-begin", "monotonic_seconds": 1611.203, "phase": "setup", "thread": "MainThread"}
+RES05_NATIVE_UI_TRACE {"event": "observer-begin", "monotonic_seconds": 1611.89, "phase": "setup", "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "main-loop-begin", "monotonic_seconds": 1611.89, "phase": "setup", "thread": "MainThread"}
+RES05_NATIVE_UI_TRACE {"event": "observer-uia-ready", "monotonic_seconds": 1611.984, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "open-engine-settings-requested", "monotonic_seconds": 1611.984, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "engine-settings-observed", "monotonic_seconds": 1612.109, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-begin", "monotonic_seconds": 1612.109, "requested_names": ["Встановити MusicGen…"], "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-focus-begin", "monotonic_seconds": 1612.125, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-focus-returned", "monotonic_seconds": 1612.125, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-input-begin", "monotonic_seconds": 1612.125, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-input-enqueued", "monotonic_seconds": 1612.125, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"action": {"action": "native-space-button", "name": "Встановити MusicGen… (M)", "process_id": 6064, "window": 1638570}, "event": "native-button-complete", "monotonic_seconds": 1612.125, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "musicgen-setup-observed", "monotonic_seconds": 1612.25, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 1612.25, "thread": "musicgen-native-uia", "value": "Music"}
+RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "Назва локального профілю (N)", "process_id": 6064, "value": "Music"}, "event": "native-value-complete", "monotonic_seconds": 1612.25, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-begin", "monotonic_seconds": 1612.25, "requested_names": ["Вибрати ZIP і встановити…"], "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-focus-begin", "monotonic_seconds": 1612.265, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-focus-returned", "monotonic_seconds": 1612.265, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-input-begin", "monotonic_seconds": 1612.265, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-input-enqueued", "monotonic_seconds": 1612.265, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"action": {"action": "native-space-button", "name": "Вибрати ZIP і встановити… (I)", "process_id": 6064, "window": 655796}, "event": "native-button-complete", "monotonic_seconds": 1612.265, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-picker-begin", "folder": false, "monotonic_seconds": 1612.265, "save": false, "thread": "musicgen-native-uia", "title": "Виберіть перевірений ZIP середовища MusicGen"}
+RES05_NATIVE_UI_TRACE {"event": "native-value-begin", "monotonic_seconds": 1613.156, "thread": "musicgen-native-uia", "value": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\selected-runtime\\MusicGenRuntime-Windows-x64.zip"}
+RES05_NATIVE_UI_TRACE {"action": {"action": "native-value", "name": "File name:", "process_id": 6064, "value": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\selected-runtime\\MusicGenRuntime-Windows-x64.zip"}, "event": "native-value-complete", "monotonic_seconds": 1613.156, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "native-button-begin", "monotonic_seconds": 1613.156, "requested_names": ["Open"], "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "observer-failed", "monotonic_seconds": 1613.25, "phase": "setup", "thread": "musicgen-native-uia"}
+{"native_ui_error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 570, in observe\n    controls.picker(mt(\"Choose the reviewed MusicGen runtime ZIP\"), args.archive)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 384, in picker\n    self.button(window, (\"Select Folder\", \"Select folder\") if folder else ((\"Save\",) if save else (\"Open\",)))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 326, in button\n    require(len(rows) == 1, \"Expected one owned native button for \" + repr(names))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 40, in require\n    raise AssertionError(message)\nAssertionError: Expected one owned native button for ('Open',)\n"}
+RES05_NATIVE_UI_TRACE {"event": "observer-uia-close-begin", "monotonic_seconds": 1613.25, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "observer-frame-close-queued", "monotonic_seconds": 1613.25, "thread": "musicgen-native-uia"}
+RES05_NATIVE_UI_TRACE {"event": "close-frame-requested", "failure": true, "monotonic_seconds": 1613.25, "thread": "MainThread"}
+RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 1613.25, "thread": "MainThread", "title": "Встановлення MusicGen"}
+RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 1613.25, "thread": "MainThread"}
+RES05_NATIVE_UI_TRACE {"event": "cleanup-fallback-awaits-owned-modal", "monotonic_seconds": 1623.265, "thread": "MainThread"}
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 460 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+Timeout (0:02:00)!
+Thread 0x00001dc0 (most recent call first):
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 176 in install
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 247 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\musicgen_setup.py", line 256 in show_musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 274 in musicgen_setup
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 298 in show
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 306 in show_engine_settings
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\carr_library\ui\engine_settings.py", line 320 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+  File "D:\a\_temp\native-preinstall-acceptance\standard-lifecycle\Resonance installed \u03a9\app\.venv\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 719 in run_ui
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 797 in main
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_setup_smoke.py", line 819 in <module>
+RES05_NATIVE_UI_TRACE {"event": "phase-deadline-reached", "monotonic_seconds": 4012.39, "phase": "setup", "thread": "MainThread"}
+RES05_NATIVE_UI_TRACE {"event": "close-frame-requested", "failure": true, "monotonic_seconds": 4012.39, "thread": "MainThread"}

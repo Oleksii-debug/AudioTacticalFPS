@@ -1,0 +1,42 @@
+{
+  "schema": "res05-wx-modal-deferred-destruction-analysis/1",
+  "status": "SOURCE_SUPPORTED_DIAGNOSIS",
+  "observed": {
+    "run_id": 47159227839,
+    "raw_blob": "5fffcd1097ce31347695d14e41e6b00d26c3d26a",
+    "positive_modes": [
+      "open",
+      "save",
+      "folder",
+      "chain"
+    ],
+    "failed_mode": "cleanup-file",
+    "next_mode": "cleanup-folder NOT_RUN",
+    "boundary": "Native cancellation returned ID_CANCEL; inner ShowModal returned ID_CANCEL and its finally called Destroy. No cleanup-modal-destroyed trace followed; parent remained in outer ShowModal until bounded child timeout."
+  },
+  "primary_source": {
+    "phoenix_tag": "wxPython-4.2.4",
+    "wxwidgets_commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "files": {
+      "top_level_destroy": "src/common/toplvcmn.cpp@a8b06470aaba7aa02800f177a84a7fb744474375",
+      "window_lifetime": "src/common/wincmn.cpp@203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+      "scheduled_destruction": "src/common/appbase.cpp@4c30c5fd3de955d8e59340d4fe1c940301f87cbf",
+      "native_dialog": "src/msw/dialog.cpp@c835076db58f96fd8e902edaff143baba2675f27",
+      "public_app_interface": "interface/wx/app.h@7b80f7b505f8d3ce38e358627eba4097bb0dd694",
+      "phoenix_app_binding": "etg/app.py@8e34ae876ac588376430ac343914fe970365a9df",
+      "event_identity": "include/wx/event.h@c2a0274ebf64c166af1801d01ca0e295678ae863"
+    }
+  },
+  "findings": [
+    "Top-level Destroy normally appends the exact object to wxPendingDelete and returns before its destructor; actual destruction is handled later during idle processing.",
+    "IsBeingDeleted observes the flag set by SendDestroyEvent and does not test wxPendingDelete. It cannot alone prove or detect a pending top-level Destroy request.",
+    "wx.AppConsole.IsScheduledForDestruction is a public documented API, included in the exact 4.2.4 interface and not omitted by the Phoenix app binding. It observes the exact same pending-deletion list.",
+    "The MSW dialog stores modal state in a scoped object around ShowModal; the exact no-longer-modal state and actual owner readiness must precede any parent close.",
+    "Actual MusicGenSetupDialog.show calls Destroy in its finally after ShowModal returns, matching the fixture's required return/finally ordering.",
+    "No event identity or Python wrapper inequality was observed. The absence of a callback does not establish an is-versus-equality defect."
+  ],
+  "recommended_bounded_predicate": "Observe the exact pending dialog scheduled for destruction (or an actual completed destruction), no longer modal, with its captured owned parent re-enabled; advance existing cleanup on the next GUI event turn. Preserve all busy-veto and ownership guards. Do not force destruction or close the still-suspended parent.",
+  "scope": "Read-only primary-source analysis; workspace owns candidate implementation and tests.",
+  "runtime_fix": "NOT_RUN",
+  "refs_changed": []
+}

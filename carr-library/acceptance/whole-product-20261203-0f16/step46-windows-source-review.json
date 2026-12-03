@@ -1,0 +1,92 @@
+{
+  "schema": "resonance-step46-bounded-windows-source-review/1",
+  "status": "SOURCE_REVIEW_NO_CONCRETE_BLOCKER_FOUND",
+  "source_commit": "60dc54148072da8bcf20d8758db383293bb26778",
+  "run_id": 47142675146,
+  "job_id": 144382150718,
+  "scopes": [
+    {
+      "path": "carr-library/tests/loopback/test_managed_translation.py",
+      "blob": "7da5d3710b9109de3e11eeaf096b7e93f8d21469",
+      "cases": 57,
+      "current_job_execution": "NOT_RUN",
+      "prior_actual_windows": {
+        "run_id": 47107366655,
+        "job_id": 144256623311,
+        "python": "3.11.9",
+        "platform": "Windows Server 2022",
+        "cases_passed": 57,
+        "proof": "6323e6a4dc167c93b3701747d87b8ada98c1e8be",
+        "source_tree_equivalent_to": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+        "source_and_dependency_delta_to_current": "NONE_IN_COMPLETE_15_PATH_COMPARE",
+        "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47107366655",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47107366655/job/144256623311",
+        "proof_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/6323e6a4dc167c93b3701747d87b8ada98c1e8be",
+        "original_qualification_blob": "f2c02f45dadacebb70de5ec3f54b31c5149384cb",
+        "full_raw_blob": "2333c79ae42b1ae8ad3706275beb3847d5ad0939",
+        "full_raw_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/2333c79ae42b1ae8ad3706275beb3847d5ad0939",
+        "scope": "Prior exact-byte managed module and unchanged runtime dependencies only; no current60d execution or final product qualification claim."
+      },
+      "findings": [
+        "worker interpreter uses base runtime rather than venv launcher for PID-bound readiness",
+        "owned child stop/cleanup precedes resource release",
+        "4 GiB policy refusal before process and 6/8 GiB admission retained",
+        "malformed ZIP identity uses orig_filename on held reader"
+      ],
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/60dc54148072da8bcf20d8758db383293bb26778/carr-library/tests/loopback/test_managed_translation.py"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_https.py",
+      "blob": "e95d3cd167725329d08dd860daa9e4ef65dda8f1",
+      "cases": 24,
+      "current_job_execution": "NOT_RUN",
+      "current_job_prerequisites": "EXACT_TRUSTED_CLIENT_LOCK_AND_PIPCHECK_SUCCESS_AT_STEP_45",
+      "findings": [
+        "numeric loopback server avoids reverse DNS and checks thread cleanup",
+        "isolated worker imports actual installed/source package parent explicitly",
+        "parent/child use same ancestor path/identity list; no asymmetric normalization found",
+        "real owned transfer captures full child cleanup on deadline/cancellation",
+        "returning mutation observer is called after hash-reader close and before publication; no deny-write handle contradicts this test"
+      ],
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/60dc54148072da8bcf20d8758db383293bb26778/carr-library/tests/security/test_update_https.py"
+    }
+  ],
+  "evidence": {
+    "compare_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/compare/55f3d3e272493cacc88ea45529de4dc80aea8ef5...60dc54148072da8bcf20d8758db383293bb26778",
+    "files": 15,
+    "current_full_job_raw": "2c1903ab07f52adebd8ac9f4c4eb5cfab544c420",
+    "workflow": "c83d06689cee257df2b72e19f9bee26d8f2237eb",
+    "trusted_client_lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+    "current_run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47142675146",
+    "current_job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47142675146/job/144382150718",
+    "current_full_job_raw_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/2c1903ab07f52adebd8ac9f4c4eb5cfab544c420",
+    "current_terminal_outcome": "2769996d07eef183f5753235ed4166ffbcd88a8c",
+    "current_terminal_outcome_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/2769996d07eef183f5753235ed4166ffbcd88a8c",
+    "current_terminal_conclusion": "FAILURE",
+    "current_step46_remaining_command": "NOT_RUN_AFTER_PRECEDING_MADLAD_TEST_ID_ENVIRONMENT_OVERFLOW"
+  },
+  "reviewed_runtime_sources": [
+    "89e216f2cf470f157b5d885435e3977d5901d9a1",
+    "d6ce02c96e3bcf8969e06050ce9254c6df8e9941",
+    "f18507117ed6597faafa157a2f85ccacffb2286a",
+    "499f63d4386441cdc9fabfec52d3e373094b4c73",
+    "0086f1abf28be615d6d10ec4b170fc54e69e85d0",
+    "a9bbef6b387d38bceba11c21861fa0eeaa16086b",
+    "0f837dcf54b2385e7042ea7602f13b78006ecbec"
+  ],
+  "changes": [],
+  "additional_execution": "NOT_RUN",
+  "native_full_pass": "NOT_CLAIMED",
+  "publication": "NONE",
+  "boundaries": {
+    "current_60d_managed_tests": "NOT_RUN",
+    "current_60d_https_tests": "NOT_RUN",
+    "current_integrated_job": "FAILURE_PRESERVED",
+    "additional_tests": "NOT_RUN",
+    "current_native_installer": "OUTSIDE_THIS_REVIEW",
+    "private_join_final_core_manifest": "UNBOUND",
+    "production_changes": [],
+    "refs_changed": [],
+    "ci_runs_scheduled": []
+  }
+}

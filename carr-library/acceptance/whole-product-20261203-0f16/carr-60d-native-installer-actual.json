@@ -1,0 +1,561 @@
+{
+  "schema": "res02-standard-native-installer-terminal-outcome/1",
+  "status": "FAIL",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "60dc54148072da8bcf20d8758db383293bb26778",
+  "repository_tree": "fdc0dc4009bdd0539b95a7ce36d803169f642241",
+  "product_tree": "24eb876b770d8a713921a9d433ffabab9d3ea498",
+  "branch": "resonance/res02-complete-final-20261203-0f16",
+  "workflow_blob": "c83d06689cee257df2b72e19f9bee26d8f2237eb",
+  "run_id": 47142675146,
+  "run_attempt": 1,
+  "job_id": 144382150942,
+  "job_name": "Windows x64 / complete semantic, OCR and native installer delivery",
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47142675146/job/144382150942",
+  "job_status": "completed",
+  "job_conclusion": "failure",
+  "started_at": "2026-12-03T15:46:56Z",
+  "completed_at": "2026-12-03T16:39:59Z",
+  "raw": {
+    "git_blob": "da7b526573fa81690ac3753f4f32521c0fda8ce8",
+    "utf8_bytes": 286312,
+    "sha256": "ef9d837cac0a807081f0d769d5a31b7e8e9d192acf1f2d9364a6b1b7444a453f",
+    "full": true
+  },
+  "primary_failure": {
+    "phase": "actual installed MusicGen ZIP file-picker acceptance",
+    "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 570, in observe\n    controls.picker(mt(\"Choose the reviewed MusicGen runtime ZIP\"), args.archive)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 384, in picker\n    self.button(window, (\"Select Folder\", \"Select folder\") if folder else ((\"Save\",) if save else (\"Open\",)))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 326, in button\n    require(len(rows) == 1, \"Expected one owned native button for \" + repr(names))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 40, in require\n    raise AssertionError(message)\nAssertionError: Expected one owned native button for ('Open',)\n",
+    "elapsed_from_probe_begin_seconds": 2.047,
+    "boundary": "NativeControls.button requires exactly one UIA Button matching Open after the exact File name value was entered.",
+    "actual_candidate_count_or_control_types": "NOT_RECORDED; neither zero nor multiple buttons nor a particular provider type is asserted.",
+    "model_download_registration_inference": "NOT_REACHED",
+    "no_product_failure_inferred": "The recorded assertion is in the QA control lookup, before the product receives the file-picker acceptance."
+  },
+  "proven_native_progress": [
+    "Native owned EngineSettings window observed.",
+    "Actual MusicGen setup dialog observed after real SendInput; prior nested-window locator gap no longer reproduced.",
+    "The real editable profile-name control retained literal Music.",
+    "Actual native Windows ZIP picker opened.",
+    "Its File name field retained the exact selected-runtime ZIP path.",
+    "No acceptance action for the picker was sent after the strict button lookup failed."
+  ],
+  "cleanup_failure": {
+    "actual_trace": "The cleanup selected the depth-2 MusicGen wx dialog and Close returned true. No cleanup-modal-destroyed event followed.",
+    "actual_native_stack": "Twenty 120-second faulthandler snapshots remained in installed ui/musicgen_setup.py line176, the native FileDialog.ShowModal call.",
+    "consequence": "The native file picker was still active while wx-only cleanup awaited the outer MusicGen modal. The original 2400-second phase deadline and 2460-second parent deadline then fired.",
+    "original_timeout_seconds": 2460,
+    "changed_timeouts": false
+  },
+  "child_log": {
+    "git_blob": "e665291adccee1b929457da071c1693e6b5229fa",
+    "original_bytes": 46894,
+    "displayed_bytes": 46894,
+    "scope": "FULL",
+    "sha256": "6d863b46497c56856fa5f9fee819600bea703c3ca76d4ef2faad58b01d8b2ce6",
+    "utf8_reconstruction_matches_original_hash": true,
+    "periodic_traceback_count": 20,
+    "trace_events": [
+      {
+        "event": "probe-begin",
+        "monotonic_seconds": 1611.203,
+        "phase": "setup",
+        "thread": "MainThread"
+      },
+      {
+        "event": "observer-begin",
+        "monotonic_seconds": 1611.89,
+        "phase": "setup",
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "main-loop-begin",
+        "monotonic_seconds": 1611.89,
+        "phase": "setup",
+        "thread": "MainThread"
+      },
+      {
+        "event": "observer-uia-ready",
+        "monotonic_seconds": 1611.984,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "open-engine-settings-requested",
+        "monotonic_seconds": 1611.984,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "engine-settings-observed",
+        "monotonic_seconds": 1612.109,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-begin",
+        "monotonic_seconds": 1612.109,
+        "requested_names": [
+          "Встановити MusicGen…"
+        ],
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-focus-begin",
+        "monotonic_seconds": 1612.125,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-focus-returned",
+        "monotonic_seconds": 1612.125,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-input-begin",
+        "monotonic_seconds": 1612.125,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-input-enqueued",
+        "monotonic_seconds": 1612.125,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "action": {
+          "action": "native-space-button",
+          "name": "Встановити MusicGen… (M)",
+          "process_id": 6064,
+          "window": 1638570
+        },
+        "event": "native-button-complete",
+        "monotonic_seconds": 1612.125,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "musicgen-setup-observed",
+        "monotonic_seconds": 1612.25,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-value-begin",
+        "monotonic_seconds": 1612.25,
+        "thread": "musicgen-native-uia",
+        "value": "Music"
+      },
+      {
+        "action": {
+          "action": "native-value",
+          "name": "Назва локального профілю (N)",
+          "process_id": 6064,
+          "value": "Music"
+        },
+        "event": "native-value-complete",
+        "monotonic_seconds": 1612.25,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-begin",
+        "monotonic_seconds": 1612.25,
+        "requested_names": [
+          "Вибрати ZIP і встановити…"
+        ],
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-focus-begin",
+        "monotonic_seconds": 1612.265,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-focus-returned",
+        "monotonic_seconds": 1612.265,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-input-begin",
+        "monotonic_seconds": 1612.265,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-input-enqueued",
+        "monotonic_seconds": 1612.265,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "action": {
+          "action": "native-space-button",
+          "name": "Вибрати ZIP і встановити… (I)",
+          "process_id": 6064,
+          "window": 655796
+        },
+        "event": "native-button-complete",
+        "monotonic_seconds": 1612.265,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-picker-begin",
+        "folder": false,
+        "monotonic_seconds": 1612.265,
+        "save": false,
+        "thread": "musicgen-native-uia",
+        "title": "Виберіть перевірений ZIP середовища MusicGen"
+      },
+      {
+        "event": "native-value-begin",
+        "monotonic_seconds": 1613.156,
+        "thread": "musicgen-native-uia",
+        "value": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\selected-runtime\\MusicGenRuntime-Windows-x64.zip"
+      },
+      {
+        "action": {
+          "action": "native-value",
+          "name": "File name:",
+          "process_id": 6064,
+          "value": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\selected-runtime\\MusicGenRuntime-Windows-x64.zip"
+        },
+        "event": "native-value-complete",
+        "monotonic_seconds": 1613.156,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "native-button-begin",
+        "monotonic_seconds": 1613.156,
+        "requested_names": [
+          "Open"
+        ],
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "observer-failed",
+        "monotonic_seconds": 1613.25,
+        "phase": "setup",
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "observer-uia-close-begin",
+        "monotonic_seconds": 1613.25,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "observer-frame-close-queued",
+        "monotonic_seconds": 1613.25,
+        "thread": "musicgen-native-uia"
+      },
+      {
+        "event": "close-frame-requested",
+        "failure": true,
+        "monotonic_seconds": 1613.25,
+        "thread": "MainThread"
+      },
+      {
+        "depth": 2,
+        "event": "cleanup-modal-close-requested",
+        "monotonic_seconds": 1613.25,
+        "thread": "MainThread",
+        "title": "Встановлення MusicGen"
+      },
+      {
+        "accepted": true,
+        "depth": 2,
+        "event": "cleanup-modal-close-returned",
+        "monotonic_seconds": 1613.25,
+        "thread": "MainThread"
+      },
+      {
+        "event": "cleanup-fallback-awaits-owned-modal",
+        "monotonic_seconds": 1623.265,
+        "thread": "MainThread"
+      },
+      {
+        "event": "phase-deadline-reached",
+        "monotonic_seconds": 4012.39,
+        "phase": "setup",
+        "thread": "MainThread"
+      },
+      {
+        "event": "close-frame-requested",
+        "failure": true,
+        "monotonic_seconds": 4012.39,
+        "thread": "MainThread"
+      }
+    ]
+  },
+  "outer_failure": {
+    "step": 12,
+    "step_started_at": "2026-12-03T15:54:51Z",
+    "step_completed_at": "2026-12-03T16:39:52Z",
+    "error": "RuntimeError: Native acceptance failed at musicgen-installed.log: exit 1",
+    "exit_code": 1,
+    "bridge_receipt": {
+      "application_source_commit": "60dc54148072da8bcf20d8758db383293bb26778",
+      "bundle_manifest_sha256": "ec210ce62bac2f34e62ff43b39a83fba338f9942cc1ecff4c1a29960bb085b1c",
+      "error": "TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app\\\\.venv\\\\Scripts\\\\python.exe', '-I', '-B', '-X', 'utf8', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_smoke.py', '--bundle', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app', '--source-commit', '60dc54148072da8bcf20d8758db383293bb26778', '--work', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\private', '--archive', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\selected-runtime\\\\MusicGenRuntime-Windows-x64.zip', '--ffmpeg', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-qualified-audio\\\\runtime\\\\ffmpeg.exe', '--retired-path', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-runtime-input\\\\MusicGenRuntime-Windows-x64.zip', '--retired-path', 'D:\\\\a\\\\_temp\\\\res05-musicgen-windows-0f16', 'setup', '--report', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\ci-results\\\\delivery-standard-installer\\\\musicgen-installed\\\\setup.json']' timed out after 2460 seconds",
+      "installed_program": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app",
+      "installed_python": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Scripts\\python.exe",
+      "listening": "NOT_RUN",
+      "multi_hour_neural_generation": "NOT_RUN",
+      "native_runtime_admission": "system32",
+      "native_syscall_trace": "NOT_MEASURED",
+      "nvda": "NOT_RUN",
+      "original_paths_absent": [
+        "D:\\a\\_temp\\native-preinstall-acceptance\\musicgen-runtime-input\\MusicGenRuntime-Windows-x64.zip",
+        "D:\\a\\_temp\\res05-musicgen-windows-0f16"
+      ],
+      "physical_keyboard": "NOT_RUN",
+      "private_native_directory": null,
+      "runtime_builder_binding": {
+        "archive_bytes": 738210079,
+        "archive_sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3",
+        "files": 32764,
+        "manifest_sha256": "eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00",
+        "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3",
+        "unpacked_bytes": 2441528207,
+        "workflow_run_id": 47083884069
+      },
+      "schema": "res05-standard-installed-musicgen/1",
+      "seconds": 2461.281,
+      "standard_installed_product": "PENDING",
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_qualification.py\", line 292, in qualify\n    setup_exit = child([*common, \"setup\", \"--report\", setup_report],\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_qualification.py\", line 204, in child\n    result = process.wait(timeout=timeout)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app\\\\.venv\\\\Scripts\\\\python.exe', '-I', '-B', '-X', 'utf8', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_musicgen_setup_smoke.py', '--bundle', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\Resonance installed Ω\\\\app', '--source-commit', '60dc54148072da8bcf20d8758db383293bb26778', '--work', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\private', '--archive', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\standard-lifecycle\\\\musicgen-user-qualification\\\\selected-runtime\\\\MusicGenRuntime-Windows-x64.zip', '--ffmpeg', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-qualified-audio\\\\runtime\\\\ffmpeg.exe', '--retired-path', 'D:\\\\a\\\\_temp\\\\native-preinstall-acceptance\\\\musicgen-runtime-input\\\\MusicGenRuntime-Windows-x64.zip', '--retired-path', 'D:\\\\a\\\\_temp\\\\res05-musicgen-windows-0f16', 'setup', '--report', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\ci-results\\\\delivery-standard-installer\\\\musicgen-installed\\\\setup.json']' timed out after 2460 seconds\n"
+    }
+  },
+  "passed_before_failure": {
+    "steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "focused_installed_tests": {
+      "unique_cases": 42,
+      "modules": 3,
+      "summary_lines": [
+        "PASS: tests/e2e/test_semantic_runtime.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.05",
+        "PASS: tests/extract/test_ocr_language_detection.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.62",
+        "PASS: tests/packaging/test_ocr_language_detector_inventory.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.88"
+      ],
+      "failures": 0,
+      "skips": 0
+    },
+    "prepared_desktop": {
+      "status": "PASS",
+      "checks": [
+        "actual inference through the visible desktop-selected bundled MiniLM",
+        "real installed main entrypoint",
+        "actual wxMSW event loop",
+        "visible initial-language DesktopFrame and menus",
+        "isolated SQLite data and preferences",
+        "exact installed module origins and candidate bytes",
+        "native keyboard choice updates visible Ukrainian menus",
+        "real preference writer persists the accepted language",
+        "ordinary owned window shutdown",
+        "main returned zero",
+        "SQLite integrity",
+        "shipped EXE opens with no arguments",
+        "owned Python child receives bundled model paths",
+        "saved Ukrainian title and native menus survive ordinary EXE restart"
+      ],
+      "semantic_inference": "PASS",
+      "saved_language": "uk",
+      "ordinary_launch": {
+        "status": "PASS",
+        "ui_language": "uk",
+        "launch_arguments": [],
+        "child": {
+          "pid": 5284,
+          "parent_pid": 7944,
+          "executable": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Scripts\\python.exe",
+          "arguments": [
+            "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-m",
+            "carr_library",
+            "--model-dir",
+            "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\models\\minilm",
+            "--model-manifest",
+            "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\models\\minilm-manifest.json"
+          ],
+          "private_job_member": true
+        },
+        "runtime_child": {
+          "pid": 6288,
+          "parent_pid": 5284,
+          "executable": "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime\\python.exe",
+          "arguments": [
+            "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\runtime\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-m",
+            "carr_library",
+            "--model-dir",
+            "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\models\\minilm",
+            "--model-manifest",
+            "D:\\a\\_temp\\native-preinstall-acceptance\\prepared\\models\\minilm-manifest.json"
+          ],
+          "private_job_member": true
+        },
+        "window": {
+          "hwnd": 262412,
+          "pid": 6288,
+          "title": "Резонанс",
+          "menu_labels": [
+            "Файл (&F)",
+            "Бібліотека (&L)",
+            "Дослідження (&R)",
+            "Бібліографія (&B)",
+            "Академічна бібліотека (&A)",
+            "Довідка (&H)",
+            "Джерело (&S)",
+            "Читання (&D)",
+            "Аудіо (&U)",
+            "Підключення (&E)",
+            "Інструменти (&T)",
+            "Параметри (&O)"
+          ]
+        },
+        "ordinary_close": "PASS",
+        "nvda": "NOT_RUN",
+        "semantic_inference": "NOT_CLAIMED"
+      }
+    },
+    "ukrainian_voices": {
+      "native_phases": 15,
+      "phases": [
+        {
+          "case": "installed-helper-download-prepare-register",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-0/plain",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-0/stress-a",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-0/stress-o",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-1/plain",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-1/stress-a",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-1/stress-o",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-2/plain",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-2/stress-a",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-2/stress-o",
+          "status": "PASS"
+        },
+        {
+          "case": "explicit-native-rate-volume",
+          "status": "PASS"
+        },
+        {
+          "case": "foreign-language",
+          "status": "PASS"
+        },
+        {
+          "case": "mixed-incompatible-text",
+          "status": "PASS"
+        },
+        {
+          "case": "unsupported-numerals",
+          "status": "PASS"
+        },
+        {
+          "case": "actual-reader-pcm-cursor-release-resume",
+          "status": "PASS"
+        }
+      ]
+    },
+    "acquisition_contracts": {
+      "tests": 9,
+      "status": "PASS"
+    },
+    "qualified_runtime_acquisition": {
+      "status": "PASS",
+      "runtime_execution": "NOT_RUN",
+      "model_downloads": "NONE",
+      "runtime_archive": "D:\\a\\_temp\\native-preinstall-acceptance\\musicgen-runtime-input\\MusicGenRuntime-Windows-x64.zip"
+    },
+    "standard_setup_build": {
+      "status": "BUILT_NOT_INSTALLED",
+      "bytes": 664882393,
+      "sha256": "1a2cca25608fa690a02c35ca35756e99deac79e97e8570bbb96882f11a7878c5",
+      "release_status": "unsigned-private-candidate",
+      "authenticode_verified": false
+    }
+  },
+  "not_completed": {
+    "user_musicgen_setup": "FAIL_BEFORE_FILE_PICKER_ACCEPTANCE",
+    "relocated_generation": "NOT_REACHED",
+    "generation_egress": "NOT_REACHED",
+    "subsequent_repair_uninstall": "NOT_REACHED",
+    "standard_delivery_gate": "SKIPPED",
+    "product_upload": "SKIPPED",
+    "qualified_CORE_manifest": "NOT_ESTABLISHED"
+  },
+  "observed_unqualified_CORE_manifest_sha256": "ec210ce62bac2f34e62ff43b39a83fba338f9942cc1ecff4c1a29960bb085b1c",
+  "owned_egress_cleanup_step": {
+    "name": "Remove only this run's MusicGen egress rules after an interrupted lifecycle",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 16,
+    "started_at": "2026-12-03T16:39:52Z",
+    "completed_at": "2026-12-03T16:39:52Z"
+  },
+  "failure_artifact": {
+    "id": 15749486845,
+    "name": "native-preinstall-qualification-60dc54148072da8bcf20d8758db383293bb26778",
+    "size_in_bytes": 236564,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15749486845",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15749486845/zip",
+    "expired": false,
+    "created_at": "2026-12-03T16:39:53Z",
+    "expires_at": "2026-12-10T16:39:52Z",
+    "updated_at": "2026-12-03T16:39:53Z",
+    "digest": "sha256:73446a726ed28f12d6a2440658b5d1d2e967d4f14a6daf245cc89a65a0ec278b",
+    "workflow_run": {
+      "id": 47142675146,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res02-complete-final-20261203-0f16",
+      "head_sha": "60dc54148072da8bcf20d8758db383293bb26778"
+    },
+    "role": "FAILURE_EVIDENCE_ONLY",
+    "declared_files": 67,
+    "downloaded_by_this_review": false,
+    "whole_archive_verification": "NOT_RUN"
+  },
+  "product_artifact_present": false,
+  "limits": [
+    "Source/runtime/model assertion gates were not relaxed.",
+    "The exact complete child log was recovered from the newly added bounded original-log diagnostic, without a new artifact reader or model run.",
+    "No successful precursor counts are combined into a whole-product PASS.",
+    "No final CORE M/provider binding or product delivery is claimed.",
+    "No refs, source edits or extra CI runs were made by this evidence recovery."
+  ]
+}

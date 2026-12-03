@@ -1,0 +1,881 @@
+﻿2026-12-03T17:01:30.1595509Z Current runner version: '2.338.2'
+2026-12-03T17:01:30.1634003Z ##[group]Runner Image Provisioner
+2026-12-03T17:01:30.1635472Z Hosted Compute Agent
+2026-12-03T17:01:30.1636476Z Version: 20261111.635
+2026-12-03T17:01:30.1637581Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T17:01:30.1638824Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T17:01:30.1640024Z Worker ID: {47150847-d560-4175-967c-573d60096770}
+2026-12-03T17:01:30.1641341Z Region: eastus
+2026-12-03T17:01:30.1642171Z Cloud: Azure
+2026-12-03T17:01:30.1643075Z ##[endgroup]
+2026-12-03T17:01:30.1645293Z ##[group]Operating System
+2026-12-03T17:01:30.1646289Z Microsoft Windows Server 2022
+2026-12-03T17:01:30.1647303Z 10.0.20348
+2026-12-03T17:01:30.1648109Z Datacenter
+2026-12-03T17:01:30.1648970Z ##[endgroup]
+2026-12-03T17:01:30.1649878Z ##[group]Runner Image
+2026-12-03T17:01:30.1650841Z Image: windows-2022
+2026-12-03T17:01:30.1651734Z Version: 20261129.381.1
+2026-12-03T17:01:30.1654833Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T17:01:30.1657725Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T17:01:30.1659365Z ##[endgroup]
+2026-12-03T17:01:30.1661191Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T17:01:30.1664223Z Contents: read
+2026-12-03T17:01:30.1665231Z Metadata: read
+2026-12-03T17:01:30.1666223Z ##[endgroup]
+2026-12-03T17:01:30.1669257Z Secret source: Actions
+2026-12-03T17:01:30.1670606Z Cache mode: write
+2026-12-03T17:01:30.1671734Z Prepare workflow directory
+2026-12-03T17:01:30.2260164Z Prepare all required actions
+2026-12-03T17:01:30.2371781Z Getting action download info
+2026-12-03T17:01:30.5536483Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T17:01:30.7105628Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T17:01:30.9390345Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T17:01:31.3369134Z Complete job name: native-common-dialogs
+2026-12-03T17:01:31.6133479Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T17:01:31.6135682Z with:
+2026-12-03T17:01:31.6136328Z   ref: d0a2bea7b8162be7f889d6b8cd159abf5c1532e6
+2026-12-03T17:01:31.6137118Z   persist-credentials: false
+2026-12-03T17:01:31.6137838Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:01:31.6143260Z   token: ***
+2026-12-03T17:01:31.6143827Z   ssh-strict: true
+2026-12-03T17:01:31.6144382Z   ssh-user: git
+2026-12-03T17:01:31.6144862Z   clean: true
+2026-12-03T17:01:31.6145326Z   sparse-checkout-cone-mode: true
+2026-12-03T17:01:31.6145868Z   fetch-depth: 1
+2026-12-03T17:01:31.6146309Z   fetch-tags: false
+2026-12-03T17:01:31.6146793Z   show-progress: true
+2026-12-03T17:01:31.6147336Z   lfs: false
+2026-12-03T17:01:31.6147774Z   submodules: false
+2026-12-03T17:01:31.6148234Z   set-safe-directory: true
+2026-12-03T17:01:31.6148753Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:01:31.6149691Z env:
+2026-12-03T17:01:31.6150199Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:01:31.6150724Z   PYTHONUTF8: 1
+2026-12-03T17:01:31.6151153Z ##[endgroup]
+2026-12-03T17:01:31.7863240Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:01:31.7865656Z ##[group]Getting Git version info
+2026-12-03T17:01:31.7866516Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T17:01:31.8949065Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:01:32.8306748Z git version 2.56.1.windows.1
+2026-12-03T17:01:32.8347303Z ##[endgroup]
+2026-12-03T17:01:32.8362115Z Temporarily overriding HOME='D:\a\_temp\6d877aa9-806f-430c-ad19-b3e1e7df36f3' before making global git config changes
+2026-12-03T17:01:32.8372236Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:01:32.8377293Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T17:01:32.9644175Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T17:01:32.9648585Z ##[group]Determining repository object format
+2026-12-03T17:01:32.9650632Z ##[endgroup]
+2026-12-03T17:01:32.9652284Z ##[group]Initializing the repository
+2026-12-03T17:01:32.9660848Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T17:01:33.1171949Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T17:01:33.1220757Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:01:33.2748839Z ##[endgroup]
+2026-12-03T17:01:33.2749659Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:01:33.2759900Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T17:01:33.3200403Z ##[endgroup]
+2026-12-03T17:01:33.3200992Z ##[group]Setting up auth
+2026-12-03T17:01:33.3201357Z Removing SSH command configuration
+2026-12-03T17:01:33.3210639Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:01:33.3522597Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:01:36.4584156Z Removing HTTP extra header
+2026-12-03T17:01:36.4598104Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:01:36.4923307Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:01:37.0339133Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:01:37.0352666Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:01:37.0675747Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:01:37.6151392Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T17:01:37.6498682Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:37.6817859Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:37.7257811Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:37.7587698Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:37.7916148Z ##[endgroup]
+2026-12-03T17:01:37.7916576Z ##[group]Fetching the repository
+2026-12-03T17:01:37.7933393Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin d0a2bea7b8162be7f889d6b8cd159abf5c1532e6
+2026-12-03T17:01:41.2702708Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:01:41.2703792Z  * branch            d0a2bea7b8162be7f889d6b8cd159abf5c1532e6 -> FETCH_HEAD
+2026-12-03T17:01:41.2749413Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet d0a2bea7b8162be7f889d6b8cd159abf5c1532e6^{object}
+2026-12-03T17:01:41.3164505Z d0a2bea7b8162be7f889d6b8cd159abf5c1532e6
+2026-12-03T17:01:41.3198485Z ##[endgroup]
+2026-12-03T17:01:41.3199083Z ##[group]Determining the checkout info
+2026-12-03T17:01:41.3201335Z ##[endgroup]
+2026-12-03T17:01:41.3209199Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T17:01:41.3820147Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:01:41.4133068Z ##[group]Checking out the ref
+2026-12-03T17:01:41.4142072Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force d0a2bea7b8162be7f889d6b8cd159abf5c1532e6
+2026-12-03T17:01:42.2305824Z Note: switching to 'd0a2bea7b8162be7f889d6b8cd159abf5c1532e6'.
+2026-12-03T17:01:42.2306472Z 
+2026-12-03T17:01:42.2306816Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:01:42.2307625Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:01:42.2308391Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:01:42.2308869Z 
+2026-12-03T17:01:42.2309144Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:01:42.2310491Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:01:42.2310830Z 
+2026-12-03T17:01:42.2310962Z   git switch -c <new-branch-name>
+2026-12-03T17:01:42.2311161Z 
+2026-12-03T17:01:42.2311269Z Or undo this operation with:
+2026-12-03T17:01:42.2311446Z 
+2026-12-03T17:01:42.2311534Z   git switch -
+2026-12-03T17:01:42.2311659Z 
+2026-12-03T17:01:42.2311904Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:01:42.2312271Z 
+2026-12-03T17:01:42.2312641Z HEAD is now at d0a2bea Qualify exact native common-dialog activation and failure cleanup on Windows
+2026-12-03T17:01:42.2507682Z ##[endgroup]
+2026-12-03T17:01:42.3105875Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T17:01:42.3405458Z d0a2bea7b8162be7f889d6b8cd159abf5c1532e6
+2026-12-03T17:01:42.3446602Z ##[group]Removing auth
+2026-12-03T17:01:42.3446958Z Removing SSH command configuration
+2026-12-03T17:01:42.3460706Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:01:42.3832432Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:01:42.9080314Z Removing HTTP extra header
+2026-12-03T17:01:42.9090717Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:01:42.9412469Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:01:43.4873942Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:01:43.4883197Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:01:43.5174048Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T17:01:43.5175532Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T17:01:43.5176227Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:01:43.5176791Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:01:43.5217217Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T17:01:43.5505419Z D:\a\_temp\git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:43.5544259Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-dadf7802\-f624\-4bd7\-9562\-a9a23d0f83cd\.config
+2026-12-03T17:01:43.5870570Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T17:01:43.6160798Z D:\a\_temp\git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:43.6202344Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-dadf7802\-f624\-4bd7\-9562\-a9a23d0f83cd\.config
+2026-12-03T17:01:43.6532380Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:01:43.6827439Z /github/runner_temp/git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:43.6864989Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-dadf7802\-f624\-4bd7\-9562\-a9a23d0f83cd\.config
+2026-12-03T17:01:43.7198092Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:01:43.7477999Z /github/runner_temp/git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config
+2026-12-03T17:01:43.7513641Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-dadf7802\-f624\-4bd7\-9562\-a9a23d0f83cd\.config
+2026-12-03T17:01:43.7835982Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:01:44.3148921Z Removing credentials config 'D:\a\_temp\git-credentials-dadf7802-f624-4bd7-9562-a9a23d0f83cd.config'
+2026-12-03T17:01:44.3162682Z ##[endgroup]
+2026-12-03T17:01:44.3621243Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T17:01:44.3621706Z with:
+2026-12-03T17:01:44.3621902Z   python-version: 3.11
+2026-12-03T17:01:44.3622119Z   architecture: x64
+2026-12-03T17:01:44.3622312Z   check-latest: false
+2026-12-03T17:01:44.3624938Z   token: ***
+2026-12-03T17:01:44.3625263Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T17:01:44.3625661Z   update-environment: true
+2026-12-03T17:01:44.3625897Z   allow-prereleases: false
+2026-12-03T17:01:44.3626106Z   freethreaded: false
+2026-12-03T17:01:44.3626294Z env:
+2026-12-03T17:01:44.3626480Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:01:44.3626697Z   PYTHONUTF8: 1
+2026-12-03T17:01:44.3626875Z ##[endgroup]
+2026-12-03T17:01:44.5073512Z ##[group]Installed versions
+2026-12-03T17:01:44.5419998Z Successfully set up CPython (3.11.9)
+2026-12-03T17:01:44.5420852Z ##[endgroup]
+2026-12-03T17:01:44.5675507Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T17:01:44.5675989Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T17:01:44.5676406Z [36;1mNew-Item -ItemType Directory 'res05-picker-results' | Out-Null[0m
+2026-12-03T17:01:44.5676922Z [36;1mgit rev-parse HEAD | Set-Content 'res05-picker-results/tested-commit.txt'[0m
+2026-12-03T17:01:44.5677378Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:01:44.5677822Z [36;1m$pickerEnvironment = Join-Path $env:RUNNER_TEMP 'res05-picker-python'[0m
+2026-12-03T17:01:44.5678243Z [36;1mpython -m venv $pickerEnvironment[0m
+2026-12-03T17:01:44.5678569Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:01:44.5678975Z [36;1m$pickerPython = Join-Path $pickerEnvironment 'Scripts/python.exe'[0m
+2026-12-03T17:01:44.5679533Z [36;1m"CARR_PYTHON=$pickerPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T17:01:44.5680874Z [36;1m& $pickerPython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T17:01:44.5681930Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:01:44.5682843Z [36;1m& $pickerPython -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0[0m
+2026-12-03T17:01:44.5683776Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:01:44.5684191Z [36;1m& $pickerPython -m pip install --no-deps --no-build-isolation .[0m
+2026-12-03T17:01:44.5684609Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:01:44.5684921Z [36;1m& $pickerPython -m pip check[0m
+2026-12-03T17:01:44.5685219Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:01:44.5685720Z [36;1m& $pickerPython -m pip list --format=json | Set-Content 'res05-picker-results/packages.json'[0m
+2026-12-03T17:01:44.5686222Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:01:44.6044770Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:01:44.6045211Z env:
+2026-12-03T17:01:44.6045448Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:01:44.6045717Z   PYTHONUTF8: 1
+2026-12-03T17:01:44.6046038Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:01:44.6046617Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:01:44.6047157Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:01:44.6047645Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:01:44.6048125Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:01:44.6048500Z ##[endgroup]
+2026-12-03T17:02:00.5839186Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T17:02:00.8468298Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T17:02:00.9814361Z      -------------------------------------- 325.6/325.6 kB 2.9 MB/s eta 0:00:00
+2026-12-03T17:02:01.0119111Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T17:02:01.0196458Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T17:02:01.0931802Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T17:02:01.1001470Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T17:02:01.4445306Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T17:02:01.4512905Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T17:02:01.5289074Z      ---------------------------------------- 4.0/4.0 MB 64.9 MB/s eta 0:00:00
+2026-12-03T17:02:01.8369178Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T17:02:01.8471054Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T17:02:02.0092278Z      --------------------------------------- 12.6/12.6 MB 73.0 MB/s eta 0:00:00
+2026-12-03T17:02:02.2806022Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T17:02:02.2936883Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T17:02:02.3747489Z      ---------------------------------------- 7.3/7.3 MB 93.2 MB/s eta 0:00:00
+2026-12-03T17:02:02.4277814Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T17:02:02.4334332Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T17:02:02.5001685Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T17:02:02.5070005Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T17:02:02.5329775Z      ------------------------------------- 421.0/421.0 kB 12.8 MB/s eta 0:00:00
+2026-12-03T17:02:02.7156753Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T17:02:02.7243823Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T17:02:02.7807097Z      ---------------------------------------- 3.9/3.9 MB 82.5 MB/s eta 0:00:00
+2026-12-03T17:02:02.8304345Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T17:02:02.8360938Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T17:02:02.8596553Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-03T17:02:02.8941586Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T17:02:02.8998512Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T17:02:02.9193653Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-12-03T17:02:02.9739168Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T17:02:02.9830474Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T17:02:03.1482958Z      --------------------------------------- 16.5/16.5 MB 81.8 MB/s eta 0:00:00
+2026-12-03T17:02:03.1934576Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T17:02:03.1997530Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T17:02:03.2199467Z      ---------------------------------------- 50.1/50.1 kB 2.5 MB/s eta 0:00:00
+2026-12-03T17:02:03.2487010Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T17:02:03.2547919Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T17:02:03.2888698Z      -------------------------------------- 137.5/137.5 kB 8.0 MB/s eta 0:00:00
+2026-12-03T17:02:03.3276488Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T17:02:03.3344991Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T17:02:03.3593384Z      ------------------------------------- 401.4/401.4 kB 26.1 MB/s eta 0:00:00
+2026-12-03T17:02:03.6232443Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T17:02:03.6296419Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T17:02:03.6843756Z      ---------------------------------------- 3.8/3.8 MB 81.2 MB/s eta 0:00:00
+2026-12-03T17:02:03.8316883Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T17:02:03.8453031Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T17:02:03.8694888Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-03T17:02:03.9573181Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T17:02:03.9642698Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T17:02:03.9848249Z      ---------------------------------------- 62.6/62.6 kB 1.7 MB/s eta 0:00:00
+2026-12-03T17:02:04.2242807Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T17:02:10.9748039Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T17:02:11.8678253Z 
+2026-12-03T17:02:11.8679193Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T17:02:11.8680207Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T17:02:14.3824556Z Collecting pytest==9.0.2
+2026-12-03T17:02:14.5701496Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T17:02:16.8227765Z Collecting reportlab==4.4.9
+2026-12-03T17:02:16.8289942Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T17:02:18.3912763Z Collecting openpyxl==3.1.5
+2026-12-03T17:02:18.3976091Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T17:02:19.8211076Z Collecting setuptools==84.2.1
+2026-12-03T17:02:19.8281208Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T17:02:19.8942965Z Collecting wheel==0.48.0
+2026-12-03T17:02:19.9048805Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T17:02:19.9691451Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T17:02:19.9768584Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T17:02:20.0450777Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T17:02:20.0522731Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T17:02:20.1252705Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T17:02:20.1321420Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T17:02:20.2289298Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T17:02:20.2356226Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T17:02:20.3221983Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T17:02:20.3313539Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T17:02:20.3619242Z Requirement already satisfied: pillow>=9.0.0 in d:\a\_temp\res05-picker-python\lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-12-03T17:02:20.6036937Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T17:02:20.6125429Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T17:02:20.6434865Z      ---------------------------------------- 44.2/44.2 kB 1.1 MB/s eta 0:00:00
+2026-12-03T17:02:20.6902309Z Collecting et-xmlfile (from openpyxl==3.1.5)
+2026-12-03T17:02:20.6976832Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T17:02:20.8193320Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T17:02:20.8589351Z    --------------------------------------- 374.8/374.8 kB 11.8 MB/s eta 0:00:00
+2026-12-03T17:02:20.8670293Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T17:02:20.9500605Z    ---------------------------------------- 2.0/2.0 MB 30.9 MB/s eta 0:00:00
+2026-12-03T17:02:20.9558136Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T17:02:20.9843402Z    ---------------------------------------- 250.9/250.9 kB 7.8 MB/s eta 0:00:00
+2026-12-03T17:02:20.9918414Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T17:02:21.0366897Z    --------------------------------------- 876.3/876.3 kB 27.9 MB/s eta 0:00:00
+2026-12-03T17:02:21.0435432Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T17:02:21.0865656Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T17:02:21.1156136Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T17:02:21.1546501Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T17:02:21.1959114Z    ---------------------------------------- 140.0/140.0 kB 4.2 MB/s eta 0:00:00
+2026-12-03T17:02:21.2017288Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T17:02:21.2421470Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T17:02:21.2834519Z    ---------------------------------------- 1.3/1.3 MB 40.0 MB/s eta 0:00:00
+2026-12-03T17:02:21.2915707Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T17:02:21.3154860Z    --------------------------------------- 212.9/212.9 kB 13.5 MB/s eta 0:00:00
+2026-12-03T17:02:21.3230517Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T17:02:21.5651180Z Installing collected packages: setuptools, pygments, pluggy, packaging, iniconfig, et-xmlfile, colorama, charset-normalizer, wheel, reportlab, pytest, openpyxl
+2026-12-03T17:02:21.5652518Z   Attempting uninstall: setuptools
+2026-12-03T17:02:21.5787883Z     Found existing installation: setuptools 65.5.0
+2026-12-03T17:02:21.6393657Z     Uninstalling setuptools-65.5.0:
+2026-12-03T17:02:21.7475647Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T17:02:25.2878540Z Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 et-xmlfile-2.0.0 iniconfig-2.3.1 openpyxl-3.1.5 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 reportlab-4.4.9 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T17:02:25.8618970Z 
+2026-12-03T17:02:25.8620678Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T17:02:25.8621643Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T17:02:27.1477139Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-12-03T17:02:27.1528398Z   Preparing metadata (pyproject.toml): started
+2026-12-03T17:02:28.2507494Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T17:02:28.2569437Z Building wheels for collected packages: universal-research-library
+2026-12-03T17:02:28.2600150Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T17:02:30.5760356Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T17:02:30.5811767Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2726301 sha256=e5621105386fa7774f60abbe5192b36df0e3cf7cef366af18ea73dd94c632084
+2026-12-03T17:02:30.5814426Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T17:02:30.6786603Z Successfully built universal-research-library
+2026-12-03T17:02:30.6789643Z Installing collected packages: universal-research-library
+2026-12-03T17:02:32.7192280Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T17:02:33.2818551Z 
+2026-12-03T17:02:33.2820716Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T17:02:33.2822507Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T17:02:33.9399301Z No broken requirements found.
+2026-12-03T17:02:35.0697113Z 
+2026-12-03T17:02:35.0699404Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T17:02:35.0700405Z [notice] To update, run: D:\a\_temp\res05-picker-python\Scripts\python.exe -m pip install --upgrade pip
+2026-12-03T17:02:35.1705990Z ##[group]Run & $env:CARR_PYTHON -I -B -X utf8 -c "from pathlib import Path; paths=['scripts/windows_musicgen_setup_smoke.py','scripts/windows_musicgen_picker_preflight.py','tests/audio/test_musicgen_setup.py','scripts/test_madlad_diagnostic.py']; [compile(Path(p).read_bytes(),p,'exec') for p in paths]; print('Exact four source files compiled.')"
+2026-12-03T17:02:35.1708687Z [36;1m& $env:CARR_PYTHON -I -B -X utf8 -c "from pathlib import Path; paths=['scripts/windows_musicgen_setup_smoke.py','scripts/windows_musicgen_picker_preflight.py','tests/audio/test_musicgen_setup.py','scripts/test_madlad_diagnostic.py']; [compile(Path(p).read_bytes(),p,'exec') for p in paths]; print('Exact four source files compiled.')"[0m
+2026-12-03T17:02:35.1710069Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:02:35.1751868Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:02:35.1752225Z env:
+2026-12-03T17:02:35.1752494Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:02:35.1752732Z   PYTHONUTF8: 1
+2026-12-03T17:02:35.1753026Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.1753481Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:02:35.1753934Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.1754335Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.1754737Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.1755149Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T17:02:35.1755467Z ##[endgroup]
+2026-12-03T17:02:35.5038618Z Exact four source files compiled.
+2026-12-03T17:02:35.6332335Z ##[group]Run & $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/audio/test_musicgen_setup.py scripts/test_madlad_diagnostic.py 2>&1 | Tee-Object 'res05-picker-results/source-contracts.log'
+2026-12-03T17:02:35.6333873Z [36;1m& $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/audio/test_musicgen_setup.py scripts/test_madlad_diagnostic.py 2>&1 | Tee-Object 'res05-picker-results/source-contracts.log'[0m
+2026-12-03T17:02:35.6334764Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:02:35.6377037Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:02:35.6377398Z env:
+2026-12-03T17:02:35.6377602Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:02:35.6377838Z   PYTHONUTF8: 1
+2026-12-03T17:02:35.6378124Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.6378577Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:02:35.6379108Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.6379507Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.6379913Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:35.6380315Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T17:02:35.6380630Z ##[endgroup]
+2026-12-03T17:02:36.1253349Z RUN: required suite: tests/audio/test_musicgen_setup.py
+2026-12-03T17:02:39.0294300Z ============================= test session starts =============================
+2026-12-03T17:02:39.0297590Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T17:02:39.0300272Z cachedir: .pytest_cache
+2026-12-03T17:02:39.0303398Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T17:02:39.0306912Z configfile: pyproject.toml
+2026-12-03T17:02:39.0309575Z collecting ... collected 56 items
+2026-12-03T17:02:39.0311706Z 
+2026-12-03T17:02:39.0317300Z tests/audio/test_musicgen_setup.py::test_no_unqualified_runtime_identity_can_be_used PASSED [  1%]
+2026-12-03T17:02:39.0320391Z tests/audio/test_musicgen_setup.py::test_plan_retains_all_six_original_model_pins_and_no_automatic_runtime_url PASSED [  3%]
+2026-12-03T17:02:39.0325595Z tests/audio/test_musicgen_setup.py::test_exact_runtime_zip_is_verified_and_extracted_without_execution PASSED [  5%]
+2026-12-03T17:02:39.0327921Z tests/audio/test_musicgen_setup.py::test_different_self_consistent_zip_cannot_replace_the_pinned_runtime PASSED [  7%]
+2026-12-03T17:02:39.0330839Z tests/audio/test_musicgen_setup.py::test_inner_manifest_identity_is_required_even_with_the_right_archive_bytes PASSED [  8%]
+2026-12-03T17:02:39.0332866Z tests/audio/test_musicgen_setup.py::test_cancelled_archive_review_never_extracts_files PASSED [ 10%]
+2026-12-03T17:02:39.0335767Z tests/audio/test_musicgen_setup.py::test_unsafe_windows_archive_members_are_rejected PASSED [ 12%]
+2026-12-03T17:02:39.0339127Z tests/audio/test_musicgen_setup.py::test_declined_installation_does_not_touch_files_or_registration PASSED [ 14%]
+2026-12-03T17:02:39.0341760Z tests/audio/test_musicgen_setup.py::test_cancelled_model_download_cleans_only_stage_and_publishes_no_profile PASSED [ 16%]
+2026-12-03T17:02:39.0343971Z tests/audio/test_musicgen_setup.py::test_library_replacement_during_setup_prevents_runtime_publication PASSED [ 17%]
+2026-12-03T17:02:39.0347517Z tests/audio/test_musicgen_setup.py::test_complete_small_installation_registers_only_the_verified_manifest PASSED [ 19%]
+2026-12-03T17:02:39.0350116Z tests/audio/test_musicgen_setup.py::test_active_restore_marker_prevents_publication_before_database_replacement PASSED [ 21%]
+2026-12-03T17:02:39.0352625Z tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[restore-marker] PASSED [ 23%]
+2026-12-03T17:02:39.0357653Z tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[database-identity] PASSED [ 25%]
+2026-12-03T17:02:39.0360532Z tests/audio/test_musicgen_setup.py::test_native_musicgen_finds_owned_nested_window_without_desktop_child_assumption PASSED [ 26%]
+2026-12-03T17:02:39.0362162Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_ambiguous_owned_dialogs_before_uia_targeting PASSED [ 28%]
+2026-12-03T17:02:39.0363934Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentProcessId--1-outside the owned application] PASSED [ 30%]
+2026-12-03T17:02:39.0365886Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentNativeWindowHandle-999-identities differ] PASSED [ 32%]
+2026-12-03T17:02:39.0368419Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentName-Another dialog-identities differ] PASSED [ 33%]
+2026-12-03T17:02:39.0371084Z tests/audio/test_musicgen_setup.py::test_native_musicgen_refuses_rebound_uia_target[CurrentIsOffscreen-True-not visible] PASSED [ 35%]
+2026-12-03T17:02:39.0373620Z tests/audio/test_musicgen_setup.py::test_native_musicgen_missing_dialog_preserves_timeout_and_owned_inventory PASSED [ 37%]
+2026-12-03T17:02:39.0376484Z tests/audio/test_musicgen_setup.py::test_native_musicgen_window_inventory_is_bounded_and_callback_errors_propagate[owned] PASSED [ 39%]
+2026-12-03T17:02:39.0380054Z tests/audio/test_musicgen_setup.py::test_native_musicgen_window_inventory_is_bounded_and_callback_errors_propagate[global] PASSED [ 41%]
+2026-12-03T17:02:39.0382420Z tests/audio/test_musicgen_setup.py::test_native_musicgen_window_inventory_is_bounded_and_callback_errors_propagate[title] PASSED [ 42%]
+2026-12-03T17:02:39.0385772Z tests/audio/test_musicgen_setup.py::test_native_musicgen_waits_for_outer_dialog_to_become_interactive[native] PASSED [ 44%]
+2026-12-03T17:02:39.0388758Z tests/audio/test_musicgen_setup.py::test_native_musicgen_waits_for_outer_dialog_to_become_interactive[uia] PASSED [ 46%]
+2026-12-03T17:02:39.0392194Z tests/audio/test_musicgen_setup.py::test_native_musicgen_button_diagnostic_does_not_read_closed_control PASSED [ 48%]
+2026-12-03T17:02:39.0394850Z tests/audio/test_musicgen_setup.py::test_musicgen_failure_diagnostic_reads_only_bounded_original_tail PASSED [ 50%]
+2026-12-03T17:02:39.0397600Z tests/audio/test_musicgen_setup.py::test_musicgen_failure_diagnostic_refuses_linked_log_without_displaying_content PASSED [ 51%]
+2026-12-03T17:02:39.0401854Z tests/audio/test_musicgen_setup.py::test_musicgen_failure_diagnostic_distinguishes_absent_phase_from_empty_log PASSED [ 53%]
+2026-12-03T17:02:39.0405189Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_destroys_inner_before_closing_suspended_parent PASSED [ 55%]
+2026-12-03T17:02:39.0408200Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_ignores_child_destroy_and_repeated_shutdown_request PASSED [ 57%]
+2026-12-03T17:02:39.0411183Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_keeps_busy_modal_until_owned_worker_settles PASSED [ 58%]
+2026-12-03T17:02:39.0413246Z tests/audio/test_musicgen_setup.py::TestCleanupOwnedModalLifecycle::test_cleanup_close_failure_never_advances_to_outer_loop PASSED [ 60%]
+2026-12-03T17:02:39.0416346Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_uses_real_default_key_and_waits_for_close[open] PASSED [ 62%]
+2026-12-03T17:02:39.0418649Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_uses_real_default_key_and_waits_for_close[save] PASSED [ 64%]
+2026-12-03T17:02:39.0421752Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[foreign-field] PASSED [ 66%]
+2026-12-03T17:02:39.0424426Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[changed-path] PASSED [ 67%]
+2026-12-03T17:02:39.0429006Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[missing-focus] PASSED [ 69%]
+2026-12-03T17:02:39.0431064Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[foreign-foreground] PASSED [ 71%]
+2026-12-03T17:02:39.0432841Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[different-owned-window] PASSED [ 73%]
+2026-12-03T17:02:39.0436541Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards[partial-input] PASSED [ 75%]
+2026-12-03T17:02:39.0439412Z tests/audio/test_musicgen_setup.py::test_musicgen_native_file_picker_retains_active_identity_if_dialog_stays_open PASSED [ 76%]
+2026-12-03T17:02:39.0442603Z tests/audio/test_musicgen_setup.py::test_musicgen_native_folder_picker_preserves_existing_selection_action PASSED [ 78%]
+2026-12-03T17:02:39.0445582Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_tracks_owned_identity_before_path_lookup PASSED [ 80%]
+2026-12-03T17:02:39.0448360Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_registration_refuses_changed_native_identity[wrong-native-title] PASSED [ 82%]
+2026-12-03T17:02:39.0451292Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_registration_refuses_changed_native_identity[missing-owner] PASSED [ 83%]
+2026-12-03T17:02:39.0454725Z tests/audio/test_musicgen_setup.py::test_musicgen_native_picker_registration_refuses_changed_native_identity[foreign-owner] PASSED [ 85%]
+2026-12-03T17:02:39.0457795Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_precedes_wx_parent_even_after_observer_stop PASSED [ 87%]
+2026-12-03T17:02:39.0460769Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[foreign-process] PASSED [ 89%]
+2026-12-03T17:02:39.0464019Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[rebound-title] PASSED [ 91%]
+2026-12-03T17:02:39.0467858Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[rebound-owner] PASSED [ 92%]
+2026-12-03T17:02:39.0469836Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[foreign-owner] PASSED [ 94%]
+2026-12-03T17:02:39.0472473Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[suspended-picker] PASSED [ 96%]
+2026-12-03T17:02:39.0476238Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_refusal_never_closes_outer_loop[post-refused] PASSED [ 98%]
+2026-12-03T17:02:39.0479085Z tests/audio/test_musicgen_setup.py::test_cleanup_native_picker_deadline_cannot_advance_suspended_parent PASSED [100%]
+2026-12-03T17:02:39.0481373Z 
+2026-12-03T17:02:39.0484743Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ivqs9vq1\junit.xml -
+2026-12-03T17:02:39.0487473Z ============================= slowest 5 durations =============================
+2026-12-03T17:02:39.0490387Z 0.32s call     tests/audio/test_musicgen_setup.py::test_complete_small_installation_registers_only_the_verified_manifest
+2026-12-03T17:02:39.0493853Z 0.15s call     tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[restore-marker]
+2026-12-03T17:02:39.0497677Z 0.15s call     tests/audio/test_musicgen_setup.py::test_library_change_during_registration_retains_runtime_without_registering_profile[database-identity]
+2026-12-03T17:02:39.0499387Z 0.15s call     tests/audio/test_musicgen_setup.py::test_library_replacement_during_setup_prevents_runtime_publication
+2026-12-03T17:02:39.0501888Z 0.12s call     tests/audio/test_musicgen_setup.py::test_active_restore_marker_prevents_publication_before_database_replacement
+2026-12-03T17:02:39.0505137Z ============================= 56 passed in 2.29s ==============================
+2026-12-03T17:02:39.0508817Z PASS: tests/audio/test_musicgen_setup.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.92
+2026-12-03T17:02:39.0510483Z RUN: required suite: scripts/test_madlad_diagnostic.py
+2026-12-03T17:02:39.6295905Z ============================= test session starts =============================
+2026-12-03T17:02:39.6298221Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T17:02:39.6300062Z cachedir: .pytest_cache
+2026-12-03T17:02:39.6302668Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T17:02:39.6304598Z configfile: pyproject.toml
+2026-12-03T17:02:39.6307707Z collecting ... collected 46 items
+2026-12-03T17:02:39.6308771Z 
+2026-12-03T17:02:39.6311466Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides0] PASSED [  2%]
+2026-12-03T17:02:39.6313668Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides1] PASSED [  4%]
+2026-12-03T17:02:39.6315023Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides2] PASSED [  6%]
+2026-12-03T17:02:39.6317843Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides3] PASSED [  8%]
+2026-12-03T17:02:39.6319139Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides4] PASSED [ 10%]
+2026-12-03T17:02:39.6321478Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides5] PASSED [ 13%]
+2026-12-03T17:02:39.6322926Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides6] PASSED [ 15%]
+2026-12-03T17:02:39.6325022Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides7] PASSED [ 17%]
+2026-12-03T17:02:39.6327042Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides8] PASSED [ 19%]
+2026-12-03T17:02:39.6328772Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides9] PASSED [ 21%]
+2026-12-03T17:02:39.6330540Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides10] PASSED [ 23%]
+2026-12-03T17:02:39.6332277Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides11] PASSED [ 26%]
+2026-12-03T17:02:39.6334036Z scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides12] PASSED [ 28%]
+2026-12-03T17:02:39.6336090Z scripts/test_madlad_diagnostic.py::test_invalid_wire[empty-object] PASSED [ 30%]
+2026-12-03T17:02:39.6337847Z scripts/test_madlad_diagnostic.py::test_invalid_wire[null] PASSED        [ 32%]
+2026-12-03T17:02:39.6339673Z scripts/test_madlad_diagnostic.py::test_invalid_wire[duplicate-key] PASSED [ 34%]
+2026-12-03T17:02:39.6341480Z scripts/test_madlad_diagnostic.py::test_invalid_wire[non-json-nan] PASSED [ 36%]
+2026-12-03T17:02:39.6343317Z scripts/test_madlad_diagnostic.py::test_invalid_wire[invalid-utf8] PASSED [ 39%]
+2026-12-03T17:02:39.6345130Z scripts/test_madlad_diagnostic.py::test_invalid_wire[oversized-wire] PASSED [ 41%]
+2026-12-03T17:02:39.6347721Z scripts/test_madlad_diagnostic.py::test_no_truncation_and_target_prefix[en-uk] PASSED [ 43%]
+2026-12-03T17:02:39.6349802Z scripts/test_madlad_diagnostic.py::test_no_truncation_and_target_prefix[uk-en] PASSED [ 45%]
+2026-12-03T17:02:39.6351355Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output0] PASSED [ 47%]
+2026-12-03T17:02:39.6353774Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output1] PASSED [ 50%]
+2026-12-03T17:02:39.6355702Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output2] PASSED [ 52%]
+2026-12-03T17:02:39.6357765Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output3] PASSED [ 54%]
+2026-12-03T17:02:39.6358977Z scripts/test_madlad_diagnostic.py::test_no_incomplete_receipt[output4] PASSED [ 56%]
+2026-12-03T17:02:39.6360995Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[<2uk> name] PASSED [ 58%]
+2026-12-03T17:02:39.6362725Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[<2en> name] PASSED [ 60%]
+2026-12-03T17:02:39.6364488Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[<2de> name] PASSED [ 63%]
+2026-12-03T17:02:39.6367335Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[x <2zh> y] PASSED [ 65%]
+2026-12-03T17:02:39.6369362Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[x </s> y] PASSED [ 67%]
+2026-12-03T17:02:39.6401647Z scripts/test_madlad_diagnostic.py::test_reject_invalid_source_tokens[a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a ] PASSED [ 69%]
+2026-12-03T17:02:39.6422948Z scripts/test_madlad_diagnostic.py::test_output_at_token_cap_is_not_accepted PASSED [ 71%]
+2026-12-03T17:02:39.6424250Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[Short sentence.] PASSED [ 73%]
+2026-12-03T17:02:39.6426051Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[  First sentence.\t\r\n\u0414\u0440\u0443\u0433\u0438\u0439 \u0430\u0431\u0437\u0430\u0446.  ] PASSED [ 76%]
+2026-12-03T17:02:39.6439268Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[\xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi \xe9\U0001f642 \u4f60\u597d\u4e16\u754c abc\xa0def\u202fghi ] PASSED [ 78%]
+2026-12-03T17:02:39.6454429Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB] PASSED [ 80%]
+2026-12-03T17:02:39.6474343Z scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance ] PASSED [ 82%]
+2026-12-03T17:02:39.6497714Z scripts/test_madlad_diagnostic.py::test_full_4498_character_request_uses_bounded_internal_inference PASSED [ 84%]
+2026-12-03T17:02:39.6498580Z scripts/test_madlad_diagnostic.py::test_internal_segmentation_rejects_late_source_controls_before_any_inference PASSED [ 86%]
+2026-12-03T17:02:39.6499333Z scripts/test_madlad_diagnostic.py::test_unbroken_oversized_token_is_not_truncated PASSED [ 89%]
+2026-12-03T17:02:39.6499996Z scripts/test_madlad_diagnostic.py::test_internal_token_budget_is_checked_before_inference PASSED [ 91%]
+2026-12-03T17:02:39.6500713Z scripts/test_madlad_diagnostic.py::test_client_stop_prevents_later_inference_units[True] PASSED [ 93%]
+2026-12-03T17:02:39.6501402Z scripts/test_madlad_diagnostic.py::test_client_stop_prevents_later_inference_units[False] PASSED [ 95%]
+2026-12-03T17:02:39.6502081Z scripts/test_madlad_diagnostic.py::test_late_missing_eos_returns_no_partial_translation PASSED [ 97%]
+2026-12-03T17:02:39.6502800Z scripts/test_madlad_diagnostic.py::test_combined_output_budget_is_not_reset_for_each_internal_unit PASSED [100%]
+2026-12-03T17:02:39.6503239Z 
+2026-12-03T17:02:39.6503500Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-pbx7x6md\junit.xml -
+2026-12-03T17:02:39.6503980Z ============================= slowest 5 durations =============================
+2026-12-03T17:02:39.6504567Z 0.00s call     scripts/test_madlad_diagnostic.py::test_full_4498_character_request_uses_bounded_internal_inference
+2026-12-03T17:02:39.6521757Z 0.00s call     scripts/test_madlad_diagnostic.py::test_internal_segments_cover_full_wire_request_once[The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance ]
+2026-12-03T17:02:39.6538572Z 0.00s call     scripts/test_madlad_diagnostic.py::test_internal_token_budget_is_checked_before_inference
+2026-12-03T17:02:39.6539245Z 0.00s call     scripts/test_madlad_diagnostic.py::test_late_missing_eos_returns_no_partial_translation
+2026-12-03T17:02:39.6539851Z 0.00s setup    scripts/test_madlad_diagnostic.py::test_invalid_requests[overrides0]
+2026-12-03T17:02:39.6540303Z ============================= 46 passed in 0.18s ==============================
+2026-12-03T17:02:39.6540989Z PASS: scripts/test_madlad_diagnostic.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61
+2026-12-03T17:02:39.6541643Z Required suites complete: 2; passed=2; failed=0
+2026-12-03T17:02:39.7270209Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T17:02:39.7270700Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T17:02:39.7271203Z [36;1m$pickerWorkspace = Join-Path $env:RUNNER_TEMP 'res05-native-picker-preflight'[0m
+2026-12-03T17:02:39.7271814Z [36;1mNew-Item -ItemType Directory $pickerWorkspace | Out-Null[0m
+2026-12-03T17:02:39.7272915Z [36;1m& $env:CARR_PYTHON -I -B -X utf8 scripts/windows_musicgen_picker_preflight.py --work $pickerWorkspace --report 'res05-picker-results/result.json' 2>&1 | Tee-Object 'res05-picker-results/native-preflight.log'[0m
+2026-12-03T17:02:39.7273945Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:02:39.7315298Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:02:39.7315690Z env:
+2026-12-03T17:02:39.7315911Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:02:39.7316154Z   PYTHONUTF8: 1
+2026-12-03T17:02:39.7316487Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:39.7317000Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:02:39.7317497Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:39.7317954Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:39.7318408Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:02:39.7318863Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T17:02:39.7319212Z ##[endgroup]
+2026-12-03T17:04:40.2391611Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "open"}
+2026-12-03T17:04:40.2396391Z 
+2026-12-03T17:04:40.2406009Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 214, in observe\n    controls = probe.NativeControls(stop, state[\"native_actions\"])\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 249, in __init__\n    comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)\n  File \"D:\\a\\_temp\\res05-picker-python\\Lib\\site-packages\\comtypes\\__init__.py\", line 150, in CoInitializeEx\n    _CoInitializeEx(None, flags)\n  File \"_ctypes/callproc.c\", line 1000, in GetResult\nOSError: [WinError -2147417850] Cannot change thread mode after it is set\n"}
+2026-12-03T17:04:40.2410990Z 
+2026-12-03T17:04:40.2412223Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 676.906, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T17:04:40.2414306Z 
+2026-12-03T17:04:40.2416182Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "An outer wx modal was closed before its inner dialog returned: inner"}
+2026-12-03T17:04:40.2417558Z 
+2026-12-03T17:04:40.2417952Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": false}
+2026-12-03T17:04:40.2419196Z 
+2026-12-03T17:04:40.2422975Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 676.906, "thread": "MainThread"}
+2026-12-03T17:04:40.2424980Z 
+2026-12-03T17:04:40.2427436Z Timeout (0:00:30)!
+2026-12-03T17:04:40.2430140Z Thread 0x00000434 (most recent call first):
+2026-12-03T17:04:40.2433055Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:04:40.2435969Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:04:40.2437559Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2444554Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:04:40.2445663Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2446754Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:04:40.2448322Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2450057Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:04:40.2453151Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:04:40.2455808Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:04:40.2457589Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:04:40.2459402Z Timeout (0:00:30)!
+2026-12-03T17:04:40.2461830Z Thread 0x00000434 (most recent call first):
+2026-12-03T17:04:40.2465004Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:04:40.2468069Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:04:40.2469517Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2472692Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:04:40.2474972Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2478293Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:04:40.2480254Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2482946Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:04:40.2485852Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:04:40.2488475Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:04:40.2491092Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:04:40.2493077Z Timeout (0:00:30)!
+2026-12-03T17:04:40.2495626Z Thread 0x00000434 (most recent call first):
+2026-12-03T17:04:40.2498656Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:04:40.2501122Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:04:40.2503130Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2506095Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:04:40.2508443Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2510967Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:04:40.2513228Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:04:40.2515344Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:04:40.2520508Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:04:40.2522232Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:04:40.2524406Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:04:40.2526502Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "The isolated native helper case exceeded its 100-second GUI deadline."}
+2026-12-03T17:04:40.2527802Z 
+2026-12-03T17:06:40.2587949Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "save"}
+2026-12-03T17:06:40.2596686Z 
+2026-12-03T17:06:40.2606144Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 214, in observe\n    controls = probe.NativeControls(stop, state[\"native_actions\"])\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 249, in __init__\n    comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)\n  File \"D:\\a\\_temp\\res05-picker-python\\Lib\\site-packages\\comtypes\\__init__.py\", line 150, in CoInitializeEx\n    _CoInitializeEx(None, flags)\n  File \"_ctypes/callproc.c\", line 1000, in GetResult\nOSError: [WinError -2147417850] Cannot change thread mode after it is set\n"}
+2026-12-03T17:06:40.2611486Z 
+2026-12-03T17:06:40.2617055Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 796.296, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T17:06:40.2618716Z 
+2026-12-03T17:06:40.2620452Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "An outer wx modal was closed before its inner dialog returned: inner"}
+2026-12-03T17:06:40.2621909Z 
+2026-12-03T17:06:40.2622730Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": false}
+2026-12-03T17:06:40.2623271Z 
+2026-12-03T17:06:40.2624285Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 796.296, "thread": "MainThread"}
+2026-12-03T17:06:40.2625285Z 
+2026-12-03T17:06:40.2625473Z Timeout (0:00:30)!
+2026-12-03T17:06:40.2626393Z Thread 0x00000884 (most recent call first):
+2026-12-03T17:06:40.2630479Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:06:40.2632169Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:06:40.2633993Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2638100Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:06:40.2639870Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2641817Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:06:40.2644917Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2647470Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:06:40.2650093Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:06:40.2653235Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:06:40.2655405Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:06:40.2657829Z Timeout (0:00:30)!
+2026-12-03T17:06:40.2660647Z Thread 0x00000884 (most recent call first):
+2026-12-03T17:06:40.2663914Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:06:40.2666928Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:06:40.2670410Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2673515Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:06:40.2675677Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2678366Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:06:40.2681449Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2684298Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:06:40.2687404Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:06:40.2689821Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:06:40.2693491Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:06:40.2695525Z Timeout (0:00:30)!
+2026-12-03T17:06:40.2697687Z Thread 0x00000884 (most recent call first):
+2026-12-03T17:06:40.2701223Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:06:40.2704559Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:06:40.2706021Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2710871Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:06:40.2714737Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2718769Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:06:40.2720860Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:06:40.2731357Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:06:40.2733936Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:06:40.2737467Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:06:40.2739275Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:06:40.2742106Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "The isolated native helper case exceeded its 100-second GUI deadline."}
+2026-12-03T17:06:40.2743587Z 
+2026-12-03T17:08:40.2793457Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "folder"}
+2026-12-03T17:08:40.2806266Z 
+2026-12-03T17:08:40.2827946Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 214, in observe\n    controls = probe.NativeControls(stop, state[\"native_actions\"])\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 249, in __init__\n    comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)\n  File \"D:\\a\\_temp\\res05-picker-python\\Lib\\site-packages\\comtypes\\__init__.py\", line 150, in CoInitializeEx\n    _CoInitializeEx(None, flags)\n  File \"_ctypes/callproc.c\", line 1000, in GetResult\nOSError: [WinError -2147417850] Cannot change thread mode after it is set\n"}
+2026-12-03T17:08:40.2862116Z 
+2026-12-03T17:08:40.2863755Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 916.234, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T17:08:40.2868595Z 
+2026-12-03T17:08:40.2872417Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "An outer wx modal was closed before its inner dialog returned: inner"}
+2026-12-03T17:08:40.2874594Z 
+2026-12-03T17:08:40.2879957Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": false}
+2026-12-03T17:08:40.2885100Z 
+2026-12-03T17:08:40.2888140Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 916.234, "thread": "MainThread"}
+2026-12-03T17:08:40.2889188Z 
+2026-12-03T17:08:40.2889396Z Timeout (0:00:30)!
+2026-12-03T17:08:40.2890275Z Thread 0x000005f4 (most recent call first):
+2026-12-03T17:08:40.2893160Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:08:40.2895070Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:08:40.2896613Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2898198Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:08:40.2899751Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2901275Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:08:40.2902774Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2903999Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:08:40.2905495Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:08:40.2908071Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:08:40.2909877Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:08:40.2910986Z Timeout (0:00:30)!
+2026-12-03T17:08:40.2911467Z Thread 0x000005f4 (most recent call first):
+2026-12-03T17:08:40.2912747Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:08:40.2914644Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:08:40.2916139Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2918051Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:08:40.2919966Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2921814Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:08:40.2924584Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2925946Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:08:40.2927314Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:08:40.2929092Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:08:40.2930849Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:08:40.2931937Z Timeout (0:00:30)!
+2026-12-03T17:08:40.2932358Z Thread 0x000005f4 (most recent call first):
+2026-12-03T17:08:40.2933630Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:08:40.2935564Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:08:40.2937007Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2938552Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:08:40.2940037Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2941558Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:08:40.2942566Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:08:40.2943256Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:08:40.2944096Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:08:40.2945038Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:08:40.2945989Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:08:40.2946866Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "The isolated native helper case exceeded its 100-second GUI deadline."}
+2026-12-03T17:08:40.2947356Z 
+2026-12-03T17:10:40.3038158Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "chain"}
+2026-12-03T17:10:40.3040932Z 
+2026-12-03T17:10:40.3058382Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 214, in observe\n    controls = probe.NativeControls(stop, state[\"native_actions\"])\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 249, in __init__\n    comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)\n  File \"D:\\a\\_temp\\res05-picker-python\\Lib\\site-packages\\comtypes\\__init__.py\", line 150, in CoInitializeEx\n    _CoInitializeEx(None, flags)\n  File \"_ctypes/callproc.c\", line 1000, in GetResult\nOSError: [WinError -2147417850] Cannot change thread mode after it is set\n"}
+2026-12-03T17:10:40.3095752Z 
+2026-12-03T17:10:40.3105933Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 1036.265, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T17:10:40.3109303Z 
+2026-12-03T17:10:40.3113829Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "An outer wx modal was closed before its inner dialog returned: inner"}
+2026-12-03T17:10:40.3116218Z 
+2026-12-03T17:10:40.3118297Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": false}
+2026-12-03T17:10:40.3119145Z 
+2026-12-03T17:10:40.3121052Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 1036.265, "thread": "MainThread"}
+2026-12-03T17:10:40.3122348Z 
+2026-12-03T17:10:40.3123042Z Timeout (0:00:30)!
+2026-12-03T17:10:40.3128450Z Thread 0x00001718 (most recent call first):
+2026-12-03T17:10:40.3131661Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:10:40.3134650Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:10:40.3137006Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3138857Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:10:40.3140679Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3142263Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:10:40.3143781Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3145029Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:10:40.3147629Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:10:40.3149363Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:10:40.3151063Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:10:40.3152234Z Timeout (0:00:30)!
+2026-12-03T17:10:40.3152647Z Thread 0x00001718 (most recent call first):
+2026-12-03T17:10:40.3153870Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:10:40.3155794Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:10:40.3157318Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3158847Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:10:40.3160350Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3161901Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:10:40.3163401Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3164592Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:10:40.3166051Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:10:40.3167761Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:10:40.3169528Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:10:40.3170555Z Timeout (0:00:30)!
+2026-12-03T17:10:40.3170896Z Thread 0x00001718 (most recent call first):
+2026-12-03T17:10:40.3171876Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:10:40.3174159Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:10:40.3175666Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3177138Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:10:40.3178586Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3180130Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:10:40.3181519Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:10:40.3182633Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:10:40.3184022Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:10:40.3185716Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:10:40.3186718Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:10:40.3215432Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "The isolated native helper case exceeded its 100-second GUI deadline."}
+2026-12-03T17:10:40.3216226Z 
+2026-12-03T17:12:40.3251076Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "cleanup-file"}
+2026-12-03T17:12:40.3253164Z 
+2026-12-03T17:12:40.3287674Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 214, in observe\n    controls = probe.NativeControls(stop, state[\"native_actions\"])\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 249, in __init__\n    comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)\n  File \"D:\\a\\_temp\\res05-picker-python\\Lib\\site-packages\\comtypes\\__init__.py\", line 150, in CoInitializeEx\n    _CoInitializeEx(None, flags)\n  File \"_ctypes/callproc.c\", line 1000, in GetResult\nOSError: [WinError -2147417850] Cannot change thread mode after it is set\n"}
+2026-12-03T17:12:40.3353565Z 
+2026-12-03T17:12:40.3359967Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 1156.265, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T17:12:40.3363075Z 
+2026-12-03T17:12:40.3366034Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "An outer wx modal was closed before its inner dialog returned: inner"}
+2026-12-03T17:12:40.3367269Z 
+2026-12-03T17:12:40.3367695Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": false}
+2026-12-03T17:12:40.3368676Z 
+2026-12-03T17:12:40.3371719Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 1156.265, "thread": "MainThread"}
+2026-12-03T17:12:40.3373280Z 
+2026-12-03T17:12:40.3376502Z Timeout (0:00:30)!
+2026-12-03T17:12:40.3378688Z Thread 0x00000564 (most recent call first):
+2026-12-03T17:12:40.3382107Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:12:40.3384344Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:12:40.3385881Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3388475Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:12:40.3390530Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3392521Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:12:40.3394648Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3396223Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:12:40.3398290Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:12:40.3400459Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:12:40.3402603Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:12:40.3404002Z Timeout (0:00:30)!
+2026-12-03T17:12:40.3404811Z Thread 0x00000564 (most recent call first):
+2026-12-03T17:12:40.3406480Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:12:40.3408847Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:12:40.3411161Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3412717Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:12:40.3414216Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3415750Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:12:40.3417277Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3418454Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:12:40.3419941Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:12:40.3421653Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:12:40.3423437Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:12:40.3424561Z Timeout (0:00:30)!
+2026-12-03T17:12:40.3425076Z Thread 0x00000564 (most recent call first):
+2026-12-03T17:12:40.3427665Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:12:40.3431430Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:12:40.3433168Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3460234Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:12:40.3469015Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3472379Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:12:40.3475064Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:12:40.3476454Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:12:40.3479690Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:12:40.3481513Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:12:40.3483257Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:12:40.3484902Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "The isolated native helper case exceeded its 100-second GUI deadline."}
+2026-12-03T17:12:40.3485796Z 
+2026-12-03T17:14:40.3503297Z RES05_PICKER_PREFLIGHT {"event": "native-show-begin", "label": "first", "mode": "cleanup-folder"}
+2026-12-03T17:14:40.3504384Z 
+2026-12-03T17:14:40.3526040Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py\", line 214, in observe\n    controls = probe.NativeControls(stop, state[\"native_actions\"])\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_setup_smoke.py\", line 249, in __init__\n    comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)\n  File \"D:\\a\\_temp\\res05-picker-python\\Lib\\site-packages\\comtypes\\__init__.py\", line 150, in CoInitializeEx\n    _CoInitializeEx(None, flags)\n  File \"_ctypes/callproc.c\", line 1000, in GetResult\nOSError: [WinError -2147417850] Cannot change thread mode after it is set\n"}
+2026-12-03T17:14:40.3538572Z 
+2026-12-03T17:14:40.3541874Z RES05_NATIVE_UI_TRACE {"depth": 2, "event": "cleanup-modal-close-requested", "monotonic_seconds": 1276.312, "thread": "MainThread", "title": "Resonance owned inner setup"}
+2026-12-03T17:14:40.3544226Z 
+2026-12-03T17:14:40.3546704Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "An outer wx modal was closed before its inner dialog returned: inner"}
+2026-12-03T17:14:40.3548677Z 
+2026-12-03T17:14:40.3550203Z RES05_PICKER_PREFLIGHT {"event": "inner-close", "prerequisite": false}
+2026-12-03T17:14:40.3555492Z 
+2026-12-03T17:14:40.3605745Z RES05_NATIVE_UI_TRACE {"accepted": true, "depth": 2, "event": "cleanup-modal-close-returned", "monotonic_seconds": 1276.312, "thread": "MainThread"}
+2026-12-03T17:14:40.3607661Z 
+2026-12-03T17:14:40.3607913Z Timeout (0:00:30)!
+2026-12-03T17:14:40.3610934Z Thread 0x000013a8 (most recent call first):
+2026-12-03T17:14:40.3612382Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:14:40.3614338Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:14:40.3615918Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3617549Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:14:40.3618974Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3620389Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:14:40.3621798Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3622921Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:14:40.3624360Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:14:40.3626042Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:14:40.3877941Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:14:40.3879833Z Timeout (0:00:30)!
+2026-12-03T17:14:40.3880357Z Thread 0x000013a8 (most recent call first):
+2026-12-03T17:14:40.3881821Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:14:40.3884227Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:14:40.3886349Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3888565Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:14:40.3890705Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3892846Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:14:40.3894931Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3896262Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:14:40.3897821Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:14:40.3899653Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:14:40.3901471Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:14:40.3902492Z Timeout (0:00:30)!
+2026-12-03T17:14:40.3902868Z Thread 0x000013a8 (most recent call first):
+2026-12-03T17:14:40.3904199Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 137 in native_result
+2026-12-03T17:14:40.3906089Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 156 in show_picker
+2026-12-03T17:14:40.3907721Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3909312Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 181 in show_inner
+2026-12-03T17:14:40.3910783Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3912374Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 199 in show_outer
+2026-12-03T17:14:40.3913855Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 3425 in <lambda>
+2026-12-03T17:14:40.3915080Z   File "D:\a\_temp\res05-picker-python\Lib\site-packages\wx\core.py", line 2254 in MainLoop
+2026-12-03T17:14:40.3916500Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 255 in child
+2026-12-03T17:14:40.3918212Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 309 in main
+2026-12-03T17:14:40.3919949Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_musicgen_picker_preflight.py", line 366 in <module>
+2026-12-03T17:14:40.3921504Z RES05_PICKER_PREFLIGHT {"event": "error", "message": "The isolated native helper case exceeded its 100-second GUI deadline."}
+2026-12-03T17:14:40.3922333Z 
+2026-12-03T17:14:40.3937439Z RES05_PICKER_PREFLIGHT_RESULT {"base_source": "60dc54148072da8bcf20d8758db383293bb26778", "cases": [{"command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "open", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\open", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\open.json"], "log": {"bytes": 5576, "git_blob": "1f34306adf7f500c96a816c052c2cdb7ac85112c", "sha256": "89c48c2b67000fcfc3794de032ffd13066d29396f5826e45328b578b399d8ddd"}, "mode": "open", "status": "FAIL", "timeout_seconds": 120}, {"command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "save", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\save", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\save.json"], "log": {"bytes": 5576, "git_blob": "092321134ebe8060e20d3de77ef82fd40676db45", "sha256": "4f075d2d0f31b94394251725eb3ff7e3e910628f24d0bfac118bc7a6c318a7ce"}, "mode": "save", "status": "FAIL", "timeout_seconds": 120}, {"command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "folder", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\folder", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\folder.json"], "log": {"bytes": 5578, "git_blob": "6e526155bb981da87ea9b1b431f34fa915ef40e7", "sha256": "0f0cc52d0091c0b8d0873695aa24be64c9873869daeb01461f628be30bcbeb7e"}, "mode": "folder", "status": "FAIL", "timeout_seconds": 120}, {"command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "chain", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\chain", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\chain.json"], "log": {"bytes": 5579, "git_blob": "a0a792259f96f5965b1e35814a2ec188bea554df", "sha256": "f21597ff8c32ca906f14d90086d31259bb5bfdd2b9b8d4e86947604356aaab29"}, "mode": "chain", "status": "FAIL", "timeout_seconds": 120}, {"command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "cleanup-file", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-file", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\cleanup-file.json"], "log": {"bytes": 5586, "git_blob": "5a1b43d63298d556e6e2eb951941a264c4972ecd", "sha256": "51ffd4d60786a81d716c82689f5f34c7f144b91757281760895618fa55d34c42"}, "mode": "cleanup-file", "status": "FAIL", "timeout_seconds": 120}, {"command": ["D:\\a\\_temp\\res05-picker-python\\Scripts\\python.exe", "-I", "-B", "-X", "utf8", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_musicgen_picker_preflight.py", "--case", "cleanup-folder", "--work", "D:\\a\\_temp\\res05-native-picker-preflight\\cleanup-folder", "--report", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\res05-picker-results\\cleanup-folder.json"], "log": {"bytes": 5588, "git_blob": "82736b57e1c134e81a25f159abc2727eba940877", "sha256": "2b0b0bea6dd8745d9c3cd559e1565a185c331d263a935cc08c5145454812f932"}, "mode": "cleanup-folder", "status": "FAIL", "timeout_seconds": 120}], "comtypes": "1.5.0", "elapsed_seconds": 720.125, "helper": {"bytes": 57691, "git_blob": "5cd24296820f5418d28149b881dcf392dc51469a", "sha256": "73460c75566651295d2818d0f411a5e387aa47c29303afe60524af14f038e74d"}, "helper_after": {"bytes": 57691, "git_blob": "5cd24296820f5418d28149b881dcf392dc51469a", "sha256": "73460c75566651295d2818d0f411a5e387aa47c29303afe60524af14f038e74d"}, "installer_execution": "NOT_RUN", "model_execution": "NOT_RUN", "physical_keyboard": "NOT_RUN", "platform": "win32", "product_execution": "NOT_RUN", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "schema": "res05-native-common-picker-preflight/1", "source_commit": "d0a2bea7b8162be7f889d6b8cd159abf5c1532e6", "status": "FAIL", "wxpython": "4.2.4"}
+2026-12-03T17:14:40.4189910Z ##[error]Process completed with exit code 1.
+2026-12-03T17:14:40.4436917Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T17:14:40.4437474Z with:
+2026-12-03T17:14:40.4437842Z   name: res05-native-picker-d0a2bea7b8162be7f889d6b8cd159abf5c1532e6
+2026-12-03T17:14:40.4438341Z   path: carr-library/res05-picker-results/
+2026-12-03T17:14:40.4438679Z   if-no-files-found: error
+2026-12-03T17:14:40.4438968Z   retention-days: 7
+2026-12-03T17:14:40.4439220Z   compression-level: 6
+2026-12-03T17:14:40.4439480Z   overwrite: false
+2026-12-03T17:14:40.4439744Z   include-hidden-files: false
+2026-12-03T17:14:40.4440031Z   archive: true
+2026-12-03T17:14:40.4440300Z env:
+2026-12-03T17:14:40.4440528Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:14:40.4440834Z   PYTHONUTF8: 1
+2026-12-03T17:14:40.4441183Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:14:40.4441749Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:14:40.4442380Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:14:40.4442875Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:14:40.4443427Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:14:40.4443950Z   CARR_PYTHON: D:\a\_temp\res05-picker-python\Scripts\python.exe
+2026-12-03T17:14:40.4444388Z ##[endgroup]
+2026-12-03T17:14:40.6291733Z With the provided path, there will be 11 files uploaded
+2026-12-03T17:14:40.6297341Z Artifact name is valid!
+2026-12-03T17:14:40.6299038Z Root directory input is valid!
+2026-12-03T17:14:40.8477247Z Uploading artifact: res05-native-picker-d0a2bea7b8162be7f889d6b8cd159abf5c1532e6.zip
+2026-12-03T17:14:40.8518103Z Beginning upload of artifact content to blob storage
+2026-12-03T17:14:40.9637118Z Uploaded bytes 14003
+2026-12-03T17:14:40.9817004Z Finished uploading artifact content to blob storage!
+2026-12-03T17:14:40.9819852Z SHA256 digest of uploaded artifact is 5b70ff435a25ce9ba163a5fb52549998bc88d08b5d0ea1d5853e882f86f06e4e
+2026-12-03T17:14:40.9820792Z Finalizing artifact upload
+2026-12-03T17:14:41.3514640Z Artifact res05-native-picker-d0a2bea7b8162be7f889d6b8cd159abf5c1532e6 successfully finalized. Artifact ID 15753797021
+2026-12-03T17:14:41.3516636Z Artifact res05-native-picker-d0a2bea7b8162be7f889d6b8cd159abf5c1532e6 has been successfully uploaded! Final size is 14003 bytes. Artifact ID is 15753797021
+2026-12-03T17:14:41.3521845Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47157548894/artifacts/15753797021
+2026-12-03T17:14:41.3847876Z Post job cleanup.
+2026-12-03T17:14:41.5959427Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:14:41.6346757Z git version 2.56.1.windows.1
+2026-12-03T17:14:41.6413145Z Temporarily overriding HOME='D:\a\_temp\38e440c5-0948-40b7-bb2d-f497c196ecaf' before making global git config changes
+2026-12-03T17:14:41.6414219Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:14:41.6425244Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T17:14:41.6740127Z Removing SSH command configuration
+2026-12-03T17:14:41.6751333Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:14:41.7079688Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:14:42.2680086Z Removing HTTP extra header
+2026-12-03T17:14:42.2690879Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:14:42.3014366Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:14:42.8235242Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:14:42.8247604Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:14:42.8569052Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:14:43.4189481Z Cleaning up orphan processes

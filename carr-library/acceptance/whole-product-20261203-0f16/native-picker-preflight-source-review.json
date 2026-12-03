@@ -1,0 +1,58 @@
+{
+  "schema": "res05-native-common-picker-preflight-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY_PENDING_LITERAL_HELPER_PIN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_source": "60dc54148072da8bcf20d8758db383293bb26778",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_musicgen_picker_preflight.py",
+      "blob": "2e2b788c159e471a902e3c397c582dcc48a7d8de",
+      "bytes": 16911,
+      "sha256": "a9ee55bfc48f51de15e0109f4159197282fbe4d2d2c6e2f25a8966594ae74fdd"
+    },
+    {
+      "path": null,
+      "path_note": "The workflow blob was reviewed in full; its exact repository path was not supplied in the review request and is not inferred here.",
+      "blob": "1dbb913aef21299c605c5252d4f7a8790f40531c",
+      "bytes": 4517,
+      "sha256": "4b0a1b51bbd2b7e2675e71bc0303ca5fba53003307c2b1195b5f974c7d2c856c"
+    }
+  ],
+  "helper_contract": {
+    "independent_review": "b80630e191e9e87bb7998da1d551202617841b41",
+    "expected_mechanical_merge_blob": "5cd24296820f5418d28149b881dcf392dc51469a",
+    "current_literal": null,
+    "requirement": "Before publication, replace only PROBE_BLOB=None with the exact independently reviewed merged helper blob; the current checked_probe refuses execution."
+  },
+  "review": {
+    "all_code_read": true,
+    "compile": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "native_execution": "NOT_RUN",
+    "models_or_installer": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "no_concrete_source_blocker": true
+  },
+  "observed_contracts": [
+    "Six separate actual Windows child processes: Open, Save, Folder, serial File→Folder→MessageDialog Yes, active File cleanup, active Folder cleanup.",
+    "Each child loads the exact source-pinned NativeControls/CleanupOwnedModals classes rather than copied guard logic; original helper hash checked before import, after import and after interaction.",
+    "Real wx FileDialog/DirDialog ShowModal, native UIA/SendInput and actual GetPath result; returned path is canonically compared to the authored Unicode path; Save must not write a file.",
+    "Positive flow ends the synthetic wx inner and outer dialogs only after actual picker helper return; native result/path and inner/outer return codes must all pass.",
+    "Negative flow captures the active native identity without acceptance input, releases observer COM, uses unchanged real cleanup class, and requires native/inner/outer ID_CANCEL plus actual unwind and frame completion.",
+    "Each case records original JSON, full bounded output bytes, hashes, exit and timeout; six actual PASS cases and unchanged helper required for aggregate PASS.",
+    "Same Windows2022/x64 Python3.11, canonical hash-pinned55 desktop lock, exact two complete source test selections. Failed source contracts remain a failed job even when native diagnostics are collected.",
+    "100s GUI deadline,120s owned child timeout,13min native step,18min job. No model, installer, payload execution or user-library mutation."
+  ],
+  "count_boundaries": {
+    "helper_cases_expected": 56,
+    "diagnostic_cases_expected": 46,
+    "counts_structural_only": true,
+    "ci_check_requires_complete_modules_and_exit_success": true
+  },
+  "limitations": [
+    "Synthetic owned common-dialog acceptance only; it does not qualify installed MusicGen setup/generation or whole product.",
+    "PROBE_BLOB is intentionally unbound in this reviewed draft; exact literal repin still required.",
+    "No compile, pytest or Windows operation was performed by this review."
+  ],
+  "refs_changed": [],
+  "ci_runs_scheduled": []
+}

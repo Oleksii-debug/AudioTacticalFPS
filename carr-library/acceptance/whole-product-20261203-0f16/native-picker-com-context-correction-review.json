@@ -1,0 +1,69 @@
+{
+  "schema": "res05-native-picker-preflight-com-context-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_source": "d0a2bea7b8162be7f889d6b8cd159abf5c1532e6",
+  "baseline": {
+    "harness": "a41ad54ab60a3e102d5894ec88803aba11d7663b",
+    "workflow": "1dbb913aef21299c605c5252d4f7a8790f40531c"
+  },
+  "candidate": {
+    "harness": {
+      "blob": "416866d9df5ace8bceecb24b4f95593353b2c90f",
+      "bytes": 17229,
+      "sha256": "ccbb6a79c6acbca87affe30f9b26a1e752d6df9dce47b8631a425b62430432c3"
+    },
+    "workflow": {
+      "blob": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+      "bytes": 4517,
+      "sha256": "79b8be9dd73879999905a412a7d362b97f5c4c21c2179d0f1c680be7eb6b5a45"
+    }
+  },
+  "source_checks": {
+    "exact_two_unique_harness_replacements": true,
+    "anchor_counts": [
+      1,
+      1
+    ],
+    "one_workflow_literal_reverse_exact": true,
+    "product_helper_pin_unchanged": "5cd24296820f5418d28149b881dcf392dc51469a",
+    "all_six_native_acceptance_criteria_unchanged": true,
+    "final_len_six_all_pass_and_helper_identity_unchanged": true,
+    "source_modules_and_deadlines_unchanged": true,
+    "cancel_in_progress": false
+  },
+  "com_source": {
+    "repository": "enthought/comtypes",
+    "version": "1.5.0",
+    "init_blob": "4187dc863563513b5daf57cf1f5f23a0d6563cc5",
+    "fact": "First import calls CoInitializeEx with default COINIT_APARTMENTTHREADED on importing thread. Product probe run_ui preimports comtypes.client on main thread before NativeControls observer requests MTA.",
+    "official_API": "https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-coinitializeex",
+    "API_fact": "Incompatible apartment reinitialization on the same thread returns RPC_E_CHANGED_MODE.",
+    "scope": "Confirmed source-context defect; current original execution cause not yet read."
+  },
+  "behavior": {
+    "main_thread_seed": "Matches existing real product GUI context without modifying NativeControls or process-wide coinit_flags.",
+    "fail_fast": "After retaining first failed actual record/log/report, lists remaining modes as not_run_cases and stops. Aggregate stays FAIL; a shorter list can never satisfy six actual PASS cases.",
+    "concurrency": "Commit-scoped diagnostic group allows the corrected diagnostic alongside the original without cancellation. Full product CARR workflow unchanged."
+  },
+  "original_run": {
+    "id": 47157548894,
+    "job_id": 144435623322,
+    "head_sha": "d0a2bea7b8162be7f889d6b8cd159abf5c1532e6",
+    "last_read": {
+      "compile_step": "SUCCESS",
+      "source_contract_step": "SUCCESS",
+      "native_step": "IN_PROGRESS"
+    },
+    "raw_logs_retrieved": false
+  },
+  "validation": {
+    "source_review": "PASS",
+    "corrected_compile": "NOT_RUN",
+    "corrected_source_cases": "NOT_RUN",
+    "corrected_native_cases": "NOT_RUN",
+    "product_qualification": "NOT_CLAIMED"
+  },
+  "refs_changed": [],
+  "runs_scheduled": []
+}

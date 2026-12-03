@@ -1,0 +1,29 @@
+{
+  "schema": "res05-picker-cleanup-interoperability-review/1",
+  "review_status": "APPROVED_SOURCE_ONLY",
+  "baseline_probe": "bc811b24a337e26d0d91959146fd032be075d859",
+  "picker_probe": "00ec6269d54836483b1fa662624bfe2f5d674d3a",
+  "picker_tests": "61215adb926401a397a92dd0ab742afe5cd3f421",
+  "picker_map": "caa527313ed03025012076a6a716b825375e937b",
+  "cleanup_probe": "1e8bc4a73dfca357413ab83cd7f4924fa3a76a3d",
+  "cleanup_tests": "288e798821b755adef344ef5766ed98897fd5e63",
+  "cleanup_map": "e6756ccb7ef3b57a0ae7cff96475dfb1fd077ec0",
+  "read_scope": "Read all five cleanup edits and eight added source cases against the actual picker API; applied all five edits to candidate00ec and reversed them exactly.",
+  "composition_unique_anchors": 5,
+  "reverse_byte_equality": true,
+  "baseline_test_prefix": true,
+  "expected_combined_cases": 56,
+  "findings": [
+    "The four-field plain track_picker dictionary is captured before any filename lookup; observer close releases COM without clearing failure metadata.",
+    "Failure cleanup validates native HWND/PID/title/GW_OWNER and owned owner before one asynchronous WM_CLOSE; it waits for actual disappearance and owner enabled without using the observer stop event.",
+    "The shared callback keeps only plain metadata and is consumed on the GUI thread; no UIA object crosses threads.",
+    "Existing wx cleanup starts on a later event turn after native modal settlement; unchanged EVT_WINDOW_DESTROY then governs nested wx cleanup.",
+    "Positive picker closure does not require parent enabled, preserving the synchronous FileDialog→DirDialog→MessageBox production sequence.",
+    "Exact source/test composition contains no overlapping anchors and preserves the old34 test prefix; picker14 and cleanup8 cases are distinct."
+  ],
+  "compile": "NOT_RUN",
+  "test_execution": "NOT_RUN",
+  "native_preflight": "NOT_RUN",
+  "full_installed_product": "NOT_RUN",
+  "refs_changed": []
+}

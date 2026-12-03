@@ -1,0 +1,32 @@
+{
+  "schema": "res05-native-picker-preflight-lifecycle-review/1",
+  "review_status": "APPROVED_SOURCE_ONLY",
+  "harness_blob": "2e2b788c159e471a902e3c397c582dcc48a7d8de",
+  "review_scope": "Actual Windows fixture lifecycle only; catalog owns complete harness/workflow review.",
+  "helper_scope": "Candidate track_picker/picker/CleanupOwnedModals API; PROBE_BLOB is currently None and must be exact-bound before execution.",
+  "cases": [
+    "open",
+    "save",
+    "folder",
+    "chain",
+    "cleanup-file",
+    "cleanup-folder"
+  ],
+  "findings": [
+    "The fixture constructs two genuine nested wx modal dialogs, then a native FileDialog/DirDialog owned by the inner dialog; no application/model/installer object is invoked.",
+    "Positive Open/Save/Folder calls the unchanged helper signature, requires actual ID_OK and canonical returned path, then waits for the inner wx owner to be interactive before scheduling its EndModal on the GUI thread.",
+    "The chain opens FileDialog, immediately DirDialog, then MessageDialog in one GUI callback, matching the production synchronous modal sequence; it requires exact file/folder return values and actual ID_YES.",
+    "Negative cases first observe and track the exact native picker through the same production acceptance helper. They never change the path or send acceptance input, and retain plain identity after COM close.",
+    "The same CleanupOwnedModals callback cancels the native dialog, waits for owner readiness, then uses the existing destroy-driven inner/outer unwind; close handlers report an error if an enclosing dialog is closed before its nested return.",
+    "Positive inner Destroy follows ShowModal return; outer EndModal and frame finish are deferred with wx.CallAfter. Negative cleanup is not bypassed by those positive-only callbacks.",
+    "Every case requires native/inner/outer returned, cleanup finished, observer settled, no errors, and unchanged helper bytes. Negative cases additionally require all three actual ID_CANCEL results.",
+    "Six cases are separate child processes with the stated 100-second GUI and 120-second parent deadlines; successful evidence qualifies only helper interactions."
+  ],
+  "concrete_blockers_found": [],
+  "suggested_source_changes": [],
+  "compile": "NOT_RUN",
+  "source_tests": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "refs_changed": [],
+  "ci_runs_created": []
+}
