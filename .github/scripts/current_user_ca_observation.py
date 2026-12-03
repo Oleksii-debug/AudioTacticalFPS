@@ -109,15 +109,42 @@ def receipt_summary(path, value):
         "after_count": None if value["after"] is None else len(value["after"]),
         "native_error": None if value.get("error") is None else str(value["error"])[:4096]}
 
+
+def retained_baseline(path, expected_sha256, expected):
+    """Restore only the previously admitted exact absent-certificate baseline."""
+    if not re.fullmatch("[0-9a-f]{64}", expected_sha256 or ""):
+        raise ValueError("The independently retained baseline hash is required.")
+    raw = ordinary_bytes(path)
+    if sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("The independently retained baseline bytes changed.")
+    value = json.loads(raw)
+    if (type(value) is not dict
+            or set(value) != {"schema", "thumbprint", "der_sha256", "roots"}
+            or value["schema"] != "resonance-owned-current-user-ca-baseline/1"
+            or value["thumbprint"] != expected["tls_thumbprint"]
+            or value["der_sha256"] != expected["tls_der_sha256"]):
+        raise ValueError("The retained baseline belongs to another exact certificate.")
+    roots(value["roots"])
+    if any(row["thumbprint"] == value["thumbprint"] for row in value["roots"]):
+        raise ValueError("Never adopt or delete a certificate present before this diagnostic.")
+    return value
+
 def displayed_thumbprints(text):
     # Accept only actual displayed hexadecimal digits with spaces/colons.
     pattern = r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f][\s:]*){39}[0-9A-Fa-f](?![0-9A-Fa-f])"
     return {re.sub(r"[\s:]", "", item).upper() for item in re.findall(pattern, text)}
 
 
-def admitted_prompt(row, pid, thumbprint):
+def admitted_prompt(row, pid, thumbprint, mode="add", *, initial=True):
+    prompts = {
+        "add": ("Security Warning", "Do you want to install this certificate?"),
+        "remove": ("Root Certificate Store", "Do you want to DELETE the following certificate from the Root Store?"),
+    }
+    if mode not in prompts:
+        raise ValueError("Consent is limited to the exact owned add or removal.")
+    title, action = prompts[mode]
     if (row.get("pid") != pid or row.get("class") != "#32770"
-            or row.get("title") != "Security Warning"
+            or row.get("title") != title
             or not row.get("visible") or not row.get("enabled")
             or row.get("root") != row.get("hwnd")
             or any(owner.get("pid") != pid for owner in row.get("owners", []))):
@@ -126,7 +153,7 @@ def admitted_prompt(row, pid, thumbprint):
     if type(children) is not list or not 1 <= len(children) <= MAX_CHILDREN:
         raise ValueError("A bounded actual descendant inventory is required.")
     texts = "\n".join(item["text"] for item in children)
-    if SUBJECT not in texts or thumbprint not in displayed_thumbprints(texts):
+    if SUBJECT not in texts or action not in texts or thumbprint not in displayed_thumbprints(texts):
         raise ValueError("The actual warning does not identify the exact generated certificate.")
     selected = {}
     for control_id, caption in ((6, "Yes"), (7, "No")):
@@ -139,6 +166,8 @@ def admitted_prompt(row, pid, thumbprint):
         selected[caption.lower()] = found[0]["hwnd"]
     if row.get("focus") not in selected.values():
         raise ValueError("Keyboard consent requires focus on an actual owned choice.")
+    if mode == "remove" and initial and row["focus"] != selected["no"]:
+        raise ValueError("Removal consent must first observe the actual default No focus.")
     if row.get("modifiers"):
         raise ValueError("Unexpected live keyboard modifiers prevent consent.")
     return selected
@@ -279,6 +308,13 @@ def main(args):
     baseline = None
     baseline_path = output / "baseline.json"
     baseline_sha = None
+    restoring = args.restore_baseline is not None
+    report["operation"] = "restore-only" if restoring else "add-remove-cycle"
+    if restoring:
+        baseline_path = args.restore_baseline.resolve(strict=True)
+        baseline_sha = args.baseline_sha256
+        baseline = retained_baseline(baseline_path, baseline_sha, expected)
+        report["baseline_sha256"] = baseline_sha
     started = time.monotonic()
     finished = threading.Event()
     def watchdog():
@@ -325,8 +361,9 @@ def main(args):
                     if consent and step < 2:
                         try:
                             initial = json.loads(ordinary_bytes(Path(str(receipt) + ".started.json")))
-                            child_receipt(initial, "add", process.pid, expected)
-                            choices = admitted_prompt(observed, process.pid, expected["tls_thumbprint"])
+                            child_receipt(initial, mode, process.pid, expected)
+                            choices = admitted_prompt(observed, process.pid, expected["tls_thumbprint"],
+                                                      mode, initial=(step == 0))
                             if observed.get("descendant_error"):
                                 raise ValueError("The complete warning inventory was not readable.")
                         except (OSError, ValueError, KeyError, TypeError) as error:
@@ -350,7 +387,8 @@ def main(args):
                                 row["keys"].append("Space on exact owned Yes")
                                 row["consent"] = {"hwnd": observed["hwnd"], "pid": process.pid,
                                     "thumbprint": expected["tls_thumbprint"],
-                                    "subject": SUBJECT, "button": choices["yes"]}
+                                    "subject": SUBJECT, "button": choices["yes"],
+                                    "operation": mode, "title": observed["title"]}
                                 step = 2
                             persist()
                     wx.YieldIfNeeded()
@@ -395,27 +433,28 @@ def main(args):
                         raise cleanup_error
 
     try:
-        original = operation("inventory", 20)
-        baseline = {"schema": "resonance-owned-current-user-ca-baseline/1",
-            "thumbprint": expected["tls_thumbprint"], "der_sha256": expected["tls_der_sha256"],
-            "roots": original["after"]}
-        if any(row["thumbprint"] == expected["tls_thumbprint"] for row in baseline["roots"]):
-            baseline = None
-            raise ValueError("Do not adopt a certificate present before this diagnostic.")
-        baseline_sha = write_new(baseline_path, baseline)
-        report["baseline_sha256"] = baseline_sha
-        added = operation("add", 35, consent=True)
-        if roots(added["after"]) != sorted(roots(baseline["roots"]) + [
-                (expected["tls_thumbprint"], expected["tls_der_sha256"])]):
-            raise ValueError("The observed add changed more than its exact owned certificate.")
-        report["added"] = True
+        if not restoring:
+            original = operation("inventory", 20)
+            baseline = {"schema": "resonance-owned-current-user-ca-baseline/1",
+                "thumbprint": expected["tls_thumbprint"], "der_sha256": expected["tls_der_sha256"],
+                "roots": original["after"]}
+            if any(row["thumbprint"] == expected["tls_thumbprint"] for row in baseline["roots"]):
+                baseline = None
+                raise ValueError("Do not adopt a certificate present before this diagnostic.")
+            baseline_sha = write_new(baseline_path, baseline)
+            report["baseline_sha256"] = baseline_sha
+            added = operation("add", 35, consent=True)
+            if roots(added["after"]) != sorted(roots(baseline["roots"]) + [
+                    (expected["tls_thumbprint"], expected["tls_der_sha256"])]):
+                raise ValueError("The observed add changed more than its exact owned certificate.")
+            report["added"] = True
     except BaseException as error:
         report["first_error"] = type(error).__name__ + ": " + str(error)
         report["traceback"] = traceback.format_exc()[-16384:]
     finally:
         if baseline is not None and baseline_sha is not None:
             try:
-                removed = operation("remove", 20)
+                removed = operation("remove", 20, consent=True)
                 final = operation("inventory", 20)
                 if roots(removed["after"]) != roots(baseline["roots"]) or roots(final["after"]) != roots(baseline["roots"]):
                     raise ValueError("The complete original Root inventory was not restored.")
@@ -423,7 +462,7 @@ def main(args):
             except BaseException as error:
                 report["cleanup_errors"].append(type(error).__name__ + ": " + str(error))
         report["elapsed"] = time.monotonic() - started
-        report["status"] = ("PASS" if report.get("added") and report["first_error"] is None
+        report["status"] = ("PASS" if (restoring or report.get("added")) and report["first_error"] is None
             and not report["cleanup_errors"] and report["root_cleanup"] == "PASS" else "FAIL")
         report["phase"] = "finished"
         finished.set()
@@ -443,6 +482,7 @@ def sample_prompt():
             "class": "Button", "pid": pid, "root": hwnd, "visible": True, "enabled": True})
     result["children"].append({"hwnd": 703, "id": 1, "text": SUBJECT + "\n" + "AB " * 19 + "AB",
         "class": "Static", "pid": pid, "root": hwnd, "visible": True, "enabled": True})
+    result["children"][-1]["text"] += "\nDo you want to install this certificate?"
     return result
 
 
@@ -551,13 +591,98 @@ class Contracts(unittest.TestCase):
             self.assertEqual(row["sha256"], sha256(raw).hexdigest())
 
 
+
+    def removal_prompt(self):
+        row = sample_prompt()
+        row["title"] = "Root Certificate Store"
+        row["children"][-1]["text"] = (
+            "Do you want to DELETE the following certificate from the Root Store?\r\n"
+            "Subject : " + SUBJECT + "\r\nThumbprint (sha1) : " + "AB " * 19 + "AB")
+        return row
+
+    def test_actual_removal_title_action_identity_and_default_no(self):
+        row = self.removal_prompt()
+        self.assertEqual(admitted_prompt(row, 321, "AB" * 20, "remove"),
+                         {"yes": 701, "no": 702})
+        self.assertEqual(row["focus"], 702)
+
+    def test_removal_prompt_cannot_authorize_an_add(self):
+        with self.assertRaises(ValueError):
+            admitted_prompt(self.removal_prompt(), 321, "AB" * 20, "add")
+
+    def test_removal_requires_the_actual_delete_action_text(self):
+        row = sample_prompt(); row["title"] = "Root Certificate Store"
+        with self.assertRaises(ValueError):
+            admitted_prompt(row, 321, "AB" * 20, "remove")
+
+    def test_removal_refuses_another_certificate_thumbprint(self):
+        with self.assertRaises(ValueError):
+            admitted_prompt(self.removal_prompt(), 321, "AC" * 20, "remove")
+
+    def test_removal_never_starts_with_an_unobserved_yes_default(self):
+        row = self.removal_prompt(); row["focus"] = 701
+        with self.assertRaises(ValueError):
+            admitted_prompt(row, 321, "AB" * 20, "remove")
+
+    def test_removal_yes_requires_the_preceding_owned_choice_navigation(self):
+        row = self.removal_prompt(); row["focus"] = 701
+        self.assertEqual(admitted_prompt(row, 321, "AB" * 20, "remove", initial=False)["yes"], 701)
+
+    def baseline_file(self, directory, *, thumbprint="AB" * 20, roots_rows=None):
+        value = {"schema": "resonance-owned-current-user-ca-baseline/1",
+                 "thumbprint": thumbprint, "der_sha256": "1" * 64,
+                 "roots": [] if roots_rows is None else roots_rows}
+        path = Path(directory) / "actual-baseline.json"
+        checksum = write_new(path, value)
+        return path, checksum, value
+
+    def test_restore_requires_the_exact_retained_original_file(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path, checksum, value = self.baseline_file(directory)
+            expected = {"tls_thumbprint": "AB" * 20, "tls_der_sha256": "1" * 64}
+            self.assertEqual(retained_baseline(path, checksum, expected), value)
+            self.assertEqual(sha256(ordinary_bytes(path)).hexdigest(), checksum)
+
+    def test_restore_rejects_changed_baseline_bytes(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path, checksum, _value = self.baseline_file(directory)
+            path.write_bytes(ordinary_bytes(path) + b" ")
+            with self.assertRaises(ValueError):
+                retained_baseline(path, checksum,
+                    {"tls_thumbprint": "AB" * 20, "tls_der_sha256": "1" * 64})
+
+    def test_restore_rejects_a_valid_file_for_another_certificate(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path, checksum, _value = self.baseline_file(directory, thumbprint="CD" * 20)
+            with self.assertRaises(ValueError):
+                retained_baseline(path, checksum,
+                    {"tls_thumbprint": "AB" * 20, "tls_der_sha256": "1" * 64})
+
+    def test_restore_cannot_adopt_a_preexisting_root(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path, checksum, _value = self.baseline_file(directory,
+                roots_rows=[{"thumbprint": "AB" * 20, "sha256": "1" * 64}])
+            with self.assertRaises(ValueError):
+                retained_baseline(path, checksum,
+                    {"tls_thumbprint": "AB" * 20, "tls_der_sha256": "1" * 64})
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Contracts))
         print(json.dumps({"tests": result.testsRun, "failures": len(result.failures),
             "errors": len(result.errors), "skipped": len(result.skipped)}))
-        raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 17 and not result.skipped else 1)
+        raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 27 and not result.skipped else 1)
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("checkout", "tooling", "fixture", "powershell", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    raise SystemExit(main(parser.parse_args()))
+    parser.add_argument("--restore-baseline", type=Path)
+    parser.add_argument("--baseline-sha256")
+    args = parser.parse_args()
+    if (args.restore_baseline is None) != (args.baseline_sha256 is None):
+        parser.error("Restore-only requires the original baseline and its independently retained digest together.")
+    raise SystemExit(main(args))

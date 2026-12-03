@@ -26,7 +26,7 @@ jobs:
     env:
       PRODUCT_SHA: 7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6
       PRODUCT_TREE: 9876c1e935cbf3e73c760da64a07b7027de41523
-      HELPER_BLOB: 10404be32a9605106b6247b0d061fb4aae2e9c7d
+      HELPER_BLOB: 9cd39fbfbcd71e8f4e5371d3a0eabeb4a0207b68
       CHILD_BLOB: 133afa57ac3fd7e9ea87e2cbb3f8b0afc6a5d4ad
       FIXTURE_BLOB: ce885b4e18b40af051f1f2b21642021f1e31ac47
       UTILITY_BLOB: 2791de9b993ce9ac3f583e5312af509939dabfb9
@@ -56,7 +56,7 @@ jobs:
           python-version: '3.11.9'
           architecture: x64
 
-      - name: Verify exact sources and run seventeen early admission contracts
+      - name: Verify exact sources and run twenty-seven early admission contracts
         timeout-minutes: 3
         run: |
           $ErrorActionPreference='Stop'
@@ -89,7 +89,7 @@ jobs:
           New-Item -ItemType Directory -Path $work | Out-Null
           "CA_OBSERVATION_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           python -I -B -X utf8 (Join-Path $tooling '.github/scripts/current_user_ca_observation.py') --self-test 2>&1 | Tee-Object (Join-Path $work 'contracts.txt')
-          if ($LASTEXITCODE -ne 0) { throw 'The exact seventeen no-skip admission contracts failed.' }
+          if ($LASTEXITCODE -ne 0) { throw 'The exact twenty-seven no-skip admission contracts failed.' }
 
       - name: Prepare only the existing local synthetic CA fixture
         timeout-minutes: 5
@@ -140,8 +140,24 @@ jobs:
           }
           $child=Join-Path $env:GITHUB_WORKSPACE 'tooling/.github/scripts/owned_current_user_ca.ps1'
           if ((git hash-object $child).Trim() -cne $env:CHILD_BLOB -or $LASTEXITCODE -ne 0) { throw 'The exact scoped restoration source changed.' }
-          & $child -Mode remove -Certificate (Join-Path $work 'fixture/tls.der') -DerSha256 $state.tls_der_sha256 -Thumbprint $state.tls_thumbprint -Baseline $baseline -BaselineSha256 $report.baseline_sha256 -Result (Join-Path $work 'evidence/independent-cleanup.json')
+          $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling'
+          $helper=Join-Path $tooling '.github/scripts/current_user_ca_observation.py'
+          if ((git hash-object $helper).Trim() -cne $env:HELPER_BLOB -or $LASTEXITCODE -ne 0) { throw 'The exact owned consent observer changed.' }
+          $hostPowerShell=Join-Path $PSHOME 'pwsh.exe'
+          if ((Get-AuthenticodeSignature -LiteralPath $hostPowerShell).Status -ne 'Valid') { throw 'The existing PowerShell host signature changed.' }
+          $output=Join-Path $work 'independent-cleanup'
+          python -I -B -X utf8 $helper --checkout (Get-Location).Path --tooling $tooling --fixture (Join-Path $work 'fixture') --powershell $hostPowerShell --output $output --restore-baseline $baseline --baseline-sha256 $report.baseline_sha256 2>&1 | Tee-Object (Join-Path $work 'independent-cleanup.txt')
           if ($LASTEXITCODE -ne 0) { throw 'Independent complete Root restoration failed.' }
+          $proof=Get-Content -LiteralPath (Join-Path $output 'qualification.json') -Raw | ConvertFrom-Json
+          if ($proof.status -cne 'PASS' -or $proof.operation -cne 'restore-only' -or
+              $proof.root_cleanup -cne 'PASS' -or $proof.added -eq $true -or
+              (@($proof.operations | ForEach-Object {$_.mode}) -join ',') -cne 'remove,inventory' -or
+              @($proof.operations | Where-Object {$_.status -cne 'PASS' -or $_.owned_cleanup -cne 'PASS'}).Count -ne 0 -or
+              $proof.baseline_sha256 -cne $report.baseline_sha256 -or
+              $proof.source_commit -cne $env:PRODUCT_SHA -or $proof.source_tree -cne $env:PRODUCT_TREE -or
+              $proof.thumbprint -cne $state.tls_thumbprint -or $proof.der_sha256 -cne $state.tls_der_sha256) {
+            throw 'Independent cleanup must retain the original authority and perform no new Add.'
+          }
 
       - name: Retain bounded public-certificate and native-window receipts without private keys
         if: always()
@@ -151,10 +167,14 @@ jobs:
           import hashlib,json,os,pathlib,stat
           root=pathlib.Path(os.environ.get('CA_OBSERVATION_WORK','__absent__'))
           names=['contracts.txt','preparation.txt','native.txt','fixture/fixture.json',
-                 'evidence/qualification.json','evidence/baseline.json','evidence/independent-cleanup.json']
+                 'evidence/qualification.json','evidence/baseline.json','independent-cleanup.txt',
+                 'independent-cleanup/qualification.json']
           for i,mode in enumerate(('inventory','add','remove','inventory')):
               names += [f'evidence/{i}-{mode}.json',f'evidence/{i}-{mode}.json.started.json',
                         f'evidence/{i}.out.txt',f'evidence/{i}.err.txt']
+          for i,mode in enumerate(('remove','inventory')):
+              names += [f'independent-cleanup/{i}-{mode}.json',f'independent-cleanup/{i}-{mode}.json.started.json',
+                        f'independent-cleanup/{i}.out.txt',f'independent-cleanup/{i}.err.txt']
           used=display=0
           for name in names:
               path=root/name
