@@ -214,6 +214,13 @@ def strict_inventory(root):
     return rows
 
 
+def native_environment(owned, product, binary):
+    environment = owned.source_environment(product)
+    # Preserve the original qualification's relocated b6000 shared-library lookup.
+    environment["LD_LIBRARY_PATH"] = str(binary.parent)
+    return environment
+
+
 def owned_bind_receipt(path, port):
     # b6000 emits this only after bind_to_port succeeds and wait_until_ready returns.
     with path.open("rb") as stream:
@@ -366,7 +373,7 @@ def main(argv=None):
         save(output / "experiment.json", report)
         with (output / "server.log").open("xb") as log:
             server = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                      env=owned.source_environment(product), start_new_session=True)
+                                      env=native_environment(owned, product, binary), start_new_session=True)
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             deadline = time.monotonic() + 180
             while True:

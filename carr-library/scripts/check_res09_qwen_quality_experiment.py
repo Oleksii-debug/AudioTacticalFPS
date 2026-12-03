@@ -52,6 +52,10 @@ class ExperimentContracts(unittest.TestCase):
         self.assertIn("carr-library/src/carr_library/providers.py", modules)
         self.assertEqual(owned.REVISION, "293ca9a10157b0e5fc5cb32af8b636a88bede891")
         self.assertEqual(providers.QWEN_TRANSLATION_PROVIDER, adapter.ADAPTER)
+        binary = DIAGNOSTIC / "owned-runtime/build/bin/llama-server"
+        environment = experiment.native_environment(owned, PRODUCT, binary)
+        self.assertEqual(environment["LD_LIBRARY_PATH"], str(binary.parent))
+        self.assertEqual(environment["OMP_NUM_THREADS"], "2")
         for row, parts, mask in plans:
             self.assertEqual("".join(parts), row["source"])
             self.assertEqual(len(parts), len(mask))
