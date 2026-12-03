@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PRODUCT_SHA: '61346b0298b55f4aed6bb66627043f5b180d6a21'
+  PRODUCT_SHA: 'd4842a9bc8bd3c44fcd4ee7a55e527668dec9781'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -59,7 +59,7 @@ jobs:
       - name: Check out the immutable composed product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '61346b0298b55f4aed6bb66627043f5b180d6a21'
+          ref: 'd4842a9bc8bd3c44fcd4ee7a55e527668dec9781'
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -209,7 +209,7 @@ jobs:
           "$COMPOSED_PYTHON" -I -B -X utf8 control/carr-library/scripts/qualify_composed_source.py \
             --phase identity --project "$COMPOSED_PROJECT" --evidence "$COMPOSED_EVIDENCE" \
             --control-commit "$GITHUB_SHA"
-      - name: Require all 185 common complete offline modules
+      - name: Require all 186 common complete offline modules
         id: common
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 28

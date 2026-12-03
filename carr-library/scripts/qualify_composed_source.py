@@ -24,7 +24,7 @@ VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
     r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
-EXPECTED_GROUP_COUNTS = dict(common=185, linux=2, windows=2, windows_media=7, loopback=3, mixed=2)
+EXPECTED_GROUP_COUNTS = dict(common=186, linux=2, windows=2, windows_media=7, loopback=3, mixed=2)
 
 
 def stamp():
@@ -63,15 +63,15 @@ def inventory():
             raise ValueError("The explicit full-module inventory is malformed: " + key)
     offline = [item for key in ("common", "linux", "windows", "windows_media")
                for item in groups[key]]
-    if (len(offline) != 196 or len(set(offline)) != 196
+    if (len(offline) != 197 or len(set(offline)) != 197
             or set(offline).intersection(groups["loopback"])):
         raise ValueError("The finite suite union contains a duplicate or wrong count.")
-    if manifest["counts"] != dict(unique_offline=198, strict_unique_offline=196,
-                                  common=185, linux_offline=189,
-                                  windows_offline=196, loopback=3, mixed=2):
+    if manifest["counts"] != dict(unique_offline=199, strict_unique_offline=197,
+                                  common=186, linux_offline=190,
+                                  windows_offline=197, loopback=3, mixed=2):
         raise ValueError("The reviewed platform inventory counts changed.")
-    if manifest["strict_counts"] != dict(unique_offline=196, common=185, linux_offline=187,
-                                         windows_offline=194, loopback=3):
+    if manifest["strict_counts"] != dict(unique_offline=197, common=186, linux_offline=188,
+                                         windows_offline=195, loopback=3):
         raise ValueError("The strict zero-skip inventory counts changed.")
     if set(groups["mixed"]).intersection(offline + groups["loopback"]):
         raise ValueError("A mixed module duplicates a strict module.")

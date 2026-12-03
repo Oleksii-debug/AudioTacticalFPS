@@ -1,6 +1,6 @@
 # Complete platform obligations in the composed source gate
 
-This source-only receiver keeps the original 160 offline full modules and three numeric-loopback fixture modules, then adds the reviewed current-product union and the canonical native-validation cleanup module. Its finite inventory contains 196 strict offline modules and two complete mixed-platform modules. Linux schedules 192 full modules including loopback; Windows schedules 199. The original strict runner remains unchanged.
+This source-only receiver keeps the original 160 offline full modules and three numeric-loopback fixture modules, then adds the reviewed current-product union and the canonical native-validation cleanup and complete translation-structure modules. Its finite inventory contains 197 strict offline modules and two complete mixed-platform modules. Linux schedules 193 full modules including loopback; Windows schedules 200. The original strict runner remains unchanged.
 
 ## Exact execution boundary
 
@@ -18,6 +18,8 @@ The additive hash lock keeps NumPy 2.3.5 and admits the exact SciPy/pyannote.cor
 
 Seven full media modules require the existing pinned Windows FFmpeg runtime, verified before and after execution. The Linux media omission is explicitly NOT_SCHEDULED. Application builds, application installation, actual model inference, managed updates and native accessibility/NVDA acceptance remain separate gates.
 
-## Draft status
+## Exact source and execution status
 
-The receiver source and eight new contracts have not been parsed or executed in the unavailable local executor. The draft currently awaits root's final canonical and translation-performance product identity. It must be rebound, reviewed and published before any source result is claimed. Existing earlier results remain attached to their original exact source.
+The manifest and both workflow checkout literals select product `d4842a9bc8bd3c44fcd4ee7a55e527668dec9781`, root tree `3ea196dee5c2d439ed7116c6f57589ad133b4617` and application source `23b575df0168be47903cc6e0aa6f548065699806`. The unchanged strict runner is blob `889d7f304b532f5a2d97a91b92f55e72a642527a`. All 202 selected module files are present in this immutable product tree.
+
+The receiver source and eight new contracts have not been parsed or executed in the unavailable local executor. Fresh source qualification is required after review and publication. Existing earlier results remain attached to their original exact source, including the original Windows Qwen-loopback failure; none is transferred to this composition.
