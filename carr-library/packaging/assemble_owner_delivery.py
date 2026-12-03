@@ -136,9 +136,11 @@ def qualify_standard_setup(prepared, qualification, core, commit, output):
     return report
 
 
-def assemble(work: Path, commit: str):
+def assemble(work: Path, commit: str, *, signing_profile=None):
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
+    if signing_profile is not None:
+        signing_profile = Path(signing_profile).absolute()
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
     existing.source(commit)
     work = work.absolute()
@@ -184,13 +186,18 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     # archive before execution. Use Windows' existing archive extractor.
     tools = work / "launcher-tools"
     powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    env = dict(os.environ, RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
+    # pwsh -> Python -> Windows PowerShell otherwise inherits incompatible
+    # PowerShell 7 modules. Let the OS shell construct its own module path.
+    env = {key: value for key, value in os.environ.items() if key.upper() != "PSMODULEPATH"}
+    env.update(RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
     subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command",
                     "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:RESONANCE_ZIG_ARCHIVE -DestinationPath $env:RESONANCE_ZIG_OUTPUT"],
                    env=env, check=True, timeout=180)
+    launcher_signing = (() if signing_profile is None else
+                        ("--signing-profile", signing_profile))
     existing.tool("native-launcher/build_launcher.py", "--zig",
                   tools / "zig-x86_64-windows-0.14.1/zig.exe", "--toolchain-archive", archive,
-                  "--output-dir", launcher, "--build-probe")
+                  "--output-dir", launcher, "--build-probe", *launcher_signing)
     existing.tool("native-launcher/probe_windows.py", "--launcher", launcher / "ResearchLibrary.exe",
                   "--child", launcher / "windows_child_probe.exe", "--report", launcher / "windows-probe.json")
 
@@ -204,6 +211,9 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     repacker.repack(upstream, spelling_wheel)
 
     base = work / "transfer-base"
+    # Verify the selected signed launcher before the final core inventory seals it.
+    bundle_signing = (() if signing_profile is None else
+                      ("--launcher-signing-profile", signing_profile))
     existing.tool("build_windows_bundle.py", "--wheel", wheels[0],
                   "--wheelhouse", inputs / "wheelhouse", "--lock", HERE / "windows-semantic-cp311.lock",
                   "--sbom", HERE / "windows-semantic-sbom.cdx.json",
@@ -211,7 +221,7 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
                   "--model-dir", model, "--model-manifest", model_manifest,
                   "--ocr-dir", inputs / "ocr", "--ocr-source-archive", inputs / "ocr-corresponding-source.tar",
                   "--launcher-dir", launcher, "--spellcheck-wheel", spelling_wheel,
-                  "--source-commit", commit, "--output", base)
+                  "--source-commit", commit, "--output", base, *bundle_signing)
     _transfer_manifest(base, commit)
     # Capture the complete core's metadata, not the earlier OCR-only input
     # bundle's manifest. The same Windows bytes feed bind-core and deliver-core.
@@ -243,13 +253,17 @@ def main(argv=None):
     parser.add_argument("--core", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--signing-profile", type=Path,
+                        help="Explicit public profile for native launcher signing before --work core sealing.")
     args = parser.parse_args(argv)
     extra = (args.setup_result, args.core, args.output)
     if args.work:
         if any(value is not None for value in extra):
             parser.error("Standard setup evidence arguments require --prepared-setup.")
-        result = assemble(args.work, args.source_commit)
+        result = assemble(args.work, args.source_commit, signing_profile=args.signing_profile)
     else:
+        if args.signing_profile is not None:
+            parser.error("--signing-profile is only used with --work before core sealing.")
         if any(value is None for value in extra):
             parser.error("--prepared-setup requires --setup-result, --core and --output.")
         result = qualify_standard_setup(args.prepared_setup, args.setup_result, args.core,
