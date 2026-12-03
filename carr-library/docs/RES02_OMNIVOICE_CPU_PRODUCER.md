@@ -31,10 +31,24 @@ identities came from their official release-asset metadata
 [Ninja318863577](https://api.github.com/repos/ninja-build/ninja/releases/assets/318863577)).
 No newly observed output hash is guessed in that lock.
 
-The controller is an isolated CPython 3.11.18 x64 environment containing only the
-standard library. The workflow creates it without pip and installs no application
-or third-party Python package. The product checkout is used only for its existing
-owned-process and verified-compiler helpers.
+The actual Windows producer runs in an isolated CPython 3.11.18 x64 environment
+containing only the standard library. Its existing pinned public standalone
+archive is selected by product packaging/windows-python.json (Git blob
+3945fc762a831fcf59c66a5f8afe88f7fef6c97a, archive SHA256
+f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f).
+The bounded extraction follows the already reviewed Qwen source controller;
+it creates the environment without pip and installs no application or Python
+dependency. The product checkout supplies only existing owned-process and
+verified-compiler helpers.
+
+Portable contracts use the available actions/setup-python CPython 3.11.18 on
+Linux and 3.11.9 on Windows, and retain the actual interpreter in their receipt.
+Windows's setup-python interpreter is only the bootstrap for acquiring the
+separately pinned 3.11.18 producer. The official manifest has no Windows asset
+for 3.11.18; that does not invalidate the independently admitted standalone
+archive. The producer's exact 3.11.18 guard and all source/tool/profile pins
+remain unchanged. Immutable availability evidence is retained alongside the
+receiver audit.
 
 ## Implemented sequence
 

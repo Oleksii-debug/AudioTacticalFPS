@@ -512,6 +512,8 @@ def main():
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(Boundaries)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     receipt = dict(schema=1, scope='portable producer boundaries only', tests=result.testsRun,
+                   python=sys.version, executable=sys.executable, isolated=bool(sys.flags.isolated),
+                   no_bytecode=bool(sys.dont_write_bytecode), utf8_mode=sys.flags.utf8_mode,
                    failures=len(result.failures), errors=len(result.errors), skipped=len(result.skipped),
                    native_build='NOT_RUN', model_inference='NOT_RUN')
     producer.write_json(args.output, receipt)
