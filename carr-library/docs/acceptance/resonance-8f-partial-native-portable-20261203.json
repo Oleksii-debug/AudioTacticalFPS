@@ -1,0 +1,2278 @@
+{
+  "schema": "resonance-8f-partial-native-portable-outcome/1",
+  "source_commit": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+  "source_tree": "15fc2596fc9cd5064419f635eb5a0eacce594269",
+  "run_id": 47058679440,
+  "overall_status": "PENDING_OTHER_JOBS_WITH_KNOWN_PORTABLE_FAILURE",
+  "raw_logs": {
+    "linux": "481d488e53814b3bd808506207c7ea14156af7e3",
+    "native": "9c10c7c7a7b41627e13c5c44635053bcf6e2cdcf"
+  },
+  "windows_native": {
+    "job_id": 144088391793,
+    "status": "PASS",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Check out the exact event commit",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Set up native x64 CPython",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install the pinned desktop and record the tested source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Exercise source native Import Center and durable batch workflow",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Exercise source native reading copies, save commands and keyboard preferences",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Exercise installed native document formats and accessible reading",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Exercise installed native academic comparison and metadata review",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Require contextual commands and recovery regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Exercise actual native Main keyboard settings and command dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Exercise actual contextual Reader key remapping",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Exercise native research-note draft recovery and explicit save",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Exercise native Save All and completion-aware close",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Exercise measured native progress and accessible status queries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Exercise installed native historical reading import and revision selection",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Exercise installed native task resources and completion-aware close",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Exercise installed native transcription settings and cancellation",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "Exercise installed native Advanced translation and temporary OS vault credentials",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Preserve actual keyboard and recovery evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      },
+      {
+        "name": "Post Set up native x64 CPython",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 37
+      },
+      {
+        "name": "Post Check out the exact event commit",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 38
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 39
+      }
+    ],
+    "artifact_id": 15704124998,
+    "artifact_sha256": "dfaf4d072fe9017af38764fe2c82b700de1270df6251fac838696a76977bebcc",
+    "scope": "actual source and installed-wheel native commands and draft recovery; not standard EXE or NVDA"
+  },
+  "linux_portable": {
+    "job_id": 144088392304,
+    "status": "FAIL",
+    "required_modules": 234,
+    "passed_modules": 233,
+    "failed_modules": 1,
+    "passed_cases": 5802,
+    "failed_cases": 1,
+    "suites": [
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_receipt.py",
+        "passed": 138,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.99
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_cli.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.73
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_exports.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.57
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_service.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 6.57
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_res07_timing_cancellation.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.42
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_subtitle_safety.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.71
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_res07_runtime_finalization.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 5.15
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_transcription_dialog_language.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.48
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_subtitles.py",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.94
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_transcription_subtitle_editor.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.89
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_terminal_diagnostics.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.85
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_legacy_transcription_recovery.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.59
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/operations/test_resources.py",
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.06
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/operations/test_portable_policy_location.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.87
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_native_launcher_bundle.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_transcription_backup.py",
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 11.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_legacy_transcription_recovery.py",
+        "passed": 156,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 12.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_res14_wheel_admission.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.36
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_windows_prerequisite_setup.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.84
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_standard_installer.py",
+        "passed": 117,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.67
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_install_system_runtime.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_installed_desktop_probe.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.32
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_capture_ownership.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.05
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_owned_audio_processes.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.41
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_worker_process_ownership.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_recording_dialog.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.84
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_recording_backup.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.21
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_operation_progress.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.99
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_audio_publication.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.52
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_clips.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.04
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_effect_editing.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_master_effects.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 6.37
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_recording.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 16.36
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_media_overlay.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.56
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_playback_configuration.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.58
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_playback_controls.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_live_playback_controls.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.96
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_playback_processing.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 5.1
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_recorded_playback_controls.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.79
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_recording_monitor.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_playback_devices.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.4
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_reader_playback_controls.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.36
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_publication.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 21.54
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_cache_retained_readers.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.91
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_chunk_rollback_owner.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.43
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res03_receipt_provenance.py",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.24
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_chunk_rollback_primary.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.43
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_manifest_close.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.35
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_res12_backup_writer_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.48
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_res11_export_preflight.py",
+        "passed": 78,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.48
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_chunk_recovery.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.47
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_uncertain_receipt.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.43
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_recording_controls.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 12.29
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_library_backup.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 11
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/security/test_updates.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.17
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_chunk_cache_budget.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.74
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_owned_stage_cleanup.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.54
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_owned_stage_stream.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_stage_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.67
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_setup.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_res13_desktop_search_locale.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.82
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_nvda_observation_contract.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.37
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_pending_backup.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 12
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_checklist_accessibility.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_production.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 23.78
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_res12_chunk_admission.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.6
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_artifact_retained_reader.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.71
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_ffmpeg_resources.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 6.44
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_federated_search.py",
+        "passed": 198,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 7.96
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_component_notices.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.33
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/security/test_trust_presentation.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.47
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_about_dialog.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_sapi_native_worker_admission.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.54
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_media_conversion.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_clip_input_ownership.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.3
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_media_conversion_backup.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 12
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_clip_consolidation.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 10.68
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_audio_effect_editing.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.95
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_audio_clips.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.09
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_live_speech.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.96
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_media_conversion.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 16.52
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_media_overlay.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.62
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_live_reading.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_publication_state.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.07
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_reader_appearance.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.62
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_appearance.py",
+        "passed": 71,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.17
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_pacing.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.41
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_speech_normalization.py",
+        "passed": 228,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.09
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_clip_render.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 7.94
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_book_source.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.94
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_speech_preparation_hooks.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.86
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_speech_preparation.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.22
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_paced_reading.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.59
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_paced_reader_hooks.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_res02_long_language_route.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.94
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_incremental_backup_dialog.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.69
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/sync/test_vault.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.96
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_incremental_backup_cli.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 7.98
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/sync/test_service_commit_boundaries.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.62
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/sync/test_res12_crypto_ownership.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 5.37
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/sync/test_res12_portable_archive.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.61
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/sync/test_res12_vault_native_recovery.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.34
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/spelling/test_component.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.9
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_incremental_backup.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 21.79
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/sync/test_crypto.py",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 14.13
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/spelling/test_session.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.7
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/spelling/test_reader_hook.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_live_reading_backup.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.71
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/spelling/test_handlers.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.52
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_audio_native_probe_policy.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.4
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_publication_fsync.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.41
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_optional_backup_roots.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.11
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/spelling/test_spellcheck.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 10.69
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_canonical_project_import.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.91
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_legacy_studio_import.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/conversion/test_office_profile.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.46
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/conversion/test_office_selection.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.75
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/conversion/test_selected_adapters.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.37
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_model_inventory.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_model_snapshot.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.31
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_legacy_ui_preferences.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.21
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_legacy_state_portability.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.11
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/operations/test_state.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.71
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/operations/test_transcription_admission.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.47
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/conversion/test_selected_adapters_native.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 5.18
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/operations/test_heavy_admission.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.77
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/operations/test_facade.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.14
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/operations/test_policy.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.24
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_operations_cli.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.72
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_operations_dialog.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.85
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_thematic_catalog_handoff.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.1
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_federated_pagination.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.01
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_canonical_common_backup.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 10.12
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_source_pagination.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 8.78
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_search_paging.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 6.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_search_pages_cli.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 8.83
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_scan_pages_backup.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.61
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_import_scan_pages.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.63
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_streamed_text.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.09
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_streamed_ingest.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.52
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_scan_pagination.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 9.06
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/citations/test_streamed_text_attestation.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_source_launch.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.56
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_source_open_handler.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.86
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_export_reconciliation.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.42
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_export_publication_boundary.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.47
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_actions.py",
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.67
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_import_scan_pages.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 12.99
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_library_dialog.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.56
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_res11_academic_edition.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.24
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_academic_editions.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.95
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_academic_edition_backup.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.59
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_catalog_tools_dialog.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_res11_bibliographic_edition_compat.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.91
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_import_center.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.43
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_reading_desk_actions.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.64
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_streamed_source_view.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 13.63
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_export_handler.py",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.07
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/probe_catalog_insights_actions.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.37
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_streamed_import_cli.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.23
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_streamed_import.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_publication_migration.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.22
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_canonical_publication_binding.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.63
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_publication_config_compatibility.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.01
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_streamed_source_import.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 25.12
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_streamed_source_backup.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 29.21
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_engine_profiles.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.42
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_dordiai_output_identity.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.77
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_worker_publication_boundary.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 17.19
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_job_integrity.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_state_json_reader.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.57
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_engine_settings.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.38
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_scoped_pronunciation.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_dordiai_native_child.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 12.23
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_pronunciation_preview.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.62
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/reader/test_legacy_reading_import.py",
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.52
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_reading_import.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.87
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_google_translation_v3.py",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.84
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_legacy_reading_backup.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.29
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_advanced.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.96
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_structure.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.19
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_structure.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.74
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_translation_cli.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.15
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_open_existing_library.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.44
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_translation_structure_backup.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_workflow_template_handlers.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_workflow_templates.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.33
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_book_cli.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_managed_playback_queue.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 7.7
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_transcription_tool.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 13.59
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_legacy_playlist_backup.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.31
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_managed_playback_queue.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.01
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_legacy_playlist_controls.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.35
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+        "passed": 7,
+        "failed": 1,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "seconds": 0.69
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_measured_book_dialog.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.83
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ingest/test_large_source_profiles.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.37
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_legacy_playlist.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 5.76
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_large_import_cli.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.11
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_large_source_fixture.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.75
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_large_source_backup.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.26
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_backup_capacity.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.31
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_large_source_import.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.54
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_publication_cleanup.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 20.74
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_measured_book_audio.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 24.72
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_book_plans.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.56
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_book_duration_cli.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 6.02
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_book_batch_dialog.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.06
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_book_audio_backup.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.77
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/conversion/test_calibre_selection.py",
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.16
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/conversion/test_calibre_process_ownership.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.84
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_typed_local_tools.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.51
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_scheduling.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.87
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_scheduling_cli.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.7
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_scheduling_handlers.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.77
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/storage/test_scoped_locator_capacity.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.1
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_import_worker_publication.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 113.48
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_advanced.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.66
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_local_llm.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.91
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_planning_handlers.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.39
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_library_corpus_benchmark.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 13.65
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_planning_runtime.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.74
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_dialog_lifecycle.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_local_assistant.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.53
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_canonical_backup.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.21
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_execution_deadline.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.11
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.53
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_google_translation_gateway.py",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.66
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_production_bridge.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 3.13
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.54
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.34
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_local_audio_setup.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.71
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_desktop_handlers.py",
+        "passed": 86,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 6.42
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_ci_check.py",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 16.12
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/audio/test_book_batch.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 49.86
+      }
+    ],
+    "artifact_id": 15706960674,
+    "artifact_sha256": "2212d94c7c4bf7c2d4baf6853bd87876da074ff01c7448d2c0702b72c7e23453",
+    "failure": "Historical V5 acceptance calls explicitly non-migrating open_existing_library, then expects current schema. The QA harness/test require the existing explicit LibraryApp migration route; production readonly admission is unchanged.",
+    "fix_status": "SOURCE_CANDIDATE_PENDING_EXECUTION"
+  },
+  "resolved_checks": {
+    "pending_backup_50": "ACTUAL_PASS_12_SECONDS_AT_EXACT_8F",
+    "nvda_observation_contract_15": "ACTUAL_PASS",
+    "checklist_accessibility_17": "ACTUAL_PASS"
+  }
+}
