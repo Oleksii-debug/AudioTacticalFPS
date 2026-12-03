@@ -53,6 +53,7 @@ jobs:
           python scripts/qualification/res07/qualify_installed_cpu.py prepare --work "$env:RUNNER_TEMP\res07-real-runtime" --report res07-runtime-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Generate the controlled English fixture using real Windows SAPI
+        shell: powershell
         run: |
           Add-Type -AssemblyName System.Speech
           $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
