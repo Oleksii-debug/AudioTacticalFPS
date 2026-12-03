@@ -1,0 +1,1497 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+RUN: required suite: tests/assistant/test_res09_literal_reconciliation.py
+RUN: required suite: tests/assistant/test_res09_quality_capture.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[False-en] PASSED [  6%]
+tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[False-uk] PASSED [ 13%]
+tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[True-en] PASSED [ 20%]
+tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[True-uk] PASSED [ 26%]
+tests/assistant/test_res09_quality_capture.py::test_real_long_document_chunking_preserves_original[en] PASSED [ 33%]
+tests/assistant/test_res09_quality_capture.py::test_real_long_document_chunking_preserves_original[uk] PASSED [ 40%]
+tests/assistant/test_res09_quality_capture.py::test_two_document_export_retains_order_literal_sections_and_escapes_html[en] PASSED [ 46%]
+tests/assistant/test_res09_quality_capture.py::test_two_document_export_retains_order_literal_sections_and_escapes_html[uk] PASSED [ 53%]
+tests/assistant/test_res09_quality_capture.py::test_real_batch_rejects_corrupted_receipt_inventory[source_hash] PASSED [ 60%]
+tests/assistant/test_res09_quality_capture.py::test_real_batch_rejects_corrupted_receipt_inventory[output_hash] PASSED [ 66%]
+tests/assistant/test_res09_quality_capture.py::test_real_batch_rejects_corrupted_receipt_inventory[index] PASSED [ 73%]
+tests/assistant/test_res09_quality_capture.py::test_real_batch_rejects_corrupted_receipt_inventory[literal_text] PASSED [ 80%]
+tests/assistant/test_res09_quality_capture.py::test_real_batch_rejects_corrupted_receipt_inventory[literal_operation] PASSED [ 86%]
+tests/assistant/test_res09_quality_capture.py::test_real_batch_rejects_corrupted_receipt_inventory[missing] PASSED [ 93%]
+tests/assistant/test_res09_quality_capture.py::test_real_batch_rejects_corrupted_receipt_inventory[extra] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-gleey8es/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[False-en]
+0.00s call     tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[True-en]
+0.00s call     tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[True-uk]
+0.00s call     tests/assistant/test_res09_quality_capture.py::test_frozen_corpus_through_real_capture_and_receipts[False-uk]
+0.00s call     tests/assistant/test_res09_quality_capture.py::test_two_document_export_retains_order_literal_sections_and_escapes_html[uk]
+============================== 15 passed in 0.23s ==============================
+PASS: tests/assistant/test_res09_quality_capture.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 129 items
+
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[The value A_B-09 is a label, not a password.] PASSED [  0%]
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f A_B-09 \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e, \u0430 \u043d\u0435 \u043f\u0430\u0440\u043e\u043b\u0435\u043c.] PASSED [  1%]
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[Read (A_B-09).] PASSED [  2%]
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xabA_B-09\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.] PASSED [  3%]
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[A_B-09: label] PASSED [  3%]
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[Read A_B-09.] PASSED [  4%]
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[A_B-09] PASSED [  5%]
+tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[Before\xa0A_B-09\tbetween.] PASSED [  6%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read ordinary_words-09 today.] PASSED [  6%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B today.] PASSED [  7%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read QX-1 today.] PASSED [  8%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09.txt today.] PASSED [  9%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read /folder/A_B-09 today.] PASSED [ 10%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read https://example.invalid/A_B-09 today.] PASSED [ 10%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09@example.invalid.] PASSED [ 11%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09_more today.] PASSED [ 12%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09-10 today.] PASSED [ 13%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read \u0410A_B-09 today.] PASSED [ 13%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09\u044f today.] PASSED [ 14%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read a_b-09 today.] PASSED [ 15%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09://example.invalid today.] PASSED [ 16%]
+tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read foo.A_B-09 today.] PASSED [ 17%]
+tests/assistant/test_res09_literal_reconciliation.py::test_explicit_code_and_identifier PASSED [ 17%]
+tests/assistant/test_res09_literal_reconciliation.py::test_adjacent_identifiers PASSED [ 18%]
+tests/assistant/test_res09_literal_reconciliation.py::test_cancelled_before_plain_scan PASSED [ 19%]
+tests/assistant/test_res09_literal_reconciliation.py::test_cancelled_after_scan_without_matches PASSED [ 20%]
+tests/assistant/test_res09_literal_reconciliation.py::test_identifier_limit PASSED [ 20%]
+tests/assistant/test_res09_literal_reconciliation.py::test_explicit_code_does_not_consume_identifier_limit PASSED [ 21%]
+tests/assistant/test_res09_literal_reconciliation.py::test_retained_shared_index[True-expected0] PASSED [ 22%]
+tests/assistant/test_res09_literal_reconciliation.py::test_retained_shared_index[False-expected1] PASSED [ 23%]
+tests/assistant/test_res09_literal_reconciliation.py::test_generated_mixed_paragraphs_preserve_exact_source PASSED [ 24%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\n] PASSED [ 24%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\r] PASSED [ 25%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\r\n] PASSED [ 26%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x0b] PASSED [ 27%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x0c] PASSED [ 27%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x1c] PASSED [ 28%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x1d] PASSED [ 29%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x1e] PASSED [ 30%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x85] PASSED [ 31%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\u2028] PASSED [ 31%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\u2029] PASSED [ 32%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\n] PASSED [ 33%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\r] PASSED [ 34%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\r\n] PASSED [ 34%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x0b] PASSED [ 35%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x0c] PASSED [ 36%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x1c] PASSED [ 37%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x1d] PASSED [ 37%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x1e] PASSED [ 38%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x85] PASSED [ 39%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\u2028] PASSED [ 40%]
+tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\u2029] PASSED [ 41%]
+tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[ ] PASSED [ 41%]
+tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[\t] PASSED [ 42%]
+tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[\xa0] PASSED [ 43%]
+tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[\u200b] PASSED [ 44%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-QX-17] PASSED [ 44%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-AB-00] PASSED [ 45%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-ABCDEF-123456789012] PASSED [ 46%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-XYZ-123] PASSED [ 47%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-QX-17] PASSED [ 48%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-AB-00] PASSED [ 48%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-ABCDEF-123456789012] PASSED [ 49%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-XYZ-123] PASSED [ 50%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-QX-17] PASSED [ 51%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-AB-00] PASSED [ 51%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-ABCDEF-123456789012] PASSED [ 52%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-XYZ-123] PASSED [ 53%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-QX-17] PASSED [ 54%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-AB-00] PASSED [ 55%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-ABCDEF-123456789012] PASSED [ 55%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-XYZ-123] PASSED [ 56%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-QX-17] PASSED [ 57%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-AB-00] PASSED [ 58%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-ABCDEF-123456789012] PASSED [ 58%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-XYZ-123] PASSED [ 59%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-QX-17] PASSED [ 60%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-AB-00] PASSED [ 61%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-ABCDEF-123456789012] PASSED [ 62%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-XYZ-123] PASSED [ 62%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-QX-17] PASSED [ 63%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-AB-00] PASSED [ 64%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-ABCDEF-123456789012] PASSED [ 65%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-XYZ-123] PASSED [ 65%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-QX-17] PASSED [ 66%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-AB-00] PASSED [ 67%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-ABCDEF-123456789012] PASSED [ 68%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-XYZ-123] PASSED [ 68%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-QX-17] PASSED [ 69%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-AB-00] PASSED [ 70%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-ABCDEF-123456789012] PASSED [ 71%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-XYZ-123] PASSED [ 72%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-QX-17] PASSED [ 72%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-AB-00] PASSED [ 73%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-ABCDEF-123456789012] PASSED [ 74%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-XYZ-123] PASSED [ 75%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-QX-17] PASSED [ 75%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-AB-00] PASSED [ 76%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-ABCDEF-123456789012] PASSED [ 77%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-XYZ-123] PASSED [ 78%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-QX-17] PASSED [ 79%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-AB-00] PASSED [ 79%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-ABCDEF-123456789012] PASSED [ 80%]
+tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-XYZ-123] PASSED [ 81%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-1] PASSED [ 82%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[A-17] PASSED [ 82%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[ABCDEFG-17] PASSED [ 83%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-1234567890123] PASSED [ 84%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[Qx-17] PASSED [ 85%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[qx-17] PASSED [ 86%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[ordinary-17] PASSED [ 86%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[CHAPTER-1] PASSED [ 87%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17.txt] PASSED [ 88%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[/folder/QX-17] PASSED [ 89%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[https://example.invalid/QX-17] PASSED [ 89%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17@example.invalid] PASSED [ 90%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17_more] PASSED [ 91%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17-10] PASSED [ 92%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[\u0410QX-17] PASSED [ 93%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17\u044f] PASSED [ 93%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17://example.invalid] PASSED [ 94%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[foo.QX-17] PASSED [ 95%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17/other] PASSED [ 96%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17\\file] PASSED [ 96%]
+tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17\u0301] PASSED [ 97%]
+tests/assistant/test_res09_literal_reconciliation.py::test_shared_limit PASSED [ 98%]
+tests/assistant/test_res09_literal_reconciliation.py::test_code_span_and_mixed_ids_share_existing_mask PASSED [ 99%]
+tests/assistant/test_res09_literal_reconciliation.py::test_already_protected_code_not_counted_twice PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-uxn_rjyq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/assistant/test_res09_literal_reconciliation.py::test_generated_mixed_paragraphs_preserve_exact_source
+0.00s setup    tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[The value A_B-09 is a label, not a password.]
+0.00s call     tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[The value A_B-09 is a label, not a password.]
+0.00s setup    tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\n]
+0.00s setup    tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-QX-17]
+============================= 129 passed in 0.26s ==============================
+RUN: required suite: tests/assistant/test_res09_quality_cases.py
+PASS: tests/assistant/test_res09_literal_reconciliation.py: junit_passed=129, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+RUN: required suite: tests/assistant/test_res09_inline_literals.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 30 items
+
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Use `A_B-09` now.-protected0] PASSED [  3%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.-protected1] PASSED [  6%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read ``a`b`` now.-protected2] PASSED [ 10%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read `a` and `b`.-protected3] PASSED [ 13%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read `a` \t `b` now.-protected4] PASSED [ 16%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a\r\nb` after.-protected5] PASSED [ 20%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a\\` after.-protected6] PASSED [ 23%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a`\xa0after.-protected7] PASSED [ 26%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a`!\n-protected8] PASSED [ 30%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before ``a`b`c`` after.-protected9] PASSED [ 33%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a``b` after.-protected10] PASSED [ 36%]
+tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a` / `b` after.-protected11] PASSED [ 40%]
+tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[plain text] PASSED [ 43%]
+tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read `unfinished] PASSED [ 46%]
+tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read ``x`] PASSED [ 50%]
+tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read \\`x`] PASSED [ 53%]
+tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read `x``] PASSED [ 56%]
+tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use `A_B-09` now.] PASSED [ 60%]
+tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.] PASSED [ 63%]
+tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use ``a`b`` now.] PASSED [ 66%]
+tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Before `a` and `b` after.] PASSED [ 70%]
+tests/assistant/test_res09_inline_literals.py::test_plain_text_profile_unchanged PASSED [ 73%]
+tests/assistant/test_res09_inline_literals.py::test_fenced_code_not_reclassified PASSED [ 76%]
+tests/assistant/test_res09_inline_literals.py::test_only_code_is_not_a_translation_operation PASSED [ 80%]
+tests/assistant/test_res09_inline_literals.py::test_cancellation_inside_scanner PASSED [ 83%]
+tests/assistant/test_res09_inline_literals.py::test_bounded_run_inventory PASSED [ 86%]
+tests/assistant/test_res09_inline_literals.py::test_long_literal_is_never_transmitted_even_across_chunks PASSED [ 90%]
+tests/assistant/test_res09_inline_literals.py::test_existing_saved_structure_keeps_its_operation_numbering PASSED [ 93%]
+tests/assistant/test_res09_inline_literals.py::test_new_capture_keeps_source_identity_and_separate_derivative PASSED [ 96%]
+tests/assistant/test_res09_inline_literals.py::test_inline_capture_does_not_change_heading_contract PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o7hbp_73/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use `A_B-09` now.]
+0.00s call     tests/assistant/test_res09_inline_literals.py::test_long_literal_is_never_transmitted_even_across_chunks
+0.00s setup    tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Use `A_B-09` now.-protected0]
+0.00s teardown tests/assistant/test_res09_inline_literals.py::test_inline_capture_does_not_change_heading_contract
+0.00s setup    tests/assistant/test_res09_inline_literals.py::test_exact_ranges[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.-protected1]
+============================== 30 passed in 0.12s ==============================
+PASS: tests/assistant/test_res09_inline_literals.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.41
+RUN: required suite: tests/assistant/test_res09_quality_literal_slices.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 345 items
+
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q001-en] PASSED [  0%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q001-uk] PASSED [  0%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q002-en] PASSED [  0%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q002-uk] PASSED [  1%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q003-en] PASSED [  1%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q003-uk] PASSED [  1%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q004-en] PASSED [  2%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q004-uk] PASSED [  2%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q005-en] PASSED [  2%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q005-uk] PASSED [  2%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q006-en] PASSED [  3%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q006-uk] PASSED [  3%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q007-en] PASSED [  3%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q007-uk] PASSED [  4%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q008-en] PASSED [  4%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q008-uk] PASSED [  4%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q009-en] PASSED [  4%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q009-uk] PASSED [  5%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q010-en] PASSED [  5%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q010-uk] PASSED [  5%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q011-en] PASSED [  6%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q011-uk] PASSED [  6%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q012-en] PASSED [  6%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q012-uk] PASSED [  6%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q013-en] PASSED [  7%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q013-uk] PASSED [  7%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q014-en] PASSED [  7%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q014-uk] PASSED [  8%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q015-en] PASSED [  8%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q015-uk] PASSED [  8%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q016-en] PASSED [  8%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q016-uk] PASSED [  9%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q017-en] PASSED [  9%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q017-uk] PASSED [  9%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q018-en] PASSED [ 10%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q018-uk] PASSED [ 10%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q019-en] PASSED [ 10%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q019-uk] PASSED [ 11%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q020-en] PASSED [ 11%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q020-uk] PASSED [ 11%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q021-en] PASSED [ 11%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q021-uk] PASSED [ 12%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q022-en] PASSED [ 12%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q022-uk] PASSED [ 12%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q023-en] PASSED [ 13%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q023-uk] PASSED [ 13%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q024-en] PASSED [ 13%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q024-uk] PASSED [ 13%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q025-en] PASSED [ 14%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q025-uk] PASSED [ 14%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q026-en] PASSED [ 14%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q026-uk] PASSED [ 15%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q027-en] PASSED [ 15%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q027-uk] PASSED [ 15%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q028-en] PASSED [ 15%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q028-uk] PASSED [ 16%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q029-en] PASSED [ 16%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q029-uk] PASSED [ 16%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q030-en] PASSED [ 17%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q030-uk] PASSED [ 17%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q031-en] PASSED [ 17%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q031-uk] PASSED [ 17%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q032-en] PASSED [ 18%]
+tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q032-uk] PASSED [ 18%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q001-en] PASSED [ 18%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q001-uk] PASSED [ 19%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q002-en] PASSED [ 19%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q002-uk] PASSED [ 19%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q003-en] PASSED [ 20%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q003-uk] PASSED [ 20%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q004-en] PASSED [ 20%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q004-uk] PASSED [ 20%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q005-en] PASSED [ 21%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q005-uk] PASSED [ 21%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q006-en] PASSED [ 21%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q006-uk] PASSED [ 22%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q007-en] PASSED [ 22%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q007-uk] PASSED [ 22%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q008-en] PASSED [ 22%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q008-uk] PASSED [ 23%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q009-en] PASSED [ 23%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q009-uk] PASSED [ 23%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q010-en] PASSED [ 24%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q010-uk] PASSED [ 24%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q011-en] PASSED [ 24%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q011-uk] PASSED [ 24%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q012-en] PASSED [ 25%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q012-uk] PASSED [ 25%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q013-en] PASSED [ 25%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q013-uk] PASSED [ 26%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q014-en] PASSED [ 26%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q014-uk] PASSED [ 26%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q015-en] PASSED [ 26%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q015-uk] PASSED [ 27%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q016-en] PASSED [ 27%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q016-uk] PASSED [ 27%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q017-en] PASSED [ 28%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q017-uk] PASSED [ 28%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q018-en] PASSED [ 28%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q018-uk] PASSED [ 28%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q019-en] PASSED [ 29%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q019-uk] PASSED [ 29%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q020-en] PASSED [ 29%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q020-uk] PASSED [ 30%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q021-en] PASSED [ 30%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q021-uk] PASSED [ 30%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q022-en] PASSED [ 31%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q022-uk] PASSED [ 31%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q023-en] PASSED [ 31%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q023-uk] PASSED [ 31%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q024-en] PASSED [ 32%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q024-uk] PASSED [ 32%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q025-en] PASSED [ 32%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q025-uk] PASSED [ 33%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q026-en] PASSED [ 33%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q026-uk] PASSED [ 33%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q027-en] PASSED [ 33%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q027-uk] PASSED [ 34%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q028-en] PASSED [ 34%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q028-uk] PASSED [ 34%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q029-en] PASSED [ 35%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q029-uk] PASSED [ 35%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q030-en] PASSED [ 35%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q030-uk] PASSED [ 35%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q031-en] PASSED [ 36%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q031-uk] PASSED [ 36%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q032-en] PASSED [ 36%]
+tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q032-uk] PASSED [ 37%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q001-en] PASSED [ 37%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q001-uk] PASSED [ 37%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q002-en] PASSED [ 37%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q002-uk] PASSED [ 38%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q003-en] PASSED [ 38%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q003-uk] PASSED [ 38%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q004-en] PASSED [ 39%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q004-uk] PASSED [ 39%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q005-en] PASSED [ 39%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q005-uk] PASSED [ 40%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q006-en] PASSED [ 40%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q006-uk] PASSED [ 40%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q007-en] PASSED [ 40%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q007-uk] PASSED [ 41%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q008-en] PASSED [ 41%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q008-uk] PASSED [ 41%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q009-en] PASSED [ 42%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q009-uk] PASSED [ 42%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q010-en] PASSED [ 42%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q010-uk] PASSED [ 42%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q011-en] PASSED [ 43%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q011-uk] PASSED [ 43%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q012-en] PASSED [ 43%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q012-uk] PASSED [ 44%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q013-en] PASSED [ 44%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q013-uk] PASSED [ 44%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q014-en] PASSED [ 44%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q014-uk] PASSED [ 45%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q015-en] PASSED [ 45%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q015-uk] PASSED [ 45%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q016-en] PASSED [ 46%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q016-uk] PASSED [ 46%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q017-en] PASSED [ 46%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q017-uk] PASSED [ 46%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q018-en] PASSED [ 47%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q018-uk] PASSED [ 47%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q019-en] PASSED [ 47%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q019-uk] PASSED [ 48%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q020-en] PASSED [ 48%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q020-uk] PASSED [ 48%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q021-en] PASSED [ 48%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q021-uk] PASSED [ 49%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q022-en] PASSED [ 49%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q022-uk] PASSED [ 49%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q023-en] PASSED [ 50%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q023-uk] PASSED [ 50%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q024-en] PASSED [ 50%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q024-uk] PASSED [ 51%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q025-en] PASSED [ 51%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q025-uk] PASSED [ 51%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q026-en] PASSED [ 51%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q026-uk] PASSED [ 52%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q027-en] PASSED [ 52%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q027-uk] PASSED [ 52%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q028-en] PASSED [ 53%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q028-uk] PASSED [ 53%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q029-en] PASSED [ 53%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q029-uk] PASSED [ 53%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q030-en] PASSED [ 54%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q030-uk] PASSED [ 54%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q031-en] PASSED [ 54%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q031-uk] PASSED [ 55%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q032-en] PASSED [ 55%]
+tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q032-uk] PASSED [ 55%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[missing-en] PASSED [ 55%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[missing-uk] PASSED [ 56%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[duplicate-en] PASSED [ 56%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[duplicate-uk] PASSED [ 56%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[changed-en] PASSED [ 57%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[changed-uk] PASSED [ 57%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[reordered-en] PASSED [ 57%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[reordered-uk] PASSED [ 57%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[literal-en] PASSED [ 58%]
+tests/assistant/test_res09_quality_cases.py::test_quality_markers_fail_closed[literal-uk] PASSED [ 58%]
+tests/assistant/test_res09_quality_cases.py::test_neutral_identifier_loss_is_explicit[Q023-QX-17-en] PASSED [ 58%]
+tests/assistant/test_res09_quality_cases.py::test_neutral_identifier_loss_is_explicit[Q023-QX-17-uk] PASSED [ 59%]
+tests/assistant/test_res09_quality_cases.py::test_neutral_identifier_loss_is_explicit[Q024-A_B-09-en] PASSED [ 59%]
+tests/assistant/test_res09_quality_cases.py::test_neutral_identifier_loss_is_explicit[Q024-A_B-09-uk] PASSED [ 59%]
+tests/assistant/test_res09_quality_cases.py::test_corpus_inventory_and_directions PASSED [ 60%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[duplicate-Q023-QX-17-en] PASSED [ 60%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[duplicate-Q023-QX-17-uk] PASSED [ 60%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[duplicate-Q024-A_B-09-en] PASSED [ 60%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[duplicate-Q024-A_B-09-uk] PASSED [ 61%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[prefix-Q023-QX-17-en] PASSED [ 61%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[prefix-Q023-QX-17-uk] PASSED [ 61%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[prefix-Q024-A_B-09-en] PASSED [ 62%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[prefix-Q024-A_B-09-uk] PASSED [ 62%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[suffix-Q023-QX-17-en] PASSED [ 62%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[suffix-Q023-QX-17-uk] PASSED [ 62%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[suffix-Q024-A_B-09-en] PASSED [ 63%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[suffix-Q024-A_B-09-uk] PASSED [ 63%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[case-Q023-QX-17-en] PASSED [ 63%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[case-Q023-QX-17-uk] PASSED [ 64%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[case-Q024-A_B-09-en] PASSED [ 64%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_requires_token_boundary_and_count[case-Q024-A_B-09-uk] PASSED [ 64%]
+tests/assistant/test_res09_quality_cases.py::test_partial_missing_paragraph_is_visible[Q031-en] PASSED [ 64%]
+tests/assistant/test_res09_quality_cases.py::test_partial_missing_paragraph_is_visible[Q031-uk] PASSED [ 65%]
+tests/assistant/test_res09_quality_cases.py::test_partial_missing_paragraph_is_visible[Q032-en] PASSED [ 65%]
+tests/assistant/test_res09_quality_cases.py::test_partial_missing_paragraph_is_visible[Q032-uk] PASSED [ 65%]
+tests/assistant/test_res09_quality_cases.py::test_unchanged_source_is_visible_not_qualified[en] PASSED [ 66%]
+tests/assistant/test_res09_quality_cases.py::test_unchanged_source_is_visible_not_qualified[uk] PASSED [ 66%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.txt-Q023-QX-17-en] PASSED [ 66%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.txt-Q023-QX-17-uk] PASSED [ 66%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.txt-Q024-A_B-09-en] PASSED [ 67%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.txt-Q024-A_B-09-uk] PASSED [ 67%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[/folder/{}-Q023-QX-17-en] PASSED [ 67%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[/folder/{}-Q023-QX-17-uk] PASSED [ 68%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[/folder/{}-Q024-A_B-09-en] PASSED [ 68%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[/folder/{}-Q024-A_B-09-uk] PASSED [ 68%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[https://example.invalid/{}-Q023-QX-17-en] PASSED [ 68%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[https://example.invalid/{}-Q023-QX-17-uk] PASSED [ 69%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[https://example.invalid/{}-Q024-A_B-09-en] PASSED [ 69%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[https://example.invalid/{}-Q024-A_B-09-uk] PASSED [ 69%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}@example.invalid-Q023-QX-17-en] PASSED [ 70%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}@example.invalid-Q023-QX-17-uk] PASSED [ 70%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}@example.invalid-Q024-A_B-09-en] PASSED [ 70%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}@example.invalid-Q024-A_B-09-uk] PASSED [ 71%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}://example.invalid-Q023-QX-17-en] PASSED [ 71%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}://example.invalid-Q023-QX-17-uk] PASSED [ 71%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}://example.invalid-Q024-A_B-09-en] PASSED [ 71%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}://example.invalid-Q024-A_B-09-uk] PASSED [ 72%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\\file-Q023-QX-17-en] PASSED [ 72%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\\file-Q023-QX-17-uk] PASSED [ 72%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\\file-Q024-A_B-09-en] PASSED [ 73%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\\file-Q024-A_B-09-uk] PASSED [ 73%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u0301-Q023-QX-17-en] PASSED [ 73%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u0301-Q023-QX-17-uk] PASSED [ 73%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u0301-Q024-A_B-09-en] PASSED [ 74%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u0301-Q024-A_B-09-uk] PASSED [ 74%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u0301{}-Q023-QX-17-en] PASSED [ 74%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u0301{}-Q023-QX-17-uk] PASSED [ 75%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u0301{}-Q024-A_B-09-en] PASSED [ 75%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u0301{}-Q024-A_B-09-uk] PASSED [ 75%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u200d-Q023-QX-17-en] PASSED [ 75%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u200d-Q023-QX-17-uk] PASSED [ 76%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u200d-Q024-A_B-09-en] PASSED [ 76%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u200d-Q024-A_B-09-uk] PASSED [ 76%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u200b{}-Q023-QX-17-en] PASSED [ 77%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u200b{}-Q023-QX-17-uk] PASSED [ 77%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u200b{}-Q024-A_B-09-en] PASSED [ 77%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[\u200b{}-Q024-A_B-09-uk] PASSED [ 77%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u2011rest-Q023-QX-17-en] PASSED [ 78%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u2011rest-Q023-QX-17-uk] PASSED [ 78%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u2011rest-Q024-A_B-09-en] PASSED [ 78%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}\u2011rest-Q024-A_B-09-uk] PASSED [ 79%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.other-Q023-QX-17-en] PASSED [ 79%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.other-Q023-QX-17-uk] PASSED [ 79%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.other-Q024-A_B-09-en] PASSED [ 80%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.other-Q024-A_B-09-uk] PASSED [ 80%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[prefix.{}-Q023-QX-17-en] PASSED [ 80%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[prefix.{}-Q023-QX-17-uk] PASSED [ 80%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[prefix.{}-Q024-A_B-09-en] PASSED [ 81%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[prefix.{}-Q024-A_B-09-uk] PASSED [ 81%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}:suffix-Q023-QX-17-en] PASSED [ 81%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}:suffix-Q023-QX-17-uk] PASSED [ 82%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}:suffix-Q024-A_B-09-en] PASSED [ 82%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}:suffix-Q024-A_B-09-uk] PASSED [ 82%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.//rest-Q023-QX-17-en] PASSED [ 82%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.//rest-Q023-QX-17-uk] PASSED [ 83%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.//rest-Q024-A_B-09-en] PASSED [ 83%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}.//rest-Q024-A_B-09-uk] PASSED [ 83%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}$suffix-Q023-QX-17-en] PASSED [ 84%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}$suffix-Q023-QX-17-uk] PASSED [ 84%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}$suffix-Q024-A_B-09-en] PASSED [ 84%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}$suffix-Q024-A_B-09-uk] PASSED [ 84%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}+suffix-Q023-QX-17-en] PASSED [ 85%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}+suffix-Q023-QX-17-uk] PASSED [ 85%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}+suffix-Q024-A_B-09-en] PASSED [ 85%]
+tests/assistant/test_res09_quality_cases.py::test_exact_identifier_rejects_embedded_or_mutated_tokens[{}+suffix-Q024-A_B-09-uk] PASSED [ 86%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}-Q023-QX-17-en] PASSED [ 86%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}-Q023-QX-17-uk] PASSED [ 86%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}-Q024-A_B-09-en] PASSED [ 86%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}-Q024-A_B-09-uk] PASSED [ 87%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {} now.-Q023-QX-17-en] PASSED [ 87%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {} now.-Q023-QX-17-uk] PASSED [ 87%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {} now.-Q024-A_B-09-en] PASSED [ 88%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {} now.-Q024-A_B-09-uk] PASSED [ 88%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read ({}).-Q023-QX-17-en] PASSED [ 88%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read ({}).-Q023-QX-17-uk] PASSED [ 88%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read ({}).-Q024-A_B-09-en] PASSED [ 89%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read ({}).-Q024-A_B-09-uk] PASSED [ 89%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[\xab{}\xbb-Q023-QX-17-en] PASSED [ 89%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[\xab{}\xbb-Q023-QX-17-uk] PASSED [ 90%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[\xab{}\xbb-Q024-A_B-09-en] PASSED [ 90%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[\xab{}\xbb-Q024-A_B-09-uk] PASSED [ 90%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read [{}].-Q023-QX-17-en] PASSED [ 91%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read [{}].-Q023-QX-17-uk] PASSED [ 91%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read [{}].-Q024-A_B-09-en] PASSED [ 91%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read [{}].-Q024-A_B-09-uk] PASSED [ 91%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}: label-Q023-QX-17-en] PASSED [ 92%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}: label-Q023-QX-17-uk] PASSED [ 92%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}: label-Q024-A_B-09-en] PASSED [ 92%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[{}: label-Q024-A_B-09-uk] PASSED [ 93%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}.-Q023-QX-17-en] PASSED [ 93%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}.-Q023-QX-17-uk] PASSED [ 93%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}.-Q024-A_B-09-en] PASSED [ 93%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}.-Q024-A_B-09-uk] PASSED [ 94%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}!-Q023-QX-17-en] PASSED [ 94%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}!-Q023-QX-17-uk] PASSED [ 94%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}!-Q024-A_B-09-en] PASSED [ 95%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}!-Q024-A_B-09-uk] PASSED [ 95%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}?-Q023-QX-17-en] PASSED [ 95%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}?-Q023-QX-17-uk] PASSED [ 95%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}?-Q024-A_B-09-en] PASSED [ 96%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}?-Q024-A_B-09-uk] PASSED [ 96%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read `{}` now.-Q023-QX-17-en] PASSED [ 96%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read `{}` now.-Q023-QX-17-uk] PASSED [ 97%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read `{}` now.-Q024-A_B-09-en] PASSED [ 97%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read `{}` now.-Q024-A_B-09-uk] PASSED [ 97%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\t now.-Q023-QX-17-en] PASSED [ 97%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\t now.-Q023-QX-17-uk] PASSED [ 98%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\t now.-Q024-A_B-09-en] PASSED [ 98%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\t now.-Q024-A_B-09-uk] PASSED [ 98%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\n now.-Q023-QX-17-en] PASSED [ 99%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\n now.-Q023-QX-17-uk] PASSED [ 99%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\n now.-Q024-A_B-09-en] PASSED [ 99%]
+tests/assistant/test_res09_quality_cases.py::test_standalone_exact_identifier_in_normal_prose[Read {}\n now.-Q024-A_B-09-uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-pwl3meed/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q001-en]
+0.00s call     tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q031-en]
+0.00s call     tests/assistant/test_res09_quality_cases.py::test_frozen_source_and_derivative_binding[Q028-en]
+0.00s call     tests/assistant/test_res09_quality_cases.py::test_changed_source_refuses_review_sheet[Q028-uk]
+0.00s call     tests/assistant/test_res09_quality_cases.py::test_absent_derivative_does_not_pass_quality[Q008-uk]
+============================= 345 passed in 0.38s ==============================
+PASS: tests/assistant/test_res09_quality_cases.py: junit_passed=345, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+RUN: required suite: tests/assistant/test_translation_structure.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs0-1-True-Q023-QX-17-en] PASSED [  3%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs0-1-True-Q023-QX-17-uk] PASSED [  6%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs0-1-True-Q024-A_B-09-en] PASSED [  9%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs0-1-True-Q024-A_B-09-uk] PASSED [ 12%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs1-0-True-Q023-QX-17-en] PASSED [ 15%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs1-0-True-Q023-QX-17-uk] PASSED [ 18%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs1-0-True-Q024-A_B-09-en] PASSED [ 21%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs1-0-True-Q024-A_B-09-uk] PASSED [ 25%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs2-0-True-Q023-QX-17-en] PASSED [ 28%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs2-0-True-Q023-QX-17-uk] PASSED [ 31%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs2-0-True-Q024-A_B-09-en] PASSED [ 34%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs2-0-True-Q024-A_B-09-uk] PASSED [ 37%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs3-0-False-Q023-QX-17-en] PASSED [ 40%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs3-0-False-Q023-QX-17-uk] PASSED [ 43%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs3-0-False-Q024-A_B-09-en] PASSED [ 46%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs3-0-False-Q024-A_B-09-uk] PASSED [ 50%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[missing_open-en] PASSED [ 53%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[missing_open-uk] PASSED [ 56%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[missing_close-en] PASSED [ 59%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[missing_close-uk] PASSED [ 62%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[marker_spacing-en] PASSED [ 65%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[marker_spacing-uk] PASSED [ 68%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[extra_newline-en] PASSED [ 71%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[extra_newline-uk] PASSED [ 75%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[hidden_fence-en] PASSED [ 78%]
+tests/assistant/test_res09_quality_literal_slices.py::test_exact_frozen_frames_and_body[hidden_fence-uk] PASSED [ 81%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_literal_is_not_a_license_to_hide_prose[changed_literal-en] PASSED [ 84%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_literal_is_not_a_license_to_hide_prose[changed_literal-uk] PASSED [ 87%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_literal_is_not_a_license_to_hide_prose[prose_as_literal-en] PASSED [ 90%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_literal_is_not_a_license_to_hide_prose[prose_as_literal-uk] PASSED [ 93%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_literal_is_not_a_license_to_hide_prose[wrong_token-en] PASSED [ 96%]
+tests/assistant/test_res09_quality_literal_slices.py::test_protected_literal_is_not_a_license_to_hide_prose[wrong_token-uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-hdgfuame/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs0-1-True-Q023-QX-17-en]
+0.00s call     tests/assistant/test_res09_quality_literal_slices.py::test_protected_literal_is_not_a_license_to_hide_prose[changed_literal-en]
+0.00s setup    tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs0-1-True-Q023-QX-17-en]
+0.00s call     tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs2-0-True-Q023-QX-17-en]
+0.00s call     tests/assistant/test_res09_quality_literal_slices.py::test_protected_identifier_review[outputs3-0-False-Q024-A_B-09-uk]
+============================== 32 passed in 0.07s ==============================
+PASS: tests/assistant/test_res09_quality_literal_slices.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25
+RUN: required suite: tests/assistant/test_translation_markdown_boundaries.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 49 items
+
+tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\xa0] PASSED [  2%]
+tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\u2003] PASSED [  4%]
+tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\x0b] PASSED [  6%]
+tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\x0c] PASSED [  8%]
+tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\u2028] PASSED [ 10%]
+tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\u2029] PASSED [ 12%]
+tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\x85] PASSED [ 14%]
+tests/assistant/test_translation_markdown_boundaries.py::test_real_fence[\r] PASSED [ 16%]
+tests/assistant/test_translation_markdown_boundaries.py::test_real_fence[\n] PASSED [ 18%]
+tests/assistant/test_translation_markdown_boundaries.py::test_real_fence[\r\n] PASSED [ 20%]
+tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[1] PASSED [ 22%]
+tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[2] PASSED [ 24%]
+tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[3] PASSED [ 26%]
+tests/assistant/test_translation_markdown_boundaries.py::test_invalid_opener PASSED [ 28%]
+tests/assistant/test_translation_markdown_boundaries.py::test_empty_heading PASSED [ 30%]
+tests/assistant/test_translation_markdown_boundaries.py::test_bare_heading[##\nText.] PASSED [ 32%]
+tests/assistant/test_translation_markdown_boundaries.py::test_bare_heading[   ####\r\nText.] PASSED [ 34%]
+tests/assistant/test_translation_markdown_boundaries.py::test_bare_heading[#\nText.] PASSED [ 36%]
+tests/assistant/test_translation_markdown_boundaries.py::test_cancellation PASSED [ 38%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_mode PASSED [ 40%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-False-\n] PASSED [ 42%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-False-\r] PASSED [ 44%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-False-\r\n] PASSED [ 46%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-True-\n] PASSED [ 48%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-True-\r] PASSED [ 51%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-True-\r\n] PASSED [ 53%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -False-\n] PASSED [ 55%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -False-\r] PASSED [ 57%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -False-\r\n] PASSED [ 59%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -True-\n] PASSED [ 61%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -True-\r] PASSED [ 63%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -True-\r\n] PASSED [ 65%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-False-\n] PASSED [ 67%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-False-\r] PASSED [ 69%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-False-\r\n] PASSED [ 71%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-True-\n] PASSED [ 73%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-True-\r] PASSED [ 75%]
+tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-True-\r\n] PASSED [ 77%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x0b] PASSED [ 79%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x0c] PASSED [ 81%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x1c] PASSED [ 83%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x1d] PASSED [ 85%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x1e] PASSED [ 87%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x85] PASSED [ 89%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\u2028] PASSED [ 91%]
+tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\u2029] PASSED [ 93%]
+tests/assistant/test_translation_markdown_boundaries.py::test_legacy_persisted_structure_keeps_its_original_chunk_numbering[\n] PASSED [ 95%]
+tests/assistant/test_translation_markdown_boundaries.py::test_legacy_persisted_structure_keeps_its_original_chunk_numbering[\r] PASSED [ 97%]
+tests/assistant/test_translation_markdown_boundaries.py::test_legacy_persisted_structure_keeps_its_original_chunk_numbering[\r\n] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-d4ajtcl5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\xa0]
+0.00s setup    tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[3]
+0.00s setup    tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-True-\r\n]
+0.00s setup    tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\xa0]
+0.00s setup    tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -False-\r\n]
+============================== 49 passed in 0.13s ==============================
+PASS: tests/assistant/test_translation_markdown_boundaries.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/assistant/test_translation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 41 items
+
+tests/assistant/test_translation.py::test_opening_preview_and_submit_never_send_selected_text PASSED [  2%]
+tests/assistant/test_translation.py::test_typed_translation_never_writes_generic_assistant_checkpoint PASSED [  4%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[xx-uk] PASSED [  7%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-xx] PASSED [  9%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-en] PASSED [ 12%]
+tests/assistant/test_translation.py::test_preview_requires_exact_profile_language_inventory PASSED [ 14%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[text] PASSED [ 17%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[target] PASSED [ 19%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[profile] PASSED [ 21%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[calls] PASSED [ 24%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[mode] PASSED [ 26%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[currency] PASSED [ 29%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[loopback] PASSED [ 31%]
+tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill PASSED [ 34%]
+tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests PASSED [ 36%]
+tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call PASSED [ 39%]
+tests/assistant/test_translation.py::test_uncertain_charge_survives_restart_without_automatic_retry PASSED [ 41%]
+tests/assistant/test_translation.py::test_lost_paid_output_checkpoint_blocks_rebilling PASSED [ 43%]
+tests/assistant/test_translation.py::test_failed_intent_publication_sends_no_request PASSED [ 46%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-renamed] PASSED [ 48%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-removed] PASSED [ 51%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[ledger-replaced] PASSED [ 53%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[root-moved] PASSED [ 56%]
+tests/assistant/test_translation.py::test_unknown_pending_intent_without_ledger_never_restarts_silently PASSED [ 58%]
+tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative PASSED [ 60%]
+tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding PASSED [ 63%]
+tests/assistant/test_translation.py::test_pure_snapshot_validation_and_same_owner_lock_reuse PASSED [ 65%]
+tests/assistant/test_translation.py::test_snapshot_cannot_borrow_another_threads_live_job_guard PASSED [ 68%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[extra-field] PASSED [ 70%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[source] PASSED [ 73%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[chunk-hash] PASSED [ 75%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[budget-type] PASSED [ 78%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[pending-index] PASSED [ 80%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[complete-early] PASSED [ 82%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[profile-secret] PASSED [ 85%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[receipt-order] PASSED [ 87%]
+tests/assistant/test_translation.py::test_snapshot_rejects_unknown_files_and_traversal PASSED [ 90%]
+tests/assistant/test_translation.py::test_chunking_and_integer_allocations_preserve_all_unicode PASSED [ 92%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent] PASSED [ 95%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[accepted-output] PASSED [ 97%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[ledger-read] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-gvg18p8t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill
+0.03s call     tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call
+0.02s call     tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent]
+0.02s call     tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative
+0.02s call     tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding
+============================== 41 passed in 0.83s ==============================
+PASS: tests/assistant/test_translation.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09
+RUN: required suite: tests/audio/test_res12_chunk_rollback_owner.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export PASSED [  5%]
+tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls PASSED [ 11%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[text] PASSED [ 17%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[heading-level] PASSED [ 23%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[literal-receipt] PASSED [ 29%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[context] PASSED [ 35%]
+tests/assistant/test_translation_structure.py::test_library_batch_preserves_selected_order_and_revalidates_original_authority PASSED [ 41%]
+tests/assistant/test_translation_structure.py::test_current_metadata_change_requires_recapture_before_structured_submission PASSED [ 47%]
+tests/assistant/test_translation_structure.py::test_source_structure_and_literal_budget_are_checked_before_combined_allocation PASSED [ 52%]
+tests/assistant/test_translation_structure.py::test_fence_like_line_with_info_does_not_resume_translation_inside_code PASSED [ 58%]
+tests/assistant/test_translation_structure.py::test_reviewed_job_digest_is_checked_under_current_job_lock_before_any_request PASSED [ 64%]
+tests/assistant/test_translation_structure.py::test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections PASSED [ 70%]
+tests/assistant/test_translation_structure.py::test_structured_schema_cannot_drop_source_context_after_library_revocation PASSED [ 76%]
+tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[title] PASSED [ 82%]
+tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[source-kind] PASSED [ 88%]
+tests/assistant/test_translation_structure.py::test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts PASSED [ 94%]
+tests/assistant/test_translation_structure.py::test_observer_exception_cannot_relabel_or_repeat_durable_structured_output PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ugbeon5u/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s call     tests/assistant/test_translation_structure.py::test_library_batch_preserves_selected_order_and_revalidates_original_authority
+0.09s call     tests/assistant/test_translation_structure.py::test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts
+0.07s call     tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls
+0.07s call     tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export
+0.06s call     tests/assistant/test_translation_structure.py::test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections
+============================== 17 passed in 1.49s ==============================
+PASS: tests/assistant/test_translation_structure.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.71
+RUN: required suite: tests/audio/test_res12_chunk_rollback_primary.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_replaced_component[.wav] PASSED [ 20%]
+tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_replaced_component[.mid] PASSED [ 40%]
+tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_replaced_cache_directory PASSED [ 60%]
+tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_foreign_hardlink PASSED [ 80%]
+tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_foreign_output_after_write_conflict PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9l0r4pvc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_replaced_component[.wav]
+0.01s call     tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_replaced_component[.mid]
+0.01s call     tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_replaced_cache_directory
+0.00s call     tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_foreign_output_after_write_conflict
+0.00s call     tests/audio/test_res12_chunk_rollback_owner.py::test_rollback_preserves_foreign_hardlink
+============================== 5 passed in 0.12s ===============================
+PASS: tests/audio/test_res12_chunk_rollback_owner.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/audio/test_res12_manifest_close.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/audio/test_res12_chunk_rollback_primary.py::test_precommit_rollback_continues_and_preserves_enospc PASSED [ 25%]
+tests/audio/test_res12_chunk_rollback_primary.py::test_accounting_error_does_not_replace_receipt_failure[False] PASSED [ 50%]
+tests/audio/test_res12_chunk_rollback_primary.py::test_accounting_error_does_not_replace_receipt_failure[True] PASSED [ 75%]
+tests/audio/test_res12_chunk_rollback_primary.py::test_stop_remains_primary_after_rollback_error PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3vm33uzc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/audio/test_res12_chunk_rollback_primary.py::test_precommit_rollback_continues_and_preserves_enospc
+0.01s call     tests/audio/test_res12_chunk_rollback_primary.py::test_stop_remains_primary_after_rollback_error
+0.01s call     tests/audio/test_res12_chunk_rollback_primary.py::test_accounting_error_does_not_replace_receipt_failure[False]
+0.01s call     tests/audio/test_res12_chunk_rollback_primary.py::test_accounting_error_does_not_replace_receipt_failure[True]
+0.00s setup    tests/audio/test_res12_chunk_rollback_primary.py::test_precommit_rollback_continues_and_preserves_enospc
+============================== 4 passed in 0.20s ===============================
+PASS: tests/audio/test_res12_chunk_rollback_primary.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.43
+RUN: required suite: tests/audio/test_job_integrity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/audio/test_res12_manifest_close.py::test_manifest_close_failure[dual-fault] PASSED [ 50%]
+tests/audio/test_res12_manifest_close.py::test_manifest_close_failure[close-only] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-u_jgo74v/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_res12_manifest_close.py::test_manifest_close_failure[dual-fault]
+0.01s call     tests/audio/test_res12_manifest_close.py::test_manifest_close_failure[close-only]
+0.00s setup    tests/audio/test_res12_manifest_close.py::test_manifest_close_failure[dual-fault]
+0.00s setup    tests/audio/test_res12_manifest_close.py::test_manifest_close_failure[close-only]
+0.00s teardown tests/audio/test_res12_manifest_close.py::test_manifest_close_failure[dual-fault]
+============================== 2 passed in 0.13s ===============================
+PASS: tests/audio/test_res12_manifest_close.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/audio/test_chunk_cache_budget.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/audio/test_job_integrity.py::test_export_is_an_independent_copy_of_immutable_cache PASSED [  3%]
+tests/audio/test_job_integrity.py::test_publication_uses_writable_flush_descriptor PASSED [  7%]
+tests/audio/test_job_integrity.py::test_flush_failure_does_not_expose_partial_output PASSED [ 11%]
+tests/audio/test_job_integrity.py::test_atomic_move_never_replaces_existing_target[False] PASSED [ 15%]
+tests/audio/test_job_integrity.py::test_atomic_move_never_replaces_existing_target[True] PASSED [ 19%]
+tests/audio/test_job_integrity.py::test_process_death_after_rename_leaves_no_alias PASSED [ 23%]
+tests/audio/test_job_integrity.py::test_cancelled_copy_retains_source_and_no_output PASSED [ 26%]
+tests/audio/test_job_integrity.py::test_checksum_rejects_same_size_mutation_during_read PASSED [ 30%]
+tests/audio/test_job_integrity.py::test_audio_payload_reader_keeps_content_available_to_other_readers PASSED [ 34%]
+tests/audio/test_job_integrity.py::test_audio_payload_read_interval_rejects_or_blocks_a_real_child_write PASSED [ 38%]
+tests/audio/test_job_integrity.py::test_streamed_concat_binds_inputs_to_preflight_identity PASSED [ 42%]
+tests/audio/test_job_integrity.py::test_companions_and_metadata_are_reserved_before_seal PASSED [ 46%]
+tests/audio/test_job_integrity.py::test_cache_usage_includes_nested_quarantine PASSED [ 50%]
+tests/audio/test_job_integrity.py::test_cache_usage_includes_complete_metadata_and_companions PASSED [ 53%]
+tests/audio/test_job_integrity.py::test_project_budget_counts_existing_renders_and_music_jobs PASSED [ 57%]
+tests/audio/test_job_integrity.py::test_windows_mapped_network_drive_is_rejected PASSED [ 61%]
+tests/audio/test_job_integrity.py::test_nonobject_cache_marker_is_quarantined PASSED [ 65%]
+tests/audio/test_job_integrity.py::test_inconsistent_rf64_sample_count_is_rejected PASSED [ 69%]
+tests/audio/test_job_integrity.py::test_duplicate_pcm_chunks_cannot_change_ffmpeg_duration[data] PASSED [ 73%]
+tests/audio/test_job_integrity.py::test_duplicate_pcm_chunks_cannot_change_ffmpeg_duration[fmt] PASSED [ 76%]
+tests/audio/test_job_integrity.py::test_riff_size_must_describe_complete_container PASSED [ 80%]
+tests/audio/test_job_integrity.py::test_json_read_stays_bounded_when_file_grows_after_stat PASSED [ 84%]
+tests/audio/test_job_integrity.py::test_stable_file_with_different_creation_and_write_times_is_readable PASSED [ 88%]
+tests/audio/test_job_integrity.py::test_ambiguous_json_is_rejected[{"key":1,"key":2}] PASSED [ 92%]
+tests/audio/test_job_integrity.py::test_ambiguous_json_is_rejected[{"key":NaN}] PASSED [ 96%]
+tests/audio/test_job_integrity.py::test_ambiguous_json_is_rejected[{"key":Infinity}] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mgc5lpzh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/audio/test_job_integrity.py::test_process_death_after_rename_leaves_no_alias
+0.02s call     tests/audio/test_job_integrity.py::test_audio_payload_read_interval_rejects_or_blocks_a_real_child_write
+0.01s call     tests/audio/test_job_integrity.py::test_cache_usage_includes_complete_metadata_and_companions
+0.00s call     tests/audio/test_job_integrity.py::test_companions_and_metadata_are_reserved_before_seal
+0.00s call     tests/audio/test_job_integrity.py::test_streamed_concat_binds_inputs_to_preflight_identity
+============================== 26 passed in 0.21s ==============================
+PASS: tests/audio/test_job_integrity.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/audio/test_res12_cache_io_failure.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/audio/test_chunk_cache_budget.py::test_restart_never_releases_quarantined_payload_budget PASSED [  6%]
+tests/audio/test_chunk_cache_budget.py::test_metadata_and_both_companions_have_an_exact_prepublication_budget PASSED [ 13%]
+tests/audio/test_chunk_cache_budget.py::test_large_staged_companion_fails_before_any_cache_publication PASSED [ 20%]
+tests/audio/test_chunk_cache_budget.py::test_corrupt_companion_remains_accounted_and_valid_replacement_can_resume PASSED [ 26%]
+tests/audio/test_chunk_cache_budget.py::test_cancellation_between_companion_publications_cleans_only_new_links FAILED [ 33%]
+tests/audio/test_chunk_cache_budget.py::test_failed_companion_publication_does_not_charge_or_leave_partial_payload PASSED [ 40%]
+tests/audio/test_chunk_cache_budget.py::test_failed_checkpoint_durability_still_accounts_retained_payload PASSED [ 46%]
+tests/audio/test_chunk_cache_budget.py::test_unreadable_metadata_is_rejected_before_publishing_any_payload[provenance0] PASSED [ 53%]
+tests/audio/test_chunk_cache_budget.py::test_unreadable_metadata_is_rejected_before_publishing_any_payload[provenance1] PASSED [ 60%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[True] PASSED [ 66%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[-1] PASSED [ 73%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[1.0] PASSED [ 80%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[nan] PASSED [ 86%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[inf] PASSED [ 93%]
+tests/audio/test_chunk_cache_budget.py::test_growing_corruption_is_counted_before_regeneration PASSED [100%]
+
+=================================== FAILURES ===================================
+____ test_cancellation_between_companion_publications_cleans_only_new_links ____
+
+tmp_path = PosixPath('/tmp/carr-ci-arm8vtd1/pytest/test_cancellation_between_comp0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1cd12103e0>
+
+    def test_cancellation_between_companion_publications_cleans_only_new_links(tmp_path, monkeypatch):
+        staged = source(tmp_path / 'staging', companions=True)
+        stopped = [False]
+        cache = ChunkCache(tmp_path / 'cache', cancelled=lambda: stopped[0])
+        publish = jobs.publish_new
+    
+        def first_then_cancel(source_path, destination, **kwargs):
+            publish(source_path, destination, **kwargs)
+            stopped[0] = True
+    
+        monkeypatch.setattr(jobs, 'publish_new', first_then_cancel)
+        before = contents(staged.parent)
+        with pytest.raises(RenderCancelled):
+            cache.seal(key(), staged, companions=('.mid', '.music.json'))
+>       assert list(cache.root.iterdir()) == []
+E       AssertionError: assert [PosixPath('/tmp/carr-ci-arm8vtd1/pytest/test_cancellation_between_comp0/cache/f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d.mid')] == []
+E         
+E         Left contains one more item: PosixPath('/tmp/carr-ci-arm8vtd1/pytest/test_cancellation_between_comp0/cache/f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d.mid')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     PosixPath('/tmp/carr-ci-arm8vtd1/pytest/test_cancellation_between_comp0/cache/f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d.mid'),
+E         + ]
+
+tests/audio/test_chunk_cache_budget.py:146: AssertionError
+------------- generated xml file: /tmp/carr-ci-arm8vtd1/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/audio/test_chunk_cache_budget.py::test_restart_never_releases_quarantined_payload_budget
+0.02s call     tests/audio/test_chunk_cache_budget.py::test_failed_checkpoint_durability_still_accounts_retained_payload
+0.02s call     tests/audio/test_chunk_cache_budget.py::test_corrupt_companion_remains_accounted_and_valid_replacement_can_resume
+0.02s call     tests/audio/test_chunk_cache_budget.py::test_metadata_and_both_companions_have_an_exact_prepublication_budget
+0.01s call     tests/audio/test_chunk_cache_budget.py::test_growing_corruption_is_counted_before_regeneration
+=========================== short test summary info ============================
+FAILED tests/audio/test_chunk_cache_budget.py::test_cancellation_between_companion_publications_cleans_only_new_links - AssertionError: assert [PosixPath('/tmp/carr-ci-arm8vtd1/pytest/test_cancellation_between_comp0/cache/f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d.mid')] == []
+  
+  Left contains one more item: PosixPath('/tmp/carr-ci-arm8vtd1/pytest/test_cancellation_between_comp0/cache/f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d.mid')
+  
+  Full diff:
+  - []
+  + [
+  +     PosixPath('/tmp/carr-ci-arm8vtd1/pytest/test_cancellation_between_comp0/cache/f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d.mid'),
+  + ]
+========================= 1 failed, 14 passed in 0.26s =========================
+FAIL: tests/audio/test_chunk_cache_budget.py: junit_passed=14, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=0.47
+RUN: required suite: tests/audio/test_res12_chunk_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-receipt] PASSED [  3%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-audio_hash] PASSED [  7%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-audio_format] PASSED [ 11%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-midi_hash] PASSED [ 14%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-music_hash] PASSED [ 18%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[16-receipt] PASSED [ 22%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[16-audio_hash] PASSED [ 25%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[16-audio_format] PASSED [ 29%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[16-midi_hash] PASSED [ 33%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[16-music_hash] PASSED [ 37%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[5-receipt] PASSED [ 40%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[5-audio_hash] PASSED [ 44%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[5-audio_format] PASSED [ 48%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[5-midi_hash] PASSED [ 51%]
+tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[5-music_hash] PASSED [ 55%]
+tests/audio/test_res12_cache_io_failure.py::test_stop_precedes_uncertain_io[receipt] PASSED [ 59%]
+tests/audio/test_res12_cache_io_failure.py::test_stop_precedes_uncertain_io[audio_hash] PASSED [ 62%]
+tests/audio/test_res12_cache_io_failure.py::test_stop_precedes_uncertain_io[audio_format] PASSED [ 66%]
+tests/audio/test_res12_cache_io_failure.py::test_stop_precedes_uncertain_io[midi_hash] PASSED [ 70%]
+tests/audio/test_res12_cache_io_failure.py::test_stop_precedes_uncertain_io[music_hash] PASSED [ 74%]
+tests/audio/test_res12_cache_io_failure.py::test_proven_incomplete_or_corrupt_cache_still_quarantined[missing_receipt] PASSED [ 77%]
+tests/audio/test_res12_cache_io_failure.py::test_proven_incomplete_or_corrupt_cache_still_quarantined[missing_companion] PASSED [ 81%]
+tests/audio/test_res12_cache_io_failure.py::test_proven_incomplete_or_corrupt_cache_still_quarantined[corrupt_payload] PASSED [ 85%]
+tests/audio/test_res12_cache_io_failure.py::test_native_writer_conflict_preserves_cache[.json] SKIPPED [ 88%]
+tests/audio/test_res12_cache_io_failure.py::test_native_writer_conflict_preserves_cache[.wav] SKIPPED [ 92%]
+tests/audio/test_res12_cache_io_failure.py::test_native_writer_conflict_preserves_cache[.mid] SKIPPED [ 96%]
+tests/audio/test_res12_cache_io_failure.py::test_native_writer_conflict_preserves_cache[.music.json] SKIPPED [100%]
+
+------------- generated xml file: /tmp/carr-ci-eiaqiyro/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-music_hash]
+0.00s call     tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[16-music_hash]
+0.00s call     tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-midi_hash]
+0.00s call     tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[5-music_hash]
+0.00s call     tests/audio/test_res12_cache_io_failure.py::test_uncertain_io_keeps_cache_reusable[13-audio_format]
+======================== 23 passed, 4 skipped in 0.17s =========================
+FAIL: tests/audio/test_res12_cache_io_failure.py: junit_passed=23, failed=0, skipped=4, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/audio/test_project_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_res12_chunk_recovery.py::test_crash_before_wav_publication[suffixes0] PASSED [  4%]
+tests/audio/test_res12_chunk_recovery.py::test_crash_before_wav_publication[suffixes1] PASSED [  9%]
+tests/audio/test_res12_chunk_recovery.py::test_crash_before_wav_publication[suffixes2] PASSED [ 14%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[schema_version-True] PASSED [ 19%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[schema_version-1.0] PASSED [ 23%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[channels-True] PASSED [ 28%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[channels-1.0] PASSED [ 33%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[frames-16.0] PASSED [ 38%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[sample_rate-8000.0] PASSED [ 42%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[size-76.0] PASSED [ 47%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-value7] PASSED [ 52%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-] PASSED [ 57%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-None] PASSED [ 61%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[duplicate] PASSED [ 66%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[boolean-size] PASSED [ 71%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[undeclared] PASSED [ 76%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[missing] PASSED [ 80%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[changed] PASSED [ 85%]
+tests/audio/test_res12_chunk_recovery.py::test_verified_receipt_reused_without_changes[suffixes0] PASSED [ 90%]
+tests/audio/test_res12_chunk_recovery.py::test_verified_receipt_reused_without_changes[suffixes1] PASSED [ 95%]
+tests/audio/test_res12_chunk_recovery.py::test_cancel_before_orphan_recovery PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0w7mvju9/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-value7]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[duplicate]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[undeclared]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_verified_receipt_reused_without_changes[suffixes1]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[boolean-size]
+============================== 21 passed in 0.16s ==============================
+PASS: tests/audio/test_res12_chunk_recovery.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/audio/test_project_backup_publication.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[backup] PASSED [ 10%]
+tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[restore] PASSED [ 20%]
+tests/audio/test_project_backup_publication.py::test_snapshot_change_during_restore[replace] PASSED [ 30%]
+tests/audio/test_project_backup_publication.py::test_snapshot_change_during_restore[same_size_write] PASSED [ 40%]
+tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[cache-include_cache] PASSED [ 50%]
+tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[renders-include_audio] PASSED [ 60%]
+tests/audio/test_project_backup_publication.py::test_destination_conflict_preserves_foreign_content[backup] PASSED [ 70%]
+tests/audio/test_project_backup_publication.py::test_destination_conflict_preserves_foreign_content[restore] PASSED [ 80%]
+tests/audio/test_project_backup_publication.py::test_insufficient_disk_before_publication[backup] PASSED [ 90%]
+tests/audio/test_project_backup_publication.py::test_insufficient_disk_before_publication[restore] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2r_ntpz1/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/audio/test_project_backup_publication.py::test_insufficient_disk_before_publication[restore]
+0.03s call     tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[backup]
+0.02s call     tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[renders-include_audio]
+0.02s call     tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[cache-include_cache]
+0.02s call     tests/audio/test_project_backup_publication.py::test_destination_conflict_preserves_foreign_content[restore]
+============================== 10 passed in 0.44s ==============================
+PASS: tests/audio/test_project_backup_publication.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/audio/test_res12_snapshot_metadata_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[False-0] PASSED [  3%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[False-13] PASSED [  6%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[False-4096] PASSED [  9%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[False-4097] PASSED [ 12%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[False-8195] PASSED [ 15%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-0] PASSED [ 18%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-13] PASSED [ 21%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-4096] PASSED [ 25%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-4097] PASSED [ 28%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-8195] PASSED [ 31%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_stop_during_read[0] PASSED [ 34%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_stop_during_read[1] PASSED [ 37%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_stop_during_read[2] PASSED [ 40%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_stop_during_read[3] PASSED [ 43%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_preserves_existing_admission[digest] PASSED [ 46%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_preserves_existing_admission[identity] PASSED [ 50%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_preserves_existing_admission[budget] PASSED [ 53%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_preserves_existing_admission[syntax] PASSED [ 56%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_reads_are_bounded[0-0] PASSED [ 59%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_reads_are_bounded[0-8] PASSED [ 62%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_reads_are_bounded[4096-0] PASSED [ 65%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_reads_are_bounded[4096-8] PASSED [ 68%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_reads_are_bounded[12000-0] PASSED [ 71%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_reads_are_bounded[12000-8] PASSED [ 75%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_stop_is_not_deferred_to_end[1-0] PASSED [ 78%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_stop_is_not_deferred_to_end[1-8] PASSED [ 81%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_stop_is_not_deferred_to_end[2-0] PASSED [ 84%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_stop_is_not_deferred_to_end[2-8] PASSED [ 87%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_stop_is_not_deferred_to_end[3-0] PASSED [ 90%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_stop_is_not_deferred_to_end[3-8] PASSED [ 93%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_stop_around_decode[before] PASSED [ 96%]
+tests/audio/test_res12_snapshot_metadata_stop.py::test_local_stop_around_decode[after] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-irh6enoa/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res12_snapshot_metadata_stop.py::test_archive_metadata_reads_are_bounded[0-0]
+0.00s call     tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-4096]
+0.00s call     tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-8195]
+0.00s call     tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[True-4097]
+0.00s setup    tests/audio/test_res12_snapshot_metadata_stop.py::test_local_metadata_reads_are_bounded[False-0]
+============================== 32 passed in 0.16s ==============================
+PASS: tests/audio/test_res12_snapshot_metadata_stop.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.41
+RUN: required suite: tests/audio/test_res12_backup_metadata_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/audio/test_res12_backup_metadata_admission.py::test_recovery_changed_after_asset_admission_is_not_silently_snapshotted[in-place] PASSED [ 25%]
+tests/audio/test_res12_backup_metadata_admission.py::test_recovery_changed_after_asset_admission_is_not_silently_snapshotted[atomic] PASSED [ 50%]
+tests/audio/test_res12_backup_metadata_admission.py::test_snapshot_decodes_each_metadata_document_once_and_archives_exact_bytes[False] PASSED [ 75%]
+tests/audio/test_res12_backup_metadata_admission.py::test_snapshot_decodes_each_metadata_document_once_and_archives_exact_bytes[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ck2r874h/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/audio/test_res12_backup_metadata_admission.py::test_recovery_changed_after_asset_admission_is_not_silently_snapshotted[in-place]
+0.02s call     tests/audio/test_res12_backup_metadata_admission.py::test_snapshot_decodes_each_metadata_document_once_and_archives_exact_bytes[False]
+0.02s call     tests/audio/test_res12_backup_metadata_admission.py::test_snapshot_decodes_each_metadata_document_once_and_archives_exact_bytes[True]
+0.02s call     tests/audio/test_res12_backup_metadata_admission.py::test_recovery_changed_after_asset_admission_is_not_silently_snapshotted[atomic]
+0.00s setup    tests/audio/test_res12_backup_metadata_admission.py::test_recovery_changed_after_asset_admission_is_not_silently_snapshotted[in-place]
+============================== 4 passed in 0.29s ===============================
+PASS: tests/audio/test_res12_backup_metadata_admission.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+RUN: required suite: tests/audio/test_audio_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/audio/test_project_backup.py::test_snapshot_roundtrip_relocates_settings_and_recovery_with_exact_source PASSED [  2%]
+tests/audio/test_project_backup.py::test_snapshot_and_restore_flush_only_writable_owned_files PASSED [  5%]
+tests/audio/test_project_backup.py::test_snapshot_sync_failure_does_not_publish_or_get_ignored PASSED [  8%]
+tests/audio/test_project_backup.py::test_saved_reading_handoff_and_original_file_protection_survive_audio_restore PASSED [ 11%]
+tests/audio/test_project_backup.py::test_reading_reference_unknown_fields_and_changed_original_are_not_snapshotted PASSED [ 14%]
+tests/audio/test_project_backup.py::test_snapshot_never_overwrites_and_busy_project_cannot_be_snapshotted PASSED [ 17%]
+tests/audio/test_project_backup.py::test_checksums_and_unknown_archive_extras_reject_before_publication PASSED [ 20%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[../escape.txt] PASSED [ 23%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[/tmp/escape] PASSED [ 26%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[audio/assets/CON.wav] PASSED [ 29%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[audio/assets/file.wav:stream] PASSED [ 32%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[audio/assets/sub\\evil.wav] PASSED [ 35%]
+tests/audio/test_project_backup.py::test_linked_archive_member_and_linked_source_rejected PASSED [ 38%]
+tests/audio/test_project_backup.py::test_budget_cancellation_and_concurrent_source_edit_leave_no_published_snapshot PASSED [ 41%]
+tests/audio/test_project_backup.py::test_restore_cancellation_and_budgets_are_checked_before_final_directory PASSED [ 44%]
+tests/audio/test_project_backup.py::test_snapshot_after_real_render_restores_checked_outputs_without_new_synthesis PASSED [ 47%]
+tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[backup] PASSED [ 50%]
+tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[restore] PASSED [ 52%]
+tests/audio/test_project_backup.py::test_destination_appearing_during_copy_is_never_replaced[backup] PASSED [ 55%]
+tests/audio/test_project_backup.py::test_destination_appearing_during_copy_is_never_replaced[restore] PASSED [ 58%]
+tests/audio/test_project_backup.py::test_hardlinked_snapshot_inputs_are_rejected[project] PASSED [ 61%]
+tests/audio/test_project_backup.py::test_hardlinked_snapshot_inputs_are_rejected[asset] PASSED [ 64%]
+tests/audio/test_project_backup.py::test_hardlinked_snapshot_inputs_are_rejected[snapshot] PASSED [ 67%]
+tests/audio/test_project_backup.py::test_snapshot_uses_shared_local_drive_guard_before_reading PASSED [ 70%]
+tests/audio/test_project_backup.py::test_pre_cancelled_input_admission_never_reads_project[False] PASSED [ 73%]
+tests/audio/test_project_backup.py::test_pre_cancelled_input_admission_never_reads_project[True] PASSED [ 76%]
+tests/audio/test_project_backup.py::test_stop_at_historical_queue_boundary_retains_audio_contract[backup] PASSED [ 79%]
+tests/audio/test_project_backup.py::test_stop_at_historical_queue_boundary_retains_audio_contract[restore] PASSED [ 82%]
+tests/audio/test_project_backup.py::test_stop_after_reference_admission_without_output_root[False] PASSED [ 85%]
+tests/audio/test_project_backup.py::test_stop_after_reference_admission_without_output_root[True] PASSED [ 88%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[False-False] PASSED [ 91%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[False-True] PASSED [ 94%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[True-False] PASSED [ 97%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[True-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-conunn1l/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.75s call     tests/audio/test_project_backup.py::test_snapshot_after_real_render_restores_checked_outputs_without_new_synthesis
+0.15s call     tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[restore]
+0.13s call     tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[backup]
+0.07s call     tests/audio/test_project_backup.py::test_snapshot_roundtrip_relocates_settings_and_recovery_with_exact_source
+0.05s call     tests/audio/test_project_backup.py::test_saved_reading_handoff_and_original_file_protection_survive_audio_restore
+============================== 34 passed in 1.63s ==============================
+PASS: tests/audio/test_project_backup.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.91
+RUN: required suite: tests/storage/test_res12_backup_writer_close.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[manifest-dual] PASSED [  7%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[manifest-close-only] PASSED [ 14%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[manifest-success] PASSED [ 21%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[sidecar-dual] PASSED [ 28%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[sidecar-close-only] PASSED [ 35%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[sidecar-success] PASSED [ 42%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-record-dual] PASSED [ 50%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-record-close-only] PASSED [ 57%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-record-success] PASSED [ 64%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-copy-dual] PASSED [ 71%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-copy-close-only] PASSED [ 78%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-copy-success] PASSED [ 85%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[sidecar-stop] PASSED [ 92%]
+tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-copy-stop] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kfwgxrm8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-copy-success]
+0.00s setup    tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[manifest-dual]
+0.00s call     tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[sidecar-dual]
+0.00s call     tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[sidecar-close-only]
+0.00s call     tests/storage/test_res12_backup_writer_close.py::test_backup_writer_preserves_first_failure[pending-copy-close-only]
+============================== 14 passed in 0.24s ==============================
+PASS: tests/storage/test_res12_backup_writer_close.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+RUN: required suite: tests/storage/test_library_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/audio/test_audio_backup.py::test_canonical_managed_studio_restores_into_new_output_root_and_resumes[False] PASSED [ 50%]
+tests/audio/test_audio_backup.py::test_canonical_managed_studio_restores_into_new_output_root_and_resumes[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-cq56vciq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.94s call     tests/audio/test_audio_backup.py::test_canonical_managed_studio_restores_into_new_output_root_and_resumes[True]
+0.77s call     tests/audio/test_audio_backup.py::test_canonical_managed_studio_restores_into_new_output_root_and_resumes[False]
+0.00s setup    tests/audio/test_audio_backup.py::test_canonical_managed_studio_restores_into_new_output_root_and_resumes[False]
+0.00s setup    tests/audio/test_audio_backup.py::test_canonical_managed_studio_restores_into_new_output_root_and_resumes[True]
+0.00s teardown tests/audio/test_audio_backup.py::test_canonical_managed_studio_restores_into_new_output_root_and_resumes[True]
+============================== 2 passed in 1.95s ===============================
+PASS: tests/audio/test_audio_backup.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.23
+RUN: required suite: tests/storage/test_pending_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/storage/test_library_backup.py::test_full_backup_restores_independent_libraries_and_immutable_research PASSED [  2%]
+tests/storage/test_library_backup.py::test_backup_copies_only_registered_assets PASSED [  4%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[database] PASSED [  7%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[asset] PASSED [  9%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[manifest] PASSED [ 11%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[extra] PASSED [ 14%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[missing] PASSED [ 16%]
+tests/storage/test_library_backup.py::test_no_overwrite_and_no_nested_destination PASSED [ 19%]
+tests/storage/test_library_backup.py::test_interrupted_publication_is_explicitly_unopenable PASSED [ 21%]
+tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip PASSED [ 23%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[.draft.lock] PASSED [ 26%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[render] PASSED [ 28%]
+tests/storage/test_library_backup.py::test_copy_holds_draft_narration_and_renderer_locks PASSED [ 30%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[replace] PASSED [ 33%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_file] PASSED [ 35%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_project] PASSED [ 38%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget0] PASSED [ 40%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget1] PASSED [ 42%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[bytes] PASSED [ 45%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[size] PASSED [ 47%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[missing] PASSED [ 50%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[extra] PASSED [ 52%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[hardlink] PASSED [ 54%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[../outside.wav] PASSED [ 57%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[/tmp/outside.wav] PASSED [ 59%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/../outside.wav] PASSED [ 61%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/profiles/private.wav] PASSED [ 64%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/CON.wav] PASSED [ 66%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/a\\b.wav] PASSED [ 69%]
+tests/storage/test_library_backup.py::test_windows_path_aliases_rejected_before_publication PASSED [ 71%]
+tests/storage/test_library_backup.py::test_external_hardlinked_audio_never_enters_backup PASSED [ 73%]
+tests/storage/test_library_backup.py::test_unicode_audio_aliases_cannot_merge_on_restore PASSED [ 76%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[False] PASSED [ 78%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[True] PASSED [ 80%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[False] PASSED [ 83%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True] PASSED [ 85%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[False] PASSED [ 88%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True] PASSED [ 90%]
+tests/storage/test_library_backup.py::test_database_snapshot_receives_live_stop_before_copy[None] PASSED [ 92%]
+tests/storage/test_library_backup.py::test_database_snapshot_receives_live_stop_before_copy[large-source-v1] PASSED [ 95%]
+tests/storage/test_library_backup.py::test_database_size_budget_reaches_sqlite_before_snapshot_publication[None] PASSED [ 97%]
+tests/storage/test_library_backup.py::test_database_size_budget_reaches_sqlite_before_snapshot_publication[large-source-v1] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-i2onwtal/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.17s call     tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True]
+0.15s call     tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip
+0.15s call     tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/CON.wav]
+0.14s call     tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[extra]
+0.12s call     tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True]
+============================== 42 passed in 4.93s ==============================
+PASS: tests/storage/test_library_backup.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.15
+RUN: required suite: tests/storage/test_complete_pending_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import PASSED [ 50%]
+tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-55m_x3br/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.33s call     tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import
+0.28s call     tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+0.00s setup    tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import
+0.00s teardown tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+0.00s setup    tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+============================== 2 passed in 0.78s ===============================
+PASS: tests/storage/test_complete_pending_backup.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.04
+RUN: required suite: tests/storage/test_backup_recovery_and_verify.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[current-v5] PASSED [  7%]
+tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[compatible-v3] PASSED [ 15%]
+tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[compatible-v4] PASSED [ 23%]
+tests/storage/test_backup_recovery_and_verify.py::test_busy_keymap_uses_its_own_nonblocking_writer_lock PASSED [ 30%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_hashes_sidecars_without_creating_duplicate_copies PASSED [ 38%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_or_corrupt_registered_state_cannot_be_verified[evidence-drafts.json] PASSED [ 46%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_or_corrupt_registered_state_cannot_be_verified[keyboard-shortcuts.json] PASSED [ 53%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_or_corrupt_registered_state_cannot_be_verified[reading-state.json] PASSED [ 61%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_preserves_supported_old_formats[1] PASSED [ 69%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_preserves_supported_old_formats[2] PASSED [ 76%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_preserves_supported_old_formats[3] PASSED [ 84%]
+tests/storage/test_backup_recovery_and_verify.py::test_saved_reading_handoff_keeps_original_and_historical_revision_after_restore PASSED [ 92%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_saved_reading_reference_requires_exact_historical_source PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wxnndsyu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.15s call     tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[current-v5]
+0.14s call     tests/storage/test_backup_recovery_and_verify.py::test_saved_reading_handoff_keeps_original_and_historical_revision_after_restore
+0.10s call     tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[compatible-v4]
+0.10s call     tests/storage/test_backup_recovery_and_verify.py::test_verify_preserves_supported_old_formats[1]
+0.10s call     tests/storage/test_backup_recovery_and_verify.py::test_resigned_saved_reading_reference_requires_exact_historical_source
+============================== 13 passed in 1.59s ==============================
+PASS: tests/storage/test_backup_recovery_and_verify.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.81
+RUN: required suite: tests/storage/test_academic_edition_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/storage/test_pending_backup.py::test_pending_scan_budget_counts_skipped_entries_across_roots PASSED [  2%]
+tests/storage/test_pending_backup.py::test_pending_roots_checks_later_lookup_after_finding_journal PASSED [  4%]
+tests/storage/test_pending_backup.py::test_pending_inventory_cancels_before_reading_transient_names PASSED [  6%]
+tests/storage/test_pending_backup.py::test_actual_partial_import_restores_original_and_resumes_same_job PASSED [  8%]
+tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates PASSED [ 10%]
+tests/storage/test_pending_backup.py::test_prepared_request_and_running_batch_remain_bound_after_restore PASSED [ 12%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[missing] PASSED [ 14%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[changed] PASSED [ 16%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[symlink] PASSED [ 18%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[hardlink] PASSED [ 20%]
+tests/storage/test_pending_backup.py::test_empty_pending_component_and_no_unreferenced_retained_bytes PASSED [ 22%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[schema] PASSED [ 24%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_hash] PASSED [ 26%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_locator] PASSED [ 28%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_text] PASSED [ 30%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[job_identity] PASSED [ 32%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[workspace] PASSED [ 34%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[fake_complete] PASSED [ 36%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[hash] PASSED [ 38%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[size] PASSED [ 40%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[traversal] PASSED [ 42%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[extra] PASSED [ 44%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[symlink] PASSED [ 46%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[foreign_request] PASSED [ 48%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[retarget] PASSED [ 50%]
+tests/storage/test_pending_backup.py::test_backup_never_follows_linked_journal_ancestor PASSED [ 52%]
+tests/storage/test_pending_backup.py::test_cancelled_snapshot_and_restore_are_explicit PASSED [ 54%]
+tests/storage/test_pending_backup.py::test_noncanonical_and_duplicate_json_are_not_accepted PASSED [ 56%]
+tests/storage/test_pending_backup.py::test_manifest_limits_and_exact_source_bindings PASSED [ 58%]
+tests/storage/test_pending_backup.py::test_journal_online_backup_includes_committed_wal PASSED [ 60%]
+tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt PASSED [ 62%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[attempt] PASSED [ 64%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[revision] PASSED [ 66%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[sha256] PASSED [ 68%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[completed] PASSED [ 70%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[manifest] PASSED [ 72%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[source] PASSED [ 74%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[result] PASSED [ 76%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[missing-source] PASSED [ 78%]
+tests/storage/test_pending_backup.py::test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot PASSED [ 80%]
+tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state[hot-rollback] PASSED [ 82%]
+tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state[dirty-wal] PASSED [ 84%]
+tests/storage/test_pending_backup.py::test_archive_journal_verifier_does_not_recover_or_modify_hot_database PASSED [ 86%]
+tests/storage/test_pending_backup.py::test_live_journal_recovery_holds_actual_root_request_and_batch_guards PASSED [ 88%]
+tests/storage/test_pending_backup.py::test_live_recovery_cancellation_never_publishes_a_partial_backup[before] PASSED [ 90%]
+tests/storage/test_pending_backup.py::test_live_recovery_cancellation_never_publishes_a_partial_backup[after] PASSED [ 92%]
+tests/storage/test_pending_backup.py::test_live_recovery_admits_selected_journal_byte_limit_before_writable_open PASSED [ 94%]
+tests/storage/test_pending_backup.py::test_live_recovery_does_not_admit_an_unknown_committed_schema PASSED [ 96%]
+tests/storage/test_pending_backup.py::test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash[request] PASSED [ 98%]
+tests/storage/test_pending_backup.py::test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash[batch] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wjztilnn/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.73s call     tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[source]
+0.60s call     tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates
+0.59s call     tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[missing-source]
+0.43s call     tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt
+0.40s call     tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[result]
+============================== 50 passed in 6.61s ==============================
+PASS: tests/storage/test_pending_backup.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.91
+RUN: required suite: tests/e2e/test_managed_ocr_import.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-651tkbvp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.75s call     tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+0.00s setup    tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+0.00s teardown tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+============================== 1 passed in 0.96s ===============================
+PASS: tests/storage/test_academic_edition_backup.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.19
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes PASSED [ 14%]
+tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication PASSED [ 28%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore PASSED [ 42%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0] PASSED [ 57%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90] PASSED [ 71%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180] PASSED [ 85%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-w2m7mvyt/junit.xml --------------
+============================= slowest 5 durations ==============================
+7.08s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90]
+6.88s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270]
+5.49s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0]
+5.44s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180]
+3.74s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+============================== 7 passed in 33.99s ==============================
+PASS: tests/e2e/test_managed_ocr_import.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=34.37
+Required suites complete: 27; passed=25; failed=2

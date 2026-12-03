@@ -1,0 +1,523 @@
+﻿2026-12-03T06:35:05.7947123Z Current runner version: '2.338.2'
+2026-12-03T06:35:05.7970624Z ##[group]Runner Image Provisioner
+2026-12-03T06:35:05.7971394Z Hosted Compute Agent
+2026-12-03T06:35:05.7971937Z Version: 20261111.635
+2026-12-03T06:35:05.7972511Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T06:35:05.7973183Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T06:35:05.7973796Z Worker ID: {1fbe0a62-cf50-4b2f-baf5-db6e49aa3336}
+2026-12-03T06:35:05.7974441Z Region: centralus
+2026-12-03T06:35:05.7974990Z Cloud: Azure
+2026-12-03T06:35:05.7975446Z ##[endgroup]
+2026-12-03T06:35:05.7976852Z ##[group]Operating System
+2026-12-03T06:35:05.7977492Z Microsoft Windows Server 2022
+2026-12-03T06:35:05.7978059Z 10.0.20348
+2026-12-03T06:35:05.7978513Z Datacenter
+2026-12-03T06:35:05.7978988Z ##[endgroup]
+2026-12-03T06:35:05.7979471Z ##[group]Runner Image
+2026-12-03T06:35:05.7980076Z Image: windows-2022
+2026-12-03T06:35:05.7980612Z Version: 20261123.376.1
+2026-12-03T06:35:05.7981917Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T06:35:05.7983302Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T06:35:05.7984207Z ##[endgroup]
+2026-12-03T06:35:05.7985208Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T06:35:05.7986948Z Contents: read
+2026-12-03T06:35:05.7987819Z Metadata: read
+2026-12-03T06:35:05.7988675Z ##[endgroup]
+2026-12-03T06:35:05.7991490Z Secret source: Actions
+2026-12-03T06:35:05.7992840Z Cache mode: write
+2026-12-03T06:35:05.7993898Z Prepare workflow directory
+2026-12-03T06:35:05.8570471Z Prepare all required actions
+2026-12-03T06:35:05.8641298Z Getting action download info
+2026-12-03T06:35:06.4666477Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T06:35:06.5717023Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T06:35:06.6965692Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T06:35:06.9110863Z Complete job name: public-native-diarization
+2026-12-03T06:35:07.0652529Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T06:35:07.0653392Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T06:35:07.0761470Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:35:07.0762655Z env:
+2026-12-03T06:35:07.0763278Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:07.0764034Z   PYTHONUTF8: 1
+2026-12-03T06:35:07.0764542Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:07.0765071Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:07.0765650Z ##[endgroup]
+2026-12-03T06:35:07.8679882Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T06:35:07.8681488Z with:
+2026-12-03T06:35:07.8682350Z   ref: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:07.8683568Z   persist-credentials: false
+2026-12-03T06:35:07.8684631Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:35:07.8694017Z   token: ***
+2026-12-03T06:35:07.8694983Z   ssh-strict: true
+2026-12-03T06:35:07.8695942Z   ssh-user: git
+2026-12-03T06:35:07.8697033Z   clean: true
+2026-12-03T06:35:07.8698183Z   sparse-checkout-cone-mode: true
+2026-12-03T06:35:07.8699342Z   fetch-depth: 1
+2026-12-03T06:35:07.8700143Z   fetch-tags: false
+2026-12-03T06:35:07.8700971Z   show-progress: true
+2026-12-03T06:35:07.8701794Z   lfs: false
+2026-12-03T06:35:07.8702573Z   submodules: false
+2026-12-03T06:35:07.8703417Z   set-safe-directory: true
+2026-12-03T06:35:07.8704382Z   allow-unsafe-pr-checkout: false
+2026-12-03T06:35:07.8705348Z env:
+2026-12-03T06:35:07.8706352Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:07.8707616Z   PYTHONUTF8: 1
+2026-12-03T06:35:07.8708390Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:07.8712165Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:07.8713102Z ##[endgroup]
+2026-12-03T06:35:08.0217545Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:35:08.0220309Z ##[group]Getting Git version info
+2026-12-03T06:35:08.0221709Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T06:35:08.1104992Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T06:35:08.1384882Z git version 2.56.1.windows.1
+2026-12-03T06:35:08.1423587Z ##[endgroup]
+2026-12-03T06:35:08.1433192Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\a0c1d9ce-99b5-45eb-9927-0cfd749c6104\.gitconfig'
+2026-12-03T06:35:08.1453662Z Temporarily overriding HOME='D:\a\_temp\a0c1d9ce-99b5-45eb-9927-0cfd749c6104' before making global git config changes
+2026-12-03T06:35:08.1456314Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T06:35:08.1463553Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T06:35:08.1739170Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T06:35:08.1743158Z ##[group]Determining repository object format
+2026-12-03T06:35:08.1746040Z ##[endgroup]
+2026-12-03T06:35:08.1748162Z ##[group]Initializing the repository
+2026-12-03T06:35:08.1756016Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T06:35:08.2391324Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T06:35:08.2426386Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:35:08.3010569Z ##[endgroup]
+2026-12-03T06:35:08.3012011Z ##[group]Disabling automatic garbage collection
+2026-12-03T06:35:08.3018075Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T06:35:08.3312840Z ##[endgroup]
+2026-12-03T06:35:08.3314707Z ##[group]Setting up auth
+2026-12-03T06:35:08.3316175Z Removing SSH command configuration
+2026-12-03T06:35:08.3324616Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T06:35:08.3642802Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T06:35:09.6501877Z Removing HTTP extra header
+2026-12-03T06:35:09.6511945Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T06:35:09.6830267Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T06:35:10.1523125Z Removing includeIf entries pointing to credentials config files
+2026-12-03T06:35:10.1524493Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T06:35:10.1806595Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T06:35:10.6524220Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T06:35:10.6823235Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:10.7101540Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:10.7423125Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:10.7701500Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:10.7977654Z ##[endgroup]
+2026-12-03T06:35:10.7978091Z ##[group]Fetching the repository
+2026-12-03T06:35:10.7993495Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:13.0296063Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:35:13.0297308Z  * branch            1c0d4cc2bdfc9df127a0894634408fc66c4f463f -> FETCH_HEAD
+2026-12-03T06:35:13.0333289Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 1c0d4cc2bdfc9df127a0894634408fc66c4f463f^{object}
+2026-12-03T06:35:13.0645456Z 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:13.0671065Z ##[endgroup]
+2026-12-03T06:35:13.0671466Z ##[group]Determining the checkout info
+2026-12-03T06:35:13.0671979Z ##[endgroup]
+2026-12-03T06:35:13.0679745Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T06:35:13.1009480Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T06:35:13.1284890Z ##[group]Checking out the ref
+2026-12-03T06:35:13.1292436Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:13.8942099Z Note: switching to '1c0d4cc2bdfc9df127a0894634408fc66c4f463f'.
+2026-12-03T06:35:13.8942681Z 
+2026-12-03T06:35:13.8943067Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T06:35:13.8943841Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T06:35:13.8944586Z state without impacting any branches by switching back to a branch.
+2026-12-03T06:35:13.8944885Z 
+2026-12-03T06:35:13.8945072Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T06:35:13.8946230Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T06:35:13.8946490Z 
+2026-12-03T06:35:13.8946641Z   git switch -c <new-branch-name>
+2026-12-03T06:35:13.8946818Z 
+2026-12-03T06:35:13.8946918Z Or undo this operation with:
+2026-12-03T06:35:13.8947076Z 
+2026-12-03T06:35:13.8947158Z   git switch -
+2026-12-03T06:35:13.8947274Z 
+2026-12-03T06:35:13.8947477Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T06:35:13.8947789Z 
+2026-12-03T06:35:13.8948838Z HEAD is now at 1c0d4cc Complete speaker workflow and one-download owner delivery
+2026-12-03T06:35:13.9069377Z ##[endgroup]
+2026-12-03T06:35:13.9480808Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T06:35:13.9755393Z 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:13.9787216Z ##[group]Removing auth
+2026-12-03T06:35:13.9787556Z Removing SSH command configuration
+2026-12-03T06:35:13.9798816Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T06:35:14.0084336Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T06:35:14.4711986Z Removing HTTP extra header
+2026-12-03T06:35:14.4720972Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T06:35:14.5025256Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T06:35:14.9679030Z Removing includeIf entries pointing to credentials config files
+2026-12-03T06:35:14.9687578Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T06:35:14.9945208Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T06:35:14.9946139Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T06:35:14.9947719Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T06:35:14.9948487Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T06:35:14.9978664Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T06:35:15.0235007Z D:\a\_temp\git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:15.0272075Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-dc70f2cc\-f7fc\-4655\-99a7\-e59b088a064f\.config
+2026-12-03T06:35:15.0572009Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T06:35:15.0831354Z D:\a\_temp\git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:15.0865430Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-dc70f2cc\-f7fc\-4655\-99a7\-e59b088a064f\.config
+2026-12-03T06:35:15.1154534Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T06:35:15.1403183Z /github/runner_temp/git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:15.1431329Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-dc70f2cc\-f7fc\-4655\-99a7\-e59b088a064f\.config
+2026-12-03T06:35:15.1729239Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T06:35:15.1978502Z /github/runner_temp/git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config
+2026-12-03T06:35:15.2007417Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-dc70f2cc\-f7fc\-4655\-99a7\-e59b088a064f\.config
+2026-12-03T06:35:15.2290254Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T06:35:15.6885637Z Removing credentials config 'D:\a\_temp\git-credentials-dc70f2cc-f7fc-4655-99a7-e59b088a064f.config'
+2026-12-03T06:35:15.6895805Z ##[endgroup]
+2026-12-03T06:35:15.7218493Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T06:35:15.7218972Z with:
+2026-12-03T06:35:15.7219155Z   python-version: 3.11
+2026-12-03T06:35:15.7219366Z   check-latest: false
+2026-12-03T06:35:15.7221881Z   token: ***
+2026-12-03T06:35:15.7222207Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T06:35:15.7222589Z   update-environment: true
+2026-12-03T06:35:15.7222804Z   allow-prereleases: false
+2026-12-03T06:35:15.7223005Z   freethreaded: false
+2026-12-03T06:35:15.7223198Z env:
+2026-12-03T06:35:15.7223419Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:15.7223713Z   PYTHONUTF8: 1
+2026-12-03T06:35:15.7223885Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:15.7224066Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:15.7224273Z ##[endgroup]
+2026-12-03T06:35:15.8616520Z ##[group]Installed versions
+2026-12-03T06:35:15.8751945Z Successfully set up CPython (3.11.9)
+2026-12-03T06:35:15.8752640Z ##[endgroup]
+2026-12-03T06:35:15.8987382Z ##[group]Run python -m pip install .
+2026-12-03T06:35:15.8987925Z [36;1mpython -m pip install .[0m
+2026-12-03T06:35:15.8988251Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:35:15.8988559Z [36;1mpython -m pip check[0m
+2026-12-03T06:35:15.8988837Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:35:15.9080527Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:35:15.9080861Z env:
+2026-12-03T06:35:15.9081100Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:15.9081411Z   PYTHONUTF8: 1
+2026-12-03T06:35:15.9081589Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:15.9081773Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:15.9082073Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:15.9082551Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:35:15.9083036Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:15.9083425Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:15.9083821Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:15.9084121Z ##[endgroup]
+2026-12-03T06:35:20.1929520Z Processing .\.
+2026-12-03T06:35:20.1965694Z   Installing build dependencies: started
+2026-12-03T06:35:22.8473556Z   Installing build dependencies: finished with status 'done'
+2026-12-03T06:35:22.8487814Z   Getting requirements to build wheel: started
+2026-12-03T06:35:24.1325006Z   Getting requirements to build wheel: finished with status 'done'
+2026-12-03T06:35:24.1357052Z   Preparing metadata (pyproject.toml): started
+2026-12-03T06:35:24.9992516Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T06:35:25.2622636Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:25.4404475Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T06:35:25.6242045Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:25.6364381Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl.metadata (67 kB)
+2026-12-03T06:35:25.7380269Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:25.7493943Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T06:35:25.8051633Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:25.8162560Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T06:35:25.8986650Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:25.9179422Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T06:35:26.1866170Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:26.1989772Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-03T06:35:26.2498002Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:26.2616070Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T06:35:26.3333706Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:26.3491577Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T06:35:26.4100192Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:26.4214105Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T06:35:26.4797297Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:26.4920171Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl.metadata (8.2 kB)
+2026-12-03T06:35:26.8517306Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:26.8637423Z   Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl.metadata (4.7 kB)
+2026-12-03T06:35:26.9166396Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-12-03T06:35:26.9279424Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T06:35:26.9587258Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T06:35:26.9838590Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T06:35:27.0173474Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T06:35:27.0487320Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T06:35:27.0770662Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T06:35:27.1603116Z    ---------------------------------------- 7.3/7.3 MB 113.2 MB/s  0:00:00
+2026-12-03T06:35:27.1715339Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T06:35:27.1956941Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T06:35:27.2299971Z Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T06:35:27.2700735Z    ---------------------------------------- 3.9/3.9 MB 116.9 MB/s  0:00:00
+2026-12-03T06:35:27.2815843Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T06:35:27.3117752Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T06:35:27.3503722Z Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl (4.1 MB)
+2026-12-03T06:35:27.4002755Z    ---------------------------------------- 4.1/4.1 MB 81.7 MB/s  0:00:00
+2026-12-03T06:35:27.4116171Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T06:35:27.4968845Z Building wheels for collected packages: universal-research-library
+2026-12-03T06:35:27.5130019Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T06:35:29.5677065Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T06:35:29.5748425Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2628142 sha256=763bd494bba6f9c2f4fe4dc410fe3f51aab92334b255876f889bcc869f3fc3ce
+2026-12-03T06:35:29.5750522Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-ty36seab\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T06:35:29.5825281Z Successfully built universal-research-library
+2026-12-03T06:35:29.6313873Z Installing collected packages: pylatexenc, typing_extensions, quickjs-ng, pypdfium2, pypdf, platformdirs, Pillow, lxml, filelock, defusedxml, bibtexparser, python-docx, universal-research-library
+2026-12-03T06:35:35.3088359Z 
+2026-12-03T06:35:35.3103876Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 defusedxml-0.7.1 filelock-3.29.0 lxml-6.2.1 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing_extensions-4.16.0 universal-research-library-0.2.0.dev3
+2026-12-03T06:35:35.7756785Z No broken requirements found.
+2026-12-03T06:35:35.8915614Z ##[group]Run $actual = git rev-parse HEAD
+2026-12-03T06:35:35.8916012Z [36;1m$actual = git rev-parse HEAD[0m
+2026-12-03T06:35:35.8916444Z [36;1mif ($actual -ne $env:RES07_SOURCE_SHA) { throw 'Checkout identity mismatch' }[0m
+2026-12-03T06:35:35.8917228Z [36;1mpython -B -m py_compile scripts/qualification/res07/native_diarization_probe.py scripts/qualification/res07/product_diarization_probe.py[0m
+2026-12-03T06:35:35.8917928Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:35:35.8918470Z [36;1mpython -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v[0m
+2026-12-03T06:35:35.8918999Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:35:35.8919511Z [36;1mpython -B -m unittest discover -s scripts/qualification/res07 -p test_product_diarization_probe.py -v[0m
+2026-12-03T06:35:35.8920031Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:35:35.8960542Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:35:35.8960893Z env:
+2026-12-03T06:35:35.8984501Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:35.8984876Z   PYTHONUTF8: 1
+2026-12-03T06:35:35.8985068Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:35.8985260Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:35.8985557Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:35.8985994Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:35:35.8986421Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:35.8986801Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:35.8987201Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:35.8987514Z ##[endgroup]
+2026-12-03T06:35:36.6055143Z test_actual_pcm_crop_matches_same_reference_time_window (test_native_diarization_probe.NativeProbeContracts.test_actual_pcm_crop_matches_same_reference_time_window) ... ok
+2026-12-03T06:35:36.6532067Z test_admitted_output_reuses_pcm_der_schema_and_keeps_non_asr_scope (test_native_diarization_probe.NativeProbeContracts.test_admitted_output_reuses_pcm_der_schema_and_keeps_non_asr_scope) ... ok
+2026-12-03T06:35:36.6578735Z test_asset_pin_checks_actual_bytes_and_materialization (test_native_diarization_probe.NativeProbeContracts.test_asset_pin_checks_actual_bytes_and_materialization) ... ok
+2026-12-03T06:35:36.6585776Z test_avx_preflight_fails_closed_before_native_execution (test_native_diarization_probe.NativeProbeContracts.test_avx_preflight_fails_closed_before_native_execution) ... ok
+2026-12-03T06:35:36.6593218Z test_crop_preserves_three_speakers_and_overlap_without_reference_cherry_picking (test_native_diarization_probe.NativeProbeContracts.test_crop_preserves_three_speakers_and_overlap_without_reference_cherry_picking) ... ok
+2026-12-03T06:35:36.6601482Z test_firewall_rule_does_not_claim_isolation_with_disabled_profiles (test_native_diarization_probe.NativeProbeContracts.test_firewall_rule_does_not_claim_isolation_with_disabled_profiles) ... ok
+2026-12-03T06:35:36.6646598Z test_inventory_detects_content_change (test_native_diarization_probe.NativeProbeContracts.test_inventory_detects_content_change) ... ok
+2026-12-03T06:35:36.6697348Z test_inventory_detects_extra_empty_directories (test_native_diarization_probe.NativeProbeContracts.test_inventory_detects_extra_empty_directories) ... ok
+2026-12-03T06:35:36.7522721Z test_malformed_native_output_never_yields_an_accepted_observation (test_native_diarization_probe.NativeProbeContracts.test_malformed_native_output_never_yields_an_accepted_observation) ... ok
+2026-12-03T06:35:36.7644900Z test_manifest_rejects_an_alternate_engine_even_with_callers_hash (test_native_diarization_probe.NativeProbeContracts.test_manifest_rejects_an_alternate_engine_even_with_callers_hash) ... ok
+2026-12-03T06:35:36.7818536Z test_native_failure_survives_unavailable_stderr_evidence (test_native_diarization_probe.NativeProbeContracts.test_native_failure_survives_unavailable_stderr_evidence) ... ok
+2026-12-03T06:35:36.7977270Z test_negative_native_exit_remains_observed_in_failed_report (test_native_diarization_probe.NativeProbeContracts.test_negative_native_exit_remains_observed_in_failed_report) ... ok
+2026-12-03T06:35:36.8052390Z test_preparation_failure_is_retained_without_claiming_inference (test_native_diarization_probe.NativeProbeContracts.test_preparation_failure_is_retained_without_claiming_inference) ... ok
+2026-12-03T06:35:36.8133919Z test_publish_never_replaces_existing_evidence (test_native_diarization_probe.NativeProbeContracts.test_publish_never_replaces_existing_evidence) ... ok
+2026-12-03T06:35:36.8143025Z test_relative_path_rejects_windows_aliases_and_escape (test_native_diarization_probe.NativeProbeContracts.test_relative_path_rejects_windows_aliases_and_escape) ... ok
+2026-12-03T06:35:36.8163782Z test_report_write_failure_does_not_replace_primary_admission_error (test_native_diarization_probe.NativeProbeContracts.test_report_write_failure_does_not_replace_primary_admission_error) ... ok
+2026-12-03T06:35:36.8231354Z test_successful_processing_still_fails_if_receipt_cannot_be_published (test_native_diarization_probe.NativeProbeContracts.test_successful_processing_still_fails_if_receipt_cannot_be_published) ... ok
+2026-12-03T06:35:36.8326184Z test_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure (test_native_diarization_probe.NativeProbeContracts.test_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure) ... ok
+2026-12-03T06:35:36.8454775Z test_zero_native_exit_cannot_hide_invalid_output (test_native_diarization_probe.NativeProbeContracts.test_zero_native_exit_cannot_hide_invalid_output) ... ok
+2026-12-03T06:35:36.8500961Z test_zip_preserves_plain_native_layout (test_native_diarization_probe.NativeProbeContracts.test_zip_preserves_plain_native_layout) ... ok
+2026-12-03T06:35:36.8569690Z test_zip_rejects_escape_duplicate_case_and_link (test_native_diarization_probe.NativeProbeContracts.test_zip_rejects_escape_duplicate_case_and_link) ... ok
+2026-12-03T06:35:36.8570689Z 
+2026-12-03T06:35:36.8570880Z ----------------------------------------------------------------------
+2026-12-03T06:35:36.8571492Z Ran 21 tests in 0.294s
+2026-12-03T06:35:36.8571690Z 
+2026-12-03T06:35:36.8571801Z OK
+2026-12-03T06:35:37.2865551Z test_changed_committed_module_is_refused (test_product_diarization_probe.ProductProbeContracts.test_changed_committed_module_is_refused) ... ok
+2026-12-03T06:35:37.3049413Z test_containment_and_existing_destination_do_not_modify_source (test_product_diarization_probe.ProductProbeContracts.test_containment_and_existing_destination_do_not_modify_source) ... ok
+2026-12-03T06:35:37.9197041Z test_empty_silence_round_trips_as_success (test_product_diarization_probe.ProductProbeContracts.test_empty_silence_round_trips_as_success) ... ok
+2026-12-03T06:35:38.0932390Z test_failed_native_attempt_retains_attempt_state_and_firewall_scope (test_product_diarization_probe.ProductProbeContracts.test_failed_native_attempt_retains_attempt_state_and_firewall_scope) ... ok
+2026-12-03T06:35:38.2536358Z test_independent_complete_pack_uses_real_product_inspection (test_product_diarization_probe.ProductProbeContracts.test_independent_complete_pack_uses_real_product_inspection) ... ok
+2026-12-03T06:35:38.4120595Z test_mutation_of_callers_original_project_is_refused (test_product_diarization_probe.ProductProbeContracts.test_mutation_of_callers_original_project_is_refused) ... ok
+2026-12-03T06:35:38.5617677Z test_primary_native_failure_survives_report_write_failure (test_product_diarization_probe.ProductProbeContracts.test_primary_native_failure_survives_report_write_failure) ... ok
+2026-12-03T06:35:38.9013695Z test_saved_and_exported_project_preserves_native_provenance (test_product_diarization_probe.ProductProbeContracts.test_saved_and_exported_project_preserves_native_provenance) ... ok
+2026-12-03T06:35:39.1748997Z test_silence_false_positive_preserves_failed_case_evidence (test_product_diarization_probe.ProductProbeContracts.test_silence_false_positive_preserves_failed_case_evidence) ... ok
+2026-12-03T06:35:39.1920422Z test_source_change_is_refused_before_copy (test_product_diarization_probe.ProductProbeContracts.test_source_change_is_refused_before_copy) ... ok
+2026-12-03T06:35:39.2062245Z test_source_identity_uses_exact_committed_blobs_and_source_mode (test_product_diarization_probe.ProductProbeContracts.test_source_identity_uses_exact_committed_blobs_and_source_mode) ... ok
+2026-12-03T06:35:39.2063945Z 
+2026-12-03T06:35:39.2064186Z ----------------------------------------------------------------------
+2026-12-03T06:35:39.2064679Z Ran 11 tests in 1.936s
+2026-12-03T06:35:39.2064869Z 
+2026-12-03T06:35:39.2064960Z OK
+2026-12-03T06:35:39.3449701Z ##[group]Run $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+2026-12-03T06:35:39.3450287Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'[0m
+2026-12-03T06:35:39.3450766Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'[0m
+2026-12-03T06:35:39.3451333Z [36;1m$output = python -B scripts/qualification/res07/native_diarization_probe.py prepare `[0m
+2026-12-03T06:35:39.3452180Z [36;1m  --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA[0m
+2026-12-03T06:35:39.3452645Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:35:39.3453070Z [36;1m$prepared = ($output -join [Environment]::NewLine) | ConvertFrom-Json[0m
+2026-12-03T06:35:39.3453646Z [36;1mif ($prepared.manifest_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing prepared identity' }[0m
+2026-12-03T06:35:39.3454371Z [36;1m"manifest_sha256=$($prepared.manifest_sha256)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8[0m
+2026-12-03T06:35:39.3455034Z [36;1m"executable=$($prepared.executable)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8[0m
+2026-12-03T06:35:39.3493842Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:35:39.3494178Z env:
+2026-12-03T06:35:39.3494423Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:39.3494743Z   PYTHONUTF8: 1
+2026-12-03T06:35:39.3494917Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:39.3495101Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:39.3495402Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:39.3495838Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:35:39.3496268Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:39.3496672Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:39.3497069Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:39.3497385Z ##[endgroup]
+2026-12-03T06:35:44.3112236Z ##[group]Run $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+2026-12-03T06:35:44.3112806Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'[0m
+2026-12-03T06:35:44.3113278Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'[0m
+2026-12-03T06:35:44.3113744Z [36;1m$rule = 'RES07-Native-' + [Guid]::NewGuid().ToString('N')[0m
+2026-12-03T06:35:44.3114083Z [36;1m$created = $false[0m
+2026-12-03T06:35:44.3114296Z [36;1m$exitCode = 1[0m
+2026-12-03T06:35:44.3114487Z [36;1mtry {[0m
+2026-12-03T06:35:44.3114651Z [36;1m  try {[0m
+2026-12-03T06:35:44.3114981Z [36;1m    New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound `[0m
+2026-12-03T06:35:44.3115533Z [36;1m      -Action Block -Program $env:RES07_NATIVE_EXE -Profile Any -Enabled True `[0m
+2026-12-03T06:35:44.3115964Z [36;1m      -ErrorAction Stop | Out-Null[0m
+2026-12-03T06:35:44.3116227Z [36;1m    $created = $true[0m
+2026-12-03T06:35:44.3116455Z [36;1m  } catch {[0m
+2026-12-03T06:35:44.3116879Z [36;1m    Write-Warning 'Per-program outbound rule unavailable; the report will not claim OS isolation.'[0m
+2026-12-03T06:35:44.3117339Z [36;1m  }[0m
+2026-12-03T06:35:44.3117680Z [36;1m  python -B scripts/qualification/res07/native_diarization_probe.py qualify `[0m
+2026-12-03T06:35:44.3118296Z [36;1m    --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `[0m
+2026-12-03T06:35:44.3118828Z [36;1m    --manifest-sha256 $env:RES07_MANIFEST_SHA --firewall-rule $rule[0m
+2026-12-03T06:35:44.3119193Z [36;1m  $exitCode = $LASTEXITCODE[0m
+2026-12-03T06:35:44.3119424Z [36;1m} finally {[0m
+2026-12-03T06:35:44.3119613Z [36;1m  if ($created) {[0m
+2026-12-03T06:35:44.3119902Z [36;1m    Remove-NetFirewallRule -Name $rule -ErrorAction Stop[0m
+2026-12-03T06:35:44.3120213Z [36;1m  }[0m
+2026-12-03T06:35:44.3120378Z [36;1m}[0m
+2026-12-03T06:35:44.3120541Z [36;1mexit $exitCode[0m
+2026-12-03T06:35:44.3159787Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:35:44.3160125Z env:
+2026-12-03T06:35:44.3160363Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:44.3160675Z   PYTHONUTF8: 1
+2026-12-03T06:35:44.3160865Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:44.3161052Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:44.3162049Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:44.3162497Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:35:44.3163046Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:44.3163452Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:44.3163836Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:44.3164314Z   RES07_MANIFEST_SHA: 27f20b7a5d83a431b0e5579757d4f59ac796d887ede9b74fdba43f09b2f59c0e
+2026-12-03T06:35:44.3165014Z   RES07_NATIVE_EXE: D:\a\_temp\res07-native-diar-work\pack\runtime\nemo-speech-0.3.1-windows-x86_64-cpu\bin\nemo-speech.exe
+2026-12-03T06:35:44.3165536Z ##[endgroup]
+2026-12-03T06:35:55.1087103Z {"acceptance": "NOT_CERTIFIED", "child_exit_code": 0, "cpu_preflight": {"api": "Kernel32.IsProcessorFeaturePresent", "features": {"39": true, "40": true}, "full_x86_64_v3_validation": "NOT_PERFORMED", "verified": "AVX_AND_AVX2_AVAILABLE"}, "distribution": "NOT_CERTIFIED", "duration_ms": 30000, "elapsed_inference_seconds": 1.6099999999999, "elapsed_total_seconds": 9.265999999999963, "environment": {"machine": "AMD64", "python": "3.11.9", "release": "10", "system": "Windows", "version": "10.0.20348"}, "firewall_after": {"enforced": true, "observed": {"profiles_enabled": [true, true, true], "program": "D:\\a\\_temp\\res07-native-diar-work\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe", "rule_active": true, "service_running": true}, "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"}, "firewall_before": {"enforced": true, "observed": {"profiles_enabled": [true, true, true], "program": "D:\\a\\_temp\\res07-native-diar-work\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe", "rule_active": true, "service_running": true}, "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"}, "fixture": {"annotation_source": "Published AMI manual-word-derived only_words RTTM; not reannotated here", "audio_license": "CC-BY-4.0", "bits_per_sample": 16, "crop_ms": [30000, 60000], "duration_ms": 30000, "original": "test_files/diar/ami_en2002d_2132.wav", "original_bytes": 1920044, "original_duration_ms": 60000, "original_git_blob": "40397e464c4f51d8c71f8859d056ad99fb1ba6ff", "original_reference_speakers": 4, "pcm": "fixture/ami_en2002d_2162_5.wav", "recording_id": "ami_en2002d_2162_5", "reference": "fixture/ami_en2002d_2162_5.rttm", "reference_bytes": 1472, "reference_git_blob": "2c6230367a667712aa90e911b392d197d02872f0", "reference_license": "Apache-2.0", "reference_speakers": 3, "repository": "NVIDIA/NeMo-Speech.cpp", "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8", "sample_rate_hz": 16000}, "hypothesis_sha256": "65a2e9e368bfd93c47ac2446a830b314afebcccd3c21bf7089a4f80439aa1e05", "inference": "NATIVE_PIPELINE_RETURNED", "listening": "NOT_RUN", "manifest_sha256": "27f20b7a5d83a431b0e5579757d4f59ac796d887ede9b74fdba43f09b2f59c0e", "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e", "metrics": {"cue_timing": {"reason": "Annotations not supplied.", "status": "NOT_RUN"}, "der": {"result": {"collar_ms": 0, "confusion_speaker_ms": 2880, "correct_speaker_ms": 20002, "der": 0.33704445334401284, "duration_ms": 30000, "error_speaker_ms": 8416, "false_alarm_speaker_ms": 3448, "hypothesis_speaker_ms": 26330, "hypothesis_speakers": 3, "hypothesis_to_reference": {"speaker_1": "FEO070", "speaker_2": "MEE073", "speaker_3": "MEE071"}, "missed_speaker_ms": 2088, "overlap_scored": true, "reference_overlap_ms": 1210, "reference_speaker_ms": 24970, "reference_speakers": 3}, "status": "MEASURED"}, "wer": {"reason": "Annotations not supplied.", "status": "NOT_RUN"}}, "model": {"bytes": 107012128, "file": "model/Nemotron-3-Diarization.q8_0.gguf", "license": "OpenMDW-1.1", "max_speakers": 8, "repository": "nvidia/Nemotron-3-Diarization", "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e", "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"}, "os_network_isolation": true, "output_formats": ["rttm", "res07-observation-v1"], "phase": "complete", "quality": "MEASURED_SINGLE_PUBLIC_ENGLISH_CROP", "quality_gate": "NOT_DEFINED", "reference_sha256": "9de1764d77b06cb396271ff481ecb517a384ef5543e68d5daa1c2dec5f752f74", "runtime": {"archive": "nemo-speech-0.3.1-windows-x86_64-cpu.zip", "archive_bytes": 8704456, "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8", "executable": "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe", "license": "Apache-2.0 plus bundled third-party notices", "release": "v0.3.1", "repository": "NVIDIA/NeMo-Speech.cpp", "requirement": "Windows x64; upstream x86-64-v3 / AVX2 prebuilt", "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"}, "schema": "res07-native-diarization-run-v1", "source_commit": "1c0d4cc2bdfc9df127a0894634408fc66c4f463f", "status": "PASS", "stderr_bytes": 79, "stderr_evidence": "native-stderr.txt", "stderr_sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a", "stdout_bytes": 1091, "ukrainian_quality": "NOT_RUN"}
+2026-12-03T06:35:55.4140764Z ##[group]Run $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+2026-12-03T06:35:55.4141336Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'[0m
+2026-12-03T06:35:55.4141800Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'[0m
+2026-12-03T06:35:55.4142367Z [36;1m$output = python -B scripts/qualification/res07/product_diarization_probe.py prepare `[0m
+2026-12-03T06:35:55.4142972Z [36;1m  --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `[0m
+2026-12-03T06:35:55.4143431Z [36;1m  --manifest-sha256 $env:RES07_MANIFEST_SHA[0m
+2026-12-03T06:35:55.4143758Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T06:35:55.4144159Z [36;1m$prepared = ($output -join [Environment]::NewLine) | ConvertFrom-Json[0m
+2026-12-03T06:35:55.4144807Z [36;1mif ($prepared.product_manifest_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing product runtime identity' }[0m
+2026-12-03T06:35:55.4145607Z [36;1m"manifest_sha256=$($prepared.product_manifest_sha256)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8[0m
+2026-12-03T06:35:55.4146293Z [36;1m"executable=$($prepared.executable)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8[0m
+2026-12-03T06:35:55.4185598Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:35:55.4185944Z env:
+2026-12-03T06:35:55.4186194Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:55.4186527Z   PYTHONUTF8: 1
+2026-12-03T06:35:55.4186711Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:55.4186898Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:55.4187198Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:55.4187633Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:35:55.4188068Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:55.4188481Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:55.4188877Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:55.4189404Z   RES07_MANIFEST_SHA: 27f20b7a5d83a431b0e5579757d4f59ac796d887ede9b74fdba43f09b2f59c0e
+2026-12-03T06:35:55.4189822Z ##[endgroup]
+2026-12-03T06:35:59.7491936Z ##[group]Run $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+2026-12-03T06:35:59.7492510Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'[0m
+2026-12-03T06:35:59.7492990Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'[0m
+2026-12-03T06:35:59.7493447Z [36;1m$rule = 'RES07-Native-' + [Guid]::NewGuid().ToString('N')[0m
+2026-12-03T06:35:59.7493773Z [36;1m$created = $false[0m
+2026-12-03T06:35:59.7494338Z [36;1m$exitCode = 1[0m
+2026-12-03T06:35:59.7494668Z [36;1mtry {[0m
+2026-12-03T06:35:59.7494848Z [36;1m  try {[0m
+2026-12-03T06:35:59.7495186Z [36;1m    New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound `[0m
+2026-12-03T06:35:59.7495955Z [36;1m      -Action Block -Program $env:RES07_NATIVE_EXE -Profile Any -Enabled True `[0m
+2026-12-03T06:35:59.7496396Z [36;1m      -ErrorAction Stop | Out-Null[0m
+2026-12-03T06:35:59.7496662Z [36;1m    $created = $true[0m
+2026-12-03T06:35:59.7496923Z [36;1m  } catch {[0m
+2026-12-03T06:35:59.7497351Z [36;1m    Write-Warning 'Per-program outbound rule unavailable; the report will not claim OS isolation.'[0m
+2026-12-03T06:35:59.7497814Z [36;1m  }[0m
+2026-12-03T06:35:59.7498152Z [36;1m  python -B scripts/qualification/res07/product_diarization_probe.py qualify `[0m
+2026-12-03T06:35:59.7498738Z [36;1m    --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `[0m
+2026-12-03T06:35:59.7499348Z [36;1m    --manifest-sha256 $env:RES07_MANIFEST_SHA --product-sha256 $env:RES07_PRODUCT_SHA `[0m
+2026-12-03T06:35:59.7499805Z [36;1m    --firewall-rule $rule[0m
+2026-12-03T06:35:59.7500140Z [36;1m  $exitCode = $LASTEXITCODE[0m
+2026-12-03T06:35:59.7500434Z [36;1m} finally {[0m
+2026-12-03T06:35:59.7500697Z [36;1m  if ($created) {[0m
+2026-12-03T06:35:59.7501065Z [36;1m    Remove-NetFirewallRule -Name $rule -ErrorAction Stop[0m
+2026-12-03T06:35:59.7501461Z [36;1m  }[0m
+2026-12-03T06:35:59.7501699Z [36;1m}[0m
+2026-12-03T06:35:59.7501929Z [36;1mexit $exitCode[0m
+2026-12-03T06:35:59.7541248Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:35:59.7541642Z env:
+2026-12-03T06:35:59.7554311Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:35:59.7554842Z   PYTHONUTF8: 1
+2026-12-03T06:35:59.7555031Z   DO_NOT_TRACK: 1
+2026-12-03T06:35:59.7555225Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:35:59.7555778Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:59.7556529Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:35:59.7557257Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:59.7557919Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:59.7558566Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:35:59.7559045Z   RES07_MANIFEST_SHA: 27f20b7a5d83a431b0e5579757d4f59ac796d887ede9b74fdba43f09b2f59c0e
+2026-12-03T06:35:59.7559597Z   RES07_PRODUCT_SHA: f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf
+2026-12-03T06:35:59.7560324Z   RES07_NATIVE_EXE: D:\a\_temp\res07-native-diar-work\product-pack\runtime\nemo-speech-0.3.1-windows-x86_64-cpu\bin\nemo-speech.exe
+2026-12-03T06:35:59.7560880Z ##[endgroup]
+2026-12-03T06:36:09.3664981Z {"asr_inference": "NOT_RUN", "cases": [{"asr_inference": "NOT_RUN", "duration_ms": 30000, "elapsed_seconds": 3.062000000000012, "export_files": 6, "functional_execution": "PASS", "input_project_unchanged": true, "intervals": 15, "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e", "media_unchanged": true, "name": "ami-public", "native_observation_sha256": "332f1af759273c809e7c936f18dd22a5cb8c05ad7e7fb5f7867730701f66c84e", "project_sha256": "1b9c6406fdc5b01cc113e3756ef0414485f699d1484aad80372730c54168b256", "runtime": {"decoded_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e", "engine": "nemo-diarization", "executable_sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e", "manifest_sha256": "f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf", "model_id": "nvidia/Nemotron-3-Diarization", "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e", "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1", "protocol": "nemo-speech-diarize/1", "rttm_sha256": "cbcbc789c80d88a9bb13d9dade59a3d5df64ee75fa66ce5b7a4fa0ad1a58c244"}, "save_reopen_export": "PASS", "silence_control": false, "silence_no_intervals": null, "speakers": ["speaker_1", "speaker_2", "speaker_3"], "status": "PASS", "synthetic_timed_text": true}, {"asr_inference": "NOT_RUN", "duration_ms": 5000, "elapsed_seconds": 1.5939999999999372, "export_files": 6, "functional_execution": "PASS", "input_project_unchanged": true, "intervals": 0, "media_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec", "media_unchanged": true, "name": "silence-control", "native_observation_sha256": "c78962e6fb7ebb44ebf97772e4ffad6863abdb5034fc5f56428c07282e619d3e", "project_sha256": "61ca73ded2611c25b7364c43e165d55cfdf7470c671233f8c0b5149d3a56c4c6", "runtime": {"decoded_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec", "engine": "nemo-diarization", "executable_sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e", "manifest_sha256": "f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf", "model_id": "nvidia/Nemotron-3-Diarization", "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e", "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1", "protocol": "nemo-speech-diarize/1", "rttm_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "save_reopen_export": "PASS", "silence_control": true, "silence_no_intervals": true, "speakers": [], "status": "PASS", "synthetic_timed_text": true}], "elapsed_total_seconds": 8.437999999999988, "firewall_after": {"enforced": true, "observed": {"profiles_enabled": [true, true, true], "program": "D:\\a\\_temp\\res07-native-diar-work\\product-pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe", "rule_active": true, "service_running": true}, "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"}, "firewall_before": {"enforced": true, "observed": {"profiles_enabled": [true, true, true], "program": "D:\\a\\_temp\\res07-native-diar-work\\product-pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe", "rule_active": true, "service_running": true}, "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"}, "general_acceptance": "NOT_CERTIFIED", "listening": "NOT_RUN", "mode": "source", "native_inference": "ACTUAL_NATIVE_MODEL", "original_qualification_pack_unchanged": true, "os_network_isolation": true, "os_network_isolation_scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY", "phase": "complete", "product_manifest_sha256": "f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf", "product_runtime_unchanged": true, "quality_gate": "NOT_DEFINED", "schema": "res07-native-product-diarization/1", "scope": "Actual source-loaded product service on one public English AMI crop and one synthetic silence control; timed text is synthetic, not ASR.", "source": {"commit": "1c0d4cc2bdfc9df127a0894634408fc66c4f463f", "driver_sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb", "mode": "source", "modules": {"carr-library/src/carr_library/audio/capture_process.py": {"git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6", "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"}, "carr-library/src/carr_library/audio/media_worker.py": {"git_blob": "7a9b12c5bdd3d391fd3bbf7072bf34e8dc157127", "sha256": "e5fd89fad3f6cda43e0863046f0199a025db301d0d4e34f858bfa37e093a93c7"}, "carr-library/src/carr_library/audio/model_manifest.py": {"git_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc", "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"}, "carr-library/src/carr_library/transcription_diarization.py": {"git_blob": "0e62444d7c7f1569902c12b0e6c9878b93a198a2", "sha256": "509615f40e8d84c6f80f589b074fbec269fc2267e6b19921f73831a9006c57d2"}, "carr-library/src/carr_library/transcription_subtitles.py": {"git_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4", "sha256": "695f74fb193bdda897bb439855fcb9cc5a049571cae4fee0d43bfe969924e04b"}}}, "source_commit": "1c0d4cc2bdfc9df127a0894634408fc66c4f463f", "status": "PASS", "synthetic_timed_text": true, "ukrainian_quality": "NOT_RUN"}
+2026-12-03T06:36:09.6355707Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T06:36:09.6356187Z with:
+2026-12-03T06:36:09.6356509Z   name: res07-native-diarization-1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:36:09.6357148Z   path: D:\a\_temp/res07-native-diar-evidence/
+2026-12-03T06:36:09.6357445Z   if-no-files-found: warn
+2026-12-03T06:36:09.6357655Z   retention-days: 14
+2026-12-03T06:36:09.6357847Z   compression-level: 6
+2026-12-03T06:36:09.6358034Z   overwrite: false
+2026-12-03T06:36:09.6358221Z   include-hidden-files: false
+2026-12-03T06:36:09.6358427Z   archive: true
+2026-12-03T06:36:09.6358593Z env:
+2026-12-03T06:36:09.6358818Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:36:09.6359121Z   PYTHONUTF8: 1
+2026-12-03T06:36:09.6359294Z   DO_NOT_TRACK: 1
+2026-12-03T06:36:09.6359477Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:36:09.6359764Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:09.6360238Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:36:09.6360670Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:09.6361064Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:09.6361454Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:09.6361752Z ##[endgroup]
+2026-12-03T06:36:09.8152086Z With the provided path, there will be 36 files uploaded
+2026-12-03T06:36:09.8157355Z Artifact name is valid!
+2026-12-03T06:36:09.8158963Z Root directory input is valid!
+2026-12-03T06:36:10.2435453Z Uploading artifact: res07-native-diarization-1c0d4cc2bdfc9df127a0894634408fc66c4f463f.zip
+2026-12-03T06:36:10.2476243Z Beginning upload of artifact content to blob storage
+2026-12-03T06:36:10.7442301Z Uploaded bytes 541843
+2026-12-03T06:36:10.7881367Z Finished uploading artifact content to blob storage!
+2026-12-03T06:36:10.7883390Z SHA256 digest of uploaded artifact is 2a816f60e1d620ebb30d93ac486fd68a518f265a858229875e8aea2da1366522
+2026-12-03T06:36:10.7884276Z Finalizing artifact upload
+2026-12-03T06:36:11.3060638Z Artifact res07-native-diarization-1c0d4cc2bdfc9df127a0894634408fc66c4f463f successfully finalized. Artifact ID 15692714016
+2026-12-03T06:36:11.3062167Z Artifact res07-native-diarization-1c0d4cc2bdfc9df127a0894634408fc66c4f463f has been successfully uploaded! Final size is 541843 bytes. Artifact ID is 15692714016
+2026-12-03T06:36:11.3066889Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47033978527/artifacts/15692714016
+2026-12-03T06:36:11.3299960Z ##[group]Run $record = [ordered]@{
+2026-12-03T06:36:11.3300336Z [36;1m$record = [ordered]@{[0m
+2026-12-03T06:36:11.3300608Z [36;1m  source_commit = $env:RES07_SOURCE_SHA[0m
+2026-12-03T06:36:11.3300899Z [36;1m  native_model = 'success'[0m
+2026-12-03T06:36:11.3301156Z [36;1m  product_model = 'success'[0m
+2026-12-03T06:36:11.3301427Z [36;1m  qualification_artifact = 'success'[0m
+2026-12-03T06:36:11.3301908Z [36;1m  primary_success_reports = 'Exact JSON emitted by the native and product qualify commands above'[0m
+2026-12-03T06:36:11.3302375Z [36;1m}[0m
+2026-12-03T06:36:11.3302651Z [36;1m$record | ConvertTo-Json -Compress | Write-Output[0m
+2026-12-03T06:36:11.3303031Z [36;1mif ($record.qualification_artifact -eq 'failure') {[0m
+2026-12-03T06:36:11.3303757Z [36;1m  Write-Warning 'The optional artifact copy failed. This is not an artifact PASS; actual command outcomes and primary JSON reports remain in this job log.'[0m
+2026-12-03T06:36:11.3304434Z [36;1m}[0m
+2026-12-03T06:36:11.3342146Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T06:36:11.3342478Z env:
+2026-12-03T06:36:11.3342716Z   RES07_SOURCE_SHA: 1c0d4cc2bdfc9df127a0894634408fc66c4f463f
+2026-12-03T06:36:11.3343022Z   PYTHONUTF8: 1
+2026-12-03T06:36:11.3343211Z   DO_NOT_TRACK: 1
+2026-12-03T06:36:11.3343399Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T06:36:11.3343706Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:11.3344148Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T06:36:11.3344752Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:11.3345154Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:11.3345542Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T06:36:11.3345855Z ##[endgroup]
+2026-12-03T06:36:11.6211924Z {"source_commit":"1c0d4cc2bdfc9df127a0894634408fc66c4f463f","native_model":"success","product_model":"success","qualification_artifact":"success","primary_success_reports":"Exact JSON emitted by the native and product qualify commands above"}
+2026-12-03T06:36:11.6995890Z Post job cleanup.
+2026-12-03T06:36:11.8562180Z Post job cleanup.
+2026-12-03T06:36:12.0602142Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T06:36:12.0890414Z git version 2.56.1.windows.1
+2026-12-03T06:36:12.0945425Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\d7d823a6-212f-4309-b447-52d17283479e\.gitconfig'
+2026-12-03T06:36:12.0968885Z Temporarily overriding HOME='D:\a\_temp\d7d823a6-212f-4309-b447-52d17283479e' before making global git config changes
+2026-12-03T06:36:12.0970404Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T06:36:12.0983708Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T06:36:12.1388380Z Removing SSH command configuration
+2026-12-03T06:36:12.1399321Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T06:36:12.1709885Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T06:36:12.6321603Z Removing HTTP extra header
+2026-12-03T06:36:12.6331322Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T06:36:12.6613018Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T06:36:13.1016955Z Removing includeIf entries pointing to credentials config files
+2026-12-03T06:36:13.1027726Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T06:36:13.1309515Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T06:36:13.6088286Z Cleaning up orphan processes

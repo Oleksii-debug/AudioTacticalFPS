@@ -1,0 +1,10 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore _
+tests/e2e/test_managed_ocr_import.py:238: in test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+    assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+E   assert 6 == 5
+=========================== short test summary info ============================
+FAILED tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+1 failed in 4.64s

@@ -1,0 +1,35 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+RUN: required suite: tests/audio/test_chunk_cache_budget.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/update-contract-integration-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/audio/test_chunk_cache_budget.py::test_restart_never_releases_quarantined_payload_budget PASSED [  6%]
+tests/audio/test_chunk_cache_budget.py::test_metadata_and_both_companions_have_an_exact_prepublication_budget PASSED [ 13%]
+tests/audio/test_chunk_cache_budget.py::test_large_staged_companion_fails_before_any_cache_publication PASSED [ 20%]
+tests/audio/test_chunk_cache_budget.py::test_corrupt_companion_remains_accounted_and_valid_replacement_can_resume PASSED [ 26%]
+tests/audio/test_chunk_cache_budget.py::test_cancellation_between_companion_publications_cleans_only_new_links PASSED [ 33%]
+tests/audio/test_chunk_cache_budget.py::test_failed_companion_publication_does_not_charge_or_leave_partial_payload PASSED [ 40%]
+tests/audio/test_chunk_cache_budget.py::test_failed_checkpoint_durability_still_accounts_retained_payload PASSED [ 46%]
+tests/audio/test_chunk_cache_budget.py::test_unreadable_metadata_is_rejected_before_publishing_any_payload[provenance0] PASSED [ 53%]
+tests/audio/test_chunk_cache_budget.py::test_unreadable_metadata_is_rejected_before_publishing_any_payload[provenance1] PASSED [ 60%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[True] PASSED [ 66%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[-1] PASSED [ 73%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[1.0] PASSED [ 80%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[nan] PASSED [ 86%]
+tests/audio/test_chunk_cache_budget.py::test_invalid_budget_is_rejected_before_creating_cache[inf] PASSED [ 93%]
+tests/audio/test_chunk_cache_budget.py::test_growing_corruption_is_counted_before_regeneration PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-sxa3ho6t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/audio/test_chunk_cache_budget.py::test_restart_never_releases_quarantined_payload_budget
+0.02s call     tests/audio/test_chunk_cache_budget.py::test_failed_checkpoint_durability_still_accounts_retained_payload
+0.02s call     tests/audio/test_chunk_cache_budget.py::test_metadata_and_both_companions_have_an_exact_prepublication_budget
+0.02s call     tests/audio/test_chunk_cache_budget.py::test_corrupt_companion_remains_accounted_and_valid_replacement_can_resume
+0.01s call     tests/audio/test_chunk_cache_budget.py::test_cancellation_between_companion_publications_cleans_only_new_links
+============================== 15 passed in 0.24s ==============================
+PASS: tests/audio/test_chunk_cache_budget.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+Required suites complete: 1; passed=1; failed=0
