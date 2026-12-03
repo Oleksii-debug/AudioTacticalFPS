@@ -7,7 +7,6 @@ from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
-
 from carr_library.catalog.office_archive import validate_office
 from carr_library.extract.docx_ordered import extract_docx
 
