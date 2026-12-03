@@ -1,0 +1,297 @@
+{
+  "schema": "resonance-audio-posix-residual-completion/1",
+  "status": "DONE_IN_EXPLICIT_SCOPE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+  "application_tree": "9aa04882776eb48730123db1b7a432b6471c896b",
+  "application_carr_tree": "7503f76adb7ced986e50b07284627b46a83e84f8",
+  "production_source_tree": "2c4b1731e2cca41deaa0bbb370c43b7b211aa66e",
+  "controller": {
+    "commit": "332490ee29a187de7b7ef10e076746b3e78069c8",
+    "tree": "ba8cbe5edd8cb7ed56e283e7de707e045a2ea678",
+    "parent": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+    "branch": "qualification/audio-posix-62c-residual-20261203",
+    "workflow_blob": "c288308bfa04daf7d96ddc8363b2101b537a1874",
+    "selection_blob": "423d6886fba8f64a157875640a087d88240c4e59",
+    "projection_blob": "59646d2b9e093f4f0e6ba404d01ce757d6f9f5ae",
+    "delta": "Only two added CI files; all application and test source bytes are exact final62c."
+  },
+  "primary": {
+    "run_id": 47149398998,
+    "job_id": 144406329103,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47149398998/job/144406329103",
+    "log": {
+      "path": "job-144406329103.log",
+      "git_blob": "c0cbaf7370dd1c2063c7bbc51b6185e53d807735",
+      "bytes": 812193,
+      "sha256": "92b97c7b243d74005aa34475c7667abb654a183a3b61d7c016007c78ef0e1727",
+      "provenance": "Full primary job log returned as decoded UTF-8; preserved byte-for-byte as returned."
+    },
+    "report": {
+      "path": "primary-report.json",
+      "git_blob": "61c3175227fe318e04b1351e5ec14e2fe5022638",
+      "bytes": 263982,
+      "sha256": "90e9c04cfcaa7dd8f55207abbef87db3509b0c12042a0e5e1ed78cff256cae60",
+      "provenance": "Original Python collector JSON reconstructed from its 22 primary-log base64 chunks and verified against the logged byte count and SHA256. Nested JSON records are parsed originals, not separately downloaded artifact members. It includes all51 file digests and bounded diagnostic tails; full underlying text/XML files are not all retained."
+    }
+  },
+  "accepted": {
+    "selected_nodeids": 311,
+    "distinct_nodeids": 311,
+    "modules": 17,
+    "passed": 311,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "xfail": 0,
+    "case_set_equality": "Exact observed JUnit node set per module equals the reviewed selection; independently recomputed311 total and uniqueness.",
+    "categories": {
+      "ordinary_posix": 288,
+      "mido_parser_oracle": 9,
+      "opt_in_fluidsynth": 12,
+      "legacy_fluidsynth_244": 2
+    },
+    "groups": [
+      {
+        "module": "tests/audio/test_cli_signals.py",
+        "test_blob": "7cb2b444bff5bad3824d2178705235217c943709",
+        "selected": 1,
+        "passed": 1,
+        "junit_sha256": "26a1075b43c25869ca36062bfd7c5fd97202fb379b7f49e02d020a577976226f"
+      },
+      {
+        "module": "tests/audio/test_music_adapters.py",
+        "test_blob": "1ee2d065d9b861cba1ab45eaf45e30c99761556b",
+        "selected": 2,
+        "passed": 2,
+        "junit_sha256": "ed37352ea6f6cca2c513aa05a0b99fab357936aa9594415d7b00d6cf041fb90a"
+      },
+      {
+        "module": "tests/audio/test_music_checkpoint_safety.py",
+        "test_blob": "200fcdd24e501b2816250a92a2a46730a41be455",
+        "selected": 2,
+        "passed": 2,
+        "junit_sha256": "1111ab56f5ff66dee0fec905c312de3e39a896d2848172f7e2a9e21379e4934b"
+      },
+      {
+        "module": "tests/audio/test_omnivoice_silence.py",
+        "test_blob": "7a77e4315265a2f42d6c7fb7768f7be123a26d6e",
+        "selected": 1,
+        "passed": 1,
+        "junit_sha256": "7360b25d5804eed9ce59d8642cc6d59be02dcbd8d1214b9cfaad38529d155c5b"
+      },
+      {
+        "module": "tests/audio/test_pcm_playback_integrity.py",
+        "test_blob": "a661160e575809f5f5333a74b8a53f269cc87302",
+        "selected": 4,
+        "passed": 4,
+        "junit_sha256": "25e1018690b7a24dbed54089e21849748ab770440947f4288b1de790ebd9b0fe"
+      },
+      {
+        "module": "tests/audio/test_playback_platform.py",
+        "test_blob": "f87ded23ce28220983e71be5d414523e65ed02ce",
+        "selected": 2,
+        "passed": 2,
+        "junit_sha256": "7cbe6978d3f0ccdfd39aa5c6ee3e1aca930cc7e481c2736e55599f73f6381451"
+      },
+      {
+        "module": "tests/audio/test_res01_protected_exchange_identity.py",
+        "test_blob": "d599f8f58570d544e6f31b7e0b211ed77c947b5f",
+        "selected": 6,
+        "passed": 6,
+        "junit_sha256": "ab21cc742c4359353721749ac302a38dde39bc164e4c0215b53cdd75099a3bd8"
+      },
+      {
+        "module": "tests/audio/test_res04_consolidation_settlement.py",
+        "test_blob": "e45772c8a46a8673708db74e22706da10f9961e0",
+        "selected": 224,
+        "passed": 224,
+        "junit_sha256": "3211e4c1d64b23bee8e0280664af1e1704540b46dbd027cd5167b7d4c76353c4"
+      },
+      {
+        "module": "tests/audio/test_res04_studio_player_reopen.py",
+        "test_blob": "714edb319d4e20724875a1205bd2f964e62ceaad",
+        "selected": 3,
+        "passed": 3,
+        "junit_sha256": "b8c5a88a2e96a156a26fb8fca8172a6014b1619810700a68d2fc3988a9a37a09"
+      },
+      {
+        "module": "tests/audio/test_res05_cue_runtime_flush.py",
+        "test_blob": "b1422faae06b1f5d84f9ace67298ae19297fc289",
+        "selected": 24,
+        "passed": 24,
+        "junit_sha256": "0c633eb1fdf6ad9e7c9a9d8f8dba5158230c3c606e4580352d707a830f781058"
+      },
+      {
+        "module": "tests/audio/test_res05_encoded_measurement.py",
+        "test_blob": "88e29b89f38645ae166312970ff76e4f34a01633",
+        "selected": 1,
+        "passed": 1,
+        "junit_sha256": "7df0475b352070d7c2aeea602d088cb062df367e6e8c87d9b04e28465e963e0c"
+      },
+      {
+        "module": "tests/audio/test_res05_midi_cancel.py",
+        "test_blob": "ef70a07eb69896e14ec4a116d1e544f83c39d5d9",
+        "selected": 9,
+        "passed": 9,
+        "junit_sha256": "5bf315c7153dd4c637534acd1a10c13f56af5c695d4a683789ebf595b3955f01"
+      },
+      {
+        "module": "tests/audio/test_res05_music_runtime_flush.py",
+        "test_blob": "bebfc85763b520382c00664b66b55bca1e1b88b1",
+        "selected": 12,
+        "passed": 12,
+        "junit_sha256": "3d656e9cfda46bf32c3442e202a58d6625a1c9bc0e95bc3d555ce13a5b666830"
+      },
+      {
+        "module": "tests/audio/test_res05_native_fluidsynth_profile.py",
+        "test_blob": "18f85c703379788f7b957aa9331f219026ec9d94",
+        "selected": 12,
+        "passed": 12,
+        "junit_sha256": "e4a6cdf0abbdbefe6debc24eac0358d193cfacb9032657606189f6c636bccae1"
+      },
+      {
+        "module": "tests/audio/test_res05_publication_flush.py",
+        "test_blob": "71c62b7fa2bbf260d64a98a863899a7f38397e19",
+        "selected": 3,
+        "passed": 3,
+        "junit_sha256": "86340e384c3bf1d8262b5c1a3a2db3ccafb418731982f5451c67de4e07c57470"
+      },
+      {
+        "module": "tests/audio/test_res05_stage_inventory.py",
+        "test_blob": "b5864b9a9467717dadc3b8231cfe8dcd0639d6c6",
+        "selected": 4,
+        "passed": 4,
+        "junit_sha256": "ff24a67efa743dd3b6a8dd97387425e5ffe5066a6ba9ee2e2f382715a1eadedd"
+      },
+      {
+        "module": "tests/audio/test_res05_stage_owned.py",
+        "test_blob": "bef64d837e0a7199f8232656058844eed43c5109",
+        "selected": 1,
+        "passed": 1,
+        "junit_sha256": "24d37fc0f701f15b3dcfe1bd8a952992aaeafae0edd738080d7bafe312f70f8d"
+      }
+    ]
+  },
+  "isolation": {
+    "default_ipv4_route": false,
+    "effective_capabilities": 0,
+    "external_numeric_connect": "DENIED",
+    "interfaces": [
+      "lo"
+    ],
+    "namespace": "net:[4026532818]",
+    "parent_namespace": "net:[4026531833]",
+    "schema": "resonance-audio-posix-isolation/1",
+    "scope": "Inherited by all owned pytest/native children; no physical audio-device claim",
+    "status": "PASS",
+    "uid": 1001
+  },
+  "fixture": {
+    "fluid_synth": {
+      "build_scope": "EPHEMERAL_TEST_FIXTURE_NOT_PRODUCT_PAYLOAD",
+      "files": {
+        "ffmpeg": {
+          "bytes": 342488,
+          "path": "/usr/bin/ffmpeg",
+          "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+        },
+        "ffplay": {
+          "bytes": 149984,
+          "path": "/usr/bin/ffplay",
+          "sha256": "8c9cc922502df7ed57f022cfa06f0a6cf3599f64da6384aeb673d926c95b808b"
+        },
+        "fluidsynth": {
+          "bytes": 37096,
+          "path": "/usr/bin/fluidsynth",
+          "sha256": "2066d6cb542261f952ba175c16211fb3a690bfdbf71442a889d006c3b59fa6a1"
+        },
+        "library": {
+          "bytes": 533544,
+          "path": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4",
+          "sha256": "dd274a0d119f4c204ec8cea0478e8aea8556c4c5bc94d3a838f70b9d1cbde3b7"
+        },
+        "license": {
+          "bytes": 26461,
+          "path": "/usr/share/doc/libfluidsynth3/copyright",
+          "sha256": "9b872a8a070b8ad329c4bd380fb1bf0000f564c75023ec8e1e6803f15364b9e9"
+        }
+      },
+      "rights": "Original pinned LGPL source; no runtime or audio upload",
+      "schema": "resonance-audio-posix-native-fixture/1",
+      "source_commit": "8a76c4f8c1cfa1476bbb3106dbfae5a6fc047fff",
+      "source_tree": "9b04680d2e964be2448e5517e3bbda4ad1aae7b6",
+      "version": "2.4.4"
+    },
+    "font": {
+      "archive": {
+        "archive_bytes": 5426644,
+        "archive_sha256": "034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54",
+        "font_bytes": 5969788,
+        "font_sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854",
+        "license": "GPL-2.0-only",
+        "license_bytes": 2307,
+        "license_sha256": "6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9",
+        "scope": "Existing reviewed private synthetic fixture; no SoundFont or generated audio uploads",
+        "url": "https://deb.debian.org/debian/pool/main/t/timgm6mb-soundfont/timgm6mb-soundfont_1.3-5_all.deb"
+      },
+      "members": {
+        "font": {
+          "bytes": 5969788,
+          "path": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+          "sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854"
+        },
+        "license": {
+          "bytes": 2307,
+          "path": "/usr/share/doc/timgm6mb-soundfont/copyright",
+          "sha256": "6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9"
+        }
+      },
+      "schema": "resonance-audio-posix-font-fixture/1",
+      "scope": "Existing GPL-2.0-only private synthetic fixture; no asset or generated audio upload"
+    },
+    "test_oracle": {
+      "name": "mido",
+      "version": "1.3.3",
+      "wheel_sha256": "01033c9b10b049e4436fca2762194ca839b09a4334091dd3c34e7f4ae674fd8a",
+      "product_dependency_change": false
+    },
+    "provenance": "Compiler, CMake, package versions, original upstream Git/license identity and built CLI/library hashes are retained in primary-report.json. These are ephemeral qualification inputs; no generated runtime, SoundFont or audio is uploaded."
+  },
+  "historical_skip_accounting": {
+    "original_source": "f830e918fd35f9161ceb8db529171049be232e6a",
+    "original_run": 47113372124,
+    "original_job": 144277746239,
+    "original_outcome": "CANCELLED_AT_AGGREGATE_90_MINUTES",
+    "explicit_skips": 250,
+    "recovered_skips": 117,
+    "total_distinct_skipped_nodes": 367,
+    "classification_completion_blob": "1638f27f0c1011e703fd031faab79bf7c8dae66a",
+    "already_covered_linux": {
+      "count": 55,
+      "run": 47106488119,
+      "job": 144253568284,
+      "selection_blob": "03ee6817c1517c96cfcc3097a061b7aebfd3f916",
+      "primary_blob": "e1ebedae02c4c911b51936d17a48abb7d0902eb3",
+      "basis": "Five complete Linux modules; no case is repeated in this selection."
+    },
+    "newly_completed": 311,
+    "still_separate": {
+      "node": "tests/audio/test_playback_platform.py::test_actual_native_winmm_playback_controls_or_explicit_missing_device",
+      "status": "REQUIRES_REAL_WINDOWS_AUDIO_DEVICE_NOT_COVERED_HERE"
+    },
+    "reclassification": "The original cancelled run, its118 failures and its367 skips remain historical outcomes. This run completes only311 selected cases; it does not rewrite the original aggregate."
+  },
+  "boundaries": {
+    "physical_windows_audio_device": "NOT_RUN_HERE",
+    "audible_listening_quality": "NOT_REVIEWED",
+    "installed_windows_owner": "SEPARATE_PROOF",
+    "inno_install_repair_uninstall": "SEPARATE_CONTINUATION",
+    "neural_music_model": "SEPARATE_HF_PROOF",
+    "final_product_blanket_status": "NOT_ASSERTED",
+    "artifact_upload": "NONE",
+    "production_or_test_changes": "NONE"
+  }
+}

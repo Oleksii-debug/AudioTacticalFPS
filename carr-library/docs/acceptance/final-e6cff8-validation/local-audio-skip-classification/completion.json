@@ -1,0 +1,96 @@
+{
+  "schema": "resonance-audio-original-skip-recovery/1",
+  "status": "DONE_CLASSIFICATION_ONLY",
+  "source": {
+    "commit": "f830e918fd35f9161ceb8db529171049be232e6a",
+    "application_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+    "run": 47113372124,
+    "job": 144277746239,
+    "conclusion": "cancelled",
+    "raw_log_bytes": 12559979,
+    "raw_log_sha256": "821861ce6222cb40a0bee58a89a7c61bd03a55d43a6eddc6bc1c03b0c14342a3",
+    "raw_log_admission": "DOWNLOADED_AND_EXACT_HASH_VERIFIED_IN_READ_ONLY_EXTRACTOR",
+    "artifact": {
+      "id": 15733843474,
+      "bytes": 79969,
+      "sha256": "c6d6aa43ff777df8e6af293acbd60a20bfb21ad5e7ddff5cdcedc4f47964dd3e",
+      "admission": "ORIGINAL_ZIP_DOWNLOADED_AND_EXACT_HASH_VERIFIED_BEFORE_MEMBER_READ"
+    }
+  },
+  "extractor": {
+    "commit": "544f693ce0a06f0556651fdc2141c80b50cada72",
+    "tree": "a64abb13ca4de0b5d4ca2272479345a0d1140f01",
+    "workflow_blob": "e5601c43c006832d4062eb009d7a9706c869f779",
+    "run": 47145249440,
+    "job": 144391410699,
+    "conclusion": "success",
+    "operation": "Read only the original fixed log/artifact and emit bounded original UTF-8 contexts. No test execution."
+  },
+  "recovered": {
+    "explicit_original_skips": 250,
+    "previously_unparsed_ended_cases": 117,
+    "recovered_explicit_skips": 117,
+    "total_distinct_full_node_ids": 367,
+    "duplicate_node_ids": 0,
+    "still_unparsed": 0,
+    "method": "Each retained original context was byte-counted and SHA256-verified. Exactly one result line belonging to its node contained explicit SKIPPED. Terminal compression joined the reason suffix directly to SKIPPED (e.g. SKIPPEDdows or SKIPPEDparately), so the previous strict outcome suffix patterns did not match. Original lines and previous observed counters are preserved unchanged.",
+    "original_observed_passed": 19589,
+    "original_observed_failed": 118,
+    "original_ended": 20074,
+    "original_started": 20075,
+    "warning": "Observed original outcomes are not a complete-suite PASS; the source workflow remains cancelled."
+  },
+  "coverage": {
+    "already_accepted_elsewhere": {
+      "cases": 55,
+      "modules": 5,
+      "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+      "run": 47106488119,
+      "job": 144253568284,
+      "selection_blob": "03ee6817c1517c96cfcc3097a061b7aebfd3f916",
+      "primary_blob": "e1ebedae02c4c911b51936d17a48abb7d0902eb3",
+      "proof": "All 55 full node IDs are explicit platform_cases in the five complete Linux module reports, each zero failure/skip/deselection."
+    },
+    "remaining": {
+      "ordinary_posix": 288,
+      "mido_parser_oracle": 9,
+      "opt_in_real_fluidsynth": 12,
+      "legacy_real_fluidsynth_244": 2,
+      "physical_windows_audio_device": 1,
+      "total": 312
+    },
+    "planned_scope": {
+      "application_commit": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+      "selection_blob": "423d6886fba8f64a157875640a087d88240c4e59",
+      "cases": 311,
+      "status": "NOT_RUN_AT_RECORD_CREATION",
+      "excluded": "Physical Windows audio-device case remains separate; prior accepted 55 cases are not repeated."
+    }
+  },
+  "evidence": {
+    "extractor-job-144391410699.log": {
+      "blob": "9f744914696942543e93284bb21dc961642c1158",
+      "bytes": 846697,
+      "sha256": "4e4187cfe760feeff34a4b1b3406a1e53c82020d1c65f89b8b749a67a0c0bd21",
+      "representation": "FULL_PRIMARY_JOB_LOG"
+    },
+    "original-context-report.json": {
+      "blob": "19e2a9edcf11bfb7b84d7da0e95f8c6d8731bbc3",
+      "bytes": 604412,
+      "sha256": "8f19285b70351ae169527feb4a881d12dcbefbdedc384f037ab1a9f1e535cda1",
+      "representation": "EXACT_ORIGINAL_REPORT_BYTES_VERIFIED_FROM_BASE64_AND_SHA256"
+    },
+    "case-classification.json": {
+      "blob": "fb24ec76d1d4b62b8b0959f1dee592543e51f9ea",
+      "bytes": 213598,
+      "sha256": "f04499f269bd9426d97280247c70f5d4bdc90f4af7e68c7027048a2aac56570e",
+      "representation": "STRUCTURED_MAPPING_FROM_ORIGINAL_CONTEXTS_AND_PRIOR_EXACT_LINUX_REPORT"
+    }
+  },
+  "boundaries": [
+    "No new test PASS, product readiness, physical listening or installed application acceptance follows from this extraction.",
+    "The 118 original failures, 90-minute aggregate cancellation and unstarted scopes remain preserved; separately corrected module proofs are not overwritten.",
+    "The complete 93-module composite remains separate from this skip classification.",
+    "No application files, model pins, thresholds, assertions or owner branch were changed."
+  ]
+}
