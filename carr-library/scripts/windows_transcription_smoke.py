@@ -61,9 +61,9 @@ def run_native(*, source=False):
         def __init__(self, root):
             self.library_root = root
             self.calls = 0
+            self.listing_started = Event()
             self.stopped = Event()
             self.release = Event()
-            self.refresh_entered = Event()
             self.advance_run = Event()
             self.fail_run = Event()
             self.commands = []
@@ -74,7 +74,7 @@ def run_native(*, source=False):
         def jobs(self, *, cancelled):
             self.calls += 1
             if self.calls > 1:
-                self.refresh_entered.set()
+                self.listing_started.set()
                 while not self.release.wait(.01):
                     if cancelled():
                         self.stopped.set()
@@ -207,14 +207,14 @@ def run_native(*, source=False):
                     schedule()
                     return
                 if state['phase'] == 5:
-                    # Busy acknowledges submission, not entry into the service.
-                    # Closing a queued operation is valid, but cannot produce
-                    # the in-flight acknowledgement this native probe requires.
-                    if not service.refresh_entered.is_set():
+                    if not view.session.busy:
+                        raise AssertionError('The fixture listing settled before the close check.')
+                    if not service.listing_started.is_set():
                         schedule()
                         return
-                    check('the public UI fixture operation entered the service before closing',
-                          view.session.busy and not service.stopped.is_set())
+                    check('the public UI fixture operation entered before closing',
+                          service.listing_started.is_set() and view.session.busy
+                          and not service.stopped.is_set())
                     press(view, 'close')
                     check('close requests stop and keeps native controls alive until settlement',
                           view.session.close_requested and not view.session.closed and view.dialog.IsModal())
@@ -287,8 +287,12 @@ def run_native(*, source=False):
                     check('native request values preserve explicit English translation and Ukrainian source',
                           chosen['task'] == 'translate' and chosen['language'] == 'uk'
                           and chosen['translation_target'] == 'en' and chosen['parallel_files'] == 2)
+                    service.listing_started.clear()
                     press(view, 'refresh')
                     check('the public UI fixture operation is active before closing', view.session.busy)
+                    # Busy includes queued work. The production session correctly
+                    # refuses entry after cancellation, so first observe entry
+                    # when testing a running service's acknowledgement of Stop.
                     state['phase'] = 5
                     schedule()
                     return
@@ -308,10 +312,10 @@ def run_native(*, source=False):
 
         try:
             ui.show_transcription(frame, service=service, on_ready=ready)
-            check('native close completed after the synthetic operation acknowledged cancellation',
-                  state['complete'] and service.stopped.is_set())
             if errors:
                 raise AssertionError('\n'.join(errors))
+            check('native close completed after the synthetic operation acknowledged cancellation',
+                  state['complete'] and service.stopped.is_set())
         finally:
             state['active'] = False
             service.release.set()

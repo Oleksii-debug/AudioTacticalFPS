@@ -44,6 +44,44 @@ def write_report(path, report):
     path.write_bytes((json.dumps(report, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
+def record_phase(args, phase):
+    write_report(args.report.with_suffix('.phase.json'), {'phase': phase, 'pid': os.getpid()})
+
+
+def capture_child_evidence(report, child_report, log):
+    # Capture inside the temporary directory even when run() raises on timeout.
+    # A partial report must not replace the original child-process failure.
+    for path, key, maximum in (
+            (child_report, 'child_report', 1024 * 1024),
+            (child_report.with_suffix('.phase.json'), 'child_phase', 4096)):
+        try:
+            with path.open('rb') as stream:
+                raw = stream.read(maximum + 1)
+            if len(raw) > maximum:
+                raise ValueError('Child JSON exceeds its diagnostic size limit.')
+            value = json.loads(raw)
+            if type(value) is not dict:
+                raise ValueError('Child JSON must contain an object.')
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError) as error:
+            report[key + '_error'] = str(error)
+            if key == 'child_report':
+                report['status'] = 'FAIL'
+        else:
+            if key == 'child_report':
+                report.update(value)
+            else:
+                report[key] = value
+    try:
+        with log.open('rb') as stream:
+            stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, stream.tell() - 16000))
+            report['child_log_tail'] = stream.read(16000).decode('utf-8', 'replace')
+    except OSError as error:
+        report['child_log_error'] = str(error)
+
+
 def admit(args):
     require(re.fullmatch(r'[0-9a-f]{40}', args.source_commit), 'Use an exact source commit.')
     bundle = args.bundle.resolve(strict=True)
@@ -91,6 +129,7 @@ def installed_origins(root, report):
 
 
 def child(args, report):
+    record_phase(args, 'child-started')
     import ctypes
     from ctypes import wintypes
     import carr_library
@@ -106,7 +145,7 @@ def child(args, report):
     original_preference_file = preferences.preference_file
     preferences.preference_file = lambda: settings
     stop = threading.Event()
-    state = {'frame': None, 'shown': False, 'destroyed': False, 'errors': []}
+    state = {'frame': None, 'shown': False, 'destroyed': False, 'observing': False, 'errors': []}
     native = ctypes.WinDLL('user32', use_last_error=True)
     native.IsWindow.argtypes = [wintypes.HWND]
     native.IsWindow.restype = wintypes.BOOL
@@ -120,6 +159,9 @@ def child(args, report):
         import wx
         from carr_library.ui.desktop_app import DesktopFrame
         try:
+            if not state['observing']:
+                state['observing'] = True
+                record_phase(args, 'observing-desktop')
             require(monotonic() < deadline, 'The native desktop did not become ready in time.')
             frames = [w for w in wx.GetTopLevelWindows() if type(w) is DesktopFrame]
             if not frames or not frames[0].IsShownOnScreen():
@@ -127,6 +169,7 @@ def child(args, report):
                 return
             require(len(frames) == 1, 'Expected one owned desktop window.')
             frame = state['frame'] = frames[0]
+            record_phase(args, 'desktop-visible')
             require(wx.Platform == '__WXMSW__' and wx.IsMainThread(),
                     'The observer must run in the native Windows application loop.')
             require(frame.GetTitle() == 'Резонанс' and frame.ui_language == 'uk',
@@ -166,6 +209,7 @@ def child(args, report):
             frame.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
             def close_owned():
                 window['close_requested'] = True
+                record_phase(args, 'closing-desktop')
                 frame.Close()
 
             # Ordinary Close executes the product's save/worker shutdown path.
@@ -191,7 +235,9 @@ def child(args, report):
     watcher = threading.Thread(target=enqueue_observer, name='desktop-smoke-observer', daemon=True)
     watcher.start()
     try:
+        record_phase(args, 'entering-entrypoint')
         code = entrypoint.main(['--data-dir', str(data), '--ui-language', 'uk'])
+        record_phase(args, 'entrypoint-returned')
     finally:
         stop.set()
         watcher.join(timeout=1)
@@ -240,16 +286,14 @@ def main(argv=None):
                 command = [sys.executable, '-I', '-B', str(Path(__file__).resolve()),
                            '--bundle', str(bundle), '--source-commit', args.source_commit,
                            '--report', str(child_report), '--probe-root', str(private)]
-                with log.open('wb') as stream:
-                    result = subprocess.run(command, cwd=CHECKOUT, env=environment,
-                                            stdin=subprocess.DEVNULL, stdout=stream,
-                                            stderr=subprocess.STDOUT, timeout=TIMEOUT)
-                if child_report.is_file():
-                    report = json.loads(child_report.read_bytes())
+                try:
+                    with log.open('wb') as stream:
+                        result = subprocess.run(command, cwd=CHECKOUT, env=environment,
+                                                stdin=subprocess.DEVNULL, stdout=stream,
+                                                stderr=subprocess.STDOUT, timeout=TIMEOUT)
+                finally:
+                    capture_child_evidence(report, child_report, log)
                 if result.returncode != 0 or report.get('status') != 'PASS':
-                    with log.open('rb') as stream:
-                        stream.seek(max(0, log.stat().st_size - 16000))
-                        report['child_log_tail'] = stream.read().decode('utf-8', 'replace')
                     raise RuntimeError('The installed desktop child did not pass.')
     except Exception as error:
         report.update(status='FAIL', error=str(error))

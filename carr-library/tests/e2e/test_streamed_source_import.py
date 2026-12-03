@@ -83,6 +83,88 @@ def test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_de
     assert resumed['completed'] == resumed['total']
 
 
+@pytest.mark.parametrize('termination', ['cancel', 'crash'])
+def test_stopped_publication_without_candidate_recovers_before_read_and_resume(
+        tmp_path, monkeypatch, termination):
+    from contextlib import closing
+    from carr_library.audio import capture_process
+
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Rollback before publication hint')
+    source = tmp_path / 'book.txt'
+    source.write_bytes((b'resume railway ' + b'x' * FRAGMENT_CHARS + b'\n') * 4)
+    marker = tmp_path / 'before-candidate.json'
+    code = f'''
+import json, os, time
+from pathlib import Path
+from carr_library.application import _CatalogPublisher
+from carr_library.ingest import worker as _worker
+_publish = _CatalogPublisher.publish_revision
+def _small_cache(self, *args, **kwargs):
+    self.db.execute('PRAGMA cache_size=1')
+    return _publish(self, *args, **kwargs)
+_CatalogPublisher.publish_revision = _small_cache
+_candidate = _worker.record_publication_candidate
+def _before(root, request_id, *args, **kwargs):
+    journal = Path(root) / 'library.sqlite-journal'
+    with journal.open('rb') as stream:
+        header = stream.read(8).hex()
+    record = _worker.load_request(root, request_id)
+    marker = Path({str(marker)!r})
+    pending = marker.with_suffix('.pending')
+    pending.write_text(json.dumps(dict(
+        journal_header=header, candidate=record.get('publication_candidate'))), encoding='utf-8')
+    os.replace(pending, marker)
+    if {termination == 'crash'!r}:
+        os._exit(7)
+    time.sleep(20)
+    return _candidate(root, request_id, *args, **kwargs)
+_worker.record_publication_candidate = _before
+'''
+    real_launch = capture_process.start_owned_process
+    processes = []
+
+    def launch(command, **options):
+        command = list(command)
+        if '-c' in command:
+            index = command.index('-c') + 1
+            if "runpy.run_module('carr_library.ingest.worker'" in command[index]:
+                # Only schedule the actual worker at a spilled transaction;
+                # keep its source, checkpoints, publication and native owner.
+                command[index] = ('import sys,runpy\nsys.path[:0]=sys.argv[1:]\n' + code
+                    + "\nrunpy.run_module('carr_library.ingest.worker',run_name='__main__')")
+        process = real_launch(command, **options)
+        processes.append(process)
+        return process
+
+    with monkeypatch.context() as child:
+        child.setattr(capture_process, 'start_owned_process', launch)
+        stopped = app.import_file(workspace, source, source_profile=TextProfile(),
+            cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=15)
+    assert marker.exists(), stopped
+    # SQLite's actual rollback header proves dirty pages reached disk before
+    # termination; an entirely cached transaction would not exercise recovery.
+    assert json.loads(marker.read_text(encoding='utf-8')) == {
+        'journal_header': 'd9d505f920a163d7', 'candidate': None}
+    assert len(processes) == 1 and processes[0].poll() is not None
+    assert stopped['state'] == {'cancel': 'cancelled', 'crash': 'failed'}[termination]
+    assert 'publication_recovered' not in stopped
+    assert app.browse(workspace) == ()
+    with app.read(workspace) as db:
+        for table in ('revision', 'catalog_work', 'import_publication'):
+            assert db.execute('SELECT count(*) FROM ' + table).fetchone()[0] == 0
+    record = load_request(app.root, stopped['request_id'])
+    assert record['job'] and record['asset_sha256']
+    assert record['publication_candidate'] is None
+    with closing(sqlite3.connect((app.root / 'imports.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
+        assert db.execute('SELECT count(*) FROM checkpoint WHERE job=?', (record['job'],)).fetchone()[0] >= 2
+    source.unlink()
+    resumed = app.resume_import(workspace, stopped['request_id'])
+    assert resumed['state'] == 'complete' and resumed['id'] == record['job']
+    assert resumed['completed'] == resumed['total']
+    assert app.search(workspace, 'resume railway')[0].verified
+
+
 def test_profile_is_frozen_in_the_supervising_attempt(tmp_path, monkeypatch):
     from carr_library.ingest import worker
     from carr_library.ingest.publication_identity import PublicationAttempt, request_identity
