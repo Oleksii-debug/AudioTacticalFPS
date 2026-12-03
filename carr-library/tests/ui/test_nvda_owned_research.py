@@ -286,7 +286,7 @@ class FailureLoopTests(unittest.TestCase):
                      "<actual NVDA failure callback and wx lifecycle hooks>", "exec"), scope)
         return scope["fail"], scope["ProbeApp"]()
 
-    def test_nested_modal_failure_schedules_live_loops_and_unwinds_before_cleanup(self):
+    def test_nested_modal_failure_schedules_owned_loops_and_handles_null_restore(self):
         calls, failures, pending = [], [], []
         owners = research.OwnedEventLoops(failures, pending.append)
         fail, app = self.callback(failures, owners)
@@ -298,13 +298,17 @@ class FailureLoopTests(unittest.TestCase):
                     raise AssertionError("A returned modal loop was reused.")
                 calls.append((self.name, code))
         outer, center, context = (Loop(name) for name in ("owned outer", "search modal", "context modal"))
+        app.OnEventLoopEnter(None)
+        self.assertFalse(owners._loops)
+        self.assertFalse(pending)
         for loop in (outer, center, context):
             app.OnEventLoopEnter(loop)
         fail("original source speech failure")
         self.assertEqual(failures, ["original source speech failure"])
         self.assertEqual(calls, [("context modal", 1), ("search modal", 1), ("owned outer", 1)])
-        # Model actual ShowModal return: exit notification removes each owner
-        # before the prior loop becomes active again. It is never ended twice.
+        # ScheduleExit may notify exit before physical Run return. These hooks
+        # track logical ownership only; actual return remains the caller boundary.
+        # A returned child must not be reused when its parent becomes active.
         app.OnEventLoopExit(context)
         context.alive = False
         app.OnEventLoopEnter(center)
@@ -315,6 +319,9 @@ class FailureLoopTests(unittest.TestCase):
         center.alive = False
         app.OnEventLoopExit(outer)
         outer.alive = False
+        app.OnEventLoopEnter(None)  # actual activator restores NULL after outer Run
+        self.assertFalse(owners._loops)
+        self.assertFalse(pending)
         owners.stop()
         self.assertEqual(failures, ["original source speech failure"])
 

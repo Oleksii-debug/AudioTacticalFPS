@@ -67,7 +67,11 @@ def observed_check_states(rows, *, event_kind, process_id, window_handle, checke
 
 
 class OwnedEventLoops:
-    """Retain only this probe's live loops until their ordinary Run() returns."""
+    """Track owned active/started loops until their wx exit notification.
+
+    The notification can precede Run() returning. Normal caller/finally scope,
+    not this callback, proves physical loop unwind and resource cleanup.
+    """
 
     def __init__(self, failures, defer):
         self._failures = failures
@@ -76,6 +80,10 @@ class OwnedEventLoops:
         self._deferred = False
 
     def enter(self, loop):
+        # wxEventLoopActivator also restores a null active loop. It is not an
+        # owned loop and must never be retained or scheduled for exit.
+        if loop is None:
+            return
         if not any(owner is loop for owner in self._loops):
             self._loops.append(loop)
         if self._failures and not self._deferred:
