@@ -107,9 +107,10 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 4
+    assert len(menu.items) == registered.call_count == 5
     assert [call.args[1].command_id for call in registered.call_args_list] == [
-        'engines.local', 'engines.ukrainian_setup', 'engines.local_model_setup', 'engines.local_model_start']
+        'engines.local', 'engines.ukrainian_setup', 'engines.local_audio_setup',
+        'engines.local_model_setup', 'engines.local_model_start']
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
@@ -267,5 +268,55 @@ def test_model_action_keeps_unavailable_busy_and_closing_states_explicit(monkeyp
     frame.report.reset_mock()
     frame.working, frame._closing = False, True
     handler(frame)
+    opened.assert_not_called()
+    frame.report.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_audio_action_has_localized_menu_search_and_explicit_setup_handoff(monkeypatch, language):
+    from carr_library import installed_setup
+    from carr_library.ui.command_registry import CommandSpec
+    from carr_library.ui.keyboard_labels import command_label, matches_command
+    from carr_library.ui.menu_localization import localized_action_caption
+
+    native, opened = Mock(return_value=True), Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    monkeypatch.setattr(installed_setup, 'open_local_audio_setup', opened)
+    frame = SimpleNamespace(ui_language=language, working=False, _closing=False, report=Mock())
+    ui.show_local_audio_setup(frame)
+    opened.assert_called_once_with(native)
+    native.assert_not_called()  # Installed file admission is tested separately with real files.
+    text = frame.report.call_args.args[0]
+    assert ('Відкриваємо налаштування локального аудіо.' if language == 'uk'
+            else 'Opening local audio setup.') in text
+    assert ('підтвердьте завантаження' if language == 'uk' else 'confirm the download') in text
+    assert 'ffmpeg.exe' in text
+    command = CommandSpec('engines.local_audio_setup', 'Set up local audio')
+    caption = 'Налаштувати локальне аудіо' if language == 'uk' else 'Set up local audio'
+    assert command_label(language, command) == caption
+    assert matches_command(language, command, '', caption)
+    assert localized_action_caption('Set up local &audio...') == 'Налаштувати локальне аудіо... (&A)'
+
+
+def test_audio_action_preserves_unavailable_busy_and_closing_states(monkeypatch):
+    from carr_library import installed_setup
+
+    native = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock(side_effect=installed_setup.SetupUnavailable(installed_setup.AUDIO_NOT_INSTALLED))
+    monkeypatch.setattr(installed_setup, 'open_local_audio_setup', opened)
+    frame = SimpleNamespace(ui_language='uk', working=False, _closing=False, report=Mock())
+    ui.show_local_audio_setup(frame)
+    assert 'не встановлено' in frame.report.call_args.args[0] and 'Windows' in frame.report.call_args.args[0]
+    opened.assert_called_once_with(native)
+    native.assert_not_called()
+    opened.reset_mock()
+    frame.working = True
+    ui.show_local_audio_setup(frame)
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    opened.assert_not_called()
+    frame.report.reset_mock()
+    frame.working, frame._closing = False, True
+    ui.show_local_audio_setup(frame)
     opened.assert_not_called()
     frame.report.assert_not_called()

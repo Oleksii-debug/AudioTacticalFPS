@@ -102,6 +102,7 @@ _ACTION_UK = {
     'Local speech transcription...': 'Локальна транскрипція мовлення...',
     'Local engine profiles...': 'Профілі локальних рушіїв...',
     'Set up Ukrainian voices...': 'Налаштувати українські голоси...',
+    'Set up local audio...': 'Налаштувати локальне аудіо...',
     'Set up local model...': 'Налаштувати локальну модель...',
     'Start local model...': 'Запустити локальну модель...',
     'Tasks and resources...': 'Завдання й ресурси...',

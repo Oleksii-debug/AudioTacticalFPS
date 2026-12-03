@@ -11,6 +11,25 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## Зведене source-приймання ceff801
+
+| Статус | Робота | Ревізія й докази | Межі |
+|---|---|---|---|
+| `DONE` | Узгоджене source-приймання композиції: packaging, UI-контракти, collection, налаштування та доменні guards | [ceff801](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ceff801c3840e216bcc3f6430404ade00b57e351), tree `f14febdb7bd43f068ed6b7d180a0427f3b186ea8`; [повні журнали та незалежна звірка](acceptance/composed-source-ceff-20261203/README_UK.md) | 28 offline-модулів / 948 основних PASS; окремо 2 loopback-модулі / 68 PASS, 0 FAIL/SKIP. 41 subtest не додано до 948. Raw logs і строгі runner-результати збережено; тимчасових JUnit XML немає. Старий 932 лишається NOT_COMPLETED із фактичним missing-JUnit FAIL. Installed/native/full-product приймання окреме. |
+| `DONE` | Source-контракти явного Setup/Start локальної моделі, sealed helper/UI handoff і Qwen gateway зі збереженням джерела | Той самий [ceff та повний перелік](acceptance/composed-source-ceff-20261203/source/acceptance.json) | 30 setup + 38 adapter PASS у точному numeric-loopback наборі; суміжні bundle/installed-setup/engine-settings source-модулі також PASS. Це не реальна модель, встановлені CMD або мовна якість. |
+| `DONE` | Зведені ASR/diarization/subtitles/NeMo/model-manifest source-контракти й допуск qualification probe | [ceff / первинний offline log](acceptance/composed-source-ceff-20261203/source/offline.log) | Дев'ять повних модулів / 237 основних PASS входять до 948. Реальні моделі, якість і аудіопристрої мають окреме приймання. |
+| `DONE` | Source-допуск NVDA за власним процесом, інтерпретатором і синтезатором | [ceff / незалежна звірка](acceptance/composed-source-ceff-20261203/source/independent-verification.json) | 67 PASS повного nvda-probe-contracts входять до 948. Фактичне Windows NVDA, ручна клавіатура, слухове приймання й Брайль не приписуються цим тестам. |
+| `DONE` | Поточна академічна V5→V6 source-міграція, збереження даних, maintenance ownership і межа відкату у зведеному коді | [ceff / обсяг і первинні результати](acceptance/composed-source-ceff-20261203/README_UK.md) | Вісім повних модулів / 190 source PASS входять до 948. Native Windows A→B та встановлене відновлення не виконувалися цим прогоном. |
+
+## 3 грудня 2026 — запуск локальних компонентів і команди Windows
+
+| Статус | Робота | Ревізія й докази | Межі |
+|---|---|---|---|
+| `DONE` | Зведено прийняті HTTPS/update та director зміни; усі вісім команд Windows зберігають CRLF у Git, шаблонах і створеному комплекті | Source `e1c31c0519a4c54a6a4e6deb4f81b4e8544022b9`; [первинні журнали, архіви та незалежний огляд](acceptance/e1c31-e10-donors-20261203/README.md) | 10 повних offline-модулів: 348 PASS; окремо 3 numeric-loopback-модулі: 92 PASS. Нуль FAIL/SKIP. Нативне виконання CMD та installed-приймання фінальної композиції мають окремі результати. |
+| `DONE` | Явно налаштований HTTPS transport зберігає підписану TUF-перевірку, контрольоване продовження й остаточну перевірку пакета | Точний донор `c491`, прийнятий у `e10`; [оригінальні Windows/Linux журнали й ZIP](acceptance/e1c31-e10-donors-20261203/receipt.json) | На кожній ОС 246 offline + 24 TLS PASS. П'ять виробничих/тестових blobs збігаються з e1. Production authority не створено цим прийманням. |
+| `DONE` | Реальний локальний Qwen/Piper аудіорежисер пройшов усі вісім фаз і три фактичні синтези | Донор `982`, run 47022642455 / job 143967893538; [повний первинний доказ](acceptance/e1c31-e10-donors-20261203/README.md) | 645 source PASS та окремі 8 реальних фаз; точні три blobs збережено в e1. Це Linux-інференція обраної конфігурації; фізичне відтворення, слухове й фінальне Windows-приймання окремі. |
+| `DONE` | UK/EN меню та пошук команд відкривають перевірене локальне налаштування FFmpeg; поточна операція й закриття вікна зберігають свої обмеження | Source `e9ed513d0196830c808849a77f931ea20f56a9ab`, docs follow-up `298477179bd6a4bcd4c0ccd6f296ca3ad8ccbc23`; [квитанція 64 source PASS](acceptance/full-product-20261203/local-audio-setup-ui-source.json) | Два повні модулі, 0 FAIL/SKIP. Helper, завантаження, згода та runtime незмінені. Нативні EN/UK спостереження додано до чинного installed smoke; їх виконання тут не заявлено. |
+
 ## 3 грудня 2026 — збереження мови інтерфейсу
 
 | Статус | Робота | Ревізія й докази | Межі |

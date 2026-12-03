@@ -252,3 +252,105 @@ def test_rejected_model_open_retains_an_explicit_failure(model_installed):
         setup.open_local_model_start(opened)
     assert str(error.value) == setup.MODEL_NOT_OPENED
     opened.assert_called_once_with(str(model_installed / 'StartLocalModel.cmd'))
+
+
+AUDIO_FILES = (
+    'SetupLocalAudio.cmd', 'tools/audio-setup/setup_local_audio.py',
+    'tools/audio-setup/prepare_ffmpeg_runtime.py',
+    'tools/audio-setup/audio-runtime/source-lock.json',
+)
+
+
+@pytest.fixture
+def audio_installed(installed):
+    manifest_path = installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    for name in AUDIO_FILES:
+        path = installed / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = ('Synthetic unexecuted audio setup asset: ' + name).encode('utf-8')
+        path.write_bytes(raw)
+        manifest['files'][name] = sha256(raw).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    return installed
+
+
+def test_audio_command_keeps_fixed_dispatch_and_actual_application_lease(audio_installed):
+    managed(audio_installed)
+    before = {path: path.read_bytes() for path in audio_installed.rglob('*') if path.is_file()}
+    calls = []
+
+    def open_native(path):
+        assert path == str(audio_installed / 'SetupLocalAudio.cmd')
+        with pytest.raises(RuntimeError, match='Close Resonance'):
+            with installation_lease(audio_installed.parent, exclusive=True):
+                pytest.fail('A maintenance writer overlapped the audio handoff.')
+        calls.append(path)
+        return True
+
+    assert setup.open_local_audio_setup(open_native) == audio_installed / 'SetupLocalAudio.cmd'
+    assert calls == [str(audio_installed / 'SetupLocalAudio.cmd')]
+    assert {path: path.read_bytes() for path in before} == before
+    with installation_lease(audio_installed.parent, exclusive=True):
+        pass
+
+
+@pytest.mark.parametrize('missing', AUDIO_FILES)
+def test_audio_handoff_requires_the_shipped_preparer_and_lock(audio_installed, missing):
+    manifest_path = audio_installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest['files'][missing]
+    (audio_installed / missing).unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_audio_setup(opened)
+    assert str(error.value) == setup.AUDIO_NOT_INSTALLED
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('changed', ['preparer', 'unlisted', 'linked'])
+def test_audio_setup_refuses_changed_or_unlisted_support(audio_installed, tmp_path, changed):
+    preparer = audio_installed / 'tools/audio-setup/prepare_ffmpeg_runtime.py'
+    if changed == 'preparer':
+        preparer.write_bytes(b'Changed setup; must not execute.')
+    elif changed == 'unlisted':
+        preparer.with_name('unlisted.py').write_bytes(b'Unlisted source; must not execute.')
+    else:
+        (tmp_path / 'linked-audio-setup.py').hardlink_to(preparer)
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_audio_setup(opened)
+    assert str(error.value) == setup.AUDIO_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+def test_audio_setup_never_overlaps_an_existing_maintenance_owner(audio_installed):
+    managed(audio_installed)
+    opened = Mock(return_value=True)
+    with installation_lease(audio_installed.parent, exclusive=True):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            setup.open_local_audio_setup(opened)
+    assert str(error.value) == setup.AUDIO_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('wrong', ['source', 'platform'])
+def test_audio_command_explains_an_unsupported_copy(audio_installed, monkeypatch, wrong):
+    if wrong == 'source':
+        monkeypatch.setattr(setup, '__file__', str(audio_installed.parent / 'source/installed_setup.py'))
+    else:
+        setup.sys.platform = 'linux'
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_audio_setup(opened)
+    assert str(error.value) == setup.AUDIO_NOT_INSTALLED
+    opened.assert_not_called()
+
+
+def test_audio_open_failure_is_not_reported_as_started(audio_installed):
+    opened = Mock(return_value=False)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_audio_setup(opened)
+    assert str(error.value) == setup.AUDIO_NOT_OPENED
+    opened.assert_called_once_with(str(audio_installed / 'SetupLocalAudio.cmd'))
