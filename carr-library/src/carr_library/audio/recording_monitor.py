@@ -185,12 +185,18 @@ class RecordingMonitorTap:
                 return
             if cancelled():
                 raise AudioCancelled('Monitoring cancelled.')
-            stream = _open_json_file(self.path)  # Shared native read; never a write.
-            opened = os.fstat(stream.fileno())
-            if (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino) or opened.st_nlink != 1:
-                stream.close()
-                raise AudioError('The private recording changed while monitoring opened it.')
-            self.stream, self.identity = stream, (before.st_dev, before.st_ino)
+            # Own the reader before validation so failed cleanup remains retryable.
+            self.stream = _open_json_file(self.path)  # Shared native read; never a write.
+            try:
+                opened = os.fstat(self.stream.fileno())
+                if (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino) or opened.st_nlink != 1:
+                    raise AudioError('The private recording changed while monitoring opened it.')
+                if cancelled():
+                    raise AudioCancelled('Monitoring cancelled.')
+            except BaseException:
+                self.close()
+                raise
+            self.identity = (before.st_dev, before.st_ino)
         opened = self._same()
         if cancelled():
             raise AudioCancelled('Monitoring cancelled.')
