@@ -11,6 +11,12 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — виконане встановлення, оновлення та відновлення Windows
+
+| Статус | Робота | Ревізія та приймання | Відкрита пов'язана дія |
+|---|---|---|---|
+| `DONE` | Напрями 15–16. Справжній Inno Install A→B, Windows Vault, блокування запущеної програми, відкат після невдалого health-check, backup/restore, Repair та Uninstall зі збереженням джерел користувача. | Точний `6fb797caaaa8eff63e63105635f19b3b3c8236cc`; [Windows run 47013337505](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47013337505), job `143936503500`. Усі вісім source-модулів: **265 PASS, 0 FAIL/SKIP**; усі названі actual native gates PASS. [Точна квитанція](acceptance/product-finish-20261203/managed-update-6fb-native.json). | Прийнято саме core-18 профіль і `665acf2→6fb`. Повний owner/audio-successor пакет перевіряється окремо; NVDA `NOT_RUN`, Authenticode `NOT_CLAIMED`, production publisher `NOT_CONFIGURED`. |
+
 ## 3 грудня 2026 — Dordiai native child і точність вибраного профілю
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |

@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "scope": "Windows core-18 Inno installation and update, exact 6fb source; not the full owner/audio-successor package",
+  "run_id": 47013337505,
+  "job_id": 143936503500,
+  "source_commit": "6fb797caaaa8eff63e63105635f19b3b3c8236cc",
+  "suites": [
+    {
+      "suite": "tests/security/test_managed_registration.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "suite": "tests/packaging/test_managed_launch_boundary.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "suite": "tests/packaging/test_managed_update_native_policy.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "suite": "tests/packaging/test_native_checks.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "suite": "tests/packaging/test_windows_bundle.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "suite": "tests/packaging/test_local_audio_setup.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "suite": "tests/packaging/test_standard_installer.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "suite": "tests/security/test_managed_installation.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    }
+  ],
+  "source_total": 265,
+  "native_report": {
+    "actual_backup_restore": "PASS",
+    "actual_inno": "PASS",
+    "actual_windows_registration": "PASS",
+    "actual_windows_vault": "PASS",
+    "authenticode": "NOT_CLAIMED",
+    "full_wrapper_rollback": "PASS",
+    "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+    "live_app_exclusion": "PASS",
+    "nvda": "NOT_RUN",
+    "production_publisher": "NOT_CONFIGURED",
+    "repair": "PASS",
+    "schema": 1,
+    "setup_a_sha256": "8d3f20f58ccd4ba2986cc652026a37719158027803be6df0f07c89f81604cd3e",
+    "setup_b_sha256": "9434c96dabbac080379fd73748d918237c1837f48f956dda59f7a020ea2d3697",
+    "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_b": "6fb797caaaa8eff63e63105635f19b3b3c8236cc",
+    "status": "PASS",
+    "target_sha256": "a37cb790c101cbb4819232ebf70e1f63aecae1685927e4db0b1f509e02c51ac3",
+    "uninstall": "PASS",
+    "update": "PASS",
+    "user_source_preserved": "PASS"
+  },
+  "artifact": {
+    "id": 15680298529,
+    "name": "managed-update-6fb797caaaa8eff63e63105635f19b3b3c8236cc-1",
+    "size_in_bytes": 85177,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15680298529",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15680298529/zip",
+    "expired": false,
+    "created_at": "2026-12-03T03:09:32Z",
+    "expires_at": "2026-12-10T03:09:31Z",
+    "updated_at": "2026-12-03T03:09:32Z",
+    "digest": "sha256:9d6034a53e9b7dfc2a3e7c36683044a326a5bc134ce279dbc70fd761d9b63879",
+    "workflow_run": {
+      "id": 47013337505,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-final-product-20261203",
+      "head_sha": "6fb797caaaa8eff63e63105635f19b3b3c8236cc"
+    }
+  },
+  "evidence_origin": "Native report and complete source-suite summaries read from the exact GitHub Actions job log. Artifact SHA-256 and length are GitHub metadata; this record does not claim a new local archive-byte audit.",
+  "execution_scope": "Exact 6fb core-18 candidate only. Later owner-full, audio-successor, translation, NVDA and signed publisher acceptance remain separate."
+}

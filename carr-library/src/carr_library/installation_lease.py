@@ -204,6 +204,14 @@ def owner_local_control(program: Path, *, create=False):
     return root
 
 
+def owner_local_audio_path(program: Path, transaction):
+    """Derive an immutable audio proof name from the existing transaction ID."""
+    if (type(transaction) is not str or len(transaction) != 32
+            or any(c not in '0123456789abcdef' for c in transaction)):
+        raise ValueError('Invalid owner-local audio transaction identity.')
+    return owner_local_control(program) / ('audio-successor-' + transaction + '.json')
+
+
 def owner_local_state(program: Path):
     """Read bounded recovery admission without following a supplied journal."""
     from .security._files import json_value, read_bytes
@@ -213,8 +221,11 @@ def owner_local_state(program: Path):
     if not os.path.lexists(path):
         return None
     value = json_value(read_bytes(path, 8192), maximum=8192)
-    if (type(value) is not dict or set(value) != {'schema', 'program', 'journal', 'transaction', 'state'}
-            or type(value['schema']) is not int or value['schema'] != 1
+    keys = {'schema', 'program', 'journal', 'transaction', 'state'}
+    if type(value) is dict and value.get('schema') == 2:
+        keys.add('audio_successor_sha256')
+    if (type(value) is not dict or set(value) != keys
+            or type(value['schema']) is not int or value['schema'] not in (1, 2)
             or type(value['program']) is not str
             or os.path.normcase(value['program']) != os.path.normcase(str(program))
             or value['state'] not in ('pending', 'ready')
@@ -224,6 +235,12 @@ def owner_local_state(program: Path):
             or not Path(value['journal']).is_absolute() or '..' in Path(value['journal']).parts
             or Path(value['journal']).name != 'activation.json'):
         raise ValueError('Invalid owner-local maintenance state. Use the existing update recovery procedure.')
+    if value['schema'] == 2:
+        expected = value['audio_successor_sha256']
+        if (value['state'] != 'ready' or type(expected) is not str or len(expected) != 64
+                or any(c not in '0123456789abcdef' for c in expected)
+                or sha256(read_bytes(owner_local_audio_path(program, value['transaction']), 8192)).hexdigest() != expected):
+            raise ValueError('The owner-local audio successor changed. Use the existing update recovery procedure.')
     return value
 
 
@@ -245,7 +262,7 @@ def owner_local_lease(program: Path, *, exclusive=False):
         yield held
 
 
-def owner_local_phase(program: Path, journal: Path, record, *, owner):
+def owner_local_phase(program: Path, journal: Path, record, *, owner, audio_successor_sha256=None):
     """Persist launch admission while the existing updater owns its OS lease."""
     from .security._files import atomic_write, json_bytes
     program, journal = Path(program).absolute(), Path(journal).absolute()
@@ -257,9 +274,18 @@ def owner_local_phase(program: Path, journal: Path, record, *, owner):
     prior = owner_local_state(program)
     if prior is not None and os.path.normcase(prior['journal']) != os.path.normcase(str(journal)):
         raise ValueError('The owner-local installation belongs to a different recovery workspace.')
-    raw = json_bytes(dict(schema=1, program=str(program), journal=str(journal),
-                          transaction=record['transaction'],
-                          state='pending' if phase == 'prepared' else 'ready'))
+    value = dict(schema=1, program=str(program), journal=str(journal),
+                 transaction=record['transaction'],
+                 state='pending' if phase == 'prepared' else 'ready')
+    if audio_successor_sha256 is not None:
+        from .security._files import read_bytes
+        expected = audio_successor_sha256
+        if (phase == 'prepared' or type(expected) is not str or len(expected) != 64
+                or any(c not in '0123456789abcdef' for c in expected)
+                or sha256(read_bytes(owner_local_audio_path(program, record['transaction']), 8192)).hexdigest() != expected):
+            raise ValueError('The verified owner-local audio successor is not ready.')
+        value.update(schema=2, audio_successor_sha256=expected)
+    raw = json_bytes(value)
     if len(raw) > 8192:
         raise ValueError('Owner-local maintenance state exceeds its byte budget.')
     atomic_write(root / OWNER_STATE, raw)

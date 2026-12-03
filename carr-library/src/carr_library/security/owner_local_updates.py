@@ -17,7 +17,9 @@ import tempfile
 from types import ModuleType
 
 from .. import native_runtime as native
-from ..installation_lease import owner_local_lease, owner_local_phase, owner_local_state
+from ..audio import runtime as audio_runtime
+from ..installation_lease import (owner_local_audio_path, owner_local_control, owner_local_lease,
+                                  owner_local_phase, owner_local_state)
 from ._files import TrustError, atomic_write, directory, file_info, json_bytes, json_value, read_bytes, sync_directory
 from .installation import CandidatePreparation, UpdateTransaction, WindowsBundleAdapter
 from .updates import _cancel
@@ -32,6 +34,7 @@ _PROVENANCE = {
 }
 _BINDING_KEYS = {'schema', 'kind', 'source_commit', 'core_manifest_sha256',
                  'derived_manifest_sha256', 'native_manifest_sha256', 'native_additions'}
+_AUDIO_LOCK = 'tools/audio-setup/audio-runtime/source-lock.json'
 
 
 def _sha(raw):
@@ -40,6 +43,43 @@ def _sha(raw):
 
 def _digest(value, length=64):
     return type(value) is str and len(value) == length and all(c in '0123456789abcdef' for c in value)
+
+
+
+def _binding_value(raw):
+    binding = json_value(raw, maximum=16384)
+    keys = _BINDING_KEYS | ({'local_audio'} if type(binding) is dict and binding.get('schema') == 2 else set())
+    if (type(binding) is not dict or set(binding) != keys
+            or type(binding['schema']) is not int or binding['schema'] not in (1, 2)
+            or binding['kind'] != 'owner-local-native-extension'
+            or type(binding['native_additions']) is not int
+            or binding['native_additions'] != len(native.FILES) + 1
+            or not _digest(binding['source_commit'], 40)
+            or any(not _digest(binding[name]) for name in
+                   ('core_manifest_sha256', 'derived_manifest_sha256', 'native_manifest_sha256'))):
+        raise TrustError('Invalid local update binding.')
+    value = binding.get('local_audio')
+    if value is not None and (type(value) is not dict or set(value) != {'snapshot', 'setup_lock_sha256'}
+                              or not _digest(value['setup_lock_sha256'])):
+        raise TrustError('Invalid local audio preparation binding.')
+    return binding
+
+
+def _audio_pins(root, manifest, expected):
+    if not _digest(expected) or manifest.get('files', {}).get(_AUDIO_LOCK) != expected:
+        raise TrustError('The authenticated core requires a different local audio source lock.')
+    raw = read_bytes(Path(root) / _AUDIO_LOCK, 65536)
+    if _sha(raw) != expected:
+        raise TrustError('The admitted local audio source lock changed.')
+    value = json_value(raw)
+    archive = value.get('archive') if type(value) is dict else None
+    upstream = value.get('upstream_source') if type(value) is dict else None
+    if (type(archive) is not dict or type(upstream) is not dict
+            or archive.get('sha256') != audio_runtime.FFMPEG_ARCHIVE_SHA256
+            or archive.get('size_bytes') != audio_runtime.FFMPEG_ARCHIVE_BYTES
+            or archive.get('url') != audio_runtime.FFMPEG_ARCHIVE_URL
+            or upstream.get('commit') != audio_runtime.FFMPEG_SOURCE_COMMIT):
+        raise TrustError('The signed core and reviewed local audio pins differ.')
 
 
 def _inventory(root, manifest):
@@ -149,7 +189,76 @@ class OwnerLocalWindowsBundleAdapter(WindowsBundleAdapter):
     def note_phase(self, installed, journal, record):
         if self._maintenance_owner is None:
             raise TrustError('Owner-local update admission requires the actual exclusive installation lease.')
-        owner_local_phase(installed, journal, record, owner=self._maintenance_owner)
+        audio_digest = None
+        if record['phase'] in ('complete', 'rolled-back'):
+            try:
+                audio_digest = self._terminal_audio_successor(installed, journal, record)
+            except (ValueError, OSError) as error:
+                raise TrustError('Local audio successor publication refused: ' + str(error)) from error
+        owner_local_phase(installed, journal, record, owner=self._maintenance_owner,
+                          audio_successor_sha256=audio_digest)
+        if audio_digest is not None:
+            # A changed proof blocks ordinary entrypoints through the same
+            # maintenance-state reader, even after a terminal journal write.
+            owner_local_state(installed)
+
+    def _terminal_audio_successor(self, installed, journal, record):
+        installed, journal = Path(installed).absolute(), Path(journal).absolute()
+        control = owner_local_control(installed)
+        self._maintenance_owner.check(control, True)
+        if json_value(read_bytes(journal, 16384), maximum=16384) != record:
+            raise TrustError('The audio successor differs from the actual terminal update journal.')
+        if record.get('version') != 3:
+            audio_runtime.verify_local_setup_audio_snapshot(installed, None)
+            return None
+        token = record['transaction']
+        proof_path = journal.parent / ('native-binding-' + token + '.json')
+        proof_raw = read_bytes(proof_path, 16384)
+        core_raw = read_bytes(journal.parent / ('core-manifest-' + token + '.json'), native.MAX_MANIFEST)
+        if (_sha(proof_raw) != record['native_binding_sha256']
+                or _sha(core_raw) != record['core_manifest_sha256']):
+            raise TrustError('The captured preparation proof changed before audio publication.')
+        binding = _binding_value(proof_raw)
+        if (binding['source_commit'] != record['release']['source_commit']
+                or binding['derived_manifest_sha256'] != record['candidate_manifest_sha256']
+                or binding['core_manifest_sha256'] != record['core_manifest_sha256']):
+            raise TrustError('The terminal audio proof differs from its authenticated candidate.')
+        local_audio = binding.get('local_audio')
+        if local_audio is None:
+            audio_runtime.verify_local_setup_audio_snapshot(installed, None)
+            return None
+        snapshot = local_audio['snapshot']
+        audio_runtime.verify_local_setup_audio_snapshot(installed, snapshot)
+        current_raw = read_bytes(installed / _MANIFEST, native.MAX_MANIFEST)
+        current = json_value(current_raw, maximum=native.MAX_MANIFEST)
+        expected_manifest = record['candidate_manifest_sha256'] if record['phase'] == 'complete' else record['previous_manifest_sha256']
+        expected_source = record['release']['source_commit'] if record['phase'] == 'complete' else snapshot['previous_source_commit']
+        if (_sha(current_raw) != expected_manifest or self.verify(installed) != expected_manifest
+                or current.get('source_commit') != expected_source
+                or snapshot['previous_manifest_sha256'] != record['previous_manifest_sha256']):
+            raise TrustError('The terminal audio successor does not match the verified program.')
+        _audio_pins(installed, current, local_audio['setup_lock_sha256'])
+        if record['phase'] == 'rolled-back' and snapshot['previous_successor'] is None:
+            # A predates this protocol. Its immutable original receipt already
+            # matches A; keep schema1 readiness readable by its old entrypoint.
+            return None
+        value = audio_runtime.owner_audio_successor(
+            snapshot, program=installed, transaction=token,
+            source_commit=expected_source, manifest_sha256=expected_manifest,
+            native_binding_sha256=record['native_binding_sha256'], phase=record['phase'],
+            preparation=binding)
+        raw = json_bytes(value)
+        if len(raw) > 8192:
+            raise TrustError('The terminal local audio successor exceeds its byte budget.')
+        path = owner_local_audio_path(installed, token)
+        if os.path.lexists(path):
+            if read_bytes(path, 8192) != raw:
+                raise TrustError('A different audio successor already occupies this transaction.')
+        else:
+            atomic_write(path, raw)
+        if read_bytes(path, 8192) != raw:
+            raise TrustError('The published audio successor changed.')
+        return _sha(raw)
 
     def verify(self, root):
         root = directory(root)
@@ -199,6 +308,15 @@ class OwnerLocalWindowsBundleAdapter(WindowsBundleAdapter):
         if _sha(host_raw) != host_digest:
             raise TrustError('The trusted installation changed before local preparation.')
         host = json_value(host_raw, maximum=native.MAX_MANIFEST)
+        try:
+            audio_snapshot = audio_runtime.local_setup_audio_snapshot(installed)
+        except (ValueError, OSError) as error:
+            raise TrustError('The previous local audio installation is not admitted: ' + str(error)) from error
+        local_audio = None
+        if audio_snapshot is not None:
+            lock_digest = host['files'].get(_AUDIO_LOCK)
+            _audio_pins(root, core, lock_digest)
+            local_audio = dict(snapshot=audio_snapshot, setup_lock_sha256=lock_digest)
         runtime = directory(self.native_runtime if self.native_runtime is not None
                             else installed / native.DIRECTORY)
         try:
@@ -252,10 +370,11 @@ class OwnerLocalWindowsBundleAdapter(WindowsBundleAdapter):
                 raise TrustError('The installed local attachment helper has an unsupported interface.')
             _cancel(cancelled)
             derived_digest = self.verify(derived)
-            binding = json_bytes(dict(schema=1, kind='owner-local-native-extension',
+            binding = json_bytes(dict(schema=2, kind='owner-local-native-extension',
                 source_commit=release.source_commit, core_manifest_sha256=_sha(core_raw),
                 derived_manifest_sha256=derived_digest,
-                native_manifest_sha256=report['manifest_sha256'], native_additions=len(native_files)))
+                native_manifest_sha256=report['manifest_sha256'], native_additions=len(native_files),
+                local_audio=local_audio))
             self.verify_binding(derived, core_raw, binding)
             self._verify_release(root, release)
             if (read_bytes(root / _MANIFEST, native.MAX_MANIFEST) != core_raw
@@ -278,16 +397,7 @@ class OwnerLocalWindowsBundleAdapter(WindowsBundleAdapter):
     def verify_binding(self, root, core_raw, binding_raw):
         root = directory(root)
         core = json_value(core_raw, maximum=native.MAX_MANIFEST)
-        binding = json_value(binding_raw, maximum=16384)
-        if (type(binding) is not dict or set(binding) != _BINDING_KEYS
-                or type(binding['schema']) is not int or binding['schema'] != 1
-                or binding['kind'] != 'owner-local-native-extension'
-                or type(binding['native_additions']) is not int
-                or binding['native_additions'] != len(native.FILES) + 1
-                or not _digest(binding['source_commit'], 40)
-                or any(not _digest(binding[name]) for name in
-                       ('core_manifest_sha256', 'derived_manifest_sha256', 'native_manifest_sha256'))):
-            raise TrustError('Invalid local update binding.')
+        binding = _binding_value(binding_raw)
         actual = self.verify(root)
         local_raw = read_bytes(root / _MANIFEST, native.MAX_MANIFEST)
         local = json_value(local_raw, maximum=native.MAX_MANIFEST)
@@ -305,3 +415,12 @@ class OwnerLocalWindowsBundleAdapter(WindowsBundleAdapter):
             native.bind_core_extension(core, local, native_files)
         except (ValueError, OSError) as error:
             raise TrustError('The local update binding failed verification: ' + str(error)) from error
+        local_audio = binding.get('local_audio')
+        try:
+            if local_audio is None:
+                audio_runtime.verify_local_setup_audio_snapshot(self.host_bundle, None)
+            else:
+                _audio_pins(root, core, local_audio['setup_lock_sha256'])
+                audio_runtime.verify_local_setup_audio_snapshot(self.host_bundle, local_audio['snapshot'])
+        except (ValueError, OSError) as error:
+            raise TrustError('The captured local audio binding failed verification: ' + str(error)) from error

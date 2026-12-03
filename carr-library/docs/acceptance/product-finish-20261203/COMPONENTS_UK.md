@@ -28,3 +28,12 @@
 - Owner-прохід має реально зібрати базу, виконати запечатаний встановлювач у новій папці, заблокувати вихідний трафік установлених runtime, перевірити нативний запуск, SAPI/Studio, українські читалки, OCR, MiniLM і конвертер, а тоді створити та опублікувати повний ZIP.
 - Перші owner-прогони `dc7cc82d0876ae402d3798b7f6991717ec6dd131` і `d045c524d676cdf1f63df4b260dda8dfa1781c8c` пройшли source-контракти, зібрали залежності/OCR/MiniLM та зупинилися під час legacy `Expand-Archive`. Подальше встановлення там `NOT_RUN`. Оригінальні ZIP, повні журнали та manifest обох FAIL збережено в `owner-install-extraction-failures.zip`; ці FAIL не приховано source-виправленням.
 - Приватне ASR-розпізнавання, фізичні пристрої, ручне слухове/Брайль-приймання та Authenticode не оголошуються виконаними. Відсутні приватні активи не замінюються іншим рушієм.
+
+
+## Фактичне Windows-оновлення core-18 на 6fb
+
+`DONE` — точний [run 47013337505](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47013337505), job `143936503500`, source `6fb797caaaa8eff63e63105635f19b3b3c8236cc`: вісім повних source-модулів, 265 PASS без помилок і пропусків. Реальні Inno install A→B, Windows registration/Vault, live-app exclusion, full-wrapper rollback, backup/restore, update, Repair, Uninstall та збереження джерел користувача завершились PASS. A має незмінний source `665acf2c1fdb5a30a05ef31c482eb02dcaf1e141`.
+
+[Квитанція](managed-update-6fb-native.json) зберігає фактичний native report, кожний source-підсумок та metadata оригінального evidence artifact `15680298529`: 85 177 байтів, SHA-256 `9d6034a53e9b7dfc2a3e7c36683044a326a5bc134ce279dbc70fd761d9b63879`. Це дані GitHub про артефакт; окремий локальний byte-audit ZIP тут не заявлено.
+
+Цей PASS закриває саме core-18 managed scope. Повний owner/audio-successor комплект і пізніша зведена ревізія мають окреме приймання. Фактичний report зберігає `NVDA NOT_RUN`, `Authenticode NOT_CLAIMED` і `production publisher NOT_CONFIGURED`.

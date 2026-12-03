@@ -14,6 +14,9 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.audio import runtime
+from carr_library import installation_lease as leases
+from carr_library import native_runtime
+from carr_library.security._files import json_bytes
 
 
 def encoded(value):
@@ -252,3 +255,144 @@ print(json.dumps({"selected": str(selected) if selected is not None else None}))
     second = launch()
     assert second.returncode == 3, second.stderr
     assert "did not complete" in json.loads(second.stdout)["error"]
+
+
+def prepared_successor(prepared):
+    """Produce bounded metadata with inert payloads, without claiming a transaction."""
+    original = prepared.receipt.read_bytes()
+    captured = runtime.local_setup_audio_snapshot(prepared.bundle)
+    current = json.loads(prepared.manifest.read_bytes())
+    current['source_commit'] = 'b' * 40
+    prepared.manifest.write_bytes(encoded(current))
+    checksum = hashlib.sha256(prepared.manifest.read_bytes()).hexdigest()
+    preparation = dict(schema=2, kind='owner-local-native-extension',
+        source_commit='b' * 40, core_manifest_sha256='c' * 64,
+        derived_manifest_sha256=checksum, native_manifest_sha256='d' * 64,
+        native_additions=len(native_runtime.FILES) + 1,
+        local_audio=dict(snapshot=captured, setup_lock_sha256='e' * 64))
+    token = '1' * 32
+    value = runtime.owner_audio_successor(captured, program=prepared.bundle,
+        transaction=token, source_commit='b' * 40, manifest_sha256=checksum,
+        native_binding_sha256=hashlib.sha256(json_bytes(preparation)).hexdigest(),
+        phase='complete', preparation=preparation)
+    with leases.owner_local_lease(prepared.bundle, exclusive=True) as owner:
+        path = leases.owner_local_audio_path(prepared.bundle, token)
+        path.write_bytes(json_bytes(value))
+        leases.owner_local_phase(prepared.bundle, prepared.work / 'activation.json',
+            dict(phase='complete', transaction=token), owner=owner,
+            audio_successor_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    assert prepared.receipt.read_bytes() == original
+    return path, value
+
+
+def rehash_successor_control(prepared, path):
+    """An untrusted editor may recompute hashes; inconsistent proof still fails."""
+    state_path = leases.owner_local_control(prepared.bundle) / leases.OWNER_STATE
+    state = json.loads(state_path.read_bytes())
+    state['audio_successor_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+    state_path.write_bytes(json_bytes(state))
+
+
+def test_verified_successor_binds_current_program_and_keeps_original_receipt(prepared):
+    original, assets = prepared.receipt.read_bytes(), snapshot(prepared.target)
+    path, value = prepared_successor(prepared)
+    before = snapshot(prepared.work)
+    assert runtime.resolve_ffmpeg() == prepared.binary
+    selected = runtime.local_setup_audio_snapshot(prepared.bundle)
+    assert selected['previous_source_commit'] == 'b' * 40
+    assert selected['receipt_source_commit'] == 'a' * 40
+    assert selected['previous_successor'] == {
+        'transaction': value['transaction'], 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+    assert snapshot(prepared.work) == before
+    assert prepared.receipt.read_bytes() == original and snapshot(prepared.target) == assets
+
+
+@pytest.mark.parametrize('field,value', [
+    ('schema', True), ('schema', 2), ('kind', 'unrelated'),
+    ('transaction', '2' * 32), ('phase', 'prepared'), ('phase', 'rolled-back'),
+    ('source_commit', 'c' * 40), ('manifest_sha256', '0' * 64),
+    ('receipt_sha256', '0' * 64), ('receipt_manifest_sha256', '0' * 64),
+    ('runtime_manifest_sha256', '0' * 64), ('native_binding_sha256', '0' * 64),
+])
+def test_rehashed_successor_cannot_admit_inconsistent_identity(prepared, field, value):
+    path, proof = prepared_successor(prepared)
+    proof[field] = value
+    path.write_bytes(json_bytes(proof))
+    rehash_successor_control(prepared, path)
+    with pytest.raises((ValueError, OSError)):
+        runtime.resolve_ffmpeg()
+
+
+@pytest.mark.parametrize('fault', ['missing', 'candidate', 'previous', 'receipt', 'typed', 'extra'])
+def test_rehashed_preparation_cannot_change_terminal_or_original_binding(prepared, fault):
+    path, proof = prepared_successor(prepared)
+    preparation = proof['preparation']
+    if fault == 'missing':
+        preparation.pop('local_audio')
+    elif fault == 'candidate':
+        preparation['derived_manifest_sha256'] = '0' * 64
+    elif fault == 'previous':
+        preparation['local_audio']['snapshot']['previous_manifest_sha256'] = '0' * 64
+    elif fault == 'receipt':
+        preparation['local_audio']['snapshot']['receipt_sha256'] = '0' * 64
+    elif fault == 'typed':
+        preparation['native_additions'] = True
+    else:
+        preparation['unreviewed'] = 'extra field'
+    proof['native_binding_sha256'] = hashlib.sha256(json_bytes(preparation)).hexdigest()
+    path.write_bytes(json_bytes(proof))
+    rehash_successor_control(prepared, path)
+    with pytest.raises(ValueError):
+        runtime.resolve_ffmpeg()
+
+
+@pytest.mark.parametrize('fault', ['missing-proof', 'changed-proof', 'pending', 'legacy', 'missing-state'])
+def test_successor_does_not_admit_missing_or_incomplete_control_state(prepared, fault):
+    path, _ = prepared_successor(prepared)
+    state_path = leases.owner_local_control(prepared.bundle) / leases.OWNER_STATE
+    state = json.loads(state_path.read_bytes())
+    if fault == 'missing-proof':
+        path.unlink()
+    elif fault == 'changed-proof':
+        path.write_bytes(path.read_bytes() + b' ')
+    elif fault == 'missing-state':
+        state_path.unlink()
+    else:
+        if fault == 'pending':
+            state['state'] = 'pending'
+        else:
+            state['schema'] = 1
+            state.pop('audio_successor_sha256')
+        state_path.write_bytes(json_bytes(state))
+    with pytest.raises((ValueError, OSError)):
+        runtime.resolve_ffmpeg()
+
+
+@pytest.mark.parametrize('target', ['receipt', 'runtime'])
+def test_successor_never_replaces_original_receipt_or_runtime_verification(prepared, target):
+    prepared_successor(prepared)
+    if target == 'receipt':
+        prepared.receipt.write_bytes(prepared.receipt.read_bytes() + b' ')
+    else:
+        prepared.binary.write_bytes(prepared.binary.read_bytes() + b'changed')
+    with pytest.raises(ValueError):
+        runtime.resolve_ffmpeg()
+
+
+
+def test_windows_path_case_keeps_exact_receipt_audio_selection(prepared, monkeypatch):
+    # Model Windows path identity without changing the POSIX filesystem or
+    # pathlib's platform class in this portable metadata test.
+    windows_paths = SimpleNamespace(**(vars(os.path) | {'normcase': lambda value: str(value).casefold()}))
+    monkeypatch.setattr(runtime, 'os', SimpleNamespace(**(vars(os) | {'path': windows_paths})))
+    value = dict(prepared.value)
+    for field in ('bundle', 'installed_python', 'audio_runtime', 'ffmpeg'):
+        value[field] = value[field].upper()
+    prepared.receipt.write_bytes(encoded(value))
+    assert runtime.local_setup_ffmpeg() == prepared.binary
+    captured = runtime.local_setup_audio_snapshot(prepared.bundle)
+    assert captured is not None and captured['program'] == str(prepared.bundle).casefold()
+    original = prepared.receipt.read_bytes()
+    prepared_successor(prepared)
+    assert runtime.local_setup_ffmpeg() == prepared.binary
+    assert prepared.receipt.read_bytes() == original
