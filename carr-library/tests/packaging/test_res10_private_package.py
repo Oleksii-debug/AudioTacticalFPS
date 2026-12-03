@@ -4,7 +4,6 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
-import zipfile
 
 import pytest
 
@@ -59,17 +58,13 @@ def prepared(tmp_path):
     return bundle, evidence, commit, output
 
 
-def test_delivery_copies_exact_observed_bytes_without_mutating_inputs(prepared):
+def test_qualified_private_install_cannot_transfer_native_runtime(prepared):
     bundle, evidence, commit, output = prepared
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
-    package.deliver(*prepared)
+    with pytest.raises(ValueError, match="native runtime distribution clearance"):
+        package.deliver(*prepared)
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
-    assert (output / "windows-qualification.json").read_bytes() == (evidence / "qualification.json").read_bytes()
-    application = next(output.glob("*-Application-*.zip"))
-    with zipfile.ZipFile(application) as archive:
-        for relative in package.METADATA:
-            assert archive.read("Universal-Research-Library/" + relative) == (evidence / relative).read_bytes()
-        assert archive.read("Universal-Research-Library/bundle-manifest.json") == (evidence / "bundle-manifest.json").read_bytes()
+    assert not output.exists()
     assert not list(output.parent.glob("res10-qualified-*"))
 
 
@@ -127,9 +122,8 @@ def test_changed_executable_is_not_adapted_or_published(prepared):
     assert not list(output.parent.glob("res10-qualified-*"))
 
 
-def test_receipt_is_captured_before_private_archive_publication(prepared, monkeypatch):
+def test_late_receipt_mutation_cannot_bypass_native_transfer_gate(prepared, monkeypatch):
     bundle, evidence, commit, output = prepared
-    original = (evidence / "qualification.json").read_bytes()
     load = package.module
     delivery = load("create_delivery")
     create = delivery.create_delivery
@@ -140,5 +134,6 @@ def test_receipt_is_captured_before_private_archive_publication(prepared, monkey
 
     monkeypatch.setattr(delivery, "create_delivery", mutate_after_validation)
     monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
-    package.deliver(*prepared)
-    assert (output / "windows-qualification.json").read_bytes() == original
+    with pytest.raises(ValueError, match="native runtime distribution clearance"):
+        package.deliver(*prepared)
+    assert not output.exists()
